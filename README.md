@@ -1,4 +1,4 @@
-# Isomorphic
+# BA Business Manager
 
 ## Getting Started
 
