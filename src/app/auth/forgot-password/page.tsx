@@ -1,4 +1,4 @@
-import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper-four';
+import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import ForgetPasswordForm from './forgot-password-form';
 
 export default function ForgotPassword() {

@@ -1,4 +1,4 @@
-import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper-four';
+import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import SignUpForm from './sign-up-form';
 import { metaObject } from '@/config/site.config';
 

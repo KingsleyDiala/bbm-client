@@ -1,5 +1,5 @@
 import type { Schema } from 'zod';
-import { useEffect } from 'react';
+import { use, useEffect } from 'react';
 import {
   useForm,
   SubmitHandler,
@@ -8,6 +8,7 @@ import {
   FieldValues,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { set } from 'lodash';
 
 type ServerErrors<T> = {
   [Property in keyof T]: string;
@@ -23,6 +24,7 @@ type FormProps<TFormValues extends FieldValues> = {
   serverError?: ServerErrors<Partial<TFormValues>> | null;
   resetValues?: any | null;
   className?: string;
+  setError?: any;
 };
 
 export const Form = <
@@ -36,12 +38,21 @@ export const Form = <
   formError,
   resetValues,
   className,
+  setError,
   ...formProps
 }: FormProps<TFormValues>) => {
   const methods = useForm<TFormValues>({
     ...useFormProps,
     ...(validationSchema && { resolver: zodResolver(validationSchema) }),
   });
+
+  useEffect(() => {
+    if (fieldErrors) {
+      // set individual field errors
+      fieldErrors.forEach((error: any) => {
+        methods.setError(error.name, { type: error.type, message: error.message })});
+    }
+  }, [fieldErrors, methods]);
 
   useEffect(() => {
     if (resetValues) {

@@ -8,6 +8,8 @@ import BerylLiumLayout from '@/layouts/beryllium/beryllium-layout';
 import { useIsMounted } from '@/hooks/use-is-mounted';
 import LithiumLayout from '@/layouts/lithium/lithium-layout';
 
+import { useSession } from 'next-auth/react';
+
 export default function DefaultLayout({
   children,
 }: {
@@ -15,6 +17,9 @@ export default function DefaultLayout({
 }) {
   const { layout } = useLayout();
   const isMounted = useIsMounted();
+  const session  = useSession();
+
+  console.log('session', session);
 
   if (!isMounted) {
     return null;

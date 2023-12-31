@@ -8,20 +8,58 @@ import { useMedia } from '@/hooks/use-media';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form } from '@/components/ui/form';
-import { Text } from '@/components/ui/text';
 import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
+import { signIn } from 'next-auth/react';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+
 
 const initialValues: LoginSchema = {
-  email: 'admin@admin.com',
-  password: 'admin',
+  email: 'dialakingsley2@gmail.com',
+  password: 'starboybuski',
   rememberMe: true,
 };
 
 export default function SignInForm() {
   const isMedium = useMedia('(max-width: 1200px)', false);
-  const onSubmit: SubmitHandler<LoginSchema> = (data) => {
-    console.log(data);
+  const [fieldError, setFieldError] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+
+
+  // Get callbackUrl from page query
+  const pathname = usePathname();
+  // check if the pathname is the same as the callbackUrl
+  const callbackUrl = pathname === routes.auth.signIn ? '/' : pathname;
+
+  const onSubmit: SubmitHandler<LoginSchema> = async (data) => {
+    setLoading(true);
+    const login = await signIn('credentials', {
+      email: data.email,
+      password: data.password,
+      callbackUrl: callbackUrl,
+      redirect: true,
+    });
+
+    if (login?.status === 401) {
+      // Set form error state
+      // Simulate a server error and set field errors
+      const serverErrors = [
+            {
+              type: "manual",
+              name: "email",
+              message: "Invalid username or password",
+            },
+            {
+              type: "manual",
+              name: "password",
+              message: "Invalid username or password",
+            },
+          ]
+
+      setFieldError(serverErrors);
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,6 +71,7 @@ export default function SignInForm() {
           mode: 'onChange',
           defaultValues: initialValues,
         }}
+        fieldErrors={fieldError}
       >
         {({ register, formState: { errors } }) => (
           <div className="space-y-5 lg:space-y-6">
@@ -60,7 +99,7 @@ export default function SignInForm() {
                 className="[&>label>span]:font-medium"
               />
               <Link
-                href={routes.auth.forgotPassword4}
+                href={routes.auth.forgotPassword}
                 className="h-auto p-0 text-sm font-semibold text-gray-700 underline transition-colors hover:text-primary hover:no-underline"
               >
                 Forgot Password?
@@ -71,21 +110,13 @@ export default function SignInForm() {
               className="w-full"
               type="submit"
               size={isMedium ? 'lg' : 'xl'}
+              isLoading={loading}
             >
               Sign In
             </Button>
           </div>
         )}
       </Form>
-      <Text className="mt-6 text-center text-[15px] leading-loose text-gray-500 md:mt-7 lg:mt-9 lg:text-base">
-        Don’t have an account?{' '}
-        <Link
-          href={routes.auth.signUp4}
-          className="font-semibold text-gray-700 transition-colors hover:text-primary"
-        >
-          Sign Up
-        </Link>
-      </Text>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper-four';
+import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import { Title, Text } from '@/components/ui/text';
 import OtpForm from './otp-form';
 

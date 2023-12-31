@@ -1,33 +1,36 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import GoogleProvider from 'next-auth/providers/google';
-import { env } from '@/env.mjs';
-import isEqual from 'lodash/isEqual';
 import { pagesOptions } from './pages-options';
+import { ApiCore } from '@/utils/api-core';
+import { toCamelCase } from '@/utils/toCamelCase';
+
+const api = new ApiCore();
 
 export const authOptions: NextAuthOptions = {
-  // debug: true,
+  secret: process.env.NEXTAUTH_SECRET,
+  // debug: process.env.NODE_ENV === 'development',
   pages: {
     ...pagesOptions,
   },
   session: {
     strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 1 * 24 * 60 * 60, // 30 days
   },
   callbacks: {
-    async session({ session, token }) {
+    async session({ session, token }: { session: any; token: any }) {
       return {
         ...session,
         user: {
-          ...session.user,
+          ...token.user,
           id: token.idToken as string,
         },
       };
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user }: { token: any; user: any }) {
       if (user) {
         // return user as JWT
         token.user = user;
+        token.apiToken = user.apiToken;
       }
       return token;
     },
@@ -48,29 +51,27 @@ export const authOptions: NextAuthOptions = {
       name: 'Credentials',
       credentials: {},
       async authorize(credentials: any) {
-        // You need to provide your own logic here that takes the credentials
-        // submitted and returns either a object representing a user or value
-        // that is false/null if the credentials are invalid
-        const user = {
-          email: 'admin@admin.com',
-          password: 'admin',
-        };
+        const { email, password } = credentials;
+        const url = `${process.env.API_URL}/auth/login`;
 
-        if (
-          isEqual(user, {
-            email: credentials?.email,
-            password: credentials?.password,
-          })
-        ) {
-          return user as any;
+        try {
+          // Make api call to login
+          const response = await api.create(url, {
+            email: email,
+            password: password,
+          });
+          // If no error and we have user data, return it
+          if (response.status === 200) {
+            const convertedUser = toCamelCase(response.data);
+            return convertedUser;
+          } else {
+            return null;
+          }
+        } catch (error: any) {
+          console.error('API request failed:', error.message);
+          console.error(error.response.data);
         }
-        return null;
       },
-    }),
-    GoogleProvider({
-      clientId: env.GOOGLE_CLIENT_ID || '',
-      clientSecret: env.GOOGLE_CLIENT_SECRET || '',
-      allowDangerousEmailAccountLinking: true,
     }),
   ],
 };

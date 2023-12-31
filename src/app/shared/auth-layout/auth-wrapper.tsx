@@ -77,7 +77,7 @@ export default function AuthWrapperFour({
           </div>
           {isSocialLoginActive && (
             <>
-              <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
+              {/* <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
                 <Button className="h-11 w-full">
                   <FcGoogle className="me-2 h-4 w-4 shrink-0" />
                   <span className="truncate">Signin with Google</span>
@@ -86,9 +86,9 @@ export default function AuthWrapperFour({
                   <BsFacebook className="me-2 h-4 w-4 shrink-0 md:h-5 md:w-5" />
                   <span className="truncate">Signin with Facebook</span>
                 </Button>
-              </div>
+              </div> */}
               <OrSeparation
-                title={`Or, Sign ${isSignIn ? 'in' : 'up'} with your email`}
+                title={`Sign ${isSignIn ? 'in' : 'up'} to get started`}
                 isCenter
                 className="mb-5 2xl:mb-7"
               />
@@ -116,14 +116,14 @@ function AuthHeader() {
         />
       </Link>
       <div className="flex items-center space-x-2 md:space-x-4">
-        <AuthNavLink href={routes.auth.signIn4}>
+        <AuthNavLink href={routes.auth.signIn}>
           <PiArrowLineRight className="h-4 w-4" />
           <span>Login</span>
         </AuthNavLink>
-        <AuthNavLink href={routes.auth.signUp4}>
+        {/* <AuthNavLink href={routes.auth.signUp}>
           <PiUserCirclePlus className="h-4 w-4" />
           <span>Sign Up</span>
-        </AuthNavLink>
+        </AuthNavLink> */}
       </div>
     </header>
   );
@@ -148,12 +148,12 @@ function AuthFooter() {
   return (
     <footer className="flex flex-col-reverse items-center justify-between px-4 py-5 lg:flex-row lg:px-16 lg:py-6 2xl:px-24 2xl:py-10">
       <div className="text-center leading-relaxed text-gray-500 lg:text-start">
-        © Copyright 2023. Theme by{' '}
+        © Copyright {new Date().getFullYear()}.  by{' '}
         <Link
-          href="https://redq.io/"
+          href="https://www.ba-bildungsaakademie.vercel.app/startseite"
           className="font-medium transition-colors hover:text-primary"
         >
-          RedQ
+          BA Bildungsakademie GmbH
         </Link>
         , all rights reserved.
       </div>
