@@ -8,57 +8,13 @@ axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL as string;
 // Confidential
 const AUTH_SESSION_KEY = process.env.NEXTAUTH_SECRET as string;
 
-// Capturing errors
-// axios.interceptors.response.use(
-//   (response) => {
-//     return response;
-//     // });
-//   },
-//   (error: any) => {
-//     let message: string;
-//     // Any response outside of 2xx causes this code to render
-//     if (error && error.response) {
-//       switch (error.response.status) {
-//         case 401:
-//           // message = "401: Invalid credentials / unauthorized";
-//           message = error.response.data['message'];
-//           break;
-//         case 403:
-//           // message = '403: Access forbidden';
-//           message = error.response.data['message'];
-//           break;
-//         case 404:
-//           // message = '404: Sorry, the data you are looking for cannot be found.';
-//           message = error.response.data['message'];
-//           break;
-//         case 400:
-//           message = error.response.data['message'];
-//           // message = '400: Bad Request, Try again!';
-//           break;
-//         case 409:
-//           // message = '409: The request could not be completed due to a conflict with existing data.';
-//           message = error.response.data['message'];
-//           break;
-//         default: {
-//           message =
-//             (error.response.data && error.response.data['message']) ||
-//             error.message ||
-//             'An error occurred';
-//         }
-//       }
-//     } else {
-//       // Handle cases where error.response is not defined
-//       message = error.message || 'An error occurred';
-//     }
-
-//     return message;
-//   }
-// );
 
 // Sets the Authorization
 const setAuthorization = (token: string | null) => {
   if (token) {
+    // Add token to cookie
     axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
+    axios.defaults.headers.common['Accept'] = 'application/json';
   } else delete axios.defaults.headers.common['Authorization'];
 };
 

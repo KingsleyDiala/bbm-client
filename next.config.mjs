@@ -44,6 +44,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'isomorphic-furyroad.s3.amazonaws.com',
       },
+      {
+        protocol: 'http',
+        hostname: 'localhost:4000',
+      },
     ],
   },
   reactStrictMode: false,

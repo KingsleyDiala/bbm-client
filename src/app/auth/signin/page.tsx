@@ -11,8 +11,6 @@ export default async function SignInPage() {
 
   const session = await getSession();
 
-  console.log(session);
-
   if (session?.user) {
     return {
       redirect: {

@@ -3,6 +3,9 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import { pagesOptions } from './pages-options';
 import { ApiCore } from '@/utils/api-core';
 import { toCamelCase } from '@/utils/toCamelCase';
+import { setCookie } from 'cookies-next';
+
+
 
 const api = new ApiCore();
 
@@ -31,6 +34,8 @@ export const authOptions: NextAuthOptions = {
         // return user as JWT
         token.user = user;
         token.apiToken = user.apiToken;
+
+        setCookie('jwt', token.apiToken, { maxAge: 1 * 24 * 60 * 60 });
       }
       return token;
     },
