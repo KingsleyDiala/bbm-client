@@ -4,6 +4,11 @@ import axios from 'axios';
 axios.defaults.headers.post['Content-Type'] =
   'application/x-www-form-urlencoded';
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL as string;
+axios.defaults.withCredentials = true;
+axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
+axios.defaults.headers.common['Access-Control-Allow-Methods'] = 'GET,PUT,POST,DELETE,PATCH,OPTIONS';
+axios.defaults.headers.common['Access-Control-Allow-Headers'] = 'Origin, X-Requested-With, Content-Type, Accept, Authorization';
+axios.defaults.headers.common['Access-Control-Allow-Credentials'] = 'true';
 
 // Confidential
 const AUTH_SESSION_KEY = process.env.NEXTAUTH_SECRET as string;

@@ -9,10 +9,7 @@ import { useIsMounted } from '@/hooks/use-is-mounted';
 import LithiumLayout from '@/layouts/lithium/lithium-layout';
 import { useSession } from 'next-auth/react';
 
-import { ApiCore, setAuthorization } from '@/utils/api-core';
-import { getCookie } from 'cookies-next';
-
-const api = new ApiCore();
+import { setAuthorization } from '@/utils/api-core';
 
 export default function DefaultLayout({
   children,
@@ -30,17 +27,6 @@ export default function DefaultLayout({
   if (session?.user) {
     setAuthorization(session?.user?.apiToken);
   }
-
-  const cookie = getCookie('jwt');
-
-  console.log('cookie', cookie);
-
-  async function run() {
-      const response = await api.get('/fahrschule/students/student/?id=6222822512', {});
-      console.log(response);
-  };
-
-  run();
 
   if (layout === LAYOUT_OPTIONS.HELIUM) {
     return <HeliumLayout>{children}</HeliumLayout>;

@@ -1,0 +1,29 @@
+import { ApiCore } from "@/utils/api-core";
+
+const api = new ApiCore();
+
+export const studentsData = {
+  getAll: async (params?: any) => {
+    const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`, params);
+    return response;
+  },
+  getOne: async (id: string, params?: any) => {
+    const response = await api.get(`${process.env.API_URL}/students/student/${id}`, params);
+    return response;
+  },
+  create: async (data: any) => {
+    const response = await api.create(`${process.env.API_URL}/students`, data);
+    return response;
+  },
+  update: async (id: string, data: any) => {
+    const response = await api.updatePatch(
+      `${process.env.API_URL}/students/${id}`,
+      data
+    );
+    return response;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`${process.env.API_URL}/students/student/${id}`);
+    return response;
+  },
+};

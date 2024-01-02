@@ -1,15 +1,14 @@
 'use client';
 
 import { Avatar } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import { Title, Text } from '@/components/ui/text';
 import { routes } from '@/config/routes';
 import cn from '@/utils/class-names';
-import { signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import SignOut from '@/app/api/auth/[...nextauth]/sign-out';
 
 const menuItems = [
   {
@@ -54,13 +53,7 @@ function DropdownMenu() {
         ))}
       </div>
       <div className="border-t border-gray-300 px-6 pb-6 pt-5">
-        <Button
-          className="h-auto w-full justify-start p-0 font-medium text-gray-700 outline-none focus-within:text-gray-600 hover:text-gray-900 focus-visible:ring-0"
-          variant="text"
-          onClick={() => signOut()}
-        >
-          Sign Out
-        </Button>
+        <SignOut />
       </div>
     </div>
   );
