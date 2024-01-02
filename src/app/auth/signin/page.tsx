@@ -1,7 +1,8 @@
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import SignInForm from './sign-in-form';
 import { metaObject } from '@/config/site.config';
-import { getSession } from 'next-auth/react';
+import { redirect } from 'next/navigation';
+import { getServerSession } from 'next-auth';
 
 export const metadata = {
   ...metaObject('Sign In'),
@@ -9,15 +10,10 @@ export const metadata = {
 
 export default async function SignInPage() {
 
-  const session = await getSession();
+  const session = await getServerSession();
 
   if (session?.user) {
-    return {
-      redirect: {
-        destination: '/',
-        permanent: false,
-      },
-    };
+    redirect('/')
   }
   return (
     <AuthWrapperFour

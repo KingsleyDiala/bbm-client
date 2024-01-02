@@ -9,5 +9,5 @@ export default withAuth({
 
 export const config = {
   // restricted routes
-  whitelist: ['/auth/signin', '/auth/forgot-password'],
+  whitelist: ['/auth/signin', '/auth/forgot-password', '/auth/reset-password'],
 };

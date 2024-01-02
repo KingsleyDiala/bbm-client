@@ -39,7 +39,6 @@
     "@uploadthing/react": "^5.7.0",
     "axios": "^1.6.3",
     "clsx": "^2.0.0",
-    "cookies-next": "^4.1.0",
     "date-arithmetic": "^4.1.0",
     "dayjs": "^1.11.10",
     "eslint": "8.53.0",
