@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useState } from 'react';
@@ -14,25 +15,33 @@ import {
   forgetPasswordSchema,
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
+const ModalView = dynamic(() => import('@/components/success-modal'), {ssr: false})
+import { useModal } from '@/app/shared/modal-views/use-modal';
 
 const initialValues = {
   email: '',
 };
+import { ApiCore } from '@/utils/api-core';
+
+const api = new ApiCore();
 
 export default function ForgetPasswordForm() {
   const isMedium = useMedia('(max-width: 1200px)', false);
   const [reset, setReset] = useState({});
-  const onSubmit: SubmitHandler<ForgetPasswordSchema> = (data) => {
-    console.log('forgot password form', data);
-    toast.success(
-      <Text>
-        Reset link sent to this email:{' '}
-        <Text as="b" className="font-semibold">
-          {data.email}
-        </Text>
-      </Text>
-    );
-    setReset(initialValues);
+  const [loading, setLoading] = useState(false);
+  const { openModal, closeModal } = useModal();
+
+  const onSubmit: SubmitHandler<ForgetPasswordSchema> = async (data) => {
+    setLoading(true);
+    try {
+      await api.create('/auth/forgot-password', data);
+      setReset(initialValues);
+      setLoading(false);
+      openModal({ view: <ModalView message={`Reset Password link sent to ${data.email}`} buttonActon={closeModal} /> });
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || error.message);
+      setLoading(false);
+    }
   };
 
   return (
@@ -57,11 +66,12 @@ export default function ForgetPasswordForm() {
               error={errors.email?.message}
             />
             <Button
+              isLoading={loading}
               className="w-full"
               type="submit"
               size={isMedium ? 'lg' : 'xl'}
             >
-              Reset Password
+              Forgot Password
             </Button>
           </div>
         )}

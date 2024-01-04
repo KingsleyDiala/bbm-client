@@ -4,7 +4,7 @@ import { routes } from '@/config/routes';
 import FileStats from '@/app/shared/file/manager/file-stats';
 import { metaObject } from '@/config/site.config';
 import UploadButton from '@/app/shared/upload-button';
-import PageLayout from '@/app/(hydrogen)/file-manager/page-layout';
+import PageLayout from '@/app/(dashboard)/file-manager/page-layout';
 const FileUpload = dynamic(() => import('@/app/shared/file-upload'), {
   ssr: false,
 });
@@ -26,7 +26,7 @@ const pageHeader = {
     },
     {
       name: 'List',
-    }
+    },
   ],
 };
 

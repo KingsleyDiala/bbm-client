@@ -1,6 +1,6 @@
 import ShipmentStats from '@/app/shared/logistics/shipment/shipment-stats';
 import ShipmentListTable from '@/app/shared/logistics/shipment/list/table';
-import ShipmentPageHeader from '@/app/(hydrogen)/logistics/shipments/page-header';
+import ShipmentPageHeader from '@/app/(dashboard)/logistics/shipments/page-header';
 import { metaObject } from '@/config/site.config';
 
 export const metadata = {

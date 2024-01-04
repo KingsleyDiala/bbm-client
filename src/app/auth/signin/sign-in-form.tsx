@@ -11,7 +11,7 @@ import { Form } from '@/components/ui/form';
 import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
 import { signIn } from 'next-auth/react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 
@@ -25,7 +25,7 @@ export default function SignInForm() {
   const isMedium = useMedia('(max-width: 1200px)', false);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-
+  const router = useRouter();
 
   // Get callbackUrl from page query
   const pathname = usePathname();
@@ -37,11 +37,10 @@ export default function SignInForm() {
     const login = await signIn('credentials', {
       email: data.email,
       password: data.password,
-      callbackUrl: callbackUrl,
-      redirect: true,
+      redirect: false,
     });
 
-    if (login?.status === 401) {
+    if (!login?.ok) {
       // Set form error state
       // Simulate a server error and set field errors
       const serverErrors = [
@@ -56,9 +55,10 @@ export default function SignInForm() {
               message: "Invalid username or password",
             },
           ]
-
       setFieldError(serverErrors);
       setLoading(false);
+    } else if (login?.ok) {
+      router.push(callbackUrl);
     }
   };
 

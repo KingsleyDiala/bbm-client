@@ -11,10 +11,10 @@ const SignOut = () => {
       const res = await api.create('/auth/logout', {});
       res.status === 200 && await signOut({ redirect: true });
 
-    } catch (error) {
+    } catch (error:any) {
       // Handle sign-out error
       console.error('Error signing out:', error);
-      toast.error('Error signing out');
+      toast.error(error?.response?.data?.message || error.message);
     }
   };
 

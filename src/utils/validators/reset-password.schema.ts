@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { messages } from '@/config/messages';
 import {
-  validateEmail,
   validatePassword,
   validateConfirmPassword,
 } from '@/utils/validators/common-rules';
@@ -9,7 +8,6 @@ import {
 // form zod validation schema
 export const resetPasswordSchema = z
   .object({
-    email: validateEmail,
     password: validatePassword,
     confirmPassword: validateConfirmPassword,
   })

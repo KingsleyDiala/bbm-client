@@ -8,6 +8,27 @@ export default withAuth({
 });
 
 export const config = {
-  // restricted routes
-  whitelist: ['/auth/signin', '/auth/forgot-password', '/auth/reset-password'],
+  // unrestricted routes
+  matcher: [
+    '/',
+    '/analytics',
+    '/logistics/:path*',
+    '/event-calendar',
+    '/chat',
+    '/executive',
+    '/ecommerce/:path*',
+    '/support/:path*',
+    '/file/:path*',
+    '/file-manager',
+    '/invoice/:path*',
+    '/forms/profile-settings/:path*',
+    '/profile/:path*',
+    '/roles-permissions',
+    '/search/:path*',
+    '/settings/:path*',
+    '/support/:path*',
+    '/tables/:path*',
+    '/widgets/:path*',
+    '/multi-step/:path*',
+  ],
 };

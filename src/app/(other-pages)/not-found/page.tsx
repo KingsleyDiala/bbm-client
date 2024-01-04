@@ -21,7 +21,7 @@ export default function NotFoundPage() {
         />
         <Title
           as="h1"
-          className="text-[22px] font-bold leading-normal text-gray-1000 lg:text-3xl"
+          className="text-[22px] font-bold leading-normal text-dark-1000 lg:text-3xl"
         >
           Sorry, the page not found
         </Title>

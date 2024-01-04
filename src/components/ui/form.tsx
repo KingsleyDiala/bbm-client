@@ -1,5 +1,5 @@
 import type { Schema } from 'zod';
-import { use, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   useForm,
   SubmitHandler,
@@ -8,7 +8,6 @@ import {
   FieldValues,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { set } from 'lodash';
 
 type ServerErrors<T> = {
   [Property in keyof T]: string;
