@@ -42,6 +42,7 @@ import {
   PiUser,
   PiUserCircle,
   PiUserGear,
+  PiCar
 } from 'react-icons/pi';
 import { atom } from 'jotai';
 
@@ -77,29 +78,29 @@ export const berylliumMenuItems: MenuItemsType[] = [
     icon: PiHouse,
     menuItems: [
       {
-        name: 'File Manager',
+        name: 'Bildungsakademie',
         href: '/',
         icon: PiFolderNotch,
       },
       {
-        name: 'Executive',
+        name: 'Fahrschule',
         href: routes.executive.dashboard,
         icon: PiBriefcase,
         badge: 'New',
       },
       {
-        name: 'Logistics',
+        name: 'Pflege',
         href: routes.logistics.dashboard,
         icon: PiPackage,
       },
       {
-        name: 'E-Commerce',
+        name: 'Benmoja',
         href: routes.eCommerce.dashboard,
         icon: PiShoppingCart,
         badge: '',
       },
       {
-        name: 'Analytics',
+        name: 'Invoices',
         href: routes.analytics,
         icon: PiChartBar,
       },
@@ -116,6 +117,57 @@ export const berylliumMenuItems: MenuItemsType[] = [
     title: 'Apps Kit',
     icon: PiLightning,
     menuItems: [
+      {
+        name: 'FS Manager',
+        description: '"Driving school Managing Software!"',
+        icon: PiCar,
+        subMenuItems: [
+          {
+            name: 'Fahrschüler',
+            href: routes.fsManager.fahrschueler,
+          },
+          {
+            name: 'Fahrlehrer',
+            href: routes.fsManager.fahrlehrer,
+          },
+          {
+            name: 'Fahrzeuge',
+            href: routes.fsManager.fahrzeuge,
+          },
+          {
+            name: 'Weiterbildung',
+            href: routes.fsManager.weiterbildung,
+          },
+          {
+            name: 'Kostenträger',
+            href: routes.fsManager.kostentraeger,
+          },
+          {
+            name: 'Prüfungsplaner',
+            href: routes.fsManager.pruefungsplaner,
+          },
+          {
+            name: 'Kontrolle',
+            href: routes.fsManager.kontrolle,
+          },
+          {
+            name: 'Erfassung',
+            href: routes.fsManager.erfassung,
+          },
+          {
+            name: 'DataSuite',
+            href: routes.fsManager.dataSuite,
+          },
+          {
+            name: 'FinSuite',
+            href: routes.fsManager.finSuite,
+          },
+          {
+            name: 'Stammdaten',
+            href: routes.fsManager.stammdaten,
+          },
+        ],
+      },
       {
         name: 'E-Commerce',
         description: '"Shop Smart, Click Quick: Your One-Stop Solution!"',

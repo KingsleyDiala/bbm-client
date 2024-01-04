@@ -1,5 +1,19 @@
 export const routes = {
   home: '/',
+  fsManager: {
+    fahrschule: '/fahrschule',
+    fahrschueler: '/fsmanager/fahrschueler',
+    fahrlehrer: '/fsmanager/fahrlehrer',
+    fahrzeuge: '/fsmanager/fahrzeuge',
+    weiterbildung: '/fsmanager/weiterbildung',
+    kostentraeger: '/fsmanager/kostentraeger',
+    pruefungsplaner: '/fsmanager/pruefungsplaner',
+    kontrolle: '/fsmanager/kontrolle',
+    erfassung: '/fsmanager/erfassung',
+    dataSuite: '/fsmanager/datasuite',
+    finSuite: '/fsmanager/finsuite',
+    stammdaten: '/fsmanager/stammdaten',
+  },
   eCommerce: {
     dashboard: '/ecommerce',
     products: '/ecommerce/products',
