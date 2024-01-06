@@ -17,7 +17,7 @@ import { useState } from 'react';
 
 const initialValues: LoginSchema = {
   email: 'dialakingsley2@gmail.com',
-  password: 'starboybuski',
+  password: 'Starboybuski1',
   rememberMe: true,
 };
 

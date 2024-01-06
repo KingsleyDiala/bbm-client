@@ -124,7 +124,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
         subMenuItems: [
           {
             name: 'Fahrschüler',
-            href: routes.fsManager.fahrschueler,
+            href: routes.fsManager.fahrschueler.dashboard,
           },
           {
             name: 'Fahrlehrer',

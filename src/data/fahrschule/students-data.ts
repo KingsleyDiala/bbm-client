@@ -27,3 +27,35 @@ export const studentsData = {
     return response;
   },
 };
+
+
+export interface Student {
+  id: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  gender: string;
+  birthday: string;
+  email: string;
+  telephone: string;
+  address: string;
+  city: string;
+  postcode: string;
+  registered_at: string;
+  location: string;
+  class: string[];
+  salutation: string;
+  issue_type: string;
+  course: string;
+  price_list: string;
+  language: string;
+  citizenship: string;
+  info: string;
+  visual_aid: boolean;
+  deleted_at: string | null;
+  instructor_id: string;
+  created_at: string;
+  avatar: string;
+  amount: number;
+  status: string;
+}

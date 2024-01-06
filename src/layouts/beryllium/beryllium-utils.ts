@@ -39,14 +39,14 @@ export function getActiveMainMenuIndex(
     const menuItem = menuItems[i];
     for (let j = 0; j < menuItem.menuItems.length; j++) {
       const items = menuItem.menuItems[j];
-      if (items.href === pathname) {
+      if (pathname.startsWith(items.href as string)) {
         activeIndex = i;
         break;
       } else {
         if (items.subMenuItems) {
           for (let k = 0; k < items.subMenuItems.length; k++) {
             const subMenuItem = items.subMenuItems[k];
-            if (subMenuItem.href === pathname) {
+            if (pathname.startsWith(subMenuItem.href as string)) {
               activeIndex = i;
               break;
             }

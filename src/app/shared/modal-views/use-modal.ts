@@ -6,12 +6,14 @@ type ModalTypes = {
   view: React.ReactNode;
   isOpen: boolean;
   customSize?: string;
+  onClose?: () => void;
 };
 
 const modalAtom = atom<ModalTypes>({
   isOpen: false,
   view: null,
   customSize: '320px',
+  onClose: undefined,
 });
 
 export function useModal() {
@@ -37,6 +39,7 @@ export function useModal() {
     setState({
       ...state,
       isOpen: false,
+      onClose: undefined,
     });
   };
 

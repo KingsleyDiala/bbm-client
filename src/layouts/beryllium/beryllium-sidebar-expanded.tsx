@@ -17,7 +17,7 @@ import getStatusBadge from '@/components/get-status-badge';
 
 function LinkMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
-  const isActive = pathname === item.href;
+  const isActive = pathname.startsWith(item.href as string);
   const Icon = item.icon;
   return (
     <Link
@@ -43,11 +43,14 @@ function LinkMenuItem({ item }: { item: ItemType }) {
 function CollapsibleMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
   const pathnameExistInDropdowns: any = item?.subMenuItems?.filter(
-    (dropdownItem) => dropdownItem.href === pathname
+    (dropdownItem) => {
+      return pathname.startsWith(dropdownItem.href as string);
+    }
   );
+
   const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
   const isActive = item.subMenuItems?.some(
-    (subMenuItem) => subMenuItem.href === pathname
+    (subMenuItem) => pathname.startsWith(subMenuItem.href as string)
   );
 
   const Icon = item.icon;
@@ -85,7 +88,7 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
       )}
     >
       {item?.subMenuItems?.map((subMenuItem, index) => {
-        const isChildActive = pathname === (subMenuItem?.href as string);
+        const isChildActive = pathname.startsWith(subMenuItem?.href as string);
 
         return (
           <Link

@@ -30,5 +30,6 @@ export const config = {
     '/tables/:path*',
     '/widgets/:path*',
     '/multi-step/:path*',
+    '/fs-manager/:path*',
   ],
 };
