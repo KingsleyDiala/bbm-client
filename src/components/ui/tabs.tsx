@@ -1,3 +1,3 @@
 'use client';
 
-export { Tabs, TabList, Tab, TabPanels, TabPanel } from 'rizzui';
+export { Tab, TabList, TabPanel, TabPanels, Tabs } from 'rizzui';

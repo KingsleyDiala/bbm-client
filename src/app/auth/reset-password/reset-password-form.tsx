@@ -11,9 +11,9 @@ import { Text } from '@/components/ui/text';
 import { routes } from '@/config/routes';
 import { Password } from '@/components/ui/password';
 import { resetPasswordSchema, ResetPasswordSchema } from '@/utils/validators/reset-password.schema';
-import { useSearchParams } from 'next/navigation';
-import { setAuthorization } from '@/utils/api-core';
-import { useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { setAuthorization, ApiCore } from '@/utils/api-core';
+
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import dynamic from 'next/dynamic';
 const ModalView = dynamic(() => import('@/components/success-modal'), { ssr: false });
@@ -22,7 +22,6 @@ const initialValues = {
   password: '',
   confirmPassword: '',
 };
-import { ApiCore } from '@/utils/api-core';
 
 const api = new ApiCore();
 
@@ -33,7 +32,7 @@ export default function ForgetPasswordForm() {
   const params = useSearchParams();
   const token = params.get('token');
   const router = useRouter();
-  const { openModal, closeModal } = useModal();
+  const { openModal } = useModal();
 
   const onSubmit: SubmitHandler<ResetPasswordSchema> = async (data) => {
     setLoading(true);

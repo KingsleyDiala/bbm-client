@@ -6,7 +6,7 @@ import { studentsData } from '@/data/fahrschule/students-data';
 import { setAuthorization } from '@/utils/api-core';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
-import StudentDetailView from '../student-details';
+import StudentDetailView from '../details/student-details';
 import CreateStudentModal from '../create-student';
 import EditStudentModal from '../edit-student';
 

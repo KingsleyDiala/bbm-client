@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { usePathname, useParams } from 'next/navigation';
+import { usePathname, useParams, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useClickAway } from '@/hooks/use-click-away';
 
@@ -35,10 +35,10 @@ export default EditStudentModal;
 
 const View = () => {
   const ref = useRef(null);
+  const router = useRouter();
 
   useClickAway(ref, () => {
-    console.log('clicked outside');
-    // Go back to previous page
+    router.push(routes.fsManager.fahrschueler.dashboard);
   });
 
   return (
