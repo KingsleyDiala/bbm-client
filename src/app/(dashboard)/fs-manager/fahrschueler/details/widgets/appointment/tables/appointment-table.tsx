@@ -48,14 +48,14 @@ export default function AppointmentsTable({
   title,
   data = [],
   getColumns,
-  pageSize = 7,
+  pageSize = 100,
   setPageSize,
   enablePagination,
   variant = 'modern',
   paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 1220 },
+  scroll = { x: 1220, y: 400 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

@@ -45,17 +45,13 @@ type BasicTableWidgetProps = {
 };
 
 export default function ExamsTable({
-  title,
   data = [],
   getColumns,
-  pageSize = 7,
-  setPageSize,
-  enablePagination,
+  pageSize = 50,
   variant = 'modern',
-  paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 1220 },
+  scroll = { x: 1220, y: 400 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -70,12 +66,9 @@ export default function ExamsTable({
   const {
     isLoading,
     sortConfig,
-    totalItems,
     tableData,
-    currentPage,
     handleSort,
     handleDelete,
-    handlePaginate,
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
@@ -117,21 +110,6 @@ export default function ExamsTable({
           scroll={scroll}
           sticky={sticky}
           variant={variant}
-          className="mt-4"
-          {...(enablePagination && {
-            paginatorOptions: {
-              pageSize,
-              ...(setPageSize && { setPageSize }),
-              total: totalItems,
-              current: currentPage,
-              onChange: (page: number) => handlePaginate(page),
-            },
-            paginatorClassName: cn(
-              'mt-4 lg:mt-5',
-              noGutter && 'px-5 lg:px-7',
-              paginatorClassName
-            ),
-          })}
         />
       </div>
   );

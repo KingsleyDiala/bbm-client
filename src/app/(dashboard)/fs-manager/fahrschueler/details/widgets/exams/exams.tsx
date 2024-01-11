@@ -3,10 +3,10 @@ import { Disclosure } from '@headlessui/react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import ExamsTable from './tables/exam-table';
 import { getColumns } from './tables/columns';
-import { orderData } from '@/data/training-data';
 
 const examsData = [
   {
+    id: '1',
     date: '2021-05-01',
     time: '2023-08-06T00:01:51.735Z',
     type: 'Theorie',
@@ -14,6 +14,7 @@ const examsData = [
     class: 'B',
   },
   {
+    id: '2',
     date: '2023-04-05',
     time: '2023-08-06T00:01:51.735Z',
     type: 'Praxis',
@@ -21,6 +22,7 @@ const examsData = [
     class: 'C',
   },
   {
+    id: '3',
     date: '2023-04-05',
     time: '2023-08-06T00:01:51.735Z',
     type: 'Praxis',
@@ -28,6 +30,7 @@ const examsData = [
     class: 'A',
   },
   {
+    id: '4',
     date: '2023-04-05',
     time: '2023-08-06T00:01:51.735Z',
     type: 'Praxis',
@@ -35,13 +38,15 @@ const examsData = [
     class: 'B',
   },
   {
+    id: '5',
     date: '2023-04-05',
     time: '2023-08-06T00:01:51.735Z',
     type: 'Praxis',
     status: 'Nicht bestanden',
     class: 'B',
   },
-  {
+  { 
+    id: '6',
     date: '2023-04-05',
     time: '2023-08-06T00:01:51.735Z',
     type: 'Praxis',

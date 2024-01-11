@@ -20,50 +20,60 @@ const Training = () => {
 
   const trainingData = [
     {
-      type: [
-        {
-          name: 'Überlandfahrten',
-          hours: 4,
-          completed: 3,
-          status: 'completed',
-        },
-        {
-          name: 'Autobahnfahrten',
-          hours: 4,
-          completed: 0,
-          status: 'pending',
-        },
-        {
-          name: 'Nachtfahrten',
-          hours: 3,
-          completed: 0,
-          status: 'pending',
-        },
-        {
-          name: 'Übungsfahrten',
-          hours: 0,
-          completed: 11,
-          status: 'completed',
-        },
-        {
-          name: 'Schalterstunden',
-          hours: 0,
-          completed: 0,
-          status: 'pending',
-        },
-        {
-          name: 'Sonstige',
-          hours: 12,
-          completed: 10,
-          status: 'completed',
-        },
-        {
-          name: 'Theorie',
-          hours: 12,
-          completed: 10,
-          status: 'completed',
-        },
-      ],
+      id: 1,
+      type: 'Überlandfahrten',
+      mandatory: 4,
+      completed: 4,
+      status: 'completed',
+    },
+    {
+      id: 2,
+      type: 'Autobahnfahrten',
+      mandatory: 4,
+      completed: 0,
+      status: 'pending',
+    },
+    {
+      id: 3,
+      type: 'Nachtfahrten',
+      mandatory: 3,
+      completed: 0,
+      status: 'pending',
+    },
+    {
+      id: 4,
+      type: 'Übungsfahrten',
+      mandatory: 0,
+      completed: 11,
+      status: 'completed',
+    },
+    {
+      id: 5,
+      type: 'Schalterstunden',
+      mandatory: 10,
+      completed: 4,
+      status: 'pending',
+    },
+    {
+      id: 6,
+      type: 'TestFahrt',
+      mandatory: 0,
+      completed: 3,
+      status: 'pending',
+    },
+    {
+      id: 7,
+      type: 'Sonstige',
+      mandatory: 12,
+      completed: 10,
+      status: 'completed',
+    },
+    {
+      id: 8,
+      type: 'Theorie',
+      mandatory: 12,
+      completed: 10,
+      status: 'completed',
     },
   ];
   return (
@@ -114,7 +124,7 @@ const Training = () => {
                     <TrainingsTable
                       variant="classic"
                       title="Classic Table"
-                      data={orderData}
+                      data={trainingData}
                       // @ts-ignore
                       getColumns={getColumns}
                     />

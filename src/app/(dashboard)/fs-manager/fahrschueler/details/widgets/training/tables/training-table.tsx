@@ -48,14 +48,14 @@ export default function TrainingsTable({
   title,
   data = [],
   getColumns,
-  pageSize = 7,
+  pageSize = 50,
   setPageSize,
   enablePagination,
-  variant = 'modern',
+  variant = 'classic',
   paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 1220 },
+  scroll = { x: 1220, y: 400 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
