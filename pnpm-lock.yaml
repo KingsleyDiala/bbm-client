@@ -5603,8 +5603,8 @@ packages:
       glob: 10.3.10
     dev: true
 
-  /rizzui@0.8.3(@floating-ui/react@0.26.2)(@headlessui/react@1.7.17)(react-dom@18.2.0)(react@18.2.0):
-    resolution: {integrity: sha512-vSwRHHOmDme0cppKNfXaJHooguzWHTbX43mO0tdFKs8IIV4KjxiMGB+w6CsLrHOmzi13jQCwqTGrAIaAxKY/BQ==}
+  /rizzui@0.7.0(@floating-ui/react@0.26.2)(@headlessui/react@1.7.17)(react-dom@18.2.0)(react@18.2.0):
+    resolution: {integrity: sha512-Pb353ZV9VAwajyRWlIk695lRc8706oUVlhlQPm/Hu/y/v+1ZrburmELx1/BLjiYMNS+6BwSD9Mh42FC4g6OrWA==}
     peerDependencies:
       '@floating-ui/react': '>=0.25.4'
       '@headlessui/react': '>=1.7.0'

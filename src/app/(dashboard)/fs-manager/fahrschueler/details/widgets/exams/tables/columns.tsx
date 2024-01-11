@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -10,27 +11,89 @@ import { routes } from '@/config/routes';
 import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
-import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { PiPlusBold } from 'react-icons/pi';
+import { formatDate } from '@/utils/format-date';
+import cn from '@/utils/class-names';
+
+interface DateCellProps {
+  date: Date;
+  className?: string;
+  dateFormat?: string;
+  dateClassName?: string;
+  timeFormat?: string;
+  timeClassName?: string;
+}
+
+function DateCell({
+  date,
+  className,
+  timeClassName,
+  dateClassName,
+  dateFormat = 'MMMM D, YYYY',
+  timeFormat = 'h:mm A',
+}: DateCellProps) {
+  return (
+    <div className={cn(className, 'grid gap-1')}>
+      <time
+        dateTime={formatDate(date, 'YYYY-MM-DD')}
+        className={cn('font-medium text-gray-700', dateClassName)}
+      >
+        {formatDate(date, dateFormat)}
+      </time>
+    </div>
+  );
+}
+
+interface TimeCellProps {
+  date: Date;
+  className?: string;
+  dateFormat?: string;
+  dateClassName?: string;
+  timeFormat?: string;
+  timeClassName?: string;
+}
+
+// Time cell
+
+function TimeCell({
+  date,
+  className,
+  timeClassName,
+  dateClassName,
+  dateFormat = 'MMMM D, YYYY',
+  timeFormat = 'h:mm A',
+}: TimeCellProps) {
+  return (
+    <div className={cn(className, 'grid gap-1')}>
+      <time
+        dateTime={formatDate(date, 'HH:mm:ss')}
+        className={cn('text-[13px] text-gray-500', timeClassName)}
+      >
+        {formatDate(date, timeFormat)}
+      </time>
+    </div>
+  );
+}
+
+
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
-    case 'pending':
+    case 'ausstehend':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
       );
-    case 'completed':
+    case 'bestanden':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'cancelled':
+    case 'nicht bestanden':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
@@ -54,30 +117,53 @@ type Columns = {
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
 };
 
-export const getColumns = ({}: Columns) => [
+export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
+  {
+    title: (
+      <HeaderCell
+        title="Date"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'date'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('date'),
+    dataIndex: 'date',
+    key: 'date',
+    width: 200,
+    render: (value: Date) => <DateCell date={value} />,
+  },
   {
     title: <HeaderCell title="Type" />,
-    dataIndex: 'name',
-    key: 'items',
-    width: 100,
+    dataIndex: 'type',
+    key: 'type',
+    width: 250,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
   },
   {
-    title: <HeaderCell title="Planned" />,
-    dataIndex: 'items',
-    key: 'items',
-    width: 10,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+    title: (
+      <HeaderCell
+        title="Time"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'time'
+        }
+      />
     ),
+    onHeaderCell: () => onHeaderCellClick('time'),
+    dataIndex: 'time',
+    key: 'time',
+    width: 200,
+    render: (value: Date) => <TimeCell date={value} />,
   },
   {
-    title: <HeaderCell title="Remainder" />,
-    dataIndex: 'items',
-    key: 'items',
-    width: 10,
+    title: <HeaderCell title="Class" />,
+    dataIndex: 'class',
+    key: 'class',
+    width: 250,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
@@ -86,36 +172,8 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 10,
+    width: 200,
     render: (value: string) => getStatusBadge(value),
-  },
-  {
-    // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
-    title: <HeaderCell title="Actions" className="opacity-0" />,
-    dataIndex: 'action',
-    key: 'action',
-    width: 10,
-    render: (_: string, row: any) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => 'New Record'}
-          placement="top"
-          color="invert"
-        >
-          <Link href={routes.eCommerce.editOrder(row.id)}>
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="hover:text-gray-700"
-            >
-              <PiPlusBold className="h-4 w-4" />
-            </ActionIcon>
-          </Link>
-        </Tooltip>
-      </div>
-    ),
   },
 ];
 

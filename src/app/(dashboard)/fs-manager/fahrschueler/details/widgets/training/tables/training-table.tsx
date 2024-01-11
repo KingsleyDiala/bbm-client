@@ -55,7 +55,7 @@ export default function TrainingsTable({
   paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 1300 },
+  scroll = { x: 1220 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -110,7 +110,7 @@ export default function TrainingsTable({
       <div
         className={cn('table-wrapper flex-grow max-w-[1240px]', noGutter && 'w-[1000px]')}
       >
-        <ControlledTable
+      <ControlledTable
           isLoading={isLoading}
           data={tableData}
           columns={visibleColumns}
