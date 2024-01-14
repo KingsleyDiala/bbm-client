@@ -7,11 +7,6 @@ import { Text } from '@/components/ui/text';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { routes } from '@/config/routes';
-import EyeIcon from '@/components/icons/eye';
-import PencilIcon from '@/components/icons/pencil';
-import TableAvatar from '@/components/ui/avatar-card';
-import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
 import { PiPlusBold } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {

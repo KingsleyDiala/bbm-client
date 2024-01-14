@@ -6,8 +6,6 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 
 interface FooterProps {
-  save?: () => void;
-  closeModal?: () => void;
   studentId: string;
 };
 
