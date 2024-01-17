@@ -7,7 +7,10 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
-
+import { CountryInfo } from '@/data/api/types';
+import { germanLanguageOption } from './form-select-data';
+import { useRef } from 'react';
+import { useIsMounted } from '@/hooks/use-is-mounted';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
@@ -18,8 +21,8 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-// Category option
-export const categoryOption = [
+// Salutation option
+export const salutationOption = [
   {
     value: 'Herr',
     name: 'Herr',
@@ -27,35 +30,62 @@ export const categoryOption = [
   {
     value: 'Frau',
     name: 'Frau',
-  },
-  {
-    value: 'No Entry',
-    name: 'No Entry',
-  },
+  }
 ];
 
-// Category option
+// Professional title option
 export const titleOption = [
   {
-    value: 'Herr',
-    name: 'Herr',
+    value: 'Dr.',
+    name: 'Dr.',
   },
   {
-    value: 'Frau',
-    name: 'Frau',
+    value: 'Prof.',
+    name: 'Prof.',
   },
   {
-    value: 'No Entry',
-    name: 'No Entry',
+    value: 'Prof. Dr.',
+    name: 'Prof. Dr.',
   },
 ];
 
-export default function PersonalInfoSection({ className }: { className?: string }) {
+export default function PersonalInfoSection({
+  className,
+  countries = [],
+  isLoading = true,
+}: {
+  className?: string;
+  countries?: CountryInfo[];
+  isLoading?: boolean;
+}) {
   const {
     register,
     control,
     formState: { errors },
   } = useFormContext();
+
+  const firstNameRef = useRef(null);
+  const isMounted = useIsMounted();
+
+  if (isMounted) {
+    // firstNameRef.current?.focus();
+  }
+
+  const countriesOptions: any = countries.length
+    ? countries.map((country) => ({
+        value: country.translations.deu.common,
+        name: country.translations.deu.common,
+        flag: country.flags.png,
+      }))
+    : [];
+
+  // Sort countries alphabetically
+  countriesOptions.sort((a: any, b: any) => {
+    if (a.name < b.name) {
+      return -1;
+    }
+    return 1;
+  });
 
   return (
     <FormGroup
@@ -68,21 +98,35 @@ export default function PersonalInfoSection({ className }: { className?: string 
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
-            options={categoryOption}
+            options={salutationOption}
             value={value}
             onChange={onChange}
             label="Salutation"
+            clearable
+            onClear={() => onChange(null)}
             error={errors?.salutation?.message as string}
             getOptionValue={(option) => option.name}
           />
         )}
       />
-      <Input
-        label="Title"
-        placeholder="Professional title"
-        {...register('title')}
-        error={errors.title?.message as string}
+
+      <Controller
+        name="title"
+        control={control}
+        render={({ field: { onChange, value } }) => (
+          <Select
+            options={titleOption}
+            value={value}
+            onChange={onChange}
+            label="Title"
+            clearable
+            onClear={() => onChange(null)}
+            error={errors?.title?.message as string}
+            getOptionValue={(option) => option.name}
+          />
+        )}
       />
+
       <Input
         autoComplete="off"
         label="First Name"
@@ -159,6 +203,7 @@ export default function PersonalInfoSection({ className }: { className?: string 
         name="birthday"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
+          const date = value && new Date(value).toISOString();
           return (
             <DatePicker
               selected={value}
@@ -187,10 +232,12 @@ export default function PersonalInfoSection({ className }: { className?: string 
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
-            options={categoryOption}
+            options={germanLanguageOption}
             value={value}
             onChange={onChange}
             label="Language"
+            clearable
+            onClear={() => onChange(null)}
             error={errors?.language?.message as string}
             getOptionValue={(option) => option.name}
           />
@@ -202,15 +249,29 @@ export default function PersonalInfoSection({ className }: { className?: string 
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
-            options={categoryOption}
+            options={countriesOptions}
             value={value}
             onChange={onChange}
             label="Citizenship"
+            clearable={true}
+            onClear={() => onChange(null)}
             error={errors?.country?.message as string}
             getOptionValue={(option) => option.name}
           />
         )}
       />
+
+      {/* <Controller
+        name="country"
+        control={control}
+        render={({ field: { onChange, value } }) => (
+          <AutocompleteInput
+            {...register('country')}
+            countries={countriesOptions}
+            errorMessage={errors?.country?.message as string}
+            name={'country'} />
+        )}
+      /> */}
 
       <Controller
         control={control}

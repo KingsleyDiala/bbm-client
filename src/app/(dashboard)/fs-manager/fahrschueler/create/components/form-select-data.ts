@@ -297,3 +297,87 @@ export const tuvOption = [
     name: 'TÜV 5',
   },
 ];
+
+// 20 most popular Language option in German language
+export const germanLanguageOption = [
+  {
+    value: 'Deutsch',
+    name: 'Deutsch',
+  },
+  {
+    value: 'Englisch',
+    name: 'Englisch',
+  },
+  {
+    value: 'Französisch',
+    name: 'Französisch',
+  },
+  {
+    value: 'Spanisch',
+    name: 'Spanisch',
+  },
+  {
+    value: 'Italienisch',
+    name: 'Italienisch',
+  },
+  {
+    value: 'Russisch',
+    name: 'Russisch',
+  },
+  {
+    value: 'Polnisch',
+    name: 'Polnisch',
+  },
+  {
+    value: 'Türkisch',
+    name: 'Türkisch',
+  },
+  {
+    value: 'Arabisch',
+    name: 'Arabisch',
+  },
+  {
+    value: 'Kroatisch',
+    name: 'Kroatisch',
+  },
+  {
+    value: 'Portugiesisch',
+    name: 'Portugiesisch',
+  },
+  {
+    value: 'Griechisch',
+    name: 'Griechisch',
+  },
+  {
+    value: 'Niederländisch',
+    name: 'Niederländisch',
+  },
+  {
+    value: 'Dänisch',
+    name: 'Dänisch',
+  },
+  {
+    value: 'Ungarisch',
+    name: 'Ungarisch',
+  },
+  {
+    value: 'Tschechisch',
+    name: 'Tschechisch',
+  },
+  {
+    value: 'Slowakisch',
+    name: 'Slowakisch',
+  },
+  {
+    value: 'Bulgarisch',
+    name: 'Bulgarisch',
+  },
+  {
+    value: 'Rumänisch',
+    name: 'Rumänisch',
+  },
+  {
+    value: 'Albanisch',
+    name: 'Albanisch',
+  },
+];

@@ -14,10 +14,10 @@ import {
   issueTypeOption,
   paymentOption,
   costBearersOption,
-  fahrlehrerOption,
   tuvOption,
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
+import { InstructorModel } from '@/data/api/fs-manager/instructor-data';
 
 
 const Select = dynamic(() => import('@/components/ui/select'), {
@@ -31,14 +31,33 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 
 export default function TrainingInfoSection({
   className,
+  instructors = [],
+  isLoading = true,
 }: {
   className?: string;
+  instructors?: InstructorModel[];
+  isLoading?: boolean;
 }) {
   const {
     register,
     control,
     formState: { errors },
   } = useFormContext();
+
+
+  const instructorOption: any = instructors &&
+    instructors.map((instructor) => ({
+        value: instructor.id,
+        name: instructor.firstName + ' ' + instructor.lastName,
+      }));
+
+  // Sort countries alphabetically
+  instructorOption.sort((a: any, b: any) => {
+    if (a.name < b.name) {
+      return -1;
+    }
+    return 1;
+  });
 
   return (
     <FormGroup
@@ -58,6 +77,8 @@ export default function TrainingInfoSection({
             error={errors?.branch?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -89,6 +110,8 @@ export default function TrainingInfoSection({
             error={errors?.class?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -105,6 +128,8 @@ export default function TrainingInfoSection({
             error={errors?.issueType?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -121,6 +146,8 @@ export default function TrainingInfoSection({
             error={errors?.course?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -137,6 +164,8 @@ export default function TrainingInfoSection({
             error={errors?.priceList?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -152,6 +181,8 @@ export default function TrainingInfoSection({
             label="Payment Method"
             error={errors?.paymentMethod?.message as string}
             getOptionValue={(option) => option.name}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -168,6 +199,8 @@ export default function TrainingInfoSection({
             error={errors?.costBearer?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -177,13 +210,15 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
-            options={fahrlehrerOption}
+            options={instructorOption}
             value={value}
             onChange={onChange}
             label="Fahrlehrer"
             error={errors?.drivingInstructor?.message as string}
             getOptionValue={(option) => option.name}
             defaultValue={branchOption[0]}
+            clearable
+            onClear={() => onChange(null)}
           />
         )}
       />
@@ -268,7 +303,6 @@ export default function TrainingInfoSection({
           />
         )}
       />
-      
     </FormGroup>
   );
 }

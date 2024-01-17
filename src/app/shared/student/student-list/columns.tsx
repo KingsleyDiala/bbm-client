@@ -13,7 +13,7 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { type Student } from '@/data/api/fahrschule/students-data';
+import { type Student } from '@/data/api/fs-manager/students-data';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {

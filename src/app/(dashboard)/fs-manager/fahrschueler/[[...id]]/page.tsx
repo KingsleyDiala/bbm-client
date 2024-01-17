@@ -2,7 +2,7 @@ import { invoiceData } from '@/data/invoice-data';
 import TableLayout from '../../../tables/table-layout';
 import { metaObject } from '@/config/site.config';
 import StudentsTable from '../student-table';
-import { studentsData } from '@/data/api/fahrschule/students-data';
+import { studentsData } from '@/data/api/fs-manager/students-data';
 import { setAuthorization } from '@/utils/api-core';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';

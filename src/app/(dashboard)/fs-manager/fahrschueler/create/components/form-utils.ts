@@ -12,7 +12,6 @@ export function defaultValues(student?: CreateStudentInput) {
     middleName: student?.middleName ?? '',
     email: student?.email ?? '',
     phone: student?.phone ?? undefined,
-    mobile: student?.mobile ?? undefined,
     street: student?.street ?? '',
     postcode: student?.postcode ?? undefined,
     city: student?.city ?? '',

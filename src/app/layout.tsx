@@ -10,6 +10,7 @@ import { siteConfig } from '@/config/site.config';
 import { inter, lexendDeca } from '@/app/fonts';
 import cn from '@/utils/class-names';
 import { setAuthorization } from '@/utils/api-core';
+import AppProviders from './shared/app-providers';
 
 
 const NextProgress = dynamic(() => import('@/components/next-progress'), {
@@ -46,13 +47,15 @@ export default async function RootLayout({
         className={cn(inter.variable, lexendDeca.variable, 'font-inter')}
       >
         <AuthProvider session={session}>
-          <ThemeProvider>
-            <NextProgress />
-            {children}
-            <Toaster />
-            <GlobalDrawer />
-            <GlobalModal />
-          </ThemeProvider>
+          <AppProviders>
+            <ThemeProvider>
+              <NextProgress />
+              {children}
+              <Toaster />
+              <GlobalDrawer />
+              <GlobalModal />
+            </ThemeProvider>
+          </AppProviders>
         </AuthProvider>
       </body>
     </html>
