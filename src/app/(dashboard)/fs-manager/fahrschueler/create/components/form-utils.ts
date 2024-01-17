@@ -1,6 +1,5 @@
 
 import { CreateStudentInput } from '@/utils/validators/create-student.schema';
-import isEmpty from 'lodash/isEmpty';
 
 export function defaultValues(student?: CreateStudentInput) {
   return {

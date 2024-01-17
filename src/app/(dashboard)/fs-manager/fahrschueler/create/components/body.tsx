@@ -45,12 +45,10 @@ const StudentCreateBody = () => {
           <PersonalInfoSection
             className="pt-9"
             countries={data?.countries?.data}
-            isLoading={isLoading}
           />
           <TrainingInfoSection
             instructors={data?.instructors?.data}
             className="pt-9"
-            isLoading={isLoading}
           />
         </div>
       </div>

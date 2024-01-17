@@ -8,9 +8,7 @@ import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { CountryInfo } from '@/data/api/types';
-import { germanLanguageOption } from './form-select-data';
-import { useRef } from 'react';
-import { useIsMounted } from '@/hooks/use-is-mounted';
+import { germanLanguageOption, salutationOption, titleOption } from './form-select-data';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
@@ -21,55 +19,18 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-// Salutation option
-export const salutationOption = [
-  {
-    value: 'Herr',
-    name: 'Herr',
-  },
-  {
-    value: 'Frau',
-    name: 'Frau',
-  }
-];
-
-// Professional title option
-export const titleOption = [
-  {
-    value: 'Dr.',
-    name: 'Dr.',
-  },
-  {
-    value: 'Prof.',
-    name: 'Prof.',
-  },
-  {
-    value: 'Prof. Dr.',
-    name: 'Prof. Dr.',
-  },
-];
-
 export default function PersonalInfoSection({
   className,
   countries = [],
-  isLoading = true,
 }: {
   className?: string;
   countries?: CountryInfo[];
-  isLoading?: boolean;
 }) {
   const {
     register,
     control,
     formState: { errors },
   } = useFormContext();
-
-  const firstNameRef = useRef(null);
-  const isMounted = useIsMounted();
-
-  if (isMounted) {
-    // firstNameRef.current?.focus();
-  }
 
   const countriesOptions: any = countries.length
     ? countries.map((country) => ({
@@ -128,11 +89,12 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        autoComplete="off"
         label="First Name"
         placeholder="First Name"
         {...register('firstName')}
         error={errors.firstName?.message as string}
+        autoFocus
+        autoComplete="off"
       />
 
       <Input

@@ -8,9 +8,21 @@ export const salutationOption = [
     value: 'Frau',
     name: 'Frau',
   },
+];
+
+// Professional title option
+export const titleOption = [
   {
-    value: 'No Entry',
-    name: 'No Entry',
+    value: 'Dr.',
+    name: 'Dr.',
+  },
+  {
+    value: 'Prof.',
+    name: 'Prof.',
+  },
+  {
+    value: 'Prof. Dr.',
+    name: 'Prof. Dr.',
   },
 ];
 
@@ -250,51 +262,11 @@ export const costBearersOption = [
   },
 ];
 
-// Fahrlehrer option
-export const fahrlehrerOption = [
-  {
-    value: 'Fahrlehrer 1',
-    name: 'Fahrlehrer 1',
-  },
-  {
-    value: 'Fahrlehrer 2',
-    name: 'Fahrlehrer 2',
-  },
-  {
-    value: 'Fahrlehrer 3',
-    name: 'Fahrlehrer 3',
-  },
-  {
-    value: 'Fahrlehrer 4',
-    name: 'Fahrlehrer 4',
-  },
-  {
-    value: 'Fahrlehrer 5',
-    name: 'Fahrlehrer 5',
-  },
-];
-
 // TÜV option
 export const tuvOption = [
   {
-    value: 'TÜV 1',
-    name: 'TÜV 1',
-  },
-  {
-    value: 'TÜV 2',
-    name: 'TÜV 2',
-  },
-  {
-    value: 'TÜV 3',
-    name: 'TÜV 3',
-  },
-  {
-    value: 'TÜV 4',
-    name: 'TÜV 4',
-  },
-  {
-    value: 'TÜV 5',
-    name: 'TÜV 5',
+    value: 'Niederlassung Erfurt DEKRA Automobil GmbH',
+    name: 'Niederlassung Erfurt DEKRA Automobil GmbH',
   },
 ];
 
