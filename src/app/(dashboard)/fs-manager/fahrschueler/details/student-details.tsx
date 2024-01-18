@@ -52,7 +52,7 @@ function View({ closeModal }: { closeModal: () => void }) {
     <>
       <div
         ref={ref}
-        className=" h-[90vh] min-h-[800px] w-[100%] px-[2%] py-[10px]"
+        className=" h-[90vh] min-h-[600px] w-[100%] px-[2%] py-[10px]"
       >
         <StudentDetailsHeader />
         <StudentDetailsBody closeModal={closeModal} />

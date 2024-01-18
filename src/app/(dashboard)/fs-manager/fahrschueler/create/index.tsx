@@ -3,8 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { usePathname, useParams} from 'next/navigation';
 import { routes } from '@/config/routes';
-import View from './components/container';
-
+import View from '../create/components/container';
 
 
 const CreateStudentModal: React.FC = () => {

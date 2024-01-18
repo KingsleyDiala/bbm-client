@@ -174,6 +174,13 @@ export default function PersonalInfoSection({
               dateFormat="dd/MM/yyyy"
               onChange={onChange}
               onBlur={onBlur}
+              showYearDropdown
+              scrollableYearDropdown
+              showMonthDropdown
+              scrollableMonthYearDropdown
+              yearDropdownItemNumber={40}
+              // Max date is 16 years ago
+              maxDate={new Date(new Date().setFullYear(new Date().getFullYear() - 15))}
               // @ts-ignore
               error={errors?.birthday?.message as string}
             />

@@ -92,6 +92,13 @@ export default function TrainingInfoSection({
               onChange={onChange}
               onBlur={onBlur}
               selected={value}
+              showYearDropdown
+              scrollableYearDropdown
+              showMonthDropdown
+              scrollableMonthYearDropdown
+              yearDropdownItemNumber={10}
+              // Max date is today
+              maxDate={new Date(new Date())}
             />
           );
         }}
@@ -110,6 +117,7 @@ export default function TrainingInfoSection({
             defaultValue={branchOption[0]}
             clearable
             onClear={() => onChange(null)}
+            
           />
         )}
       />
@@ -233,6 +241,15 @@ export default function TrainingInfoSection({
               onChange={onChange}
               onBlur={onBlur}
               selected={value}
+              showYearDropdown
+              scrollableYearDropdown
+              showMonthDropdown
+              scrollableMonthYearDropdown
+              yearDropdownItemNumber={10}
+              // Max date is today
+              maxDate={
+                new Date(new Date())
+              }
             />
           );
         }}

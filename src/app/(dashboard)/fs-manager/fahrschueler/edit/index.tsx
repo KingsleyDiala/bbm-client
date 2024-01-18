@@ -4,6 +4,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useClickAway } from '@/hooks/use-click-away';
+import View from '../edit/components/container';
 
 const EditStudentModal = () => {
   const { openModal } = useModal();
@@ -32,20 +33,3 @@ const EditStudentModal = () => {
 };
 
 export default EditStudentModal;
-
-const View = () => {
-  const ref = useRef(null);
-  const router = useRouter();
-
-  useClickAway(ref, () => {
-    router.push(routes.fsManager.fahrschueler.dashboard);
-  });
-
-  return (
-    <>
-      <div ref={ref} className=" h-[1000px] w-[100%]">
-        <h1>Edit Student Modal</h1>
-      </div>
-    </>
-  );
-};

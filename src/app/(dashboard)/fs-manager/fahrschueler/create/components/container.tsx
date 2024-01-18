@@ -16,7 +16,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
-import { conforms } from 'lodash';
 
 
 // View Props
@@ -58,7 +57,7 @@ const View = ({ student, className }: ViewProps) => {
           <form
             onSubmit={methods.handleSubmit(onSubmit)}
             className={cn(
-              'h-[90vh] min-h-[800px] w-[100%] px-[2%] py-[10px] dark:bg-gray-100 [&_label.block>span]:font-medium',
+              'h-[90vh] min-h-[600px] w-[100%] px-[2%] py-[10px] dark:bg-gray-100 [&_label.block>span]:font-medium',
               className
             )}
           >
