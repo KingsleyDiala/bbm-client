@@ -18,6 +18,7 @@ import {
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
 import { InstructorModel } from '@/data/api/fs-manager/instructor-data';
+import { StudentType } from 'store/fs-manager/types';
 
 
 const Select = dynamic(() => import('@/components/ui/select'), {
@@ -32,9 +33,11 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function TrainingInfoSection({
   className,
   instructors = [],
+  student,
 }: {
   className?: string;
-  instructors?: InstructorModel[];
+    instructors?: InstructorModel[];
+    student: StudentType | undefined;
 }) {
   const {
     register,

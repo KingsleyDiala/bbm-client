@@ -31,9 +31,8 @@ export default async function RootLayout({
 }) {
   const session: any = await getServerSession(authOptions);
 
-  if (session?.user) {
-    setAuthorization(session.user.apiToken);
-  }
+  // Set Authorization header
+  setAuthorization(session?.user?.apiToken);
   return (
     <html
       lang="en"

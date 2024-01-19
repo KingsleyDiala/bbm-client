@@ -13,7 +13,7 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { type Student } from '@/data/api/fs-manager/students-data';
+import { StudentType } from 'store/fs-manager/types';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -98,10 +98,10 @@ export const getColumns = ({
     width: 250,
     hidden: 'student',
 
-    render: (_: string, row: Student) => (
+    render: (_: string, row: any) => (
       <AvatarCard
         src={row.avatar}
-        name={row.first_name + ' ' + row.last_name}
+        name={row.firstName + ' ' + row.lastName}
         description={`ID: ${row.id}`}
       />
     ),

@@ -61,7 +61,7 @@ const View = ({ student, className }: ViewProps) => {
               className
             )}
           >
-            <StudentEditHeader />
+            <StudentEditHeader/>
             <StudentEditBody />
             <StudentEditFooter isLoading={isLoading} />
           </form>

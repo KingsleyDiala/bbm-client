@@ -56,7 +56,7 @@ function View({ closeModal }: { closeModal: () => void }) {
       >
         <StudentDetailsHeader />
         <StudentDetailsBody closeModal={closeModal} />
-        <Footer studentId='38923030382' />
+        <Footer />
       </div>
     </>
   );

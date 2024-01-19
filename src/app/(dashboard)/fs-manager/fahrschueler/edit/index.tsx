@@ -1,9 +1,8 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
-import { useClickAway } from '@/hooks/use-click-away';
 import View from '../edit/components/container';
 
 const EditStudentModal = () => {
@@ -14,6 +13,7 @@ const EditStudentModal = () => {
   const url =
     params['id'] &&
     routes.fsManager.fahrschueler.edit((params['id'][0] as string) || '');
+  
 
   useEffect(() => {
     if (pathname === url) {

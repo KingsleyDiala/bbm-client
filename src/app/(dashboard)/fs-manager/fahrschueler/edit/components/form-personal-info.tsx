@@ -9,6 +9,7 @@ import QuillLoader from '@/components/loader/quill-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { CountryInfo } from '@/data/api/types';
 import { germanLanguageOption, salutationOption, titleOption } from './form-select-data';
+import { StudentType } from 'store/fs-manager/types';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
@@ -22,9 +23,11 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function PersonalInfoSection({
   className,
   countries = [],
+  student,
 }: {
   className?: string;
   countries?: CountryInfo[];
+  student: StudentType | undefined;
 }) {
   const {
     register,

@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
+import useFsManagerStore from 'store/fs-manager';
+import { invoiceData } from '@/data/invoice-data';
+import { StudentType } from 'store/fs-manager/types';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 // Dynamic imports
 const FilterElement = dynamic(
   () => import('@/app/shared/student/student-list/filter-element'),
@@ -16,6 +20,44 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
+export default function StudentsTable() {
+  const store = useFsManagerStore();
+  const students = store.students;
+  const loading = store.isStudentLoading;
+
+
+  useEffect(() => {
+    if (students?.length > 0) {
+      students.forEach((student: any) => {
+        // Random number to 35
+        const random = Math.floor(Math.random() * 35 + 1);
+        student.amount = invoiceData[random].amount;
+        student.avatar = invoiceData[random].avatar;
+        student.status = invoiceData[random].status;
+        student.class = student.class[0];
+        student.name = student.firstName + ' ' + student.lastName;
+      });
+    }
+  }, [loading]);
+
+  if (loading) {
+    return (
+      <div className='h-[80%] w-full flex justify-center items-center gap-5'>
+        <LoadingSpinner />
+        <p>
+          Loading students...
+        </p>
+      </div>
+    );
+  }
+  
+  return (
+    <>
+      <StudentsList data={students} />
+    </>
+  );
+}
+
 
 const filterState = {
   amount: ['', ''],
@@ -24,7 +66,7 @@ const filterState = {
   status: '',
 };
 
-export default function StudentsTable({ data = [] }: { data: any[] }) {
+function StudentsList({data}: {data: StudentType[]}) {
   const [pageSize, setPageSize] = useState(25);
 
   const onHeaderCellClick = (value: string) => ({

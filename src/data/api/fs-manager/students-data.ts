@@ -8,11 +8,16 @@ export const studentsData = {
     return response;
   },
   getOne: async (id: string, params?: any) => {
-    const response = await api.get(`${process.env.API_URL}/students/student/${id}`, params);
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/student/?id=${id}`, params
+    );
     return response;
   },
   create: async (data: any) => {
-    const response = await api.create(`${process.env.API_URL}/students`, data);
+    const response = await api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/students`,
+      data
+    );
     return response;
   },
   update: async (id: string, data: any) => {
@@ -23,7 +28,9 @@ export const studentsData = {
     return response;
   },
   delete: async (id: string) => {
-    const response = await api.delete(`${process.env.API_URL}/students/student/${id}`);
+    const response = await api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/students/student/${id}`
+    );
     return response;
   },
 };
