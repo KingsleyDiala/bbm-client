@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -20,7 +20,6 @@ import { useMutation } from 'react-query';
 import { branchesData } from '@/data/fahrschule/branches-data';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
-import { useClickAway } from '@/hooks/use-click-away';
 
 
 export default function AddBranchModalView() {
@@ -29,12 +28,6 @@ export default function AddBranchModalView() {
   const [isLoading, setLoading] = useState(false);
   const store = useBranchStore();
   const router = useRouter();
-  const ref = useRef(null);
-
-  useClickAway(ref, () => {
-    // Go back to previous page
-    router.push(routes.fsManager.stammdaten.branches.page);
-  });
 
   // Use to make api post request to crate new branch
   const mutate = useMutation(branchesData.create, {
@@ -58,7 +51,7 @@ export default function AddBranchModalView() {
       await mutate.mutateAsync(data);
 
       setLoading(false);
-      closeModal();
+      router.push(routes.fsManager.stammdaten.branches.page);
       toast.success(
         <Text as="b" className="font-semibold">
           Branch successfully created and added!
@@ -76,7 +69,7 @@ export default function AddBranchModalView() {
   };
 
   return (
-    <div ref={ref} className="m-auto p-6">
+    <div className="m-auto p-6 w-full">
       <Title as="h3" className="mb-6 text-lg">
         Add New Branch
       </Title>

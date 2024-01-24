@@ -5,6 +5,7 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 import AuthProvider from '@/app/api/auth/[...nextauth]/auth-provider';
 import GlobalDrawer from '@/app/shared/drawer-views/container';
 import GlobalModal from '@/app/shared/modal-views/container';
+import CustomGlobalModal from '@/app/shared/modal-views/container-custom';
 import { ThemeProvider } from '@/app/shared/theme-provider';
 import { siteConfig } from '@/config/site.config';
 import { inter, lexendDeca } from '@/app/fonts';
@@ -53,6 +54,7 @@ export default async function RootLayout({
               <Toaster />
               <GlobalDrawer />
               <GlobalModal />
+              <CustomGlobalModal />
             </ThemeProvider>
           </AppProviders>
         </AuthProvider>

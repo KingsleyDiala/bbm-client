@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import BranchTable from './branches-data-display/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
-import { useModal } from '@/app/shared/modal-views/use-modal';
+import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
@@ -62,6 +62,7 @@ export default function BranchesView() {
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
+
   if (isLoading) {
     return (
       <div className='w-full h-[80vh] flex items-center justify-center'>
@@ -69,6 +70,7 @@ export default function BranchesView() {
       </div>
     );
   }
+
 
   if (error) {
     console.log(error);

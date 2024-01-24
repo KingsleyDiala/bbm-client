@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -21,7 +21,6 @@ import { useMutation } from 'react-query';
 import { Branch, branchesData } from '@/data/fahrschule/branches-data';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { useClickAway } from '@/hooks/use-click-away';
 
 export default function EditBranchModalView() {
   const { closeModal } = useModal();
@@ -31,12 +30,6 @@ export default function EditBranchModalView() {
   const store = useBranchStore();
   const params = useParams();
   const router = useRouter();
-  const ref = useRef(null);
-
-  useClickAway(ref, () => {
-    // Go back to previous page
-    router.push(routes.fsManager.stammdaten.branches.page);
-  });
 
   // Use to make api post request to crate new branch
   const mutate = useMutation(branchesData.update, {
@@ -66,7 +59,7 @@ export default function EditBranchModalView() {
       await mutate.mutateAsync({...data, id});
 
       setLoading(false);
-      closeModal();
+      router.push(routes.fsManager.stammdaten.branches.page);
       toast.success(
         <Text as="b" className="font-semibold">
           Branch successfully Updated!
@@ -93,7 +86,7 @@ export default function EditBranchModalView() {
   }
 
   return (
-    <div ref={ref} className="m-auto p-6">
+    <div className="m-auto p-6 w-full">
       <Title as="h3" className="mb-6 text-lg">
         Edit Branch
       </Title>

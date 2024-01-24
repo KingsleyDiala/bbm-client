@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { Modal } from '@/components/ui/modal';
 import { useModal } from './use-modal';
-import {Modal as Modals, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, useDisclosure} from "@nextui-org/react";
 
 export default function GlobalModal() {
   const { isOpen, view, closeModal, customSize } = useModal();
