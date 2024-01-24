@@ -36,12 +36,15 @@ export default function MasterPageLayout({
   const store = useBranchStore();
 
   async function fetchBranches() {
+    store.setIsBranchLoading(true);
     await branchesData.getAll()
       .then((response) => {
         store.setBranches(response.data);
+        store.setIsBranchLoading(false);
       })
       .catch((error) => {
         store.setBranchError(error);
+        store.setIsBranchLoading(false);
       });
   }
 

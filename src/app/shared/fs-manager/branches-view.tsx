@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import BranchTable from './branch-list/table';
+import BranchTable from './branches-data-display/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -12,7 +12,6 @@ import useBranchStore from 'store/fs-manager/branch-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import { identity } from 'lodash';
 
 const AddBranchModalView = dynamic(() => import('./modal/add-branch'));
 const EditBranchModalView = dynamic(() => import('./modal/edit-branch'));

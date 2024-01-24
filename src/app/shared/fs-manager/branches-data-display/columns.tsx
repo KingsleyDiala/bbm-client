@@ -8,10 +8,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import DeletePopover from '@/app/shared/delete-popover';
-import { PiHouseBold } from 'react-icons/pi';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
-import Link from 'next/link';
+import { PiBuildingsLight } from 'react-icons/pi';
 
 const statusColors = {
   false: '',
@@ -70,15 +67,15 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'id',
     width: 400,
-    render: (name: any) => (
+    render: (_: string, row: any) => (
       <div className="flex items-center">
-        <PiHouseBold className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <PiBuildingsLight className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title
             as="h6"
             className="mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium"
           >
-            {name}
+            {row?.name}
           </Title>
         </div>
       </div>

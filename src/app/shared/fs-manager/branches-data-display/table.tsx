@@ -15,6 +15,7 @@ import { branchesData } from '@/data/fahrschule/branches-data';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useBranchStore from 'store/fs-manager/branch-store';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 const BranchTable = ({
   className,
@@ -108,6 +109,14 @@ const BranchTable = ({
       selectedData,
       'Id,Name,Address,IsActive,Postcode, City, Country',
       `Filialen_${selectedData.length}`
+    );
+  }
+
+  if (store.isBranchLoading) {
+    return (
+      <div className='w-full h-[400px] flex items-center justify-center'>
+        <LoadingSpinner />
+      </div>
     );
   }
 

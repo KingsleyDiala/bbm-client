@@ -35,7 +35,7 @@ export default function EditBranchModalView() {
 
   useClickAway(ref, () => {
     // Go back to previous page
-    router.push(routes.fsManager.fahrschueler.dashboard);
+    router.push(routes.fsManager.stammdaten.branches.page);
   });
 
   // Use to make api post request to crate new branch
