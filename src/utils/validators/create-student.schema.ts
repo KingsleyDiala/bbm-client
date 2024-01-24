@@ -15,14 +15,13 @@ export const studentFormSchema = z.object({
   postcode: z.coerce.number().min(5, { message: messages.postCodeIsRequired }),
   city: z.string().min(1, { message: messages.cityIsRequired }),
   country: z.string().min(1, { message: messages.countryIsRequired }),
-  birthday: z
-    .date()
-    .min(new Date('1900-01-01T23:00:00.000Z'), {
-      message: messages.birthDateIsRequired,
-    }),
+  birthday: z.date().min(new Date('1900-01-01T23:00:00.000Z'), {
+    message: messages.birthDateIsRequired,
+  }),
   placeOfBirth: z.string().min(1, { message: messages.placeOfBirthIsRequired }),
   language: z.string().min(1, { message: messages.languageIsRequired }),
-  additionalInfo: z.string().optional(),
+  extraPersonalInfo: z.string().optional(),
+  extraTrainingInfo: z.string().optional(),
 
   // Training Info
   branch: z.string().min(1, { message: messages.branchIsRequired }),

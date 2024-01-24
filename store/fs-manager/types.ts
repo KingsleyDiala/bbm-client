@@ -28,16 +28,21 @@ export interface StudentType {
   lastName: string;
   middleName: string;
   gender: string;
+  country: string;
   birthday: string;
   email: string;
   telephone: string;
   address: string;
   city: string;
+  total: string;
+  paid: string;
+  balance: string;
   postcode: string;
   registeredAt?: string; // DateTime?
   branch?: string;
   placeOfBirth?: string;
   salutation?: string;
+  expirationDate?: string; // DateTime?
   title?: string;
   issueType?: string;
   course?: string;

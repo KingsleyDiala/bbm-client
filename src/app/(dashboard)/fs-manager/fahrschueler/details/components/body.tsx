@@ -39,7 +39,7 @@ const StudentDetailsBody = ({ closeModal }: { closeModal: () => void }) => {
       <div className="mb-5 flex h-fit w-full justify-center gap-5">
         <div className="flex h-fit  w-[350px] flex-col items-center gap-5">
           <ProfileCard buttonAction={closeModal} student={student} />
-          <Payments />
+          <Payments student={student} />
         </div>
         <div className="flex w-full h-fit flex-col items-center gap-5">
           <PersonalInformation student={student} />

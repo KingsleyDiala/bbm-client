@@ -11,6 +11,7 @@ import useFsManagerStore from 'store/fs-manager';
 import { invoiceData } from '@/data/invoice-data';
 import { StudentType } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { Empty, EmptyProductBoxIcon } from 'rizzui';
 // Dynamic imports
 const FilterElement = dynamic(
   () => import('@/app/shared/student/student-list/filter-element'),
@@ -21,9 +22,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 export default function StudentsTable() {
+  // Initialize the get values from store
   const store = useFsManagerStore();
   const students = store.students;
   const loading = store.isStudentLoading;
+  const error = store.studentError;
 
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export default function StudentsTable() {
         student.amount = invoiceData[random].amount;
         student.avatar = invoiceData[random].avatar;
         student.status = invoiceData[random].status;
-        student.class = student.class[0];
+        student.class = "B";
         student.name = student.firstName + ' ' + student.lastName;
       });
     }
@@ -47,6 +50,14 @@ export default function StudentsTable() {
         <p>
           Loading students...
         </p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex h-[80%] w-full items-center justify-center gap-5">
+        <Empty image={<EmptyProductBoxIcon />} text="Error fetching students." />;
       </div>
     );
   }

@@ -1,14 +1,13 @@
 'use client'
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
 import TrainingInfoSection from './form-training-info';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import { externalAPI } from '@/data/api';
 import { InstructorData } from '@/data/api/fs-manager/instructor-data';
-import { studentsData } from '@/data/api/fs-manager/students-data';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty } from 'rizzui';
 import useFsManagerStore from 'store/fs-manager';
@@ -18,24 +17,38 @@ import { StudentType } from 'store/fs-manager/types';
 const StudentEditBody = () => {
   // Get id from Url
   const param = useParams();
-  const id = param?.id ? param?.id[0] : '';
+  const [id, setId] = useState<string>('');
+  const store = useFsManagerStore();
+  const clientQuery = useQueryClient();
+
   // Get students from store using id
   const student: StudentType | undefined = useFsManagerStore((state) =>
     state?.students?.find((student) => student.id === id)
   );
 
+  useEffect(() => {
+    if (param['id']) {
+      setId(param['id'][0] as string);
+    }
+  }, [param]);
+
   const {
     data,
     isLoading,
     error,
-  }: { data: any; isLoading: boolean; error: any } = useQuery('countries', {
+  }: { data: any; isLoading: boolean; error: any } = useQuery('formValues', {
     queryFn: async () => {
       const countries = await externalAPI.getCountries();
-      const instructors = await InstructorData.getAll();
+      const instructors = !store.instructors.length ? await InstructorData.getAll() : store.instructors;
       return { countries, instructors };
     },
     retry: 3,
     refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    onSuccess: () => {
+      clientQuery.setQueryData('formValues', data);
+    },
   });
 
 
@@ -55,8 +68,6 @@ const StudentEditBody = () => {
       </div>
     );
   }
-
-  console.log(student);
 
   return (
     <SimpleBar className="relative h-[calc(100%-160px)] w-full">

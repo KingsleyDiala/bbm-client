@@ -24,6 +24,7 @@ type FormProps<TFormValues extends FieldValues> = {
   resetValues?: any | null;
   className?: string;
   setError?: any;
+  defaultValues?: any;
 };
 
 export const Form = <
@@ -38,11 +39,13 @@ export const Form = <
   resetValues,
   className,
   setError,
+  defaultValues,
   ...formProps
 }: FormProps<TFormValues>) => {
   const methods = useForm<TFormValues>({
     ...useFormProps,
     ...(validationSchema && { resolver: zodResolver(validationSchema) }),
+    defaultValues: defaultValues,
   });
 
   useEffect(() => {

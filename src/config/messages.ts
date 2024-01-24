@@ -99,4 +99,11 @@ export const messages = {
   tuvIsRequired: 'TUV is required',
   eyeAidIsRequired: 'Eye aid is required',
   studentImageIsRequired: 'Student image is required',
+  // Branch Form
+  branchNameIsRequired: 'Branch name is required',
+  branchAddressIsRequired: 'Branch address is required',
+  branchPostCodeIsRequired: 'Branch post code is required',
+  branchCityIsRequired: 'Branch city is required',
+  branchCountryIsRequired: 'Branch country is required',
+  branchStatusIsRequired: 'Branch status is required',
 };

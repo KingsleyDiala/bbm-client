@@ -52,7 +52,7 @@ const View = ({ student, className }: ViewProps) => {
 
   return (
     <>
-      <div ref={ref} className="">
+      <div ref={ref} >
         <FormProvider {...methods}>
           <form
             onSubmit={methods.handleSubmit(onSubmit)}

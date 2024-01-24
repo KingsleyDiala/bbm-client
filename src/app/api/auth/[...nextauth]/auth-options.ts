@@ -2,7 +2,6 @@ import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { pagesOptions } from './pages-options';
 import { ApiCore } from '@/utils/api-core';
-import { toCamelCase } from '@/utils/toCamelCase';
 
 const api = new ApiCore();
 
@@ -62,8 +61,7 @@ export const authOptions: NextAuthOptions = {
           });
           // If no error and we have user data, return it
           if (response.status === 200) {
-            const convertedUser = toCamelCase(response.data);
-            return convertedUser;
+            return response.data;
           } else {
             return null;
           }

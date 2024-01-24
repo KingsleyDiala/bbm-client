@@ -4,8 +4,8 @@ import { StudentType } from './types';
 export interface FsManagerStateType {
   students: StudentType[];
   isStudentLoading: boolean;
-  error: string | null;
-  setError: (error: string | null) => void;
+  studentError: string | null;
+  setStudentError: (error: string | null) => void;
   setIsStudentLoading: (isLoading: boolean) => void;
   setStudents: (students: StudentType[]) => void;
   addStudent: (student: StudentType) => void;
@@ -23,8 +23,8 @@ export interface FsManagerStateType {
 const useFsManagerStore = create<FsManagerStateType>((set) => ({
   students: [],
   isStudentLoading: false,
-  error: null,
-  setError: (error) => set({ error }),
+  studentError: null,
+  setStudentError: (error) => set({ studentError: error }),
   setIsStudentLoading: (isLoading) => set({ isStudentLoading: isLoading }),
   setStudents: (students) => set({ students }),
   addStudent: (student) =>

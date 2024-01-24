@@ -20,7 +20,7 @@ export function defaultValues(student?: CreateStudentInput) {
       : undefined,
     placeOfBirth: student?.placeOfBirth ?? '',
     language: student?.language ?? '',
-    additionalInfo: student?.additionalInfo ?? '',
+    extraPersonalInfo: student?.extraPersonalInfo ?? '',
 
     // Training Info
     branch: student?.branch ?? '',
@@ -42,5 +42,6 @@ export function defaultValues(student?: CreateStudentInput) {
     tuv: student?.tuv ?? '',
     eyeAid: student?.eyeAid ?? false,
     studentImage: student?.studentImage ?? [],
+    extraTrainingInfo: student?.extraTrainingInfo ?? '',
   };
 }

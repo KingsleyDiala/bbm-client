@@ -309,7 +309,7 @@ export default function TrainingInfoSection({
 
       <Controller
         control={control}
-        name="trainingInfo"
+        name="extraTrainingInfo"
         render={({ field: { onChange, value } }) => (
           <QuillEditor
             value={value}

@@ -6,27 +6,19 @@ type ModalTypes = {
   view: React.ReactNode;
   isOpen: boolean;
   customSize?: string;
-  onClose?: () => void;
 };
 
 const modalAtom = atom<ModalTypes>({
   isOpen: false,
   view: null,
   customSize: '320px',
-  onClose: undefined,
 });
 
 export function useModal() {
   const state = useAtomValue(modalAtom);
   const setState = useSetAtom(modalAtom);
 
-  const openModal = ({
-    view,
-    customSize,
-  }: {
-    view: React.ReactNode;
-    customSize?: string;
-  }) => {
+  const openModal = ({ view, customSize, }: { view: React.ReactNode; customSize?: string; }) => {
     setState({
       ...state,
       isOpen: true,
@@ -36,11 +28,7 @@ export function useModal() {
   };
 
   const closeModal = () => {
-    setState({
-      ...state,
-      isOpen: false,
-      onClose: undefined,
-    });
+    setState((prev) => ({ ...prev, isOpen: false }));
   };
 
   return {

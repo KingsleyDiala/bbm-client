@@ -244,7 +244,7 @@ export default function PersonalInfoSection({
 
       <Controller
         control={control}
-        name="personalInfo"
+        name="extraPersonalInfo"
         render={({ field: { onChange, value } }) => (
           <QuillEditor
             value={value}

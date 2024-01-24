@@ -62,7 +62,7 @@ const Exams = () => {
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Exams</h2>
+              <h2>Tests</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''

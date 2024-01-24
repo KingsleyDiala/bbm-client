@@ -242,6 +242,11 @@ export function useTable<T extends AnyObject>(
     handlePaginate(1);
   }, [isFiltered, searchTerm]);
 
+  // Set Data state when initialData changes
+  useEffect(() => {
+    setData(initialData);
+  },[initialData])
+
   // useTable returns
   return {
     isLoading,

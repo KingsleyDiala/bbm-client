@@ -1,7 +1,8 @@
 
 import { CreateStudentInput } from '@/utils/validators/create-student.schema';
+import { StudentType } from 'store/fs-manager/types';
 
-export function defaultValues(student?: CreateStudentInput) {
+export function defaultValues(student?: any) {
   return {
     // Personal Info
     salutation: student?.salutation ?? '',
@@ -10,8 +11,8 @@ export function defaultValues(student?: CreateStudentInput) {
     lastName: student?.lastName ?? '',
     middleName: student?.middleName ?? '',
     email: student?.email ?? '',
-    phone: student?.phone ?? undefined,
-    street: student?.street ?? '',
+    phone: student?.telephone ?? undefined,
+    street: student?.address ?? '',
     postcode: student?.postcode ?? undefined,
     city: student?.city ?? '',
     country: student?.country ?? '',
@@ -20,27 +21,28 @@ export function defaultValues(student?: CreateStudentInput) {
       : undefined,
     placeOfBirth: student?.placeOfBirth ?? '',
     language: student?.language ?? '',
-    additionalInfo: student?.additionalInfo ?? '',
+    extraPersonalInfo: student?.extraPersonalInfo ?? '',
+    extraTrainingInfo: student?.extraTrainingInfo ?? '',
 
     // Training Info
     branch: student?.branch ?? '',
-    registrationDate: student?.registrationDate
-      ? new Date(student.registrationDate)
+    registrationDate: student?.registeredAt
+      ? new Date(student.registeredAt)
       : Date.now(),
-    class: student?.class ?? '',
+    class:  '',
     issueType: student?.issueType ?? '',
     course: student?.course ?? '',
     priceList: student?.priceList ?? '',
-    paymentMethod: student?.paymentMethod ?? '',
-    costBearer: student?.costBearer ?? '',
-    drivingInstructor: student?.drivingInstructor ?? '',
+    paymentMethod: student?.paymentMethods ?? '',
+    costBearer: student?.benefactors ?? '',
+    drivingInstructor: student?.instructors ?? '',
     applicationDate: student?.applicationDate
       ? new Date(student.applicationDate)
       : undefined,
-    returnNo: student?.returnNo ?? '',
+    returnNo: student?.returnNumber ?? '',
     testCenter: student?.testCenter ?? '',
     tuv: student?.tuv ?? '',
     eyeAid: student?.eyeAid ?? false,
-    studentImage: student?.studentImage ?? [],
+    studentImage:  [],
   };
 }

@@ -8,7 +8,6 @@ export const routes = {
       details: (id: string) => `/fs-manager/fahrschueler/${id}`,
       edit: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
     },
-    fahrschuelerEdit: (id: string) => `/fs-manager/fahrschueler/${id}/edit`,
     fahrlehrer: '/fs-manager/fahrlehrer',
     fahrzeuge: '/fs-manager/fahrzeuge',
     weiterbildung: '/fs-manager/weiterbildung',
@@ -18,7 +17,14 @@ export const routes = {
     erfassung: '/fs-manager/erfassung',
     dataSuite: '/fs-manager/datasuite',
     finSuite: '/fs-manager/finsuite',
-    stammdaten: '/fs-manager/stammdaten',
+    stammdaten: {
+      page: '/fs-manager/stammdaten',
+      branches: {
+        page: '/fs-manager/stammdaten/filialen',
+        create: '/fs-manager/stammdaten/filialen/anlegen',
+        edit: (id: string) => `/fs-manager/stammdaten/filialen/${id}/bearbeiten`,
+      },
+    },
   },
   eCommerce: {
     dashboard: '/ecommerce',

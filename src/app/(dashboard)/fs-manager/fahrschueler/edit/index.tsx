@@ -4,28 +4,57 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from '../edit/components/container';
+import { useQuery, useQueryClient } from 'react-query';
+import { InstructorData } from '@/data/api/fs-manager/instructor-data';
+import useFsManagerStore from 'store/fs-manager';
+
 
 const EditStudentModal = () => {
   const { openModal } = useModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
-  const url =
-    params['id'] &&
-    routes.fsManager.fahrschueler.edit((params['id'][0] as string) || '');
+  const store = useFsManagerStore();
+  const clientQuery = useQueryClient();
+  const [id, setId] = useState<string>('');
+
+  const student: any = store?.students?.find((student: any) => student.id === id);
   
+  const {
+    data,
+    isLoading,
+    error,
+  }: { data: any; isLoading: boolean; error: any } = useQuery('formValues', {
+    queryFn: async () => {
+      const instructors = !store.instructors.length ? await InstructorData.getAll() : store.instructors;
+      return { instructors };
+    },
+    retry: 3,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    onSuccess: () => {
+      clientQuery.setQueryData('formValues', data);
+    },
+  });
 
   useEffect(() => {
-    if (pathname === url) {
+    if (params['id']) {
+      setId(params['id'][0]);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (pathname === routes.fsManager.fahrschueler.edit(id)) {
       setShouldOpenModal(true);
     } else {
       setShouldOpenModal(false);
     }
-  }, [pathname]);
+  }, [pathname, id]);
 
   useEffect(() => {
     if (shouldOpenModal) {
-      openModal({ view: <View />, customSize: '1720px' });
+      openModal({ view: <View student={student} />, customSize: '1720px', });
     }
   }, [params, shouldOpenModal]);
 

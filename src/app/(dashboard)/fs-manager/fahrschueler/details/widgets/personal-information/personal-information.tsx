@@ -85,7 +85,7 @@ const PersonalInformation = ({ student }:{student: StudentType | undefined}) => 
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">Country:</h5>
-                  <p className="text-sm">Germany</p>
+                  <p className="text-sm">{student?.country}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">Language:</h5>
@@ -107,17 +107,22 @@ const PersonalInformation = ({ student }:{student: StudentType | undefined}) => 
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Expiration:
                   </h5>
-                  <p className="text-sm">02.12.23</p>
+                  <p className="text-sm">
+                    {' '}
+                    {student?.expirationDate || '02.12.23'}
+                  </p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Testing center:
                   </h5>
-                  <p className="text-sm">Erfurt</p>
+                  <p className="text-sm">{student?.testCenter || 'Erfurt'}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">TÜV:</h5>
-                  <p className="text-sm">Niederlassung Erfurt</p>
+                  <p className="text-sm">
+                    Niederlassung Erfurt {student?.testCenter || 'Erfurt'}
+                  </p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">
@@ -126,8 +131,17 @@ const PersonalInformation = ({ student }:{student: StudentType | undefined}) => 
                   <p className="text-sm">{student?.eyeAid ? 'Yes' : 'No'}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Info:</h5>
-                  <p className="text-sm">Here is a short info.</p>
+                  <h5 className="h-fit w-[30%] text-sm font-bold">Info 1:</h5>
+                  <p className="text-sm">
+                    {student?.extraPersonalInfo || 'Here is a short info.'}
+                  </p>
+                </div>
+                <div className="relative flex w-[30%] items-center">
+                  <h5 className="h-fit w-[30%] text-sm font-bold">Info 2:</h5>
+                  <p className="text-sm">
+                    {student?.extraTrainingInfo ||
+                      'Here is another short info.'}
+                  </p>
                 </div>
               </div>
             </Disclosure.Panel>

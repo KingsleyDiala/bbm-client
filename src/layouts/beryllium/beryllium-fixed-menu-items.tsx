@@ -164,7 +164,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Stammdaten',
-            href: routes.fsManager.stammdaten,
+            href: routes.fsManager.stammdaten.page,
           },
         ],
       },
