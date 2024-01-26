@@ -1,40 +1,36 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import { Text, Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import SelectBox from '@/components/ui/select';
 import useCountriesStore from 'store/countries-store';
-import { routes } from '@/config/routes';
 import {
-  addBrachInput,
-  addBranchSchema,
-} from '@/utils/validators/branch-schema';
+  addClassInput,
+  addClassSchema,
+} from '@/utils/validators/class-schema';
 import { Switch } from '@/components/ui/switch';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useClassStore from 'store/fs-manager/class-store';
 import { useMutation } from 'react-query';
-import { Branch, branchesData } from '@/data/fahrschule/branches-data';
-import { useParams, useRouter } from 'next/navigation';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { classesData } from '@/data/fahrschule/classes-data';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
 
-export default function EditBranchModalView() {
-  const { closeModal } = useModal();
+
+export default function AddClassModalView() {
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
-  const [id, setId] = useState<string>('');
-  const store = useBranchStore();
-  const params = useParams();
+  const store = useClassStore();
   const router = useRouter();
 
-  // Use to make api post request to crate new branch
-  const mutate = useMutation(branchesData.update, {
+  // Use to make api post request to crate new class
+  const mutate = useMutation(classesData.create, {
     onSuccess: (data) => {
-      store.updateBranch(data?.data);
+      store.addClass(data?.data);
     },
     onError: (error: any) => {
       console.log('error:', error);
@@ -43,26 +39,20 @@ export default function EditBranchModalView() {
           {error?.message}
         </Text>
       );
-    },
+    }
   });
 
-  useEffect(() => {
-    if (params['id']) {
-      setId(params['id'][0]);
-    }
-  }, [params]);
-
-  const onSubmit: SubmitHandler<addBrachInput> = async (data) => {
+  const onSubmit: SubmitHandler<addClassInput> = async (data) => {
     try {
       setLoading(true);
 
-      await mutate.mutateAsync({...data, id});
+      await mutate.mutateAsync(data);
 
       setLoading(false);
-      router.push(routes.fsManager.stammdaten.branches.page);
+      router.push(routes.fsManager.stammdaten.classes.page);
       toast.success(
         <Text as="b" className="font-semibold">
-          Branch successfully Updated!
+          Class successfully created and added!
         </Text>
       );
     } catch (error: any) {
@@ -73,49 +63,38 @@ export default function EditBranchModalView() {
       );
       setLoading(false);
     }
+
   };
 
-  const branch: Branch | any = store.getBranch(id);
-
-  if (!branch) {
-    return (
-      <div className="w-full h-[400px] flex items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
   return (
-    <div className="m-auto p-6 w-full">
+    <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Edit Branch
+        Add New Class
       </Title>
-      <Form<addBrachInput>
-        validationSchema={addBranchSchema}
+      <Form<addClassInput>
+        validationSchema={addClassSchema}
         resetValues={reset}
         onSubmit={onSubmit}
         defaultValues={{
-          name: branch?.name,
-          address: branch?.address,
-          postcode: branch?.postcode,
-          city: branch?.city,
-          country: branch?.country,
-          is_active: branch?.isActive,
+          name: null,
+          category: null,
+          description: '',
+          is_active: true,
         }}
       >
         {({ register, control, formState: { errors } }) => (
           <>
-            <BranchForm control={control} register={register} errors={errors} />
+            <ClassForm control={control} register={register} errors={errors} />
             <div className="mt-8 flex justify-end gap-3">
               <Button
                 className="w-auto"
                 variant="outline"
-                onClick={() => router.push(routes.fsManager.stammdaten.branches.page)}
+                onClick={() => router.push(routes.fsManager.stammdaten.classes.page)}
               >
                 Cancel
               </Button>
               <Button type="submit" isLoading={isLoading} className="w-auto">
-                Save
+                Add Class
               </Button>
             </div>
           </>
@@ -125,8 +104,22 @@ export default function EditBranchModalView() {
   );
 }
 
-export function BranchForm({ register, control, errors }: any) {
+export function ClassForm({ register, control, errors }: any) {
   const store = useCountriesStore();
+
+  // Class categories
+  const categories: any = [
+    { value: 'Motorrad', label: 'Motorrad' },
+    { value: 'PKW', label: 'PKW' },
+    { value: 'LKW', label: 'LKW' },
+    { value: 'Bus', label: 'Bus' },
+    { value: 'Traktor', label: 'Traktor' },
+    { value: 'Seminar', label: 'Seminar' },
+    { value: 'Qualifikation', label: 'Qualifikation' },
+    { value: 'Boot', label: 'Boot' },
+    { value: 'Drohne', label: 'Drohne' },
+    { value: 'Sonstiges', label: 'Sonstiges' },
+  ];
 
   return (
     <div className="flex flex-col gap-4 text-gray-700">
@@ -135,52 +128,32 @@ export function BranchForm({ register, control, errors }: any) {
         type="text"
         label="Name"
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Brach Name"
+        placeholder="Class name"
         {...register('name')}
         error={errors?.name?.message}
       />
       <Input
         autoComplete="off"
         type="text"
-        label="Address"
+        label="Description (optional)"
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Branch Address"
-        {...register('address')}
+        placeholder="Class description"
+        {...register('description')}
+        maxLength={100}
         error={errors?.address?.message}
       />
-      <div className="flex flex-col gap-4 xs:flex-row xs:items-center">
-        <Input
-          autoComplete="off"
-          type="text"
-          label="Postcode"
-          placeholder="Postal Code"
-          labelClassName="text-sm font-medium text-gray-900"
-          {...register('postcode')}
-          error={errors?.postcode?.message}
-          className="flex-grow"
-        />
-        <Input
-          autoComplete="off"
-          type="text"
-          label="City"
-          placeholder="City"
-          labelClassName="text-sm font-medium text-gray-900"
-          {...register('city')}
-          error={errors?.city?.message}
-          className="flex-grow"
-        />
-      </div>
       <Controller
         control={control}
-        name="country"
+        name="category"
         render={({ field: { onChange, value } }) => (
           <SelectBox
-            name="country"
-            label="Country"
+            name="category"
+            label="Category"
+            dropdownClassName='w-full h-[230px]'
             labelClassName="text-sm font-medium text-gray-900"
             // @ts-ignore
-            placeholder="Select Country"
-            options={store.countries as any}
+            placeholder="Select category"
+            options={categories}
             onChange={onChange}
             value={value}
             clearable

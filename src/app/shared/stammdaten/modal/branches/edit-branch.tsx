@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import SelectBox from '@/components/ui/select';
 import useCountriesStore from 'store/countries-store';
+import { routes } from '@/config/routes';
 import {
   addBrachInput,
   addBranchSchema,
@@ -17,22 +18,23 @@ import {
 import { Switch } from '@/components/ui/switch';
 import useBranchStore from 'store/fs-manager/branch-store';
 import { useMutation } from 'react-query';
-import { branchesData } from '@/data/fahrschule/branches-data';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
+import { Branch, branchesData } from '@/data/fahrschule/branches-data';
+import { useParams, useRouter } from 'next/navigation';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
-
-export default function AddBranchModalView() {
+export default function EditBranchModalView() {
   const { closeModal } = useModal();
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
+  const [id, setId] = useState<string>('');
   const store = useBranchStore();
+  const params = useParams();
   const router = useRouter();
 
   // Use to make api post request to crate new branch
-  const mutate = useMutation(branchesData.create, {
+  const mutate = useMutation(branchesData.update, {
     onSuccess: (data) => {
-      store.addBranch(data?.data);
+      store.updateBranch(data?.data);
     },
     onError: (error: any) => {
       console.log('error:', error);
@@ -41,20 +43,26 @@ export default function AddBranchModalView() {
           {error?.message}
         </Text>
       );
-    }
+    },
   });
+
+  useEffect(() => {
+    if (params['id']) {
+      setId(params['id'][0]);
+    }
+  }, [params]);
 
   const onSubmit: SubmitHandler<addBrachInput> = async (data) => {
     try {
       setLoading(true);
 
-      await mutate.mutateAsync(data);
+      await mutate.mutateAsync({...data, id});
 
       setLoading(false);
       router.push(routes.fsManager.stammdaten.branches.page);
       toast.success(
         <Text as="b" className="font-semibold">
-          Branch successfully created and added!
+          Branch successfully Updated!
         </Text>
       );
     } catch (error: any) {
@@ -65,25 +73,34 @@ export default function AddBranchModalView() {
       );
       setLoading(false);
     }
-
   };
 
+  const branch: Branch | any = store.getBranch(id);
+
+  if (!branch) {
+    return (
+      <div className="w-full h-[400px] flex items-center justify-center">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
   return (
-    <div className="m-auto p-6 w-full">
+    <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Add New Branch
+        Edit Branch
       </Title>
       <Form<addBrachInput>
         validationSchema={addBranchSchema}
         resetValues={reset}
         onSubmit={onSubmit}
         defaultValues={{
-          name: null,
-          address: null,
-          postcode: null,
-          city: null,
-          country: 'Deutschland',
-          is_active: true,
+          name: branch?.name,
+          address: branch?.address,
+          postcode: branch?.postcode,
+          city: branch?.city,
+          country: branch?.country,
+          is_active: branch?.isActive,
         }}
       >
         {({ register, control, formState: { errors } }) => (
@@ -98,7 +115,7 @@ export default function AddBranchModalView() {
                 Cancel
               </Button>
               <Button type="submit" isLoading={isLoading} className="w-auto">
-                Add Branch
+                Save
               </Button>
             </div>
           </>

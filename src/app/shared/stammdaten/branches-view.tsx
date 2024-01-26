@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import BranchTable from './branches-data-display/table';
+import BranchTable from './branches-table-data/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
@@ -13,8 +13,8 @@ import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 
-const AddBranchModalView = dynamic(() => import('./modal/add-branch'));
-const EditBranchModalView = dynamic(() => import('./modal/edit-branch'));
+const AddBranchModalView = dynamic(() => import('./modal/branches/add-branch'));
+const EditBranchModalView = dynamic(() => import('./modal/branches/edit-branch'));
 
 
 export default function BranchesView() {

@@ -66,7 +66,7 @@ export default function CustomGlobalModal() {
         },
       }}
     >
-      <ModalContent>{view}</ModalContent>
+      <ModalContent className='p-6'>{view}</ModalContent>
     </Modal>
   );
 }

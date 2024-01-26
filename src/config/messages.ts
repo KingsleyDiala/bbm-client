@@ -71,6 +71,7 @@ export const messages = {
   roleNameLengthMin: 'Role name must be at least 3 letters',
   errorSendingEmail: 'Error sending email',
   emailSentSuccessfully: 'Your email has been sent successfully.',
+  maxLength: 'Maximum length reached.',
   // Student Form
   salutationIsRequired: 'Salutation is required',
   titleIsRequired: 'Title is required',
@@ -106,4 +107,7 @@ export const messages = {
   branchCityIsRequired: 'Branch city is required',
   branchCountryIsRequired: 'Branch country is required',
   branchStatusIsRequired: 'Branch status is required',
+  // Class Form
+  classNameIsRequired: 'Class name is required',
+  classCategoryIsRequired: 'Class category is required',
 };

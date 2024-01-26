@@ -22,7 +22,13 @@ export const routes = {
       branches: {
         page: '/fs-manager/stammdaten/filialen',
         create: '/fs-manager/stammdaten/filialen/anlegen',
-        edit: (id: string) => `/fs-manager/stammdaten/filialen/${id}/bearbeiten`,
+        edit: (id: string) =>
+          `/fs-manager/stammdaten/filialen/${id}/bearbeiten`,
+      },
+      classes: {
+        page: '/fs-manager/stammdaten/klassen',
+        create: '/fs-manager/stammdaten/klassen/anlegen',
+        edit: (id: string) => `/fs-manager/stammdaten/klassen/${id}/bearbeiten`,
       },
     },
   },
