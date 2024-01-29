@@ -1,0 +1,163 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { getColumns } from './columns';
+import { useTable } from '@/hooks/use-table';
+import { useColumn } from '@/hooks/use-column';
+import { Button } from '@/components/ui/button';
+import TableFooter from '@/app/shared/table-footer';
+import ControlledTable from '@/components/controlled-table';
+import { exportToCSV } from '@/utils/export-to-csv';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
+import { useMutation } from 'react-query';
+import { classesData } from '@/data/fahrschule/classes-data';
+import toast from 'react-hot-toast';
+import { Text } from 'rizzui';
+import useClassStore from 'store/fs-manager/class-store';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+
+const ClassTable = ({
+  className,
+  data = [],
+}: {
+  className?: string;
+  data: any[];
+}) => {
+  const router = useRouter();
+  const store = useClassStore();
+  const [pageSize, setPageSize] = useState(10);
+  const onHeaderCellClick = (value: string) => ({
+    onClick: () => {
+      handleSort(value);
+    },
+  });
+
+  // Use to make api post request to delete class
+  const mutate = useMutation(classesData.delete, {
+    onSuccess: (data) => {
+      store.removeClass(data?.data?.records);
+      // call handleDelete function to remove deleted class from table
+      handleDelete(data?.data?.records);
+      toast.success(
+        <div>
+          <b>Class deleted successfully</b>
+        </div>
+      );
+    },
+    onError: (error: any) => {
+      console.log('error:', error);
+      toast.error(
+        <Text as="b" className="font-semibold">
+          {error?.message}
+        </Text>
+      );
+    },
+  });
+
+  const onDeleteItem = (id: string | string[]) => {
+    mutate.mutateAsync(id);
+  };
+  const onEditItem = (id: string) => {
+    router.push(routes.fsManager.stammdaten.classes.update(id));
+  };
+
+  const {
+    isLoading,
+    tableData,
+    currentPage,
+    totalItems,
+    handlePaginate,
+    sortConfig,
+    handleSort,
+    selectedRowKeys,
+    setSelectedRowKeys,
+    handleRowSelect,
+    handleSelectAll,
+    handleDelete,
+  } = useTable(data, pageSize, data);
+
+  const columns = useMemo(
+    () =>
+      getColumns({
+        data,
+        sortConfig,
+        checkedItems: selectedRowKeys,
+        onHeaderCellClick,
+        onChecked: handleRowSelect,
+        handleSelectAll,
+        onDeleteItem,
+        onEditItem,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      selectedRowKeys,
+      onHeaderCellClick,
+      sortConfig.key,
+      sortConfig.direction,
+      onDeleteItem,
+      handleRowSelect,
+      handleSelectAll,
+    ]
+  );
+  const { visibleColumns } = useColumn(columns);
+
+  const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
+  function handleExportData() {
+    exportToCSV(
+      selectedData,
+      'Id,Name, Category,Description,IsActive',
+      `Filialen_${selectedData.length}`
+    );
+  }
+
+  if (store.isClassLoading) {
+    return (
+      <div className="flex h-[400px] w-full items-center justify-center">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      <ControlledTable
+        isLoading={isLoading}
+        data={tableData}
+        scroll={{ x: 500, y: 600 }}
+        // @ts-ignore
+        columns={visibleColumns}
+        variant="modern"
+        rowKey={(record) => record.id}
+        className="w-full text-sm"
+        paginatorOptions={{
+          pageSize,
+          setPageSize,
+          total: totalItems,
+          current: currentPage,
+          onChange: (page: number) => handlePaginate(page),
+        }}
+        tableFooter={
+          <TableFooter
+            checkedItems={selectedRowKeys}
+            handleDelete={(ids: string[]) => {
+              setSelectedRowKeys([]);
+              onDeleteItem(ids);
+            }}
+          >
+            <Button
+              size="sm"
+              onClick={() => handleExportData()}
+              className="dark:bg-gray-300 dark:text-gray-800"
+            >
+              Download {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? 'Files' : 'File'}
+            </Button>
+          </TableFooter>
+        }
+      />
+    </div>
+  );
+};
+
+export default ClassTable;

@@ -1,0 +1,26 @@
+import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
+import ForgetPasswordForm from './forgot-password-form';
+import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
+import { routes } from '@/config/routes';
+
+
+export default async function ForgotPassword() {
+  const session = await getServerSession();
+  // Redirect to home if user is authenticated
+  if (session?.user) {
+    redirect(routes.home);
+  }
+  return (
+    <AuthWrapperFour
+      title={
+        <>
+          Having trouble to sign in? <br className="hidden sm:inline-block" />{' '}
+          Reset your password.
+        </>
+      }
+    >
+      <ForgetPasswordForm />
+    </AuthWrapperFour>
+  );
+}
