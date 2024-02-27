@@ -17,7 +17,7 @@ import { Text } from 'rizzui';
 import useBranchStore from 'store/fs-manager/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
-const BranchTable = ({
+const TuvTable = ({
   className,
   data = [],
 }: {
@@ -41,7 +41,7 @@ const BranchTable = ({
       handleDelete(data?.data?.records);
       toast.success(
         <div>
-          <b>Branch deleted successfully</b>
+          <b>TÜV deleted successfully</b>
         </div>
       );
     },
@@ -59,7 +59,7 @@ const BranchTable = ({
     mutate.mutateAsync(id);
   };
   const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.branches.update(id));
+    router.push(routes.fsManager.stammdaten.tuv.update(id));
   };
 
   const {
@@ -159,4 +159,4 @@ const BranchTable = ({
   );
 };
 
-export default BranchTable;
+export default TuvTable;

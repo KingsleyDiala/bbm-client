@@ -110,4 +110,11 @@ export const messages = {
   // Class Form
   classNameIsRequired: 'Class name is required',
   classCategoryIsRequired: 'Class category is required',
+  // TUV Form
+  tuvNameIsRequired: 'TUV name is required',
+  tuvAddressIsRequired: 'TUV address is required',
+  tuvPostCodeIsRequired: 'TUV post code is required',
+  tuvCityIsRequired: 'TUV city is required',
+  tuvCountryIsRequired: 'TUV country is required',
+  tuvStatusIsRequired: 'TUV status is required',
 };

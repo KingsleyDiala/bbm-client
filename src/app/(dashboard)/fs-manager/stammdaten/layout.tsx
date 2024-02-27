@@ -6,10 +6,12 @@ import MasterPageNavigation from '@/app/shared/stammdaten/master-page-navigation
 import { branchesData } from '@/data/fahrschule/branches-data';
 import { classesData } from '@/data/fahrschule/classes-data';
 import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
+import { tuvsData } from '@/data/fahrschule/tuv-data';
 import useBranchStore from 'store/fs-manager/branch-store';
 import useClassesStore from 'store/fs-manager/class-store';
 import usePaymentMethodStore from 'store/fs-manager/payment-methods-store';
 import { useEffect } from 'react';
+import useTuvStore from 'store/fs-manager/tuv-store';
 
 const pageHeader = {
   title: 'Master Page',
@@ -40,6 +42,7 @@ export default function MasterPageLayout({
   const store = useBranchStore();
   const classesStore = useClassesStore();
   const paymentMethodsStore = usePaymentMethodStore();
+  const tuvStore = useTuvStore();
 
   async function fetchBranches() {
     store.setIsBranchLoading(true);
@@ -67,7 +70,7 @@ export default function MasterPageLayout({
         classesStore.setClassError(error);
         classesStore.setIsClassLoading(false);
       });
-  };
+  }
 
   async function fetchPaymentMethods() {
     store.setIsBranchLoading(true);
@@ -81,12 +84,27 @@ export default function MasterPageLayout({
         paymentMethodsStore.setPaymentMethodError(error);
         paymentMethodsStore.setIsPaymentMethodLoading(false);
       });
-  };
+  }
+
+  async function fetchTuvBranches() {
+    tuvStore.setIsTuvLoading(true);
+    await tuvsData
+      .getAll()
+      .then((response) => {
+        tuvStore.setTuvs(response.data);
+        tuvStore.setIsTuvLoading(false);
+      })
+      .catch((error) => {
+        tuvStore.setTuvError(error);
+        tuvStore.setIsTuvLoading(false);
+      });
+  }
 
   useEffect(() => {
     fetchPaymentMethods();
     fetchBranches();
     fetchClasses();
+    fetchTuvBranches();
   }, []);
 
   return (

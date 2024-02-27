@@ -28,12 +28,20 @@ export const routes = {
       classes: {
         index: '/fs-manager/stammdaten/klassen',
         create: '/fs-manager/stammdaten/klassen/anlegen',
-        update: (id: string) => `/fs-manager/stammdaten/klassen/${id}/bearbeiten`,
+        update: (id: string) =>
+          `/fs-manager/stammdaten/klassen/${id}/bearbeiten`,
       },
       paymentMethods: {
         index: '/fs-manager/stammdaten/zahlungsart',
         create: '/fs-manager/stammdaten/zahlungsart/anlegen',
-        update: (id: string) => `/fs-manager/stammdaten/zahlungsart/${id}/bearbeiten`,
+        update: (id: string) =>
+          `/fs-manager/stammdaten/zahlungsart/${id}/bearbeiten`,
+      },
+      tuv: {
+        index: '/fs-manager/stammdaten/tuv',
+        create: '/fs-manager/stammdaten/tuv/anlegen',
+        update: (id: string) =>
+          `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
       },
     },
   },
