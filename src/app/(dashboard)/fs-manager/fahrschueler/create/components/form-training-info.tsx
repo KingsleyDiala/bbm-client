@@ -13,7 +13,6 @@ import {
   costBearersOption,
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
-import { useQueryClient } from 'react-query';
 
 // Types
 import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
@@ -52,7 +51,6 @@ export default function TrainingInfoSection({
 }: Props) {
 
   // Initialize module
-  const queryClient = useQueryClient();
   const branches = useBranchStore((state) => state.branches);
   const classes = useClassStore((state) => state.classes);
   const paymentMethods = usePaymentMethodStore((state) => state.paymentMethods);
@@ -66,7 +64,7 @@ export default function TrainingInfoSection({
   } = useFormContext();
 
   // Convert data to select options
-  function getOptions(data: any) {
+  function getOptions(data: any): SelectOption[] {
     return data.map((item: any) => ({
       value: item.id,
       name: item.name,
@@ -79,17 +77,17 @@ export default function TrainingInfoSection({
   }
 
   // Convert data with firstName and lastName to select options
-  function getUserOptions(data: any) {
-    return data.map((instructor: any) => ({
-      value: instructor.id,
-      name: instructor.firstName + ' ' + instructor.lastName,
-    })).sort((a: any, b: any) => {
-      if (a.name < b.name) {
-        return -1;
-      }
-      return 1;
-    });
-  }
+  // function getUserOptions(data: any): SelectOption[] {
+  //   return data.map((instructor: any) => ({
+  //     value: instructor.id,
+  //     name: instructor.firstName + ' ' + instructor.lastName,
+  //   })).sort((a: any, b: any) => {
+  //     if (a.name < b.name) {
+  //       return -1;
+  //     }
+  //     return 1;
+  //   });
+  // }
   
   // Convert data to select options
   const branchOption = getOptions(branches);

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { type Invoice } from '@/data/invoice-data';
 import { routes } from '@/config/routes';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';

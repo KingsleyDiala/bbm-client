@@ -69,9 +69,7 @@ type Columns = {
 };
 
 export const getColumns = ({
-  sortConfig,
   onDeleteItem,
-  onHeaderCellClick,
 }: Columns) => [
   {
     title: <></>,

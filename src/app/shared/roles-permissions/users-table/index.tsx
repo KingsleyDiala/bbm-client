@@ -4,7 +4,6 @@ import { useCallback, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/roles-permissions/users-table/columns';
 const FilterElement = dynamic(
@@ -78,7 +77,7 @@ export default function UsersTable({ data = [] }: { data: any[] }) {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
+  const { visibleColumns } =
     useColumn(columns);
 
   return (

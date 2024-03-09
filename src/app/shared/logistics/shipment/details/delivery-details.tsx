@@ -90,13 +90,14 @@ export const getColumns = () => [
     dataIndex: 'receiversSignature',
     key: 'receiversSignature',
     width: 300,
+    // @ts-ignore
     render: (receiversSignature: string) => (
       <Image src={signature} alt="clients signature" />
     ),
   },
 ];
 
-export default function DeliveryDetails({ className }: DeliveryDetailsProps) {
+export default function DeliveryDetails({ }: DeliveryDetailsProps) {
   return (
     <BasicTableWidget
       title="Delivery Details"

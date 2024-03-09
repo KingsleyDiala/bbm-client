@@ -32,7 +32,6 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function TrainingInfoSection({
   className,
   instructors = [],
-  student,
 }: {
   className?: string;
   instructors?: InstructorModel[];

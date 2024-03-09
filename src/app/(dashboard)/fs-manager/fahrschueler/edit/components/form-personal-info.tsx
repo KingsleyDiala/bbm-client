@@ -27,7 +27,6 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function PersonalInfoSection({
   className,
   countries = [],
-  student,
 }: {
   className?: string;
   countries?: CountryInfo[];
@@ -172,7 +171,6 @@ export default function PersonalInfoSection({
         name="birthday"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
-          const date = value && new Date(value).toISOString();
           return (
             <DatePicker
               selected={value}

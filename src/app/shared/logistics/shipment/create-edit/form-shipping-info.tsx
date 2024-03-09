@@ -2,7 +2,6 @@ import { Controller, useFormContext } from 'react-hook-form';
 import FormGroup from '@/app/shared/form-group';
 import Select from '@/components/ui/select';
 import NoSSR from '@/components/no-ssr';
-import FileInput from './file-input';
 import {
   offices,
   agencies,

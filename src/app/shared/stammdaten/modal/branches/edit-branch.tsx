@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import { Text, Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 export default function EditBranchModalView() {
-  const { closeModal } = useModal();
+  // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const [id, setId] = useState<string>('');

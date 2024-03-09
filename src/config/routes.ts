@@ -13,6 +13,11 @@ export const routes = {
     weiterbildung: '/fs-manager/weiterbildung',
     kostentraeger: '/fs-manager/kostentraeger',
     pruefungsplaner: '/fs-manager/pruefungsplaner',
+    kursplanner: {
+      index: '/fs-manager/kursplanner',
+      create: '/fs-manager/kursplanner/anlegen',
+      update: (id: string) => `/fs-manager/kursplanner/${id}/bearbeiten`,
+    },
     kontrolle: '/fs-manager/kontrolle',
     erfassung: '/fs-manager/erfassung',
     dataSuite: '/fs-manager/datasuite',

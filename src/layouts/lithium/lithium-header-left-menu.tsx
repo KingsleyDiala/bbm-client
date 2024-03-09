@@ -344,7 +344,7 @@ export default function HeaderMenuLeft({
       dropdownItem.href === pathname ||
       dropdownItem?.subMenuItems?.some((subItem) => subItem.href === pathname)
   );
-  const { x, y, refs, strategy } = useFloating({
+  const { x, refs, strategy } = useFloating({
     placement: 'bottom-start',
     middleware: [
       flip(),

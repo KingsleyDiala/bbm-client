@@ -13,7 +13,6 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import type { StudentType } from 'store/fs-manager/types';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {

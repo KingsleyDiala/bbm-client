@@ -1,4 +1,4 @@
-import { AxiosResponse } from "axios";
+
 import { ApiCore } from "../api-core";
 
 const api = new ApiCore();

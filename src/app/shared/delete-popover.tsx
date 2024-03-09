@@ -6,17 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import TrashIcon from '@/components/icons/trash';
 import { PiTrashFill } from 'react-icons/pi';
+import { PiArchiveBoxLight } from "react-icons/pi";
 
 type DeletePopoverProps = {
   title: string;
   description: string;
   onDelete: () => void;
+  variant?: string;
 };
 
 export default function DeletePopover({
   title,
   description,
   onDelete,
+  variant = 'delete',
 }: DeletePopoverProps) {
   return (
     <Popover
@@ -35,7 +38,7 @@ export default function DeletePopover({
           </Text>
           <div className="flex items-center justify-end">
             <Button size="sm" className="me-1.5 h-7" onClick={onDelete}>
-              Yes
+              Ja
             </Button>
             <Button
               size="sm"
@@ -43,7 +46,7 @@ export default function DeletePopover({
               className="h-7"
               onClick={() => setOpen(false)}
             >
-              No
+              Nein
             </Button>
           </div>
         </div>
@@ -55,7 +58,9 @@ export default function DeletePopover({
         aria-label={'Delete Item'}
         className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
       >
-        <TrashIcon className="h-4 w-4" />
+        {
+          variant === 'delete' ? <TrashIcon className="h-4 w-4" /> : <PiArchiveBoxLight className="h-4 w-4" />
+        }
       </ActionIcon>
     </Popover>
   );

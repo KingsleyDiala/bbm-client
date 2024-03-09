@@ -6,7 +6,7 @@ import isEmpty from 'lodash/isEmpty';
 import { PiShoppingCartSimple } from 'react-icons/pi';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
-import { Product, ProductColor } from '@/types';
+import { Product } from '@/types';
 import { Button } from '@/components/ui/button';
 import { toCurrency } from '@/utils/to-currency';
 import { Title, Text } from '@/components/ui/text';

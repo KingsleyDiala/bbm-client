@@ -1,6 +1,6 @@
 import BannerCard from '@/components/banners/banner-card';
 import Link from 'next/link';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { PiCheckCircleFill } from 'react-icons/pi';
 
 const features = [

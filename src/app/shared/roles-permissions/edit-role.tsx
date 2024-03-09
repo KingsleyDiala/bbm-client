@@ -51,7 +51,7 @@ export default function EditRole() {
       }}
       className="grid grid-cols-1 gap-6 p-6  @container [&_.rizzui-input-label]:font-medium [&_.rizzui-input-label]:text-gray-900"
     >
-      {({ register, control, watch, formState: { errors } }) => {
+      {({ control, formState: { errors } }) => {
         console.log('errors', errors);
 
         return (
@@ -92,7 +92,7 @@ export default function EditRole() {
                       // @ts-ignore
                       name={value.toLowerCase()}
                       control={control}
-                      render={({ field: { name, onChange, value } }) => (
+                      render={({ field: { onChange, value } }) => (
                         <CheckboxGroup
                           values={value as string[]}
                           setValues={onChange}

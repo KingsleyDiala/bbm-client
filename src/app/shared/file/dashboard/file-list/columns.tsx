@@ -8,7 +8,7 @@ import {
   PiTrashSimple,
 } from 'react-icons/pi';
 import { HeaderCell } from '@/components/ui/table';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
@@ -31,7 +31,7 @@ export const getColumns = ({
     dataIndex: 'file',
     key: 'file',
     width: 220,
-    render: (file: any, row: any) => (
+    render: (file: any) => (
       <div className="flex items-center ps-2">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
           <Image

@@ -24,7 +24,7 @@ export default function ProductVariants({ className }: { className?: string }) {
   const {
     control,
     register,
-    formState: { errors },
+    formState: { },
   } = useFormContext();
 
   const { fields, append, remove } = useFieldArray({

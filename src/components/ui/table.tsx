@@ -201,7 +201,7 @@ export function ToggleColumns<T>({
             >
               {columns.map((column: any, index) => (
                 <Checkbox
-                  key={column.dataIndex}
+                  key={index}
                   value={column.dataIndex}
                   label={addSpacesToCamelCase(column.dataIndex)}
                   labelClassName="ml-2 rtl:mr-2 text-[13px] font-medium"

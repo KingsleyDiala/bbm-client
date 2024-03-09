@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { HeaderCell } from '@/components/ui/table';
 import { toCurrency } from '@/utils/to-currency';
 import { Checkbox } from '@/components/ui/checkbox';

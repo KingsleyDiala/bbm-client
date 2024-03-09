@@ -23,7 +23,6 @@ import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 
 // Hooks for fetching data
 import { fetchBranches, fetchClasses, fetchPaymentMethods, fetchTuvs } from '@/data/api/fs-manager/stammdaten';
@@ -46,7 +45,6 @@ const View = ({ student, className }: ViewProps) => {
   const classStore = useClassStore();
   const paymentMethodStore = usePaymentMethodStore();
   const tuvStore = useTuvStore();
-  const drivingInstructorStore = useDrivingInstructorStore();
 
   // Close modal when clicking outside
   useClickAway(ref, () => {
@@ -82,28 +80,28 @@ const View = ({ student, className }: ViewProps) => {
 
   // ======================== FETCH DEPENDENT DATA ========================
   // Fetch branches
-  const { data: branches, refetch: refreshBranches } = useQuery('branches', fetchBranches, {
+  const { refetch: refreshBranches } = useQuery('branches', fetchBranches, {
     onSuccess: (data) => branchStore.setBranches(data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch classes
-  const { data: classes, refetch: refreshClasses } = useQuery('classes', fetchClasses, {
+  const { refetch: refreshClasses } = useQuery('classes', fetchClasses, {
     onSuccess: (data) => classStore.setClasses(data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch payment methods
-  const { data: paymentMethods, refetch: refreshPaymentMethods } = useQuery('paymentMethods', fetchPaymentMethods, {
+  const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', fetchPaymentMethods, {
     onSuccess: (data) => paymentMethodStore.setPaymentMethods(data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch tuvs
-  const { data: tuvs, refetch: refreshTuvs } = useQuery('tuvs', fetchTuvs, {
+  const { refetch: refreshTuvs } = useQuery('tuvs', fetchTuvs, {
     onSuccess: (data) => tuvStore.setTuvs(data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,

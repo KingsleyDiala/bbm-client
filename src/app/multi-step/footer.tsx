@@ -7,7 +7,6 @@ import { PiArrowUpLight, PiCheck } from 'react-icons/pi';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { Button } from '@/components/ui/button';
-import { routes } from '@/config/routes';
 import {
   formDataAtom,
   initialFormData,

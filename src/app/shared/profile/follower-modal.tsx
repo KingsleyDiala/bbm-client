@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import SimpleBar from '@/components/ui/simplebar';

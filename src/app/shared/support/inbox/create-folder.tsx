@@ -35,7 +35,7 @@ export default function CreateFolder({ onClose }: { onClose: () => void }) {
       validationSchema={createFolderSchema}
       className="isomorphic-form flex flex-grow flex-col @container"
     >
-      {({ register, control, formState: { errors } }) => (
+      {({ register, formState: { errors } }) => (
         <>
           <div className="flex-grow pb-10">
             <Input

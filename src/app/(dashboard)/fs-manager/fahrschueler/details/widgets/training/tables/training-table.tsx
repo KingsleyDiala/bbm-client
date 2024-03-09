@@ -45,7 +45,6 @@ type BasicTableWidgetProps = {
 };
 
 export default function TrainingsTable({
-  title,
   data = [],
   getColumns,
   pageSize = 50,

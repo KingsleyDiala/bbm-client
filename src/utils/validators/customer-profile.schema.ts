@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
   validateEmail,
-  validatePassword,
 } from '@/utils/validators/common-rules';
 import { messages } from '@/config/messages';
 

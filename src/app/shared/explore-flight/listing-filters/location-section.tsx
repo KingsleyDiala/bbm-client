@@ -22,7 +22,7 @@ export default function LocationSelection({
   value: any;
   onChange?: () => void;
 }) {
-  const [selected, setSelected] = useState(locationData[0]);
+  // const [selected, setSelected] = useState(locationData[0]);
   const [query, setQuery] = useState('');
 
   console.log('value', value);
@@ -75,7 +75,7 @@ export default function LocationSelection({
                     }
                     value={location}
                   >
-                    {({ selected }) => (
+                    {() => (
                       <>
                         <div className="flex items-center gap-2 text-gray-500">
                           <PiAirplaneLight className="h-5 w-5" />

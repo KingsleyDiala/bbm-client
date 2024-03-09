@@ -3,7 +3,7 @@
 import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import WidgetCard from '@/components/cards/widget-card';
 import { useElementSize } from '@/hooks/use-element-size';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { useMedia } from '@/hooks/use-media';
 
 type DataType = {

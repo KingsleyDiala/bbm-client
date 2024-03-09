@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { getColumns, statusColors } from './columns';
 import ControlledTable from '@/components/controlled-table';
 import DateFiled from '@/components/controlled-table/date-field';
@@ -50,6 +50,7 @@ const filterState = {
 
 export default function ShipmentListTable() {
   const [pageSize, setPageSize] = useState(10);
+  // @ts-ignore
   const [checkedItems, setCheckedItems] = useState<string[]>([]);
 
   const isMediumScreen = useMedia('(max-width: 1860px)', false);

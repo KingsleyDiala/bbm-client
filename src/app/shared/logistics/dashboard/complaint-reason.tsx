@@ -35,7 +35,7 @@ export default function ComplaintReason({ className }: { className?: string }) {
         </ResponsiveContainer>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-4">
-        {data.map((entry, index) => (
+        {data.map((entry) => (
           <div key={entry.name} className="flex items-center gap-1">
             <span
               style={{ backgroundColor: entry.color }}

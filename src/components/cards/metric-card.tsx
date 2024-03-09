@@ -1,6 +1,6 @@
 'use client';
 
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 
 const metricCardClasses = {

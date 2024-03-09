@@ -70,7 +70,7 @@ export default function FilterWithGroup({
   );
 
   const [event, setEvent] = useState(false);
-  const clearBtnRef = useRef<HTMLSpanElement | null>(null);
+  // const clearBtnRef = useRef<HTMLSpanElement | null>(null);
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   function handleOnChange(e: React.ChangeEvent<any>) {
     setEvent(() => e.target.checked);

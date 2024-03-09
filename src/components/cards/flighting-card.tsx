@@ -53,7 +53,7 @@ export default function FlightingCard() {
   return (
     <>
       <div className="mt-5 flex flex-col gap-7">
-        {filteredData?.slice(0, nextPage)?.map((flight, index) => (
+        {filteredData?.slice(0, nextPage)?.map((flight) => (
           <div key={flight.id} className="rounded-lg border border-gray-200">
             <AccordionContent flight={flight} />
 

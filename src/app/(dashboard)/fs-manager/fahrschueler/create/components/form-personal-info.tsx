@@ -169,7 +169,6 @@ export default function PersonalInfoSection({
         name="birthday"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
-          const date = value && new Date(value).toISOString();
           return (
             <DatePicker
               selected={value}

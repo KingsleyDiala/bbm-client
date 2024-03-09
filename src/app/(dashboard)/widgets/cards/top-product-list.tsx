@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import WidgetCard from '@/components/cards/widget-card';
 import { Button } from '@/components/ui/button';
 import { topProductList } from '@/data/top-products-data';

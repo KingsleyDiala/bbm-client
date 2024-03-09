@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-import cn from '@/utils/class-names';
 import Upload from '@/components/ui/upload';
 import { PiX } from 'react-icons/pi';
 

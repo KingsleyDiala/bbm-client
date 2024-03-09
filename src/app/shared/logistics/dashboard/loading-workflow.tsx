@@ -1,7 +1,7 @@
 'use client';
 
 import cn from '@/utils/class-names';
-import { useMedia } from '@/hooks/use-media';
+// import { useMedia } from '@/hooks/use-media';
 import WidgetCard from '@/components/cards/widget-card';
 
 const incomingVehicles = [
@@ -40,7 +40,7 @@ const atDock = [
 ];
 
 export default function LoadingWorkflow({ className }: { className?: string }) {
-  const isTablet = useMedia('(max-width: 800px)', false);
+  // const isTablet = useMedia('(max-width: 800px)', false);
 
   return (
     <WidgetCard

@@ -1,7 +1,7 @@
 'use client';
 
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import WidgetCard from '@/components/cards/widget-card';
 import CircleProgressBar from '@/components/charts/circle-progressbar';
 

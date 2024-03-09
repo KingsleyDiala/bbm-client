@@ -14,7 +14,6 @@ export default function FormRecipientInfo({
 }: FormRecipientInfoProps) {
   const {
     register,
-    control,
     formState: { errors },
   } = useFormContext();
   return (

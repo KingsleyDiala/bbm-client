@@ -2,7 +2,7 @@
 
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';

@@ -13,10 +13,7 @@ import { NFTFilterTags } from '@/app/shared/explore-nft/nft-filter-tags';
 export default function NFTFilter() {
   const searchParams = useSearchParams();
   const [hasQueryParams, setHasQueryParams] = useState(false);
-  const { state, applyFilter, reset } = useFilterControls<
-    typeof initialState,
-    any
-  >(initialState);
+  const { state, applyFilter, reset } = useFilterControls<typeof initialState>(initialState);
 
   useEffect(() => {
     const items = [];

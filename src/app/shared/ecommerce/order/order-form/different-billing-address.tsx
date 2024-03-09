@@ -1,17 +1,14 @@
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
-import { Radio, RadioGroup } from '@/components/ui/radio';
-import cn from '@/utils/class-names';
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface DifferentBillingAddressProps {
   className?: string;
 }
 
-export default function DifferentBillingAddress({
-  className,
-}: DifferentBillingAddressProps) {
+export default function DifferentBillingAddress({}: DifferentBillingAddressProps) {
   const { control } = useFormContext();
 
+  // @ts-ignore
   const sameShippingAddress = useWatch({
     control,
     name: 'sameShippingAddress',

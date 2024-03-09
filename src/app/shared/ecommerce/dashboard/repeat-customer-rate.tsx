@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import WidgetCard from '@/components/cards/widget-card';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Badge } from '@/components/ui/badge';

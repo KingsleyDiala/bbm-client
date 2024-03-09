@@ -63,7 +63,7 @@ export const getColumns = ({
     dataIndex: 'file',
     key: 'file',
     width: 420,
-    render: (file: any, row: any) => (
+    render: (file: any) => (
       <div className="flex items-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
           <Image

@@ -54,7 +54,7 @@ export default function ActionDropdown({ className }: { className?: string }) {
           className="gap-2 p-2 text-xs sm:text-sm"
           activeClassName="bg-gray-100 rounded-md"
         >
-          {({ active }) => (
+          {({ }) => (
             <>
               {action.icon}
               {action.name}

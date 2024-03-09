@@ -24,10 +24,7 @@ import FlightTimesWithAccordion from './listing-filters/flight-times-with-accord
 import FilterWithGroup from '@/components/filter-with-group';
 
 export default function ListingFilters({ className }: { className?: string }) {
-  const { state, applyFilter, clearFilter, reset } = useFilterControls<
-    typeof initialState,
-    any
-  >(initialState);
+  const { state, applyFilter, clearFilter, reset } = useFilterControls<typeof initialState>(initialState);
 
   return (
     <div className={cn('grid grid-cols-12 gap-5 @7xl:gap-10', className)}>

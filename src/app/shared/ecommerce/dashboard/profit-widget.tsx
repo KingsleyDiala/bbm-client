@@ -1,6 +1,6 @@
 'use client';
 
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import WidgetCard from '@/components/cards/widget-card';
 import ButtonGroupAction from '@/components/charts/button-group-action';

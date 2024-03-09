@@ -45,11 +45,11 @@ function CardExpired({ isMask = false, ...props }: CardExpiredType) {
   return <NumberInput {...props} format={_format} />;
 }
 
-export default function PaymentMethod({ className }: { className?: string }) {
+export default function PaymentMethod({ }: { className?: string }) {
   const {
     register,
     control,
-    formState: { errors },
+    formState: { },
   } = useFormContext();
   const [collapseOpen, setCollapseOpen] = useState(true);
 

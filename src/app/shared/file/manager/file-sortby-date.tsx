@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { DatePicker } from '@/components/ui/datepicker';
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 
 const modifiedOptions = [
   {

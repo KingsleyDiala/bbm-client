@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import SelectBox from '@/components/ui/select';
-import useCountriesStore from 'store/countries-store';
 import { routes } from '@/config/routes';
 import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
 import { Switch } from '@/components/ui/switch';
@@ -19,6 +18,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 export default function EditClassModalView() {
+  // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const [id, setId] = useState<string>('');
@@ -121,7 +121,6 @@ export default function EditClassModalView() {
 }
 
 export function ClassForm({ register, control, errors }: any) {
-  const store = useCountriesStore();
 
   // Class categories
   const categories: any = [

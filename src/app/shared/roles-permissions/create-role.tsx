@@ -20,6 +20,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 // main category form component for create and update category
 export default function CreateRole() {
   const { closeModal } = useModal();
+  // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const [isCopied, setIsCopied] = useState(false);

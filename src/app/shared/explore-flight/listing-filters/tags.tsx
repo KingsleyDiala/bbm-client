@@ -4,7 +4,7 @@ import { useFilterControls } from '@/hooks/use-filter-control';
 import Filter from '@/app/shared/explore-flight/listing-filters/filter';
 
 function Tag({ name, value }: { name: string; value: string }) {
-  const { state, applyFilter } = useFilterControls<typeof initialState, any>(
+  const { state, applyFilter } = useFilterControls<typeof initialState>(
     initialState
   );
 
@@ -41,7 +41,7 @@ export function Tags({
   className?: string;
   title?: string;
 }) {
-  const { state, applyFilter } = useFilterControls<typeof initialState, any>(
+  const { state, applyFilter } = useFilterControls<typeof initialState>(
     initialState
   );
 

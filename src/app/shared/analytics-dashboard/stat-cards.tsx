@@ -2,7 +2,7 @@
 
 import MetricCard from '@/components/cards/metric-card';
 import { RoundedTopBarFill } from '@/components/charts/rounded-topbar';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import { BarChart, Bar, ResponsiveContainer } from 'recharts';
 

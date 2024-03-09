@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/utils/format-date';
 import BasicTableWidget from '@/components/controlled-table/basic-table-widget';
@@ -144,11 +144,7 @@ export const getColumns = () => [
   },
 ];
 
-export default function TrackingHistoryTable({
-  className,
-}: {
-  className?: string;
-}) {
+export default function TrackingHistoryTable({}: { className?: string; }) {
   return (
     <BasicTableWidget
       title="Tracking History"

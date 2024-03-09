@@ -159,6 +159,24 @@ const SelectsSection = () => {
       </div>
 
       <div className="flex min-w-[150px] flex-col justify-center">
+        <Text className="text-lg font-semibold">Drohne</Text>
+        {drone &&
+          drone.map((item) => (
+            <Switch
+              readOnly
+              key={item.id}
+              name={item.name}
+              label={item.name}
+              checked={item.isActive}
+              switchClassName="dark:border-gray-400"
+              handlerClassName="dark:bg-gray-400"
+              className="mt-5"
+              labelClassName="text-sm font-medium ml-5"
+            />
+          ))}
+      </div>
+
+      <div className="flex min-w-[150px] flex-col justify-center">
         <Text className="text-lg font-semibold">Qualification</Text>
         {qualification &&
           qualification.map((item) => (

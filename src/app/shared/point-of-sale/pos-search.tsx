@@ -2,7 +2,6 @@
 
 import { Input } from '@/components/ui/input';
 import { PiMagnifyingGlassBold } from 'react-icons/pi';
-import { posData } from '@/data/pos-data';
 import { atom, useAtom } from 'jotai';
 
 export const posFilterValue = atom('')

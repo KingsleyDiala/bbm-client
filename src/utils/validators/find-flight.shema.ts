@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { messages } from '@/config/messages';
 
 export const findFlightSchema = z.object({
   fromName: z.string(),

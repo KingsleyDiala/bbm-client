@@ -25,8 +25,6 @@ const EditStudentModal = () => {
 
   const {
     data,
-    isLoading,
-    error,
   }: { data: any; isLoading: boolean; error: any } = useQuery('formValues', {
     queryFn: async () => {
       const instructors = !instructorStore.instructors.length

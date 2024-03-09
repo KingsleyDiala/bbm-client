@@ -39,6 +39,7 @@ export default function FilterWithAccordion({
   clearFilter,
   applyFilter,
 }: FilterWithSearchProps) {
+  // @ts-ignore
   const [searchTerm, setSearchTerm] = useState('');
   const [values, setValues] = useState<string[]>(
     state[name]?.length ? state[name].split(',') : []

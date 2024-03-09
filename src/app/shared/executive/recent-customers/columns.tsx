@@ -1,17 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Title, Text } from '@/components/ui/text';
-import { Tooltip } from '@/components/ui/tooltip';
-import { ActionIcon } from '@/components/ui/action-icon';
-import { routes } from '@/config/routes';
-import EyeIcon from '@/components/icons/eye';
-import PencilIcon from '@/components/icons/pencil';
+import { Text } from '@/components/ui/text';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
 import { Customer, STATUS } from '@/data/recent-customers-data';
 import { toCurrency } from '@/utils/to-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -69,7 +62,6 @@ export const getColumns = ({
   data,
   sortConfig,
   checkedItems,
-  onDeleteItem,
   onHeaderCellClick,
   handleSelectAll,
   onChecked,

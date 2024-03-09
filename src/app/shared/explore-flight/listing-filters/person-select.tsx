@@ -55,7 +55,7 @@ export default function PersonSelect({
       <Listbox as="div">
         <div className="relative">
           <Listbox.Button as="div">
-            {({ open }) => (
+            {() => (
               <div className="relative grid grid-cols-1">
                 <div
                   className={cn(

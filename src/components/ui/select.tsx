@@ -178,6 +178,7 @@ export type SelectOption = {
   [key: string]: unknown;
 };
 
+// @ts-ignore
 export type SelectBoxProps<Option> = Omit<
   ExtractProps<typeof Listbox>,
   'color'
@@ -316,7 +317,7 @@ export default function SelectBox<OptionType extends SelectOption>({
   return (
     <div ref={refs.setReference} className={cn('grid', className)}>
       <Listbox value={value} disabled={disabled} {...props}>
-        {({ open }) => (
+        {({ }) => (
           <>
             {label && (
               <Listbox.Label

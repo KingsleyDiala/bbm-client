@@ -4,6 +4,7 @@ import { createUploadthing, type FileRouter } from 'uploadthing/next';
 
 const f = createUploadthing();
 
+// @ts-ignore
 const auth = (req: Request) => ({ id: 'fakeId' }); // Fake auth function
 
 // FileRouter for your app, can contain multiple FileRoutes

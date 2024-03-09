@@ -2,10 +2,7 @@
 
 import { PiPlusBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
-import { ActionIcon } from '@/components/ui/action-icon';
 import { Dropdown, DropdownItem } from '@/components/ui/dropdown ';
-import { useModal } from '@/app/shared/modal-views/use-modal';
-import CreateUser from '@/app/shared/roles-permissions/create-user';
 
 interface RoleCardProps {
   className?: string;
@@ -14,7 +11,6 @@ interface RoleCardProps {
 export default function NewRecord({
   className,
 }: RoleCardProps) {
-  const { openModal } = useModal();
   return (
     <Dropdown
       className={className}
@@ -34,19 +30,19 @@ export default function NewRecord({
         className="gap-2 p-2 text-xs hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-300"
         activeClassName="bg-gray-100 rounded-md"
       >
-        {({ active }) => <span>New Exam</span>}
+        {({  }) => <span>New Exam</span>}
       </DropdownItem>
       <DropdownItem
         className="gap-2 p-2 text-xs hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-300"
         activeClassName="bg-gray-100 rounded-md"
       >
-        {({ active }) => <>New Ticket</>}
+        {({  }) => <>New Ticket</>}
       </DropdownItem>
       <DropdownItem
         className="gap-2 p-2 text-xs hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-300"
         activeClassName="bg-gray-100 rounded-md"
       >
-        {({ active }) => <> New Appointment</>}
+        {({  }) => <> New Appointment</>}
       </DropdownItem>
     </Dropdown>
   );

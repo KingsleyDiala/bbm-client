@@ -147,6 +147,10 @@ export const berylliumMenuItems: MenuItemsType[] = [
             href: routes.fsManager.pruefungsplaner,
           },
           {
+            name: 'Kursplanner',
+            href: routes.fsManager.kursplanner.index,
+          },
+          {
             name: 'Kontrolle',
             href: routes.fsManager.kontrolle,
           },

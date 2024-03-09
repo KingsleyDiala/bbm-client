@@ -13,7 +13,6 @@ import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { PiPlusBold } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {

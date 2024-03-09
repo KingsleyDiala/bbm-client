@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery } from 'react-query';
 import useStudentStore from 'store/fs-manager/students';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useEffect } from 'react';
@@ -11,7 +11,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const store = useStudentStore();
-  const queryClient = useQueryClient();
 
   const {
     data,

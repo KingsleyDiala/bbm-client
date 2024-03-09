@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { usePathname } from 'next/navigation';
 import { Title } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
 import { Collapse } from '@/components/ui/collapse';
 import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';

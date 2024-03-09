@@ -11,6 +11,7 @@ const isomorphicBerylliumSidebarLeftExpandedAtom = atom(
 
 const isomorphicBerylliumSidebarLeftExpandedAtomWithPersistence = atom(
   (get) => get(isomorphicBerylliumSidebarLeftExpandedAtom),
+  // @ts-ignore
   (get, set, newStorage: any) => {
     set(isomorphicBerylliumSidebarLeftExpandedAtom, newStorage);
     localStorage.setItem(LOCAL_STORAGE_KEY, newStorage);

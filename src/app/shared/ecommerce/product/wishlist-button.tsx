@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 
 export default function WishlistButton({ className }: { className?: string }) {
   const [favorite, setFavorite] = useState<boolean>(false);
+  // @ts-ignore
   const [addToWishlistLoader, setAddToWishlistLoader] =
     useState<boolean>(false);
 

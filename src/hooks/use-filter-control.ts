@@ -12,9 +12,10 @@ type State<T> = T & {
   limit?: string | number;
 };
 
+// @ts-ignore
 type Action<T, P> = { type: keyof State<T>; payload: P };
 
-export function useFilterControls<StateType, ActionType>(
+export function useFilterControls<StateType>(
   initialState: State<StateType>
 ) {
   const router = useRouter();
