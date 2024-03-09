@@ -54,6 +54,7 @@ const View = ({ student, className }: ViewProps) => {
       <div ref={ref}>
         <FormProvider {...methods}>
           <form
+            autoComplete='off'
             onSubmit={methods.handleSubmit(onSubmit)}
             className={cn(
               'h-[90vh] min-h-[600px] w-[100%] px-[2%] py-[10px] dark:bg-gray-100 [&_label.block>span]:font-medium',

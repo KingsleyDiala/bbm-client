@@ -8,7 +8,7 @@ import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';

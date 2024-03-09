@@ -8,17 +8,23 @@ import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import {
   priceListOption,
-  branchOption,
-  classOption,
   courseOption,
   issueTypeOption,
-  paymentOption,
   costBearersOption,
-  tuvOption,
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
-import { InstructorModel } from '@/utils/api/fs-manager/instructor-data';
+import { useQueryClient } from 'react-query';
 
+// Types
+import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
+
+// Stores
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
+
+// Dynamic imports
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
   loading: () => <SelectLoader />,
@@ -28,33 +34,69 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-export default function TrainingInfoSection({
-  className,
-  instructors = [],
-}: {
+// Types
+interface Props {
   className?: string;
   instructors?: InstructorModel[];
-}) {
+  instructorOption?: SelectOption[];
+};
+
+type SelectOption = {
+  value: string;
+  name: string;
+};
+
+export default function TrainingInfoSection({
+  className,
+  instructorOption = [],
+}: Props) {
+
+  // Initialize module
+  const queryClient = useQueryClient();
+  const branches = useBranchStore((state) => state.branches);
+  const classes = useClassStore((state) => state.classes);
+  const paymentMethods = usePaymentMethodStore((state) => state.paymentMethods);
+  const tuvs = useTuvStore((state) => state.tuvs);
+
+  // Form context
   const {
     register,
     control,
     formState: { errors },
   } = useFormContext();
 
-  const instructorOption: any =
-    instructors &&
-    instructors.map((instructor) => ({
+  // Convert data to select options
+  function getOptions(data: any) {
+    return data.map((item: any) => ({
+      value: item.id,
+      name: item.name,
+    })).sort((a: any, b: any) => {
+      if (a.name < b.name) {
+        return -1;
+      }
+      return 1;
+    });
+  }
+
+  // Convert data with firstName and lastName to select options
+  function getUserOptions(data: any) {
+    return data.map((instructor: any) => ({
       value: instructor.id,
       name: instructor.firstName + ' ' + instructor.lastName,
-    }));
+    })).sort((a: any, b: any) => {
+      if (a.name < b.name) {
+        return -1;
+      }
+      return 1;
+    });
+  }
+  
+  // Convert data to select options
+  const branchOption = getOptions(branches);
+  const classOption = getOptions(classes);
+  const paymentOption = getOptions(paymentMethods);
+  const tuvOption = getOptions(tuvs);
 
-  // Sort countries alphabetically
-  instructorOption.sort((a: any, b: any) => {
-    if (a.name < b.name) {
-      return -1;
-    }
-    return 1;
-  });
 
   return (
     <FormGroup
@@ -80,7 +122,7 @@ export default function TrainingInfoSection({
         )}
       />
       <Controller
-        name="registrationDate"
+        name="registration_date"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
           return (
@@ -121,7 +163,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="issueType"
+        name="issue_type"
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
@@ -131,7 +173,7 @@ export default function TrainingInfoSection({
             label="Issue Type"
             error={errors?.issueType?.message as string}
             getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
+            defaultValue={issueTypeOption[0]}
             clearable
             onClear={() => onChange(null)}
           />
@@ -157,7 +199,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="priceList"
+        name="price_list"
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
@@ -175,7 +217,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="paymentMethod"
+        name="payment_method"
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
@@ -192,7 +234,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="costBearer"
+        name="benefactor"
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
@@ -210,7 +252,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="drivingInstructor"
+        name="driving_instructor"
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select
@@ -228,7 +270,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="applicationDate"
+        name="application_date"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
           return (
@@ -256,7 +298,7 @@ export default function TrainingInfoSection({
         autoComplete="off"
         placeholder="Rücklauf Nr:"
         type="number"
-        {...register('returnNo')}
+        {...register('return_no')}
         error={errors?.returnNo?.message as string}
       />
 
@@ -265,7 +307,7 @@ export default function TrainingInfoSection({
         autoComplete="off"
         placeholder="Test Center"
         type="text"
-        {...register('testCenter')}
+        {...register('test_center')}
         error={errors?.testCenter?.message as string}
       />
 
@@ -286,7 +328,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="eyeAid"
+        name="visual_aid"
         control={control}
         render={({ field: { value, onChange } }) => (
           <Switch
@@ -303,7 +345,7 @@ export default function TrainingInfoSection({
 
       <Controller
         control={control}
-        name="extraTrainingInfo"
+        name="extra_training_info"
         render={({ field: { onChange, value } }) => (
           <QuillEditor
             value={value}

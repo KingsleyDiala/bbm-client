@@ -95,7 +95,7 @@ export default function PersonalInfoSection({
       <Input
         label="First Name"
         placeholder="First Name"
-        {...register('firstName')}
+        {...register('first_name')}
         error={errors.firstName?.message as string}
         autoFocus
         autoComplete="off"
@@ -105,7 +105,7 @@ export default function PersonalInfoSection({
         autoComplete="off"
         label="Last Name"
         placeholder="Last Name"
-        {...register('lastName')}
+        {...register('last_name')}
         error={errors.lastName?.message as string}
       />
 
@@ -113,7 +113,7 @@ export default function PersonalInfoSection({
         autoComplete="off"
         label="Middle Name"
         placeholder="Middle Name"
-        {...register('middleName')}
+        {...register('middle_name')}
         error={errors.middleName?.message as string}
         className="col-span-full"
       />
@@ -126,7 +126,7 @@ export default function PersonalInfoSection({
       />
 
       <Controller
-        name={`phone`}
+        name={`telephone`}
         control={control}
         render={({ field: { value, onChange } }) => (
           <PhoneNumber
@@ -198,7 +198,7 @@ export default function PersonalInfoSection({
         label="Place of Birth"
         autoComplete="off"
         placeholder="Place of Birth"
-        {...register('placeOfBirth')}
+        {...register('place_of_birth')}
         error={errors.placeOfBirth?.message as string}
       />
 
@@ -211,7 +211,7 @@ export default function PersonalInfoSection({
             value={value}
             onChange={onChange}
             label="Language"
-            clearable
+            clearable={true}
             onClear={() => onChange(null)}
             error={errors?.language?.message as string}
             getOptionValue={(option) => option.name}
@@ -250,7 +250,7 @@ export default function PersonalInfoSection({
 
       <Controller
         control={control}
-        name="extraPersonalInfo"
+        name="extra_personal_info"
         render={({ field: { onChange, value } }) => (
           <QuillEditor
             value={value}

@@ -14,7 +14,7 @@ import { useMutation } from 'react-query';
 import { tuvsData } from '@/data/fahrschule/tuv-data';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
-import useTuvStore from 'store/fs-manager/tuv-store';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 const TuvTable = ({

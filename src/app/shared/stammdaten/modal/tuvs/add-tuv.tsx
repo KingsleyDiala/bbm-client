@@ -9,12 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import SelectBox from '@/components/ui/select';
 import useCountriesStore from 'store/countries-store';
-import {
-  addTuvInput,
-  addTuvSchema,
-} from '@/utils/validators/tuv-schema';
+import { addTuvInput, addTuvSchema } from '@/utils/validators/tuv-schema';
 import { Switch } from '@/components/ui/switch';
-import useTuvStore from 'store/fs-manager/tuv-store';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { useMutation } from 'react-query';
 import { tuvsData } from '@/data/fahrschule/tuv-data';
 import { useRouter } from 'next/navigation';
@@ -30,7 +27,7 @@ export default function AddTuvModalView() {
   const mutate = useMutation(tuvsData.create, {
     onSuccess: (data) => {
       store.addTuv(data?.data);
-    }
+    },
   });
 
   const onSubmit: SubmitHandler<addTuvInput> = async (data) => {
@@ -97,7 +94,7 @@ export default function AddTuvModalView() {
       </Form>
     </div>
   );
-};
+}
 
 export function TuvForm({ register, control, errors }: any) {
   const store = useCountriesStore();
@@ -187,4 +184,4 @@ export function TuvForm({ register, control, errors }: any) {
       />
     </div>
   );
-};
+}

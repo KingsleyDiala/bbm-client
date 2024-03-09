@@ -5,7 +5,7 @@ import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { useRouter } from 'next/navigation';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
 import Link from 'next/link';
 
 const ProfileCard = ({

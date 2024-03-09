@@ -14,7 +14,7 @@ import { useMutation } from 'react-query';
 import { classesData } from '@/data/fahrschule/classes-data';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
-import useClassStore from 'store/fs-manager/class-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 const ClassTable = ({

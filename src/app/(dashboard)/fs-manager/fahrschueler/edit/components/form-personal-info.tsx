@@ -13,7 +13,7 @@ import {
   salutationOption,
   titleOption,
 } from './form-select-data';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,

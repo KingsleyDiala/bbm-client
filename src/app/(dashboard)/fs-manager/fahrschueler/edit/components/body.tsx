@@ -7,22 +7,23 @@ import StudentMedia from './form-media';
 import TrainingInfoSection from './form-training-info';
 import { useQuery, useQueryClient } from 'react-query';
 import { externalAPI } from '@/utils/api';
-import { InstructorData } from '@/utils/api/fs-manager/instructor-data';
+import { InstructorData } from '@/utils/api/fs-manager/instructor-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty } from 'rizzui';
-import useFsManagerStore from 'store/fs-manager';
 import { useParams } from 'next/navigation';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
+import useStudentStore from 'store/fs-manager/students';
+import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 
 const StudentEditBody = () => {
   // Get id from Url
   const param = useParams();
   const [id, setId] = useState<string>('');
-  const store = useFsManagerStore();
+  const store = useDrivingInstructorStore();
   const clientQuery = useQueryClient();
 
   // Get students from store using id
-  const student: StudentType | undefined = useFsManagerStore(
+  const student: StudentType | undefined = useStudentStore(
     (state) => state?.students?.find((student) => student.id === id)
   );
 

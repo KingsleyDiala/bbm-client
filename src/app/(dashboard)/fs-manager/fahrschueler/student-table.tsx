@@ -7,9 +7,9 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
-import useFsManagerStore from 'store/fs-manager';
+import useStudentStore from 'store/fs-manager/students';
 import { invoiceData } from '@/data/invoice-data';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 // Dynamic imports
@@ -23,11 +23,10 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 
 export default function StudentsTable() {
   // Initialize the get values from store
-  const store = useFsManagerStore();
+  const store = useStudentStore();
   const students = store.students;
   const loading = store.isStudentLoading;
   const error = store.studentError;
-
 
   useEffect(() => {
     if (students?.length > 0) {
@@ -37,7 +36,7 @@ export default function StudentsTable() {
         student.amount = invoiceData[random].amount;
         student.avatar = invoiceData[random].avatar;
         student.status = invoiceData[random].status;
-        student.class = "B";
+        student.class = 'B';
         student.name = student.firstName + ' ' + student.lastName;
       });
     }
@@ -45,11 +44,9 @@ export default function StudentsTable() {
 
   if (loading) {
     return (
-      <div className='h-[80%] w-full flex justify-center items-center gap-5'>
+      <div className="flex h-[80%] w-full items-center justify-center gap-5">
         <LoadingSpinner />
-        <p>
-          Loading students...
-        </p>
+        <p>Loading students...</p>
       </div>
     );
   }
@@ -57,18 +54,21 @@ export default function StudentsTable() {
   if (error) {
     return (
       <div className="flex h-[80%] w-full items-center justify-center gap-5">
-        <Empty image={<EmptyProductBoxIcon />} text="Error fetching students." />;
+        <Empty
+          image={<EmptyProductBoxIcon />}
+          text="Error fetching students."
+        />
+        ;
       </div>
     );
   }
-  
+
   return (
     <>
       <StudentsList data={students} />
     </>
   );
 }
-
 
 const filterState = {
   amount: ['', ''],
@@ -77,7 +77,7 @@ const filterState = {
   status: '',
 };
 
-function StudentsList({data}: {data: StudentType[]}) {
+function StudentsList({ data }: { data: StudentType[] }) {
   const [pageSize, setPageSize] = useState(25);
 
   const onHeaderCellClick = (value: string) => ({

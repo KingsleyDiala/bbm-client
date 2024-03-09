@@ -7,11 +7,11 @@ import { branchesData } from '@/data/fahrschule/branches-data';
 import { classesData } from '@/data/fahrschule/classes-data';
 import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
 import { tuvsData } from '@/data/fahrschule/tuv-data';
-import useBranchStore from 'store/fs-manager/branch-store';
-import useClassesStore from 'store/fs-manager/class-store';
-import usePaymentMethodStore from 'store/fs-manager/payment-methods-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import useClassesStore from 'store/fs-manager/stammdaten/class-store';
+import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import { useEffect } from 'react';
-import useTuvStore from 'store/fs-manager/tuv-store';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 
 const pageHeader = {
   title: 'Master Page',

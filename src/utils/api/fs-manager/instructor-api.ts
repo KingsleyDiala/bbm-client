@@ -12,25 +12,25 @@ export const InstructorData = {
   },
   getOne: async (id: string, params?: any) => {
     const response = await api.get(
-      `${process.env.API_URL}/students/instructor/${id}`,
+      `${process.env.API_URL}/fahrschule/instructors/instructor/${id}`,
       params
     );
     return response;
   },
   create: async (data: any) => {
-    const response = await api.create(`${process.env.API_URL}/instructors`, data);
+    const response = await api.create(`${process.env.API_URL}/fahrschule/instructors`, data);
     return response;
   },
   update: async (id: string, data: any) => {
     const response = await api.updatePatch(
-      `${process.env.API_URL}/instructors/${id}`,
+      `${process.env.API_URL}/fahrschule/instructors/${id}`,
       data
     );
     return response;
   },
   delete: async (ids: string[]) => {
     const response = await api.delete(
-      `${process.env.API_URL}/instructors/${ids}`
+      `${process.env.API_URL}/fahrschule/instructors/${ids}`
     );
     return response;
   },

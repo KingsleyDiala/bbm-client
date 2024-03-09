@@ -17,8 +17,8 @@ import {
   tuvOption,
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
-import { InstructorModel } from '@/utils/api/fs-manager/instructor-data';
-import { StudentType } from 'store/fs-manager/types';
+import { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
+import type { StudentType } from 'store/fs-manager/types';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,

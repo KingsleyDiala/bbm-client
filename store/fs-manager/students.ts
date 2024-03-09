@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { StudentType } from './types';
 
-export interface FsManagerStateType {
+export interface StudentStateType {
   students: StudentType[];
   isStudentLoading: boolean;
   studentError: string | null;
@@ -12,15 +12,9 @@ export interface FsManagerStateType {
   removeStudent: (student: StudentType) => void;
   updateStudent: (student: StudentType) => void;
   getStudent: (id: string) => StudentType | undefined | [];
-  instructors: string[];
-  getInstructor: (id: string) => string | undefined;
-  setInstructors: (instructors: string[]) => void;
-  addInstructor: (instructor: string) => void;
-  removeInstructor: (instructor: string) => void;
-  updateInstructor: (instructor: string) => void;
-};
+}
 
-const useFsManagerStore = create<FsManagerStateType>((set) => ({
+const useStudentStore = create<StudentStateType>((set) => ({
   students: [],
   isStudentLoading: false,
   studentError: null,
@@ -38,27 +32,9 @@ const useFsManagerStore = create<FsManagerStateType>((set) => ({
       students: state.students.map((s) => (s.id === student.id ? student : s)),
     })),
   getStudent: (id) => {
-    const state: FsManagerStateType = useFsManagerStore.getState();
+    const state: StudentStateType = useStudentStore.getState();
     return state.students.find((s) => s.id === id);
   },
-  instructors: [],
-  getInstructor: (id) => {
-    const state: FsManagerStateType = useFsManagerStore.getState();
-    return state.instructors.find((i) => i === id);
-  },
-  setInstructors: (instructors) => set({ instructors }),
-  addInstructor: (instructor) =>
-    set((state) => ({ instructors: [...state.instructors, instructor] })),
-  removeInstructor: (instructor) =>
-    set((state) => ({
-      instructors: state.instructors.filter((i) => i !== instructor),
-    })),
-  updateInstructor: (instructor) =>
-    set((state) => ({
-      instructors: state.instructors.map((i) =>
-        i === instructor ? instructor : i
-      ),
-    })),
 }));
 
-export default useFsManagerStore;
+export default useStudentStore;

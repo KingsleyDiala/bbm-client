@@ -6,11 +6,11 @@ export function defaultValues(student?: CreateStudentInput) {
     // Personal Info
     salutation: student?.salutation ?? '',
     title: student?.title ?? '',
-    firstName: student?.firstName ?? '',
-    lastName: student?.lastName ?? '',
-    middleName: student?.middleName ?? '',
+    first_name: student?.first_name ?? '',
+    last_name: student?.last_name ?? '',
+    middle_name: student?.middle_name ?? '',
     email: student?.email ?? '',
-    phone: student?.phone ?? undefined,
+    phone: student?.telephone ?? undefined,
     street: student?.street ?? '',
     postcode: student?.postcode ?? undefined,
     city: student?.city ?? '',
@@ -18,30 +18,30 @@ export function defaultValues(student?: CreateStudentInput) {
     birthday: student?.birthday
       ? new Date(student.birthday)
       : undefined,
-    placeOfBirth: student?.placeOfBirth ?? '',
+    place_of_birth: student?.place_of_birth ?? '',
     language: student?.language ?? '',
-    extraPersonalInfo: student?.extraPersonalInfo ?? '',
+    extra_personal_info: student?.extra_personal_info ?? '',
 
     // Training Info
     branch: student?.branch ?? '',
-    registrationDate: student?.registrationDate
-      ? new Date(student.registrationDate)
+    registration_date: student?.registration_date
+      ? new Date(student.registration_date)
       : Date.now(),
     class: student?.class ?? '',
-    issueType: student?.issueType ?? '',
+    issue_type: student?.issue_type ?? '',
     course: student?.course ?? '',
-    priceList: student?.priceList ?? '',
-    paymentMethod: student?.paymentMethod ?? '',
-    costBearer: student?.costBearer ?? '',
-    drivingInstructor: student?.drivingInstructor ?? '',
-    applicationDate: student?.applicationDate
-      ? new Date(student.applicationDate)
+    price_list: student?.price_list ?? '',
+    payment_method: student?.payment_method ?? '',
+    benefactor: student?.benefactor ?? '',
+    driving_instructor: student?.driving_instructor ?? '',
+    application_date: student?.application_date
+      ? new Date(student.application_date)
       : undefined,
-    returnNo: student?.returnNo ?? '',
-    testCenter: student?.testCenter ?? '',
+    return_no: student?.return_no ?? '',
+    test_center: student?.test_center ?? '',
     tuv: student?.tuv ?? '',
-    eyeAid: student?.eyeAid ?? false,
-    studentImage: student?.studentImage ?? [],
-    extraTrainingInfo: student?.extraTrainingInfo ?? '',
+    visual_aid: student?.visual_aid ?? false,
+    student_image: student?.student_image ?? [],
+    extra_training_info: student?.extra_training_info ?? '',
   };
 }

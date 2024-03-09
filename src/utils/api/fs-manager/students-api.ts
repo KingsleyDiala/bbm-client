@@ -1,40 +1,43 @@
-import { ApiCore } from "@/utils/api-core";
+import { ApiCore } from '@/utils/api-core';
 
 const api = new ApiCore();
 
-export const studentsData = {
+export const studentsApi = {
   getAll: async (params?: any) => {
-    const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`, params);
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
+      params
+    );
     return response;
   },
   getOne: async (id: string, params?: any) => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/student/?id=${id}`, params
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/student/?id=${id}`,
+      params
     );
     return response;
   },
   create: async (data: any) => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/students`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
       data
     );
     return response;
   },
   update: async (id: string, data: any) => {
     const response = await api.updatePatch(
-      `${process.env.API_URL}/students/${id}`,
+      `${process.env.API_URL}/fahrschule/students/${id}`,
       data
     );
     return response;
   },
   delete: async (id: string) => {
     const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/students/student/${id}`
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/student/${id}`
     );
     return response;
   },
 };
-
 
 export interface Student {
   id: string;

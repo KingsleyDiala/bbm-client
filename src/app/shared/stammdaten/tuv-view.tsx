@@ -8,15 +8,13 @@ import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
-import useTuvStore from 'store/fs-manager/tuv-store';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 
 const AddBranchModalView = dynamic(() => import('./modal/tuvs/add-tuv'));
-const EditBranchModalView = dynamic(
-  () => import('./modal/tuvs/edit-tuv')
-);
+const EditBranchModalView = dynamic(() => import('./modal/tuvs/edit-tuv'));
 
 export default function TuvView() {
   const { openModal } = useModal();
@@ -95,9 +93,7 @@ export default function TuvView() {
           <Button
             type="button"
             className="dark:bg-primary dark:text-white"
-            onClick={() =>
-              router.push(routes.fsManager.stammdaten.tuv.create)
-            }
+            onClick={() => router.push(routes.fsManager.stammdaten.tuv.create)}
           >
             <PiPlusBold className="me-1.5 h-4 w-4" />
             Add TÜV

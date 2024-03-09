@@ -1,10 +1,13 @@
 import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
 
-
-const PersonalInformation = ({ student }:{student: StudentType | undefined}) => {
+const PersonalInformation = ({
+  student,
+}: {
+  student: StudentType | undefined;
+}) => {
   return (
     <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
@@ -150,6 +153,6 @@ const PersonalInformation = ({ student }:{student: StudentType | undefined}) => 
       </Disclosure>
     </div>
   );
-}
+};
 
-export default PersonalInformation
+export default PersonalInformation;

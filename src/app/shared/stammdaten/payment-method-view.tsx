@@ -3,12 +3,12 @@
 import cn from '@/utils/class-names';
 import { Title, Text } from '@/components/ui/text';
 import { Switch } from '@/components/ui/switch';
-import { SlPaypal } from "react-icons/sl";
+import { SlPaypal } from 'react-icons/sl';
 import { FaCashRegister } from 'react-icons/fa';
 import { BsBank, BsCreditCard } from 'react-icons/bs';
 import { FaFileInvoiceDollar } from 'react-icons/fa6';
-import usePaymentMethodStore from 'store/fs-manager/payment-methods-store';
-import { RiMoneyEuroCircleFill } from "react-icons/ri";
+import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
+import { RiMoneyEuroCircleFill } from 'react-icons/ri';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useMutation } from 'react-query';
 import toast from 'react-hot-toast';
@@ -19,7 +19,6 @@ export default function PaymentMethodView() {
   const data = store.paymentMethods;
   const isLoading = store.isPaymentMethodLoading;
 
-
   // Use to make api post request to crate new class
   const mutate = useMutation(paymentMethodsData.update, {
     onSuccess: (data) => {
@@ -28,7 +27,7 @@ export default function PaymentMethodView() {
         <Text as="b" className="font-semibold">
           Payment Method successfully Updated!
         </Text>
-      )
+      );
     },
   });
 
@@ -43,7 +42,7 @@ export default function PaymentMethodView() {
         </Text>
       );
     }
-  }
+  };
 
   if (isLoading)
     return (
@@ -90,7 +89,6 @@ export default function PaymentMethodView() {
     </div>
   );
 }
-
 
 function HorizontalFormBlockWrapper({
   title,

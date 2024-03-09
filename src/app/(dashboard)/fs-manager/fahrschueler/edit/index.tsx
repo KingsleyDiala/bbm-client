@@ -5,15 +5,17 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from '../edit/components/container';
 import { useQuery, useQueryClient } from 'react-query';
-import { InstructorData } from '@/utils/api/fs-manager/instructor-data';
-import useFsManagerStore from 'store/fs-manager';
+import { InstructorData } from '@/utils/api/fs-manager/instructor-api';
+import useStudentStore from 'store/fs-manager/students';
+import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 
 const EditStudentModal = () => {
   const { openModal } = useModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
-  const store = useFsManagerStore();
+  const store = useStudentStore();
+  const instructorStore = useDrivingInstructorStore();
   const clientQuery = useQueryClient();
   const [id, setId] = useState<string>('');
 
@@ -27,9 +29,9 @@ const EditStudentModal = () => {
     error,
   }: { data: any; isLoading: boolean; error: any } = useQuery('formValues', {
     queryFn: async () => {
-      const instructors = !store.instructors.length
+      const instructors = !instructorStore.instructors.length
         ? await InstructorData.getAll()
-        : store.instructors;
+        : instructorStore.instructors;
       return { instructors };
     },
     retry: 3,

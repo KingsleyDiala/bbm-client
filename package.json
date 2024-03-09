@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "clean": "rimraf -g \"{node_modules,.next,.cache}\"",
-    "dev": "NODE_OPTIONS=--max-old-space-size=4096 next dev",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 next build",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "generate-icons": "node generate-icons-data.js",
@@ -119,5 +119,5 @@
     "node": ">=18.15.0"
   },
   "readme": "ERROR: No README data found!",
-  "_id": "isomorphic-furyroad@0.0.1"
+  "_id": "babm-client"
 }
