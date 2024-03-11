@@ -11,7 +11,7 @@ import {
   CreateStudentInput,
 } from '@/utils/validators/create-student.schema';
 import { useForm, FormProvider, SubmitHandler } from 'react-hook-form';
-import { defaultValues } from './form-utils';
+import { defaultValues } from './form-default-values';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';

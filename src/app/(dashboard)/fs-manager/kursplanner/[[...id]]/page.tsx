@@ -8,6 +8,9 @@ import { invoiceData } from '@/data/invoice-data';
 import ExportButton from '@/app/shared/export-button';
 import { metaObject } from '@/config/site.config';
 
+// Modal components
+import CreateCourseModal from './create';
+
 export const metadata = {
   ...metaObject('Kursplanner'),
 };
@@ -37,9 +40,12 @@ export default function CoursePlannerPage() {
           <ExportButton
             data={invoiceData}
             fileName="fahrschulkurse"
-            header="ID,Name,Username,Avatar,Email,Due Date,Amount,Status,Created At"
+            header="ID,Bezeichnung,Startdatum,Enddatum,Max Teilnehmer,Anzahl Teilnehmer,Status,Erstellungsdatum"
           />
-          <Link href={routes.fsManager.kursplanner.create} className="w-full @lg:w-auto">
+          <Link
+            href={routes.fsManager.kursplanner.create}
+            className="w-full @lg:w-auto"
+          >
             <Button
               tag="span"
               className="w-full @lg:w-auto dark:bg-gray-100 dark:text-white dark:active:bg-gray-100"
@@ -52,6 +58,8 @@ export default function CoursePlannerPage() {
       </PageHeader>
 
       <CourseTable data={invoiceData} />
+
+      <CreateCourseModal />
     </>
   );
 }

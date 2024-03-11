@@ -36,12 +36,12 @@ export default function TablePagination({
       {!setPageSize ? (
         total && (
           <div className="hidden text-gray-500 sm:inline-flex">
-            {props.current} of {Math.ceil(total / pageSize)} pages
+            {props.current} von {Math.ceil(total / pageSize)} seiten
           </div>
         )
       ) : (
         <div className="hidden items-center sm:flex">
-          Rows per page:{' '}
+          Zeilen pro Seite:{' '}
           <Select
             options={paginationLimitOptions}
             onChange={setPageSize}

@@ -8,7 +8,7 @@ import type { ClassModel } from "@/data/fahrschule/classes-data";
 // This is a hook that fetches data from the server and stores it in the store
 
 // GET BRANCHES
-export const useFetchBranches = () => {
+export const fetchBranches = async () => {
   let data: Branch[] = [];
   let isLoading: boolean = false;
   let error: any;
@@ -28,13 +28,13 @@ export const useFetchBranches = () => {
         error = error;
       });
   }
-  request();
+  await request();
 
   return { data, isLoading, error };
 };
 
 // GET CLASSES
-export const useFetchClasses = () => {
+export const fetchClasses = async () => {
   let data: ClassModel[] = [];
   let isLoading: boolean = false;
   let error: any;
@@ -54,7 +54,7 @@ export const useFetchClasses = () => {
         error = error;
       });
   }
-  request();
+  await request();
 
   return { data, isLoading, error };
 };

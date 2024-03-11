@@ -22,7 +22,7 @@ const filterState = {
 };
 
 export default function CourseTable({ data = [] }: { data: any[] }) {
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
