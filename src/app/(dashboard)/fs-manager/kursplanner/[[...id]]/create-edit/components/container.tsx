@@ -9,10 +9,10 @@ import { SubmitHandler } from 'react-hook-form';
 import { CoursePlannerDefaultValues } from '../../form-default-values';
 
 interface ContainerProps {
-  // Define props here
+  course?: addCourseInput;
 }
 
-const Container: React.FC<ContainerProps> = () => {
+const Container: React.FC<ContainerProps> = ({ course }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -27,11 +27,11 @@ const Container: React.FC<ContainerProps> = () => {
       validationSchema={addCourseSchema}
       resetValues={reset}
       onSubmit={onSubmit}
-      defaultValues={CoursePlannerDefaultValues()}
+      defaultValues={CoursePlannerDefaultValues(course)}
     >
       {({ register, control, formState: { errors } }) => (
         <>
-          <ModalHeader heading="Kurs anlegen" />
+          <ModalHeader heading={!course ? "Kurs anlegen" : 'Kurs bearbeiten'} />
           <Body register={register} control={control} errors={errors} />
           <ModalFooter isLoading={isLoading} />
         </>

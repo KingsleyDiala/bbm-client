@@ -9,7 +9,7 @@ import ExportButton from '@/app/shared/export-button';
 import { metaObject } from '@/config/site.config';
 
 // Modal components
-import CreateCourseModal from './create';
+import CreateCourseModal from './create-edit';
 
 export const metadata = {
   ...metaObject('Kursplanner'),

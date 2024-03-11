@@ -9,8 +9,7 @@ import { Select, SelectItem } from '@nextui-org/react';
 import { fetchClasses } from '@/data/api/fs-manager/master-page';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { Text } from 'rizzui';
-import { TbServerOff } from 'react-icons/tb';
+import FetchingError from '@/components/errors/content-fetching';
 
 // Internationalization
 import de from 'date-fns/locale/de';
@@ -74,12 +73,12 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
 
   if (isLoadingError) {
     return (
-      <div className="relative flex h-[400px] w-full flex-col items-center justify-center pb-8 pt-7">
-        <TbServerOff size={90} />
-        <Text className="mt-4 text-[15px]">Fehler beim Laden von Inhalt!</Text>
+      <div className=" flex h-[400px] w-full items-center justify-center">
+        <FetchingError />
       </div>
     );
   }
+
   return (
     <SimpleBar className="relative h-[400px] w-full pb-8 pt-7">
       <div className="flex flex-col gap-6 text-gray-700">
@@ -204,9 +203,13 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
               placeholder="Führerscheinklasse wählen"
               selectionMode="multiple"
               className="w-full"
-              onChange={onChange}
+              onChange={(e) => {
+                onChange(e.target.value.split(','));
+              }}
+              variant='bordered'
               value={value}
               onBlur={onBlur}
+              defaultSelectedKeys={value}
               errorMessage={errors?.class?.message}
             >
               {classesOptions.map((item) => (

@@ -9,7 +9,7 @@ export const addCourseSchema = z.object({
   max_participants: z.string().min(1, { message: messages.maxParticipantsIsRequired }),
   overbooking: z.boolean().optional(),
   bookable_online: z.boolean().optional(),
-  class: z.string().min(1, { message: messages.classIsRequired })
+  class: z.array(z.string()).min(1, { message: messages.classIsRequired }),
 });
 
 // generate form types from zod validation schema
