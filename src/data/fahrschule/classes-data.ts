@@ -1,9 +1,10 @@
 import { ApiCore } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
 
 const api = new ApiCore();
 
 export const classesData = {
-  getAll: async (params?: any) => {
+  getAll: async (params?: any): Promise<AxiosResponse<ClassModel[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes`,
       params

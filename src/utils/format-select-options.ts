@@ -3,14 +3,8 @@ type SelectOption = {
   value: string;
 };
 
-export function getSelectOptionsByName(data: any[]): SelectOption[] {
+export function getSelectOptions(data: any[], labelKey: string, valueKey: string): SelectOption[] {
   return data.map((item) => {
-    return { label: item.name, value: item.name };
-  });
-};
-
-export function getSelectOptionsByID(data: any[]): SelectOption[] {
-  return data.map((item) => {
-    return { label: item.name, value: item.id };
+    return { label: item[labelKey], value: item[valueKey] };
   });
 };

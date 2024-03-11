@@ -1,30 +1,31 @@
 import { ApiCore } from '@/utils/api-core';
+import { AxiosResponse } from 'axios';
 
 const api = new ApiCore();
 
 export const branchesData = {
-  getAll: async (params?: any) => {
+  getAll: async (params?: any): Promise<AxiosResponse<Branch[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches`,
       params
     );
     return response;
   },
-  getOne: async (id: string, params?: any) => {
+  getOne: async (id: string, params?: any): Promise<AxiosResponse<Branch>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/branch/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any) => {
+  create: async (data: any): Promise<AxiosResponse<Branch>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches`,
       data
     );
     return response;
   },
-  update: async (data: any) => {
+  update: async (data: any): Promise<AxiosResponse<Branch>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/branch`,
       data
@@ -33,7 +34,8 @@ export const branchesData = {
   },
   delete: async (id: string | string[]) => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/delete`, {id: id}
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/delete`,
+      { id: id }
     );
     return response;
   },

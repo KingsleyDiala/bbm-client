@@ -6,8 +6,11 @@ import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { Select, SelectItem } from '@nextui-org/react';
-import { fetchClasses } from '@/data/api/fs-manager/master-page-hook';
-import { getSelectOptionsByName } from '@/utils/format-select-options';
+import { fetchClasses } from '@/data/api/fs-manager/master-page';
+import { getSelectOptions } from '@/utils/format-select-options';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { Text } from 'rizzui';
+import { TbServerOff } from 'react-icons/tb';
 
 // Internationalization
 import de from 'date-fns/locale/de';
@@ -30,16 +33,25 @@ type SelectOption = {
 };
 
 const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
+  // Instantiate store
+  const classStore = useClassStore();
+  
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
-  const [classes, setClasses] = useState<SelectOption[]>([]);
-
-  const classStore = useClassStore();
+  const [classesOptions, setClassesOptions] = useState<SelectOption[]>([]);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isLoadingError, setIsLoadingError] = useState(false);
 
   async function getData() {
-    const { data } = await fetchClasses();
-    setClasses(getSelectOptionsByName(data));
+    try {
+      const response = await fetchClasses();
+      setClassesOptions(getSelectOptions(response.data, 'name', 'name'));
+    } catch (error) {
+      setIsLoadingError(true);
+    } finally {
+      setIsDataLoading(false);
+    }
   }
 
   // Fetch classes if not available in store
@@ -47,12 +59,27 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
     if (!classStore.classes.length) {
       getData();
     } else {
-      setClasses(getSelectOptionsByName(classStore.classes));
+      setClassesOptions(getSelectOptions(classStore.classes, 'name', 'name'));
+      setIsDataLoading(false);
     }
   }, []);
 
+  if (isDataLoading) {
+    return (
+      <div className="relative flex h-[400px] w-full items-center justify-center pb-8 pt-7">
+        <LoadingSpinner />
+      </div>
+    );
+  }
 
-
+  if (isLoadingError) {
+    return (
+      <div className="relative flex h-[400px] w-full flex-col items-center justify-center pb-8 pt-7">
+        <TbServerOff size={90} />
+        <Text className="mt-4 text-[15px]">Fehler beim Laden von Inhalt!</Text>
+      </div>
+    );
+  }
   return (
     <SimpleBar className="relative h-[400px] w-full pb-8 pt-7">
       <div className="flex flex-col gap-6 text-gray-700">
@@ -182,8 +209,8 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
               onBlur={onBlur}
               errorMessage={errors?.class?.message}
             >
-              {classes.map((item, index) => (
-                <SelectItem key={index} value={item.value}>
+              {classesOptions.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
               ))}
