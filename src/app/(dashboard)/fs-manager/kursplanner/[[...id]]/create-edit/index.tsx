@@ -4,6 +4,9 @@ import { useCustomModal as useModal } from '@/app/shared/modal-views/use-custom-
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { useQuery } from 'react-query';
+import { fetchCourses } from '@/data/api/fs-manager/kursplanner';
 
 const CreateCourseModal: React.FC = () => {
   const { openModal } = useModal();
@@ -12,18 +15,19 @@ const CreateCourseModal: React.FC = () => {
   const [id, setId] = useState<string>('');
   const pathname = usePathname();
   const params = useParams();
+  const store = useTrainingCourseStore();
   const createUrl = routes.fsManager.kursplanner.create;
   const editUrl = routes.fsManager.kursplanner.update(id);
 
-  const data = {
-    name: 'Weiterbildung',
-    start_date: '2024-03-12T14:00:00.000Z',
-    end_date: '2024-03-30T19:00:00.000Z',
-    max_participants: '38',
-    overbooking: true,
-    bookable_online: true,
-    class: ['B','BF17','BE','C1','C1E','CE'],
-  };
+  // Fetch courses
+  // Fetch courses
+  const {} = useQuery('courses', fetchCourses, {
+    onSuccess: (data) => {
+      store.setCourses(data.data);
+    },
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
 
   useEffect(() => {
     if (pathname === createUrl) {
@@ -41,14 +45,16 @@ const CreateCourseModal: React.FC = () => {
       setId(params['id'][0]);
     }
 
+    const course = store.getCourse(id);
+
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
       openModal({ view: <View /> });
-    } else if (shouldOpenEditModal) {
-      openModal({ view: <View course={data} /> });
-    }
+    } else if (shouldOpenEditModal && course) {
+      openModal({ view: <View course={course} /> });
+    };
 
-  }, [params, shouldOpenCreateModal, shouldOpenEditModal]);
+  }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.courses]);
 
   return null;
 };

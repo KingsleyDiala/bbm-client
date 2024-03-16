@@ -41,7 +41,7 @@ export const classesData = {
   },
 };
 
-export interface ClassModel {
+export type ClassModel = {
   id: string;
   name: string;
   description: string;

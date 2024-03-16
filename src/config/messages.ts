@@ -61,7 +61,7 @@ export const messages = {
   folderNameLengthMin: 'Folder name must be at least 3 letters',
   productColorRequired: 'Product Color is Required',
   productSizeRequired: 'Product Size is Required',
-  descriptionIsRequired: 'Description is Required',
+  descriptionIsRequired: 'Beschreibung ist erforderlich',
   locationIsRequired: 'Location is Required',
   startDateIsRequired: 'Startdatum ist erforderlich',
   startTimeIsRequired: 'Startzeit ist erforderlich',

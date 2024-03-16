@@ -15,36 +15,28 @@ import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
 import { MdClass } from 'react-icons/md';
 
-function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
-    case 'pending':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-    case 'paid':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-        </div>
-      );
-    case 'overdue':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
+function getStatusBadge(endDate: string) {
+  if (new Date().toISOString() <= new Date(endDate).toISOString()) {
+    return (
+      <div className="flex items-center">
+        <Badge color="warning" renderAsDot />
+        <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
+      </div>
+    );
+  } else if (new Date().toISOString() > new Date(endDate).toISOString()) {
+    return (
+      <div className="flex items-center">
+        <Badge color="success" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Abgeschlossen</Text>
+      </div>
+    );
+  } else {
+    return (
+      <div className="flex items-center">
+        <Badge renderAsDot className="bg-gray-400" />
+        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
+      </div>
+    );
   }
 }
 
@@ -71,7 +63,7 @@ export const getColumns = ({
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Select All'}
+          title={'Alle wählen'}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           className="cursor-pointer"
@@ -93,10 +85,10 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title="Bezeichnung" />,
-    dataIndex: 'customer',
-    key: 'customer',
-    width: 250,
-    hidden: 'customer',
+    dataIndex: 'name',
+    key: 'name',
+    width: 400,
+    hidden: 'name',
 
     render: (_: string, row: Invoice) => (
       <AvatarCard
@@ -112,13 +104,13 @@ export const getColumns = ({
         title="Beginn"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'startDate'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('createdAt'),
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    onHeaderCell: () => onHeaderCellClick('startDate'),
+    dataIndex: 'startDate',
+    key: 'startDate',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
@@ -128,29 +120,30 @@ export const getColumns = ({
         title="Ende"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'dueDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'endDate'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('dueDate'),
-    dataIndex: 'dueDate',
-    key: 'dueDate',
+    onHeaderCell: () => onHeaderCellClick('endDate'),
+    dataIndex: 'endDate',
+    key: 'endDate',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
   {
     title: (
       <HeaderCell
-        title="Max. Teilnehmer"
+        title="Max TN"
         sortable={false}
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
+          sortConfig?.direction === 'asc' &&
+          sortConfig?.key === 'maxParticipants'
         }
       />
     ),
-    dataIndex: 'amount',
-    key: 'amount',
-    width: 200,
+    dataIndex: 'maxParticipants',
+    key: 'maxParticipants',
+    width: 150,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         {value}
@@ -163,23 +156,23 @@ export const getColumns = ({
         title="Anzahl TN"
         sortable={false}
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'students'
         }
       />
     ),
-    dataIndex: 'amount',
-    key: 'amount',
-    width: 200,
+    dataIndex: 'students',
+    key: 'students',
+    width: 150,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        {value}
+        {value?.length}
       </Text>
     ),
   },
   {
     title: <HeaderCell title="Status" />,
-    dataIndex: 'status',
-    key: 'status',
+    dataIndex: 'endDate',
+    key: 'endDate',
     width: 120,
     render: (value: string) => getStatusBadge(value),
   },
@@ -207,11 +200,11 @@ export const getColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-          <DeletePopover
-            variant='archive'
-            title={`Kurs archivieren`}
-            description={`Dieser Kurs wird archiviert und kann nicht mehr bearbeitet werden.`}
-            onDelete={() => null}
+        <DeletePopover
+          variant="archive"
+          title={`Kurs archivieren`}
+          description={`Dieser Kurs wird archiviert und kann nicht mehr bearbeitet werden.`}
+          onDelete={() => null}
         />
         <DeletePopover
           title={`Kurs löschen`}

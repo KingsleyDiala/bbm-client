@@ -1,14 +1,18 @@
-import type { addCourseInput } from '@/utils/validators/kursplanner-schema';
+
+import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
 import { parseISO } from 'date-fns';
 
-export function CoursePlannerDefaultValues (course?: addCourseInput) {
+export function CoursePlannerDefaultValues(course?: TrainingCourseModel | null | undefined) {
   return {
     name: course?.name || '',
-    start_date: course?.start_date && parseISO(course?.start_date as string) || '',
-    end_date: course?.end_date && parseISO(course?.end_date as string) || '',
+    description: course?.description || '',
+    // @ts-ignore
+    start_date: (course?.start_date && parseISO(course?.start_date)) || '',
+    // @ts-ignore
+    end_date: (course?.end_date && parseISO(course?.end_date)) || '',
     max_participants: course?.max_participants || '',
     overbooking: course?.overbooking || true,
     bookable_online: course?.bookable_online || true,
-    class: course?.class || '',
+    classes: course?.classes || '',
   };
 };

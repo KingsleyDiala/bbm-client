@@ -36,7 +36,7 @@ export const studentsApi = {
   },
 };
 
-export interface Student {
+export type Student = {
   id: string;
   first_name: string;
   last_name: string;

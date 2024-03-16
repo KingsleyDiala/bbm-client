@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
 import { Controller } from 'react-hook-form';
@@ -6,10 +6,11 @@ import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { Select, SelectItem } from '@nextui-org/react';
-import { fetchClasses } from '@/data/api/fs-manager/master-page';
-import { getSelectOptions } from '@/utils/format-select-options';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
+import { Textarea } from 'rizzui';
+import type { SelectOption } from './container';
+import SelectLoader from '@/components/loader/select-loader';
 
 // Internationalization
 import de from 'date-fns/locale/de';
@@ -19,50 +20,30 @@ import { registerLocale } from 'react-datepicker';
 registerLocale('de', de);
 registerLocale('en', en);
 
-
 interface BodyProps {
   register: any;
   control: any;
   errors: any;
+  classOptions: SelectOption[];
 }
 
-type SelectOption = {
-  label: string;
-  value: string;
-};
-
-const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
+const Body: React.FC<BodyProps> = ({
+  register,
+  control,
+  errors,
+  classOptions,
+}) => {
   // Instantiate store
   const classStore = useClassStore();
-  
+
+  const isDataLoading = classStore.isClassLoading;
+  const isLoadingError = classStore.classError;
+
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
-  const [classesOptions, setClassesOptions] = useState<SelectOption[]>([]);
-  const [isDataLoading, setIsDataLoading] = useState(true);
-  const [isLoadingError, setIsLoadingError] = useState(false);
 
-  async function getData() {
-    try {
-      const response = await fetchClasses();
-      setClassesOptions(getSelectOptions(response.data, 'name', 'name'));
-    } catch (error) {
-      setIsLoadingError(true);
-    } finally {
-      setIsDataLoading(false);
-    }
-  }
-
-  // Fetch classes if not available in store
-  useEffect(() => {
-    if (!classStore.classes.length) {
-      getData();
-    } else {
-      setClassesOptions(getSelectOptions(classStore.classes, 'name', 'name'));
-      setIsDataLoading(false);
-    }
-  }, []);
-
+  // Render loading spinner if data is still loading
   if (isDataLoading) {
     return (
       <div className="relative flex h-[400px] w-full items-center justify-center pb-8 pt-7">
@@ -71,6 +52,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
     );
   }
 
+  // Render error message if data fetching fails
   if (isLoadingError) {
     return (
       <div className=" flex h-[400px] w-full items-center justify-center">
@@ -79,10 +61,22 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
     );
   }
 
+  // Render Skeleton Loader if no data is available
+  if (!classOptions.length) {
+    return (
+      <SimpleBar className="relative h-[400px] w-full pb-8 pt-7">
+        <div className="flex flex-col gap-6 text-gray-700">
+          <InputSkeleton numberOfItems={8} />
+        </div>
+      </SimpleBar>
+    )
+  }
+
   return (
     <SimpleBar className="relative h-[400px] w-full pb-8 pt-7">
       <div className="flex flex-col gap-6 text-gray-700">
         <Input
+          maxLength={50}
           autoComplete="off"
           type="text"
           label="Bezeichnung"
@@ -90,6 +84,15 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
           placeholder="Kursbezeichnung"
           {...register('name')}
           error={errors?.name?.message}
+        />
+        <Textarea
+          maxLength={500}
+          autoComplete="off"
+          label="Beschreibung"
+          labelClassName="text-sm font-medium text-gray-900"
+          placeholder="Kursbeschreibung"
+          {...register('description')}
+          error={errors?.description?.message}
         />
         <Controller
           name="start_date"
@@ -149,11 +152,13 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
           control={control}
           render={({ field: { value, onBlur, onChange } }) => (
             <Input
+              min={1}
+              max={999}
               autoComplete="off"
               onBlur={onBlur}
               onChange={onChange}
               value={value}
-              type="text"
+              type="number"
               name="max_participants"
               // @ts-ignore
               label="Max Teilnehmer"
@@ -194,35 +199,54 @@ const Body: React.FC<BodyProps> = ({ register, control, errors }) => {
           )}
         />
 
-        <Controller
-          control={control}
-          name="class"
-          render={({ field: { onChange, value, onBlur } }) => (
-            <Select
-              aria-label="Wählbar für Klassen"
-              placeholder="Führerscheinklasse wählen"
-              selectionMode="multiple"
-              className="w-full"
-              onChange={(e) => {
-                onChange(e.target.value.split(','));
-              }}
-              variant='bordered'
-              value={value}
-              onBlur={onBlur}
-              defaultSelectedKeys={value}
-              errorMessage={errors?.class?.message}
-            >
-              {classesOptions.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </Select>
-          )}
-        />
+        {classOptions.length > 0 ? (
+          <Controller
+            control={control}
+            name="classes"
+            render={({ field: { onChange, value, onBlur } }) => (
+              <Select
+                aria-label="Wählbar für Klassen"
+                placeholder="Führerscheinklasse wählen"
+                selectionMode="multiple"
+                className="w-full"
+                onChange={(e) => {
+                  onChange(e.target.value.split(','));
+                }}
+                variant="bordered"
+                value={value}
+                onBlur={onBlur}
+                defaultSelectedKeys={value}
+                errorMessage={errors?.class?.message}
+              >
+                {classOptions.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </Select>
+            )}
+          />
+        ) : (
+          <SelectLoader />
+        )}
       </div>
     </SimpleBar>
   );
 };
 
 export default Body;
+
+interface SelectLoaderProps {
+  numberOfItems?: number;
+}
+
+// Render Skeleton Loader 
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
+  return (
+    <>
+      {[...Array(numberOfItems)].map((_, index) => (
+        <SelectLoader key={index} />
+      ))}
+    </>
+  );
+}

@@ -41,7 +41,7 @@ export const branchesData = {
   },
 };
 
-export interface Branch {
+export type Branch = {
   id: string;
   name: string;
   address: string;

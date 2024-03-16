@@ -33,6 +33,7 @@ const pageHeader = {
 };
 
 export default function CoursePlannerPage() {
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -57,7 +58,7 @@ export default function CoursePlannerPage() {
         </div>
       </PageHeader>
 
-      <CourseTable data={invoiceData} />
+      <CourseTable />
 
       <CreateCourseModal />
     </>
