@@ -15,28 +15,36 @@ import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
 import { MdClass } from 'react-icons/md';
 
-function getStatusBadge(endDate: string) {
-  if (new Date().toISOString() <= new Date(endDate).toISOString()) {
-    return (
-      <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
-      </div>
-    );
-  } else if (new Date().toISOString() > new Date(endDate).toISOString()) {
-    return (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Abgeschlossen</Text>
-      </div>
-    );
-  } else {
-    return (
-      <div className="flex items-center">
-        <Badge renderAsDot className="bg-gray-400" />
-        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
-      </div>
-    );
+function getStatusBadge(status: string) {
+  switch (status.toLowerCase()) {
+    case 'demnächst':
+      return (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+        </div>
+      );
+    case 'abgeschlossen':
+      return (
+        <div className="flex items-center">
+          <Badge color="success" renderAsDot />
+          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+        </div>
+      );
+    case 'abgebrochen':
+      return (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+        </div>
+      );
   }
 }
 
@@ -46,6 +54,8 @@ type Columns = {
   handleSelectAll: any;
   checkedItems: string[];
   onDeleteItem: (id: string) => void;
+  onArchiveItem: (id: string) => void;
+  onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
 };
@@ -58,6 +68,8 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  onArchiveItem,
+  onRestoreItem,
 }: Columns) => [
   {
     title: (
@@ -171,8 +183,8 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title="Status" />,
-    dataIndex: 'endDate',
-    key: 'endDate',
+    dataIndex: 'status',
+    key: 'status',
     width: 120,
     render: (value: string) => getStatusBadge(value),
   },
@@ -183,33 +195,41 @@ export const getColumns = ({
     width: 140,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        <Tooltip
-          size="sm"
-          content={() => 'Kurs bearbeiten'}
-          placement="top"
-          color="invert"
-        >
-          <Link href={routes.fsManager.kursplanner.update(row.id)}>
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="hover:!border-gray-900 hover:text-gray-700"
-            >
-              <PencilIcon className="h-4 w-4" />
-            </ActionIcon>
-          </Link>
-        </Tooltip>
+        {row.status !== 'Archiviert' && (
+          <Tooltip
+            size="sm"
+            content={() => 'Kurs bearbeiten'}
+            placement="top"
+            color="invert"
+          >
+            <Link href={routes.fsManager.kursplanner.update(row.id)}>
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="hover:!border-gray-900 hover:text-gray-700"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Link>
+          </Tooltip>
+        )}
         <DeletePopover
-          variant="archive"
-          title={`Kurs archivieren`}
-          description={`Dieser Kurs wird archiviert und kann nicht mehr bearbeitet werden.`}
-          onDelete={() => null}
+          variant="info"
+          title={`Kurs Info`}
+          description={`${row.description || 'Keine Kursbeschreibung.'}.`}
+          onClick={() => null}
+        />
+        <DeletePopover
+          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
+          title={row.status === 'Archiviert' ? `Kurs wiederherstellen` : `Kurs archivieren`}
+          description={row.status === 'Archiviert' ? `Dieser Kurs ${row.id} wird wiederhergestellt.` : `Dieser Kurs ${row.id} wird archiviert.`}
+          onClick={row.status === 'Archiviert' ? () => onRestoreItem(row.id) : () => onArchiveItem(row.id)}
         />
         <DeletePopover
           title={`Kurs löschen`}
           description={`Dieser Kurs ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

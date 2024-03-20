@@ -9,7 +9,7 @@ export interface TrainingCourseStateType {
   setIsCourseLoading: (isLoading: boolean) => void;
   setCourses: (courses: TrainingCourseModel[]) => void;
   addCourse: (course: TrainingCourseModel) => void;
-  removeCourse: (course: TrainingCourseModel) => void;
+  removeCourse: (id: string) => void;
   updateCourse: (course: TrainingCourseModel) => void;
   getCourse: (id: string) => TrainingCourseModel | undefined | null;
 };
@@ -23,9 +23,9 @@ const useTrainingCourseStore = create<TrainingCourseStateType>((set) => ({
   setCourses: (courses) => set({ courses }),
   addCourse: (course) =>
     set((state) => ({ courses: [...state.courses, course] })),
-  removeCourse: (course) =>
+  removeCourse: (id) =>
     set((state) => ({
-      courses: state.courses.filter((s) => s.id !== course.id),
+      courses: state.courses.filter((s) => s.id !== id),
     })),
   updateCourse: (course) =>
     set((state) => ({

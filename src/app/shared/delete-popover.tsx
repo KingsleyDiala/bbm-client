@@ -6,19 +6,22 @@ import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import TrashIcon from '@/components/icons/trash';
 import { PiTrashFill } from 'react-icons/pi';
-import { PiArchiveBoxLight } from "react-icons/pi";
+import { PiArchiveBoxLight, PiArchiveBoxFill, PiInfo, PiInfoFill } from 'react-icons/pi';
+import { MdRestorePage } from 'react-icons/md';
+import { MdSettingsBackupRestore } from 'react-icons/md';
+import { Tooltip } from '@/components/ui/tooltip';
 
 type DeletePopoverProps = {
   title: string;
   description: string;
-  onDelete: () => void;
+  onClick: () => void;
   variant?: string;
 };
 
 export default function DeletePopover({
   title,
   description,
-  onDelete,
+  onClick,
   variant = 'delete',
 }: DeletePopoverProps) {
   return (
@@ -31,24 +34,31 @@ export default function DeletePopover({
             as="h6"
             className="mb-0.5 flex items-start text-sm text-gray-700 sm:items-center"
           >
-            <PiTrashFill className="me-1 h-[17px] w-[17px]" /> {title}
+            {getPopupIcon(variant)} {title}
           </Title>
           <Text className="mb-2 leading-relaxed text-gray-500">
             {description}
           </Text>
-          <div className="flex items-center justify-end">
-            <Button size="sm" className="me-1.5 h-7" onClick={onDelete}>
-              Ja
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7"
-              onClick={() => setOpen(false)}
-            >
-              Nein
-            </Button>
-          </div>
+          {variant !== 'info' && (
+            <div className="flex items-center justify-end">
+              <Button size="sm" className="me-1.5 h-7" onClick={
+                () => {
+                  onClick();
+                  setOpen(false);
+                }
+              }>
+                Ja
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7"
+                onClick={() => setOpen(false)}
+              >
+                Nein
+              </Button>
+            </div>
+          )}
         </div>
       )}
     >
@@ -58,10 +68,50 @@ export default function DeletePopover({
         aria-label={'Delete Item'}
         className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
       >
-        {
-          variant === 'delete' ? <TrashIcon className="h-4 w-4" /> : <PiArchiveBoxLight className="h-4 w-4" />
-        }
+        <Tooltip
+          size="sm"
+          content={() => title}
+          placement="top"
+          color="invert"
+        >
+          <div>
+            <GetIcon variant={variant} />
+          </div>
+        </Tooltip>
       </ActionIcon>
     </Popover>
   );
+};
+
+
+// Get icon
+function GetIcon({ variant }: { variant: string }) {
+  switch (variant) {
+    case 'delete':
+      return <TrashIcon className="h-4 w-4" />;
+    case 'archive':
+      return <PiArchiveBoxLight className="h-4 w-4" />;
+    case 'info':
+      return <PiInfo className="h-4 w-4" />;
+    case 'restore':
+      return <MdSettingsBackupRestore className="h-4 w-4" />;
+    default:
+      return <TrashIcon className="h-4 w-4" />;
+  }
+}
+
+// Get popup icon
+function getPopupIcon(value: string) {
+  switch (value) {
+    case 'delete':
+      return <PiTrashFill className="me-1 h-[17px] w-[17px]" />;
+    case 'archive':
+      return <PiArchiveBoxFill className="me-1 h-[17px] w-[17px]" />;
+    case 'info':
+      return <PiInfoFill className="me-1 h-[17px] w-[17px]" />;
+    case 'restore':
+      return <MdRestorePage className="me-1 h-[17px] w-[17px]" />;
+    default:
+      return <PiTrashFill className="me-1 h-[17px] w-[17px]" />;
+  }
 }

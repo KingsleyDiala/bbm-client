@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kursplanner/course-list/columns';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-
+import { updateCourse } from '@/data/api/fs-manager/kursplanner';
+import toast from 'react-hot-toast';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -18,27 +19,16 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState = {
-  amount: ['', ''],
-  createdAt: [null, null],
-  dueDate: [null, null],
+  startDate: [null, null],
+  endDate: [null, null],
   status: '',
+  showArchived: false,
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
-
-
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
-
-  const onDeleteItem = useCallback((id: string) => {
-    handleDelete(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [courses, setCourses] = useState(store.courses || []);
 
   const {
     isLoading,
@@ -59,7 +49,46 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(store.courses, pageSize, filterState);
+  } = useTable(courses, pageSize, filterState);
+
+  const onHeaderCellClick = (value: string) => ({
+    onClick: () => {
+      handleSort(value);
+    },
+  });
+
+  const onDeleteItem = useCallback(async (id: string) => {
+    try {
+      await updateCourse({ id, deleted_at: new Date().toISOString() });
+      store.removeCourse(id);
+      handleDelete(id);
+      toast.success('Kurs gelöscht');
+    } catch (error) {
+      toast.error('Fehler beim Löschen des Kurses');
+      console.error(error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onArchiveItem = useCallback(async (id: string) => {
+    try {
+      const response = await updateCourse({ id, archived_at: new Date().toISOString(), status: 'Archiviert' });
+      store.updateCourse(response.data);
+      toast.success('Kurs erfolgreich archiviert');
+    } catch (error) {
+      toast.error('Fehler beim Archivieren des Kurses');
+    }
+  }, []);
+
+  const onRestoreItem = useCallback(async (id: string) => {
+    try {
+      const response = await updateCourse({ id, archived_at: null, status: 'Demnächst' });
+      store.updateCourse(response.data);
+      toast.success('Kurs erfolgreich wiederhergestellt');
+    } catch (error) {
+      toast.error('Fehler beim Wiederherstellen des Kurses');
+    }
+  } , []);
 
   const columns = React.useMemo(
     () =>
@@ -71,6 +100,8 @@ export default function CourseTable() {
         onDeleteItem,
         onChecked: handleRowSelect,
         handleSelectAll,
+        onArchiveItem,
+        onRestoreItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -84,8 +115,27 @@ export default function CourseTable() {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
-    useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(columns);
+
+  // Show only active courses when filter is not active
+  useEffect(() => {
+    // @ts-ignore
+    setCourses(store.courses.filter((course) => !course.archivedAt) || []);
+  }, [store.courses]);
+
+
+  // Show only archived courses when filter is active
+  useEffect(() => {
+    if (filters.showArchived === 'true') {
+      // @ts-ignore
+      setCourses(store.courses.filter((course) => course.archivedAt));
+      setSelectedRowKeys([]);
+    } else {
+      // @ts-ignore
+      setCourses(store.courses.filter((course) => !course.archivedAt));
+      setSelectedRowKeys([]);
+    }
+  }, [filters.showArchived]);
 
   return (
     <>

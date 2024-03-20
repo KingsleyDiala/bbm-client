@@ -12,14 +12,15 @@ import { useMedia } from '@/hooks/use-media';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
+import { Switch } from '@/components/ui/switch';
 
 registerLocale('de', de);
 registerLocale('en', en);
 
 const statusOptions = [
   {
-    value: 'paid',
-    name: 'Paid',
+    value: 'Abgeschlossen',
+    name: 'Abgeschlossen',
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
@@ -28,32 +29,12 @@ const statusOptions = [
     ),
   },
   {
-    value: 'pending',
-    name: 'Pending',
+    value: 'Demnächst',
+    name: 'Demnächst',
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
         <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'overdue',
-    name: 'Overdue',
-    label: (
-      <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">Abgebrochen</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'draft',
-    name: 'Draft',
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
       </div>
     ),
   },
@@ -72,15 +53,16 @@ export default function FilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
+
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   return (
     <>
       <DateFiled
-        selected={getDateRangeStateValues(filters['createdAt'][0])}
-        startDate={getDateRangeStateValues(filters['createdAt'][0])}
-        endDate={getDateRangeStateValues(filters['createdAt'][1])}
+        selected={getDateRangeStateValues(filters['startDate'][0])}
+        startDate={getDateRangeStateValues(filters['startDate'][0])}
+        endDate={getDateRangeStateValues(filters['startDate'][1])}
         onChange={(date: any) => {
-          updateFilter('createdAt', date);
+          updateFilter('startDate', date);
         }}
         placeholderText="Startdatum auswählen"
         {...(isMediumScreen && {
@@ -90,14 +72,13 @@ export default function FilterElement({
           },
         })}
         locale={'de'}
-        isClearable
       />
       <DateFiled
-        selected={getDateRangeStateValues(filters['dueDate'][0])}
-        startDate={getDateRangeStateValues(filters['dueDate'][0])}
-        endDate={getDateRangeStateValues(filters['dueDate'][1])}
+        selected={getDateRangeStateValues(filters['endDate'][0])}
+        startDate={getDateRangeStateValues(filters['endDate'][0])}
+        endDate={getDateRangeStateValues(filters['endDate'][1])}
         onChange={(date: any) => {
-          updateFilter('dueDate', date);
+          updateFilter('endDate', date);
         }}
         placeholderText="Enddatum auswählen"
         {...(isMediumScreen && {
@@ -107,7 +88,6 @@ export default function FilterElement({
           },
         })}
         locale={'de'}
-        isClearable
       />
       <StatusField
         options={statusOptions}
@@ -117,7 +97,7 @@ export default function FilterElement({
         }}
         getOptionValue={(option) => option.value}
         displayValue={(selected: string) =>
-          statusOptions.find((option) => option.value === selected)?.label ??
+          statusOptions.find((option) => option?.value === selected)?.label ??
           selected
         }
         {...(isMediumScreen && {
@@ -126,6 +106,14 @@ export default function FilterElement({
         })}
         placeholder="Status auswählen"
       />
+      <Switch
+        label="Archiviert anzeigen"
+        className="col-span-full"
+        checked={filters['showArchived'] === 'true'}
+        onChange={(value) => updateFilter('showArchived', `${value.target.checked}`)}
+        switchClassName="dark:border-gray-400 "
+        handlerClassName="dark:bg-gray-400"
+      />
       {isFiltered ? (
         <Button
           size="sm"
@@ -133,7 +121,7 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Löschen
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
         </Button>
       ) : null}
     </>

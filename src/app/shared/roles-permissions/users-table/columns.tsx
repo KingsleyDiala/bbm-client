@@ -211,7 +211,7 @@ export const getColumns = ({
         <DeletePopover
           title={`Delete this user`}
           description={`Are you sure you want to delete this #${user.id} user?`}
-          onDelete={() => onDeleteItem(user.id)}
+          onClick={() => onDeleteItem(user.id)}
         />
       </div>
     ),
