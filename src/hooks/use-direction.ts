@@ -27,6 +27,7 @@ const isomorphicDirectionAtom = atom(
 
 const isomorphicDirectionAtomWithPersistence = atom(
   (get) => get(isomorphicDirectionAtom),
+  // @ts-ignore
   (get, set, newStorage: any) => {
     set(isomorphicDirectionAtom, newStorage);
     localStorage.setItem('iso-direction', newStorage);

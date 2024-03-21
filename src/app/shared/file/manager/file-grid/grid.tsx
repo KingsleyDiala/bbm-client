@@ -9,7 +9,7 @@ import {
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
-import { Title, Text } from '@/components/ui/text';
+import { Title } from '@/components/ui/text';
 import Favorite from '@/app/shared/file/manager/favorite';
 import cn from '@/utils/class-names';
 

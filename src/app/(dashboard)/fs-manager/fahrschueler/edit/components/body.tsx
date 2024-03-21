@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
@@ -6,24 +6,25 @@ import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
 import TrainingInfoSection from './form-training-info';
 import { useQuery, useQueryClient } from 'react-query';
-import { externalAPI } from '@/data/api';
-import { InstructorData } from '@/data/api/fs-manager/instructor-data';
+import { externalAPI } from '@/utils/api';
+import { InstructorData } from '@/utils/api/fs-manager/instructor-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty } from 'rizzui';
-import useFsManagerStore from 'store/fs-manager';
 import { useParams } from 'next/navigation';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
+import useStudentStore from 'store/fs-manager/students';
+import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 
 const StudentEditBody = () => {
   // Get id from Url
   const param = useParams();
   const [id, setId] = useState<string>('');
-  const store = useFsManagerStore();
+  const store = useDrivingInstructorStore();
   const clientQuery = useQueryClient();
 
   // Get students from store using id
-  const student: StudentType | undefined = useFsManagerStore((state) =>
-    state?.students?.find((student) => student.id === id)
+  const student: StudentType | undefined = useStudentStore(
+    (state) => state?.students?.find((student) => student.id === id)
   );
 
   useEffect(() => {
@@ -39,7 +40,9 @@ const StudentEditBody = () => {
   }: { data: any; isLoading: boolean; error: any } = useQuery('formValues', {
     queryFn: async () => {
       const countries = await externalAPI.getCountries();
-      const instructors = !store.instructors.length ? await InstructorData.getAll() : store.instructors;
+      const instructors = !store.instructors.length
+        ? await InstructorData.getAll()
+        : store.instructors;
       return { countries, instructors };
     },
     retry: 3,
@@ -50,7 +53,6 @@ const StudentEditBody = () => {
       clientQuery.setQueryData('formValues', data);
     },
   });
-
 
   if (error) {
     return (

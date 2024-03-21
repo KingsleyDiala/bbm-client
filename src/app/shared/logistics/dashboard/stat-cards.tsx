@@ -2,7 +2,7 @@
 
 import cn from '@/utils/class-names';
 import MetricCard from '@/components/cards/metric-card';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import WidgetCard from '@/components/cards/widget-card';
 import ExpenseIcon from '@/components/icons/expenses';
 import RevenueUpIcon from '@/components/icons/revenue-up';

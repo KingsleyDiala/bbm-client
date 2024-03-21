@@ -45,7 +45,7 @@ function View({ closeModal }: { closeModal: () => void }) {
 
   useClickAway(ref, () => {
     // Go back to previous route
-    router.push(routes.fsManager.fahrschueler.dashboard);
+    router.push(routes.fsManager.fahrschueler.index);
   });
 
   return (

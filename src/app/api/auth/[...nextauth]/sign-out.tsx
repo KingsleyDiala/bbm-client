@@ -1,5 +1,4 @@
 import { signOut } from 'next-auth/react';
-import toast from 'react-hot-toast';
 import { ApiCore } from '@/utils/api-core';
 import { Button } from '@/components/ui/button';
 
@@ -9,7 +8,7 @@ const SignOut = () => {
   const handleSignOut = async () => {
     try {
       await signOut({ redirect: true });
-      const res = await api.create('/auth/logout', {});
+      await api.create('/auth/logout', {});
     } catch (error:any) {
       // Handle sign-out error
       console.error('Error signing out:', error);

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { getColumns } from './columns';
-import { Title, Text } from '@/components/ui/text';
+import { Title } from '@/components/ui/text';
 import ControlledTable from '@/components/controlled-table';
 import { routes } from '@/config/routes';
 

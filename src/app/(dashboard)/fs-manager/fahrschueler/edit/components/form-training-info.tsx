@@ -17,9 +17,8 @@ import {
   tuvOption,
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
-import { InstructorModel } from '@/data/api/fs-manager/instructor-data';
-import { StudentType } from 'store/fs-manager/types';
-
+import { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
+import type { StudentType } from 'store/fs-manager/types';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
@@ -33,11 +32,10 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function TrainingInfoSection({
   className,
   instructors = [],
-  student,
 }: {
   className?: string;
-    instructors?: InstructorModel[];
-    student: StudentType | undefined;
+  instructors?: InstructorModel[];
+  student: StudentType | undefined;
 }) {
   const {
     register,
@@ -45,12 +43,12 @@ export default function TrainingInfoSection({
     formState: { errors },
   } = useFormContext();
 
-
-  const instructorOption: any = instructors &&
+  const instructorOption: any =
+    instructors &&
     instructors.map((instructor) => ({
-        value: instructor.id,
-        name: instructor.firstName + ' ' + instructor.lastName,
-      }));
+      value: instructor.id,
+      name: instructor.firstName + ' ' + instructor.lastName,
+    }));
 
   // Sort countries alphabetically
   instructorOption.sort((a: any, b: any) => {
@@ -249,9 +247,7 @@ export default function TrainingInfoSection({
               scrollableMonthYearDropdown
               yearDropdownItemNumber={10}
               // Max date is today
-              maxDate={
-                new Date(new Date())
-              }
+              maxDate={new Date(new Date())}
             />
           );
         }}

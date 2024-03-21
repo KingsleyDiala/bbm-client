@@ -2,7 +2,7 @@
 
 import WorldMap from 'react-svg-worldmap';
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { useMeasure } from '@/hooks/use-measure';
 import WidgetCard from '@/components/cards/widget-card';

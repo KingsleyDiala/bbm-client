@@ -10,7 +10,7 @@ import { PiAirplaneTakeoffBold, PiX } from 'react-icons/pi';
 import FlightFilter from '@/app/shared/explore-flight/listing-filters/flight-filter';
 
 export default function FindFlight() {
-  const { state, applyFilter } = useFilterControls<typeof initialState, any>(
+  const { state, applyFilter } = useFilterControls<typeof initialState>(
     initialState
   );
   return (

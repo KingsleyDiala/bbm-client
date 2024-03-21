@@ -31,10 +31,7 @@ export default function ListingFilters({ className }: { className?: string }) {
   const searchParams = useSearchParams();
   const [hasQueryParams, setHasQueryParams] = useState(false);
   const { openDrawer, closeDrawer } = useDrawer();
-  const { state, applyFilter, reset } = useFilterControls<
-    typeof initialState,
-    any
-  >(initialState);
+  const { state, applyFilter, reset } = useFilterControls<typeof initialState>(initialState);
 
   const handlePlaceSelect = (place: any) => {
     applyFilter('search', place.address);

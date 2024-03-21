@@ -8,7 +8,7 @@ import {
   useStepperOne,
 } from '@/app/shared/multi-step/multi-step-1';
 import FormSummary from '@/app/shared/multi-step/multi-step-1/form-summary';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { AdvancedCheckbox } from '@/components/ui/advanced-checkbox';
 import { CheckboxGroup } from '@/components/ui/checkbox-group';
 import { PiTelevision, PiWifiHigh } from 'react-icons/pi';

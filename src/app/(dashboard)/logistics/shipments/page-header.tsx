@@ -23,7 +23,7 @@ interface HeaderProps {
   className?: string;
 }
 
-export default function ShipmentPageHeader({ className }: HeaderProps) {
+export default function ShipmentPageHeader({ }: HeaderProps) {
   return (
     <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
       <div className="mt-4 flex items-center gap-3 @lg:mt-0">

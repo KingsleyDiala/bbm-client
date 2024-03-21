@@ -5,7 +5,6 @@ import type { CartItem } from '@/types';
 import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Title, Text } from '@/components/ui/text';
 import { useCart } from '@/store/quick-cart/cart.context';
 import POSOrderProducts from '@/app/shared/point-of-sale/pos-order-products';
@@ -30,7 +29,6 @@ export default function POSDrawerView({
   clearItemFromCart,
 }: POSOrderTypes) {
   const [loading, setLoading] = useState(false);
-  const [coupon, setCoupon] = useState('');
 
   function handleOrder() {
     setLoading(true);
@@ -40,10 +38,6 @@ export default function POSDrawerView({
       toast.success(<Text as="b">Order created successfully</Text>);
       onOrderSuccess && onOrderSuccess();
     }, 600);
-  }
-
-  function handlePrint() {
-    console.log('print data ->', orderedItems);
   }
 
   return (

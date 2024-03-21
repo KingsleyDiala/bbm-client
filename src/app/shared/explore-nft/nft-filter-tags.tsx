@@ -25,10 +25,7 @@ export const tags = [
   },
 ];
 function Tag({ name, value }: { name: string; value: string }) {
-  const { state, reset, applyFilter } = useFilterControls<
-    typeof initialState,
-    any
-  >(initialState);
+  const { state, applyFilter } = useFilterControls<typeof initialState>(initialState);
 
   const isActive = state['tag'] === name;
 

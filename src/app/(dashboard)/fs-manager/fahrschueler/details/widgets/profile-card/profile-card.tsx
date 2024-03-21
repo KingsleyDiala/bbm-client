@@ -1,14 +1,20 @@
-import React from 'react'
+import React from 'react';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { useRouter } from 'next/navigation';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
 import Link from 'next/link';
 
-const ProfileCard = ({ buttonAction, student }: { buttonAction: () => void, student: StudentType | undefined }) => {
+const ProfileCard = ({
+  buttonAction,
+  student,
+}: {
+  buttonAction: () => void;
+  student: StudentType | undefined;
+}) => {
   const router = useRouter();
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-200 dark:text-gray-800">
@@ -19,7 +25,9 @@ const ProfileCard = ({ buttonAction, student }: { buttonAction: () => void, stud
         className="h-[70px] w-[70px]"
       />
       <div className="flex flex-col gap-2 text-center">
-        <h3 className="text-2xl font-bold">{ student?.firstName + ' ' + student?.lastName }</h3>
+        <h3 className="text-2xl font-bold">
+          {student?.firstName + ' ' + student?.lastName}
+        </h3>
         <p className="text-sm">ID: {student?.id}</p>
         <h5 className="text-sm">Driving Student</h5>
         <div className="flex items-center justify-center gap-4">
@@ -29,7 +37,12 @@ const ProfileCard = ({ buttonAction, student }: { buttonAction: () => void, stud
             placement="top"
             color="invert"
           >
-            <Link target='_blank' rel='noopener noreferrer' href={`mailto:${student?.email}`} className='cursor-pointer'>
+            <Link
+              target="_blank"
+              rel="noopener noreferrer"
+              href={`mailto:${student?.email}`}
+              className="cursor-pointer"
+            >
               <IoMail
                 className="hover:!border-gray-900 hover:text-gray-700"
                 size={20}
@@ -42,7 +55,11 @@ const ProfileCard = ({ buttonAction, student }: { buttonAction: () => void, stud
             placement="top"
             color="invert"
           >
-            <Link target='_blank' rel='noopener noreferrer' href={`tel:${student?.telephone}`}>
+            <Link
+              target="_blank"
+              rel="noopener noreferrer"
+              href={`tel:${student?.telephone}`}
+            >
               <IoCall
                 className="hover:!border-gray-900 hover:text-gray-700"
                 size={20}
@@ -57,7 +74,7 @@ const ProfileCard = ({ buttonAction, student }: { buttonAction: () => void, stud
 
       <Button
         onClick={() => {
-          router.push(routes.fsManager.fahrschueler.edit(`${student?.id}`));
+          router.push(routes.fsManager.fahrschueler.update(`${student?.id}`));
           buttonAction();
         }}
         className="mt-5 w-[70%]"
@@ -66,6 +83,6 @@ const ProfileCard = ({ buttonAction, student }: { buttonAction: () => void, stud
       </Button>
     </div>
   );
-}
+};
 
-export default ProfileCard
+export default ProfileCard;

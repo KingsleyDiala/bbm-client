@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import { Text, Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -15,15 +14,14 @@ import {
   addBranchSchema,
 } from '@/utils/validators/branch-schema';
 import { Switch } from '@/components/ui/switch';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { useMutation } from 'react-query';
 import { branchesData } from '@/data/fahrschule/branches-data';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 
-
 export default function AddBranchModalView() {
-  const { closeModal } = useModal();
+  // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const store = useBranchStore();
@@ -41,7 +39,7 @@ export default function AddBranchModalView() {
           {error?.message}
         </Text>
       );
-    }
+    },
   });
 
   const onSubmit: SubmitHandler<addBrachInput> = async (data) => {
@@ -51,7 +49,7 @@ export default function AddBranchModalView() {
       await mutate.mutateAsync(data);
 
       setLoading(false);
-      router.push(routes.fsManager.stammdaten.branches.page);
+      router.push(routes.fsManager.stammdaten.branches.index);
       toast.success(
         <Text as="b" className="font-semibold">
           Branch successfully created and added!
@@ -65,7 +63,6 @@ export default function AddBranchModalView() {
       );
       setLoading(false);
     }
-
   };
 
   return (
@@ -93,7 +90,9 @@ export default function AddBranchModalView() {
               <Button
                 className="w-auto"
                 variant="outline"
-                onClick={() => router.push(routes.fsManager.stammdaten.branches.page)}
+                onClick={() =>
+                  router.push(routes.fsManager.stammdaten.branches.index)
+                }
               >
                 Cancel
               </Button>

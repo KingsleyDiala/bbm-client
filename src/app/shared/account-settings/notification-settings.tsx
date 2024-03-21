@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';

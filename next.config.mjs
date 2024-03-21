@@ -46,7 +46,7 @@ const nextConfig = {
       },
       {
         protocol: 'http',
-        hostname: 'localhost:4000',
+        hostname: 'localhost:8000',
       },
     ],
   },

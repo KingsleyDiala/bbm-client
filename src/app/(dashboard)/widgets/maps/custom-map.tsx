@@ -4,7 +4,7 @@ import { useEffect, useState, type ComponentProps } from 'react';
 import WidgetCard from '@/components/cards/widget-card';
 import WorldMap, { type CountryContext } from 'react-svg-worldmap';
 import { useElementSize } from '@/hooks/use-element-size';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import Spinner from '@/components/ui/spinner';
 import cn from '@/utils/class-names';

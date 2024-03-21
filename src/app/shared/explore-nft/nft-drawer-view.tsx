@@ -14,10 +14,7 @@ import DrawerHeader from '@/app/shared/drawer-header';
 import { getOptionByValue } from '@/utils/get-option-by-value';
 
 export default function NFTDrawerView() {
-  const { state, reset, applyFilter } = useFilterControls<
-    typeof initialState,
-    any
-  >(initialState);
+  const { state, reset, applyFilter } = useFilterControls<typeof initialState>(initialState);
   const { closeDrawer } = useDrawer();
 
   return (

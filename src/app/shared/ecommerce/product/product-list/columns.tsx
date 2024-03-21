@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progressbar } from '@/components/ui/progressbar';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -96,6 +96,7 @@ function getRating(rating: number[]) {
   return (
     <div className="flex items-center">
       <span className="me-1 shrink-0">{review.toFixed(1)}</span>
+      {/* @ts-ignore */}
       {[...new Array(5)].map((arr, index) => {
         return index < Math.round(review) ? (
           <PiStarFill className="w-4 fill-orange text-orange" key={index} />
@@ -260,7 +261,7 @@ export const getColumns = ({
         <DeletePopover
           title={`Delete the product`}
           description={`Are you sure you want to delete this #${row.id} product?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

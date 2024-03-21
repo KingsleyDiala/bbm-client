@@ -1,6 +1,6 @@
 'use client';
 
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import WidgetCard from '@/components/cards/widget-card';
 import { PieChart, Pie, Cell, ResponsiveContainer, Label } from 'recharts';
 

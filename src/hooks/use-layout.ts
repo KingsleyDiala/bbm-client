@@ -12,6 +12,7 @@ const isomorphicLayoutAtom = atom(
 
 const isomorphicLayoutAtomWithPersistence = atom(
   (get) => get(isomorphicLayoutAtom),
+  // @ts-ignore
   (get, set, newStorage: any) => {
     set(isomorphicLayoutAtom, newStorage);
     localStorage.setItem('isomorphic-layout', newStorage);

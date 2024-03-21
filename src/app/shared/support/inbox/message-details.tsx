@@ -323,7 +323,7 @@ export default function MessageDetails({ className }: { className?: string }) {
             }}
           >
             <Form<FormValues> onSubmit={onSubmit} validationSchema={FormSchema}>
-              {({ control, watch, formState: { errors } }) => {
+              {({ control }) => {
                 return (
                   <>
                     <div className="relative mb-2.5 flex items-center justify-between">

@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -13,7 +12,6 @@ import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { PiPlusBold } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -274,7 +272,7 @@ export const getWidgetColumns = ({
         <DeletePopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

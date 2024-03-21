@@ -3,32 +3,50 @@ export const routes = {
   fsManager: {
     fahrschule: '/fahrschule',
     fahrschueler: {
-      dashboard: '/fs-manager/fahrschueler',
+      index: '/fs-manager/fahrschueler',
       create: '/fs-manager/fahrschueler/anlegen',
       details: (id: string) => `/fs-manager/fahrschueler/${id}`,
-      edit: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
+      update: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
     },
     fahrlehrer: '/fs-manager/fahrlehrer',
     fahrzeuge: '/fs-manager/fahrzeuge',
     weiterbildung: '/fs-manager/weiterbildung',
     kostentraeger: '/fs-manager/kostentraeger',
     pruefungsplaner: '/fs-manager/pruefungsplaner',
+    kursplanner: {
+      index: '/fs-manager/kursplanner',
+      create: '/fs-manager/kursplanner/anlegen',
+      update: (id: string) => `/fs-manager/kursplanner/${id}/bearbeiten`,
+    },
     kontrolle: '/fs-manager/kontrolle',
     erfassung: '/fs-manager/erfassung',
     dataSuite: '/fs-manager/datasuite',
     finSuite: '/fs-manager/finsuite',
     stammdaten: {
-      page: '/fs-manager/stammdaten',
+      index: '/fs-manager/stammdaten',
       branches: {
-        page: '/fs-manager/stammdaten/filialen',
+        index: '/fs-manager/stammdaten/filialen',
         create: '/fs-manager/stammdaten/filialen/anlegen',
-        edit: (id: string) =>
+        update: (id: string) =>
           `/fs-manager/stammdaten/filialen/${id}/bearbeiten`,
       },
       classes: {
-        page: '/fs-manager/stammdaten/klassen',
+        index: '/fs-manager/stammdaten/klassen',
         create: '/fs-manager/stammdaten/klassen/anlegen',
-        edit: (id: string) => `/fs-manager/stammdaten/klassen/${id}/bearbeiten`,
+        update: (id: string) =>
+          `/fs-manager/stammdaten/klassen/${id}/bearbeiten`,
+      },
+      paymentMethods: {
+        index: '/fs-manager/stammdaten/zahlungsart',
+        create: '/fs-manager/stammdaten/zahlungsart/anlegen',
+        update: (id: string) =>
+          `/fs-manager/stammdaten/zahlungsart/${id}/bearbeiten`,
+      },
+      tuv: {
+        index: '/fs-manager/stammdaten/tuv',
+        create: '/fs-manager/stammdaten/tuv/anlegen',
+        update: (id: string) =>
+          `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
       },
     },
   },

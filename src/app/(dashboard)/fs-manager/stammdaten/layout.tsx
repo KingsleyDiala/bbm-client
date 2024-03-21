@@ -5,9 +5,13 @@ import PageHeader from '@/app/shared/page-header';
 import MasterPageNavigation from '@/app/shared/stammdaten/master-page-navigation';
 import { branchesData } from '@/data/fahrschule/branches-data';
 import { classesData } from '@/data/fahrschule/classes-data';
-import useBranchStore from 'store/fs-manager/branch-store';
-import useClassesStore from 'store/fs-manager/class-store';
+import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
+import { tuvsData } from '@/data/fahrschule/tuv-data';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import useClassesStore from 'store/fs-manager/stammdaten/class-store';
+import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import { useEffect } from 'react';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 
 const pageHeader = {
   title: 'Master Page',
@@ -21,7 +25,7 @@ const pageHeader = {
       name: 'Apps',
     },
     {
-      href: routes.fsManager.fahrschueler.dashboard,
+      href: routes.fsManager.fahrschueler.index,
       name: 'Fs Manager',
     },
     {
@@ -37,6 +41,8 @@ export default function MasterPageLayout({
 }) {
   const store = useBranchStore();
   const classesStore = useClassesStore();
+  const paymentMethodsStore = usePaymentMethodStore();
+  const tuvStore = useTuvStore();
 
   async function fetchBranches() {
     store.setIsBranchLoading(true);
@@ -53,7 +59,7 @@ export default function MasterPageLayout({
   }
 
   async function fetchClasses() {
-    store.setIsBranchLoading(true);
+    classesStore.setIsClassLoading(true);
     await classesData
       .getAll()
       .then((response) => {
@@ -66,9 +72,39 @@ export default function MasterPageLayout({
       });
   }
 
+  async function fetchPaymentMethods() {
+    store.setIsBranchLoading(true);
+    await paymentMethodsData
+      .getAll()
+      .then((response) => {
+        paymentMethodsStore.setPaymentMethods(response.data);
+        paymentMethodsStore.setIsPaymentMethodLoading(false);
+      })
+      .catch((error) => {
+        paymentMethodsStore.setPaymentMethodError(error);
+        paymentMethodsStore.setIsPaymentMethodLoading(false);
+      });
+  }
+
+  async function fetchTuvBranches() {
+    tuvStore.setIsTuvLoading(true);
+    await tuvsData
+      .getAll()
+      .then((response) => {
+        tuvStore.setTuvs(response.data);
+        tuvStore.setIsTuvLoading(false);
+      })
+      .catch((error) => {
+        tuvStore.setTuvError(error);
+        tuvStore.setIsTuvLoading(false);
+      });
+  }
+
   useEffect(() => {
+    fetchPaymentMethods();
     fetchBranches();
     fetchClasses();
+    fetchTuvBranches();
   }, []);
 
   return (

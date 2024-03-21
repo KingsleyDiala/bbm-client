@@ -19,7 +19,8 @@ export default function PasswordSettingsView({
   settings,
 }: {
   settings?: PasswordFormTypes;
-}) {
+  }) {
+  // @ts-ignore
   const [isLoading, setLoading] = useState(false);
   const [reset, setReset] = useState({});
 
@@ -77,7 +78,7 @@ export default function PasswordSettingsView({
                   <Controller
                     control={control}
                     name="newPassword"
-                    render={({ field: { onChange, value } }) => (
+                    render={({ field: { onChange } }) => (
                       <Password
                         placeholder="Enter your password"
                         helperText={
@@ -98,7 +99,7 @@ export default function PasswordSettingsView({
                   <Controller
                     control={control}
                     name="confirmedPassword"
-                    render={({ field: { onChange, value } }) => (
+                    render={({ field: { onChange } }) => (
                       <Password
                         placeholder="Enter your password"
                         onChange={onChange}

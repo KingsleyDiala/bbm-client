@@ -3,7 +3,7 @@
 import React from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import StatusField from '@/components/controlled-table/status-field';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import DateFiled from '@/components/controlled-table/date-field';

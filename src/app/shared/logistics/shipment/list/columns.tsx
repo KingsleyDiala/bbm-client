@@ -1,7 +1,5 @@
 import { HeaderCell } from '@/components/ui/table';
-import { Title, Text } from '@/components/ui/text';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { shippingStatuses, StatusType } from '@/data/shipment-data';
 import DateCell from '@/components/ui/date-cell';
@@ -257,7 +255,7 @@ export const getColumns = ({
         <DeletePopover
           title={`Delete the shipment`}
           description={`Are you sure you want to delete this #${row.id} shipment?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

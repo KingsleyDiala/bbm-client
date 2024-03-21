@@ -46,6 +46,7 @@ export default function FareAssistant({
   clearFilter,
   applyFilter,
 }: FareAssistantProps) {
+  // @ts-ignore
   const [searchTerm, setSearchTerm] = useState('');
   const [values, setValues] = useState<string[]>(
     state[name]?.length ? state[name].split(',') : []
@@ -74,6 +75,7 @@ export default function FareAssistant({
     }
   });
 
+  // @ts-ignore
   const selectedAllValues = filteredData.map((element) => {
     return generateSlug(element.name);
   });
@@ -180,7 +182,7 @@ type FilterOptionSearchProps = {
   searchTerm: string;
   setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
 };
-
+// @ts-ignore
 function FilterOptionSearch({
   isSearchOpen,
   searchTerm,

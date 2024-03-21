@@ -1,12 +1,14 @@
 import React from 'react';
 import { Disclosure } from '@headlessui/react';
 import { PiCaretUpBold } from 'react-icons/pi';
-import { StudentType } from 'store/fs-manager/types';
+import type { StudentType } from 'store/fs-manager/types';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 
-interface Props { student: StudentType | undefined };
+interface Props {
+  student: StudentType | undefined;
+}
 
-const Payments = ({ student } : Props) => {
+const Payments = ({ student }: Props) => {
   return (
     <div className="relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100  dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
@@ -55,6 +57,6 @@ const Payments = ({ student } : Props) => {
       </Disclosure>
     </div>
   );
-}
+};
 
-export default Payments
+export default Payments;

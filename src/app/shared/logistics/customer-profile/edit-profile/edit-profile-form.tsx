@@ -39,7 +39,7 @@ const initialValues = {
   customerSource: '',
 };
 
-export default function EditProfileForm({ className }: EditProfileFormProps) {
+export default function EditProfileForm({  }: EditProfileFormProps) {
   const [reset, setReset] = useState({});
   const { closeModal } = useModal();
   const [isLoading, setLoading] = useState(false);

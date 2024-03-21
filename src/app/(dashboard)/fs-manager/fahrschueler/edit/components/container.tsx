@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useRef } from 'react';
-import {  useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useClickAway } from '@/hooks/use-click-away';
 import StudentEditBody from './body';
@@ -17,7 +17,6 @@ import toast from 'react-hot-toast';
 import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 
-
 // View Props
 interface ViewProps {
   className?: string;
@@ -31,7 +30,7 @@ const View = ({ student, className }: ViewProps) => {
 
   useClickAway(ref, () => {
     // Go back to previous page
-    router.push(routes.fsManager.fahrschueler.dashboard);
+    router.push(routes.fsManager.fahrschueler.index);
   });
 
   const [isLoading, setLoading] = useState(false);
@@ -52,16 +51,17 @@ const View = ({ student, className }: ViewProps) => {
 
   return (
     <>
-      <div ref={ref} >
+      <div ref={ref}>
         <FormProvider {...methods}>
           <form
+            autoComplete='off'
             onSubmit={methods.handleSubmit(onSubmit)}
             className={cn(
               'h-[90vh] min-h-[600px] w-[100%] px-[2%] py-[10px] dark:bg-gray-100 [&_label.block>span]:font-medium',
               className
             )}
           >
-            <StudentEditHeader/>
+            <StudentEditHeader />
             <StudentEditBody />
             <StudentEditFooter isLoading={isLoading} />
           </form>

@@ -12,9 +12,7 @@ import {
   CartesianGrid,
   ComposedChart,
   ResponsiveContainer,
-  Line,
 } from 'recharts';
-import { RoundedTopBarFill } from '@/components/charts/rounded-topbar';
 import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
 import DropdownAction from '@/components/charts/dropdown-action';

@@ -1,9 +1,9 @@
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Avatar, AvatarProps } from '@/components/ui/avatar';
 
 interface AvatarCardProps {
-  src: string;
+  src: string | React.ReactNode;
   name: string;
   className?: string;
   description?: string;
@@ -19,7 +19,11 @@ export default function AvatarCard({
 }: AvatarCardProps) {
   return (
     <figure className={cn('flex items-center gap-3', className)}>
-      <Avatar name={name} src={src} {...avatarProps} />
+      {typeof src === 'string' ? (
+        <Avatar name={name} src={src} {...avatarProps} />
+      ) : (
+        src
+      )}
       <figcaption className="grid gap-0.5">
         <Text className="font-lexend text-sm font-medium text-gray-900 dark:text-gray-700">
           {name}

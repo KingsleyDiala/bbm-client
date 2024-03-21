@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { routes } from '@/config/routes';
@@ -190,7 +190,7 @@ export const getColumns = ({
         <DeletePopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),
@@ -345,7 +345,7 @@ export const getWidgetColumns = ({
         <DeletePopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

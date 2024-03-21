@@ -109,6 +109,7 @@ export default function CustomShapeBarChart({
               shape={<TriangleBar />}
               label={{ position: 'top' }}
             >
+              {/* @ts-ignore */}
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={colors[index % 20]} />
               ))}

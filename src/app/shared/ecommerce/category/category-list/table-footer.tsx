@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 
 interface TableFooterProps {
   checkedItems: string[];

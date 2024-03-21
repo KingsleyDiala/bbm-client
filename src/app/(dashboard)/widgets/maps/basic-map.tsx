@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import WorldMap from 'react-svg-worldmap';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import Spinner from '@/components/ui/spinner';
 import WidgetCard from '@/components/cards/widget-card';

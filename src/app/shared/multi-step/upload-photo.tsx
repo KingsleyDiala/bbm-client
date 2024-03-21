@@ -22,6 +22,7 @@ export default function UploadPhoto({ className }: BasicInfoProps) {
       <Controller
         name="gallery"
         control={control}
+        // @ts-ignore
         render={({ field: { onChange, value } }) => (
           <Upload accept="img" onChange={(v) => console.log(v)} />
         )}

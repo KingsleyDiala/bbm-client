@@ -20,6 +20,7 @@ type CardExpiryType = NumberInputProps & {
 export default function AddBillingCardModalView() {
   const { closeModal } = useModal();
   const [reset, setReset] = useState({});
+  // @ts-ignore
   const [isLoading, setLoading] = useState(false);
 
   const onSubmit: SubmitHandler<CreditCardSchema> = (data) => {
@@ -139,7 +140,7 @@ export function BillingForm({ register, control, errors }: any) {
         <Controller
           name="expiryDate"
           control={control}
-          render={({ field: { onChange, value } }) => (
+          render={({ field: { onChange } }) => (
             <CardExpiry
               isMask
               formatType="custom"

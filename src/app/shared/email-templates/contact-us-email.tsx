@@ -1,18 +1,7 @@
 import {
-  Body,
-  Button,
-  Column,
   Container,
-  Head,
-  Heading,
-  Hr,
   Html,
-  Img,
-  Link,
-  Preview,
-  Row,
   Section,
-  Tailwind,
   Text,
 } from '@react-email/components';
 
@@ -37,12 +26,4 @@ const container = {
   margin: '0 auto',
   padding: '20px 0 48px',
   width: '100%',
-};
-
-const paragraph = {
-  fontSize: '18px',
-  lineHeight: '1.4',
-  color: '#484848',
-  whiteSpace: 'pre-wrap',
-  wordWrap: 'break-word',
 };

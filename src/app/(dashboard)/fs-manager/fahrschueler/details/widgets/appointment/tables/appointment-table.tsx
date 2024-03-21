@@ -45,7 +45,6 @@ type BasicTableWidgetProps = {
 };
 
 export default function AppointmentsTable({
-  title,
   data = [],
   getColumns,
   pageSize = 100,

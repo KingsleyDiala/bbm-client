@@ -171,7 +171,7 @@ export default function MonthlySalesGrowth({
 }
 
 const renderCustomizedLabel = (props: any) => {
-  const { x, y, width, height, value } = props;
+  const { x, y, height, value } = props;
 
   return (
     <text

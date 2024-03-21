@@ -1,26 +1,29 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import BranchTable from './branches-table-data/table';
+import BranchTable from './branches-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 
 const AddBranchModalView = dynamic(() => import('./modal/branches/add-branch'));
-const EditBranchModalView = dynamic(() => import('./modal/branches/edit-branch'));
-
+const EditBranchModalView = dynamic(
+  () => import('./modal/branches/edit-branch')
+);
 
 export default function BranchesView() {
   const { openModal } = useModal();
-  const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState<boolean>(false);
-  const [shouldOpenEditModal, setShouldOpenEditModal] = useState<boolean>(false);
+  const [shouldOpenCreateModal, setShouldOpenCreateModal] =
+    useState<boolean>(false);
+  const [shouldOpenEditModal, setShouldOpenEditModal] =
+    useState<boolean>(false);
   const [id, setId] = useState<string>('');
   const store = useBranchStore();
   const params = useParams();
@@ -30,7 +33,6 @@ export default function BranchesView() {
   const isLoading = store.isBranchLoading;
   const error = store.branchError;
   const data = store.branches;
-
 
   useEffect(() => {
     if (params['id']) {
@@ -45,13 +47,12 @@ export default function BranchesView() {
       setShouldOpenCreateModal(false);
     }
 
-    if (pathname === routes.fsManager.stammdaten.branches.edit(id)) {
+    if (pathname === routes.fsManager.stammdaten.branches.update(id)) {
       setShouldOpenEditModal(true);
     } else {
       setShouldOpenEditModal(false);
     }
   }, [id]);
-
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
@@ -62,23 +63,21 @@ export default function BranchesView() {
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
-
   if (isLoading) {
     return (
-      <div className='w-full h-[80vh] flex items-center justify-center'>
+      <div className="flex h-[80vh] w-full items-center justify-center">
         <LoadingSpinner />
       </div>
     );
   }
 
-
   if (error) {
     console.log(error);
     return (
-      <div className='w-full h-[80vh] flex items-center justify-center'>
+      <div className="flex h-[80vh] w-full items-center justify-center">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text='Something went wrong. Please try again later.'
+          text="Something went wrong. Please try again later."
         />
       </div>
     );
@@ -96,7 +95,9 @@ export default function BranchesView() {
           <Button
             type="button"
             className="dark:bg-primary dark:text-white"
-            onClick={() => router.push(routes.fsManager.stammdaten.branches.create)}
+            onClick={() =>
+              router.push(routes.fsManager.stammdaten.branches.create)
+            }
           >
             <PiPlusBold className="me-1.5 h-4 w-4" />
             Add Branch

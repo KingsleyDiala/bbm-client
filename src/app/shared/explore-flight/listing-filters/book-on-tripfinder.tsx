@@ -14,10 +14,6 @@ type BookOnTripFinderProps = {
 
 export default function BookOnTripFinder({
   title,
-  name,
-  state,
-  clearFilter,
-  applyFilter,
 }: BookOnTripFinderProps) {
   return (
     <>

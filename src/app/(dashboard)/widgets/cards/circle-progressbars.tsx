@@ -1,5 +1,5 @@
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ActionIcon } from '@/components/ui/action-icon';
 import WidgetCard from '@/components/cards/widget-card';

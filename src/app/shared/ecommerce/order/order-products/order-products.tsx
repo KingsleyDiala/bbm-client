@@ -68,11 +68,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
 };
 
-export const getColumns = ({
-  sortConfig,
-  onDeleteItem,
-  onHeaderCellClick,
-}: Columns) => [
+export const getColumns = ({ onDeleteItem }: Columns) => [
   {
     title: <></>,
     dataIndex: 'checked',
@@ -136,7 +132,7 @@ export const getColumns = ({
         <DeletePopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

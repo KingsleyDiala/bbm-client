@@ -7,9 +7,13 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
-import { CountryInfo } from '@/data/api/types';
-import { germanLanguageOption, salutationOption, titleOption } from './form-select-data';
-import { StudentType } from 'store/fs-manager/types';
+import { CountryInfo } from '@/utils/api/types';
+import {
+  germanLanguageOption,
+  salutationOption,
+  titleOption,
+} from './form-select-data';
+import type { StudentType } from 'store/fs-manager/types';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
@@ -23,7 +27,6 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function PersonalInfoSection({
   className,
   countries = [],
-  student,
 }: {
   className?: string;
   countries?: CountryInfo[];
@@ -168,7 +171,6 @@ export default function PersonalInfoSection({
         name="birthday"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
-          const date = value && new Date(value).toISOString();
           return (
             <DatePicker
               selected={value}

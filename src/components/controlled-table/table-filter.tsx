@@ -18,7 +18,6 @@ const Drawer = dynamic(
 function FilterDrawerView({
   isOpen,
   drawerTitle,
-  hasSearched,
   setOpenDrawer,
   children,
 }: React.PropsWithChildren<{
@@ -58,7 +57,7 @@ function FilterDrawerView({
           onClick={() => setOpenDrawer(false)}
           className="mt-5 h-11 w-full text-sm"
         >
-          Show Results
+          Ergebnisse zeigen
         </Button>
       </div>
     </Drawer>
@@ -89,7 +88,7 @@ export default function TableFilter({
   checkedColumns,
   setCheckedColumns,
   hideIndex,
-  drawerTitle = 'Table Filters',
+  drawerTitle = 'Tabelle Filter',
   hasSearched,
   enableDrawerFilter = false,
   showSearchOnTheRight = false,
@@ -106,7 +105,7 @@ export default function TableFilter({
         {!showSearchOnTheRight ? (
           <Input
             type="search"
-            placeholder="Search by anything..."
+            placeholder="Nach etwas suchen..."
             value={searchTerm}
             onClear={onSearchClear}
             onChange={onSearchChange}
@@ -142,7 +141,7 @@ export default function TableFilter({
         {showSearchOnTheRight ? (
           <Input
             type="search"
-            placeholder="Search by anything..."
+            placeholder="Nach etwas suchen..."
             value={searchTerm}
             onClear={onSearchClear}
             onChange={onSearchChange}

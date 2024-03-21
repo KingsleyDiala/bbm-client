@@ -1,14 +1,14 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import ClassTable from './classes-table-data/table';
+import ClassTable from './classes-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
-import useClassStore from 'store/fs-manager/class-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
@@ -17,11 +17,12 @@ import SelectsSection from './components/selects-section';
 const AddClassModalView = dynamic(() => import('./modal/classes/add-class'));
 const EditClassModalView = dynamic(() => import('./modal/classes/edit-class'));
 
-
 export default function ClassesView() {
   const { openModal } = useModal();
-  const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState<boolean>(false);
-  const [shouldOpenEditModal, setShouldOpenEditModal] = useState<boolean>(false);
+  const [shouldOpenCreateModal, setShouldOpenCreateModal] =
+    useState<boolean>(false);
+  const [shouldOpenEditModal, setShouldOpenEditModal] =
+    useState<boolean>(false);
   const [id, setId] = useState<string>('');
   const store = useClassStore();
   const params = useParams();
@@ -31,7 +32,6 @@ export default function ClassesView() {
   const isLoading = store.isClassLoading;
   const error = store.classError;
   const data = store.classes;
-
 
   useEffect(() => {
     if (params['id']) {
@@ -46,13 +46,12 @@ export default function ClassesView() {
       setShouldOpenCreateModal(false);
     }
 
-    if (pathname === routes.fsManager.stammdaten.classes.edit(id)) {
+    if (pathname === routes.fsManager.stammdaten.classes.update(id)) {
       setShouldOpenEditModal(true);
     } else {
       setShouldOpenEditModal(false);
     }
   }, [id]);
-
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
@@ -63,23 +62,21 @@ export default function ClassesView() {
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
-
   if (isLoading) {
     return (
-      <div className='w-full h-[80vh] flex items-center justify-center'>
+      <div className="flex h-[80vh] w-full items-center justify-center">
         <LoadingSpinner />
       </div>
     );
   }
 
-
   if (error) {
     console.log(error);
     return (
-      <div className='w-full h-[80vh] flex items-center justify-center'>
+      <div className="flex h-[80vh] w-full items-center justify-center">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text='Something went wrong. Please try again later.'
+          text="Something went wrong. Please try again later."
         />
       </div>
     );
@@ -107,9 +104,7 @@ export default function ClassesView() {
         </div>
       </HorizontalFormBlockWrapper>
 
-      <div
-        className={'border-b border-dashed border-gray-300 py-10 '}
-      >
+      <div className={'border-b border-dashed border-gray-300 py-10 '}>
         <SelectsSection />
       </div>
 

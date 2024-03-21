@@ -6,7 +6,6 @@ import { Popover } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/class-names';
 import { useCart } from '@/store/quick-cart/cart.context';
-import { Product } from '@/types';
 
 interface RemoveItemProps {
   productID: number;
@@ -27,7 +26,7 @@ export default function RemoveItem({
         'z-50 dark:bg-gray-100 dark:[&>svg]:fill-gray-100',
         className
       )}
-      content={({ setOpen }) => (
+      content={({ }) => (
         <div className="w-56 pb-2 pt-1 text-left rtl:text-right">
           <Title
             as="h6"

@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
@@ -6,37 +6,57 @@ import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
 import TrainingInfoSection from './form-training-info';
 import { useQuery } from 'react-query';
-import { externalAPI } from '@/data/api';
+import { externalAPI } from '@/utils/api';
 import toast from 'react-hot-toast';
-import { InstructorData } from '@/data/api/fs-manager/instructor-data';
+import { InstructorData } from '@/utils/api/fs-manager/instructor-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+// Stores
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 
-const StudentCreateBody = () => {
 
-  const { data, isLoading, error }: {data: any, isLoading: boolean, error: any} = useQuery('countries', {
+const CreateStudentBody = () => {
+  const branchStore = useBranchStore();
+  const classStore = useClassStore();
+  const paymentMethodStore = usePaymentMethodStore();
+  const tuvStore = useTuvStore();
+
+  // Fetch data
+  const {
+    data,
+    isLoading,
+    error,
+  } = useQuery('form-data-dependencies', {
     queryFn: async () => {
       const countries = await externalAPI.getCountries();
       const instructors = await InstructorData.getAll();
-      return { countries, instructors };
+      const branches = branchStore.branches;
+      const classes = classStore.classes;
+      const paymentMethods = paymentMethodStore.paymentMethods;
+      const tuvs = tuvStore.tuvs;
+      return { countries, instructors, branches, classes, paymentMethods, tuvs};
     },
     retry: 3,
     refetchOnWindowFocus: false,
   });
 
+  // Error handling
   if (error) {
-    toast.error('Error fetching countries');
+    toast.error('Error loading form data dependencies');
     console.log('error', error);
   }
 
+  // Loading handling
   if (isLoading) {
     return (
       <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center">
-          <LoadingSpinner />
+        <LoadingSpinner />
       </div>
     );
   }
 
-  
   return (
     <SimpleBar className="relative h-[calc(100%-160px)] w-full">
       <div className="@container">
@@ -56,4 +76,4 @@ const StudentCreateBody = () => {
   );
 };
 
-export default StudentCreateBody;
+export default CreateStudentBody;

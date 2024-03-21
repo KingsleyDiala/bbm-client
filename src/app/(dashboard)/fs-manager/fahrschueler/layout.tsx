@@ -1,8 +1,8 @@
 'use client';
 
-import { useQuery, useQueryClient } from 'react-query';
-import useFsManagerStore from 'store/fs-manager';
-import { studentsData } from '@/data/api/fs-manager/students-data';
+import { useQuery } from 'react-query';
+import useStudentStore from 'store/fs-manager/students';
+import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useEffect } from 'react';
 
 export default function RootLayout({
@@ -10,8 +10,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const store = useFsManagerStore();
-  const queryClient = useQueryClient();
+  const store = useStudentStore();
 
   const {
     data,
@@ -19,16 +18,13 @@ export default function RootLayout({
     error,
   }: { data: any; isLoading: boolean; error: any } = useQuery('students', {
     queryFn: async () => {
-      const students = await studentsData.getAll();
+      const students = await studentsApi.getAll();
       return { students };
     },
     retry: 3,
     refetchOnWindowFocus: false,
     refetchOnMount: true,
     refetchOnReconnect: true,
-    onSuccess: () => {
-      queryClient.invalidateQueries('students');
-    }
   });
 
   useEffect(() => {
@@ -36,6 +32,6 @@ export default function RootLayout({
     store.setStudents(data?.students?.data);
     store.setStudentError(error);
   }, [isLoading]);
-  
+
   return <>{children}</>;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Switch } from '@/components/ui/switch';
-import useClassStore from 'store/fs-manager/class-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { Text } from '@/components/ui/text';
 
 const SelectsSection = () => {
@@ -8,18 +8,30 @@ const SelectsSection = () => {
   const data = store.classes;
 
   const classB = data?.filter((item) => item?.category.toLowerCase() === 'pkw');
-  const classA = data?.filter((item) => item?.category.toLowerCase() === 'motorrad');
+  const classA = data?.filter(
+    (item) => item?.category.toLowerCase() === 'motorrad'
+  );
   const classC = data?.filter((item) => item?.category.toLowerCase() === 'lkw');
   const classD = data?.filter((item) => item?.category.toLowerCase() === 'bus');
   const boat = data?.filter((item) => item?.category.toLowerCase() === 'boot');
-  const drone = data?.filter((item) => item?.category.toLowerCase() === 'drohne');
-  const seminar = data?.filter((item) => item?.category.toLowerCase() === 'seminar');
-  const others = data?.filter((item) => item?.category.toLowerCase() === 'sonstiges');
-  const qualification = data?.filter((item) => item?.category.toLowerCase() === 'qualifikation');
-  const tractor = data?.filter((item) => item?.category.toLowerCase() === 'traktor');
+  const drone = data?.filter(
+    (item) => item?.category.toLowerCase() === 'drohne'
+  );
+  const seminar = data?.filter(
+    (item) => item?.category.toLowerCase() === 'seminar'
+  );
+  const others = data?.filter(
+    (item) => item?.category.toLowerCase() === 'sonstiges'
+  );
+  const qualification = data?.filter(
+    (item) => item?.category.toLowerCase() === 'qualifikation'
+  );
+  const tractor = data?.filter(
+    (item) => item?.category.toLowerCase() === 'traktor'
+  );
 
   return (
-    <div className="flex w-full items-start justify-start gap-x-5 gap-y-16 flex-wrap">
+    <div className="flex w-full flex-wrap items-start justify-start gap-x-5 gap-y-16">
       <div className="flex min-w-[150px] flex-col justify-center">
         <Text className="text-lg font-semibold">Motorrad</Text>
         {classA &&
@@ -147,6 +159,24 @@ const SelectsSection = () => {
       </div>
 
       <div className="flex min-w-[150px] flex-col justify-center">
+        <Text className="text-lg font-semibold">Drohne</Text>
+        {drone &&
+          drone.map((item) => (
+            <Switch
+              readOnly
+              key={item.id}
+              name={item.name}
+              label={item.name}
+              checked={item.isActive}
+              switchClassName="dark:border-gray-400"
+              handlerClassName="dark:bg-gray-400"
+              className="mt-5"
+              labelClassName="text-sm font-medium ml-5"
+            />
+          ))}
+      </div>
+
+      <div className="flex min-w-[150px] flex-col justify-center">
         <Text className="text-lg font-semibold">Qualification</Text>
         {qualification &&
           qualification.map((item) => (
@@ -183,6 +213,6 @@ const SelectsSection = () => {
       </div>
     </div>
   );
-}
+};
 
 export default SelectsSection;

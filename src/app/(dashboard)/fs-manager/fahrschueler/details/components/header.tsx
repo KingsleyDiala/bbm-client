@@ -1,13 +1,12 @@
-import React, {useState, useEffect} from 'react'
+import React, { useState, useEffect } from 'react';
 import NewRecord from '../new-record-button';
 import { useParams } from 'next/navigation';
-import useFsManagerStore from 'store/fs-manager';
+import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';
-
 
 const StudentDetailHeader = () => {
   const param = useParams();
-  const store = useFsManagerStore();
+  const store = useStudentStore();
   const [id, setId] = useState('');
 
   useEffect(() => {
@@ -21,19 +20,25 @@ const StudentDetailHeader = () => {
 
   if (!student) {
     return (
-      <div className="h-[90px] flex justify-between items-center">
+      <div className="flex h-[90px] items-center justify-between">
         <div className="flex flex-col justify-center gap-2">
-          <Skeleton className="w-80 h-9" />
-          <Skeleton className="w-28 h-4" />
+          <Skeleton className="h-9 w-80" />
+          <Skeleton className="h-4 w-28" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-[90px] flex justify-between items-center">
+    <div className="flex h-[90px] items-center justify-between">
       <div className="flex flex-col justify-center">
-        <h1>{ student.firstName + ' ' + student.middleName + ' ' + student.lastName }</h1>
+        <h1>
+          {student.firstName +
+            ' ' +
+            student.middleName +
+            ' ' +
+            student.lastName}
+        </h1>
         <p>ID: {student.id}</p>
       </div>
       <div>
@@ -41,6 +46,6 @@ const StudentDetailHeader = () => {
       </div>
     </div>
   );
-}
+};
 
 export default StudentDetailHeader;

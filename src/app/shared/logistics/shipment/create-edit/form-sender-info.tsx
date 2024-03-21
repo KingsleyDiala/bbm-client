@@ -12,7 +12,6 @@ interface FormSenderInfoProps {
 export default function FormSenderInfo({ className }: FormSenderInfoProps) {
   const {
     register,
-    control,
     formState: { errors },
   } = useFormContext();
   return (

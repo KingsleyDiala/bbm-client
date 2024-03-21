@@ -6,12 +6,9 @@ import cn from '@/utils/class-names';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Title } from '@/components/ui/text';
-import { Button } from '@/components/ui/button';
-import { PiArrowLineRight, PiUserCirclePlus } from 'react-icons/pi';
-import { FcGoogle } from 'react-icons/fc';
+import { PiArrowLineRight } from 'react-icons/pi';
 import OrSeparation from './or-separation';
 import { siteConfig } from '@/config/site.config';
-import { BsFacebook } from 'react-icons/bs';
 
 function AuthNavLink({
   href,

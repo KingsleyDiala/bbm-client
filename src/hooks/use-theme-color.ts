@@ -25,6 +25,7 @@ const colorPresetsAtom = atom(
 
 const colorPresetsAtomWithPersistence = atom(
   (get) => get(colorPresetsAtom),
+  // @ts-ignore
   (get, set, newStorage: any) => {
     set(colorPresetsAtom, newStorage);
     localStorage.setItem('isomorphic-preset', JSON.stringify(newStorage));
@@ -50,6 +51,7 @@ const colorPresetNameAtom = atom(
 
 const colorPresetNameAtomWithPersistence = atom(
   (get) => get(colorPresetNameAtom),
+  // @ts-ignore
   (get, set, newStorage: any) => {
     set(colorPresetNameAtom, newStorage);
     localStorage.setItem('isomorphic-preset-name', newStorage);

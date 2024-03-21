@@ -39,7 +39,7 @@ export default function AccommodationFilter({
           {Array.from(['Any', '1+', '2+', '3+', '4+', '5+'], (x, index) => (
             <AdvancedRadio
               onChange={({ target }) => {
-                setBedBaths((prev) => [target.value, bedBaths[1]]);
+                setBedBaths(() => [target.value, bedBaths[1]]);
                 !isWide &&
                   applyFilter('bed_and_baths', [target.value, bedBaths[1]]);
               }}
@@ -75,7 +75,7 @@ export default function AccommodationFilter({
           {Array.from(['Any', '1+', '2+', '3+', '4+', '5+'], (x, index) => (
             <AdvancedRadio
               onChange={({ target }) => {
-                setBedBaths((prev) => [bedBaths[0], target.value]);
+                setBedBaths(() => [bedBaths[0], target.value]);
                 !isWide &&
                   applyFilter('bed_and_baths', [bedBaths[0], target.value]);
               }}

@@ -8,20 +8,17 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import SelectBox from '@/components/ui/select';
-import useCountriesStore from 'store/countries-store';
 import { routes } from '@/config/routes';
-import {
-  addClassInput,
-  addClassSchema,
-} from '@/utils/validators/class-schema';
+import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
 import { Switch } from '@/components/ui/switch';
-import useClassStore from 'store/fs-manager/class-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { useMutation } from 'react-query';
 import { ClassModel, classesData } from '@/data/fahrschule/classes-data';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 export default function EditClassModalView() {
+  // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const [id, setId] = useState<string>('');
@@ -54,10 +51,10 @@ export default function EditClassModalView() {
     try {
       setLoading(true);
 
-      await mutate.mutateAsync({...data, id});
+      await mutate.mutateAsync({ ...data, id });
 
       setLoading(false);
-      router.push(routes.fsManager.stammdaten.classes.page);
+      router.push(routes.fsManager.stammdaten.classes.index);
       toast.success(
         <Text as="b" className="font-semibold">
           Class successfully Updated!
@@ -77,7 +74,7 @@ export default function EditClassModalView() {
 
   if (!data) {
     return (
-      <div className="w-full h-[400px] flex items-center justify-center">
+      <div className="flex h-[400px] w-full items-center justify-center">
         <LoadingSpinner />
       </div>
     );
@@ -106,7 +103,9 @@ export default function EditClassModalView() {
               <Button
                 className="w-auto"
                 variant="outline"
-                onClick={() => router.push(routes.fsManager.stammdaten.classes.page)}
+                onClick={() =>
+                  router.push(routes.fsManager.stammdaten.classes.index)
+                }
               >
                 Cancel
               </Button>
@@ -122,7 +121,6 @@ export default function EditClassModalView() {
 }
 
 export function ClassForm({ register, control, errors }: any) {
-  const store = useCountriesStore();
 
   // Class categories
   const categories: any = [

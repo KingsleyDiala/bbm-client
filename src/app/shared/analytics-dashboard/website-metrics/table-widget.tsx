@@ -4,7 +4,6 @@ import React from 'react';
 import Table from '@/components/ui/table';
 import Pagination from '@/components/ui/pagination';
 import { Input } from '@/components/ui/input';
-import { Loader } from '@/components/ui/loader';
 import WidgetCard from '@/components/cards/widget-card';
 import { PiMagnifyingGlassBold } from 'react-icons/pi';
 import { websiteMetricData } from '@/data/website-metrics-data';

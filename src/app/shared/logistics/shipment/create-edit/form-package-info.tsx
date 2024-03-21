@@ -5,7 +5,6 @@ import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { PiCheckCircleFill, PiGift } from 'react-icons/pi';
-import FileInput from './file-input';
 import { AdvancedRadio } from '@/components/ui/advanced-radio';
 import { toCurrency } from '@/utils/to-currency';
 import UploadZone from '@/components/ui/file-upload/upload-zone';

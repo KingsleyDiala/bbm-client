@@ -13,7 +13,6 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { StudentType } from 'store/fs-manager/types';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -189,7 +188,7 @@ export const getColumns = ({
           placement="top"
           color="invert"
         >
-          <Link href={routes.fsManager.fahrschueler.edit(row.id)}>
+          <Link href={routes.fsManager.fahrschueler.update(row.id)}>
             <ActionIcon
               tag="span"
               size="sm"
@@ -220,7 +219,7 @@ export const getColumns = ({
         <DeletePopover
           title={`Delete Student`}
           description={`Are you sure you want to delete this student?`}
-          onDelete={() => onDeleteItem(row.id)}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

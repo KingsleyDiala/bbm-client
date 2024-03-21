@@ -22,13 +22,16 @@ import LocationSelection from '@/app/shared/explore-flight/listing-filters/locat
 
 export default function FlightFilter({
   state,
+  // @ts-ignore
   applyFilter,
+  // @ts-ignore
   setOpen,
 }: {
   state: InitialStateType;
   applyFilter: (query: string, value: any) => void;
   setOpen?: any;
-}) {
+  }) {
+  // @ts-ignore
   const [selected, setSelected] = useState('');
   const [value, setValue] = useState('round-way');
 
@@ -70,6 +73,7 @@ export default function FlightFilter({
   );
 }
 
+// @ts-ignore
 type QueryStringType = {
   location?: string;
   departureDate: string;
@@ -106,6 +110,7 @@ function OneWayFilter({ state }: any) {
 
   function refineObject(a: any) {
     return Object.fromEntries(
+      // @ts-ignore
       Object.entries(a).filter(([k, v]: any) => {
         if (v.length) return true;
       })
@@ -219,6 +224,7 @@ function RoundWayFilter({ state }: any) {
   const pathname = usePathname();
   const router = useRouter();
 
+  // @ts-ignore
   const [startDate, setStartDate] = useState<Date>();
   const [changeAirport, setChangeAirport] = useState(false);
 
@@ -267,7 +273,7 @@ function RoundWayFilter({ state }: any) {
           },
         }}
       >
-        {({ control, getValues, formState: { errors } }) => (
+        {({ control, getValues }) => (
           <>
             <div className="flex flex-col gap-6">
               <div className="relative grid grid-cols-1 gap-3 @md:grid-cols-2">

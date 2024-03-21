@@ -46,7 +46,7 @@ export default function ControlledTable({
         <Spinner size="xl" />
         {showLoadingText ? (
           <Title as="h6" className="-me-2 mt-4 font-medium text-gray-500">
-            Loading...
+            Lädt...
           </Title>
         ) : null}
       </div>

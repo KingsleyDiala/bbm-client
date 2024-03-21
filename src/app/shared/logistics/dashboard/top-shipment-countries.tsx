@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import WorldMap from 'react-svg-worldmap';
 import WidgetCard from '@/components/cards/widget-card';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { DatePicker } from '@/components/ui/datepicker';
 import cn from '@/utils/class-names';

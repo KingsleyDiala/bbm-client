@@ -60,7 +60,7 @@ const ClassTable = ({
     mutate.mutateAsync(id);
   }
   const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.classes.edit(id));
+    router.push(routes.fsManager.stammdaten.classes.update(id));
   }
 
   const {

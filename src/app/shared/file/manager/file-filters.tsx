@@ -8,7 +8,6 @@ import FileTypeDropdown from './file-sortby-type';
 import FileDateSortingDropdown from './file-sortby-date';
 
 export default function FileFilters({
-  filters,
   updateFilter,
   onSearch,
   searchTerm,

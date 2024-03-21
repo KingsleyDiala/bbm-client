@@ -329,7 +329,7 @@ export default function TotalProfitLoss({ className }: { className?: string }) {
 function Legend({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-wrap items-start gap-3 lg:gap-4', className)}>
-      {bars.map((bar, index) => (
+      {bars.map((bar) => (
         <div key={bar.name} className="flex items-center gap-1.5">
           <span
             className="h-2.5 w-2.5 rounded-full"
@@ -343,7 +343,7 @@ function Legend({ className }: { className?: string }) {
 }
 
 const CustomizedDot = (props: any) => {
-  const { cx, cy, stroke, payload, value } = props;
+  const { cx, cy } = props;
 
   return (
     <svg

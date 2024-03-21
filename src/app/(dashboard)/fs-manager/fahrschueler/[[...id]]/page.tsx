@@ -9,7 +9,6 @@ import StudentDetailView from '../details';
 import CreateStudentModal from '../create';
 import EditStudentModal from '../edit';
 
-import { studentsData } from '@/data/api/fs-manager/students-data';
 
 export const metadata = {
   ...metaObject('Students Table'),

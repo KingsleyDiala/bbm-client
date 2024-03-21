@@ -3,7 +3,6 @@ import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import { Tab } from '@headlessui/react';
 import TrainingsTable from './tables/training-table';
-import { orderData } from '@/data/order-data';
 import { getColumns } from './tables/columns';
 
 function classNames(...classes: any) {

@@ -1,8 +1,6 @@
 'use client';
 
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
-import { formatDate } from '@/utils/format-date';
 import { toCurrency } from '@/utils/to-currency';
 import BasicTableWidget from '@/components/controlled-table/basic-table-widget';
 import DateCell from '@/components/ui/date-cell';

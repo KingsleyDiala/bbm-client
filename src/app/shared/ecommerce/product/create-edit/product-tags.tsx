@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
 import { useFormContext } from 'react-hook-form';
-import { PiTagBold, PiTagDuotone, PiXBold } from 'react-icons/pi';
+import { PiTagBold, PiXBold } from 'react-icons/pi';
 
 export default function ProductTags({ className }: { className?: string }) {
   const [tags, setTags] = useState<string[]>([]);

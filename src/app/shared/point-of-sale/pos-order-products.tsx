@@ -18,7 +18,6 @@ export default function POSOrderProducts({
   itemClassName,
   simpleBarClassName,
   orderedItems,
-  removeItemFromCart,
   clearItemFromCart,
 }: {
   className?: string;

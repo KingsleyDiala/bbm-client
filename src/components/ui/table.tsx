@@ -75,7 +75,7 @@ export default function Table({
       emptyText={
         emptyText || (
           <div className="py-5 text-center lg:py-8">
-            <Empty /> <Text className="mt-3">No Data</Text>
+            <Empty /> <Text className="mt-3">Keine Daten</Text>
           </div>
         )
       }
@@ -192,7 +192,7 @@ export function ToggleColumns<T>({
         content={() => (
           <div className="px-0.5 pt-2 text-left rtl:text-right">
             <Title as="h6" className="mb-1 px-0.5 text-sm font-semibold">
-              Toggle Columns
+              Spalten umschalten
             </Title>
             <CheckboxGroup
               values={checkedColumns}
@@ -201,7 +201,7 @@ export function ToggleColumns<T>({
             >
               {columns.map((column: any, index) => (
                 <Checkbox
-                  key={column.dataIndex}
+                  key={index}
                   value={column.dataIndex}
                   label={addSpacesToCamelCase(column.dataIndex)}
                   labelClassName="ml-2 rtl:mr-2 text-[13px] font-medium"
@@ -218,7 +218,7 @@ export function ToggleColumns<T>({
         placement="bottom-end"
         className="dark:bg-gray-100 [&>svg]:dark:fill-gray-100"
       >
-        <ActionIcon variant="outline" title={'Toggle Columns'}>
+        <ActionIcon variant="outline" title={'Spalten umschalten'}>
           <PiTextColumns strokeWidth={3} className=" h-6 w-6" />
         </ActionIcon>
       </Popover>

@@ -60,7 +60,7 @@ const BranchTable = ({
     mutate.mutateAsync(id);
   }
   const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.branches.edit(id));
+    router.push(routes.fsManager.stammdaten.branches.update(id));
   }
 
   const {

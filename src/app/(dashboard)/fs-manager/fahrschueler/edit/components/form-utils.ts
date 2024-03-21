@@ -1,6 +1,4 @@
 
-import { CreateStudentInput } from '@/utils/validators/create-student.schema';
-import { StudentType } from 'store/fs-manager/types';
 
 export function defaultValues(student?: any) {
   return {
@@ -16,9 +14,7 @@ export function defaultValues(student?: any) {
     postcode: student?.postcode ?? undefined,
     city: student?.city ?? '',
     country: student?.country ?? '',
-    birthday: student?.birthday
-      ? new Date(student.birthday)
-      : undefined,
+    birthday: student?.birthday ? new Date(student.birthday) : undefined,
     placeOfBirth: student?.placeOfBirth ?? '',
     language: student?.language ?? '',
     extraPersonalInfo: student?.extraPersonalInfo ?? '',
@@ -29,7 +25,7 @@ export function defaultValues(student?: any) {
     registrationDate: student?.registeredAt
       ? new Date(student.registeredAt)
       : Date.now(),
-    class:  '',
+    class: '',
     issueType: student?.issueType ?? '',
     course: student?.course ?? '',
     priceList: student?.priceList ?? '',
@@ -43,6 +39,6 @@ export function defaultValues(student?: any) {
     testCenter: student?.testCenter ?? '',
     tuv: student?.tuv ?? '',
     eyeAid: student?.eyeAid ?? false,
-    studentImage:  [],
+    studentImage: [],
   };
 }

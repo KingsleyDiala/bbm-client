@@ -5,14 +5,11 @@ import StatusField from '@/components/controlled-table/status-field';
 import { Text, Title } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useMedia } from '@/hooks/use-media';
-import { STATUSES, User } from '@/data/users-data';
-import SelectBox from '@/components/ui/select';
+import { STATUSES } from '@/data/users-data';
 import { rolesList } from '@/data/roles-permissions';
 import { Input } from '@/components/ui/input';
 import ModalButton from '@/app/shared/modal-button';
 import CreateUser from '@/app/shared/roles-permissions/create-user';
-import cn from '@/utils/class-names';
 
 const statusOptions = [
   {
@@ -75,7 +72,7 @@ export default function FilterElement({
   onSearch,
   searchTerm,
 }: FilterElementProps) {
-  const isMediumScreen = useMedia('(max-width: 1860px)', false);
+
   return (
     <>
       <div className="relative z-50 mb-4 flex flex-wrap items-center justify-between gap-2.5 @container ">

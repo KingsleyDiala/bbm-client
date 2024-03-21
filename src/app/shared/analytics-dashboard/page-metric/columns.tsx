@@ -72,7 +72,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     key: 'pages',
     width: 200,
     onHeaderCell: () => onHeaderCellClick('pages'),
-    render: (pages: string, row: any) => (
+    render: (pages: string) => (
       <>
         <div className="flex items-center ps-2 lg:ps-4">
           <Title as="h6" className="mb-0.5 me-1.5 !text-sm font-semibold">

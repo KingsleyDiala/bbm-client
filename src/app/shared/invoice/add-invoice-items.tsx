@@ -1,6 +1,6 @@
 'use client';
 
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { useFieldArray, Controller } from 'react-hook-form';
 import { useEffect, useState } from 'react';

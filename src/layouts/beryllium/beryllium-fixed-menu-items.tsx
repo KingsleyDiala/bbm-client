@@ -42,7 +42,7 @@ import {
   PiUser,
   PiUserCircle,
   PiUserGear,
-  PiCar
+  PiCar,
 } from 'react-icons/pi';
 import { atom } from 'jotai';
 
@@ -124,7 +124,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
         subMenuItems: [
           {
             name: 'Fahrschüler',
-            href: routes.fsManager.fahrschueler.dashboard,
+            href: routes.fsManager.fahrschueler.index,
           },
           {
             name: 'Fahrlehrer',
@@ -147,6 +147,10 @@ export const berylliumMenuItems: MenuItemsType[] = [
             href: routes.fsManager.pruefungsplaner,
           },
           {
+            name: 'Kursplanner',
+            href: routes.fsManager.kursplanner.index,
+          },
+          {
             name: 'Kontrolle',
             href: routes.fsManager.kontrolle,
           },
@@ -164,7 +168,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Stammdaten',
-            href: routes.fsManager.stammdaten.page,
+            href: routes.fsManager.stammdaten.index,
           },
         ],
       },

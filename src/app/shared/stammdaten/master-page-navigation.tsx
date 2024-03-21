@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Title, Text } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { useScrollableSlider } from '@/hooks/use-scrollable-slider';
 import { PiCaretLeftBold, PiCaretRightBold } from 'react-icons/pi';
@@ -15,11 +15,19 @@ import { routes } from '@/config/routes';
 const menuItems = [
   {
     label: 'Branches',
-    value: routes.fsManager.stammdaten.branches.page,
+    value: routes.fsManager.stammdaten.branches.index,
   },
   {
     label: 'Klassen',
-    value: routes.fsManager.stammdaten.classes.page,
+    value: routes.fsManager.stammdaten.classes.index,
+  },
+  {
+    label: 'Payment Methods',
+    value: routes.fsManager.stammdaten.paymentMethods.index,
+  },
+  {
+    label: 'TÜV Branches',
+    value: routes.fsManager.stammdaten.tuv.index,
   },
 ];
 

@@ -155,7 +155,7 @@ export default function BiggestDeal({ className }: { className?: string }) {
           </Text>
           <Text as="span">Budget</Text>
         </div>
-        {projects.map((item, index) => (
+        {projects.map((item) => (
           <div
             key={item.id}
             className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4 last:mb-0 last:border-0 last:pb-0"

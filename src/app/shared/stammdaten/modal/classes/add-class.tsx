@@ -8,20 +8,16 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import SelectBox from '@/components/ui/select';
-import useCountriesStore from 'store/countries-store';
-import {
-  addClassInput,
-  addClassSchema,
-} from '@/utils/validators/class-schema';
+import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
 import { Switch } from '@/components/ui/switch';
-import useClassStore from 'store/fs-manager/class-store';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { useMutation } from 'react-query';
 import { classesData } from '@/data/fahrschule/classes-data';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 
-
 export default function AddClassModalView() {
+  // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const store = useClassStore();
@@ -39,7 +35,7 @@ export default function AddClassModalView() {
           {error?.message}
         </Text>
       );
-    }
+    },
   });
 
   const onSubmit: SubmitHandler<addClassInput> = async (data) => {
@@ -49,7 +45,7 @@ export default function AddClassModalView() {
       await mutate.mutateAsync(data);
 
       setLoading(false);
-      router.push(routes.fsManager.stammdaten.classes.page);
+      router.push(routes.fsManager.stammdaten.classes.index);
       toast.success(
         <Text as="b" className="font-semibold">
           Class successfully created and added!
@@ -63,7 +59,6 @@ export default function AddClassModalView() {
       );
       setLoading(false);
     }
-
   };
 
   return (
@@ -89,7 +84,9 @@ export default function AddClassModalView() {
               <Button
                 className="w-auto"
                 variant="outline"
-                onClick={() => router.push(routes.fsManager.stammdaten.classes.page)}
+                onClick={() =>
+                  router.push(routes.fsManager.stammdaten.classes.index)
+                }
               >
                 Cancel
               </Button>
@@ -105,7 +102,6 @@ export default function AddClassModalView() {
 }
 
 export function ClassForm({ register, control, errors }: any) {
-  const store = useCountriesStore();
 
   // Class categories
   const categories: any = [
@@ -149,7 +145,7 @@ export function ClassForm({ register, control, errors }: any) {
           <SelectBox
             name="category"
             label="Category"
-            dropdownClassName='w-full h-[230px]'
+            dropdownClassName="w-full h-[230px]"
             labelClassName="text-sm font-medium text-gray-900"
             // @ts-ignore
             placeholder="Select category"

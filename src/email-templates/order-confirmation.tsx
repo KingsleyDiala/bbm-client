@@ -1,4 +1,4 @@
-import { formatDate } from '@/utils/format-date';
+
 import { Html } from '@react-email/html';
 import { Body } from '@react-email/body';
 import { Container } from '@react-email/container';
@@ -391,7 +391,7 @@ const recomendationsText = {
   paddingLeft: '10px',
   paddingRight: '10px',
 };
-
+// @ts-ignore
 const recomendations = {
   container: {
     padding: '20px 0',
@@ -462,6 +462,7 @@ const itemRow = {
   borderColor: '#E5E7EB',
   borderStyle: 'solid',
 };
+// @ts-ignore
 const priceTitleCell = {
   paddingRight: '16px',
   margin: 0,
@@ -470,6 +471,7 @@ const priceTitleCell = {
   lineHeight: '20px',
   color: '#374151',
 };
+// @ts-ignore
 const priceCell = {
   margin: 0,
   fontSize: '14px',

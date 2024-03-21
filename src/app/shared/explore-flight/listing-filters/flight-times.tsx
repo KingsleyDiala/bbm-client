@@ -23,12 +23,9 @@ interface FlightTimesProps {
 
 export default function FlightTimes({
   title,
-  name,
-  data,
   isTabs,
   state,
   applyFilter,
-  clearFilter,
 }: FlightTimesProps) {
   return (
     <>
