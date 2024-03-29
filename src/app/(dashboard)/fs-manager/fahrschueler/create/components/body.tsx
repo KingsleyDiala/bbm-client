@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
@@ -15,6 +15,7 @@ import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 
 const CreateStudentBody = () => {
@@ -22,25 +23,47 @@ const CreateStudentBody = () => {
   const classStore = useClassStore();
   const paymentMethodStore = usePaymentMethodStore();
   const tuvStore = useTuvStore();
+  const trainingCourseStore = useTrainingCourseStore();
+  // @ts-ignore
+  const [benefactor, setBenefactor] = useState('');
 
   // Fetch data
-  const {
-    data,
-    isLoading,
-    error,
-  } = useQuery('form-data-dependencies', {
-    queryFn: async () => {
-      const countries = await externalAPI.getCountries();
-      const instructors = await InstructorData.getAll();
-      const branches = branchStore.branches;
-      const classes = classStore.classes;
-      const paymentMethods = paymentMethodStore.paymentMethods;
-      const tuvs = tuvStore.tuvs;
-      return { countries, instructors, branches, classes, paymentMethods, tuvs};
-    },
-    retry: 3,
-    refetchOnWindowFocus: false,
-  });
+  const { data, isLoading, error, refetch } = useQuery(
+    'form-data-dependencies',
+    {
+      queryFn: async () => {
+        const countries = await externalAPI.getCountries();
+        const instructors = await InstructorData.getAll();
+        const branches = branchStore.branches;
+        const classes = classStore.classes;
+        const paymentMethods = paymentMethodStore.paymentMethods;
+        const tuvs = tuvStore.tuvs;
+        const courses = trainingCourseStore.courses;
+        return {
+          countries,
+          instructors,
+          branches,
+          classes,
+          paymentMethods,
+          tuvs,
+          courses,
+        };
+      },
+      retry: 3,
+      refetchOnWindowFocus: false,
+    }
+  );
+
+  // Refetch data when dependencies change
+  useEffect(() => {
+    refetch();
+  }, [
+    branchStore.branches,
+    classStore.classes,
+    paymentMethodStore.paymentMethods,
+    tuvStore.tuvs,
+    trainingCourseStore.courses,
+  ]);
 
   // Error handling
   if (error) {
@@ -67,7 +90,9 @@ const CreateStudentBody = () => {
             countries={data?.countries?.data}
           />
           <TrainingInfoSection
+            setBenefactor={setBenefactor}
             instructors={data?.instructors?.data}
+            courses={data?.courses}
             className="pt-9"
           />
         </div>

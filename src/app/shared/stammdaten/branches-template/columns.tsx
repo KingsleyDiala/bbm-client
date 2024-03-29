@@ -102,14 +102,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Inactive
+                Inaktiv
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={statusColors[isActive] as any} />
               <span className="text-xs font-semibold text-green-dark">
-                Active
+                Aktiv
               </span>
             </div>
           )}
@@ -119,7 +119,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Address</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">Adresse</span>} />
     ),
     dataIndex: 'address',
     key: 'id',
@@ -130,7 +130,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Postcode</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Postleitzahl</span>}
+      />
     ),
     dataIndex: 'postcode',
     key: 'id',
@@ -141,7 +143,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">City</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">Stadt</span>} />
     ),
     dataIndex: 'city',
     key: 'id',
@@ -154,7 +156,7 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Actions</span>}
+        title={<span className="whitespace-nowrap">Aktionen</span>}
       />
     ),
     dataIndex: 'action',
@@ -177,8 +179,8 @@ export const getColumns = ({
           </ActionIcon>
         </Tooltip>
         <DeletePopover
-          title={`Delete Branch`}
-          description={`Are you sure you want to delete this branch?`}
+          title={`Filiale löschen`}
+          description={`Möchten Sie die Filiale ${row.name} wirklich löschen?`}
           // @ts-ignore
           onDelete={() => onDeleteItem([row.id])}
         />

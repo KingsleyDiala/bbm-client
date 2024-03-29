@@ -113,28 +113,28 @@ export const classOption = [
 // Issuing type option
 export const issueTypeOption = [
   {
-    value: 'First issue',
-    name: 'First issue',
+    value: 'Ersterteilung',
+    name: 'Ersterteilung',
   },
   {
-    value: 'Extension',
-    name: 'Extension',
+    value: 'Erweiterung',
+    name: 'Erweiterung',
   },
   {
-    value: 'Re-registration',
-    name: 'Re-registration',
+    value: 'Umschreibung',
+    name: 'Umschreibung',
   },
   {
-    value: 'Other training',
-    name: 'Other training',
+    value: 'Umtausch',
+    name: 'Umtausch',
   },
   {
-    value: 'Re-issue',
-    name: 'Re-issue',
+    value: 'Fahrschulwechsel',
+    name: 'Fahrschulwechsel',
   },
   {
-    value: 'Change of driving school',
-    name: 'Change of driving school',
+    value: 'Sonstige',
+    name: 'Sonstige',
   },
 ];
 

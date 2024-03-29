@@ -59,7 +59,7 @@ const TuvTable = ({
     mutate.mutateAsync(id);
   };
   const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.tuv.update(id));
+    router.push(routes.fsManager.stammdaten.branches.update(id));
   };
 
   const {

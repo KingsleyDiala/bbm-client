@@ -4,12 +4,15 @@ import { branchesData } from "@/data/fahrschule/branches-data";
 import { classesData } from "@/data/fahrschule/classes-data";
 import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
 import { tuvsData } from "@/data/fahrschule/tuv-data";
+import { trainingCourse } from "@/data/fahrschule/course-data";
+
 
 // Types
 import type { Branch } from "@/data/fahrschule/branches-data";
 import type { ClassModel } from "@/data/fahrschule/classes-data";
 import type { PaymentMethodModel } from '@/data/fahrschule/payment-methods-data';
 import type { TuvModel } from "@/data/fahrschule/tuv-data";
+import type { TrainingCourseModel } from "@/data/fahrschule/course-data";
 
 
 // This is a hook that fetches data from the server and stores it in the store
@@ -39,5 +42,12 @@ export const fetchPaymentMethods = async () => {
 export const fetchTuvs = async () => {
   const response = await tuvsData.getAll();
   const data: TuvModel[] = response.data;
+  return data;
+};
+
+// Get Training Course
+export const fetchTrainingCourse = async () => {
+  const response = await trainingCourse.getAll();
+  const data: TrainingCourseModel[] = response.data;
   return data;
 };

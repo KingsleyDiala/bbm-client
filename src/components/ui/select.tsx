@@ -317,7 +317,7 @@ export default function SelectBox<OptionType extends SelectOption>({
   return (
     <div ref={refs.setReference} className={cn('grid', className)}>
       <Listbox value={value} disabled={disabled} {...props}>
-        {({ }) => (
+        {({}) => (
           <>
             {label && (
               <Listbox.Label
@@ -423,7 +423,7 @@ export default function SelectBox<OptionType extends SelectOption>({
                         'h-auto'
                       )}
                     >
-                      Nothing found.
+                      Nichts gefunden.
                     </li>
                   ) : (
                     options.map((option) => (

@@ -8,7 +8,6 @@ import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import {
   priceListOption,
-  courseOption,
   issueTypeOption,
   costBearersOption,
 } from './form-select-data';
@@ -16,21 +15,24 @@ import { Switch } from '@/components/ui/switch';
 
 // Types
 import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
+import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
 
 // Stores
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 // Dynamic imports
-const Select = dynamic(() => import('@/components/ui/select'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
+});
+
+const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
 });
 
 // Types
@@ -38,6 +40,8 @@ interface Props {
   className?: string;
   instructors?: InstructorModel[];
   instructorOption?: SelectOption[];
+  courses?: TrainingCourseModel[];
+  setBenefactor?: (value: string) => void;
 };
 
 type SelectOption = {
@@ -48,6 +52,7 @@ type SelectOption = {
 export default function TrainingInfoSection({
   className,
   instructorOption = [],
+  setBenefactor,
 }: Props) {
 
   // Initialize module
@@ -55,6 +60,7 @@ export default function TrainingInfoSection({
   const classes = useClassStore((state) => state.classes);
   const paymentMethods = usePaymentMethodStore((state) => state.paymentMethods);
   const tuvs = useTuvStore((state) => state.tuvs);
+  const courses = useTrainingCourseStore((state) => state.courses);
 
   // Form context
   const {
@@ -62,6 +68,7 @@ export default function TrainingInfoSection({
     control,
     formState: { errors },
   } = useFormContext();
+
 
   // Convert data to select options
   function getOptions(data: any): SelectOption[] {
@@ -94,28 +101,26 @@ export default function TrainingInfoSection({
   const classOption = getOptions(classes);
   const paymentOption = getOptions(paymentMethods);
   const tuvOption = getOptions(tuvs);
-
+  const courseOption = getOptions(courses);
 
   return (
     <FormGroup
-      title="Training Information"
-      description="Add necessary training information here"
+      title="Informationen zur Ausbildung"
+      description="Füg hier die erforderlichen Ausbildungsinformationen hinzu"
       className={cn(className)}
     >
       <Controller
         name="branch"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={branchOption}
+            label="Filiale"
+            name="branch"
             value={value}
             onChange={onChange}
-            label="Branch"
-            error={errors?.branch?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.branch?.message as string}
+            returnType="string"
           />
         )}
       />
@@ -125,8 +130,8 @@ export default function TrainingInfoSection({
         render={({ field: { value, onChange, onBlur } }) => {
           return (
             <DatePicker
-              inputProps={{ label: 'Registration Date' }}
-              placeholderText="Select Date"
+              inputProps={{ label: 'Anmeldedatum' }}
+              placeholderText="Datum auswählen"
               dateFormat="dd/MM/yyyy"
               onChange={onChange}
               onBlur={onBlur}
@@ -143,19 +148,16 @@ export default function TrainingInfoSection({
         }}
       />
       <Controller
-        name="class"
+        name="classes"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={classOption}
+            label="Klasse"
+            name="classes"
             value={value}
             onChange={onChange}
-            label="Class"
-            error={errors?.class?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.classes?.message as string}
           />
         )}
       />
@@ -164,34 +166,29 @@ export default function TrainingInfoSection({
         name="issue_type"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={issueTypeOption}
+            label="Erteilung"
+            name="issue_type"
             value={value}
             onChange={onChange}
-            label="Issue Type"
-            error={errors?.issueType?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={issueTypeOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.issue_type?.message as string}
+            returnType="string"
           />
         )}
       />
 
       <Controller
-        name="course"
+        name="courses"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={courseOption}
+            label="Kurs"
+            name="courses"
             value={value}
             onChange={onChange}
-            label="Course"
-            error={errors?.course?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.courses?.message as string}
           />
         )}
       />
@@ -200,69 +197,62 @@ export default function TrainingInfoSection({
         name="price_list"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={priceListOption}
+            label="Preisliste"
+            name="price_list"
             value={value}
             onChange={onChange}
-            label="Price List"
-            error={errors?.priceList?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.price_list?.message as string}
+            returnType="string"
           />
         )}
       />
 
       <Controller
-        name="payment_method"
+        name="payment_methods"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={paymentOption}
+            label="Zahlungsmethode"
+            name="payment_methods"
             value={value}
             onChange={onChange}
-            label="Payment Method"
-            error={errors?.paymentMethod?.message as string}
-            getOptionValue={(option) => option.name}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.payment_methods?.message as string}
           />
         )}
       />
 
       <Controller
-        name="benefactor"
+        name="benefactors"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={costBearersOption}
+            label="Kostenträger"
+            name="benefactors"
             value={value}
-            onChange={onChange}
-            label="Cost Bearer"
-            error={errors?.costBearer?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            onChange={(e) => {
+              onChange(e);
+              setBenefactor && setBenefactor(e[0]);
+            }}
+            errorMessage={errors?.benefactors?.message as string}
           />
         )}
       />
 
       <Controller
-        name="driving_instructor"
+        name="driving_instructors"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
             options={instructorOption}
+            label="Fahrlehrer"
+            name="driving_instructors"
             value={value}
             onChange={onChange}
-            label="Fahrlehrer"
-            error={errors?.drivingInstructor?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-            clearable
-            onClear={() => onChange(null)}
+            errorMessage={errors?.driving_instructors?.message as string}
           />
         )}
       />
@@ -273,8 +263,8 @@ export default function TrainingInfoSection({
         render={({ field: { value, onChange, onBlur } }) => {
           return (
             <DatePicker
-              inputProps={{ label: 'Application Date' }}
-              placeholderText="Select Date"
+              inputProps={{ label: 'Antragsdatum' }}
+              placeholderText="Datum auswählen"
               dateFormat="dd/MM/yyyy"
               onChange={onChange}
               onBlur={onBlur}
@@ -296,8 +286,9 @@ export default function TrainingInfoSection({
         autoComplete="off"
         placeholder="Rücklauf Nr:"
         type="number"
-        {...register('return_no')}
-        error={errors?.returnNo?.message as string}
+        {...register('return_number')}
+        error={errors?.return_number?.message as string}
+        maxLength={20}
       />
 
       <Input
@@ -306,23 +297,24 @@ export default function TrainingInfoSection({
         placeholder="Test Center"
         type="text"
         {...register('test_center')}
-        error={errors?.testCenter?.message as string}
+        error={errors?.test_center?.message as string}
       />
 
       <Controller
-        name="tuv"
+        name="tuvs"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <Select
-            options={tuvOption}
-            value={value}
-            onChange={onChange}
-            label="TÜV"
-            error={errors?.tuv?.message as string}
-            getOptionValue={(option) => option.name}
-            defaultValue={branchOption[0]}
-          />
-        )}
+        render={({ field: { onChange, value } }) => {
+          return (
+            <SelectDropdown
+              options={tuvOption}
+              label="TÜV"
+              name="tuvs"
+              value={value}
+              onChange={onChange}
+              errorMessage={errors?.tuvs?.message as string}
+            />
+          );
+        }}
       />
 
       <Controller
@@ -330,7 +322,7 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { value, onChange } }) => (
           <Switch
-            label="Eye Aid?"
+            label="Sehhilfe?"
             value={value}
             checked={value}
             onChange={onChange}
@@ -348,7 +340,7 @@ export default function TrainingInfoSection({
           <QuillEditor
             value={value}
             onChange={onChange}
-            label="Additional Information (Optional)"
+            label="Zusätzliche Informationen (optional)"
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />

@@ -11,38 +11,40 @@ export const studentFormSchema = z.object({
   middle_name: z.string().max(30, { message: messages.maxLength }).optional(),
   email: z.string().email({ message: messages.emailIsRequired }).max(50, { message: messages.maxLength }),
   telephone: z.coerce.string().min(10, { message: messages.phoneNumberIsRequired }).max(20, { message: messages.maxLength }),
-  street: z.string().min(1, { message: messages.addressIsRequired }).max(80, { message: messages.maxLength }),
+  address: z.string().min(1, { message: messages.addressIsRequired }).max(80, { message: messages.maxLength }),
   postcode: z.coerce.string().min(5, { message: messages.postCodeIsRequired }).max(6, { message: messages.maxLength }),
   city: z.string().min(1, { message: messages.cityIsRequired }).max(30, { message: messages.maxLength }),
   country: z.string().min(1, { message: messages.countryIsRequired }).max(30, { message: messages.maxLength }),
-  birthday: z.date().min(new Date('1900-01-01T23:00:00.000Z'), {
-    message: messages.birthDateIsRequired,
-  }),
+  birthday: z
+    .date()
+    .min(new Date('1900-01-01T23:00:00.000Z'))
+    .or(z.string().min(1, { message: messages.registrationDateIsRequired }))
+    .or(z.number().min(1, { message: messages.registrationDateIsRequired })),
   place_of_birth: z.string().min(1, { message: messages.placeOfBirthIsRequired }).max(25, { message: messages.maxLength }),
   language: z.string().min(1, { message: messages.languageIsRequired }).max(30, { message: messages.maxLength }),
   extra_personal_info: z.string().max(100, { message: messages.maxLength }).optional(),
   extra_training_info: z.string().max(100, { message: messages.maxLength }).optional(),
 
   // Training Info
-  branch: z.string().min(1, { message: messages.branchIsRequired }).max(25, { message: messages.maxLength }),
+  branch: z.string().min(1, { message: messages.branchIsRequired }),
   registration_date: z
     .date()
     .min(new Date('1900-01-01'))
     .or(z.string().min(1, { message: messages.registrationDateIsRequired }))
     .or(z.number().min(1, { message: messages.registrationDateIsRequired })),
-  class: z.string().min(1, { message: messages.classIsRequired }),
+  classes: z.array(z.string()).min(1, { message: messages.classIsRequired }),
   issue_type: z.string().min(1, { message: messages.issueTypeIsRequired }).max(30, { message: messages.maxLength }),
-  course: z.string().max(30, { message: messages.maxLength }).optional(),
+  courses: z.array(z.string()).min(1, { message: messages.courseIsRequired }),
   price_list: z.string().min(1, { message: messages.priceListIsRequired }),
-  payment_method: z.string().optional(),
-  benefactor: z.string().min(1, { message: messages.costBearerIsRequired }),
-  driving_instructor: z.string().optional(),
+  payment_methods: z.array(z.string()).min(1, { message: messages.paymentMethodIsRequired }),
+  benefactors: z.array(z.string()).min(1, { message: messages.costBearerIsRequired }),
+  driving_instructors: z.array(z.string()).optional(),
   application_date: z.date().min(new Date('1900-01-01')).optional(),
-  return_no: z.string().max(10, { message: messages.maxLength }).optional(),
+  return_number: z.string().max(10, { message: messages.maxLength }).optional(),
   test_center: z.string().max(10, { message: messages.maxLength }).optional(),
-  tuv: z.string().optional(),
+  tuvs: z.array(z.string()).optional(),
   visual_aid: z.boolean().optional(),
-  student_image: z.array(fileSchema).optional(),
+  image_id: z.array(fileSchema).optional(),
 });
 
 export type CreateStudentInput = z.infer<typeof studentFormSchema>;

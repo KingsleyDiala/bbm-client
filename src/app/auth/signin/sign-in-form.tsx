@@ -44,17 +44,17 @@ export default function SignInForm() {
       // Set form error state
       // Simulate a server error and set field errors
       const serverErrors = [
-            {
-              type: "manual",
-              name: "email",
-              message: "Invalid username or password",
-            },
-            {
-              type: "manual",
-              name: "password",
-              message: "Invalid username or password",
-            },
-          ]
+        {
+          type: 'manual',
+          name: 'email',
+          message: 'Ungültige E-Mail oder Passwort',
+        },
+        {
+          type: 'manual',
+          name: 'password',
+          message: 'Ungültige E-Mail oder Passwort',
+        },
+      ];
       setFieldError(serverErrors);
       setLoading(false);
     } else if (login?.ok) {
@@ -78,15 +78,16 @@ export default function SignInForm() {
             <Input
               type="email"
               size={isMedium ? 'lg' : 'xl'}
-              label="Email"
-              placeholder="Enter your email"
+              label="E-Mail"
+              placeholder="Email eingeben"
               className="[&>label>span]:font-medium"
               {...register('email')}
               error={errors.email?.message}
+              autoComplete='off'
             />
             <Password
-              label="Password"
-              placeholder="Enter your password"
+              label="Passwort"
+              placeholder="Passwort eingeben"
               size={isMedium ? 'lg' : 'xl'}
               className="[&>label>span]:font-medium"
               {...register('password')}
@@ -102,7 +103,7 @@ export default function SignInForm() {
                 href={routes.auth.forgotPassword}
                 className="h-auto p-0 text-sm font-semibold text-gray-700 underline transition-colors hover:text-primary hover:no-underline"
               >
-                Forgot Password?
+                Passwort vergessen?
               </Link>
             </div>
 
@@ -112,7 +113,7 @@ export default function SignInForm() {
               size={isMedium ? 'lg' : 'xl'}
               isLoading={loading}
             >
-              Sign In
+              Einloggen
             </Button>
           </div>
         )}

@@ -1,12 +1,11 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import Footer from './components/footer';
 import StudentDetailsBody from './components/body';
 import StudentDetailsHeader from './components/header';
-import { useClickAway } from '@/hooks/use-click-away';
 
 const StudentDetailView = () => {
   const { openModal, closeModal } = useModal();
@@ -16,10 +15,9 @@ const StudentDetailView = () => {
 
   useEffect(() => {
     if (
-      (pathname as string) ===
-      routes.fsManager.fahrschueler.details(params['id'] as string)
+      (pathname as string) === routes.fsManager.fahrschueler.details(params['id'] as string)
     ) {
-      setShouldOpenModal(true);
+      setShouldOpenModal(false);
     } else {
       setShouldOpenModal(false);
     }
@@ -40,18 +38,10 @@ const StudentDetailView = () => {
 export default StudentDetailView;
 
 function View({ closeModal }: { closeModal: () => void }) {
-  const router = useRouter();
-  const ref = useRef(null);
-
-  useClickAway(ref, () => {
-    // Go back to previous route
-    router.push(routes.fsManager.fahrschueler.index);
-  });
 
   return (
     <>
       <div
-        ref={ref}
         className=" h-[90vh] min-h-[800px] w-[100%] px-[2%] py-[10px]"
       >
         <StudentDetailsHeader />

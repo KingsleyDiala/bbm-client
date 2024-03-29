@@ -20,6 +20,7 @@ export default function CustomGlobalModal() {
     isKeyboardDismissDisabled,
     placement,
     shadow,
+    className
   } = useCustomModal();
   const pathname = usePathname();
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function CustomGlobalModal() {
         backdrop:
           'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
       }}
-      className="dark:bg-gray-100"
+      className={`${className} dark:bg-gray-100`}
       motionProps={{
         variants: {
           enter: {
@@ -66,9 +67,7 @@ export default function CustomGlobalModal() {
         },
       }}
     >
-      <ModalContent className='p-6'>
-        {view}
-      </ModalContent>
+      <ModalContent className="p-6">{view}</ModalContent>
     </Modal>
   );
 }
