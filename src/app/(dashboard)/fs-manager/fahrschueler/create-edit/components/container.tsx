@@ -32,7 +32,7 @@ import { fetchBranches, fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrain
 // View component Props
 interface ViewProps {
   className?: string;
-  student?: CreateStudentInput;
+  student?: any;
 }
 
 // Modal View Component
@@ -133,11 +133,13 @@ const View = ({ student, className }: ViewProps) => {
     !paymentMethodStore.paymentMethods.length && refreshPaymentMethods();
     !tuvStore.tuvs.length && refreshTuvs();
     !trainingCourseStore.courses.length && refreshTrainingCourse();
+
+    console.log('student', student);
   }, []);
 
   return (
     <>
-      <div className="">
+      <div>
         <FormProvider {...methods}>
           <form
             onSubmit={methods.handleSubmit(onSubmit)}
@@ -147,7 +149,9 @@ const View = ({ student, className }: ViewProps) => {
               className
             )}
           >
-            <StudentCreateHeader />
+            <StudentCreateHeader
+              title={student ? `${student?.first_name} ${student?.middle_name} ${student?.last_name}` : 'Schüler anmelden'}
+            />
             <CreateStudentBody />
             <StudentCreateFooter isLoading={isLoading} />
           </form>

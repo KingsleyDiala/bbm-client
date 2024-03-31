@@ -33,11 +33,11 @@ const StudentDetailHeader = () => {
     <div className="flex h-[90px] items-center justify-between">
       <div className="flex flex-col justify-center">
         <h1>
-          {student.firstName +
+          {student.first_name +
             ' ' +
-            student.middleName +
+            student.middle_name +
             ' ' +
-            student.lastName}
+            student.last_name}
         </h1>
         <p>ID: {student.id}</p>
       </div>

@@ -45,7 +45,32 @@ function getStatusBadge(status: string) {
         </div>
       );
   }
-}
+};
+
+function getBalanceBadge(value: string) {
+  const amount: any = parseFloat(value.replace('$', ''));
+  
+  switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
+    case 'plus':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-green-dark">$ {amount}.00</Text>
+        </div>
+      );
+    case 'overdue':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-red-dark">$ {amount}.00</Text>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-gray-600">$ {amount}.00</Text>
+        </div>
+      );
+  }
+};
 
 type Columns = {
   data: any[];
@@ -91,7 +116,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Student" />,
+    title: <HeaderCell title="Schüler" />,
     dataIndex: 'student',
     key: 'student',
     width: 250,
@@ -100,13 +125,13 @@ export const getColumns = ({
     render: (_: string, row: any) => (
       <AvatarCard
         src={row.avatar}
-        name={row.firstName + ' ' + row.lastName}
+        name={row.first_name + ' ' + row.last_name}
         description={`ID: ${row.id}`}
       />
     ),
   },
   {
-    title: <HeaderCell title="Email" />,
+    title: <HeaderCell title="E-Mail" />,
     dataIndex: 'email',
     key: 'email',
     width: 250,
@@ -115,23 +140,23 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Created"
+        title="Anmeldedatum"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'registered_at'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('createdAt'),
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    onHeaderCell: () => onHeaderCellClick('registered_at'),
+    dataIndex: 'registered_at',
+    key: 'registered_at',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
   {
     title: (
       <HeaderCell
-        title="Class"
+        title="Klasse"
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'class'
@@ -144,14 +169,14 @@ export const getColumns = ({
     width: 200,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        Class {value}
+        Klasse {value}
       </Text>
     ),
   },
   {
     title: (
       <HeaderCell
-        title="Balance"
+        title="Saldo"
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
@@ -162,11 +187,7 @@ export const getColumns = ({
     dataIndex: 'amount',
     key: 'amount',
     width: 200,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
-        ${value}
-      </Text>
-    ),
+    render: (value: string) => getBalanceBadge(value),
   },
   {
     title: <HeaderCell title="Status" />,

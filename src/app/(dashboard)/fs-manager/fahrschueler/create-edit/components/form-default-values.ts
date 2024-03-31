@@ -1,5 +1,6 @@
 
-import { CreateStudentInput } from '@/utils/validators/create-student.schema';
+// This file contains the default values for the student form.
+import type { CreateStudentInput } from '@/utils/validators/create-student.schema';
 
 export function defaultValues(student?: CreateStudentInput) {
   return {

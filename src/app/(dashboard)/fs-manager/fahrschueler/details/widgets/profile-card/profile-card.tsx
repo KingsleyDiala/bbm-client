@@ -26,7 +26,7 @@ const ProfileCard = ({
       />
       <div className="flex flex-col gap-2 text-center">
         <h3 className="text-2xl font-bold">
-          {student?.firstName + ' ' + student?.lastName}
+          {student?.first_name + ' ' + student?.last_name}
         </h3>
         <p className="text-sm">ID: {student?.id}</p>
         <h5 className="text-sm">Driving Student</h5>

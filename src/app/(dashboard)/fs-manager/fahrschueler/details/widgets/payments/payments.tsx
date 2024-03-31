@@ -40,6 +40,7 @@ const Payments = ({ student }: Props) => {
                   <h3 className="text-sm font-bold">Balance:</h3>
                   <h3
                     className={`text-sm font-bold ${
+                      // @ts-ignore
                       student && parseFloat(student?.balance) > 0
                         ? 'text-red dark:text-red'
                         : 'text-green dark:text-green'

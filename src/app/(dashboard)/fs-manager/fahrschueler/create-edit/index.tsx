@@ -1,0 +1,66 @@
+'use client';
+import React, { useEffect, useState } from 'react';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { usePathname, useParams} from 'next/navigation';
+import { routes } from '@/config/routes';
+import View from './components/container';
+import useStudentStore from 'store/fs-manager/students';
+
+
+const CreateStudentModal: React.FC = () => {
+  const { openModal } = useCustomModal();
+  const [shouldOpenRegisterForm, setShouldOpenRegisterForm] = useState(false);
+  const [shouldOpenEditForm, setShouldOpenEditForm] = useState(false);
+  const [id, setId] = useState<string>('');
+
+  // Initialize hooks
+  const pathname = usePathname();
+  const params = useParams();
+  const studentStore = useStudentStore();
+
+  // Routes
+  const registerUrl = routes.fsManager.fahrschueler.create;
+  const editUrl = routes.fsManager.fahrschueler.update(id);
+
+  // Check if the user is on the Update page and set the id
+  useEffect(() => {
+    if (params.id) {
+      setId(params.id[0]);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (pathname === registerUrl) {
+      setShouldOpenRegisterForm(true);
+      setShouldOpenEditForm(false);
+    } else if (pathname === editUrl) {
+      setShouldOpenEditForm(true);
+      setShouldOpenRegisterForm(false);
+    } else {
+      setShouldOpenRegisterForm(false);
+      setShouldOpenEditForm(false);
+    }
+  }, [pathname, id]);
+
+  useEffect(() => {
+    if (shouldOpenRegisterForm) {
+      openModal({
+        view: <View />,
+        size: '5xl',
+        className: 'max-w-[1600px]',
+        isDismissible: false,
+      });
+    } else if (shouldOpenEditForm) {
+      openModal({
+        view: <View student={studentStore?.getStudent(id)} />,
+        size: '5xl',
+        className: 'max-w-[1600px]',
+        isDismissible: false,
+      });
+    }
+  }, [shouldOpenRegisterForm, shouldOpenEditForm]);
+
+  return null;
+};
+
+export default CreateStudentModal;

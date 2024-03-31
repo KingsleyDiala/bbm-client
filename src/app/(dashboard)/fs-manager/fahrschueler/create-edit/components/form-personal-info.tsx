@@ -13,7 +13,6 @@ import {
   salutationOption,
   titleOption,
 } from './form-select-data';
-import type { StudentType } from 'store/fs-manager/types';
 
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
@@ -23,6 +22,10 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
+const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 export default function PersonalInfoSection({
   className,
@@ -30,7 +33,6 @@ export default function PersonalInfoSection({
 }: {
   className?: string;
   countries?: CountryInfo[];
-  student: StudentType | undefined;
 }) {
   const {
     register,
@@ -56,8 +58,8 @@ export default function PersonalInfoSection({
 
   return (
     <FormGroup
-      title="Personal Information"
-      description="Adjust personal information here"
+      title="Persönliche Informationen"
+      description="Füg hier die erforderlichen persönlichen Informationen hinzu"
       className={cn(className)}
     >
       <Controller
@@ -68,7 +70,7 @@ export default function PersonalInfoSection({
             options={salutationOption}
             value={value}
             onChange={onChange}
-            label="Salutation"
+            label="Anrede"
             clearable
             onClear={() => onChange(null)}
             error={errors?.salutation?.message as string}
@@ -85,7 +87,7 @@ export default function PersonalInfoSection({
             options={titleOption}
             value={value}
             onChange={onChange}
-            label="Title"
+            label="Titel"
             clearable
             onClear={() => onChange(null)}
             error={errors?.title?.message as string}
@@ -95,9 +97,9 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="First Name"
+        label="Vorname"
         placeholder="First Name"
-        {...register('firstName')}
+        {...register('first_name')}
         error={errors.firstName?.message as string}
         autoFocus
         autoComplete="off"
@@ -105,54 +107,54 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="off"
-        label="Last Name"
+        label="Nachname"
         placeholder="Last Name"
-        {...register('lastName')}
+        {...register('last_name')}
         error={errors.lastName?.message as string}
       />
 
       <Input
         autoComplete="off"
-        label="Middle Name"
+        label="Mittlerer Name"
         placeholder="Middle Name"
-        {...register('middleName')}
+        {...register('middle_name')}
         error={errors.middleName?.message as string}
         className="col-span-full"
       />
 
       <Input
-        label="Email"
+        label="E-Mail"
         placeholder="Email"
         {...register('email')}
         error={errors.email?.message as string}
       />
 
       <Controller
-        name={`phone`}
+        name={`telephone`}
         control={control}
         render={({ field: { value, onChange } }) => (
           <PhoneNumber
-            label="Phone Number"
+            label="Telefonnummer"
             country="de"
             value={value}
             onChange={onChange}
             // @ts-ignore
-            error={errors?.phone?.message as string}
+            error={errors?.telephone?.message as string}
           />
         )}
       />
 
       <Input
         autoComplete="off"
-        label="Street"
-        placeholder="Street"
-        {...register('street')}
+        label="Straße"
+        placeholder="Straße"
+        {...register('address')}
         error={errors.street?.message as string}
       />
 
       <Input
-        label="postcode"
-        placeholder="Postcode"
+        label="Postleitzahl"
+        placeholder="Postleitzahl"
         {...register('postcode')}
         type="number"
         error={errors.postcode?.message as string}
@@ -160,8 +162,8 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="off"
-        label="City"
-        placeholder="City"
+        label="Stadt"
+        placeholder="Stadt"
         {...register('city')}
         error={errors.city?.message as string}
         className="col-span-full"
@@ -174,8 +176,8 @@ export default function PersonalInfoSection({
           return (
             <DatePicker
               selected={value}
-              inputProps={{ label: 'Date of Birth' }}
-              placeholderText="Select Date"
+              inputProps={{ label: 'Geburtsdatum' }}
+              placeholderText="Datum auswählen"
               dateFormat="dd/MM/yyyy"
               onChange={onChange}
               onBlur={onBlur}
@@ -196,11 +198,11 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="Place of Birth"
+        label="Geburtsort"
         autoComplete="off"
-        placeholder="Place of Birth"
-        {...register('placeOfBirth')}
-        error={errors.placeOfBirth?.message as string}
+        placeholder="Geburtsort eingegeben"
+        {...register('place_of_birth')}
+        error={errors.place_of_birth?.message as string}
       />
 
       <Controller
@@ -211,8 +213,8 @@ export default function PersonalInfoSection({
             options={germanLanguageOption}
             value={value}
             onChange={onChange}
-            label="Language"
-            clearable
+            label="Sprache"
+            clearable={true}
             onClear={() => onChange(null)}
             error={errors?.language?.message as string}
             getOptionValue={(option) => option.name}
@@ -224,39 +226,24 @@ export default function PersonalInfoSection({
         name="country"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <AutoComplete
             options={countriesOptions}
             value={value}
             onChange={onChange}
-            label="Citizenship"
-            clearable={true}
-            onClear={() => onChange(null)}
-            error={errors?.country?.message as string}
-            getOptionValue={(option) => option.name}
+            label="Staatsbürgerschaft"
+            errorMessage={errors?.country?.message as string}
           />
         )}
       />
 
-      {/* <Controller
-        name="country"
-        control={control}
-        render={({ field: { onChange, value } }) => (
-          <AutocompleteInput
-            {...register('country')}
-            countries={countriesOptions}
-            errorMessage={errors?.country?.message as string}
-            name={'country'} />
-        )}
-      /> */}
-
       <Controller
         control={control}
-        name="extraPersonalInfo"
+        name="extra_personal_info"
         render={({ field: { onChange, value } }) => (
           <QuillEditor
             value={value}
             onChange={onChange}
-            label="Additional Information (Optional)"
+            label="Zusätzliche Informationen (Optional)"
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />

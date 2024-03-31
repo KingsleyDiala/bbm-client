@@ -27,19 +27,19 @@ const PersonalInformation = ({
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     First Name:
                   </h5>
-                  <p className="text-sm">{student?.firstName}</p>
+                  <p className="text-sm">{student?.first_name}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Middle Name:
                   </h5>
-                  <p className="text-sm">{student?.middleName}</p>
+                  <p className="text-sm">{student?.middle_name}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Last Name:
                   </h5>
-                  <p className="text-sm">{student?.lastName}</p>
+                  <p className="text-sm">{student?.last_name}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">Birthday:</h5>
@@ -49,7 +49,7 @@ const PersonalInformation = ({
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Place of Birth:
                   </h5>
-                  <p className="text-sm">{student?.placeOfBirth}</p>
+                  <p className="text-sm">{student?.place_of_birth}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">Email:</h5>
@@ -70,7 +70,7 @@ const PersonalInformation = ({
                   <p className="text-sm">
                     {
                       // get full date from string
-                      student?.registeredAt?.split('T')[0]
+                      student?.registered_at?.split('T')[0]
                     }
                   </p>
                 </div>
@@ -112,37 +112,37 @@ const PersonalInformation = ({
                   </h5>
                   <p className="text-sm">
                     {' '}
-                    {student?.expirationDate || '02.12.23'}
+                    {student?.expiration_date || '02.12.23'}
                   </p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Testing center:
                   </h5>
-                  <p className="text-sm">{student?.testCenter || 'Erfurt'}</p>
+                  <p className="text-sm">{student?.test_center || 'Erfurt'}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">TÜV:</h5>
                   <p className="text-sm">
-                    Niederlassung Erfurt {student?.testCenter || 'Erfurt'}
+                    Niederlassung Erfurt {student?.test_center || 'Erfurt'}
                   </p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">
                     Visual Aid:
                   </h5>
-                  <p className="text-sm">{student?.eyeAid ? 'Yes' : 'No'}</p>
+                  <p className="text-sm">{student?.visual_aid ? 'Yes' : 'No'}</p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">Info 1:</h5>
                   <p className="text-sm">
-                    {student?.extraPersonalInfo || 'Here is a short info.'}
+                    {student?.extra_personal_info || 'Here is a short info.'}
                   </p>
                 </div>
                 <div className="relative flex w-[30%] items-center">
                   <h5 className="h-fit w-[30%] text-sm font-bold">Info 2:</h5>
                   <p className="text-sm">
-                    {student?.extraTrainingInfo ||
+                    {student?.extra_training_info ||
                       'Here is another short info.'}
                   </p>
                 </div>
