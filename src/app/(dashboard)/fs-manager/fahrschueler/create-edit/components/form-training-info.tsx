@@ -13,6 +13,14 @@ import {
 } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
 
+// Translations
+import { registerLocale } from 'react-datepicker';
+import de from 'date-fns/locale/de';
+import en from 'date-fns/locale/en-US';
+
+registerLocale('de', de);
+registerLocale('en', en);
+
 // Types
 import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
 import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
@@ -31,6 +39,11 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 });
 
 const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
+
+const AutocompleteInput = dynamic(() => import('@/components/ui/autocomplete'), {
   ssr: false,
   loading: () => <SelectLoader />,
 });
@@ -75,13 +88,8 @@ export default function TrainingInfoSection({
     return data.map((item: any) => ({
       value: item.id,
       name: item.name,
-    })).sort((a: any, b: any) => {
-      if (a.name < b.name) {
-        return -1;
-      }
-      return 1;
-    });
-  }
+      category: item.category,
+    }))}
 
   // Convert data with firstName and lastName to select options
   // function getUserOptions(data: any): SelectOption[] {
@@ -130,6 +138,7 @@ export default function TrainingInfoSection({
         render={({ field: { value, onChange, onBlur } }) => {
           return (
             <DatePicker
+              locale={'de'}
               inputProps={{ label: 'Anmeldedatum' }}
               placeholderText="Datum auswählen"
               dateFormat="dd/MM/yyyy"
@@ -151,13 +160,15 @@ export default function TrainingInfoSection({
         name="classes"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <SelectDropdown
+          <AutocompleteInput
             options={classOption}
             label="Klasse"
             name="classes"
             value={value}
-            onChange={onChange}
+            onInputChange={onChange}
             errorMessage={errors?.classes?.message as string}
+            withSection
+            returnType='array'
           />
         )}
       />
@@ -263,6 +274,7 @@ export default function TrainingInfoSection({
         render={({ field: { value, onChange, onBlur } }) => {
           return (
             <DatePicker
+              locale={'de'}
               inputProps={{ label: 'Antragsdatum' }}
               placeholderText="Datum auswählen"
               dateFormat="dd/MM/yyyy"

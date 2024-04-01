@@ -63,9 +63,8 @@ const View = ({ student, className }: ViewProps) => {
       const payload = {
         ...data,
         gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
-        tuv: data?.tuvs,
         branch_id: data?.branch,
-        registration_date: new Date(data.registration_date).toISOString(),
+        registration_date: new Date(data?.registration_date).toISOString(),
       };
 
       // remove value from data
@@ -134,7 +133,6 @@ const View = ({ student, className }: ViewProps) => {
     !tuvStore.tuvs.length && refreshTuvs();
     !trainingCourseStore.courses.length && refreshTrainingCourse();
 
-    console.log('student', student);
   }, []);
 
   return (

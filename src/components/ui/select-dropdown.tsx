@@ -15,6 +15,7 @@ interface SelectProps {
   labelPlacement?: 'outside' | 'outside-left' | 'inside' | undefined;
   className?: string;
   returnType?: 'string' | 'array';
+  scrollShadow?: boolean;
 }
 
 const optionClasses = {
@@ -51,9 +52,13 @@ export default function Select({
   className,
   radius = 'sm',
   returnType = 'array',
+  scrollShadow = false,
 }: SelectProps) {
   return (
     <NextUiSelect
+      scrollShadowProps={{
+        isEnabled: scrollShadow,
+      }}
       name={name}
       className={`w-full ${className} h-11`}
       classNames={{
@@ -71,8 +76,9 @@ export default function Select({
         itemClasses: {
           base: [
             'rounded-md h-10',
-            'data-[hover=true]:bg-gray-100',
-            'dark:data-[hover=true]:bg-gray-50',
+            'dark:data-[hover=true]:bg-default-50',
+            'data-[selected=true]:bg-default-100',
+            'dark:data-[selected=true]:bg-default-50',
           ],
           title: 'dark:text-gray-650',
         },
@@ -83,8 +89,8 @@ export default function Select({
       onChange={(e) =>
         returnType === 'array'
           ? onChange(e.target.value.split(','))
-          // @ts-ignore
-          : onChange(e.target.value)
+          : // @ts-ignore
+            onChange(e.target.value)
       }
       aria-label={label}
       placeholder={placeholder}
@@ -105,11 +111,13 @@ export default function Select({
           Nichts gefunden.
         </SelectItem>
       ) : (
-        options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.name}
-          </SelectItem>
-        ))
+        options
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.name}
+            </SelectItem>
+          ))
       )}
     </NextUiSelect>
   );

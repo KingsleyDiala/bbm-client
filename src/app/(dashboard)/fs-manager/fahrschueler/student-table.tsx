@@ -36,8 +36,6 @@ export default function StudentsTable() {
         student.amount = invoiceData[random].amount;
         student.avatar = invoiceData[random].avatar;
         student.status = invoiceData[random].status;
-        student.class = 'B';
-        student.name = student.firstName + ' ' + student.lastName;
       });
     }
   }, [loading]);

@@ -79,7 +79,11 @@ class ApiCore {
   // Post given data to url (Create new resource)
   create = async (url: string, data: any) => {
     try {
-      const response = await axios.post(url, data);
+      const response = await axios.post(url, data, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
       return response;
     } catch (error) {
       throw error;
@@ -88,12 +92,20 @@ class ApiCore {
 
   // Updates patch data (Partial Changes)
   updatePatch = (url: string, data: any) => {
-    return axios.patch(url, data);
+    return axios.patch(url, data, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
   };
 
   // Update Data (replace resource)
   update = (url: string, data: any) => {
-    return axios.put(url, data);
+    return axios.put(url, data, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
   };
 
   // Delete resource

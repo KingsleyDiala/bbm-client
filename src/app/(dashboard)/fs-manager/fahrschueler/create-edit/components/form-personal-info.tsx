@@ -13,16 +13,23 @@ import {
   salutationOption,
   titleOption,
 } from './form-select-data';
+import { registerLocale } from 'react-datepicker';
+import de from 'date-fns/locale/de';
+import en from 'date-fns/locale/en-US';
 
-const Select = dynamic(() => import('@/components/ui/select'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+
+registerLocale('de', de);
+registerLocale('en', en);
+
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
+const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
   ssr: false,
   loading: () => <SelectLoader />,
 });
@@ -66,15 +73,14 @@ export default function PersonalInfoSection({
         name="salutation"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
+            returnType='string'
+            name='salutation'
             options={salutationOption}
             value={value}
             onChange={onChange}
             label="Anrede"
-            clearable
-            onClear={() => onChange(null)}
-            error={errors?.salutation?.message as string}
-            getOptionValue={(option) => option.name}
+            errorMessage={errors?.salutation?.message as string}
           />
         )}
       />
@@ -83,15 +89,14 @@ export default function PersonalInfoSection({
         name="title"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <Select
+          <SelectDropdown
+            returnType='string'
+            name='title'
             options={titleOption}
             value={value}
             onChange={onChange}
             label="Titel"
-            clearable
-            onClear={() => onChange(null)}
-            error={errors?.title?.message as string}
-            getOptionValue={(option) => option.name}
+            errorMessage={errors?.title?.message as string}
           />
         )}
       />
@@ -175,6 +180,7 @@ export default function PersonalInfoSection({
         render={({ field: { value, onChange, onBlur } }) => {
           return (
             <DatePicker
+              locale={'de'}
               selected={value}
               inputProps={{ label: 'Geburtsdatum' }}
               placeholderText="Datum auswählen"
@@ -208,18 +214,19 @@ export default function PersonalInfoSection({
       <Controller
         name="language"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <Select
-            options={germanLanguageOption}
-            value={value}
-            onChange={onChange}
-            label="Sprache"
-            clearable={true}
-            onClear={() => onChange(null)}
-            error={errors?.language?.message as string}
-            getOptionValue={(option) => option.name}
-          />
-        )}
+        render={({ field: { onChange, value } }) => {
+          return (
+            <AutoComplete
+              name="language"
+              options={germanLanguageOption}
+              value={value}
+              onInputChange={onChange}
+              label="Sprache"
+              errorMessage={errors?.language?.message as string}
+              returnType="string"
+            />
+          );
+        }}
       />
 
       <Controller
@@ -227,11 +234,13 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { onChange, value } }) => (
           <AutoComplete
+            name='country'
             options={countriesOptions}
             value={value}
-            onChange={onChange}
+            onInputChange={onChange}
             label="Staatsbürgerschaft"
             errorMessage={errors?.country?.message as string}
+            returnType='string'
           />
         )}
       />

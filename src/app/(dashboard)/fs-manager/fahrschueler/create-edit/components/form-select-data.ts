@@ -1,5 +1,9 @@
 // Salutation option
-export const salutationOption = [
+type salutationOptionType = {
+  value: string;
+  name: string;
+}[];
+export const salutationOption: salutationOptionType = [
   {
     value: 'Herr',
     name: 'Herr',
@@ -269,9 +273,12 @@ export const tuvOption = [
     name: 'Niederlassung Erfurt DEKRA Automobil GmbH',
   },
 ];
-
+type germanLanguageOptionType = {
+  value: string;
+  name: string;
+}[];
 // 20 most popular Language option in German language
-export const germanLanguageOption = [
+export const germanLanguageOption: germanLanguageOptionType = [
   {
     value: 'Deutsch',
     name: 'Deutsch',

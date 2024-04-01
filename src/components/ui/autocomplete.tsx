@@ -1,11 +1,19 @@
 import React from 'react';
-import { Autocomplete, AutocompleteItem, Avatar } from '@nextui-org/react';
+import {
+  Autocomplete,
+  AutocompleteItem,
+  Avatar,
+  AutocompleteSection,
+} from '@nextui-org/react';
 import type { AutocompleteProps } from '@nextui-org/react';
 
 interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
-  options: { value: string; name: string; flag?: string }[];
+  options: { value: string; name: string; flag?: string; category?: string }[];
   returnType?: 'string' | 'array';
-};
+  withSection?: boolean;
+  scrollShadow?: boolean;
+  onInputChange: (value: string | string[]) => void; // Specify return type here;
+}
 
 export default function AutocompleteInput({
   returnType = 'array',
@@ -14,11 +22,24 @@ export default function AutocompleteInput({
   labelPlacement = 'outside',
   radius = 'sm',
   placeholder = 'Suchen...',
+  withSection = false,
+  scrollShadow = false,
+  onInputChange,
   ...Props
 }: AutocompleteInputProps) {
   return (
     <Autocomplete
       {...Props}
+      scrollShadowProps={{
+        isEnabled: scrollShadow,
+      }}
+      onSelectionChange={(value: any) => {
+        if (returnType === 'array') {
+          onInputChange([value]);
+        } else {
+          onInputChange(value);
+        }
+      }}
       errorMessage={errorMessage}
       autoComplete="off"
       labelPlacement={labelPlacement}
@@ -30,6 +51,7 @@ export default function AutocompleteInput({
         base: '',
         listboxWrapper: 'max-h-[320px]',
         selectorButton: 'text-default-500',
+        popoverContent: 'rounded-md bg-white dark:bg-gray-100',
       }}
       inputProps={{
         classNames: {
@@ -44,18 +66,20 @@ export default function AutocompleteInput({
         },
       }}
       listboxProps={{
-        hideSelectedIcon: true,
+        hideSelectedIcon: false,
         itemClasses: {
           base: [
-            'rounded-medium',
+            'rounded-small h-10 px-3',
             'text-default-500',
             'transition-opacity',
             'data-[hover=true]:text-foreground',
-            'dark:data-[hover=true]:bg-default-100',
+            'dark:data-[hover=true]:bg-default-300',
             'data-[pressed=true]:opacity-70',
-            'data-[hover=true]:bg-default-200',
+            'data-[hover=true]:bg-default-300',
             'data-[selectable=true]:focus:bg-default-100',
             'data-[focus-visible=true]:ring-default-500',
+            'data-[selected=true]:bg-default-100',
+            'dark:data-[selected=true]:bg-default-50',
           ],
         },
       }}
@@ -65,23 +89,50 @@ export default function AutocompleteInput({
         <AutocompleteItem className="h-16" key="not-found">
           Nicht gefunden
         </AutocompleteItem>
+      ) : withSection ? (
+        Object.entries(
+          options.reduce(
+            (groups, option) => {
+              const category = option?.category || 'Other';
+              if (!groups[category]) {
+                groups[category] = [];
+              }
+              groups[category].push(option);
+              return groups;
+            },
+            {} as Record<string, typeof options>
+          )
+        )
+          .sort(([a], [b]) => a.localeCompare(b)) // Sort categories alphabetically
+          .map(([category, options]) => (
+            <AutocompleteSection showDivider key={category} title={category}>
+              {options.map((option) => (
+                <AutocompleteItem key={option?.value} value={option?.value}>
+                  {option?.name}
+                </AutocompleteItem>
+              ))}
+            </AutocompleteSection>
+          ))
       ) : (
-        options.map((option: any) => (
-          <AutocompleteItem
-            key={option.value}
-            startContent={
-              option?.flag && (
-                <Avatar
-                  alt={option?.name}
-                  className="h-6 w-6"
-                  src={option?.flag}
-                />
-              )
-            }
-          >
-            {option?.name}
-          </AutocompleteItem>
-        ))
+        options
+          .sort((a, b) => a.name.localeCompare(b.name)) // Sort options alphabetically
+          .map((option: any) => (
+            <AutocompleteItem
+              value={option.value}
+              key={option.value}
+              startContent={
+                option?.flag && (
+                  <Avatar
+                    alt={option?.name}
+                    className="h-6 w-6"
+                    src={option?.flag}
+                  />
+                )
+              }
+            >
+              {option?.name}
+            </AutocompleteItem>
+          ))
       )}
     </Autocomplete>
   );

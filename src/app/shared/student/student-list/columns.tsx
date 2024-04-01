@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
+// import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,41 +14,41 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
 
-function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'pending':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-    case 'paid':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-        </div>
-      );
-    case 'overdue':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
-  }
-};
+// function getStatusBadge(status: string) {
+//   switch (status?.toLowerCase()) {
+//     case 'pending':
+//       return (
+//         <div className="flex items-center">
+//           <Badge color="warning" renderAsDot />
+//           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+//         </div>
+//       );
+//     case 'paid':
+//       return (
+//         <div className="flex items-center">
+//           <Badge color="success" renderAsDot />
+//           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+//         </div>
+//       );
+//     case 'overdue':
+//       return (
+//         <div className="flex items-center">
+//           <Badge color="danger" renderAsDot />
+//           <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+//         </div>
+//       );
+//     default:
+//       return (
+//         <div className="flex items-center">
+//           <Badge renderAsDot className="bg-gray-400" />
+//           <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+//         </div>
+//       );
+//   }
+// };
 
 function getBalanceBadge(value: string) {
-  const amount: any = parseFloat(value.replace('$', ''));
+  const amount: any = parseFloat(value?.replace('$', ''));
   
   switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
     case 'plus':
@@ -159,19 +159,32 @@ export const getColumns = ({
         title="Klasse"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'class'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'classes'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('class'),
-    dataIndex: 'class',
-    key: 'class',
+    onHeaderCell: () => onHeaderCellClick('classes'),
+    dataIndex: 'classes',
+    key: 'classes',
     width: 200,
-    render: (value: string) => (
+    render: (value: any[]) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        Klasse {value}
+        Klasse {value?.map((item) => item.name).join(', ')}
       </Text>
     ),
+  },
+  {
+    title: <HeaderCell title="Filiale" />,
+    dataIndex: 'branch',
+    key: 'branch',
+    width: 200,
+    render: (value: any) => {
+      return (
+        <Text className="font-medium text-gray-700 dark:text-gray-600">
+          {value?.name}
+        </Text>
+      );
+    },
   },
   {
     title: (
@@ -186,16 +199,16 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('amount'),
     dataIndex: 'amount',
     key: 'amount',
-    width: 200,
+    width: 120,
     render: (value: string) => getBalanceBadge(value),
   },
-  {
-    title: <HeaderCell title="Status" />,
-    dataIndex: 'status',
-    key: 'status',
-    width: 120,
-    render: (value: string) => getStatusBadge(value),
-  },
+  // {
+  //   title: <HeaderCell title="Status" />,
+  //   dataIndex: 'status',
+  //   key: 'status',
+  //   width: 120,
+  //   render: (value: string) => getStatusBadge(value),
+  // },
   {
     title: <></>,
     dataIndex: 'action',
@@ -205,7 +218,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
-          content={() => 'Edit Student'}
+          content={() => 'Schüler bearbeiten'}
           placement="top"
           color="invert"
         >
@@ -222,7 +235,7 @@ export const getColumns = ({
         </Tooltip>
         <Tooltip
           size="sm"
-          content={() => 'View Student'}
+          content={() => 'Schüler ansehen'}
           placement="top"
           color="invert"
         >
@@ -238,8 +251,8 @@ export const getColumns = ({
           </Link>
         </Tooltip>
         <DeletePopover
-          title={`Delete Student`}
-          description={`Are you sure you want to delete this student?`}
+          title={`Schüler löschen`}
+          description={`Möchtest de den Schüler ${row.first_name} ${row.last_name} wirklich löschen?`}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>
