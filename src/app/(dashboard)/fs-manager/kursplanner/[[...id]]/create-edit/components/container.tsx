@@ -23,7 +23,7 @@ interface ContainerProps {
 }
 
 export type SelectOption = {
-  label: string;
+  name: string;
   value: string;
 };
 
@@ -66,7 +66,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
     classStore.setIsClassLoading(true);
     try {
       const response = await fetchClasses();
-      setClassesOptions(getSelectOptions(response.data, 'name', 'id'));
+      setClassesOptions(getSelectOptions(response.data, 'name', 'id', 'category'));
     } catch (error) {
       classStore.setClassError(error);
     } finally {
@@ -79,7 +79,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
     if (!classStore.classes.length) {
       getData();
     } else {
-      setClassesOptions(getSelectOptions(classStore.classes, 'name', 'id'));
+      setClassesOptions(getSelectOptions(classStore.classes, 'name', 'id', 'category'));
       classStore.setIsClassLoading(false);
     }
   }, [classStore.classes]);

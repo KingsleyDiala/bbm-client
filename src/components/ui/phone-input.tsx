@@ -111,7 +111,7 @@ const buttonClasses = {
 };
 
 const dropdownClasses = {
-  base: '!shadow-xl !text-sm !max-h-[216px] !w-full !my-1.5 !bg-gray-0 [&>.no-entries-message]:!text-center [&>.divider]:!border-gray-300',
+  base: '!shadow-xl !text-sm !max-h-[216px] !w-full !my-1.5 !bg-gray-50 [&>.no-entries-message]:!text-center [&>.divider]:!border-gray-300 ',
   rounded: {
     none: '!rounded-sm',
     sm: '!rounded',

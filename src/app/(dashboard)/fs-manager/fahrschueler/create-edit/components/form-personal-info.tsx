@@ -74,12 +74,13 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
-            returnType='string'
-            name='salutation'
+            returnType="string"
+            name="salutation"
             options={salutationOption}
             value={value}
             onChange={onChange}
             label="Anrede"
+            defaultSelectedKeys={[value]}
             errorMessage={errors?.salutation?.message as string}
           />
         )}
@@ -90,12 +91,13 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
-            returnType='string'
-            name='title'
+            returnType="string"
+            name="title"
             options={titleOption}
             value={value}
             onChange={onChange}
             label="Titel"
+            defaultSelectedKeys={[value]}
             errorMessage={errors?.title?.message as string}
           />
         )}
@@ -222,6 +224,7 @@ export default function PersonalInfoSection({
               value={value}
               onInputChange={onChange}
               label="Sprache"
+              selectedKey={value}
               errorMessage={errors?.language?.message as string}
               returnType="string"
             />
@@ -234,13 +237,14 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { onChange, value } }) => (
           <AutoComplete
-            name='country'
+            name="country"
             options={countriesOptions}
             value={value}
             onInputChange={onChange}
             label="Staatsbürgerschaft"
+            selectedKey={value}
             errorMessage={errors?.country?.message as string}
-            returnType='string'
+            returnType="string"
           />
         )}
       />

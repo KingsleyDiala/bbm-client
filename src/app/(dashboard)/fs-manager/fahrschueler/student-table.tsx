@@ -33,9 +33,7 @@ export default function StudentsTable() {
       students.forEach((student: any) => {
         // Random number to 35
         const random = Math.floor(Math.random() * 35 + 1);
-        student.amount = invoiceData[random].amount;
         student.avatar = invoiceData[random].avatar;
-        student.status = invoiceData[random].status;
       });
     }
   }, [loading]);
@@ -44,7 +42,7 @@ export default function StudentsTable() {
     return (
       <div className="flex h-[80%] w-full items-center justify-center gap-5">
         <LoadingSpinner />
-        <p>Loading students...</p>
+        <p>Lädt...</p>
       </div>
     );
   }
@@ -69,8 +67,8 @@ export default function StudentsTable() {
 }
 
 const filterState = {
-  amount: ['', ''],
-  createdAt: [null, null],
+  balance: ['', ''],
+  registered_at: [null, null],
   dueDate: [null, null],
   status: '',
 };

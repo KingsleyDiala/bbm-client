@@ -14,14 +14,14 @@ export const studentFormSchema = z.object({
   address: z.string().min(1, { message: messages.addressIsRequired }).max(80, { message: messages.maxLength }),
   postcode: z.coerce.string().min(5, { message: messages.postCodeIsRequired }).max(6, { message: messages.maxLength }),
   city: z.string().min(1, { message: messages.cityIsRequired }).max(30, { message: messages.maxLength }),
-  country: z.string().max(30, { message: messages.maxLength }).optional(),
+  country: z.string().max(30, { message: messages.maxLength }).min(1, { message: messages.countryIsRequired }),
   birthday: z
     .date()
     .min(new Date('1900-01-01T23:00:00.000Z'))
     .or(z.string().min(1, { message: messages.registrationDateIsRequired }))
     .or(z.number().min(1, { message: messages.registrationDateIsRequired })),
   place_of_birth: z.string().min(1, { message: messages.placeOfBirthIsRequired }).max(25, { message: messages.maxLength }),
-  language: z.string().max(30, { message: messages.maxLength }).optional(),
+  language: z.string().max(30, { message: messages.maxLength }).min(1, { message: messages.languageIsRequired }),
   extra_personal_info: z.string().max(100, { message: messages.maxLength }).optional(),
   extra_training_info: z.string().max(100, { message: messages.maxLength }).optional(),
 
@@ -32,7 +32,7 @@ export const studentFormSchema = z.object({
     .min(new Date('1900-01-01'))
     .or(z.string().min(1, { message: messages.registrationDateIsRequired }))
     .or(z.number().min(1, { message: messages.registrationDateIsRequired })),
-  classes: z.array(z.string()).optional(),
+  classes: z.array(z.string()).min(1, { message: messages.classIsRequired }),
   issue_type: z.string().min(1, { message: messages.issueTypeIsRequired }).max(30, { message: messages.maxLength }),
   courses: z.array(z.string()).min(1, { message: messages.courseIsRequired }),
   price_list: z.string().min(1, { message: messages.priceListIsRequired }),

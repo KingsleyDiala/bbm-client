@@ -14,7 +14,7 @@ export const metadata = {
 };
 
 const pageHeader = {
-  title: 'Students',
+  title: 'Fahrschüler',
   breadcrumb: [
     {
       name: 'Apps',
@@ -40,7 +40,7 @@ export default async function FahrschuelerPage() {
       breadcrumb={pageHeader.breadcrumb}
       data={invoiceData}
       fileName="students_data"
-      header="ID,Name,Email,Amount,Status,Created, Balance"
+      header="ID,Name,Email,Amount,Status,Created,Balance"
     >
       <StudentsTable />
       <StudentDetailView />

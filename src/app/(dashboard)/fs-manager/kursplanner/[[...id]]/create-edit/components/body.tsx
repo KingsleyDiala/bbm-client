@@ -5,12 +5,17 @@ import { Controller } from 'react-hook-form';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import { Select, SelectItem } from '@nextui-org/react';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import { Textarea } from 'rizzui';
 import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
+import dynamic from 'next/dynamic';
+
+const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 // Internationalization
 import de from 'date-fns/locale/de';
@@ -203,27 +208,19 @@ const Body: React.FC<BodyProps> = ({
           <Controller
             control={control}
             name="classes"
-            render={({ field: { onChange, value, onBlur } }) => (
-              <Select
-                aria-label="Wählbar für Klassen"
-                placeholder="Führerscheinklasse wählen"
-                selectionMode="multiple"
-                className="w-full"
-                onChange={(e) => {
-                  onChange(e.target.value.split(','));
-                }}
-                variant="bordered"
-                value={value}
-                onBlur={onBlur}
+            render={({ field: { onChange, value } }) => (
+              <SelectDropdown
+                name="classes"
+                label="Klassen"
+                placeholder='Klassen auswählen'
+                options={classOptions}
                 defaultSelectedKeys={value}
-                errorMessage={errors?.class?.message}
-              >
-                {classOptions.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </Select>
+                value={value}
+                onChange={onChange}
+                errorMessage={errors?.classes?.message}
+                selectionMode='multiple'
+                withSection
+              />
             )}
           />
         ) : (

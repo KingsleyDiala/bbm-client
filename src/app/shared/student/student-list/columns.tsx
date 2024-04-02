@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
-// import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,59 +14,60 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
 
-// function getStatusBadge(status: string) {
-//   switch (status?.toLowerCase()) {
-//     case 'pending':
-//       return (
-//         <div className="flex items-center">
-//           <Badge color="warning" renderAsDot />
-//           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-//         </div>
-//       );
-//     case 'paid':
-//       return (
-//         <div className="flex items-center">
-//           <Badge color="success" renderAsDot />
-//           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-//         </div>
-//       );
-//     case 'overdue':
-//       return (
-//         <div className="flex items-center">
-//           <Badge color="danger" renderAsDot />
-//           <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-//         </div>
-//       );
-//     default:
-//       return (
-//         <div className="flex items-center">
-//           <Badge renderAsDot className="bg-gray-400" />
-//           <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-//         </div>
-//       );
-//   }
-// };
-
-function getBalanceBadge(value: string) {
-  const amount: any = parseFloat(value?.replace('$', ''));
-  
-  switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
-    case 'plus':
+function getStatusBadge(status: string) {
+  switch (status?.toLowerCase()) {
+    case 'pending':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-green-dark">$ {amount}.00</Text>
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+        </div>
+      );
+    case 'aktiv':
+      return (
+        <div className="flex items-center">
+          <Badge color="success" renderAsDot />
+          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
     case 'overdue':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-red-dark">$ {amount}.00</Text>
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-gray-600">$ {amount}.00</Text>
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+        </div>
+      );
+  }
+};
+
+function getBalanceBadge(value: string) {
+  // Round the amount to 2 decimal places
+  const amount: any = parseFloat(value).toFixed(2);
+  
+  switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
+    case 'plus':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-green-dark">$ {amount}</Text>
+        </div>
+      );
+    case 'overdue':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-red-dark">$ {amount}</Text>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-gray-600">$ {amount}</Text>
         </div>
       );
   }
@@ -116,26 +117,26 @@ export const getColumns = ({
     ),
   },
   {
+    title: <HeaderCell title="Schüler ID" />,
+    dataIndex: 'id',
+    key: 'id',
+    width: 120,
+    render: (id: string) => `#${id}`,
+  },
+  {
     title: <HeaderCell title="Schüler" />,
     dataIndex: 'student',
     key: 'student',
-    width: 250,
+    width: 300,
     hidden: 'student',
 
     render: (_: string, row: any) => (
       <AvatarCard
         src={row.avatar}
         name={row.first_name + ' ' + row.last_name}
-        description={`ID: ${row.id}`}
+        description={`${row.email}`}
       />
     ),
-  },
-  {
-    title: <HeaderCell title="E-Mail" />,
-    dataIndex: 'email',
-    key: 'email',
-    width: 250,
-    render: (email: string) => email.toLowerCase(),
   },
   {
     title: (
@@ -192,23 +193,23 @@ export const getColumns = ({
         title="Saldo"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'balance'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('amount'),
-    dataIndex: 'amount',
-    key: 'amount',
+    onHeaderCell: () => onHeaderCellClick('balance'),
+    dataIndex: 'balance',
+    key: 'balance',
     width: 120,
     render: (value: string) => getBalanceBadge(value),
   },
-  // {
-  //   title: <HeaderCell title="Status" />,
-  //   dataIndex: 'status',
-  //   key: 'status',
-  //   width: 120,
-  //   render: (value: string) => getStatusBadge(value),
-  // },
+  {
+    title: <HeaderCell title="Status" />,
+    dataIndex: 'status',
+    key: 'status',
+    width: 120,
+    render: (value: string) => getStatusBadge(value),
+  },
   {
     title: <></>,
     dataIndex: 'action',

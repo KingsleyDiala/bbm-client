@@ -71,20 +71,20 @@ export default function FilterElement({
   return (
     <>
       <PriceField
-        value={filters['amount']}
+        value={filters['balance']}
         onChange={(data) => updateFilter('amount', data)}
       />
       <DateFiled
-        selected={getDateRangeStateValues(filters['createdAt'][0])}
-        startDate={getDateRangeStateValues(filters['createdAt'][0])}
-        endDate={getDateRangeStateValues(filters['createdAt'][1])}
+        selected={getDateRangeStateValues(filters['registered_at'][0])}
+        startDate={getDateRangeStateValues(filters['registered_at'][0])}
+        endDate={getDateRangeStateValues(filters['registered_at'][1])}
         onChange={(date: any) => {
           updateFilter('createdAt', date);
         }}
         placeholderText="Select created date"
         {...(isMediumScreen && {
           inputProps: {
-            label: 'Registration Date',
+            label: 'Anmeldedatum von',
             labelClassName: 'font-medium text-gray-700',
           },
         })}
@@ -99,7 +99,7 @@ export default function FilterElement({
         placeholderText="Select due date"
         {...(isMediumScreen && {
           inputProps: {
-            label: 'Due Date',
+            label: 'Anmeldedatum bis',
             labelClassName: 'font-medium text-gray-700',
           },
         })}

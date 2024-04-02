@@ -25,7 +25,7 @@ const useStudentStore = create<StudentStateType>((set) => ({
     set((state) => ({ students: [...state.students, student] })),
   removeStudent: (student) =>
     set((state) => ({
-      students: state.students.filter((s) => s.id !== student.id),
+      students: state.students?.filter((s) => s.id !== student.id),
     })),
   updateStudent: (student) =>
     set((state) => ({
@@ -33,7 +33,7 @@ const useStudentStore = create<StudentStateType>((set) => ({
     })),
   getStudent: (id) => {
     const state: StudentStateType = useStudentStore.getState();
-    return state.students.find((s) => s.id === id);
+    return state.students?.find((s) => s.id === id);
   },
 }));
 

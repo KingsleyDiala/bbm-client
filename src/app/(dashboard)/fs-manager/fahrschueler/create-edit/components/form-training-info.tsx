@@ -127,6 +127,7 @@ export default function TrainingInfoSection({
             name="branch"
             value={value}
             onChange={onChange}
+            defaultSelectedKeys={[value?.id]}
             errorMessage={errors?.branch?.message as string}
             returnType="string"
           />
@@ -166,9 +167,10 @@ export default function TrainingInfoSection({
             name="classes"
             value={value}
             onInputChange={onChange}
+            selectedKey={value.map((item: any) => item.id)[0]}
             errorMessage={errors?.classes?.message as string}
             withSection
-            returnType='array'
+            returnType="array"
           />
         )}
       />
@@ -183,6 +185,7 @@ export default function TrainingInfoSection({
             name="issue_type"
             value={value}
             onChange={onChange}
+            defaultSelectedKeys={[value]}
             errorMessage={errors?.issue_type?.message as string}
             returnType="string"
           />
@@ -199,6 +202,7 @@ export default function TrainingInfoSection({
             name="courses"
             value={value}
             onChange={onChange}
+            defaultSelectedKeys={value.map((item: any) => item.id)}
             errorMessage={errors?.courses?.message as string}
           />
         )}
@@ -214,6 +218,7 @@ export default function TrainingInfoSection({
             name="price_list"
             value={value}
             onChange={onChange}
+            defaultSelectedKeys={[value]}
             errorMessage={errors?.price_list?.message as string}
             returnType="string"
           />
@@ -230,6 +235,7 @@ export default function TrainingInfoSection({
             name="payment_methods"
             value={value}
             onChange={onChange}
+            defaultSelectedKeys={value.map((item: any) => item.id)}
             errorMessage={errors?.payment_methods?.message as string}
           />
         )}
@@ -248,6 +254,7 @@ export default function TrainingInfoSection({
               onChange(e);
               setBenefactor && setBenefactor(e[0]);
             }}
+            defaultSelectedKeys={value.map((item: any) => item.id)}
             errorMessage={errors?.benefactors?.message as string}
           />
         )}
@@ -263,6 +270,7 @@ export default function TrainingInfoSection({
             name="driving_instructors"
             value={value}
             onChange={onChange}
+            defaultSelectedKeys={value.map((item: any) => item.id)}
             errorMessage={errors?.driving_instructors?.message as string}
           />
         )}
@@ -323,6 +331,7 @@ export default function TrainingInfoSection({
               name="tuvs"
               value={value}
               onChange={onChange}
+              defaultSelectedKeys={value.map((item: any) => item.id)}
               errorMessage={errors?.tuvs?.message as string}
             />
           );

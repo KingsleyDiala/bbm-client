@@ -1,8 +1,9 @@
 import type { SelectOption } from './select';
-import { Select as NextUiSelect, SelectItem } from '@nextui-org/react';
+import { Select as NextUiSelect, SelectItem, SelectSection } from '@nextui-org/react';
+import type { SelectProps as NextUiSelectProps } from '@nextui-org/react';
 import cn from 'classnames';
 
-interface SelectProps {
+interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
   options: SelectOption[];
   label: string;
   name: string;
@@ -16,6 +17,7 @@ interface SelectProps {
   className?: string;
   returnType?: 'string' | 'array';
   scrollShadow?: boolean;
+  withSection?: boolean;
 }
 
 const optionClasses = {
@@ -53,16 +55,23 @@ export default function Select({
   radius = 'sm',
   returnType = 'array',
   scrollShadow = false,
+  withSection = false,
+  ...props
 }: SelectProps) {
+
+  const headingClasses =
+    'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
+  
   return (
     <NextUiSelect
+      {...props}
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
       name={name}
-      className={`w-full ${className} h-11`}
+      className={`w-full ${className} h-11 text-gray-50`}
       classNames={{
-        label: 'opacity-80 dark:opacity-60 z-0',
+        label: 'opacity-90 dark:opacity-60 z-0',
         base: 'h-fit-content',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100',
         trigger: ` ${
@@ -99,7 +108,7 @@ export default function Select({
       radius={radius}
       disabledKeys={['not-found']}
     >
-      {options.length === 0 ? (
+      {!options.length ? (
         <SelectItem
           key={'not-found'}
           className={cn(
@@ -110,6 +119,36 @@ export default function Select({
         >
           Nichts gefunden.
         </SelectItem>
+      ) : withSection ? (
+        Object.entries(
+          options.reduce(
+            (groups, option) => {
+              const category: any = option?.category || '';
+              if (!groups[category]) {
+                groups[category] = [];
+              }
+              groups[category].push(option);
+              return groups;
+            },
+            {} as Record<string, typeof options>
+          )
+        )
+          .sort(([a], [b]) => a.localeCompare(b))
+            .map(([category, options]) => (
+              <SelectSection
+                classNames={{
+                  heading: headingClasses,
+                }}
+                key={category}
+                title={category}
+              >
+                {options.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              </SelectSection>
+            ))
       ) : (
         options
           .sort((a, b) => a.name.localeCompare(b.name))

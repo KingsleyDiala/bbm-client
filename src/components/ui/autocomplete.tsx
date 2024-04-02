@@ -15,6 +15,7 @@ interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
   onInputChange: (value: string | string[]) => void; // Specify return type here;
 }
 
+
 export default function AutocompleteInput({
   returnType = 'array',
   errorMessage,
@@ -27,6 +28,10 @@ export default function AutocompleteInput({
   onInputChange,
   ...Props
 }: AutocompleteInputProps) {
+
+  const headingClasses =
+    'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
+
   return (
     <Autocomplete
       {...Props}
@@ -85,7 +90,7 @@ export default function AutocompleteInput({
       }}
       disabledKeys={['not-found']}
     >
-      {options.length === 0 ? (
+      {!options.length ? (
         <AutocompleteItem className="h-16" key="not-found">
           Nicht gefunden
         </AutocompleteItem>
@@ -105,7 +110,14 @@ export default function AutocompleteInput({
         )
           .sort(([a], [b]) => a.localeCompare(b)) // Sort categories alphabetically
           .map(([category, options]) => (
-            <AutocompleteSection showDivider key={category} title={category}>
+            <AutocompleteSection
+              classNames={{
+                heading: headingClasses,
+              }}
+              showDivider
+              key={category}
+              title={category}
+            >
               {options.map((option) => (
                 <AutocompleteItem key={option?.value} value={option?.value}>
                   {option?.name}
