@@ -6,6 +6,7 @@ import {
   AutocompleteSection,
 } from '@nextui-org/react';
 import type { AutocompleteProps } from '@nextui-org/react';
+import SelectLoader from '../loader/select-loader';
 
 interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
   options: { value: string; name: string; flag?: string; category?: string }[];
@@ -13,6 +14,7 @@ interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
   withSection?: boolean;
   scrollShadow?: boolean;
   onInputChange: (value: string | string[]) => void; // Specify return type here;
+  selectedKey?: string;
 }
 
 
@@ -26,11 +28,16 @@ export default function AutocompleteInput({
   withSection = false,
   scrollShadow = false,
   onInputChange,
+  selectedKey,
   ...Props
 }: AutocompleteInputProps) {
 
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
+  
+  if (!options) {
+    return <SelectLoader />;
+  }
 
   return (
     <Autocomplete
@@ -45,6 +52,7 @@ export default function AutocompleteInput({
           onInputChange(value);
         }
       }}
+      selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
       errorMessage={errorMessage}
       autoComplete="off"
       labelPlacement={labelPlacement}

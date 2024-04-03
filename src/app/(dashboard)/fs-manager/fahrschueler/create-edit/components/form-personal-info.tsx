@@ -105,7 +105,7 @@ export default function PersonalInfoSection({
 
       <Input
         label="Vorname"
-        placeholder="First Name"
+        placeholder="Vorname"
         {...register('first_name')}
         error={errors.firstName?.message as string}
         autoFocus
@@ -115,7 +115,7 @@ export default function PersonalInfoSection({
       <Input
         autoComplete="off"
         label="Nachname"
-        placeholder="Last Name"
+        placeholder="Nachname"
         {...register('last_name')}
         error={errors.lastName?.message as string}
       />
@@ -123,7 +123,7 @@ export default function PersonalInfoSection({
       <Input
         autoComplete="off"
         label="Mittlerer Name"
-        placeholder="Middle Name"
+        placeholder="Mittlerer Name"
         {...register('middle_name')}
         error={errors.middleName?.message as string}
         className="col-span-full"
@@ -131,13 +131,13 @@ export default function PersonalInfoSection({
 
       <Input
         label="E-Mail"
-        placeholder="Email"
+        placeholder="E-Mail"
         {...register('email')}
         error={errors.email?.message as string}
       />
 
       <Controller
-        name={`telephone`}
+        name="telephone"
         control={control}
         render={({ field: { value, onChange } }) => (
           <PhoneNumber

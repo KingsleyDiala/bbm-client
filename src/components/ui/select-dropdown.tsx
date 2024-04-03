@@ -2,6 +2,7 @@ import type { SelectOption } from './select';
 import { Select as NextUiSelect, SelectItem, SelectSection } from '@nextui-org/react';
 import type { SelectProps as NextUiSelectProps } from '@nextui-org/react';
 import cn from 'classnames';
+import SelectLoader from '../loader/select-loader';
 
 interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
   options: SelectOption[];
@@ -18,6 +19,7 @@ interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
   returnType?: 'string' | 'array';
   scrollShadow?: boolean;
   withSection?: boolean;
+  defaultSelectedKeys?: string[];
 }
 
 const optionClasses = {
@@ -56,15 +58,22 @@ export default function Select({
   returnType = 'array',
   scrollShadow = false,
   withSection = false,
+  defaultSelectedKeys,
   ...props
 }: SelectProps) {
 
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
   
+  if (!options) {
+    return <SelectLoader />;
+  }
+  
   return (
     <NextUiSelect
       {...props}
+      // @ts-ignore
+      defaultSelectedKeys={defaultSelectedKeys[0] ? defaultSelectedKeys : []}
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
@@ -134,21 +143,21 @@ export default function Select({
           )
         )
           .sort(([a], [b]) => a.localeCompare(b))
-            .map(([category, options]) => (
-              <SelectSection
-                classNames={{
-                  heading: headingClasses,
-                }}
-                key={category}
-                title={category}
-              >
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.name}
-                  </SelectItem>
-                ))}
-              </SelectSection>
-            ))
+          .map(([category, options]) => (
+            <SelectSection
+              classNames={{
+                heading: headingClasses,
+              }}
+              key={category}
+              title={category}
+            >
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.name}
+                </SelectItem>
+              ))}
+            </SelectSection>
+          ))
       ) : (
         options
           .sort((a, b) => a.name.localeCompare(b.name))

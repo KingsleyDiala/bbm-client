@@ -3,6 +3,7 @@
 import PhoneInput, { type PhoneInputProps } from 'react-phone-input-2';
 import { cn, FieldError, FieldHelperText, FieldClearButton } from 'rizzui';
 import 'react-phone-input-2/lib/style.css';
+import de from 'react-phone-input-2/lang/de.json';
 
 const labelClasses = {
   size: {
@@ -195,6 +196,7 @@ export interface PhoneNumberProps
   helperText?: React.ReactNode;
   /** Add custom classes into the component wrapper for extra style like spacing */
   className?: string;
+  value?: string;
 }
 
 export const PhoneNumber = ({
@@ -216,60 +218,70 @@ export const PhoneNumber = ({
   helperClassName,
   errorClassName,
   className,
+  value,
   ...props
-}: PhoneNumberProps) => (
-  <div className={cn('rizzui-phone-number', className)}>
-    {label && (
-      <label className={cn('block', labelClasses.size[size], labelClassName)}>
-        {label}
-      </label>
-    )}
-    <div className="group/phone-number relative">
-      <PhoneInput
-        inputClass={cn(
-          inputClasses.base,
-          inputClasses.size[size],
-          inputClasses.rounded[rounded],
-          inputClasses.variant[variant].base,
-          inputClasses.variant[variant].color[color],
-          error && inputClasses.error,
-          inputClassName
-        )}
-        buttonClass={cn(
-          buttonClasses.base,
-          buttonClasses.size[size],
-          // @ts-ignore
-          props.inputProps?.disabled && 'pointer-events-none',
-          // @ts-ignore
-          props.inputProps?.readOnly && 'pointer-events-none',
-          buttonClassName
-        )}
-        dropdownClass={cn(
-          dropdownClasses.base,
-          dropdownClasses.rounded[rounded],
-          dropdownClasses.highlightListColor[color],
-          dropdownClassName
-        )}
-        searchClass={cn(dropdownClasses.searchBox, searchClassName)}
-        enableSearch={enableSearch}
-        disableSearchIcon
-        {...props}
-      />
-      {clearable && (
-        <FieldClearButton
-          size={size}
-          onClick={onClear}
-          className={cn(clearIconClasses.base, clearIconClasses.position[size])}
+}: PhoneNumberProps) => {
+
+  return (
+    <div className={cn('rizzui-phone-number', className)}>
+      {label && (
+        <label className={cn('block', labelClasses.size[size], labelClassName)}>
+          {label}
+        </label>
+      )}
+      <div className="group/phone-number relative">
+        <PhoneInput
+          value={value}
+          preferredCountries={['de']}
+          localization={de}
+          inputClass={cn(
+            inputClasses.base,
+            inputClasses.size[size],
+            inputClasses.rounded[rounded],
+            inputClasses.variant[variant].base,
+            inputClasses.variant[variant].color[color],
+            error && inputClasses.error,
+            inputClassName
+          )}
+          buttonClass={cn(
+            buttonClasses.base,
+            buttonClasses.size[size],
+            // @ts-ignore
+            props.inputProps?.disabled && 'pointer-events-none',
+            // @ts-ignore
+            props.inputProps?.readOnly && 'pointer-events-none',
+            buttonClassName
+          )}
+          dropdownClass={cn(
+            dropdownClasses.base,
+            dropdownClasses.rounded[rounded],
+            dropdownClasses.highlightListColor[color],
+            dropdownClassName
+          )}
+          searchClass={cn(dropdownClasses.searchBox, searchClassName)}
+          enableSearch={enableSearch}
+          disableSearchIcon
+          {...props}
         />
+        {clearable && (
+          <FieldClearButton
+            size={size}
+            onClick={onClear}
+            className={cn(
+              clearIconClasses.base,
+              clearIconClasses.position[size]
+            )}
+          />
+        )}
+      </div>
+      {!error && helperText && (
+        <FieldHelperText size={size} className={helperClassName}>
+          {helperText}
+        </FieldHelperText>
+      )}
+      {error && (
+        <FieldError size={size} error={error} className={errorClassName} />
       )}
     </div>
-    {!error && helperText && (
-      <FieldHelperText size={size} className={helperClassName}>
-        {helperText}
-      </FieldHelperText>
-    )}
-    {error && (
-      <FieldError size={size} error={error} className={errorClassName} />
-    )}
-  </div>
-);
+  );
+}

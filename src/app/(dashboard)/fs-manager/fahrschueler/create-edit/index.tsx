@@ -1,11 +1,11 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import { usePathname, useParams} from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useStudentStore from 'store/fs-manager/students';
-
+import { studentsApi } from '@/data/fahrschule/students-data';
 
 const CreateStudentModal: React.FC = () => {
   const { openModal } = useCustomModal();
@@ -21,6 +21,21 @@ const CreateStudentModal: React.FC = () => {
   // Routes
   const registerUrl = routes.fsManager.fahrschueler.create;
   const editUrl = routes.fsManager.fahrschueler.update(id);
+
+  // Fetch student data and open the modal
+  // Only if the user is on the Update page
+  // and the student data is not already fetched
+  async function fetchStudent() {
+    const students = await studentsApi.getAll();
+    studentStore.setStudents(students.data);
+    // Open the modal with the student data
+    openModal({
+      view: <View student={studentStore?.getStudent(id)} />,
+      size: '5xl',
+      className: 'max-w-[1600px]',
+      isDismissible: false,
+    });
+  }
 
   // Check if the user is on the Update page and set the id
   useEffect(() => {
@@ -51,12 +66,16 @@ const CreateStudentModal: React.FC = () => {
         isDismissible: false,
       });
     } else if (shouldOpenEditForm) {
-      openModal({
-        view: <View student={studentStore?.getStudent(id)} />,
-        size: '5xl',
-        className: 'max-w-[1600px]',
-        isDismissible: false,
-      });
+      if (studentStore.students) {
+        openModal({
+          view: <View student={studentStore?.getStudent(id)} />,
+          size: '5xl',
+          className: 'max-w-[1600px]',
+          isDismissible: false,
+        });
+      } else {
+        fetchStudent();
+      }
     }
   }, [shouldOpenRegisterForm, shouldOpenEditForm]);
 
