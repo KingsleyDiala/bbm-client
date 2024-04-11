@@ -82,6 +82,7 @@ export default function PersonalInfoSection({
             label="Anrede"
             defaultSelectedKeys={[value]}
             errorMessage={errors?.salutation?.message as string}
+            className='col-span-[1/2]'
           />
         )}
       />

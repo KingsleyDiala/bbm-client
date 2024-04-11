@@ -9,7 +9,7 @@ const ModalHeader = ({ heading='Add Heading' }: ModalHeaderProps) => {
   return (
     <div className="flex h-[50px] items-center justify-between border-b border-gray-200">
       <div className="flex flex-col justify-center">
-        <Title as="h3" className="mb-6 text-lg">
+        <Title as="h3" className="mb-6 text-xl">
           {heading}
         </Title>
       </div>

@@ -16,7 +16,7 @@ import DeletePopover from '@/app/shared/delete-popover';
 import { MdClass } from 'react-icons/md';
 
 function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
+  switch (status?.toLowerCase()) {
     case 'demnächst':
       return (
         <div className="flex items-center">

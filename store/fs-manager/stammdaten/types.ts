@@ -85,7 +85,7 @@ export interface PriceListType {
   archivedAt?: string;
 };
 
-export interface StudentPaymentMethodType  {
+export interface StudentPaymentMethodType {
   id: string;
   name: string;
   description?: string;
@@ -93,6 +93,12 @@ export interface StudentPaymentMethodType  {
   deletedAt?: string;
   students: StudentType[];
   archivedAt?: string;
+  isActive: boolean;
+  paymentMethod: TrainingPayment;
+};
+
+type TrainingPayment = {
+  /* Type for TrainingPayment model */
 };
 
 export interface BenefactorType {

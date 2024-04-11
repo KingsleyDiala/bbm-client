@@ -1,5 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import { Student } from './students-data';
+import type { Benefactor } from './benefactor-data';
 
 const api = new ApiCore();
 
@@ -45,12 +46,13 @@ export type PaymentMethodModel = {
   id: string;
   name: string;
   description?: string | null;
-  isActive: boolean;
-  createdAt: Date;
-  deletedAt?: Date | null;
+  is_active: boolean;
+  created_at: Date;
+  deleted_at?: Date | null;
   students: Student[];
-  paymentMethod: TrainingPayment[];
-  archivedAt?: Date | null;
+  payment_methods: TrainingPayment[];
+  benefactors: Benefactor[];
+  archived_at?: Date | null;
 };
 
 type TrainingPayment = {

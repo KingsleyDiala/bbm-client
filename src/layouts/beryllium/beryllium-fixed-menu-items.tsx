@@ -140,7 +140,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Kostenträger',
-            href: routes.fsManager.kostentraeger,
+            href: routes.fsManager.kostentraeger.index,
           },
           {
             name: 'Prüfungsplaner',

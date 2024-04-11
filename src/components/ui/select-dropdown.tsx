@@ -3,6 +3,7 @@ import { Select as NextUiSelect, SelectItem, SelectSection } from '@nextui-org/r
 import type { SelectProps as NextUiSelectProps } from '@nextui-org/react';
 import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
+import { HiOutlineSelector } from 'react-icons/hi';
 
 interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
   options: SelectOption[];
@@ -73,15 +74,17 @@ export default function Select({
     <NextUiSelect
       {...props}
       // @ts-ignore
-      defaultSelectedKeys={defaultSelectedKeys[0] ? defaultSelectedKeys : []}
+      defaultSelectedKeys={defaultSelectedKeys && defaultSelectedKeys[0] ? defaultSelectedKeys : []}
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
       name={name}
+      selectorIcon={<HiOutlineSelector />}
       className={`w-full ${className} h-11 text-gray-50`}
       classNames={{
         label: 'opacity-90 dark:opacity-60 z-0',
         base: 'h-fit-content',
+        selectorIcon: 'dark:text-gray-600 text-black',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100',
         trigger: ` ${
           errorMessage

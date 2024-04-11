@@ -11,7 +11,12 @@ export const routes = {
     fahrlehrer: '/fs-manager/fahrlehrer',
     fahrzeuge: '/fs-manager/fahrzeuge',
     weiterbildung: '/fs-manager/weiterbildung',
-    kostentraeger: '/fs-manager/kostentraeger',
+    kostentraeger: {
+      index: '/fs-manager/kostentraeger',
+      create: '/fs-manager/kostentraeger/anlegen',
+      update: (id: string) =>
+        `/fs-manager/kostentraeger/${id}/bearbeiten`,
+    },
     pruefungsplaner: '/fs-manager/pruefungsplaner',
     kursplanner: {
       index: '/fs-manager/kursplanner',

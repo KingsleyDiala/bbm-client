@@ -81,7 +81,7 @@ export default function PaymentMethodView() {
                 handleSwitch({ id: method.id, is_active: prev.target.checked })
               }
               variant="flat"
-              checked={method.isActive}
+              checked={method.is_active}
             />
           </div>
         ))}
