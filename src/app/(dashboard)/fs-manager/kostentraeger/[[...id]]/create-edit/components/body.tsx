@@ -1,6 +1,7 @@
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Controller } from 'react-hook-form';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -9,16 +10,10 @@ import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 import { PhoneNumber } from '@/components/ui/phone-input';
-import QuillLoader from '@/components/loader/quill-loader';
 
 const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
   ssr: false,
   loading: () => <SelectLoader />,
-});
-
-const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
-  ssr: false,
-  loading: () => <QuillLoader className="col-span-full h-[168px]" />,
 });
 
 interface BodyProps {
@@ -85,7 +80,7 @@ const Body: React.FC<BodyProps> = ({
               label="Filiale"
               placeholder="Auswählen"
               options={utils.branchOption}
-              defaultSelectedKeys={value}
+              defaultSelectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.branch_id?.message}
@@ -103,7 +98,7 @@ const Body: React.FC<BodyProps> = ({
               label="Zahlungsmethode"
               placeholder="Auswählen"
               options={utils.paymentOption}
-              defaultSelectedKeys={value}
+              defaultSelectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.payment_method_id?.message}
@@ -166,7 +161,7 @@ const Body: React.FC<BodyProps> = ({
         <Input
           maxLength={80}
           autoComplete="off"
-          label="Adresse"
+          label="Straße, Nr."
           placeholder="Straße und Hausnummer eingeben"
           {...register('address')}
           error={errors.address?.message as string}
@@ -203,10 +198,12 @@ const Body: React.FC<BodyProps> = ({
           control={control}
           name="info"
           render={({ field: { onChange, value } }) => (
-            <QuillEditor
+            <Textarea
+              name='info'
               value={value}
               onChange={onChange}
               label="Info"
+              placeholder="Zusätzliche Informationen"
               className="col-span-full [&>.ql-container_.ql-editor]:min-h-[100px]"
               labelClassName="font-medium text-gray-700 dark:text-gray-700 mb-1.5"
               error={errors?.info?.message as string}

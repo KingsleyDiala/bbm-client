@@ -2,39 +2,31 @@
 
 import React from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
-import { registerLocale } from 'react-datepicker';
 import { Switch } from '@/components/ui/switch';
-
-registerLocale('de', de);
-registerLocale('en', en);
 
 const statusOptions = [
   {
-    value: 'Abgeschlossen',
-    name: 'Abgeschlossen',
+    value: 'Aktiv',
+    name: 'Aktiv',
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Abgeschlossen</Text>
+        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
       </div>
     ),
   },
   {
-    value: 'Demnächst',
-    name: 'Demnächst',
+    value: 'Archiviert',
+    name: 'Archiviert',
     label: (
       <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
+        <Badge color="DEFAULT" renderAsDot />
+        <Text className="ms-2 font-medium ">Archiviert</Text>
       </div>
     ),
   },
@@ -57,38 +49,6 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   return (
     <>
-      <DateFiled
-        selected={getDateRangeStateValues(filters['startDate'][0])}
-        startDate={getDateRangeStateValues(filters['startDate'][0])}
-        endDate={getDateRangeStateValues(filters['startDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('startDate', date);
-        }}
-        placeholderText="Startdatum auswählen"
-        {...(isMediumScreen && {
-          inputProps: {
-            label: 'Startdatum',
-            labelClassName: 'font-medium text-gray-700',
-          },
-        })}
-        locale={'de'}
-      />
-      <DateFiled
-        selected={getDateRangeStateValues(filters['endDate'][0])}
-        startDate={getDateRangeStateValues(filters['endDate'][0])}
-        endDate={getDateRangeStateValues(filters['endDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('endDate', date);
-        }}
-        placeholderText="Enddatum auswählen"
-        {...(isMediumScreen && {
-          inputProps: {
-            label: 'Enddatum',
-            labelClassName: 'font-medium text-gray-700',
-          },
-        })}
-        locale={'de'}
-      />
       <StatusField
         options={statusOptions}
         value={filters['status']}

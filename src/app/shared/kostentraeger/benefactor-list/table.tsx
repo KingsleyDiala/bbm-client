@@ -5,13 +5,14 @@ import dynamic from 'next/dynamic';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
-import { getColumns } from '@/app/shared/kursplanner/course-list/columns';
+import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { updateBenefactor } from '@/data/api/fs-manager/benefactors';
 import toast from 'react-hot-toast';
+import type { Benefactor } from '@/data/fahrschule/benefactor-data';
 
 const FilterElement = dynamic(
-  () => import('@/app/shared/kursplanner/course-list/filter-element'),
+  () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
   { ssr: false }
 );
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
@@ -28,7 +29,7 @@ const filterState = {
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useBenefactorStore();
-  const [courses, setCourses] = useState(store.benefactors || []);
+  const [benefactorList, setBenefactorList] = useState<Benefactor[]>(store.benefactors.filter(benefactor => benefactor.archived_at !== null) || []);
 
   const {
     isLoading,
@@ -49,7 +50,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(courses, pageSize, filterState);
+  } = useTable(benefactorList, pageSize, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -62,9 +63,9 @@ export default function CourseTable() {
       await updateBenefactor({ id, deleted_at: new Date().toISOString() });
       store.removeBenefactor(id);
       handleDelete(id);
-      toast.success('Kurs gelöscht');
+      toast.success('kostenträger gelöscht');
     } catch (error) {
-      toast.error('Fehler beim Löschen des Kurses');
+      toast.error('Fehler beim Löschen des kostenträgers');
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,20 +74,20 @@ export default function CourseTable() {
   const onArchiveItem = useCallback(async (id: string) => {
     try {
       await updateBenefactor({ id, archived_at: new Date().toISOString(), status: 'Archiviert' });
-      store.removeBenefactor(id);
-      toast.success('Kurs erfolgreich archiviert');
+      setBenefactorList(prev => prev.filter(benefactor => benefactor.id !== id));
+      toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
-      toast.error('Fehler beim Archivieren des Kurses');
+      toast.error('Fehler beim Archivieren des kostenträgers');
     }
   }, []);
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateBenefactor({ id, archived_at: null, status: 'Demnächst' });
+      const response = await updateBenefactor({ id, archived_at: null, status: 'Aktiv' });
       store.updateBenefactor(response.data);
-      toast.success('Kurs erfolgreich wiederhergestellt');
+      toast.success('kostenträger erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Kurses');
+      toast.error('Fehler beim Wiederherstellen des kostenträgers');
     }
   } , []);
 
@@ -117,22 +118,22 @@ export default function CourseTable() {
 
   const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(columns);
 
-  // Show only active courses when filter is not active
+  // Show only active benefactorList when filter is not active
   useEffect(() => {
     // @ts-ignore
-    setCourses(store.benefactors.filter((course) => !course.archivedAt) || []);
+    setBenefactorList(store.benefactors.filter((benefactor) => !benefactor.archived_at) || []);
   }, [store.benefactors]);
 
 
-  // Show only archived courses when filter is active
+  // Show only archived benefactorList when filter is active
   useEffect(() => {
     if (filters.showArchived === 'true') {
       // @ts-ignore
-      setCourses(store.benefactors.filter((course) => course.archivedAt));
+      setBenefactorList(store.benefactors.filter((benefactor) => benefactor.archived_at));
       setSelectedRowKeys([]);
     } else {
       // @ts-ignore
-      setCourses(store.benefactors.filter((course) => !course.archivedAt));
+      setBenefactorList(store.benefactors.filter((benefactor) => !benefactor.archived_at));
       setSelectedRowKeys([]);
     }
   }, [filters.showArchived]);

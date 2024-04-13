@@ -11,42 +11,53 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
-import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
-import { MdClass } from 'react-icons/md';
+import { GiPayMoney } from 'react-icons/gi';
 
 function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
-    case 'demnächst':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-    case 'abgeschlossen':
+  switch (status?.toLowerCase()) {
+    case 'aktiv':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'abgebrochen':
+    default:
       return (
         <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray 600">{status}</Text>
+        </div>
+      );
+  }
+}
+
+function getBalanceBadge(value: string) {
+  // Round the amount to 2 decimal places
+  const amount: any = parseFloat(value).toFixed(2);
+  
+  switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
+    case 'plus':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-green-dark">€ {amount}</Text>
+        </div>
+      );
+    case 'overdue':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-red-dark">€ {amount}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-700">€ {amount}</Text>
         </div>
       );
   }
-}
+};
 
 type Columns = {
   data: any[];
@@ -60,15 +71,14 @@ type Columns = {
   onChecked?: (id: string) => void;
 };
 
-export const getColumns = ({
+export const  getColumns = ({
   data,
-  sortConfig,
   checkedItems,
   onDeleteItem,
-  onHeaderCellClick,
   handleSelectAll,
   onChecked,
   onArchiveItem,
+  onHeaderCellClick,
   onRestoreItem,
 }: Columns) => [
   {
@@ -99,63 +109,22 @@ export const getColumns = ({
     title: <HeaderCell title="Bezeichnung" />,
     dataIndex: 'name',
     key: 'name',
-    width: 400,
+    width: 350,
     hidden: 'name',
 
     render: (_: string, row: Invoice) => (
       <AvatarCard
-        src={<MdClass className="h-8 w-8" />}
+        src={<GiPayMoney className="h-8 w-8" />}
         name={row.name}
         description={`ID: ${row.id}`}
       />
     ),
   },
   {
-    title: (
-      <HeaderCell
-        title="Beginn"
-        sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'startDate'
-        }
-      />
-    ),
-    onHeaderCell: () => onHeaderCellClick('startDate'),
-    dataIndex: 'startDate',
-    key: 'startDate',
-    width: 200,
-    render: (value: Date) => <DateCell date={value} />,
-  },
-  {
-    title: (
-      <HeaderCell
-        title="Ende"
-        sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'endDate'
-        }
-      />
-    ),
-    onHeaderCell: () => onHeaderCellClick('endDate'),
-    dataIndex: 'endDate',
-    key: 'endDate',
-    width: 200,
-    render: (value: Date) => <DateCell date={value} />,
-  },
-  {
-    title: (
-      <HeaderCell
-        title="Max TN"
-        sortable={false}
-        ascending={
-          sortConfig?.direction === 'asc' &&
-          sortConfig?.key === 'maxParticipants'
-        }
-      />
-    ),
-    dataIndex: 'maxParticipants',
-    key: 'maxParticipants',
-    width: 150,
+    title: <HeaderCell title="Email" sortable={false} />,
+    dataIndex: 'email',
+    key: 'email',
+    width: 250,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         {value}
@@ -163,21 +132,13 @@ export const getColumns = ({
     ),
   },
   {
-    title: (
-      <HeaderCell
-        title="Anzahl TN"
-        sortable={false}
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'students'
-        }
-      />
-    ),
-    dataIndex: 'students',
-    key: 'students',
+    title: <HeaderCell title="Telefon" sortable={false} />,
+    dataIndex: 'telephone',
+    key: 'telephone',
     width: 150,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        {value?.length}
+        +{value}
       </Text>
     ),
   },
@@ -189,6 +150,14 @@ export const getColumns = ({
     render: (value: string) => getStatusBadge(value),
   },
   {
+    title: <HeaderCell title="Saldo" sortable />,
+    dataIndex: 'balance',
+    onHeaderCell: () => onHeaderCellClick('balance'),
+    key: 'balance',
+    width: 120,
+    render: (value: string) => getBalanceBadge(value),
+  },
+  {
     title: <></>,
     dataIndex: 'action',
     key: 'action',
@@ -198,11 +167,11 @@ export const getColumns = ({
         {row.status !== 'Archiviert' && (
           <Tooltip
             size="sm"
-            content={() => 'Kurs bearbeiten'}
+            content={() => 'Kostenträger bearbeiten'}
             placement="top"
             color="invert"
           >
-            <Link href={routes.fsManager.kursplanner.update(row.id)}>
+            <Link href={routes.fsManager.kostentraeger.update(row.id)}>
               <ActionIcon
                 tag="span"
                 size="sm"
@@ -216,19 +185,31 @@ export const getColumns = ({
         )}
         <DeletePopover
           variant="info"
-          title={`Kurs Info`}
-          description={`${row.description || 'Keine Kursbeschreibung.'}.`}
+          title={`Info`}
+          description={`${row.info || 'Keine Info.'}.`}
           onClick={() => null}
         />
         <DeletePopover
           variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={row.status === 'Archiviert' ? `Kurs wiederherstellen` : `Kurs archivieren`}
-          description={row.status === 'Archiviert' ? `Dieser Kurs ${row.id} wird wiederhergestellt.` : `Dieser Kurs ${row.id} wird archiviert.`}
-          onClick={row.status === 'Archiviert' ? () => onRestoreItem(row.id) : () => onArchiveItem(row.id)}
+          title={
+            row.status === 'Archiviert'
+              ? `Kostenträger wiederherstellen`
+              : `Kostenträger archivieren`
+          }
+          description={
+            row.status === 'Archiviert'
+              ? `Dieser Kostenträger ${row.id} wird wiederhergestellt.`
+              : `Dieser Kostenträger ${row.id} wird archiviert.`
+          }
+          onClick={
+            row.status === 'Archiviert'
+              ? () => onRestoreItem(row.id)
+              : () => onArchiveItem(row.id)
+          }
         />
         <DeletePopover
-          title={`Kurs löschen`}
-          description={`Dieser Kurs ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
+          title={`Kostenträger löschen`}
+          description={`Dieser Kostenträger ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>

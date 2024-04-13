@@ -55,19 +55,19 @@ function getBalanceBadge(value: string) {
     case 'plus':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-green-dark">$ {amount}</Text>
+          <Text className="ms-2 font-medium text-green-dark">€ {amount}</Text>
         </div>
       );
     case 'overdue':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-red-dark">$ {amount}</Text>
+          <Text className="ms-2 font-medium text-red-dark">€ {amount}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-gray-600">$ {amount}</Text>
+          <Text className="ms-2 font-medium text-gray-600">€ {amount}</Text>
         </div>
       );
   }

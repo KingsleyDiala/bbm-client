@@ -66,7 +66,7 @@ export default function Select({
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
   
-  if (!options) {
+  if (defaultSelectedKeys?.length && !options.length) {
     return <SelectLoader />;
   }
   

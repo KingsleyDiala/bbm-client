@@ -59,7 +59,6 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
     try {
       // Check if benefactor exists and create or update accordingly
       if (!benefactor) {
-        console.log(data);
         const response = await createBenefactor(data);
         benefactorStore.addBenefactor(response.data);
         router.push(routes.fsManager.kostentraeger.index);
@@ -72,6 +71,7 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
       }
     } catch (error) {
       console.error(error);
+      toast.error('Fehler beim Erstellen des Kostenträgers!');
     } finally {
       setIsLoading(false);
     }

@@ -7,8 +7,9 @@ import View from './components/container';
 import { useQuery } from 'react-query';
 import { fetchBenefactors } from '@/data/api/fs-manager/benefactors';
 import useBenefactorStore from 'store/fs-manager/benefactors';
+import toast from 'react-hot-toast';
 
-const CreateBenefactorModal: React.FC = () => {
+const CreateEditBenefactorModal: React.FC = () => {
   const { openModal } = useModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
@@ -20,10 +21,12 @@ const CreateBenefactorModal: React.FC = () => {
   const editUrl = routes.fsManager.kostentraeger.update(id);
 
   // Fetch courses
-  // Fetch courses
-  const {} = useQuery('courses', fetchBenefactors, {
+  useQuery('benefactors', fetchBenefactors, {
     onSuccess: (data) => {
       store.setBenefactors(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Abrufen von Daten.');
     },
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
@@ -59,4 +62,4 @@ const CreateBenefactorModal: React.FC = () => {
   return null;
 };
 
-export default CreateBenefactorModal;
+export default CreateEditBenefactorModal;

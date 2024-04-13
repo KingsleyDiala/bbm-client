@@ -11,7 +11,7 @@ export const addBenefactorSchema = z.object({
   telephone: z.string().min(1, { message: messages.phoneNumberIsRequired }).max(20, { message: messages.maxLength }),
   telephone_office: z.string().max(20, { message: messages.maxLength }).optional(),
   email: z.string().email({ message: messages.emailIsRequired }).max(50, { message: messages.maxLength }),
-  info: z.string().max(100, { message: messages.maxLength }).nullable(),
+  info: z.string().max(200, { message: messages.maxLength }).nullable(),
   branch_id: z.string().min(1, { message: messages.branchIsRequired }).nullable(),
   payment_method_id: z.string().min(1, { message: messages.paymentMethodIsRequired }),
 });

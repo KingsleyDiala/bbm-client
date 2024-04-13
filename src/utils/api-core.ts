@@ -2,7 +2,11 @@ import axios from 'axios';
 
 // Content types
 axios.defaults.headers.post['Content-Type'] =
-  'application/x-www-form-urlencoded';
+  'application/json';
+  // Remove default Content-Type header
+delete axios.defaults.headers.post['Content-Type'];
+  // Set content type for JSON requests
+axios.defaults.headers['Content-Type'] = 'application/json';
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL as string;
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
