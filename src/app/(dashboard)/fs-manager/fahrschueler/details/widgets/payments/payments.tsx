@@ -6,20 +6,23 @@ import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 
 interface Props {
   student: StudentType | undefined;
+  className?: string;
 }
 
-const Payments = ({ student }: Props) => {
+const Payments = ({ student, className }: Props) => {
   return (
-    <div className="relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100  dark:bg-gray-200 dark:text-gray-800">
+    <div
+      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 xl:w-full  dark:bg-gray-200 dark:text-gray-800`}
+    >
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Payments</h2>
+              <h2>Zahlungen</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
-                } h-5 w-5 text-primary-100`}
+                } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
             <Disclosure.Panel className=" w-full rounded-lg px-5 py-2 pb-5 text-sm text-gray-500">

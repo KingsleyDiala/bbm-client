@@ -6,7 +6,7 @@ import { setAuthorization } from '@/utils/api-core';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 import StudentDetailView from '../details';
-import CreateStudentModal from '../create-edit';
+import CreateEditStudentModal from '../create-edit';
 
 
 export const metadata = {
@@ -44,7 +44,7 @@ export default async function FahrschuelerPage() {
     >
       <StudentsTable />
       <StudentDetailView />
-      <CreateStudentModal />
+      <CreateEditStudentModal />
     </TableLayout>
   );
 }

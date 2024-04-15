@@ -58,25 +58,27 @@ export type StudentType = {
   total?: number;
   paid?: number;
   balance?: number;
-  deleted_at?: string;
+  status?: string;
+  deleted_at?: Date;
   eye_aid?: boolean;
-  tuvs: TuvType[];
-  tickets: Ticket[];
-  orders: Order[];
-  invoices: Invoice[];
-  payment_methods: StudentPaymentMethodType[];
-  benefactors: BenefactorType[];
-  driving_instructors: DrivingInstructor[];
-  trainings: TrainingProgressType[];
-  appointments: TrainingAppointment[];
-  payments: TrainingPaymentType[];
-  classes: Class[];
-  created_at: string;
-  archived_at?: string;
+  tuvs?: TuvType[];
+  tickets?: Ticket[];
+  orders?: Order[];
+  invoices?: Invoice[];
+  payment_methods?: StudentPaymentMethodType[];
+  benefactors?: BenefactorType[];
+  driving_instructors?: DrivingInstructor[];
+  trainings?: TrainingProgressType[];
+  appointments?: TrainingAppointment[];
+  payments?: TrainingPaymentType[];
+  classes?: Class[];
+  created_at: Date;
+  archived_at?: Date;
   images?: Image;
   image_id?: string;
-  courses: TrainingCourse[];
+  courses?: TrainingCourse[];
 };
+
 
 type Branch = {
   // Define the properties of the Branch type if not already defined

@@ -120,14 +120,14 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     onHeaderCell: () => onHeaderCellClick('date'),
     dataIndex: 'date',
     key: 'date',
-    width: 200,
+    width: 100,
     render: (value: Date) => <DateCell date={value} />,
   },
   {
     title: <HeaderCell title="Type" />,
     dataIndex: 'type',
     key: 'type',
-    width: 250,
+    width: 100,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
@@ -145,14 +145,14 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     onHeaderCell: () => onHeaderCellClick('time'),
     dataIndex: 'time',
     key: 'time',
-    width: 200,
+    width: 70,
     render: (value: Date) => <TimeCell date={value} />,
   },
   {
     title: <HeaderCell title="Class" />,
     dataIndex: 'class',
     key: 'id',
-    width: 250,
+    width: 60,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
@@ -161,7 +161,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'id',
-    width: 200,
+    width: 70,
     render: (value: string) => getStatusBadge(value),
   },
 ];

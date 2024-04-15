@@ -119,7 +119,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 100,
+    width: 120,
     render: (value: string) => getStatusBadge(value),
   },
 ];

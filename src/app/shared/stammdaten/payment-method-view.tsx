@@ -121,16 +121,18 @@ function HorizontalFormBlockWrapper({
 }
 
 const getIcons = (name: string) => {
-  switch (name) {
-    case 'PayPal':
+  switch (name?.toLowerCase()) {
+    case 'paypal':
       return <SlPaypal className="h-6 w-6" />;
-    case 'Cash':
+    case 'bargeld (kasse)':
       return <FaCashRegister className="h-6 w-6" />;
-    case 'Bank Transfer':
+    case 'banküberweisung':
       return <BsBank className="h-6 w-6" />;
-    case 'Credit Card':
+    case 'karte (kasse)':
       return <BsCreditCard className="h-6 w-6" />;
-    case 'Invoice':
+    case 'kreditkarte':
+      return <BsCreditCard className="h-6 w-6" />;
+    case 'Rechnung':
       return <FaFileInvoiceDollar className="h-6 w-6" />;
     default:
       return <RiMoneyEuroCircleFill className="h-6 w-6" />;

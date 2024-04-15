@@ -9,10 +9,8 @@ import type { StudentType } from 'store/fs-manager/types';
 import Link from 'next/link';
 
 const ProfileCard = ({
-  buttonAction,
   student,
 }: {
-  buttonAction: () => void;
   student: StudentType | undefined;
 }) => {
   const router = useRouter();
@@ -75,7 +73,6 @@ const ProfileCard = ({
       <Button
         onClick={() => {
           router.push(routes.fsManager.fahrschueler.update(`${student?.id}`));
-          buttonAction();
         }}
         className="mt-5 w-[70%]"
       >

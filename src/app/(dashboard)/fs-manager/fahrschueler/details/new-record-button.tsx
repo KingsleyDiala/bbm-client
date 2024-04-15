@@ -16,33 +16,33 @@ export default function NewRecord({
       className={className}
       trigger={
         <Button
-          className=" dark:bg-gray-1000 dark:text-primary"
+          className=" dark:bg-gray-1000 "
           title="New Record"
           variant="solid"
         >
-          <PiPlusBold strokeWidth="2" className="mr-2 h-4 w-4" />{' '}
-          <span>New Record</span>
+          <PiPlusBold strokeWidth="2" className="mr-2 h-4 w-6" />{' '}
+          <span>Neuer Eintrag</span>
         </Button>
       }
-      dropdownClassName="w-48 z-30 right-0 p-2 gap-1 grid mt-0 bg-gray-100 dark:bg-gray-200 rounded-md shadow-md"
+      dropdownClassName="w-48 z-30 right-0 p-2 gap-1 grid mt-0 bg-gray-100 dark:bg-gray-800 rounded-md shadow-md"
     >
       <DropdownItem
-        className="gap-2 p-2 text-xs hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-300"
+        className="gap-2 p-2 h-9 text-sm hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-600"
         activeClassName="bg-gray-100 rounded-md"
       >
-        {({  }) => <span>New Exam</span>}
+        {({}) => <span className='dark:text-gray-50 text-gray-700'>Neue Prüfung</span>}
       </DropdownItem>
       <DropdownItem
-        className="gap-2 p-2 text-xs hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-300"
+        className="gap-2 p-2 h-9 text-sm hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-600"
         activeClassName="bg-gray-100 rounded-md"
       >
-        {({  }) => <>New Ticket</>}
+        {({}) => <span className='dark:text-gray-50 text-gray-700'>Neues Ticket</span>}
       </DropdownItem>
       <DropdownItem
-        className="gap-2 p-2 text-xs hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-300"
+        className="gap-2 p-2 h-9 text-sm hover:bg-gray-200 sm:text-sm dark:hover:bg-gray-600"
         activeClassName="bg-gray-100 rounded-md"
       >
-        {({  }) => <> New Appointment</>}
+        {({}) => <span className='dark:text-gray-50 text-gray-700'> Neue Termine</span>}
       </DropdownItem>
     </Dropdown>
   );

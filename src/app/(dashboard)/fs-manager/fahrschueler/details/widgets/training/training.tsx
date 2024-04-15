@@ -81,11 +81,11 @@ const Training = () => {
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Training</h2>
+              <h2>Ausbildung</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
-                } text-primary-100 h-5 w-5`}
+                } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
             <Disclosure.Panel className=" relative w-full rounded-lg px-5 py-7 text-sm text-gray-500">
@@ -108,10 +108,10 @@ const Training = () => {
                     </Tab>
                   ))}
                 </Tab.List>
-                <Tab.Panels className="mt-2 w-max">
+                <Tab.Panels className="mt-2 w-full">
                   <Tab.Panel>
                     <TrainingsTable
-                      variant="classic"
+                      variant="modern"
                       title="Classic Table"
                       data={[]}
                       // @ts-ignore
@@ -119,9 +119,8 @@ const Training = () => {
                     />
                   </Tab.Panel>
                   <Tab.Panel>
-                    {' '}
                     <TrainingsTable
-                      variant="classic"
+                      variant="modern"
                       title="Classic Table"
                       data={trainingData}
                       // @ts-ignore
@@ -129,24 +128,22 @@ const Training = () => {
                     />
                   </Tab.Panel>
                   <Tab.Panel>
-                    {' '}
                     <TrainingsTable
-                      variant="classic"
+                      variant="modern"
                       title="Classic Table"
                       data={[]}
                       // @ts-ignore
                       getColumns={getColumns}
-                    />{' '}
+                    />
                   </Tab.Panel>
                   <Tab.Panel>
-                    {' '}
                     <TrainingsTable
-                      variant="classic"
+                      variant="modern"
                       title="Classic Table"
                       data={[]}
                       // @ts-ignore
                       getColumns={getColumns}
-                    />{' '}
+                    />
                   </Tab.Panel>
                 </Tab.Panels>
               </Tab.Group>

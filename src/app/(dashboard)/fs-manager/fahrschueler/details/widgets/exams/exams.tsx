@@ -62,23 +62,21 @@ const Exams = () => {
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Tests</h2>
+              <h2>Prüfungen</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
-                } text-primary-100 h-5 w-5`}
+                } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
             <Disclosure.Panel className="rounded-lg px-5 py-7 text-sm text-gray-500">
-              <div className="relative flex flex-wrap justify-between gap-6">
                 <ExamsTable
                   variant="classic"
-                  title="Classic Table"
+                  title="Prüfungsliste"
                   data={examsData}
                   // @ts-ignore
                   getColumns={getColumns}
                 />
-              </div>
             </Disclosure.Panel>
           </>
         )}

@@ -54,7 +54,7 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Type" />,
     dataIndex: 'type',
     key: 'id',
-    width: 200,
+    width: 70,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
@@ -63,7 +63,7 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Mandatory" />,
     dataIndex: 'mandatory',
     key: 'id',
-    width: 100,
+    width: 50,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
@@ -72,7 +72,7 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Completed" />,
     dataIndex: 'completed',
     key: 'id',
-    width: 100,
+    width: 50,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
@@ -81,7 +81,7 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'id',
-    width: 100,
+    width: 70,
     render: (value: string) => getStatusBadge(value),
   },
   {
@@ -89,7 +89,7 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Actions" className="opacity-0" />,
     dataIndex: 'action',
     key: 'action',
-    width: 100,
+    width: 10,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
