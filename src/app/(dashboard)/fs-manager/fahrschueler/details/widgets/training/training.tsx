@@ -111,7 +111,7 @@ const Training = () => {
                 <Tab.Panels className="mt-2 w-full">
                   <Tab.Panel>
                     <TrainingsTable
-                      variant="modern"
+                      variant="classic"
                       title="Classic Table"
                       data={[]}
                       // @ts-ignore
@@ -120,7 +120,7 @@ const Training = () => {
                   </Tab.Panel>
                   <Tab.Panel>
                     <TrainingsTable
-                      variant="modern"
+                      variant="classic"
                       title="Classic Table"
                       data={trainingData}
                       // @ts-ignore
@@ -129,7 +129,7 @@ const Training = () => {
                   </Tab.Panel>
                   <Tab.Panel>
                     <TrainingsTable
-                      variant="modern"
+                      variant="classic"
                       title="Classic Table"
                       data={[]}
                       // @ts-ignore
@@ -138,7 +138,7 @@ const Training = () => {
                   </Tab.Panel>
                   <Tab.Panel>
                     <TrainingsTable
-                      variant="modern"
+                      variant="classic"
                       title="Classic Table"
                       data={[]}
                       // @ts-ignore

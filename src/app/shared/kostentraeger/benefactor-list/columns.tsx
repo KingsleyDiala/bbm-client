@@ -71,7 +71,7 @@ type Columns = {
   onChecked?: (id: string) => void;
 };
 
-export const  getColumns = ({
+export const getColumns = ({
   data,
   checkedItems,
   onDeleteItem,
@@ -109,33 +109,22 @@ export const  getColumns = ({
     title: <HeaderCell title="Bezeichnung" />,
     dataIndex: 'name',
     key: 'name',
-    width: 350,
+    width: 300,
     hidden: 'name',
 
     render: (_: string, row: Invoice) => (
       <AvatarCard
         src={<GiPayMoney className="h-8 w-8" />}
         name={row.name}
-        description={`ID: ${row.id}`}
+        description={`${row.email}`}
       />
-    ),
-  },
-  {
-    title: <HeaderCell title="Email" sortable={false} />,
-    dataIndex: 'email',
-    key: 'email',
-    width: 250,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
-        {value}
-      </Text>
     ),
   },
   {
     title: <HeaderCell title="Telefon" sortable={false} />,
     dataIndex: 'telephone',
     key: 'telephone',
-    width: 150,
+    width: 100,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         +{value}
@@ -146,7 +135,7 @@ export const  getColumns = ({
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 120,
+    width: 100,
     render: (value: string) => getStatusBadge(value),
   },
   {
@@ -154,7 +143,7 @@ export const  getColumns = ({
     dataIndex: 'balance',
     onHeaderCell: () => onHeaderCellClick('balance'),
     key: 'balance',
-    width: 120,
+    width: 40,
     render: (value: string) => getBalanceBadge(value),
   },
   {

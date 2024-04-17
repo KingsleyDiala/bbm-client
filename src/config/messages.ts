@@ -118,6 +118,10 @@ export const messages = {
   tuvCountryIsRequired: 'Land ist erforderlich',
   tuvStatusIsRequired: 'Status ist erforderlich',
   // Kursplanner Form
-  kursplannerNameIsRequired: 'Kursplannername ist erforderlich',
+  kursplannerNameIsRequired: 'Kursplanner name ist erforderlich',
   maxParticipantsIsRequired: 'Maximale Teilnehmerzahl ist erforderlich',
+  // Fahrzeug Form
+  licensePlateIsRequired: 'Kennzeichen ist erforderlich',
+  chassisNoIsRequired: 'Fahrgestellnummer ist erforderlich',
+  transmissionIsRequired: 'Getriebe ist erforderlich',
 };

@@ -21,7 +21,7 @@ const Appointment = () => {
             </Disclosure.Button>
             <Disclosure.Panel className=" rounded-lg px-5 py-7 text-sm text-gray-500 w-full">
                 <AppointmentsTable
-                  variant="modern"
+                  variant="classic"
                   title="Termin Liste"
                   data={orderData}
                   // @ts-ignore

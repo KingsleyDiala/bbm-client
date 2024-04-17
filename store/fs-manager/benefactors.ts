@@ -4,7 +4,7 @@ import type { Benefactor } from '@/data/fahrschule/benefactor-data';
 export interface BenefactorStateType {
   benefactors: Benefactor[];
   isBenefactorLoading: boolean;
-  studentError: string | null;
+  benefactorError: string | null;
   setBenefactorError: (error: string | null) => void;
   setIsBenefactorLoading: (isLoading: boolean) => void;
   setBenefactors: (benefactors: Benefactor[]) => void;
@@ -17,8 +17,8 @@ export interface BenefactorStateType {
 const useBenefactorStore = create<BenefactorStateType>((set) => ({
   benefactors: [],
   isBenefactorLoading: false,
-  studentError: null,
-  setBenefactorError: (error) => set({ studentError: error }),
+  benefactorError: null,
+  setBenefactorError: (error) => set({ benefactorError: error }),
   setIsBenefactorLoading: (isLoading) => set({ isBenefactorLoading: isLoading }),
   setBenefactors: (benefactors) => set({ benefactors }),
   addBenefactor: (benefactor) =>

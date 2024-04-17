@@ -16,7 +16,7 @@ export const benefactorApi = {
   },
   getOne: async (id: string, params?: any) => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/benefactor/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/${id}`,
       params
     );
     return response;
@@ -37,7 +37,7 @@ export const benefactorApi = {
   },
   delete: async (id: string | string[]) => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactor/delete`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/delete`,
       { id: id }
     );
     return response;

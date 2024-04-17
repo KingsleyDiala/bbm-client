@@ -85,7 +85,7 @@ export default function TrainingInfoSection({
 
   // Convert data to select options
   function getOptions(data: any): SelectOption[] {
-    return data.map((item: any) => ({
+    return data?.map((item: any) => ({
       value: item.id,
       name: item.name,
       category: item.category,

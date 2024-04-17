@@ -49,7 +49,7 @@ export default function BenefactorsPage() {
           >
             <Button
               tag="span"
-              className="w-full @lg:w-auto dark:bg-gray-100 dark:text-white dark:active:bg-gray-100"
+              className="w-full @lg:w-auto bg-primary dark:text-white dark:active:bg-gray-100"
             >
               <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
               Kostenträger anlegen

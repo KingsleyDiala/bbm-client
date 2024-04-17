@@ -13,6 +13,7 @@ import type { ClassModel } from "@/data/fahrschule/classes-data";
 import type { PaymentMethodModel } from '@/data/fahrschule/payment-methods-data';
 import type { TuvModel } from "@/data/fahrschule/tuv-data";
 import type { TrainingCourseModel } from "@/data/fahrschule/course-data";
+import { AxiosResponse } from "axios";
 
 
 // This is a hook that fetches data from the server and stores it in the store
@@ -25,10 +26,9 @@ export const fetchBranches = async () => {
 };
 
 // GET CLASSES
-export const fetchClasses = async () => {
+export const fetchClasses = async (): Promise<AxiosResponse<ClassModel[]>> => {
   const response = await classesData.getAll();
-  const data: ClassModel[] = response.data;
-  return data;
+  return response;
 };
 
 // Get Payment Methods

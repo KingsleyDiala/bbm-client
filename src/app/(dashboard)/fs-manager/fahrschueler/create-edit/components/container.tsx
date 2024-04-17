@@ -97,7 +97,7 @@ const View = ({ student, className }: ViewProps) => {
 
   // Fetch classes
   const { refetch: refreshClasses } = useQuery('classes', fetchClasses, {
-    onSuccess: (data) => classStore.setClasses(data),
+    onSuccess: (data) => classStore.setClasses(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
