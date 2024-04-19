@@ -57,7 +57,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Date"
+        title="Datum"
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
@@ -71,7 +71,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     render: (value: Date) => <DateCell date={value} />,
   },
   {
-    title: <HeaderCell title="Type" />,
+    title: <HeaderCell title="Fahrt" />,
     dataIndex: 'name',
     key: 'name',
     width: 250,
@@ -82,7 +82,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Price"
+        title="Preis"
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'price'
@@ -98,7 +98,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Instructor" />,
+    title: <HeaderCell title="Fahrlehrer" />,
     dataIndex: 'name',
     key: 'name',
     width: 250,
@@ -107,7 +107,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Class" />,
+    title: <HeaderCell title="Klasse" />,
     dataIndex: 'name',
     key: 'name',
     width: 250,

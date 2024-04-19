@@ -27,7 +27,7 @@ const ProfileCard = ({
           {student?.first_name + ' ' + student?.last_name}
         </h3>
         <p className="text-sm">ID: {student?.id}</p>
-        <h5 className="text-sm">Driving Student</h5>
+        <h5 className="text-sm">Fahrschüler</h5>
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
@@ -76,7 +76,7 @@ const ProfileCard = ({
         }}
         className="mt-5 w-[70%]"
       >
-        Edit Student
+        Schüler bearbeiten
       </Button>
     </div>
   );

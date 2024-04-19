@@ -4,10 +4,11 @@ import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
 import { orderData } from '@/data/training-data';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const Appointment = () => {
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={false}>
         {({ open }) => (
           <>
@@ -19,15 +20,30 @@ const Appointment = () => {
                 } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
-            <Disclosure.Panel className=" rounded-lg px-5 py-7 text-sm text-gray-500 w-full">
-                <AppointmentsTable
-                  variant="classic"
-                  title="Termin Liste"
-                  data={orderData}
-                  // @ts-ignore
-                  getColumns={getColumns}
-                />
-            </Disclosure.Panel>
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  key={'personal-info'}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 498 }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 }}
+                >
+                  <Disclosure.Panel
+                    className=" w-full rounded-lg px-5 py-7 text-sm text-gray-500"
+                    static
+                  >
+                    <AppointmentsTable
+                      variant="classic"
+                      title="Termin Liste"
+                      data={orderData}
+                      // @ts-ignore
+                      getColumns={getColumns}
+                    />
+                  </Disclosure.Panel>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </>
         )}
       </Disclosure>

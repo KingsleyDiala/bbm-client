@@ -51,7 +51,7 @@ type Columns = {
 
 export const getColumns = ({}: Columns) => [
   {
-    title: <HeaderCell title="Type" />,
+    title: <HeaderCell title="Fahrt" />,
     dataIndex: 'type',
     key: 'id',
     width: 70,
@@ -60,7 +60,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Mandatory" />,
+    title: <HeaderCell title="Obligatorisch" />,
     dataIndex: 'mandatory',
     key: 'id',
     width: 50,
@@ -69,7 +69,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Completed" />,
+    title: <HeaderCell title="Gefahren" />,
     dataIndex: 'completed',
     key: 'id',
     width: 50,

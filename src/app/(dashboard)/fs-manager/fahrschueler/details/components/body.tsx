@@ -45,7 +45,7 @@ const StudentDetailsBody = () => {
           <ProfileCard student={student} />
           <Payments className='w-full min-w-5' student={student} />
         </div>
-        <div className="flex h-fit w-full flex-col items-center gap-5">
+        <div className="flex h-fit w-full flex-col items-center gap-5 transition-all ease-in-out duration-200">
           <PersonalInformation student={student} />
           <Training />
           <Appointment />

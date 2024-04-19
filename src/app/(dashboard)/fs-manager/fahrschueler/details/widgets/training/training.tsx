@@ -4,6 +4,7 @@ import { Disclosure } from '@headlessui/react';
 import { Tab } from '@headlessui/react';
 import TrainingsTable from './tables/training-table';
 import { getColumns } from './tables/columns';
+import { AnimatePresence, motion } from 'framer-motion';
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(' ');
@@ -88,66 +89,132 @@ const Training = () => {
                 } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
-            <Disclosure.Panel className=" relative w-full rounded-lg px-5 py-7 text-sm text-gray-500">
-              <Tab.Group defaultIndex={1}>
-                <Tab.List className="flex space-x-1 rounded-lg bg-gray-300 p-1">
-                  {Object.values(categories).map((category) => (
-                    <Tab
-                      key={category}
-                      className={({ selected }) =>
-                        classNames(
-                          'w-full rounded-md py-2.5 text-sm font-medium leading-5 hover:text-gray-100',
-                          '',
-                          selected
-                            ? 'dark:tex-primary rounded-md bg-gray-900 text-gray-100 shadow'
-                            : 'hover: text-gray-900 hover:bg-white/[0.40] hover:text-primary dark:hover:bg-white/[0.12] dark:hover:text-white'
-                        )
-                      }
-                    >
-                      {category}
-                    </Tab>
-                  ))}
-                </Tab.List>
-                <Tab.Panels className="mt-2 w-full">
-                  <Tab.Panel>
-                    <TrainingsTable
-                      variant="classic"
-                      title="Classic Table"
-                      data={[]}
-                      // @ts-ignore
-                      getColumns={getColumns}
-                    />
-                  </Tab.Panel>
-                  <Tab.Panel>
-                    <TrainingsTable
-                      variant="classic"
-                      title="Classic Table"
-                      data={trainingData}
-                      // @ts-ignore
-                      getColumns={getColumns}
-                    />
-                  </Tab.Panel>
-                  <Tab.Panel>
-                    <TrainingsTable
-                      variant="classic"
-                      title="Classic Table"
-                      data={[]}
-                      // @ts-ignore
-                      getColumns={getColumns}
-                    />
-                  </Tab.Panel>
-                  <Tab.Panel>
-                    <TrainingsTable
-                      variant="classic"
-                      title="Classic Table"
-                      data={[]}
-                      // @ts-ignore
-                      getColumns={getColumns}
-                    />
-                  </Tab.Panel>
-                </Tab.Panels>
-              </Tab.Group>
-            </Disclosure.Panel>
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  key={'personal-info'}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 562 }}
+                  exit={{ opacity: 0, height: 0 }}
+                >
+                  <Disclosure.Panel
+                    className=" relative w-full rounded-lg px-5 py-7 text-sm text-gray-500"
+                    static
+                  >
+                    <Tab.Group defaultIndex={1}>
+                      <Tab.List className="flex space-x-1 rounded-lg bg-gray-300 p-1">
+                        {Object.values(categories).map((category) => (
+                          <Tab
+                            key={category}
+                            className={({ selected }) =>
+                              classNames(
+                                'w-full rounded-md py-2.5 text-sm font-medium leading-5 hover:text-gray-100',
+                                '',
+                                selected
+                                  ? 'dark:tex-primary rounded-md bg-gray-900 text-gray-100 shadow'
+                                  : 'hover: text-gray-900 hover:bg-white/[0.40] hover:text-primary dark:hover:bg-white/[0.12] dark:hover:text-white'
+                              )
+                            }
+                          >
+                            {category}
+                          </Tab>
+                        ))}
+                      </Tab.List>
+                      <Tab.Panels className="mt-2 w-full">
+                        <Tab.Panel>
+                          {({ selected }) => (
+                            <>
+                              {selected && (
+                                <motion.div
+                                  key={'klasse-a'}
+                                  initial={{ opacity: 0, translateX: -100 }}
+                                  animate={{ opacity: 1, translateX: 0 }}
+                                  exit={{ opacity: 0, translateX: -100 }}
+                                >
+                                  <TrainingsTable
+                                    variant="classic"
+                                    title="Classic Table"
+                                    data={[]}
+                                    // @ts-ignore
+                                    getColumns={getColumns}
+                                  />
+                                </motion.div>
+                              )}
+                            </>
+                          )}
+                        </Tab.Panel>
+                        <Tab.Panel>
+                          {({ selected }) => (
+                            <>
+                              {selected && (
+                                <motion.div
+                                  key={'klasse-b'}
+                                  initial={{ opacity: 0, translateX: -100 }}
+                                  animate={{ opacity: 1, translateX: 0 }}
+                                  exit={{ opacity: 0, translateX: -100 }}
+                                >
+                                  <TrainingsTable
+                                    variant="classic"
+                                    title="Classic Table"
+                                    data={trainingData}
+                                    // @ts-ignore
+                                    getColumns={getColumns}
+                                  />
+                                </motion.div>
+                              )}
+                            </>
+                          )}
+                        </Tab.Panel>
+                        <Tab.Panel>
+                          {({ selected }) => (
+                            <>
+                              {selected && (
+                                <motion.div
+                                  key={'klasse-c'}
+                                  initial={{ opacity: 0, translateX: -100 }}
+                                  animate={{ opacity: 1, translateX: 0 }}
+                                  exit={{ opacity: 0, translateX: -100 }}
+                                >
+                                  <TrainingsTable
+                                    variant="classic"
+                                    title="Classic Table"
+                                    data={[]}
+                                    // @ts-ignore
+                                    getColumns={getColumns}
+                                  />
+                                </motion.div>
+                              )}
+                            </>
+                          )}
+                        </Tab.Panel>
+                        <Tab.Panel>
+                          {({ selected }) => (
+                            <>
+                              {selected && (
+                                <motion.div
+                                  key={'klasse-d'}
+                                  initial={{ opacity: 0, translateX: -100 }}
+                                  animate={{ opacity: 1, translateX: 0 }}
+                                  exit={{ opacity: 0, translateX: -100 }}
+                                >
+                                  <TrainingsTable
+                                    variant="classic"
+                                    title="Classic Table"
+                                    data={[]}
+                                    // @ts-ignore
+                                    getColumns={getColumns}
+                                  />
+                                </motion.div>
+                              )}
+                            </>
+                          )}
+                        </Tab.Panel>
+                      </Tab.Panels>
+                    </Tab.Group>
+                  </Disclosure.Panel>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </>
         )}
       </Disclosure>
