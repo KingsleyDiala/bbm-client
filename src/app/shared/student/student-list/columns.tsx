@@ -13,6 +13,7 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import DeletePopover from '@/app/shared/delete-popover';
+import cn from '@/utils/class-names';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -73,6 +74,38 @@ function getBalanceBadge(value: string) {
   }
 };
 
+function GetStatusBadge(status: string) {
+
+  switch (status.toLowerCase()) {
+    case 'neu':
+      return (
+        <Badge
+          color='success'
+          variant='outline'
+          size='sm'
+          className={
+            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border text-green-900 border-green tracking-wider font-lexend dark:bg-green dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur bg-opacity-50',
+            " bg-opacity-40 text-opacity-90 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100"
+            )}>
+          {status}
+        </Badge>
+      );
+    default:
+      return (
+        <Badge
+          color='danger'
+          variant='flat'
+          size='sm'
+          className={
+            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border border-red tracking-wider font-lexend dark:bg-red dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur',
+              "bg-opacity-40 text-opacity-90 text-gray-0 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100", "bg-opacity-50"
+            )}>
+          {status}
+        </Badge>
+      );
+  }
+}
+
 type Columns = {
   data: any[];
   sortConfig?: any;
@@ -127,7 +160,7 @@ export const getColumns = ({
     title: <HeaderCell title="Schüler" />,
     dataIndex: 'student',
     key: 'student',
-    width: 300,
+    width: 350,
     hidden: 'student',
 
     render: (_: string, row: any) => (
@@ -135,6 +168,8 @@ export const getColumns = ({
         src={row.avatar}
         name={row.first_name + ' ' + row.last_name}
         description={`${row.email}`}
+        // Render badge if created within the last 48 hours
+        badge={new Date(row.registration_date) > new Date(Date.now() - 168 * 60 * 60 * 1000) && GetStatusBadge('Neu')}
       />
     ),
   },
@@ -144,13 +179,13 @@ export const getColumns = ({
         title="Anmeldedatum"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'registered_at'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'registration_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('registered_at'),
-    dataIndex: 'registered_at',
-    key: 'registered_at',
+    onHeaderCell: () => onHeaderCellClick('registration_date'),
+    dataIndex: 'registration_date',
+    key: 'id',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
@@ -158,13 +193,8 @@ export const getColumns = ({
     title: (
       <HeaderCell
         title="Klasse"
-        sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'classes'
-        }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('classes'),
     dataIndex: 'classes',
     key: 'classes',
     width: 200,

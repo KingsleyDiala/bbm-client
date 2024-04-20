@@ -10,7 +10,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(' ');
 }
 
-const Training = () => {
+const Training:React.FC = () => {
   let [categories] = useState({
     A: 'Klasse A',
     B: 'Klasse B',

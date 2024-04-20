@@ -4,10 +4,12 @@ import { Disclosure } from '@headlessui/react';
 import type { StudentType } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const PersonalInformation = ({
-  student,
-}: {
+interface PersonalInformationProps {
   student: StudentType | undefined;
+}
+
+const PersonalInformation: React.FC<PersonalInformationProps> = ({
+  student,
 }) => {
   return (
     <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
@@ -26,7 +28,7 @@ const PersonalInformation = ({
                 {open && (
                   <motion.div
                     key={'personal-info'}
-                    initial={{ opacity: 0, height: 0 }}
+                    initial={{ opacity: 0, height: 1 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
                   >

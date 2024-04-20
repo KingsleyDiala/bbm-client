@@ -16,7 +16,7 @@ export const invoiceData = [
     name: 'Francis Sanford MD',
     userName: 'George33',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     email: 'Maryam.Barrows@yahoo.com',
     dueDate: '2023-10-18T13:24:00.760Z',
     amount: '544.00',
@@ -28,7 +28,7 @@ export const invoiceData = [
     name: 'Lucia Kshlerin',
     userName: 'Kenyon_Goldner56',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     email: 'Mason_Davis4@yahoo.com',
     dueDate: '2023-07-18T01:06:16.095Z',
     amount: '560.00',
@@ -40,7 +40,7 @@ export const invoiceData = [
     name: 'Byron Hoppe III',
     userName: 'Walton.Hane98',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     email: 'Jayda_Schiller35@yahoo.com',
     dueDate: '2024-12-18T15:32:21.317Z',
     amount: '249.00',
@@ -52,7 +52,7 @@ export const invoiceData = [
     name: 'Camille Jenkins',
     userName: 'Dalton_Von55',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     email: 'Retha.Lehner47@hotmail.com',
     dueDate: '2024-06-30T19:06:03.018Z',
     amount: '255.00',
@@ -64,7 +64,7 @@ export const invoiceData = [
     name: 'Kelli Mitchell',
     userName: 'Iva.Denesik',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-05.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-05.webp',
     email: 'Guiseppe.Champlin@hotmail.com',
     dueDate: '2025-07-24T18:45:02.179Z',
     amount: '329.00',
@@ -76,7 +76,7 @@ export const invoiceData = [
     name: 'Randall Kuhic',
     userName: 'Henry_Quigley0',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     email: 'Simeon93@yahoo.com',
     dueDate: '2023-11-02T00:20:47.253Z',
     amount: '402.00',
@@ -88,7 +88,7 @@ export const invoiceData = [
     name: 'Jody Carroll',
     userName: 'Lavon32',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     email: 'Frieda_Renner@gmail.com',
     dueDate: '2024-01-03T02:53:29.596Z',
     amount: '977.00',
@@ -100,7 +100,7 @@ export const invoiceData = [
     name: 'Jill Russel',
     userName: 'Abdiel.Terry',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     email: 'Cleora.Murray@hotmail.com',
     dueDate: '2025-01-23T08:52:39.081Z',
     amount: '736.00',
@@ -112,7 +112,7 @@ export const invoiceData = [
     name: 'Genevieve Hammes',
     userName: 'Kian_Huels',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     email: 'Bernard63@yahoo.com',
     dueDate: '2024-07-29T18:18:19.193Z',
     amount: '755.00',
@@ -124,7 +124,7 @@ export const invoiceData = [
     name: 'Alejandro Reichert',
     userName: 'Timothy91',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     email: 'Wava.Muller47@gmail.com',
     dueDate: '2023-05-04T04:33:47.908Z',
     amount: '240.00',
@@ -136,7 +136,7 @@ export const invoiceData = [
     name: 'Ricardo Kling',
     userName: 'Celia.Shanahan86',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     email: 'Gene73@yahoo.com',
     dueDate: '2025-04-16T11:49:15.276Z',
     amount: '852.00',
@@ -148,7 +148,7 @@ export const invoiceData = [
     name: 'Carl Bode',
     userName: 'Pablo_Thompson',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     email: 'Virgil.Skiles@hotmail.com',
     dueDate: '2024-05-28T04:44:49.629Z',
     amount: '295.00',
@@ -160,7 +160,7 @@ export const invoiceData = [
     name: 'Sherry Weber',
     userName: 'Shane39',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     email: 'Aidan22@hotmail.com',
     dueDate: '2025-11-30T00:34:34.822Z',
     amount: '318.00',
@@ -172,7 +172,7 @@ export const invoiceData = [
     name: "Erika O'Reilly",
     userName: 'Hazle_Bednar95',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     email: 'Ardith57@yahoo.com',
     dueDate: '2024-05-17T06:24:33.253Z',
     amount: '463.00',
@@ -184,7 +184,7 @@ export const invoiceData = [
     name: 'Lillian Anderson',
     userName: 'Cyrus_Hettinger',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     email: 'Aletha_Waters87@gmail.com',
     dueDate: '2023-12-29T04:41:54.007Z',
     amount: '196.00',
@@ -196,7 +196,7 @@ export const invoiceData = [
     name: 'Connie Braun',
     userName: 'Ramona99',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     email: 'Mervin.Rutherford@hotmail.com',
     dueDate: '2024-12-27T21:39:17.142Z',
     amount: '384.00',
@@ -208,7 +208,7 @@ export const invoiceData = [
     name: 'Mattie Miller',
     userName: 'Madison_MacGyver-Lesch52',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     email: 'Bianka30@yahoo.com',
     dueDate: '2025-06-27T15:53:33.802Z',
     amount: '812.00',
@@ -220,7 +220,7 @@ export const invoiceData = [
     name: 'Shelley Lind-VonRueden',
     userName: 'Issac_West',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     email: 'Destini_Williamson34@yahoo.com',
     dueDate: '2024-12-29T09:04:48.858Z',
     amount: '596.00',
@@ -232,7 +232,7 @@ export const invoiceData = [
     name: 'Manuel Langworth',
     userName: 'Kelley71',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     email: 'Philip.OKeefe94@gmail.com',
     dueDate: '2025-12-20T09:41:31.402Z',
     amount: '545.00',
@@ -244,7 +244,7 @@ export const invoiceData = [
     name: 'Dr. Guillermo Huels Jr.',
     userName: 'Linnie.Hane',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     email: 'Ricky41@yahoo.com',
     dueDate: '2023-03-26T14:06:10.093Z',
     amount: '537.00',
@@ -256,7 +256,7 @@ export const invoiceData = [
     name: 'Jessie Green',
     userName: 'Claire.Sawayn37',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     email: 'Carole17@gmail.com',
     dueDate: '2023-05-11T05:32:26.048Z',
     amount: '437.00',
@@ -268,7 +268,7 @@ export const invoiceData = [
     name: 'Gerard Wilderman V',
     userName: 'Ettie_Witting88',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     email: 'Damian_Little19@yahoo.com',
     dueDate: '2023-05-04T19:43:09.010Z',
     amount: '477.00',
@@ -280,7 +280,7 @@ export const invoiceData = [
     name: 'Brittany Ryan',
     userName: 'Joana37',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     email: 'Domenick82@yahoo.com',
     dueDate: '2023-04-06T00:40:53.483Z',
     amount: '390.00',
@@ -292,7 +292,7 @@ export const invoiceData = [
     name: 'Edmund Strosin',
     userName: 'Marjory_Bosco',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     email: 'Berniece.Tillman46@yahoo.com',
     dueDate: '2025-05-15T18:12:52.917Z',
     amount: '365.00',
@@ -304,7 +304,7 @@ export const invoiceData = [
     name: 'Anne Thompson',
     userName: 'Aileen_Mueller',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     email: 'Emily.Dach31@gmail.com',
     dueDate: '2023-07-14T03:34:19.896Z',
     amount: '856.00',
@@ -316,7 +316,7 @@ export const invoiceData = [
     name: 'Veronica Streich-Olson',
     userName: 'Antonia55',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     email: 'Frida28@hotmail.com',
     dueDate: '2024-07-04T22:01:39.425Z',
     amount: '717.00',
@@ -328,7 +328,7 @@ export const invoiceData = [
     name: 'Kelli Gutmann',
     userName: 'Bettye_Cronin-Wiza',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     email: 'Ismael.Schneider@hotmail.com',
     dueDate: '2025-11-22T02:05:30.052Z',
     amount: '825.00',
@@ -340,7 +340,7 @@ export const invoiceData = [
     name: 'Forrest Barton',
     userName: 'Kelli74',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     email: 'Madisyn_Labadie@gmail.com',
     dueDate: '2024-03-12T11:28:15.837Z',
     amount: '391.00',
@@ -352,7 +352,7 @@ export const invoiceData = [
     name: 'Alexander Gulgowski',
     userName: 'Evangeline_Gutmann75',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     email: 'Arjun_Erdman@yahoo.com',
     dueDate: '2023-09-30T12:36:37.715Z',
     amount: '189.00',
@@ -364,7 +364,7 @@ export const invoiceData = [
     name: 'Jody Hodkiewicz',
     userName: 'Delphine47',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     email: 'Jonas63@hotmail.com',
     dueDate: '2023-07-06T21:00:07.633Z',
     amount: '132.00',
@@ -376,7 +376,7 @@ export const invoiceData = [
     name: 'Dr. Winston Koelpin I',
     userName: 'Roman.Wolff1',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     email: 'Janet.Hand4@yahoo.com',
     dueDate: '2023-01-28T07:11:15.938Z',
     amount: '135.00',
@@ -388,7 +388,7 @@ export const invoiceData = [
     name: 'Grady Schulist',
     userName: 'Jimmie_Hauck96',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     email: 'Dale61@yahoo.com',
     dueDate: '2024-10-11T03:06:57.585Z',
     amount: '618.00',
@@ -400,7 +400,7 @@ export const invoiceData = [
     name: 'John Considine',
     userName: 'Kiel_Reichel',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     email: 'Ignatius_Herman0@yahoo.com',
     dueDate: '2023-03-28T14:04:11.491Z',
     amount: '133.00',
@@ -412,7 +412,7 @@ export const invoiceData = [
     name: 'Tricia Feest',
     userName: 'Sierra24',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     email: 'Reginald27@hotmail.com',
     dueDate: '2024-02-18T22:41:01.333Z',
     amount: '925.00',
@@ -424,7 +424,7 @@ export const invoiceData = [
     name: 'Dr. Clayton Frami-Braun',
     userName: 'Arvid.Stark',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     email: 'Fannie.Torp@yahoo.com',
     dueDate: '2025-08-31T18:43:46.075Z',
     amount: '983.00',
@@ -436,7 +436,7 @@ export const invoiceData = [
     name: 'Roger Schiller',
     userName: 'Destin_Thompson',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     email: 'Marguerite.Frami@hotmail.com',
     dueDate: '2024-04-12T00:25:23.461Z',
     amount: '710.00',

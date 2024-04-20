@@ -253,16 +253,12 @@ export const costBearersOption = [
     name: 'Fahrschüler',
   },
   {
-    value: 'Fahrschule',
+    value: '3501692779',
     name: 'Fahrschule',
   },
   {
     value: 'Dritte',
     name: 'Dritte',
-  },
-  {
-    value: 'Rechnungsanschrift',
-    name: 'Rechnungsanschrift',
   },
 ];
 

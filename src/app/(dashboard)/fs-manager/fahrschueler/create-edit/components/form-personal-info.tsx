@@ -108,7 +108,7 @@ export default function PersonalInfoSection({
         label="Vorname"
         placeholder="Vorname"
         {...register('first_name')}
-        error={errors.firstName?.message as string}
+        error={errors.first_name?.message as string}
         autoFocus
         autoComplete="off"
       />
@@ -118,7 +118,7 @@ export default function PersonalInfoSection({
         label="Nachname"
         placeholder="Nachname"
         {...register('last_name')}
-        error={errors.lastName?.message as string}
+        error={errors.last_name?.message as string}
       />
 
       <Input
@@ -126,7 +126,7 @@ export default function PersonalInfoSection({
         label="Mittlerer Name"
         placeholder="Mittlerer Name"
         {...register('middle_name')}
-        error={errors.middleName?.message as string}
+        error={errors.middle_name?.message as string}
         className="col-span-full"
       />
 
@@ -157,7 +157,7 @@ export default function PersonalInfoSection({
         label="Straße"
         placeholder="Straße"
         {...register('address')}
-        error={errors.street?.message as string}
+        error={errors.address?.message as string}
       />
 
       <Input
@@ -187,7 +187,7 @@ export default function PersonalInfoSection({
               selected={value}
               inputProps={{ label: 'Geburtsdatum' }}
               placeholderText="Datum auswählen"
-              dateFormat="dd/MM/yyyy"
+              dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}
               showYearDropdown
@@ -195,12 +195,11 @@ export default function PersonalInfoSection({
               showMonthDropdown
               scrollableMonthYearDropdown
               yearDropdownItemNumber={40}
+              error={errors.birthday?.message as string}
               // Max date is 16 years ago
               maxDate={
                 new Date(new Date().setFullYear(new Date().getFullYear() - 15))
               }
-              // @ts-ignore
-              error={errors?.birthday?.message as string}
             />
           );
         }}

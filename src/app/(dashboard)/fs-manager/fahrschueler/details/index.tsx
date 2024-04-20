@@ -32,7 +32,7 @@ const StudentDetailView = () => {
         isDismissible: false,
       });
     }
-  }, [params, shouldOpenModal]);
+  }, [shouldOpenModal]);
 
   return null;
 };

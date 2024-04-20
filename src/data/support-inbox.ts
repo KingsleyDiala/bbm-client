@@ -55,7 +55,7 @@ export const messages = [
     lastName: 'Morar',
     email: 'Laura83@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     company: 'Torp Inc',
     markedAsRead: false,
     summary:
@@ -95,7 +95,7 @@ export const messages = [
     lastName: 'Kozey',
     email: 'Antonetta15@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     company: 'Turner LLC',
     markedAsRead: false,
     summary:
@@ -135,7 +135,7 @@ export const messages = [
     lastName: 'Predovic',
     email: 'Bettye25@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     company: 'Huels - Schulist',
     markedAsRead: true,
     summary:
@@ -167,7 +167,7 @@ export const messages = [
     lastName: 'Wolff',
     email: 'Jaylen.Orn@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     company: 'Veum - Paucek',
     markedAsRead: true,
     summary:
@@ -207,7 +207,7 @@ export const messages = [
     lastName: 'Torp',
     email: 'Brycen.Rogahn86@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     company: 'Altenwerth Inc',
     markedAsRead: true,
     summary:
@@ -239,7 +239,7 @@ export const messages = [
     lastName: 'Conn',
     email: 'Karelle13@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     company: 'Parisian - Bergnaum',
     markedAsRead: false,
     summary:
@@ -279,7 +279,7 @@ export const messages = [
     lastName: 'Pouros',
     email: 'Rebeka99@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     company: 'Schuster - Adams',
     markedAsRead: false,
     summary: 'Perferendis quidem quidem. Minus aliquid aut.',
@@ -310,7 +310,7 @@ export const messages = [
     lastName: 'Abernathy',
     email: 'Enid.Koch@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     company: 'Zemlak LLC',
     markedAsRead: false,
     summary:
@@ -350,7 +350,7 @@ export const messages = [
     lastName: 'Lehner',
     email: 'Ethyl_Kihn98@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-05.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-05.webp',
     company: 'Kuphal, Lind and Blick',
     markedAsRead: true,
     summary:
@@ -390,7 +390,7 @@ export const messages = [
     lastName: 'Fahey',
     email: 'Garth68@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     company: 'Champlin - Dare',
     markedAsRead: true,
     summary:
@@ -422,7 +422,7 @@ export const messages = [
     lastName: 'Von',
     email: 'Connie.Will@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     company: 'Douglas LLC',
     markedAsRead: false,
     summary:
@@ -454,7 +454,7 @@ export const messages = [
     lastName: 'Hane',
     email: 'Torrance.Beier@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     company: 'King - Wolff',
     markedAsRead: false,
     summary:
@@ -486,7 +486,7 @@ export const messages = [
     lastName: 'Schuster-Willms',
     email: 'Bennie_Anderson23@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     company: 'Konopelski - Schmidt',
     markedAsRead: false,
     summary:
@@ -526,7 +526,7 @@ export const messages = [
     lastName: 'Gislason',
     email: 'Francisca_Koelpin77@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     company: 'Gerlach LLC',
     markedAsRead: false,
     summary:
@@ -566,7 +566,7 @@ export const messages = [
     lastName: 'Padberg',
     email: 'Kristina.Rutherford31@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     company: 'Crist LLC',
     markedAsRead: false,
     summary: 'Soluta atque omnis ea aliquid. Dolorum quis perferendis.',
@@ -597,7 +597,7 @@ export const messages = [
     lastName: 'Ullrich',
     email: 'Ivah.Gerhold79@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     company: 'Stroman LLC',
     markedAsRead: true,
     summary:
@@ -629,7 +629,7 @@ export const messages = [
     lastName: 'Daugherty',
     email: 'Dan_Schaden-Zemlak18@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     company: 'Wuckert, Heaney and Gulgowski',
     markedAsRead: false,
     summary:
@@ -661,7 +661,7 @@ export const messages = [
     lastName: 'Klein',
     email: 'Yazmin90@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     company: 'Tromp - Koss',
     markedAsRead: false,
     summary:
@@ -701,7 +701,7 @@ export const messages = [
     lastName: 'Heaney',
     email: 'Brittany.Spencer@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     company: 'Bernhard - Kunde',
     markedAsRead: true,
     summary: 'Nesciunt culpa fugit. Quidem est autem magni. Soluta nobis ab.',
@@ -740,7 +740,7 @@ export const messages = [
     lastName: 'Funk',
     email: 'Tracey.Moore@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     company: 'Pouros - Heidenreich',
     markedAsRead: false,
     summary:
@@ -772,7 +772,7 @@ export const messages = [
     lastName: 'Ernser',
     email: 'Serenity.Wunsch@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     company: 'Cruickshank - Krajcik',
     markedAsRead: true,
     summary:
@@ -804,7 +804,7 @@ export const messages = [
     lastName: 'Franey',
     email: 'Lauren.Yost56@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     company: 'Kulas, Swift and Boehm',
     markedAsRead: true,
     summary:
@@ -836,7 +836,7 @@ export const messages = [
     lastName: 'Bode',
     email: 'Lavinia.Tillman@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     company: 'Schulist, MacGyver and Hermann',
     markedAsRead: true,
     summary:
@@ -876,7 +876,7 @@ export const messages = [
     lastName: 'Windler',
     email: 'Hunter97@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     company: 'Mueller and Sons',
     markedAsRead: true,
     summary:
@@ -916,7 +916,7 @@ export const messages = [
     lastName: 'McClure',
     email: 'Alayna.Hoppe@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-05.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-05.webp',
     company: 'Kemmer - Altenwerth',
     markedAsRead: false,
     summary:
@@ -948,7 +948,7 @@ export const messages = [
     lastName: "O'Conner",
     email: 'Josefa.Herman@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     company: 'Leffler and Sons',
     markedAsRead: false,
     summary:
@@ -980,7 +980,7 @@ export const messages = [
     lastName: 'Frami',
     email: 'Caesar.Cole@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     company: 'Pollich, Reynolds and Dooley',
     markedAsRead: true,
     summary:
@@ -1020,7 +1020,7 @@ export const messages = [
     lastName: 'Kunde',
     email: 'Ari.Kilback2@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     company: "O'Conner - Huel",
     markedAsRead: false,
     summary:
@@ -1052,7 +1052,7 @@ export const messages = [
     lastName: 'Dach',
     email: 'Jaida_Haag@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     company: 'Batz LLC',
     markedAsRead: false,
     summary:
@@ -1084,7 +1084,7 @@ export const messages = [
     lastName: 'Ferry',
     email: 'Shannon_Jenkins29@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     company: 'Hammes, Farrell and Frami',
     markedAsRead: true,
     summary:

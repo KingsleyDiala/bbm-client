@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { type Invoice } from '@/data/invoice-data';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +12,7 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DeletePopover from '@/app/shared/delete-popover';
 import { IoCarSport } from 'react-icons/io5';
+import cn from '@/utils/class-names';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -43,6 +43,38 @@ function getStatusBadge(status: string) {
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
+      );
+  }
+}
+
+function GetStatusBadge(status: string) {
+
+  switch (status.toLowerCase()) {
+    case 'neu':
+      return (
+        <Badge
+          color='success'
+          variant='outline'
+          size='sm'
+          className={
+            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border text-green-900 border-green tracking-wider font-lexend dark:bg-green dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur bg-opacity-50',
+            " bg-opacity-40 text-opacity-90 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100"
+            )}>
+          {status}
+        </Badge>
+      );
+    default:
+      return (
+        <Badge
+          color='danger'
+          variant='flat'
+          size='sm'
+          className={
+            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border border-red tracking-wider font-lexend dark:bg-red dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur',
+              "bg-opacity-40 text-opacity-90 text-gray-0 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100", "bg-opacity-50"
+            )}>
+          {status}
+        </Badge>
       );
   }
 }
@@ -97,14 +129,16 @@ export const getColumns = ({
     title: <HeaderCell title="Name" />,
     dataIndex: 'name',
     key: 'name',
-    width: 250,
+    width: 330,
     hidden: 'name',
 
-    render: (_: string, row: Invoice) => (
+    render: (_: string, row: any) => (
       <AvatarCard
         src={<IoCarSport className="h-8 w-8" />}
         name={row.name}
         description={`ID: ${row.id}`}
+        // Render badge if created within the last 48 hours
+        badge={new Date(row.created_at) > new Date(Date.now() - 72 * 60 * 60 * 1000) && GetStatusBadge('Neu')}
       />
     ),
   },

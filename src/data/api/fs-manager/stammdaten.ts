@@ -19,35 +19,26 @@ import { AxiosResponse } from "axios";
 // This is a hook that fetches data from the server and stores it in the store
 
 // GET BRANCHES
-export const fetchBranches = async () => {
-  const response = await branchesData.getAll();
-  const data: Branch[] = response.data;
-  return data;
+export const fetchBranches = async (): Promise<AxiosResponse<Branch[]>> => {
+  return await branchesData.getAll();
 };
 
 // GET CLASSES
 export const fetchClasses = async (): Promise<AxiosResponse<ClassModel[]>> => {
-  const response = await classesData.getAll();
-  return response;
+  return await classesData.getAll();
 };
 
 // Get Payment Methods
-export const fetchPaymentMethods = async () => {
-  const response = await paymentMethodsData.getAll();
-  const data: PaymentMethodModel[] = response.data;
-  return data;
+export const fetchPaymentMethods = async (): Promise<AxiosResponse<PaymentMethodModel[]>> => {
+  return await paymentMethodsData.getAll();
 };
 
 // Get TUVs
-export const fetchTuvs = async () => {
-  const response = await tuvsData.getAll();
-  const data: TuvModel[] = response.data;
-  return data;
+export const fetchTuvs = async (): Promise<AxiosResponse<TuvModel[]>> => {
+  return await tuvsData.getAll();
 };
 
 // Get Training Course
-export const fetchTrainingCourse = async () => {
-  const response = await trainingCourse.getAll();
-  const data: TrainingCourseModel[] = response.data;
-  return data;
+export const fetchTrainingCourse = async (): Promise<AxiosResponse<TrainingCourseModel[]>> => {
+  return await trainingCourse.getAll();
 };

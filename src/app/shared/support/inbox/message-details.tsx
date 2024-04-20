@@ -78,7 +78,7 @@ const agents = [
     label: (
       <div className="flex items-center gap-2">
         <Avatar
-          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.png"
+          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.png"
           name="John Doe"
           className="!h-6 !w-6 rounded-full"
         />
@@ -94,7 +94,7 @@ const agents = [
     label: (
       <div className="flex items-center gap-2">
         <Avatar
-          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.png"
+          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.png"
           name="John Doe"
           className="!h-6 !w-6 rounded-full"
         />
@@ -110,7 +110,7 @@ const agents = [
     label: (
       <div className="flex items-center gap-2">
         <Avatar
-          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.png"
+          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.png"
           name="John Doe"
           className="!h-6 !w-6 rounded-full"
         />
@@ -126,7 +126,7 @@ const agents = [
     label: (
       <div className="flex items-center gap-2">
         <Avatar
-          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.png"
+          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.png"
           name="John Doe"
           className="!h-6 !w-6 rounded-full"
         />
@@ -312,7 +312,7 @@ export default function MessageDetails({ className }: { className?: string }) {
             <Avatar
               name="John Doe"
               initials={initials}
-              src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.png"
+              src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.png"
               className="!h-8 !w-8 bg-[#70C5E0] font-medium text-white xl:!h-12 xl:!w-12"
             />
           </figure>

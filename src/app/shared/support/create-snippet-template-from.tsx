@@ -86,7 +86,7 @@ export default function CreateSnippetTemplateForm({
       snippetsAndTemplates.unshift({
         id: generateUID(),
         name: data.name,
-        avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+        avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
           avatarIds
         )}.png`,
         folder: data.folder,

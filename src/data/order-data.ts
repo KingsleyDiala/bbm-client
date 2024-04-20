@@ -4,7 +4,7 @@ export const orderData = [
     name: 'Dr. Ernest Fritsch-Shanahan',
     email: 'August17@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     items: 83,
     price: '457.00',
     status: 'Cancelled',
@@ -45,7 +45,7 @@ export const orderData = [
     name: 'Mr. Gregory Medhurst-Lubowitz',
     email: 'General.Bergstrom@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     items: 21,
     price: '426.00',
     status: 'Cancelled',
@@ -77,7 +77,7 @@ export const orderData = [
     name: 'Becky Goodwin',
     email: 'Daniella_Littel@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     items: 93,
     price: '544.00',
     status: 'Refunded',
@@ -100,7 +100,7 @@ export const orderData = [
     name: 'Mrs. Ann Leuschke Jr.',
     email: 'Favian49@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     items: 63,
     price: '282.00',
     status: 'Cancelled',
@@ -141,7 +141,7 @@ export const orderData = [
     name: 'Elmer Heathcote',
     email: 'Efren.Wehner@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     items: 89,
     price: '971.00',
     status: 'Refunded',
@@ -164,7 +164,7 @@ export const orderData = [
     name: 'Ida McKenzie',
     email: 'Waino_Bosco@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     items: 64,
     price: '889.00',
     status: 'Cancelled',
@@ -196,7 +196,7 @@ export const orderData = [
     name: 'Randal Dare',
     email: 'Morton_Lubowitz@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     items: 23,
     price: '566.00',
     status: 'Cancelled',
@@ -237,7 +237,7 @@ export const orderData = [
     name: 'Jesse Zboncak',
     email: 'Kurtis6@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     items: 43,
     price: '999.00',
     status: 'Completed',
@@ -269,7 +269,7 @@ export const orderData = [
     name: 'Tom Turcotte',
     email: 'Myrl.Reilly@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     items: 37,
     price: '130.00',
     status: 'Pending',
@@ -292,7 +292,7 @@ export const orderData = [
     name: 'Horace McGlynn',
     email: 'Dulce_Williamson37@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-06.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-06.webp',
     items: 35,
     price: '224.00',
     status: 'Completed',
@@ -324,7 +324,7 @@ export const orderData = [
     name: 'Michelle Hackett',
     email: 'Leila48@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-05.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-05.webp',
     items: 40,
     price: '822.00',
     status: 'Pending',
@@ -356,7 +356,7 @@ export const orderData = [
     name: 'Luther Windler',
     email: 'Carmella.Morar52@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     items: 75,
     price: '746.00',
     status: 'Completed',
@@ -397,7 +397,7 @@ export const orderData = [
     name: 'Hazel Wuckert',
     email: 'Breanna.Stanton@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     items: 12,
     price: '274.00',
     status: 'Pending',
@@ -420,7 +420,7 @@ export const orderData = [
     name: 'Joanne Batz',
     email: 'Izabella44@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     items: 93,
     price: '202.00',
     status: 'Refunded',
@@ -452,7 +452,7 @@ export const orderData = [
     name: 'Kara Goodwin',
     email: 'Milford67@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     items: 57,
     price: '329.00',
     status: 'Pending',
@@ -484,7 +484,7 @@ export const orderData = [
     name: 'Mr. Irvin Farrell',
     email: 'Chanel21@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     items: 91,
     price: '263.00',
     status: 'Pending',
@@ -507,7 +507,7 @@ export const orderData = [
     name: 'Seth Rau',
     email: 'Bartholome24@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     items: 88,
     price: '808.00',
     status: 'Completed',
@@ -548,7 +548,7 @@ export const orderData = [
     name: 'Ms. Claudia Quigley',
     email: 'Rodrick70@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     items: 88,
     price: '414.00',
     status: 'Completed',
@@ -580,7 +580,7 @@ export const orderData = [
     name: 'James Baumbach',
     email: 'Esperanza_Feeney@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     items: 23,
     price: '236.00',
     status: 'Refunded',
@@ -621,7 +621,7 @@ export const orderData = [
     name: 'Antonio Hauck',
     email: 'Jeffry.Homenick16@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     items: 55,
     price: '450.00',
     status: 'Refunded',
@@ -644,7 +644,7 @@ export const orderData = [
     name: 'Lydia Mills',
     email: 'Eusebio.Hoppe50@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     items: 82,
     price: '357.00',
     status: 'Completed',
@@ -667,7 +667,7 @@ export const orderData = [
     name: 'Paula Harris',
     email: 'Melyssa_Dickens9@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     items: 29,
     price: '980.00',
     status: 'Refunded',
@@ -699,7 +699,7 @@ export const orderData = [
     name: 'Josephine Quigley',
     email: 'Connie_Kuhic-Hamill28@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     items: 98,
     price: '735.00',
     status: 'Pending',
@@ -722,7 +722,7 @@ export const orderData = [
     name: 'Kelli Homenick-Feest',
     email: 'Monty.Boehm@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     items: 95,
     price: '342.00',
     status: 'Pending',
@@ -745,7 +745,7 @@ export const orderData = [
     name: 'Thomas Turner',
     email: 'Johnnie_Gleason@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     items: 74,
     price: '222.00',
     status: 'Completed',
@@ -786,7 +786,7 @@ export const orderData = [
     name: 'Delia Hayes',
     email: 'Gilbert.Steuber72@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     items: 88,
     price: '800.00',
     status: 'Refunded',
@@ -827,7 +827,7 @@ export const orderData = [
     name: 'Rosemary Hermann',
     email: 'Brown_Bartell65@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     items: 18,
     price: '294.00',
     status: 'Completed',
@@ -859,7 +859,7 @@ export const orderData = [
     name: 'Laura Schmeler',
     email: 'Anastasia_Dach@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     items: 30,
     price: '536.00',
     status: 'Completed',
@@ -891,7 +891,7 @@ export const orderData = [
     name: 'Della Lynch V',
     email: 'Vincent10@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     items: 17,
     price: '862.00',
     status: 'Refunded',
@@ -914,7 +914,7 @@ export const orderData = [
     name: 'Miss Denise Hane',
     email: 'Darrell_Feeney@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     items: 53,
     price: '858.00',
     status: 'Completed',
@@ -937,7 +937,7 @@ export const orderData = [
     name: 'Mr. Dave Barton',
     email: 'Flavio92@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     items: 98,
     price: '309.00',
     status: 'Completed',
@@ -978,7 +978,7 @@ export const orderData = [
     name: 'Thomas Smitham',
     email: 'Rylee_Ebert2@yahoo.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
     items: 89,
     price: '876.00',
     status: 'Pending',
@@ -1010,7 +1010,7 @@ export const orderData = [
     name: 'Megan Weimann',
     email: 'Mallie86@gmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     items: 40,
     price: '574.00',
     status: 'Refunded',
@@ -1051,7 +1051,7 @@ export const orderData = [
     name: 'Sidney Torp',
     email: 'Selena.Hoeger@hotmail.com',
     avatar:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-15.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-15.webp',
     items: 5,
     price: '778.00',
     status: 'Refunded',

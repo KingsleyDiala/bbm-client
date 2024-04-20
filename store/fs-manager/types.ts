@@ -1,4 +1,6 @@
 import { TrainingAppointmentType, TuvType, StudentPaymentMethodType, BenefactorType, TrainingPaymentType, TrainingProgressType } from "./stammdaten/types";
+import type { ClassModel } from "@/data/fahrschule/classes-data";
+import type { TrainingCourseModel } from "@/data/fahrschule/course-data";
 
 export type InstructorType = {
   id: string;
@@ -67,16 +69,16 @@ export type StudentType = {
   invoices?: Invoice[];
   payment_methods?: StudentPaymentMethodType[];
   benefactors?: BenefactorType[];
-  driving_instructors?: DrivingInstructor[];
+  driving_instructors?: InstructorType[];
   trainings?: TrainingProgressType[];
   appointments?: TrainingAppointment[];
   payments?: TrainingPaymentType[];
-  classes?: Class[];
+  classes?: ClassModel[];
   created_at: Date;
   archived_at?: Date;
   images?: Image;
   image_id?: string;
-  courses?: TrainingCourse[];
+  courses?: TrainingCourseModel[];
 };
 
 
@@ -96,23 +98,13 @@ type Invoice = {
   // Define the properties of the Invoice type if not already defined
 };
 
-type DrivingInstructor = {
-  // Define the properties of the DrivingInstructor type if not already defined
-};
-
 type TrainingAppointment = {
   // Define the properties of the TrainingAppointment type if not already defined
-};
-
-type Class = {
-  // Define the properties of the Class type if not already defined
 };
 
 type Image = {
   // Define the properties of the Image type if not already defined
 };
 
-type TrainingCourse = {
-  // Define the properties of the TrainingCourse type if not already defined
-};
+
 

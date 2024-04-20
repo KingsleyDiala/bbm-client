@@ -26,7 +26,7 @@ export const studentsApi = {
   },
   update: async (id: string, data: any) => {
     const response = await api.updatePatch(
-      `${process.env.API_URL}/fahrschule/students/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}`,
       data
     );
     return response;

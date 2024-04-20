@@ -7,7 +7,7 @@ export const pendingShipments = [
     trackingNumber: '2836142156719869',
     recipient: {
       name: 'Guillermo McLaughlin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -23,7 +23,7 @@ export const pendingShipments = [
     trackingNumber: '9101855999470240',
     recipient: {
       name: 'Orville Kub',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -39,7 +39,7 @@ export const pendingShipments = [
     trackingNumber: '5730109791363725',
     recipient: {
       name: 'Melanie Lehner',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -55,7 +55,7 @@ export const pendingShipments = [
     trackingNumber: '9020589695119416',
     recipient: {
       name: 'Diane Feest',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -71,7 +71,7 @@ export const pendingShipments = [
     trackingNumber: '4354944726670868',
     recipient: {
       name: 'Nellie Shields',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -87,7 +87,7 @@ export const pendingShipments = [
     trackingNumber: '9570666661812187',
     recipient: {
       name: 'Natasha Littel',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -103,7 +103,7 @@ export const pendingShipments = [
     trackingNumber: '7245042528066667',
     recipient: {
       name: 'Janis Daniel',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -119,7 +119,7 @@ export const pendingShipments = [
     trackingNumber: '1344996327496556',
     recipient: {
       name: 'Garry Kris',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -135,7 +135,7 @@ export const pendingShipments = [
     trackingNumber: '2932871000336745',
     recipient: {
       name: 'Frankie Altenwerth',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -151,7 +151,7 @@ export const pendingShipments = [
     trackingNumber: '2866736796234601',
     recipient: {
       name: 'Alyssa Howell',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -167,7 +167,7 @@ export const pendingShipments = [
     trackingNumber: '6793116155096416',
     recipient: {
       name: 'Miss Emily Swaniawski-Kohler',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -183,7 +183,7 @@ export const pendingShipments = [
     trackingNumber: '7628333446545045',
     recipient: {
       name: 'Bryan Larkin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -199,7 +199,7 @@ export const pendingShipments = [
     trackingNumber: '6775091255474608',
     recipient: {
       name: 'Ms. Jodi Ferry',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -215,7 +215,7 @@ export const pendingShipments = [
     trackingNumber: '7000633712849244',
     recipient: {
       name: 'Bruce Kunde',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -231,7 +231,7 @@ export const pendingShipments = [
     trackingNumber: '9027492797713803',
     recipient: {
       name: 'Van Rath',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -247,7 +247,7 @@ export const pendingShipments = [
     trackingNumber: '1729936797792926',
     recipient: {
       name: 'Terrance Terry',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -263,7 +263,7 @@ export const pendingShipments = [
     trackingNumber: '1136263014660257',
     recipient: {
       name: 'Nathan Luettgen V',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -279,7 +279,7 @@ export const pendingShipments = [
     trackingNumber: '6958585054907520',
     recipient: {
       name: 'Kristen Thiel',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -295,7 +295,7 @@ export const pendingShipments = [
     trackingNumber: '1858874799025770',
     recipient: {
       name: 'Iris Wolf',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -311,7 +311,7 @@ export const pendingShipments = [
     trackingNumber: '3718889181897589',
     recipient: {
       name: 'Dr. Rosa Olson',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -327,7 +327,7 @@ export const pendingShipments = [
     trackingNumber: '5148530734362262',
     recipient: {
       name: 'Billie Hintz-Okuneva',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -343,7 +343,7 @@ export const pendingShipments = [
     trackingNumber: '5549474711684906',
     recipient: {
       name: 'Darin King',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -359,7 +359,7 @@ export const pendingShipments = [
     trackingNumber: '6456021141019555',
     recipient: {
       name: 'Elias Watsica',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -375,7 +375,7 @@ export const pendingShipments = [
     trackingNumber: '3227450359352529',
     recipient: {
       name: 'Billie Bartell',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -391,7 +391,7 @@ export const pendingShipments = [
     trackingNumber: '8953668019764301',
     recipient: {
       name: 'Erma Will',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -407,7 +407,7 @@ export const pendingShipments = [
     trackingNumber: '3167153519406302',
     recipient: {
       name: 'Mandy Corwin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -423,7 +423,7 @@ export const pendingShipments = [
     trackingNumber: '8997608936179471',
     recipient: {
       name: 'Shannon Hoeger',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -439,7 +439,7 @@ export const pendingShipments = [
     trackingNumber: '5636351394327636',
     recipient: {
       name: 'Audrey Farrell',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -455,7 +455,7 @@ export const pendingShipments = [
     trackingNumber: '7912007977013719',
     recipient: {
       name: 'Mr. Jonathan Schuppe',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -471,7 +471,7 @@ export const pendingShipments = [
     trackingNumber: '4305901430442398',
     recipient: {
       name: 'Dr. Teri Fahey',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -487,7 +487,7 @@ export const pendingShipments = [
     trackingNumber: '6016245679617827',
     recipient: {
       name: 'Ms. Jean Schneider',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },

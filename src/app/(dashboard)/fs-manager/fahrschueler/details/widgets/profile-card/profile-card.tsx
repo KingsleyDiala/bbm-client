@@ -17,7 +17,8 @@ const ProfileCard = ({
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-200 dark:text-gray-800">
       <Avatar
-        src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp"
+        // @ts-ignore
+        src={student?.avatar}
         name="Profile Image"
         customSize={130}
         className="h-[70px] w-[70px]"

@@ -73,9 +73,9 @@ const Exams: React.FC = () => {
             <AnimatePresence>
               {open && (
                 <motion.div
-                  key={'personal-info'}
+                  key={'exam-table'}
                   initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
+                  animate={{ opacity: 1, height: 416 }}
                   exit={{ opacity: 0, height: 0 }}
                 >
                   <Disclosure.Panel

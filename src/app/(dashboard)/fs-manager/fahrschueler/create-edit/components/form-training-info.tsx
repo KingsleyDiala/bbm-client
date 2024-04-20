@@ -43,11 +43,6 @@ const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), 
   loading: () => <SelectLoader />,
 });
 
-const AutocompleteInput = dynamic(() => import('@/components/ui/autocomplete'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
-
 // Types
 interface Props {
   className?: string;
@@ -127,7 +122,7 @@ export default function TrainingInfoSection({
             name="branch"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={[value?.id]}
+            defaultSelectedKeys={[value]}
             errorMessage={errors?.branch?.message as string}
             returnType="string"
           />
@@ -142,7 +137,7 @@ export default function TrainingInfoSection({
               locale={'de'}
               inputProps={{ label: 'Anmeldedatum' }}
               placeholderText="Datum auswählen"
-              dateFormat="dd/MM/yyyy"
+              dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}
               selected={value}
@@ -161,14 +156,15 @@ export default function TrainingInfoSection({
         name="classes"
         control={control}
         render={({ field: { onChange, value } }) => (
-          <AutocompleteInput
+          <SelectDropdown
             options={classOption}
             label="Klasse"
             name="classes"
             value={value}
-            onInputChange={onChange}
-            selectedKey={value.map((item: any) => item.id)[0]}
-            errorMessage={errors?.classes?.message as string}
+            onChange={onChange}
+            defaultSelectedKeys={value}
+            // @ts-ignore
+            errorMessage={errors?.classes && errors?.classes[0]?.message as string}
             withSection
             returnType="array"
           />
@@ -202,7 +198,7 @@ export default function TrainingInfoSection({
             name="courses"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={value.map((item: any) => item.id)}
+            defaultSelectedKeys={value}
             errorMessage={errors?.courses?.message as string}
           />
         )}
@@ -235,8 +231,10 @@ export default function TrainingInfoSection({
             name="payment_methods"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={value.map((item: any) => item.id)}
-            errorMessage={errors?.payment_methods?.message as string}
+            defaultSelectedKeys={value}
+            //@ts-ignore
+            errorMessage={errors.payment_methods && errors?.payment_methods?.message as string}
+            multiple
           />
         )}
       />
@@ -254,7 +252,7 @@ export default function TrainingInfoSection({
               onChange(e);
               setBenefactor && setBenefactor(e[0]);
             }}
-            defaultSelectedKeys={value.map((item: any) => item.id)}
+            defaultSelectedKeys={value}
             errorMessage={errors?.benefactors?.message as string}
           />
         )}
@@ -285,7 +283,7 @@ export default function TrainingInfoSection({
               locale={'de'}
               inputProps={{ label: 'Antragsdatum' }}
               placeholderText="Datum auswählen"
-              dateFormat="dd/MM/yyyy"
+              dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}
               selected={value}
@@ -331,7 +329,7 @@ export default function TrainingInfoSection({
               name="tuvs"
               value={value}
               onChange={onChange}
-              defaultSelectedKeys={value.map((item: any) => item.id)}
+              defaultSelectedKeys={value}
               errorMessage={errors?.tuvs?.message as string}
             />
           );

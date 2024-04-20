@@ -58,18 +58,37 @@ const View = ({ student, className }: ViewProps) => {
   const onSubmit: SubmitHandler<CreateStudentInput> = async (data) => {
     setLoading(true);
     try {
-      console.log('response', data);
-
-      const payload = {
+      if (student) {
+        // Update student
+        const payload = {
         ...data,
         gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
         branch_id: data?.branch,
         registration_date: new Date(data?.registration_date).toISOString(),
       };
-
-      // remove value from data
+      // remove value from data temporarily
+      delete payload?.image_id;
       // @ts-ignore
-      delete payload.benefactors;
+      delete payload?.branch;
+
+        // Update student in the database
+      const response = await studentsApi.update(student.id, payload);
+
+        // Update student in the store
+      studentStore.updateStudent(response.data);
+
+      router.push(routes.fsManager.fahrschueler.index);
+        toast.success('Schüler erfolgreich aktualisiert');
+      } else {
+        // Create student
+        const payload = {
+        ...data,
+        gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
+        branch_id: data?.branch,
+        registration_date: new Date(data?.registration_date).toISOString(),
+      };
+      // remove value from data temporarily
+      delete payload.image_id;
       // @ts-ignore
       delete payload.branch;
 
@@ -77,8 +96,9 @@ const View = ({ student, className }: ViewProps) => {
 
       studentStore.addStudent(response.data);
 
+      router.push(routes.fsManager.fahrschueler.details(response.data.id));
       toast.success('Schüler erfolgreich registriert');
-      router.push(routes.fsManager.fahrschueler.index);
+      }
     } catch (error) {
       toast.error('Fehler beim Erstellen des Schülers');
       console.error('Error creating student', error);
@@ -90,7 +110,7 @@ const View = ({ student, className }: ViewProps) => {
   // ======================== FETCH DEPENDENT DATA ========================
   // Fetch branches
   const { refetch: refreshBranches } = useQuery('branches', fetchBranches, {
-    onSuccess: (data) => branchStore.setBranches(data),
+    onSuccess: (data) => branchStore.setBranches(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
@@ -104,21 +124,21 @@ const View = ({ student, className }: ViewProps) => {
 
   // Fetch payment methods
   const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', fetchPaymentMethods, {
-    onSuccess: (data) => paymentMethodStore.setPaymentMethods(data),
+    onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch tuvs
   const { refetch: refreshTuvs } = useQuery('tuvs', fetchTuvs, {
-    onSuccess: (data) => tuvStore.setTuvs(data),
+    onSuccess: (data) => tuvStore.setTuvs(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch training course
   const { refetch: refreshTrainingCourse } = useQuery('trainingCourse', fetchTrainingCourse, {
-    onSuccess: (data) => trainingCourseStore.setCourses(data),
+    onSuccess: (data) => trainingCourseStore.setCourses(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
@@ -142,8 +162,9 @@ const View = ({ student, className }: ViewProps) => {
           <form
             onSubmit={methods.handleSubmit(onSubmit)}
             autoComplete="off"
+            autoSave='off'
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%] py-[10px] dark:bg-gray-100 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',
               className
             )}
           >
