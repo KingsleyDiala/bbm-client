@@ -11,13 +11,14 @@ import { Form } from '@/components/ui/form';
 import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
 import { signIn } from 'next-auth/react';
-import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 
 
 const initialValues: LoginSchema = {
   email: 'dialakingsley2@gmail.com',
-  password: 'Starboybuski1',
+  password: 'starboybuski',
   rememberMe: true,
 };
 
@@ -25,40 +26,46 @@ export default function SignInForm() {
   const isMedium = useMedia('(max-width: 1200px)', false);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [Url, setUrl] = useState('')
   const router = useRouter();
 
-  // Get callbackUrl from page query
-  const pathname = usePathname();
-  // check if the pathname is the same as the callbackUrl
-  const callbackUrl = pathname === routes.auth.signIn ? '/' : pathname;
+  useEffect(() => {
+    setUrl(window.location.href)
+  }, []);
 
   const onSubmit: SubmitHandler<LoginSchema> = async (data) => {
     setLoading(true);
-    const login = await signIn('credentials', {
-      email: data.email,
-      password: data.password,
-      redirect: false,
-    });
-
-    if (!login?.ok) {
-      // Set form error state
-      // Simulate a server error and set field errors
-      const serverErrors = [
-        {
-          type: 'manual',
-          name: 'email',
-          message: 'Ungültige E-Mail oder Passwort',
-        },
-        {
-          type: 'manual',
-          name: 'password',
-          message: 'Ungültige E-Mail oder Passwort',
-        },
+    try {
+      const response = await signIn('credentials', {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+        callbackUrl: Url,
+      });
+      
+      if (response?.ok) {
+        router.push(response.url as string);
+      } else {
+        // Set form error state
+        // Simulate a server error and set field errors
+        const serverErrors = [
+          {
+            type: 'manual',
+            name: 'email',
+            message: 'Ungültige E-Mail oder Passwort',
+          },
+          {
+            type: 'manual',
+            name: 'password',
+            message: 'Ungültige E-Mail oder Passwort',
+          },
       ];
       setFieldError(serverErrors);
+      }
+    } catch (error) {
+      toast.error('Fehler beim Einloggen. Bitte versuchen Sie es erneut.');
+    } finally {
       setLoading(false);
-    } else if (login?.ok) {
-      router.push(callbackUrl);
     }
   };
 
@@ -67,10 +74,7 @@ export default function SignInForm() {
       <Form<LoginSchema>
         validationSchema={loginSchema}
         onSubmit={onSubmit}
-        useFormProps={{
-          mode: 'onChange',
-          defaultValues: initialValues,
-        }}
+        defaultValues={initialValues}
         fieldErrors={fieldError}
       >
         {({ register, formState: { errors } }) => (
@@ -84,6 +88,7 @@ export default function SignInForm() {
               {...register('email')}
               error={errors.email?.message}
               autoComplete='off'
+              name='email'
             />
             <Password
               label="Passwort"
@@ -92,11 +97,12 @@ export default function SignInForm() {
               className="[&>label>span]:font-medium"
               {...register('password')}
               error={errors.password?.message}
+              name='password'
             />
             <div className="flex items-center justify-between pb-1">
               <Checkbox
                 {...register('rememberMe')}
-                label="Remember Me"
+                label="Erinnere mich"
                 className="[&>label>span]:font-medium"
               />
               <Link

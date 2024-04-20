@@ -63,7 +63,7 @@ export const authOptions: NextAuthOptions = {
           if (response.status === 200) {
             return response.data;
           } else {
-            return null;
+            throw new Error(response.data.message);
           }
         } catch (error: any) {
           console.error('API request failed:', error.message);

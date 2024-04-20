@@ -19,11 +19,11 @@ export default async function SignInPage() {
     <AuthWrapperFour
       title={
         <>
-          Welcome Back! <br /> Sign in with your credentials.
+          Willkommen zurück! <br /> Mit Zugangsdaten anmelden.
         </>
       }
       isSignIn
-      isSocialLoginActive={true}
+      isSocialLoginActive={false}
     >
       <SignInForm />
     </AuthWrapperFour>
