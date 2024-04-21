@@ -10,7 +10,6 @@ export default withAuth({
 export const config = {
   // unrestricted routes
   matcher: [
-    '/',
     '/analytics',
     '/logistics/:path*',
     '/event-calendar',

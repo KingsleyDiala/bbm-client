@@ -13,7 +13,6 @@ import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
 import { signIn } from 'next-auth/react';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
 
 
 const initialValues: LoginSchema = {
@@ -27,7 +26,6 @@ export default function SignInForm() {
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [Url, setUrl] = useState('')
-  const router = useRouter();
 
   useEffect(() => {
     setUrl(window.location.href)
@@ -44,7 +42,8 @@ export default function SignInForm() {
       });
       
       if (response?.ok) {
-        router.push(response.url as string);
+        // Redirect to the dashboard and trigger the loading of the session
+        window.location.href = response.url as string;
       } else {
         // Set form error state
         // Simulate a server error and set field errors

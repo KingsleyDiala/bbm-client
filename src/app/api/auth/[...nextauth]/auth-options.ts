@@ -13,7 +13,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 1 * 24 * 60 * 60, // 30 days
+    maxAge: 12 * 60 * 60, // half a day
   },
   callbacks: {
     async session({ session, token }: { session: any; token: any }) {
