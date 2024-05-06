@@ -40,7 +40,7 @@ export const studentFormSchema = z.object({
   benefactors: z.array(z.string()).min(1, { message: messages.costBearerIsRequired }),
   driving_instructors: z.array(z.string()).optional(),
   application_date: z.date().min(new Date('1900-01-01')).optional(),
-  return_number: z.string().max(10, { message: messages.maxLength }).optional(),
+  return_number: z.string().max(20, { message: messages.maxLength }).optional(),
   test_center: z.string().max(10, { message: messages.maxLength }).optional(),
   tuvs: z.array(z.string()).optional(),
   visual_aid: z.boolean().optional(),

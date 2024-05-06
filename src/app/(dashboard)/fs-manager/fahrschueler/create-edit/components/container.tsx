@@ -16,6 +16,8 @@ import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
+import _ from 'lodash';
+import compareObjects from '@/utils/compare-objects';
 
 // Stores
 import useStudentStore from 'store/fs-manager/students';
@@ -60,25 +62,46 @@ const View = ({ student, className }: ViewProps) => {
     try {
       if (student) {
         // Update student
-        const payload = {
-        ...data,
-        gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
-        branch_id: data?.branch,
-        registration_date: new Date(data?.registration_date).toISOString(),
-      };
-      // remove value from data temporarily
-      delete payload?.image_id;
-      // @ts-ignore
-      delete payload?.branch;
 
-        // Update student in the database
-      const response = await studentsApi.update(student.id, payload);
+        const test = defaultValues(student);
 
-        // Update student in the store
-      studentStore.updateStudent(response.data);
+        // Changed input data
+        let updates: Partial<CreateStudentInput> = compareObjects(test, data);
 
-      router.push(routes.fsManager.fahrschueler.index);
-        toast.success('Schüler erfolgreich aktualisiert');
+        // check if gender, branch and registration date exists in the updates object
+        if (updates.salutation) {
+          // add gender to the updates object
+          // @ts-ignore
+          updates = { ...updates, gender: updates.salutation === 'Herr' ? 'Männlich' : 'Weiblich' };
+        }
+        if (updates.branch) {
+          // add branch to the updates object
+          // @ts-ignore
+          updates = { ...updates, branch_id: updates.branch };
+          delete updates.branch;
+        }
+        if (updates.registration_date) {
+          // add registration date to the updates object
+          // @ts-ignore
+          updates = { ...updates, registration_date: new Date(updates.registration_date).toISOString() };
+        }
+
+        // @ts-ignore
+        updates = { ...updates, id: student.id };
+
+        // remove value from data temporarily
+        delete updates?.image_id;
+        // @ts-ignore
+        delete updates?.branch;
+
+          // Update student in the database
+        const response = await studentsApi.update(student.id, updates);
+
+          // Update student in the store
+        studentStore.updateStudent(response.data);
+
+        // router.push(routes.fsManager.fahrschueler.index);
+          toast.success('Schüler erfolgreich aktualisiert');
       } else {
         // Create student
         const payload = {
