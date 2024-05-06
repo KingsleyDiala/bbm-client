@@ -20,6 +20,7 @@ import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
 import type { Vehicle } from '@/data/fahrschule/vehicle-data';
 import { fetchClasses } from '@/data/api/fs-manager/stammdaten';
+import compareObjects from '@/utils/compare-objects';
 
 interface ContainerProps {
   vehicle?: Vehicle | undefined | null;
@@ -89,7 +90,9 @@ const Container: React.FC<ContainerProps> = ({ vehicle }) => {
         router.push(routes.fsManager.fahrzeuge.index);
         toast.success('fahrzeug erfolgreich angelegt');
       } else {
-        const response = await updateVehicle({ ...data, id: vehicle.id });
+        const defaultValue = VehicleDefaultValues(vehicle);
+        let updates: Partial<Vehicle> = compareObjects(vehicle, defaultValue);
+        const response = await updateVehicle({ ...updates, id: vehicle.id });
         vehicleStore.updateVehicle(response.data);
         toast.success('fahrzeug erfolgreich bearbeitet');
         router.push(routes.fsManager.fahrzeuge.index);

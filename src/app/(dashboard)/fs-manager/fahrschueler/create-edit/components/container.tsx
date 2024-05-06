@@ -63,10 +63,10 @@ const View = ({ student, className }: ViewProps) => {
       if (student) {
         // Update student
 
-        const test = defaultValues(student);
+        const defaultValue = defaultValues(student);
 
         // Changed input data
-        let updates: Partial<CreateStudentInput> = compareObjects(test, data);
+        let updates: Partial<CreateStudentInput> = compareObjects(defaultValue, data);
 
         // check if gender, branch and registration date exists in the updates object
         if (updates.salutation) {
