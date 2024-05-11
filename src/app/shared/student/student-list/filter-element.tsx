@@ -13,42 +13,42 @@ import { useMedia } from '@/hooks/use-media';
 
 const statusOptions = [
   {
-    value: 'paid',
-    name: 'Active',
+    value: 'aktiv',
+    name: 'Aktiv',
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Active</Text>
+        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
       </div>
     ),
   },
   {
-    value: 'pending',
-    name: 'Draft',
+    value: 'entwurf',
+    name: 'Entwurf',
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Draft</Text>
+        <Text className="ms-2 font-medium text-orange-dark">Entwurf</Text>
       </div>
     ),
   },
   {
-    value: 'overdue',
-    name: 'Inactive',
+    value: 'inaktiv',
+    name: 'Inaktiv',
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">Inactive</Text>
+        <Text className="ms-2 font-medium text-red-dark">Inaktiv</Text>
       </div>
     ),
   },
   {
-    value: 'draft',
-    name: 'Archived',
+    value: 'archiviert',
+    name: 'Archiviert',
     label: (
       <div className="flex items-center">
         <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Archived</Text>
+        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
       </div>
     ),
   },
@@ -72,7 +72,7 @@ export default function FilterElement({
     <>
       <PriceField
         value={filters['balance']}
-        onChange={(data) => updateFilter('amount', data)}
+        onChange={(data) => updateFilter('balance', data)}
       />
       <DateFiled
         selected={getDateRangeStateValues(filters['registered_at'][0])}
@@ -127,7 +127,7 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
         </Button>
       ) : null}
     </>
