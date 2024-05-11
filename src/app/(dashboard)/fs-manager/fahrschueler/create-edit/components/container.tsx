@@ -99,8 +99,8 @@ const View = ({ student, className }: IView) => {
           // Update student in the store
         studentStore.updateStudent(response.data);
 
-        // router.push(routes.fsManager.fahrschueler.index);
-          toast.success('Schüler erfolgreich aktualisiert');
+        router.push(routes.fsManager.fahrschueler.index);
+        toast.success('Schüler erfolgreich aktualisiert');
       } else {
         // Create student
         const payload = {

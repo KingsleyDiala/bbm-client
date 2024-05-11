@@ -14,28 +14,28 @@ export const studentApiHelper = {
   },
   getOne: async (id: string, params?: any): Promise<AxiosResponse<Student>> => {
     const response = await api.get(
-      `${process.env.API_URL}/fahrschule/students${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students${id}`,
       params
     );
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<Student>> => {
     const response = await api.create(
-      `${process.env.API_URL}/fahrschule/students`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
       data
     );
     return response;
   },
   update: async (data: any): Promise<AxiosResponse<Student>> => {
     const response = await api.updatePatch(
-      `${process.env.API_URL}/fahrschule/students/${data.id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${data.id}`,
       data
     );
     return response;
   },
   delete: async (ids: string | string[]): Promise<AxiosResponse> => {
     const response = await api.create(
-      `${process.env.API_URL}/fahrschule/students/delete`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/delete`,
       ids
     );
     return response;

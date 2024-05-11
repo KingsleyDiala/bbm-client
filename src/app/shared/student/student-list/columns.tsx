@@ -302,8 +302,8 @@ export const getColumns = ({
               : `Dieser Schüler ${row.id} wird archiviert.`
           }
           onClick={() => row.status === 'Archiviert'
-              ? () => onRestoreItem(row.id)
-              : () => onArchiveItem(row.id)}
+              ?  onRestoreItem(row.id)
+              :  onArchiveItem(row.id)}
         />
         <ActionPopover
           title={`Schüler löschen`}
