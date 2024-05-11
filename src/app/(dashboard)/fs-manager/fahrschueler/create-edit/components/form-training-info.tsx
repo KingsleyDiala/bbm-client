@@ -23,7 +23,7 @@ registerLocale('en', en);
 
 // Types
 import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
-import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
+import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 
 // Stores
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
@@ -38,10 +38,13 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 // Types
 interface Props {
@@ -50,7 +53,7 @@ interface Props {
   instructorOption?: SelectOption[];
   courses?: TrainingCourseModel[];
   setBenefactor?: (value: string) => void;
-};
+}
 
 type SelectOption = {
   value: string;
@@ -62,7 +65,6 @@ export default function TrainingInfoSection({
   instructorOption = [],
   setBenefactor,
 }: Props) {
-
   // Initialize module
   const branches = useBranchStore((state) => state.branches);
   const classes = useClassStore((state) => state.classes);
@@ -77,14 +79,14 @@ export default function TrainingInfoSection({
     formState: { errors },
   } = useFormContext();
 
-
   // Convert data to select options
   function getOptions(data: any): SelectOption[] {
     return data?.map((item: any) => ({
       value: item.id,
       name: item.name,
       category: item.category,
-    }))}
+    }));
+  }
 
   // Convert data with firstName and lastName to select options
   // function getUserOptions(data: any): SelectOption[] {
@@ -98,7 +100,7 @@ export default function TrainingInfoSection({
   //     return 1;
   //   });
   // }
-  
+
   // Convert data to select options
   const branchOption = getOptions(branches);
   const classOption = getOptions(classes);
@@ -164,7 +166,9 @@ export default function TrainingInfoSection({
             onChange={onChange}
             defaultSelectedKeys={value}
             // @ts-ignore
-            errorMessage={errors?.classes && errors?.classes[0]?.message as string}
+            errorMessage={
+              errors?.classes && (errors?.classes?.message as string)
+            }
             withSection
             returnType="array"
           />
@@ -233,7 +237,10 @@ export default function TrainingInfoSection({
             onChange={onChange}
             defaultSelectedKeys={value}
             //@ts-ignore
-            errorMessage={errors.payment_methods && errors?.payment_methods?.message as string}
+            errorMessage={
+              errors.payment_methods &&
+              (errors?.payment_methods?.message as string)
+            }
             multiple
           />
         )}

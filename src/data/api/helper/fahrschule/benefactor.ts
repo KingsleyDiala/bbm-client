@@ -1,7 +1,7 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { Branch } from './branches-data';
-import type { Student } from './students-data';
+import type { Branch } from './branch';
+import type { Student } from 'store/fs-manager/types';
 import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-manager/stammdaten/types';
 
 const api = new ApiCore();
@@ -64,4 +64,4 @@ export type Benefactor = {
   deleted_at?: Date | null;
   students: Student[];
   archived_at?: Date | null;
-}
+};

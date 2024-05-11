@@ -7,14 +7,13 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import { PiBuildingsLight } from 'react-icons/pi';
 
 const statusColors = {
   false: '',
   true: 'success',
 } as { [key: string]: string };
-
 
 type Columns = {
   data: any[];
@@ -178,7 +177,7 @@ export const getColumns = ({
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Filiale löschen`}
           description={`Möchten Sie die Filiale ${row.name} wirklich löschen?`}
           // @ts-ignore

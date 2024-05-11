@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
+import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 
 export interface TrainingCourseStateType {
   courses: TrainingCourseModel[];
@@ -12,7 +12,7 @@ export interface TrainingCourseStateType {
   removeCourse: (id: string) => void;
   updateCourse: (course: TrainingCourseModel) => void;
   getCourse: (id: string) => TrainingCourseModel | undefined | null;
-};
+}
 
 const useTrainingCourseStore = create<TrainingCourseStateType>((set) => ({
   courses: [],

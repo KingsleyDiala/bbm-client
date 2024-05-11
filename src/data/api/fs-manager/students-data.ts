@@ -1,68 +1,37 @@
-import { ApiCore } from "@/utils/api-core";
+import { studentApiHelper } from '../helper/fahrschule/students';
+import { AxiosResponse } from 'axios';
+import type { Student } from 'store/fs-manager/types';
 
-const api = new ApiCore();
-
-export const studentsData = {
-  getAll: async (params?: any) => {
-    const response = await api.get(`${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`, params);
-    return response;
-  },
-  getOne: async (id: string, params?: any) => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/student/?id=${id}`, params
-    );
-    return response;
-  },
-  create: async (data: any) => {
-    const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/students`,
-      data
-    );
-    return response;
-  },
-  update: async (id: string, data: any) => {
-    const response = await api.updatePatch(
-      `${process.env.API_URL}/students/${id}`,
-      data
-    );
-    return response;
-  },
-  delete: async (id: string) => {
-    const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/students/student/${id}`
-    );
-    return response;
-  },
+// functions fetches specific data from the server
+const getAll = (): Promise<AxiosResponse<Student[]>> => {
+  return studentApiHelper.getAll();
 };
 
+const getOne = (id: string): Promise<AxiosResponse<Student>> => {
+  return studentApiHelper.getOne(id);
+};
 
-export interface Student {
-  id: string;
-  first_name: string;
-  last_name: string;
-  middle_name: string;
-  gender: string;
-  birthday: string;
-  email: string;
-  telephone: string;
-  address: string;
-  city: string;
-  postcode: string;
-  registered_at: string;
-  location: string;
-  class: string[];
-  salutation: string;
-  issue_type: string;
-  course: string;
-  price_list: string;
-  language: string;
-  citizenship: string;
-  info: string;
-  visual_aid: boolean;
-  deleted_at: string | null;
-  instructor_id: string;
-  created_at: string;
-  avatar: string;
-  amount: number;
-  status: string;
-}
+const create = (data: any): Promise<AxiosResponse<Student>> => {
+  return studentApiHelper.create(data);
+};
+
+const update = (
+  data: Partial<Student>
+): Promise<AxiosResponse<Student>> => {
+  return studentApiHelper.update(data);
+};
+
+const deleteStudent = (id: string | string[]): Promise<AxiosResponse<any>> => {
+  return studentApiHelper.delete(id);
+};
+
+// Object of functions to communicate with the server
+const studentApi = {
+  getAll,
+  getOne,
+  create,
+  update,
+  deleteStudent,
+};
+
+export default studentApi;

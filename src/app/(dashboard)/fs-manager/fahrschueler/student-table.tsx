@@ -9,9 +9,12 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
 import { invoiceData } from '@/data/invoice-data';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
+import studentApi from '@/data/api/fs-manager/students-data';
+import toast from 'react-hot-toast';
+
 // Dynamic imports
 const FilterElement = dynamic(
   () => import('@/app/shared/student/student-list/filter-element'),
@@ -59,11 +62,7 @@ export default function StudentsTable() {
     );
   }
 
-  return (
-    <>
-      <StudentsList data={students} />
-    </>
-  );
+  return <>{students && <StudentsList students={students} />}</>;
 }
 
 const filterState = {
@@ -73,8 +72,19 @@ const filterState = {
   status: '',
 };
 
-function StudentsList({ data }: { data: StudentType[] }) {
+interface IStudentList {
+  students: Student[];
+}
+
+const StudentsList: React.FC<IStudentList> = ({ students }) => {
+  // console log students
+  const store = useStudentStore();
+
   const [pageSize, setPageSize] = useState(25);
+  // @ts-ignore
+  const [studentList, setStudentList] = useState<Student[]>(
+    students.filter((student) => student?.archived_at === null) || []
+  );
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -82,8 +92,43 @@ function StudentsList({ data }: { data: StudentType[] }) {
     },
   });
 
-  const onDeleteItem = useCallback((id: string) => {
-    handleDelete(id);
+  const onArchiveItem = useCallback(async (id: string) => {
+    try {
+      await studentApi.update({
+        id,
+        archived_at: new Date().toISOString() as unknown as Date,
+        status: 'Archiviert',
+      });
+      toast.success('kostenträger erfolgreich archiviert');
+    } catch (error) {
+      toast.error('Fehler beim Archivieren des kostenträgers');
+    }
+  }, []);
+
+  const onRestoreItem = useCallback(async (id: string) => {
+    try {
+      const response = await studentApi.update({
+        id,
+        archived_at: null as unknown as Date,
+        status: 'Aktiv',
+      });
+      store.updateStudent(response.data);
+      toast.success('kostenträger erfolgreich wiederhergestellt');
+    } catch (error) {
+      toast.error('Fehler beim Wiederherstellen des kostenträgers');
+    }
+  }, []);
+
+  const onDeleteItem = useCallback(async (id: string) => {
+    try {
+      await studentApi.update({ id, deleted_at: new Date().toISOString() as unknown as Date});
+      store.removeStudent(id);
+      handleDelete(id);
+      toast.success('Schüler gelöscht');
+    } catch (error) {
+      toast.error('Fehler beim Löschen des Schülers');
+      console.error(error);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -106,18 +151,20 @@ function StudentsList({ data }: { data: StudentType[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(studentList, pageSize, filterState);
 
   const columns = React.useMemo(
     () =>
       getColumns({
-        data,
+        studentList,
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,
         onChecked: handleRowSelect,
         handleSelectAll,
+        onArchiveItem,
+        onRestoreItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -128,6 +175,8 @@ function StudentsList({ data }: { data: StudentType[] }) {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      onArchiveItem,
+      onRestoreItem,
     ]
   );
 
@@ -180,8 +229,8 @@ function StudentsList({ data }: { data: StudentType[] }) {
             }}
           >
             <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Re-send {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Invoices' : 'Invoice'}{' '}
+              Erneut senden {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
             </Button>
           </TableFooter>
         }

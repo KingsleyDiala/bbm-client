@@ -5,7 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import { useQuery } from 'react-query';
-import { fetchVehicles } from '@/data/api/fs-manager/vehicles';
+import vehicleApi from '@/data/api/fs-manager/vehicles-data';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import toast from 'react-hot-toast';
 
@@ -20,8 +20,8 @@ const CreateEditVehicleModal: React.FC = () => {
   const createUrl = routes.fsManager.fahrzeuge.create;
   const editUrl = routes.fsManager.fahrzeuge.update(id);
 
-  // Fetch courses
-  useQuery('vehicles', fetchVehicles, {
+  // Fetch vehicles
+  useQuery('vehicles', vehicleApi.getAll, {
     onSuccess: (data) => {
       store.setVehicles(data.data);
     },
@@ -55,8 +55,7 @@ const CreateEditVehicleModal: React.FC = () => {
       openModal({ view: <View />, size: '2xl' });
     } else if (shouldOpenEditModal && vehicle) {
       openModal({ view: <View vehicle={vehicle} />, size: '2xl' });
-    };
-
+    }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.vehicles]);
 
   return null;

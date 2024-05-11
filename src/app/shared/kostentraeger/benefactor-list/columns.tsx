@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import { GiPayMoney } from 'react-icons/gi';
 
 function getStatusBadge(status: string) {
@@ -27,7 +27,7 @@ function getStatusBadge(status: string) {
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray 600">{status}</Text>
+          <Text className="text-gray 600 ms-2 font-medium">{status}</Text>
         </div>
       );
   }
@@ -36,7 +36,7 @@ function getStatusBadge(status: string) {
 function getBalanceBadge(value: string) {
   // Round the amount to 2 decimal places
   const amount: any = parseFloat(value).toFixed(2);
-  
+
   switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
     case 'plus':
       return (
@@ -57,7 +57,7 @@ function getBalanceBadge(value: string) {
         </div>
       );
   }
-};
+}
 
 type Columns = {
   data: any[];
@@ -172,13 +172,13 @@ export const getColumns = ({
             </Link>
           </Tooltip>
         )}
-        <DeletePopover
+        <ActionPopover
           variant="info"
           title={`Info`}
           description={`${row.info || 'Keine Info.'}.`}
           onClick={() => null}
         />
-        <DeletePopover
+        <ActionPopover
           variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
           title={
             row.status === 'Archiviert'
@@ -196,7 +196,7 @@ export const getColumns = ({
               : () => onArchiveItem(row.id)
           }
         />
-        <DeletePopover
+        <ActionPopover
           title={`Kostenträger löschen`}
           description={`Dieser Kostenträger ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
           onClick={() => onDeleteItem(row.id)}

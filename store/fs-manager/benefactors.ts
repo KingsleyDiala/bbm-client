@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Benefactor } from '@/data/fahrschule/benefactor-data';
+import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
 
 export interface BenefactorStateType {
   benefactors: Benefactor[];
@@ -19,7 +19,8 @@ const useBenefactorStore = create<BenefactorStateType>((set) => ({
   isBenefactorLoading: false,
   benefactorError: null,
   setBenefactorError: (error) => set({ benefactorError: error }),
-  setIsBenefactorLoading: (isLoading) => set({ isBenefactorLoading: isLoading }),
+  setIsBenefactorLoading: (isLoading) =>
+    set({ isBenefactorLoading: isLoading }),
   setBenefactors: (benefactors) => set({ benefactors }),
   addBenefactor: (benefactor) =>
     set((state) => ({ benefactors: [...state.benefactors, benefactor] })),
@@ -29,7 +30,9 @@ const useBenefactorStore = create<BenefactorStateType>((set) => ({
     })),
   updateBenefactor: (benefactor) =>
     set((state) => ({
-      benefactors: state.benefactors.map((s) => (s.id === benefactor.id ? benefactor : s)),
+      benefactors: state.benefactors.map((s) =>
+        s.id === benefactor.id ? benefactor : s
+      ),
     })),
   getBenefactor: (id) => {
     const state: BenefactorStateType = useBenefactorStore.getState();

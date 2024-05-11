@@ -11,7 +11,7 @@ import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -269,7 +269,7 @@ export const getWidgetColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
           onClick={() => onDeleteItem(row.id)}

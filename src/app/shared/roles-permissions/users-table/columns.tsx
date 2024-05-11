@@ -13,7 +13,7 @@ import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 function getStatusBadge(status: User['status']) {
   switch (status) {
@@ -208,7 +208,7 @@ export const getColumns = ({
           </ActionIcon>
           {/* </Link> */}
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete this user`}
           description={`Are you sure you want to delete this #${user.id} user?`}
           onClick={() => onDeleteItem(user.id)}

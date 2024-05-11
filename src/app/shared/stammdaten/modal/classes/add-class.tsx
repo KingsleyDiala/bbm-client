@@ -12,7 +12,7 @@ import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
 import { Switch } from '@/components/ui/switch';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { useMutation } from 'react-query';
-import { classesData } from '@/data/fahrschule/classes-data';
+import { classesData } from '@/data/api/helper/fahrschule/class';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 
@@ -102,7 +102,6 @@ export default function AddClassModalView() {
 }
 
 export function ClassForm({ register, control, errors }: any) {
-
   // Class categories
   const categories: any = [
     { value: 'Motorrad', label: 'Motorrad' },

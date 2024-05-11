@@ -1,11 +1,11 @@
 import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface PersonalInformationProps {
-  student: StudentType | undefined;
+  student: Student | undefined;
 }
 
 const PersonalInformation: React.FC<PersonalInformationProps> = ({

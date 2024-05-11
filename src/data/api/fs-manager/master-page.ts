@@ -1,19 +1,19 @@
-import { branchesData } from "@/data/fahrschule/branches-data";
-import { classesData } from "@/data/fahrschule/classes-data";
-import { paymentMethodsData } from "@/data/fahrschule/payment-methods-data";
+import { branchesData } from '@/data/api/helper/fahrschule/branch';
+import { classesData } from '@/data/api/helper/fahrschule/class';
+import { paymentMethodsData } from '@/data/api/helper/fahrschule/payment-data';
 
 // Types
-import type { Branch } from "@/data/fahrschule/branches-data";
-import type { ClassModel } from "@/data/fahrschule/classes-data";
-import type { PaymentMethodModel } from "@/data/fahrschule/payment-methods-data";
+import type { Branch } from '@/data/api/helper/fahrschule/branch';
+import type { ClassModel } from '@/data/api/helper/fahrschule/class';
+import type { PaymentMethodModel } from '@/data/api/helper/fahrschule/payment-data';
 
-import { AxiosResponse } from "axios";
+import { AxiosResponse } from 'axios';
 
 // These are functions that fetches specific data from the server
 
 // GET BRANCHES
 export const fetchBranches = (): Promise<AxiosResponse<Branch[]>> => {
-    return branchesData.getAll();
+  return branchesData.getAll();
 };
 
 // GET CLASSES
@@ -22,6 +22,8 @@ export const fetchClasses = (): Promise<AxiosResponse<ClassModel[]>> => {
 };
 
 // GET Payment Methods
-export const fetchPaymentMethods = (): Promise<AxiosResponse<PaymentMethodModel[]>> => {
+export const fetchPaymentMethods = (): Promise<
+  AxiosResponse<PaymentMethodModel[]>
+> => {
   return paymentMethodsData.getAll();
 };

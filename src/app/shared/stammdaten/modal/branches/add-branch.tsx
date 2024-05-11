@@ -16,7 +16,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { useMutation } from 'react-query';
-import { branchesData } from '@/data/fahrschule/branches-data';
+import { branchesData } from '@/data/api/helper/fahrschule/branch';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 

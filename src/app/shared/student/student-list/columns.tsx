@@ -12,7 +12,7 @@ import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import cn from '@/utils/class-names';
 
 function getStatusBadge(status: string) {
@@ -46,12 +46,12 @@ function getStatusBadge(status: string) {
         </div>
       );
   }
-};
+}
 
 function getBalanceBadge(value: string) {
   // Round the amount to 2 decimal places
   const amount: any = parseFloat(value).toFixed(2);
-  
+
   switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
     case 'plus':
       return (
@@ -72,34 +72,36 @@ function getBalanceBadge(value: string) {
         </div>
       );
   }
-};
+}
 
 function GetStatusBadge(status: string) {
-
   switch (status.toLowerCase()) {
     case 'neu':
       return (
         <Badge
-          color='success'
-          variant='outline'
-          size='sm'
-          className={
-            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border text-green-900 border-green tracking-wider font-lexend dark:bg-green dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur bg-opacity-50',
-            " bg-opacity-40 text-opacity-90 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100"
-            )}>
+          color="success"
+          variant="outline"
+          size="sm"
+          className={cn(
+            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+          )}
+        >
           {status}
         </Badge>
       );
     default:
       return (
         <Badge
-          color='danger'
-          variant='flat'
-          size='sm'
-          className={
-            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border border-red tracking-wider font-lexend dark:bg-red dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur',
-              "bg-opacity-40 text-opacity-90 text-gray-0 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100", "bg-opacity-50"
-            )}>
+          color="danger"
+          variant="flat"
+          size="sm"
+          className={cn(
+            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
+            'bg-opacity-50'
+          )}
+        >
           {status}
         </Badge>
       );
@@ -107,23 +109,27 @@ function GetStatusBadge(status: string) {
 }
 
 type Columns = {
-  data: any[];
+  studentList: any[];
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
   onDeleteItem: (id: string) => void;
+  onArchiveItem: (id: string) => void;
+  onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
 };
 
 export const getColumns = ({
-  data,
+  studentList,
   sortConfig,
   checkedItems,
   onDeleteItem,
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  onArchiveItem,
+  onRestoreItem,
 }: Columns) => [
   {
     title: (
@@ -131,7 +137,7 @@ export const getColumns = ({
         <Checkbox
           title={'Select All'}
           onChange={handleSelectAll}
-          checked={checkedItems.length === data.length}
+          checked={checkedItems.length === studentList.length}
           className="cursor-pointer"
         />
       </div>
@@ -169,7 +175,10 @@ export const getColumns = ({
         name={row.first_name + ' ' + row.last_name}
         description={`${row.email}`}
         // Render badge if created within the last 48 hours
-        badge={new Date(row.registration_date) > new Date(Date.now() - 168 * 60 * 60 * 1000) && GetStatusBadge('Neu')}
+        badge={
+          new Date(row.registration_date) >
+            new Date(Date.now() - 168 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+        }
       />
     ),
   },
@@ -179,7 +188,8 @@ export const getColumns = ({
         title="Anmeldedatum"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'registration_date'
+          sortConfig?.direction === 'asc' &&
+          sortConfig?.key === 'registration_date'
         }
       />
     ),
@@ -190,11 +200,7 @@ export const getColumns = ({
     render: (value: Date) => <DateCell date={value} />,
   },
   {
-    title: (
-      <HeaderCell
-        title="Klasse"
-      />
-    ),
+    title: <HeaderCell title="Klasse" />,
     dataIndex: 'classes',
     key: 'classes',
     width: 200,
@@ -281,9 +287,27 @@ export const getColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
+          variant={
+            row.status === 'Archiviert' ? 'restore' : 'archive'
+          }
+          title={
+            row.status === 'Archiviert'
+              ? `Schüler wiederherstellen`
+              : `Schüler archivieren`
+          }
+          description={
+            row.status === 'Archiviert'
+              ? `Dieser Schüler ${row.id} wird wiederhergestellt.`
+              : `Dieser Schüler ${row.id} wird archiviert.`
+          }
+          onClick={() => row.status === 'Archiviert'
+              ? () => onRestoreItem(row.id)
+              : () => onArchiveItem(row.id)}
+        />
+        <ActionPopover
           title={`Schüler löschen`}
-          description={`Möchtest de den Schüler ${row.first_name} ${row.last_name} wirklich löschen?`}
+          description={`Möchtest du den Schüler ${row.first_name} ${row.last_name} wirklich löschen?`}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>

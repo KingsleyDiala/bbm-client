@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import { IoCarSport } from 'react-icons/io5';
 import cn from '@/utils/class-names';
 
@@ -48,31 +48,33 @@ function getStatusBadge(status: string) {
 }
 
 function GetStatusBadge(status: string) {
-
   switch (status.toLowerCase()) {
     case 'neu':
       return (
         <Badge
-          color='success'
-          variant='outline'
-          size='sm'
-          className={
-            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border text-green-900 border-green tracking-wider font-lexend dark:bg-green dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur bg-opacity-50',
-            " bg-opacity-40 text-opacity-90 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100"
-            )}>
+          color="success"
+          variant="outline"
+          size="sm"
+          className={cn(
+            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+          )}
+        >
           {status}
         </Badge>
       );
     default:
       return (
         <Badge
-          color='danger'
-          variant='flat'
-          size='sm'
-          className={
-            cn('ml-2 text-xs px-2 py-0.5 font-normal capitalize border border-red tracking-wider font-lexend dark:bg-red dark:bg-opacity-40 dark:text-opacity-90 dark:text-gray-900 dark:backdrop-blur',
-              "bg-opacity-40 text-opacity-90 text-gray-0 dark:text-gray-900 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100", "bg-opacity-50"
-            )}>
+          color="danger"
+          variant="flat"
+          size="sm"
+          className={cn(
+            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
+            'bg-opacity-50'
+          )}
+        >
           {status}
         </Badge>
       );
@@ -138,7 +140,10 @@ export const getColumns = ({
         name={row.name}
         description={`ID: ${row.id}`}
         // Render badge if created within the last 48 hours
-        badge={new Date(row.created_at) > new Date(Date.now() - 72 * 60 * 60 * 1000) && GetStatusBadge('Neu')}
+        badge={
+          new Date(row.created_at) >
+            new Date(Date.now() - 72 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+        }
       />
     ),
   },
@@ -221,7 +226,7 @@ export const getColumns = ({
             </Link>
           </Tooltip>
         )}
-        <DeletePopover
+        <ActionPopover
           variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
           title={
             row.status === 'Archiviert'
@@ -239,7 +244,7 @@ export const getColumns = ({
               : () => onArchiveItem(row.id)
           }
         />
-        <DeletePopover
+        <ActionPopover
           title={`Fahrzeug löschen`}
           description={`Dieser Fahrzeug ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
           onClick={() => onDeleteItem(row.id)}

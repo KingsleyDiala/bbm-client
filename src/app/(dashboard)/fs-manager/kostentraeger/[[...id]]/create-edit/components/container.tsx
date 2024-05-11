@@ -10,14 +10,17 @@ import {
 } from '@/utils/validators/kostentraeger-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { BenefactorDefaultValues } from '../../form-default-values';
-import { createBenefactor, updateBenefactor } from '@/data/api/fs-manager/benefactors';
+import {
+  createBenefactor,
+  updateBenefactor,
+} from '@/data/api/fs-manager/benefactors';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-import { fetchBranches,  } from '@/data/api/fs-manager/master-page';
+import { fetchBranches } from '@/data/api/fs-manager/master-page';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
-import type { Benefactor } from '@/data/fahrschule/benefactor-data';
+import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import useBranchStore from 'store/fs-manager/branch-store';
 import { fetchPaymentMethods } from '@/data/api/fs-manager/master-page';
@@ -33,9 +36,9 @@ export type SelectOption = {
 };
 
 interface FormUtils {
-  branchOption: SelectOption[],
-  paymentOption: SelectOption[],
-};
+  branchOption: SelectOption[];
+  paymentOption: SelectOption[];
+}
 
 const Container: React.FC<ContainerProps> = ({ benefactor }) => {
   // @ts-ignore
@@ -44,8 +47,8 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     branchOption: [],
-    paymentOption: []
-  })
+    paymentOption: [],
+  });
 
   // Instantiate functions
   const router = useRouter();
@@ -87,36 +90,46 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
 
       // Convert response to option structure
       setFormUtils({
-        paymentOption: getSelectOptions(paymentMethodResponse.data, 'name', 'id'),
-        branchOption: getSelectOptions(branchResponse.data, 'name', 'id')
+        paymentOption: getSelectOptions(
+          paymentMethodResponse.data,
+          'name',
+          'id'
+        ),
+        branchOption: getSelectOptions(branchResponse.data, 'name', 'id'),
       });
 
       // Store data respectively
       branchStore.setBranches(branchResponse.data);
       paymentMethodStore.setPaymentMethods(paymentMethodResponse.data);
-
     } catch (error) {
       benefactorStore.setBenefactorError(error as string);
       setFormUtils(undefined);
     } finally {
       benefactorStore.setIsBenefactorLoading(false);
     }
-  };
+  }
 
   // Get required form utility data
   useEffect(() => {
-    if (!paymentMethodStore.paymentMethods.length || !branchStore.branches.length) {
+    if (
+      !paymentMethodStore.paymentMethods.length ||
+      !branchStore.branches.length
+    ) {
       fetchFormData();
     } else {
       setFormUtils({
-        paymentOption: getSelectOptions(paymentMethodStore.paymentMethods, 'name', 'id'),
-        branchOption: getSelectOptions(branchStore.branches, 'name', 'id')
+        paymentOption: getSelectOptions(
+          paymentMethodStore.paymentMethods,
+          'name',
+          'id'
+        ),
+        branchOption: getSelectOptions(branchStore.branches, 'name', 'id'),
       });
     }
   }, []);
 
   const EditBenefactor = camelCaseToUnderscore({ ...benefactor } as any);
-  
+
   return (
     <Form<addBenefactorInput>
       validationSchema={addBenefactorSchema}
@@ -127,7 +140,9 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
       {({ register, control, formState: { errors } }) => (
         <>
           <ModalHeader
-            heading={!benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'}
+            heading={
+              !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
+            }
           />
           <Body
             utils={formUtils}

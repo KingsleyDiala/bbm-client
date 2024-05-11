@@ -13,7 +13,7 @@ import { toCurrency } from '@/utils/to-currency';
 import { shippingStatuses, StatusType } from '@/data/shipment-data';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 const statusColors = (status: StatusType) => {
   if (shippingStatuses.Approved === status) {
@@ -245,7 +245,7 @@ export const getColumns = ({
             <EyeIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete the Shipment`}
           description={`Are you sure you want to delete this #{row.id} Shipment?`}
           onClick={() => onDeleteItem(row.id)}

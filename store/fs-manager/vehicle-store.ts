@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Vehicle } from '@/data/fahrschule/vehicle-data';
+import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 export interface VehicleStateType {
   vehicles: Vehicle[];
@@ -19,8 +19,7 @@ const useVehicleStore = create<VehicleStateType>((set) => ({
   isVehicleLoading: false,
   vehicleError: null,
   setVehicleError: (error) => set({ vehicleError: error }),
-  setIsVehicleLoading: (isLoading) =>
-    set({ isVehicleLoading: isLoading }),
+  setIsVehicleLoading: (isLoading) => set({ isVehicleLoading: isLoading }),
   setVehicles: (vehicles) => set({ vehicles }),
   addVehicle: (vehicle) =>
     set((state) => ({ vehicles: [...state.vehicles, vehicle] })),
@@ -30,9 +29,7 @@ const useVehicleStore = create<VehicleStateType>((set) => ({
     })),
   updateVehicle: (vehicle) =>
     set((state) => ({
-      vehicles: state.vehicles.map((s) =>
-        s.id === vehicle.id ? vehicle : s
-      ),
+      vehicles: state.vehicles.map((s) => (s.id === vehicle.id ? vehicle : s)),
     })),
   getVehicle: (id) => {
     const state: VehicleStateType = useVehicleStore.getState();

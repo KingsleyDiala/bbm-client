@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { Branch } from "@/data/fahrschule/branches-data";
+import { create } from 'zustand';
+import { Branch } from '@/data/api/helper/fahrschule/branch';
 
 interface BranchStoreState {
   branches: Branch[];
@@ -14,7 +14,6 @@ interface BranchStoreState {
   getBranch: (id: string) => Branch | undefined | [];
 }
 
-
 const useBranchStore = create<BranchStoreState>((set) => ({
   branches: [],
   isBranchLoading: false,
@@ -22,7 +21,8 @@ const useBranchStore = create<BranchStoreState>((set) => ({
   setBranchError: (error) => set({ branchError: error }),
   setIsBranchLoading: (isLoading) => set({ isBranchLoading: isLoading }),
   setBranches: (branches) => set({ branches }),
-  addBranch: (branch) => { set((state) => ({ branches: [branch, ...state.branches] }));
+  addBranch: (branch) => {
+    set((state) => ({ branches: [branch, ...state.branches] }));
   },
   // Remove array of branches id from the store
   removeBranch: (ids: string[]) => {
@@ -30,7 +30,7 @@ const useBranchStore = create<BranchStoreState>((set) => ({
       set((state) => ({
         branches: state.branches.filter((s) => s.id !== id),
       }));
-    })
+    });
   },
   updateBranch: (branch) =>
     set((state) => ({

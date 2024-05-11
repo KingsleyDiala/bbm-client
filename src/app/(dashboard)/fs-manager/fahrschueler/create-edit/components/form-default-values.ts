@@ -1,9 +1,9 @@
 
 // This file contains the default values for the student form.
 import type { CreateStudentInput } from '@/utils/validators/create-student.schema';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
 
-export function defaultValues(student?: StudentType): CreateStudentInput {
+export function defaultValues(student?: Student): CreateStudentInput {
   return {
     // Personal Info
     salutation: student?.salutation ?? '',

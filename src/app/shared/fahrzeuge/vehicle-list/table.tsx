@@ -7,9 +7,9 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import { updateVehicle } from '@/data/api/fs-manager/vehicles';
+import vehicleApi from '@/data/api/fs-manager/vehicles-data';
 import toast from 'react-hot-toast';
-import type { Vehicle } from '@/data/fahrschule/vehicle-data';
+import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/fahrzeuge/vehicle-list/filter-element'),
@@ -29,7 +29,7 @@ const filterState = {
 export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useVehicleStore();
-  
+
   const [vehicleList, setVehicleList] = useState<Vehicle[]>(
     store.vehicles.filter((vehicle) => vehicle.archived_at !== null) || []
   );
@@ -63,7 +63,10 @@ export default function VehiclesTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await updateVehicle({ id, deleted_at: new Date().toISOString() as unknown as Date});
+      await vehicleApi.update({
+        id,
+        deleted_at: new Date().toISOString() as unknown as Date,
+      });
       store.removeVehicle(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -76,7 +79,7 @@ export default function VehiclesTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await updateVehicle({
+      await vehicleApi.update({
         id,
         archived_at: new Date().toISOString() as unknown as Date,
         status: 'Inaktiv',
@@ -90,7 +93,7 @@ export default function VehiclesTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateVehicle({
+      const response = await vehicleApi.update({
         id,
         archived_at: null as unknown as Date,
         status: 'Aktiv',
@@ -124,6 +127,8 @@ export default function VehiclesTable() {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      onArchiveItem,
+      onRestoreItem,
     ]
   );
 

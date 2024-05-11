@@ -5,7 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useStudentStore from 'store/fs-manager/students';
-import { studentsApi } from '@/data/fahrschule/students-data';
+import studentApi from '@/data/api/fs-manager/students-data';
 
 const CreateStudentModal: React.FC = () => {
   const { openModal } = useCustomModal();
@@ -26,7 +26,7 @@ const CreateStudentModal: React.FC = () => {
   // Only if the user is on the Update page
   // and the student data is not already fetched
   async function fetchStudent() {
-    const students = await studentsApi.getAll();
+    const students = await studentApi.getAll();
     studentStore.setStudents(students.data);
     // Open the modal with the student data
     openModal({

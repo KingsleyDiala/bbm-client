@@ -5,13 +5,13 @@ import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { useRouter } from 'next/navigation';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
 import Link from 'next/link';
 
 const ProfileCard = ({
   student,
 }: {
-  student: StudentType | undefined;
+  student: Student | undefined;
 }) => {
   const router = useRouter();
   return (

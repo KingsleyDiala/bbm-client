@@ -12,7 +12,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import PencilIcon from '@/components/icons/pencil';
 import EyeIcon from '@/components/icons/eye';
 import AvatarCard from '@/components/ui/avatar-card';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 function chartColor(value: number) {
   if (value > 70) return '#16a679';
@@ -248,7 +248,7 @@ export const getColumns = ({
             <EyeIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete the customer`}
           description={`Are you sure you want to delete this #{row.id} customer?`}
           onClick={() => onDeleteItem(row.id)}

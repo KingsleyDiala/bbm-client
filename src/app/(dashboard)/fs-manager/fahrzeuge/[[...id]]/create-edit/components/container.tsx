@@ -10,7 +10,7 @@ import {
 } from '@/utils/validators/fahrzeug-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { VehicleDefaultValues } from '../../form-default-values';
-import { createVehicle, updateVehicle } from '@/data/api/fs-manager/vehicles';
+import vehicleApi from '@/data/api/fs-manager/vehicles-data';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
@@ -18,7 +18,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useClassStore from 'store/fs-manager/class-store';
 import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
-import type { Vehicle } from '@/data/fahrschule/vehicle-data';
+import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { fetchClasses } from '@/data/api/fs-manager/stammdaten';
 import compareObjects from '@/utils/compare-objects';
 
@@ -32,17 +32,17 @@ export type SelectOption = {
 };
 
 interface FormUtils {
-  classOption: SelectOption[],
-  instructorOption: SelectOption[],
+  classOption: SelectOption[];
+  instructorOption: SelectOption[];
   statusOption: {
-    name: string,
-    value: string,
-  }[],
+    name: string;
+    value: string;
+  }[];
   transmissionOption: {
-    name: string,
-    value: string,
-  }[]
-};
+    name: string;
+    value: string;
+  }[];
+}
 
 export const vehicleStatus = [
   { name: 'Aktiv', value: 'Aktiv' },
@@ -52,14 +52,13 @@ export const vehicleStatus = [
   { name: 'Reserviert', value: 'Reserviert' },
   { name: 'Warte auf Genehmigung', value: 'Warte auf Genehmigung' },
   { name: 'Ausstehende Wartung', value: 'Ausstehende Wartung' },
-  { name: 'Beschädigt', value: 'Beschädigt' }
+  { name: 'Beschädigt', value: 'Beschädigt' },
 ];
 
 export const vehicleTransmission = [
   { name: 'Schaltung', value: 'Schaltung' },
   { name: 'Automatik', value: 'Automatik' },
 ];
-
 
 const Container: React.FC<IContainer> = ({ vehicle }) => {
   // @ts-ignore
@@ -85,7 +84,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
     try {
       // Check if vehicle exists and create or update accordingly
       if (!vehicle) {
-        const response = await createVehicle(data);
+        const response = await vehicleApi.create(data);
         vehicleStore.addVehicle(response.data);
         router.push(routes.fsManager.fahrzeuge.index);
         toast.success('fahrzeug erfolgreich angelegt');
@@ -95,7 +94,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
 
         updates = { ...updates, id: vehicle.id };
 
-        const response = await updateVehicle(updates);
+        const response = await vehicleApi.update(updates);
         vehicleStore.updateVehicle(response.data);
         toast.success('fahrzeug erfolgreich bearbeitet');
         router.push(routes.fsManager.fahrzeuge.index);
@@ -125,14 +124,13 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
 
       // Store data respectively
       classStore.setClasses(classResponse.data);
-
     } catch (error) {
       vehicleStore.setVehicleError(error as string);
       setFormUtils(undefined);
     } finally {
       vehicleStore.setIsVehicleLoading(false);
     }
-  };
+  }
 
   // Get required form utility data
   useEffect(() => {
@@ -141,13 +139,17 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
     } else {
       setFormUtils({
         transmissionOption: vehicleTransmission,
-        instructorOption: getSelectOptions(instructorStore.instructors, 'name', 'id'),
+        instructorOption: getSelectOptions(
+          instructorStore.instructors,
+          'name',
+          'id'
+        ),
         classOption: getSelectOptions(classStore.classes, 'name', 'id'),
         statusOption: vehicleStatus,
       });
     }
   }, []);
-  
+
   return (
     <Form<addVehicleInput>
       validationSchema={addVehicleSchema}

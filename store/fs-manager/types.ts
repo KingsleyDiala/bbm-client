@@ -1,6 +1,13 @@
-import { TrainingAppointmentType, TuvType, StudentPaymentMethodType, BenefactorType, TrainingPaymentType, TrainingProgressType } from "./stammdaten/types";
-import type { ClassModel } from "@/data/fahrschule/classes-data";
-import type { TrainingCourseModel } from "@/data/fahrschule/course-data";
+import {
+  TrainingAppointmentType,
+  TuvType,
+  StudentPaymentMethodType,
+  BenefactorType,
+  TrainingPaymentType,
+  TrainingProgressType,
+} from './stammdaten/types';
+import type { ClassModel } from '@/data/api/helper/fahrschule/class';
+import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 
 export type InstructorType = {
   id: string;
@@ -18,15 +25,15 @@ export type InstructorType = {
   activeSince?: string; // DateTime?
   activeTill?: string; // DateTime?
   alsoActiveAt: string;
-  students: StudentType[];
+  students: Student[];
   password?: string;
   createdAt: string; // DateTime
   deletedAt?: string; // DateTime?
   trainingAppointments: TrainingAppointmentType[];
   archivedAt?: string; // DateTime?
-}
+};
 
-export type StudentType = {
+export type Student = {
   id: string;
   first_name: string;
   last_name: string;
@@ -81,7 +88,6 @@ export type StudentType = {
   courses?: TrainingCourseModel[];
 };
 
-
 type Branch = {
   // Define the properties of the Branch type if not already defined
 };
@@ -105,6 +111,3 @@ type TrainingAppointment = {
 type Image = {
   // Define the properties of the Image type if not already defined
 };
-
-
-

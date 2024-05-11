@@ -1,7 +1,8 @@
+import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
 
-import type { Benefactor } from '@/data/fahrschule/benefactor-data';
-
-export function BenefactorDefaultValues(benefactor?: Benefactor | null | undefined) {
+export function BenefactorDefaultValues(
+  benefactor?: Benefactor | null | undefined
+) {
   return {
     name: benefactor?.name || '',
     address: benefactor?.address || '',
@@ -16,6 +17,6 @@ export function BenefactorDefaultValues(benefactor?: Benefactor | null | undefin
     balance: benefactor?.balance || 0,
     payment_method_id: benefactor?.payment_method?.id || '',
     students: benefactor?.students || [],
-    payment_methods: benefactor?.payment_method || null
+    payment_methods: benefactor?.payment_method || null,
   };
-};
+}

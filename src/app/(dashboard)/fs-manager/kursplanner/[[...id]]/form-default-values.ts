@@ -1,8 +1,9 @@
-
-import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
+import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 import { parseISO } from 'date-fns';
 
-export function CoursePlannerDefaultValues(course?: TrainingCourseModel | null | undefined) {
+export function CoursePlannerDefaultValues(
+  course?: TrainingCourseModel | null | undefined
+) {
   return {
     name: course?.name || '',
     description: course?.description || '',
@@ -15,4 +16,4 @@ export function CoursePlannerDefaultValues(course?: TrainingCourseModel | null |
     bookable_online: course?.bookable_online || true,
     classes: course?.classes || '',
   };
-};
+}

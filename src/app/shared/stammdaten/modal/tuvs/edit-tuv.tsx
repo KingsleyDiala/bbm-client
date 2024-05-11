@@ -14,7 +14,7 @@ import { addTuvInput, addTuvSchema } from '@/utils/validators/tuv-schema';
 import { Switch } from '@/components/ui/switch';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { useMutation } from 'react-query';
-import { TuvModel, tuvsData } from '@/data/fahrschule/tuv-data';
+import { TuvModel, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 

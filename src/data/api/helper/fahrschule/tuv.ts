@@ -1,60 +1,55 @@
 import { ApiCore } from '@/utils/api-core';
-import { Student } from './students-data';
-import type { Benefactor } from './benefactor-data';
+import type { Student } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
-export const paymentMethodsData = {
+export const tuvsData = {
   getAll: async (params?: any) => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs`,
       params
     );
     return response;
   },
   getOne: async (id: string, params?: any) => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/method/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/tuv/${id}`,
       params
     );
     return response;
   },
   create: async (data: any) => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs`,
       data
     );
     return response;
   },
   update: async (data: any) => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/method`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/tuv`,
       data
     );
     return response;
   },
   delete: async (id: string | string[]) => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/delete`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/delete`,
       { id: id }
     );
     return response;
   },
 };
 
-export type PaymentMethodModel = {
+export type TuvModel = {
   id: string;
   name: string;
+  street: string;
+  city: string;
+  postcode: string;
   description?: string | null;
-  is_active: boolean;
-  created_at: Date;
-  deleted_at?: Date | null;
+  createdAt: string; // Assuming DateTime is represented as a string
+  deletedAt?: string | null; // Assuming DateTime is represented as a string
   students: Student[];
-  payment_methods: TrainingPayment[];
-  benefactors: Benefactor[];
-  archived_at?: Date | null;
-};
-
-type TrainingPayment = {
-  /* Type for TrainingPayment model */
+  archivedAt?: string | null; // Assuming DateTime is represented as a string
 };

@@ -1,10 +1,10 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './classes-data';
+import type { ClassModel } from './class';
 
 const api = new ApiCore();
 
-export const vehicleApi = {
+export const vehicleApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<Vehicle[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
@@ -33,7 +33,7 @@ export const vehicleApi = {
     );
     return response;
   },
-  delete: async (id: string | string[]) => {
+  delete: async (id: string | string[]): Promise<AxiosResponse<any>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/delete`,
       { id: id }

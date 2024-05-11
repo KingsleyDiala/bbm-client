@@ -9,7 +9,7 @@ import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { updateBenefactor } from '@/data/api/fs-manager/benefactors';
 import toast from 'react-hot-toast';
-import type { Benefactor } from '@/data/fahrschule/benefactor-data';
+import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -29,7 +29,10 @@ const filterState = {
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useBenefactorStore();
-  const [benefactorList, setBenefactorList] = useState<Benefactor[]>(store.benefactors.filter(benefactor => benefactor.archived_at !== null) || []);
+  const [benefactorList, setBenefactorList] = useState<Benefactor[]>(
+    store.benefactors.filter((benefactor) => benefactor.archived_at !== null) ||
+      []
+  );
 
   const {
     isLoading,
@@ -73,8 +76,14 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({ id, archived_at: new Date().toISOString(), status: 'Archiviert' });
-      setBenefactorList(prev => prev.filter(benefactor => benefactor.id !== id));
+      await updateBenefactor({
+        id,
+        archived_at: new Date().toISOString(),
+        status: 'Archiviert',
+      });
+      setBenefactorList((prev) =>
+        prev.filter((benefactor) => benefactor.id !== id)
+      );
       toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des kostenträgers');
@@ -83,13 +92,17 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateBenefactor({ id, archived_at: null, status: 'Aktiv' });
+      const response = await updateBenefactor({
+        id,
+        archived_at: null,
+        status: 'Aktiv',
+      });
       store.updateBenefactor(response.data);
       toast.success('kostenträger erfolgreich wiederhergestellt');
     } catch (error) {
       toast.error('Fehler beim Wiederherstellen des kostenträgers');
     }
-  } , []);
+  }, []);
 
   const columns = React.useMemo(
     () =>
@@ -116,24 +129,30 @@ export default function CourseTable() {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } =
+    useColumn(columns);
 
   // Show only active benefactorList when filter is not active
   useEffect(() => {
     // @ts-ignore
-    setBenefactorList(store.benefactors.filter((benefactor) => !benefactor.archived_at) || []);
+    setBenefactorList(
+      store.benefactors.filter((benefactor) => !benefactor.archived_at) || []
+    );
   }, [store.benefactors]);
-
 
   // Show only archived benefactorList when filter is active
   useEffect(() => {
     if (filters.showArchived === 'true') {
       // @ts-ignore
-      setBenefactorList(store.benefactors.filter((benefactor) => benefactor.archived_at));
+      setBenefactorList(
+        store.benefactors.filter((benefactor) => benefactor.archived_at)
+      );
       setSelectedRowKeys([]);
     } else {
       // @ts-ignore
-      setBenefactorList(store.benefactors.filter((benefactor) => !benefactor.archived_at));
+      setBenefactorList(
+        store.benefactors.filter((benefactor) => !benefactor.archived_at)
+      );
       setSelectedRowKeys([]);
     }
   }, [filters.showArchived]);

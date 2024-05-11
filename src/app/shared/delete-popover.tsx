@@ -6,7 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import TrashIcon from '@/components/icons/trash';
 import { PiTrashFill } from 'react-icons/pi';
-import { PiArchiveBoxLight, PiArchiveBoxFill, PiInfo, PiInfoFill } from 'react-icons/pi';
+import {
+  PiArchiveBoxLight,
+  PiArchiveBoxFill,
+  PiInfo,
+  PiInfoFill,
+} from 'react-icons/pi';
 import { MdRestorePage } from 'react-icons/md';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -15,10 +20,10 @@ type DeletePopoverProps = {
   title: string;
   description: string;
   onClick: () => void;
-  variant?: string;
+  variant?: 'delete' | 'archive' | 'info' | 'restore';
 };
 
-export default function DeletePopover({
+export default function ActionPopover({
   title,
   description,
   onClick,
@@ -41,12 +46,14 @@ export default function DeletePopover({
           </Text>
           {variant !== 'info' && (
             <div className="flex items-center justify-end">
-              <Button size="sm" className="me-1.5 h-7" onClick={
-                () => {
+              <Button
+                size="sm"
+                className="me-1.5 h-7"
+                onClick={() => {
                   onClick();
                   setOpen(false);
-                }
-              }>
+                }}
+              >
                 Ja
               </Button>
               <Button
@@ -68,12 +75,7 @@ export default function DeletePopover({
         aria-label={'Delete Item'}
         className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
       >
-        <Tooltip
-          size="sm"
-          content={() => title}
-          placement="top"
-          color="invert"
-        >
+        <Tooltip size="sm" content={() => title} placement="top" color="invert">
           <div>
             <GetIcon variant={variant} />
           </div>
@@ -81,8 +83,7 @@ export default function DeletePopover({
       </ActionIcon>
     </Popover>
   );
-};
-
+}
 
 // Get icon
 function GetIcon({ variant }: { variant: string }) {

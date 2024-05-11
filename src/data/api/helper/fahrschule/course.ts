@@ -1,18 +1,23 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './classes-data';
+import type { ClassModel } from './class';
 
 const api = new ApiCore();
 
 export const trainingCourse = {
-  getAll: async (params?: any): Promise<AxiosResponse<TrainingCourseModel[]>> => {
+  getAll: async (
+    params?: any
+  ): Promise<AxiosResponse<TrainingCourseModel[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       params
     );
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<TrainingCourseModel>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       params

@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { PriorityType, StatusType } from '@/data/tickets-data';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 type Columns = {
   sortConfig?: any;
@@ -202,7 +202,7 @@ export const getColumns = ({
             <EyeIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete Ticket!`}
           description={`Are you sure you want to delete this Ticket?`}
           onClick={() => onDeleteItem(row.id)}

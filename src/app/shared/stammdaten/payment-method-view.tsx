@@ -12,7 +12,7 @@ import { RiMoneyEuroCircleFill } from 'react-icons/ri';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useMutation } from 'react-query';
 import toast from 'react-hot-toast';
-import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
+import { paymentMethodsData } from '@/data/api/helper/fahrschule/payment-data';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
