@@ -1,5 +1,6 @@
 import { vehicleApi, Vehicle } from '@/data/fahrschule/vehicle-data';
 import { AxiosResponse } from 'axios';
+import type { Vehicle as VehicleType } from '@/data/fahrschule/vehicle-data';
 
 // functions fetches specific data from the server
 export const fetchVehicles = (): Promise<AxiosResponse<Vehicle[]>> => {
@@ -19,7 +20,7 @@ export const createVehicle = (
 };
 
 export const updateVehicle = (
-  data: any
+  data: Partial<VehicleType>
 ): Promise<AxiosResponse<Vehicle>> => {
   return vehicleApi.update(data);
 };

@@ -63,7 +63,7 @@ export default function VehiclesTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await updateVehicle({ id, deleted_at: new Date().toISOString() });
+      await updateVehicle({ id, deleted_at: new Date().toISOString() as unknown as Date});
       store.removeVehicle(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -78,7 +78,7 @@ export default function VehiclesTable() {
     try {
       await updateVehicle({
         id,
-        archived_at: new Date().toISOString(),
+        archived_at: new Date().toISOString() as unknown as Date,
         status: 'Inaktiv',
       });
       setVehicleList((prev) => prev.filter((vehicle) => vehicle.id !== id));
@@ -92,7 +92,7 @@ export default function VehiclesTable() {
     try {
       const response = await updateVehicle({
         id,
-        archived_at: null,
+        archived_at: null as unknown as Date,
         status: 'Aktiv',
       });
       store.updateVehicle(response.data);

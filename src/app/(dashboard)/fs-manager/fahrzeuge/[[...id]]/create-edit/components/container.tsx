@@ -22,8 +22,8 @@ import type { Vehicle } from '@/data/fahrschule/vehicle-data';
 import { fetchClasses } from '@/data/api/fs-manager/stammdaten';
 import compareObjects from '@/utils/compare-objects';
 
-interface ContainerProps {
-  vehicle?: Vehicle | undefined | null;
+interface IContainer {
+  vehicle?: Vehicle;
 }
 
 export type SelectOption = {
@@ -61,7 +61,7 @@ export const vehicleTransmission = [
 ];
 
 
-const Container: React.FC<ContainerProps> = ({ vehicle }) => {
+const Container: React.FC<IContainer> = ({ vehicle }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -91,8 +91,11 @@ const Container: React.FC<ContainerProps> = ({ vehicle }) => {
         toast.success('fahrzeug erfolgreich angelegt');
       } else {
         const defaultValue = VehicleDefaultValues(vehicle);
-        let updates: Partial<Vehicle> = compareObjects(vehicle, defaultValue);
-        const response = await updateVehicle({ ...updates, id: vehicle.id });
+        let updates: Partial<Vehicle> = compareObjects(defaultValue, data);
+
+        updates = { ...updates, id: vehicle.id };
+
+        const response = await updateVehicle(updates);
         vehicleStore.updateVehicle(response.data);
         toast.success('fahrzeug erfolgreich bearbeitet');
         router.push(routes.fsManager.fahrzeuge.index);

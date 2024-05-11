@@ -1,7 +1,7 @@
 
 import type { Vehicle } from "@/data/fahrschule/vehicle-data";
 
-export function VehicleDefaultValues(vehicle?: Vehicle | null | undefined) {
+export function VehicleDefaultValues(vehicle?: Vehicle | null | undefined): any{
   return {
     name: vehicle?.name || '',
     status: vehicle?.status || 'Aktiv',

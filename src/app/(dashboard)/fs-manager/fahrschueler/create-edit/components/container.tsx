@@ -16,7 +16,6 @@ import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
-import _ from 'lodash';
 import compareObjects from '@/utils/compare-objects';
 
 // Stores
@@ -32,13 +31,13 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { fetchBranches, fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrainingCourse } from '@/data/api/fs-manager/stammdaten';
 
 // View component Props
-interface ViewProps {
+interface IView {
   className?: string;
   student?: any;
 }
 
 // Modal View Component
-const View = ({ student, className }: ViewProps) => {
+const View = ({ student, className }: IView) => {
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
 
