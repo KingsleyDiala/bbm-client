@@ -54,11 +54,40 @@ const statusOptions = [
   },
 ];
 
+const archiveOptions = [
+  {
+    value: 'einblenden',
+    name: 'einblenden',
+    label: (
+      <div className="flex items-center">
+        <Badge color="success" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Einblenden</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'ausblenden',
+    name: 'ausblenden',
+    label: (
+      <div className="flex items-center">
+        <Badge className="bg-gray-400" renderAsDot />
+        <Text className="ms-2 font-medium text-gray-600">Ausblenden</Text>
+      </div>
+    ),
+  },
+];
+
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
   updateFilter: (columnId: string, filterValue: string | any[]) => void;
   handleReset: () => void;
+  showArchive?: boolean;
+  onShowArchive?: () => void;
+  onHideArchive?: () => void;
+  onBlendInArchive?: () => void;
+  onBlendOutArchive?: () => void;
+  archiveStatus?: string;
 };
 
 export default function FilterElement({
@@ -66,8 +95,18 @@ export default function FilterElement({
   filters,
   updateFilter,
   handleReset,
+  onHideArchive,
+  onShowArchive,
+  onBlendInArchive,
+  onBlendOutArchive,
+  showArchive = false,
+  archiveStatus,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const options = showArchive
+    ? statusOptions
+    : statusOptions.filter((option) => option.value !== 'archiviert');
+
   return (
     <>
       <PriceField
@@ -75,51 +114,60 @@ export default function FilterElement({
         onChange={(data) => updateFilter('balance', data)}
       />
       <DateFiled
-        selected={getDateRangeStateValues(filters['registered_at'][0])}
-        startDate={getDateRangeStateValues(filters['registered_at'][0])}
-        endDate={getDateRangeStateValues(filters['registered_at'][1])}
-        onChange={(date: any) => {
-          updateFilter('createdAt', date);
-        }}
-        placeholderText="Select created date"
+        selected={getDateRangeStateValues(filters['registration_date'][0])}
+        startDate={getDateRangeStateValues(filters['registration_date'][0])}
+        endDate={getDateRangeStateValues(filters['registration_date'][1])}
+        onChange={(date: any) => updateFilter('registration_date', date)}
+        placeholderText="Zeitraum auswählen"
         {...(isMediumScreen && {
           inputProps: {
-            label: 'Anmeldedatum von',
-            labelClassName: 'font-medium text-gray-700',
-          },
-        })}
-      />
-      <DateFiled
-        selected={getDateRangeStateValues(filters['dueDate'][0])}
-        startDate={getDateRangeStateValues(filters['dueDate'][0])}
-        endDate={getDateRangeStateValues(filters['dueDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('dueDate', date);
-        }}
-        placeholderText="Select due date"
-        {...(isMediumScreen && {
-          inputProps: {
-            label: 'Anmeldedatum bis',
+            label: 'Anmeldedatum von bis',
             labelClassName: 'font-medium text-gray-700',
           },
         })}
       />
       <StatusField
-        options={statusOptions}
+        options={archiveOptions}
+        value={archiveStatus}
+        onChange={(value: string) => {
+          value.toLocaleLowerCase() === 'einblenden'
+            ? onBlendInArchive?.()
+            : onBlendOutArchive?.();
+        }}
+        getOptionValue={(option) => option.value}
+        displayValue={(selected: string | []) =>
+          statusOptions.find((option) => option.value === selected)?.label ??
+          typeof selected === 'string'
+            ? selected
+            : selected.join(' - ')
+        }
+        {...(isMediumScreen && {
+          label: 'Archiv',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+      />
+      <StatusField
+        options={options}
         value={filters['status']}
         onChange={(value: string) => {
           updateFilter('status', value);
+          value.toLocaleLowerCase() === 'archiviert'
+            ? onShowArchive?.()
+            : onHideArchive?.();
         }}
         getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          statusOptions.find((option) => option.value === selected)?.label ??
-          selected
+        displayValue={(selected: string | []) =>
+          statusOptions.find((option) => option.value.toLocaleLowerCase() === selected)?.label ??
+          typeof selected === 'string'
+            ? selected
+            : selected.join(' - ')
         }
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
         })}
       />
+
       {isFiltered ? (
         <Button
           size="sm"

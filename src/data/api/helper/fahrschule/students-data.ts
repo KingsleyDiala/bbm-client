@@ -4,7 +4,7 @@ import type { Student } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
-export const studentApiHelper = {
+const studentApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<Student[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
@@ -41,3 +41,5 @@ export const studentApiHelper = {
     return response;
   },
 };
+
+export default studentApiHelper;

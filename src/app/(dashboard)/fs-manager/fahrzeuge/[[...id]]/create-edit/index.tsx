@@ -5,7 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import { useQuery } from 'react-query';
-import vehicleApi from '@/data/api/fs-manager/vehicles-data';
+import vehicleApi from '@/data/api/fs-manager/vehicles';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import toast from 'react-hot-toast';
 

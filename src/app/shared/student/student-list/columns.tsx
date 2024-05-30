@@ -109,7 +109,7 @@ function GetStatusBadge(status: string) {
 }
 
 type Columns = {
-  studentList: any[];
+  students: any[];
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
@@ -121,7 +121,7 @@ type Columns = {
 };
 
 export const getColumns = ({
-  studentList,
+  students,
   sortConfig,
   checkedItems,
   onDeleteItem,
@@ -137,7 +137,7 @@ export const getColumns = ({
         <Checkbox
           title={'Select All'}
           onChange={handleSelectAll}
-          checked={checkedItems.length === studentList.length}
+          checked={checkedItems.length === students.length}
           className="cursor-pointer"
         />
       </div>
@@ -195,7 +195,7 @@ export const getColumns = ({
     ),
     onHeaderCell: () => onHeaderCellClick('registration_date'),
     dataIndex: 'registration_date',
-    key: 'id',
+    key: 'registration_date',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },

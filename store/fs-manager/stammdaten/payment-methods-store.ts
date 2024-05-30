@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import { PaymentMethodModel } from '@/data/api/helper/fahrschule/payment-data';
+import type { PaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 
 interface PaymentMethodStoreState {
-  paymentMethods: PaymentMethodModel[];
+  paymentMethods: PaymentMethod[];
   isPaymentMethodLoading: boolean;
   paymentMethodError: string | null | unknown;
   setPaymentMethodError: (error: string | null | unknown) => void;
   setIsPaymentMethodLoading: (isLoading: boolean) => void;
-  setPaymentMethods: (paymentMethods: PaymentMethodModel[]) => void;
-  addPaymentMethod: (paymentMethodModel: PaymentMethodModel) => void;
+  setPaymentMethods: (paymentMethods: PaymentMethod[]) => void;
+  addPaymentMethod: (paymentMethodModel: PaymentMethod) => void;
   removePaymentMethod: (ids: string[]) => void;
-  updatePaymentMethod: (paymentMethodModel: PaymentMethodModel) => void;
-  getPaymentMethod: (id: string) => PaymentMethodModel | undefined | [];
+  updatePaymentMethod: (paymentMethodModel: PaymentMethod) => void;
+  getPaymentMethod: (id: string) => PaymentMethod | undefined | [];
 }
 
 const usePaymentMethodStore = create<PaymentMethodStoreState>((set) => ({

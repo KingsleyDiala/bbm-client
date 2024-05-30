@@ -1,14 +1,14 @@
 // This file contains the functions that fetch the data from the server
 import { branchesData } from '@/data/api/helper/fahrschule/branch';
 import { classesData } from '@/data/api/helper/fahrschule/class';
-import { paymentMethodsData } from '@/data/api/helper/fahrschule/payment-data';
+import { paymentMethodApiHelper } from '../helper/fahrschule/payment-methods-data';
 import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { trainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Types
 import type { Branch } from '@/data/api/helper/fahrschule/branch';
 import type { ClassModel } from '@/data/api/helper/fahrschule/class';
-import type { PaymentMethodModel } from '@/data/api/helper/fahrschule/payment-data';
+import type { PaymentMethod } from '../helper/fahrschule/payment-methods-data';
 import type { TuvModel } from '@/data/api/helper/fahrschule/tuv';
 import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 import { AxiosResponse } from 'axios';
@@ -27,9 +27,9 @@ export const fetchClasses = async (): Promise<AxiosResponse<ClassModel[]>> => {
 
 // Get Payment Methods
 export const fetchPaymentMethods = async (): Promise<
-  AxiosResponse<PaymentMethodModel[]>
+  AxiosResponse<PaymentMethod[]>
 > => {
-  return await paymentMethodsData.getAll();
+  return await paymentMethodApiHelper.getAll();
 };
 
 // Get TUVs

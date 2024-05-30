@@ -8,7 +8,7 @@ interface AnyObject {
 export function useTable<T extends AnyObject>(
   initialData: T[],
   countPerPage: number = 10,
-  initialFilterState?: Partial<Record<string, any>>
+  initialFilterState?: Partial<Record<string, any>>,
 ) {
   const [data, setData] = useState(initialData);
 
@@ -133,7 +133,8 @@ export function useTable<T extends AnyObject>(
     const searchTermLower = searchTerm.toLowerCase();
 
     return (
-      sortedData?.filter((item) => {
+      sortedData
+        ?.filter((item) => {
           const isMatchingItem = Object.entries(filters).some(
             ([columnId, filterValue]) => {
               if (
@@ -232,7 +233,7 @@ export function useTable<T extends AnyObject>(
     return sortedData?.length;
   }
   const filteredAndSearchedData = isFiltered ? applyFilters() : searchedData();
-  const tableData = paginatedData(filteredAndSearchedData);
+  let tableData = paginatedData(filteredAndSearchedData);
 
   /*
    * Go to first page when data is filtered and searched
@@ -244,7 +245,7 @@ export function useTable<T extends AnyObject>(
   // Set Data state when initialData changes
   useEffect(() => {
     setData(initialData);
-  },[initialData])
+  }, [initialData]);
 
   // useTable returns
   return {

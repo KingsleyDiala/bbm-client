@@ -67,9 +67,9 @@ export default function StudentsTable() {
 
 const filterState = {
   balance: ['', ''],
-  registered_at: [null, null],
+  registration_date: [null, null],
   dueDate: [null, null],
-  status: '',
+  status: [],
 };
 
 interface IStudentList {
@@ -77,13 +77,14 @@ interface IStudentList {
 }
 
 const StudentsList: React.FC<IStudentList> = ({ students }) => {
-  // console log students
   const store = useStudentStore();
 
-  const [pageSize, setPageSize] = useState(25);
+  const [pageSize, setPageSize] = useState<number>(25);
+  const [showArchive, setShowArchive] = useState<boolean>(true);
+  const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden')
   // @ts-ignore
   const [studentList, setStudentList] = useState<Student[]>(
-    students.filter((student) => student?.archived_at == null) || []
+    students.filter((student) => student?.archived_at === null) || []
   );
 
   const {
@@ -113,6 +114,28 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     },
   });
 
+  const onShowArchived = useCallback(() => {
+    setStudentList(students.filter((student) => student?.archived_at !== null));
+  }, []);
+  
+  const onHideArchived = useCallback(() => {
+    setStudentList(students.filter((student) => student?.archived_at === null));
+  }, []);
+  
+  // Hides archived students
+  const onBlendOutArchive = useCallback(() => {
+    setArchiveStatus('Ausblenden');
+    setStudentList(students.filter((student) => student?.archived_at === null));
+    setShowArchive(false);
+  }, []);
+
+  // Shows archived students
+  const onBlendInArchive = useCallback(() => {
+    setArchiveStatus('Einblenden');
+    setStudentList(students);
+    setShowArchive(true);
+  }, []);
+
   const onArchiveItem = useCallback(async (id: string) => {
     try {
       const response = await studentApi.update({
@@ -122,7 +145,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       });
       store.updateStudent(response.data);
       // Filter out the archived student from the list
-      setStudentList((prev) => prev.filter((student) => student.id !== id));
       tableData.filter((student) => student.id !== id);
       toast.success('Schüler erfolgreich archiviert');
     } catch (error) {
@@ -139,7 +161,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       });
       store.updateStudent(response.data);
       // Remove the student from the list
-      setStudentList((prev) => prev.filter((student) => student.id !== id));
       tableData.filter((student) => student.id !== id);
       toast.success('Schüler erfolgreich wiederhergestellt');
     } catch (error) {
@@ -160,12 +181,10 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
-
   const columns = React.useMemo(
     () =>
       getColumns({
-        studentList,
+        students,
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
@@ -223,10 +242,16 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         }}
         filterElement={
           <FilterElement
+            onHideArchive={onHideArchived}
+            onShowArchive={onShowArchived}
             isFiltered={isFiltered}
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
+            showArchive={showArchive}
+            onBlendInArchive={onBlendInArchive}
+            onBlendOutArchive={onBlendOutArchive}
+            archiveStatus={archiveStatus}
           />
         }
         tableFooter={

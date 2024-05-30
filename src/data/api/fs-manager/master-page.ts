@@ -1,11 +1,11 @@
 import { branchesData } from '@/data/api/helper/fahrschule/branch';
 import { classesData } from '@/data/api/helper/fahrschule/class';
-import { paymentMethodsData } from '@/data/api/helper/fahrschule/payment-data';
+import { paymentMethodApiHelper } from '../helper/fahrschule/payment-methods-data';
 
 // Types
 import type { Branch } from '@/data/api/helper/fahrschule/branch';
 import type { ClassModel } from '@/data/api/helper/fahrschule/class';
-import type { PaymentMethodModel } from '@/data/api/helper/fahrschule/payment-data';
+import type { PaymentMethod } from '../helper/fahrschule/payment-methods-data';
 
 import { AxiosResponse } from 'axios';
 
@@ -23,7 +23,7 @@ export const fetchClasses = (): Promise<AxiosResponse<ClassModel[]>> => {
 
 // GET Payment Methods
 export const fetchPaymentMethods = (): Promise<
-  AxiosResponse<PaymentMethodModel[]>
+  AxiosResponse<PaymentMethod[]>
 > => {
-  return paymentMethodsData.getAll();
+  return paymentMethodApiHelper.getAll();
 };

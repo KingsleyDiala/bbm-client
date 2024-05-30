@@ -10,7 +10,7 @@ import {
 } from '@/utils/validators/fahrzeug-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { VehicleDefaultValues } from '../../form-default-values';
-import vehicleApi from '@/data/api/fs-manager/vehicles-data';
+import vehicleApi from '@/data/api/fs-manager/vehicles';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';

@@ -1,4 +1,4 @@
-import { studentApiHelper } from '../helper/fahrschule/students';
+import studentApiHelper from '../helper/fahrschule/students-data';
 import { AxiosResponse } from 'axios';
 import type { Student } from 'store/fs-manager/types';
 

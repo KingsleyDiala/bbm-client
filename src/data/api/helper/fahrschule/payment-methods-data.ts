@@ -4,7 +4,7 @@ import type { Benefactor } from './benefactor';
 
 const api = new ApiCore();
 
-export const paymentMethodsData = {
+export const paymentMethodApiHelper = {
   getAll: async (params?: any) => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods`,
@@ -14,7 +14,7 @@ export const paymentMethodsData = {
   },
   getOne: async (id: string, params?: any) => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/method/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/${id}`,
       params
     );
     return response;
@@ -42,7 +42,7 @@ export const paymentMethodsData = {
   },
 };
 
-export type PaymentMethodModel = {
+export type PaymentMethod = {
   id: string;
   name: string;
   description?: string | null;

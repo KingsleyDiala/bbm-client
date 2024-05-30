@@ -12,7 +12,7 @@ import { RiMoneyEuroCircleFill } from 'react-icons/ri';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useMutation } from 'react-query';
 import toast from 'react-hot-toast';
-import { paymentMethodsData } from '@/data/api/helper/fahrschule/payment-data';
+import { paymentMethodApiHelper } from '@/data/api/helper/fahrschule/payment-methods-data';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
@@ -20,7 +20,7 @@ export default function PaymentMethodView() {
   const isLoading = store.isPaymentMethodLoading;
 
   // Use to make api post request to crate new class
-  const mutate = useMutation(paymentMethodsData.update, {
+  const mutate = useMutation(paymentMethodApiHelper.update, {
     onSuccess: (data) => {
       store.updatePaymentMethod(data?.data);
       toast.success(
