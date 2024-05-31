@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import PriceField from '@/components/controlled-table/price-field';
@@ -10,6 +10,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
+import BranchField from '@/components/controlled-table/branch-field';
+import useBranchStore from 'store/fs-manager/branch-store';
+import SelectLoader from '@/components/loader/select-loader';
+import { fetchBranches } from '@/data/api/fs-manager/master-page';
+import toast from 'react-hot-toast';
 
 const statusOptions = [
   {
@@ -106,13 +111,44 @@ export default function FilterElement({
   const options = showArchive
     ? statusOptions
     : statusOptions.filter((option) => option.value !== 'archiviert');
+  
+  const branches = useBranchStore((state) => state.branches);
+  const branchOptions = branches.map((branch) => ({
+    value: branch.id,
+    name: branch.name,
+    label: branch.name,
+  }));
+
+  async function fetchBranchesData() {
+    const response = await fetchBranches();
+    if (response) {
+      useBranchStore.setState({ branches: response.data });
+    } else {
+      toast.error('Fehler beim Laden der Filialen');
+      useBranchStore.setState({ branches: [] });
+    }
+  };
+
+  // Get branch key from the branch name
+  function getBranchKey(name: string): string[] {
+    return branchOptions.filter((branch) => branch.name === name).map((branch) => branch.value);
+  };
+
+  useEffect(() => {
+    if (branches.length === 0) {
+      fetchBranchesData();
+    }
+  }, []);
+
 
   return (
     <>
+      {/* PRICE  */}
       <PriceField
         value={filters['balance']}
         onChange={(data) => updateFilter('balance', data)}
       />
+      {/* REGISTRATION DATE */}
       <DateFiled
         selected={getDateRangeStateValues(filters['registration_date'][0])}
         startDate={getDateRangeStateValues(filters['registration_date'][0])}
@@ -126,6 +162,33 @@ export default function FilterElement({
           },
         })}
       />
+      {/* BRANCH */}
+      {branches ? (
+        <BranchField
+          name="branch-filter"
+          value={filters['branch']}
+          selectedKeys={
+            filters['branch'] ? getBranchKey(filters['branch']) : []
+          }
+          disabled={branches.length === 0}
+          options={branchOptions}
+          onChange={(value: string[]) => {
+            updateFilter(
+              'branch',
+              branchOptions
+                .filter((branch) => value.includes(branch.value))?.[0]
+                ?.name ?? ''
+            );
+          }}
+          {...(isMediumScreen && {
+            label: 'Filiale',
+            labelClassName: 'font-medium text-gray-700',
+          })}
+        />
+      ) : (
+        <SelectLoader />
+      )}
+      {/* SHOW OR HIDE ARCHIVED DATA */}
       <StatusField
         options={archiveOptions}
         value={archiveStatus}
@@ -146,6 +209,7 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
         })}
       />
+      {/* STATUS */}
       <StatusField
         options={options}
         value={filters['status']}
@@ -157,8 +221,9 @@ export default function FilterElement({
         }}
         getOptionValue={(option) => option.value}
         displayValue={(selected: string | []) =>
-          statusOptions.find((option) => option.value.toLocaleLowerCase() === selected)?.label ??
-          typeof selected === 'string'
+          statusOptions.find(
+            (option) => option.value.toLocaleLowerCase() === selected
+          )?.label ?? typeof selected === 'string'
             ? selected
             : selected.join(' - ')
         }
@@ -168,6 +233,7 @@ export default function FilterElement({
         })}
       />
 
+      {/* RESET BUTTON */}
       {isFiltered ? (
         <Button
           size="sm"

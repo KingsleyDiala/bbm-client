@@ -5,11 +5,11 @@ import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
 
-interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
+export interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
   options: SelectOption[];
-  label: string;
+  label?: string;
   name: string;
-  errorMessage: any;
+  errorMessage?: any;
   value: string;
   onChange: (value: string[]) => void;
   placeholder?: string;

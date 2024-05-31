@@ -70,6 +70,8 @@ const filterState = {
   registration_date: [null, null],
   dueDate: [null, null],
   status: [],
+  archiveStatus: '',
+  branch: '',
 };
 
 interface IStudentList {
@@ -124,6 +126,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   
   // Hides archived students
   const onBlendOutArchive = useCallback(() => {
+    localStorage.setItem('student-table-filter', JSON.stringify({ archiveStatus: 'Ausblenden' }));
     setArchiveStatus('Ausblenden');
     setStudentList(students.filter((student) => student?.archived_at === null));
     setShowArchive(false);
@@ -131,6 +134,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   // Shows archived students
   const onBlendInArchive = useCallback(() => {
+    localStorage.setItem('student-table-filter', JSON.stringify({ archiveStatus: 'Einblenden' }));
     setArchiveStatus('Einblenden');
     setStudentList(students);
     setShowArchive(true);

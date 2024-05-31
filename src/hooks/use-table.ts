@@ -122,7 +122,6 @@ export function useTable<T extends AnyObject>(
     if (Array.isArray(filterValue) && filterValue.length !== 2) {
       throw new Error('filterValue data must be an array of length 2');
     }
-
     setFilters((prevFilters) => ({
       ...prevFilters,
       [columnId]: filterValue,
