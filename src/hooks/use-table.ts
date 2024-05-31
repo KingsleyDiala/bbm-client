@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import isString from 'lodash/isString';
 
+
 interface AnyObject {
   [key: string]: any;
 }
@@ -8,7 +9,7 @@ interface AnyObject {
 export function useTable<T extends AnyObject>(
   initialData: T[],
   countPerPage: number = 10,
-  initialFilterState?: Partial<Record<string, any>>,
+  initialFilterState?: Partial<Record<string, any>>
 ) {
   const [data, setData] = useState(initialData);
 
@@ -110,7 +111,7 @@ export function useTable<T extends AnyObject>(
    * Handle Filters and searching
    */
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<Record<string, any>>(
+  const [filters, setFilters] = useState<Partial<Record<string, any>>>(
     initialFilterState ?? {}
   );
 
@@ -130,7 +131,6 @@ export function useTable<T extends AnyObject>(
 
   function applyFilters() {
     const searchTermLower = searchTerm.toLowerCase();
-
     return (
       sortedData
         ?.filter((item) => {
@@ -157,7 +157,10 @@ export function useTable<T extends AnyObject>(
                 );
               }
               if (isString(filterValue) && !Array.isArray(filterValue)) {
-                const itemValue = item[columnId]?.toString().toLowerCase();
+                const itemValue =
+                  typeof item[columnId] === 'object'
+                    ? item[columnId].name?.toLowerCase()
+                    : item[columnId]?.toString().toLowerCase();
                 if (itemValue !== filterValue.toString().toLowerCase()) {
                   return false;
                 }

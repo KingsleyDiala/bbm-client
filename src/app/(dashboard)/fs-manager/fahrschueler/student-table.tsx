@@ -64,8 +64,16 @@ export default function StudentsTable() {
 
   return <>{students && <StudentsList students={students} />}</>;
 }
+export interface IFilterState {
+  balance: [string, string];
+  registration_date: [Date | null, Date | null];
+  dueDate: [Date | null, Date | null];
+  status: string[];
+  archiveStatus: string;
+  branch: string;
+}
 
-const filterState = {
+const filterState: IFilterState = {
   balance: ['', ''],
   registration_date: [null, null],
   dueDate: [null, null],
@@ -83,7 +91,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
-  const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden')
+  const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden');
   // @ts-ignore
   const [studentList, setStudentList] = useState<Student[]>(
     students.filter((student) => student?.archived_at === null) || []
@@ -119,14 +127,17 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const onShowArchived = useCallback(() => {
     setStudentList(students.filter((student) => student?.archived_at !== null));
   }, []);
-  
+
   const onHideArchived = useCallback(() => {
     setStudentList(students.filter((student) => student?.archived_at === null));
   }, []);
-  
+
   // Hides archived students
   const onBlendOutArchive = useCallback(() => {
-    localStorage.setItem('student-table-filter', JSON.stringify({ archiveStatus: 'Ausblenden' }));
+    localStorage.setItem(
+      'student-table-filter',
+      JSON.stringify({ archiveStatus: 'Ausblenden' })
+    );
     setArchiveStatus('Ausblenden');
     setStudentList(students.filter((student) => student?.archived_at === null));
     setShowArchive(false);
@@ -134,7 +145,10 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   // Shows archived students
   const onBlendInArchive = useCallback(() => {
-    localStorage.setItem('student-table-filter', JSON.stringify({ archiveStatus: 'Einblenden' }));
+    localStorage.setItem(
+      'student-table-filter',
+      JSON.stringify({ archiveStatus: 'Einblenden' })
+    );
     setArchiveStatus('Einblenden');
     setStudentList(students);
     setShowArchive(true);
@@ -174,7 +188,10 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await studentApi.update({ id, deleted_at: new Date().toISOString() as unknown as Date});
+      await studentApi.update({
+        id,
+        deleted_at: new Date().toISOString() as unknown as Date,
+      });
       store.removeStudent(id);
       handleDelete(id);
       toast.success('Schüler gelöscht');
@@ -276,4 +293,4 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       />
     </>
   );
-}
+};

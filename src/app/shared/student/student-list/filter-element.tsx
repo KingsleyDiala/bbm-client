@@ -111,7 +111,7 @@ export default function FilterElement({
   const options = showArchive
     ? statusOptions
     : statusOptions.filter((option) => option.value !== 'archiviert');
-  
+
   const branches = useBranchStore((state) => state.branches);
   const branchOptions = branches.map((branch) => ({
     value: branch.id,
@@ -127,19 +127,27 @@ export default function FilterElement({
       toast.error('Fehler beim Laden der Filialen');
       useBranchStore.setState({ branches: [] });
     }
-  };
+  }
 
   // Get branch key from the branch name
   function getBranchKey(name: string): string[] {
-    return branchOptions.filter((branch) => branch.name === name).map((branch) => branch.value);
-  };
+    return branchOptions
+      .filter((branch) => branch.name === name)
+      .map((branch) => branch.value);
+  }
+
+  // Get branch name from the branch key
+  function getBranchName(key: string): string {
+    return branchOptions
+      .filter((branch) => branch.value === key)
+      .map((branch) => branch.name)[0];
+  }
 
   useEffect(() => {
     if (branches.length === 0) {
       fetchBranchesData();
     }
   }, []);
-
 
   return (
     <>
@@ -173,12 +181,7 @@ export default function FilterElement({
           disabled={branches.length === 0}
           options={branchOptions}
           onChange={(value: string[]) => {
-            updateFilter(
-              'branch',
-              branchOptions
-                .filter((branch) => value.includes(branch.value))?.[0]
-                ?.name ?? ''
-            );
+            updateFilter('branch', getBranchName(value[0]) ?? '');
           }}
           {...(isMediumScreen && {
             label: 'Filiale',
