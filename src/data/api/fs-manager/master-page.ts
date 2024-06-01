@@ -4,7 +4,7 @@ import { paymentMethodApiHelper } from '../helper/fahrschule/payment-methods-dat
 
 // Types
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
-import type { ClassModel } from '@/data/api/helper/fahrschule/class';
+import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { PaymentMethod } from '../helper/fahrschule/payment-methods-data';
 
 import { AxiosResponse } from 'axios';
@@ -17,7 +17,7 @@ export const fetchBranches = (): Promise<AxiosResponse<TBranch[]>> => {
 };
 
 // GET CLASSES
-export const fetchClasses = (): Promise<AxiosResponse<ClassModel[]>> => {
+export const fetchClasses = (): Promise<AxiosResponse<TClass[]>> => {
   return classesData.getAll();
 };
 

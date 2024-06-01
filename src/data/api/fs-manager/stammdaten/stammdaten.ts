@@ -7,7 +7,7 @@ import { trainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Types
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
-import type { ClassModel } from '@/data/api/helper/fahrschule/class';
+import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { PaymentMethod } from '../../helper/fahrschule/payment-methods-data';
 import type { TuvModel } from '@/data/api/helper/fahrschule/tuv';
 import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
@@ -21,7 +21,7 @@ export const fetchBranches = async (): Promise<AxiosResponse<TBranch[]>> => {
 };
 
 // GET CLASSES
-export const fetchClasses = async (): Promise<AxiosResponse<ClassModel[]>> => {
+export const fetchClasses = async (): Promise<AxiosResponse<TClass[]>> => {
   return await classesData.getAll();
 };
 

@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './class';
+import type { TClass } from './class';
 
 const api = new ApiCore();
 
@@ -58,6 +58,6 @@ export type TrainingCourseModel = {
   bookable_online: boolean;
   created_at: string; // Assuming the date is stored as a string, adjust if it's stored differently
   deleted_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
-  classes: ClassModel[];
+  classes: TClass[];
   archived_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
 };

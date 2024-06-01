@@ -17,6 +17,7 @@ import cn from '@/utils/class-names';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
 
 // Stores
 import useStudentStore from 'store/fs-manager/students';
@@ -29,7 +30,6 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 // Hooks for fetching data
 import {  fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrainingCourse } from '@/data/api/fs-manager/stammdaten/stammdaten';
-import branchApi from '@/data/api/fs-manager/stammdaten/branches';
 
 // View component Props
 interface IView {

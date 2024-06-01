@@ -13,7 +13,7 @@ import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
 import { Switch } from '@/components/ui/switch';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { useMutation } from 'react-query';
-import { ClassModel, classesData } from '@/data/api/helper/fahrschule/class';
+import { TClass, classesData } from '@/data/api/helper/fahrschule/class';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
@@ -70,7 +70,7 @@ export default function EditClassModalView() {
     }
   };
 
-  const data: ClassModel | any = store.getClass(id);
+  const data: TClass | any = store.getClass(id);
 
   if (!data) {
     return (

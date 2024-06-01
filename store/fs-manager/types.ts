@@ -6,7 +6,7 @@ import {
   TrainingPaymentType,
   TrainingProgressType,
 } from './stammdaten/types';
-import type { ClassModel } from '@/data/api/helper/fahrschule/class';
+import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 
 export type InstructorType = {
@@ -80,7 +80,7 @@ export type Student = {
   trainings?: TrainingProgressType[];
   appointments?: TrainingAppointment[];
   payments?: TrainingPaymentType[];
-  classes?: ClassModel[];
+  classes?: TClass[];
   created_at: Date;
   archived_at?: Date;
   images?: Image;
