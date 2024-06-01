@@ -9,7 +9,7 @@ import { trainingCourse } from '@/data/api/helper/fahrschule/course';
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TPaymentMethod } from '../../helper/fahrschule/payment-methods-data';
-import type { TuvModel } from '@/data/api/helper/fahrschule/tuv';
+import type { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 import { AxiosResponse } from 'axios';
 
@@ -33,7 +33,7 @@ export const fetchPaymentMethods = async (): Promise<
 };
 
 // Get TUVs
-export const fetchTuvs = async (): Promise<AxiosResponse<TuvModel[]>> => {
+export const fetchTuvs = async (): Promise<AxiosResponse<TTuv[]>> => {
   return await tuvsData.getAll();
 };
 

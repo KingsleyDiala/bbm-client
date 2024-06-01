@@ -41,7 +41,7 @@ export const tuvsData = {
   },
 };
 
-export type TuvModel = {
+export type TTuv = {
   id: string;
   name: string;
   street: string;
