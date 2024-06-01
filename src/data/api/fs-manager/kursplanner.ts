@@ -1,31 +1,31 @@
 import {
   trainingCourse,
-  TrainingCourseModel,
+  TTrainingCourse,
 } from '@/data/api/helper/fahrschule/course';
 import { AxiosResponse } from 'axios';
 
 // functions fetches specific data from the server
 const getAll = (): Promise<
-  AxiosResponse<TrainingCourseModel[]>
+  AxiosResponse<TTrainingCourse[]>
 > => {
   return trainingCourse.getAll();
 };
 
 const getOne = (
   id: string
-): Promise<AxiosResponse<TrainingCourseModel>> => {
+): Promise<AxiosResponse<TTrainingCourse>> => {
   return trainingCourse.getOne(id);
 };
 
 const create = (
   data: any
-): Promise<AxiosResponse<TrainingCourseModel>> => {
+): Promise<AxiosResponse<TTrainingCourse>> => {
   return trainingCourse.create(data);
 };
 
 const update = (
   data: any
-): Promise<AxiosResponse<TrainingCourseModel>> => {
+): Promise<AxiosResponse<TTrainingCourse>> => {
   return trainingCourse.update(data);
 };
 

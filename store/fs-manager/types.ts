@@ -7,7 +7,7 @@ import {
   TrainingProgressType,
 } from './stammdaten/types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 export type InstructorType = {
   id: string;
@@ -85,7 +85,7 @@ export type Student = {
   archived_at?: Date;
   images?: Image;
   image_id?: string;
-  courses?: TrainingCourseModel[];
+  courses?: TTrainingCourse[];
 };
 
 type Branch = {

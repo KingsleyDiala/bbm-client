@@ -7,7 +7,7 @@ const api = new ApiCore();
 export const trainingCourse = {
   getAll: async (
     params?: any
-  ): Promise<AxiosResponse<TrainingCourseModel[]>> => {
+  ): Promise<AxiosResponse<TTrainingCourse[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       params
@@ -17,21 +17,21 @@ export const trainingCourse = {
   getOne: async (
     id: string,
     params?: any
-  ): Promise<AxiosResponse<TrainingCourseModel>> => {
+  ): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  create: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  update: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${data.id}`,
       data
@@ -47,7 +47,7 @@ export const trainingCourse = {
   },
 };
 
-export type TrainingCourseModel = {
+export type TTrainingCourse = {
   id: string;
   name: string;
   description?: string;

@@ -18,11 +18,11 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { fetchClasses } from '@/data/api/fs-manager/master-page';
 import { getSelectOptions } from '@/utils/format-select-options';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 
 interface ContainerProps {
-  course?: TrainingCourseModel | undefined | null;
+  course?: TTrainingCourse | undefined | null;
 }
 
 export type SelectOption = {
