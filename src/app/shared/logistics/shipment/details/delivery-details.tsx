@@ -20,13 +20,13 @@ const data = [
     date: new Date('2023-08-23T10:18:34.191Z'),
     deliveredBy: {
       name: 'Estelle Hansen MD',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.png`,
     },
     receivedBy: {
       name: 'Sherry Kulas DVM',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.png`,
     },

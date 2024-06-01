@@ -1,5 +1,5 @@
-import { create } from 'zustand';;
-import { TuvModel } from '@/data/fahrschule/tuv-data';
+import { create } from 'zustand';
+import { TuvModel } from '@/data/api/helper/fahrschule/tuv';
 
 interface TuvStoreState {
   tuvs: TuvModel[];

@@ -12,6 +12,7 @@ type ModalTypes = {
   shouldBlockScroll?: boolean;
   isKeyboardDismissDisabled?: boolean;
   shadow?: 'lg' | 'sm' | 'md' | undefined;
+  className?: string;
   size?:
     | 'lg'
     | 'sm'
@@ -46,6 +47,7 @@ const modalAtom = atom<ModalTypes>({
   isKeyboardDismissDisabled: true,
   placement: 'auto',
   shadow: 'lg',
+  className: '',
 });
 
 export function useCustomModal() {
@@ -63,6 +65,7 @@ export function useCustomModal() {
     isKeyboardDismissDisabled = true,
     placement = 'auto',
     shadow = 'sm',
+    className,
   }: ModalTypes) => {
     setState({
       ...state,
@@ -77,11 +80,12 @@ export function useCustomModal() {
       isKeyboardDismissDisabled,
       placement,
       shadow,
+      className,
     });
   };
 
   const closeModal = () => {
-    setState((prev) => ({ ...prev, isOpen: false }));
+    setState((prev: any) => ({ ...prev, isOpen: false }));
   };
 
   return {

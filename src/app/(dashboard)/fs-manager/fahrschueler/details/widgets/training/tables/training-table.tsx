@@ -54,7 +54,7 @@ export default function TrainingsTable({
   paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 1220, y: 400 },
+  scroll = {x: 500, y: 400}
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -106,32 +106,35 @@ export default function TrainingsTable({
   const { visibleColumns } = useColumn(columns);
 
   return (
-      <div
-        className={cn('table-wrapper flex-grow max-w-[1240px]', noGutter && 'w-[1000px]')}
-      >
+    <div
+      className={cn(
+        'table-wrapper max-w-[1240px] flex-grow',
+        noGutter && 'w-[1000px]'
+      )}
+    >
       <ControlledTable
-          isLoading={isLoading}
-          data={tableData}
-          columns={visibleColumns}
-          scroll={scroll}
-          sticky={sticky}
-          variant={variant}
-          className="mt-4"
-          {...(enablePagination && {
-            paginatorOptions: {
-              pageSize,
-              ...(setPageSize && { setPageSize }),
-              total: totalItems,
-              current: currentPage,
-              onChange: (page: number) => handlePaginate(page),
-            },
-            paginatorClassName: cn(
-              'mt-4 lg:mt-5',
-              noGutter && 'px-5 lg:px-7',
-              paginatorClassName
-            ),
-          })}
-        />
-      </div>
+        isLoading={isLoading}
+        data={tableData}
+        columns={visibleColumns}
+        variant={variant}
+        scroll={scroll}
+        sticky={sticky}
+        className="mt-4"
+        {...(enablePagination && {
+          paginatorOptions: {
+            pageSize,
+            ...(setPageSize && { setPageSize }),
+            total: totalItems,
+            current: currentPage,
+            onChange: (page: number) => handlePaginate(page),
+          },
+          paginatorClassName: cn(
+            'mt-4 lg:mt-5',
+            noGutter && 'px-5 lg:px-7',
+            paginatorClassName
+          ),
+        })}
+      />
+    </div>
   );
 }

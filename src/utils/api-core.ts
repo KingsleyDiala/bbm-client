@@ -2,7 +2,11 @@ import axios from 'axios';
 
 // Content types
 axios.defaults.headers.post['Content-Type'] =
-  'application/x-www-form-urlencoded';
+  'application/json';
+  // Remove default Content-Type header
+delete axios.defaults.headers.post['Content-Type'];
+  // Set content type for JSON requests
+axios.defaults.headers['Content-Type'] = 'application/json';
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL as string;
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
@@ -79,7 +83,11 @@ class ApiCore {
   // Post given data to url (Create new resource)
   create = async (url: string, data: any) => {
     try {
-      const response = await axios.post(url, data);
+      const response = await axios.post(url, data, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
       return response;
     } catch (error) {
       throw error;
@@ -88,12 +96,20 @@ class ApiCore {
 
   // Updates patch data (Partial Changes)
   updatePatch = (url: string, data: any) => {
-    return axios.patch(url, data);
+    return axios.patch(url, data, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
   };
 
   // Update Data (replace resource)
   update = (url: string, data: any) => {
-    return axios.put(url, data);
+    return axios.put(url, data, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
   };
 
   // Delete resource

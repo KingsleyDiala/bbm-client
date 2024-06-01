@@ -20,7 +20,7 @@ const StudentDetailHeader = () => {
 
   if (!student) {
     return (
-      <div className="flex h-[90px] items-center justify-between">
+      <div className="flex h-[70px] items-center justify-between">
         <div className="flex flex-col justify-center gap-2">
           <Skeleton className="h-9 w-80" />
           <Skeleton className="h-4 w-28" />
@@ -30,14 +30,14 @@ const StudentDetailHeader = () => {
   }
 
   return (
-    <div className="flex h-[90px] items-center justify-between">
-      <div className="flex flex-col justify-center">
+    <div className="flex h-[70px] items-center justify-between">
+      <div className="sm:flex sm:visible flex-col justify-center gap-1 hidden">
         <h1>
-          {student.firstName +
+          {student.first_name +
             ' ' +
-            student.middleName +
+            student.middle_name +
             ' ' +
-            student.lastName}
+            student.last_name}
         </h1>
         <p>ID: {student.id}</p>
       </div>

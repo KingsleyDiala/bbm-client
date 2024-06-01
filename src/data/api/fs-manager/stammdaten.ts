@@ -1,43 +1,45 @@
-
 // This file contains the functions that fetch the data from the server
-import { branchesData } from "@/data/fahrschule/branches-data";
-import { classesData } from "@/data/fahrschule/classes-data";
-import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
-import { tuvsData } from "@/data/fahrschule/tuv-data";
+import { branchesData } from '@/data/api/helper/fahrschule/branch';
+import { classesData } from '@/data/api/helper/fahrschule/class';
+import { paymentMethodApiHelper } from '../helper/fahrschule/payment-methods-data';
+import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
+import { trainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Types
-import type { Branch } from "@/data/fahrschule/branches-data";
-import type { ClassModel } from "@/data/fahrschule/classes-data";
-import type { PaymentMethodModel } from '@/data/fahrschule/payment-methods-data';
-import type { TuvModel } from "@/data/fahrschule/tuv-data";
-
+import type { Branch } from '@/data/api/helper/fahrschule/branch';
+import type { ClassModel } from '@/data/api/helper/fahrschule/class';
+import type { PaymentMethod } from '../helper/fahrschule/payment-methods-data';
+import type { TuvModel } from '@/data/api/helper/fahrschule/tuv';
+import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import { AxiosResponse } from 'axios';
 
 // This is a hook that fetches data from the server and stores it in the store
 
 // GET BRANCHES
-export const fetchBranches = async () => {
-  const response = await branchesData.getAll();
-  const data: Branch[] = response.data;
-  return data;
+export const fetchBranches = async (): Promise<AxiosResponse<Branch[]>> => {
+  return await branchesData.getAll();
 };
 
 // GET CLASSES
-export const fetchClasses = async () => {
-  const response = await classesData.getAll();
-  const data: ClassModel[] = response.data;
-  return data;
+export const fetchClasses = async (): Promise<AxiosResponse<ClassModel[]>> => {
+  return await classesData.getAll();
 };
 
 // Get Payment Methods
-export const fetchPaymentMethods = async () => {
-  const response = await paymentMethodsData.getAll();
-  const data: PaymentMethodModel[] = response.data;
-  return data;
+export const fetchPaymentMethods = async (): Promise<
+  AxiosResponse<PaymentMethod[]>
+> => {
+  return await paymentMethodApiHelper.getAll();
 };
 
 // Get TUVs
-export const fetchTuvs = async () => {
-  const response = await tuvsData.getAll();
-  const data: TuvModel[] = response.data;
-  return data;
+export const fetchTuvs = async (): Promise<AxiosResponse<TuvModel[]>> => {
+  return await tuvsData.getAll();
+};
+
+// Get Training Course
+export const fetchTrainingCourse = async (): Promise<
+  AxiosResponse<TrainingCourseModel[]>
+> => {
+  return await trainingCourse.getAll();
 };

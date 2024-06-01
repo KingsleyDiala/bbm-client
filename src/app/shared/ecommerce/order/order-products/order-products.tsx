@@ -6,7 +6,7 @@ import Table, { HeaderCell } from '@/components/ui/table';
 import { Title, Text } from '@/components/ui/text';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTable } from '@/hooks/use-table';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import Spinner from '@/components/ui/spinner';
 
 const initialData = [
@@ -129,7 +129,7 @@ export const getColumns = ({ onDeleteItem }: Columns) => [
     width: 130,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-4">
-        <DeletePopover
+        <ActionPopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
           onClick={() => onDeleteItem(row.id)}

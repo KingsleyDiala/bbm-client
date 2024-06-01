@@ -9,9 +9,17 @@ export const routes = {
       update: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
     },
     fahrlehrer: '/fs-manager/fahrlehrer',
-    fahrzeuge: '/fs-manager/fahrzeuge',
     weiterbildung: '/fs-manager/weiterbildung',
-    kostentraeger: '/fs-manager/kostentraeger',
+    kostentraeger: {
+      index: '/fs-manager/kostentraeger',
+      create: '/fs-manager/kostentraeger/anlegen',
+      update: (id: string) => `/fs-manager/kostentraeger/${id}/bearbeiten`,
+    },
+    fahrzeuge: {
+      index: '/fs-manager/fahrzeuge',
+      create: '/fs-manager/fahrzeuge/anlegen',
+      update: (id: string) => `/fs-manager/fahrzeuge/${id}/bearbeiten`,
+    },
     pruefungsplaner: '/fs-manager/pruefungsplaner',
     kursplanner: {
       index: '/fs-manager/kursplanner',
@@ -45,8 +53,7 @@ export const routes = {
       tuv: {
         index: '/fs-manager/stammdaten/tuv',
         create: '/fs-manager/stammdaten/tuv/anlegen',
-        update: (id: string) =>
-          `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
+        update: (id: string) => `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
       },
     },
   },

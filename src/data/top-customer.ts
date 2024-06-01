@@ -21,7 +21,7 @@ export const topCustomers = [
     id: 'SE858',
     user: {
       name: 'Eleanor Tillman',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'jared_weimann57@yahoo.com',
@@ -37,7 +37,7 @@ export const topCustomers = [
     id: 'VP325',
     user: {
       name: 'Jack Rath',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'gloria_mohr@hotmail.com',
@@ -53,7 +53,7 @@ export const topCustomers = [
     id: 'EC639',
     user: {
       name: 'Dr. Terri Stracke',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'aliza.wiza29@gmail.com',
@@ -69,7 +69,7 @@ export const topCustomers = [
     id: 'MZ671',
     user: {
       name: 'Ms. Doreen Aufderhar',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'lurline.nienow45@yahoo.com',
@@ -85,7 +85,7 @@ export const topCustomers = [
     id: 'RG510',
     user: {
       name: 'Florence Hoeger',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'maiya_bailey@gmail.com',
@@ -101,7 +101,7 @@ export const topCustomers = [
     id: 'QS080',
     user: {
       name: 'Dr. Albert Beer',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'jarred_sipes@hotmail.com',
@@ -117,7 +117,7 @@ export const topCustomers = [
     id: 'UO154',
     user: {
       name: 'Sean Goyette',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'sigmund_zieme@yahoo.com',
@@ -133,7 +133,7 @@ export const topCustomers = [
     id: 'SO247',
     user: {
       name: 'Gregg Kling',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'mason_macejkovic@gmail.com',
@@ -149,7 +149,7 @@ export const topCustomers = [
     id: 'LR832',
     user: {
       name: 'Chelsea Thiel',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'abby.kemmer68@hotmail.com',
@@ -165,7 +165,7 @@ export const topCustomers = [
     id: 'ME262',
     user: {
       name: 'Virginia Schumm',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'royal.schinner79@hotmail.com',
@@ -181,7 +181,7 @@ export const topCustomers = [
     id: 'YP369',
     user: {
       name: 'Mrs. Opal Kuphal-Crist',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'doris_parisian@yahoo.com',
@@ -197,7 +197,7 @@ export const topCustomers = [
     id: 'ZK736',
     user: {
       name: 'Tanya Wintheiser',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'mina_hilpert@yahoo.com',
@@ -213,7 +213,7 @@ export const topCustomers = [
     id: 'NS479',
     user: {
       name: 'Lola Walter V',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'evie_deckow@gmail.com',
@@ -229,7 +229,7 @@ export const topCustomers = [
     id: 'DF799',
     user: {
       name: 'Ronnie Grant-Ruecker',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'clemmie_bergstrom@gmail.com',
@@ -245,7 +245,7 @@ export const topCustomers = [
     id: 'AZ892',
     user: {
       name: 'Fannie Hartmann',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'keith_herzog57@yahoo.com',
@@ -261,7 +261,7 @@ export const topCustomers = [
     id: 'GD668',
     user: {
       name: 'Robin Predovic',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'mabel_simonis@yahoo.com',
@@ -277,7 +277,7 @@ export const topCustomers = [
     id: 'JV552',
     user: {
       name: 'Krystal Leannon',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'korbin_kilback@gmail.com',
@@ -293,7 +293,7 @@ export const topCustomers = [
     id: 'XF349',
     user: {
       name: 'Rosemarie Ward',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'carolyne89@yahoo.com',
@@ -309,7 +309,7 @@ export const topCustomers = [
     id: 'YO167',
     user: {
       name: 'Hilda Yost',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'laurel36@hotmail.com',
@@ -325,7 +325,7 @@ export const topCustomers = [
     id: 'KR634',
     user: {
       name: 'Fernando Jacobs',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'diana.toy@yahoo.com',
@@ -341,7 +341,7 @@ export const topCustomers = [
     id: 'IO913',
     user: {
       name: 'Mr. Rene Tillman',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'cleveland_krajcik@gmail.com',
@@ -357,7 +357,7 @@ export const topCustomers = [
     id: 'ZT806',
     user: {
       name: 'Cesar Boyle',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'christa35@hotmail.com',
@@ -373,7 +373,7 @@ export const topCustomers = [
     id: 'XA924',
     user: {
       name: 'Louis Konopelski',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'kianna.kirlin@gmail.com',
@@ -389,7 +389,7 @@ export const topCustomers = [
     id: 'ZX753',
     user: {
       name: 'Terrell Gerhold',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'lincoln33@hotmail.com',
@@ -405,7 +405,7 @@ export const topCustomers = [
     id: 'ZQ170',
     user: {
       name: 'Cindy Kautzer',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'bradford_connelly@hotmail.com',
@@ -421,7 +421,7 @@ export const topCustomers = [
     id: 'AT987',
     user: {
       name: 'Jeanette Reinger-Heidenreich',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'quentin.crooks95@yahoo.com',
@@ -437,7 +437,7 @@ export const topCustomers = [
     id: 'YS387',
     user: {
       name: 'Derrick Quigley',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'trevion_armstrong21@hotmail.com',
@@ -453,7 +453,7 @@ export const topCustomers = [
     id: 'XS156',
     user: {
       name: 'Antonio Mills',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'rupert.senger36@hotmail.com',
@@ -469,7 +469,7 @@ export const topCustomers = [
     id: 'BB586',
     user: {
       name: 'Mike Pollich',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'ebba.hilpert@hotmail.com',
@@ -485,7 +485,7 @@ export const topCustomers = [
     id: 'MD300',
     user: {
       name: 'Danny Mayer',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'jeanne_mante88@gmail.com',
@@ -501,7 +501,7 @@ export const topCustomers = [
     id: 'HX568',
     user: {
       name: 'Darin Zemlak',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'raven.pfeffer85@gmail.com',
@@ -517,7 +517,7 @@ export const topCustomers = [
     id: 'FW578',
     user: {
       name: 'Courtney Kiehn Jr.',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'penelope_daniel46@hotmail.com',
@@ -533,7 +533,7 @@ export const topCustomers = [
     id: 'XD917',
     user: {
       name: 'Orlando Paucek',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'xavier97@gmail.com',
@@ -549,7 +549,7 @@ export const topCustomers = [
     id: 'KM192',
     user: {
       name: 'Mr. Bryant Friesen',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'elena85@yahoo.com',
@@ -565,7 +565,7 @@ export const topCustomers = [
     id: 'XG304',
     user: {
       name: 'Nicolas Braun',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'neha_bauch@gmail.com',
@@ -581,7 +581,7 @@ export const topCustomers = [
     id: 'DL448',
     user: {
       name: 'Dr. Beverly Ruecker',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'mary.kuhic54@hotmail.com',
@@ -597,7 +597,7 @@ export const topCustomers = [
     id: 'AG621',
     user: {
       name: 'Antonio Schiller',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'blaze91@yahoo.com',
@@ -613,7 +613,7 @@ export const topCustomers = [
     id: 'KT264',
     user: {
       name: 'Delores Kirlin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'jana.franecki83@yahoo.com',
@@ -629,7 +629,7 @@ export const topCustomers = [
     id: 'GB499',
     user: {
       name: 'Angela Turner',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'sammy68@hotmail.com',
@@ -645,7 +645,7 @@ export const topCustomers = [
     id: 'JO416',
     user: {
       name: 'Brandon Schowalter Jr.',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'alfonso59@gmail.com',
@@ -661,7 +661,7 @@ export const topCustomers = [
     id: 'NV809',
     user: {
       name: 'Mr. Earl Hickle I',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'mable_effertz@hotmail.com',
@@ -677,7 +677,7 @@ export const topCustomers = [
     id: 'WI287',
     user: {
       name: 'Ruby Carter',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'pansy_jacobson20@gmail.com',
@@ -693,7 +693,7 @@ export const topCustomers = [
     id: 'CY204',
     user: {
       name: 'Dr. Dora Robel',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'jordyn84@gmail.com',
@@ -709,7 +709,7 @@ export const topCustomers = [
     id: 'RX059',
     user: {
       name: 'Wade Barrows',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'pattie_walker@hotmail.com',
@@ -725,7 +725,7 @@ export const topCustomers = [
     id: 'GM408',
     user: {
       name: 'Guadalupe Monahan-Berge',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'chelsey29@yahoo.com',
@@ -741,7 +741,7 @@ export const topCustomers = [
     id: 'VC997',
     user: {
       name: 'Rogelio Braun',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'paxton_casper6@yahoo.com',
@@ -757,7 +757,7 @@ export const topCustomers = [
     id: 'BJ077',
     user: {
       name: 'Kathy Fay',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'richmond_jacobson@gmail.com',
@@ -773,7 +773,7 @@ export const topCustomers = [
     id: 'PR635',
     user: {
       name: 'Stacey Smitham',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'marielle_hessel51@gmail.com',
@@ -789,7 +789,7 @@ export const topCustomers = [
     id: 'TA962',
     user: {
       name: 'Esther Johns',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'ozella26@hotmail.com',
@@ -805,7 +805,7 @@ export const topCustomers = [
     id: 'SC719',
     user: {
       name: 'Irene Hamill',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
       email: 'eda.rau48@yahoo.com',

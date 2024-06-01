@@ -12,7 +12,7 @@ import { RiMoneyEuroCircleFill } from 'react-icons/ri';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useMutation } from 'react-query';
 import toast from 'react-hot-toast';
-import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
+import { paymentMethodApiHelper } from '@/data/api/helper/fahrschule/payment-methods-data';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
@@ -20,7 +20,7 @@ export default function PaymentMethodView() {
   const isLoading = store.isPaymentMethodLoading;
 
   // Use to make api post request to crate new class
-  const mutate = useMutation(paymentMethodsData.update, {
+  const mutate = useMutation(paymentMethodApiHelper.update, {
     onSuccess: (data) => {
       store.updatePaymentMethod(data?.data);
       toast.success(
@@ -81,7 +81,7 @@ export default function PaymentMethodView() {
                 handleSwitch({ id: method.id, is_active: prev.target.checked })
               }
               variant="flat"
-              checked={method.isActive}
+              checked={method.is_active}
             />
           </div>
         ))}
@@ -121,16 +121,18 @@ function HorizontalFormBlockWrapper({
 }
 
 const getIcons = (name: string) => {
-  switch (name) {
-    case 'PayPal':
+  switch (name?.toLowerCase()) {
+    case 'paypal':
       return <SlPaypal className="h-6 w-6" />;
-    case 'Cash':
+    case 'bargeld (kasse)':
       return <FaCashRegister className="h-6 w-6" />;
-    case 'Bank Transfer':
+    case 'banküberweisung':
       return <BsBank className="h-6 w-6" />;
-    case 'Credit Card':
+    case 'karte (kasse)':
       return <BsCreditCard className="h-6 w-6" />;
-    case 'Invoice':
+    case 'kreditkarte':
+      return <BsCreditCard className="h-6 w-6" />;
+    case 'Rechnung':
       return <FaFileInvoiceDollar className="h-6 w-6" />;
     default:
       return <RiMoneyEuroCircleFill className="h-6 w-6" />;

@@ -41,6 +41,7 @@ export interface DatePickerProps<selectsRange extends boolean | undefined>
   selectsRange?: selectsRange;
   /** Pass input props to style input */
   inputProps?: InputProps;
+  error?: string;
 }
 
 export const DatePicker = ({
@@ -52,11 +53,13 @@ export const DatePicker = ({
   onCalendarClose,
   inputProps,
   calendarClassName,
+  error,
   ...props
 }: DatePickerProps<boolean>) => {
   const [isCalenderOpen, setIsCalenderOpen] = useState(false);
   const handleCalenderOpen = () => setIsCalenderOpen(true);
   const handleCalenderClose = () => setIsCalenderOpen(false);
+
   return (
     <div
       className={cn(
@@ -67,6 +70,7 @@ export const DatePicker = ({
         customInput={
           customInput || (
             <Input
+              error={error}
               prefix={<PiCalendarBlank className="h-5 w-5 text-gray-500" />}
               suffix={
                 <PiCaretDownBold

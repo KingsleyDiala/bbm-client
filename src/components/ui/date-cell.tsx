@@ -15,13 +15,13 @@ export default function DateCell({
   className,
   timeClassName,
   dateClassName,
-  dateFormat = 'MMMM D, YYYY',
-  timeFormat = 'h:mm A',
+  dateFormat = 'DD. MMMM YYYY',
+  timeFormat = 'HH:mm',
 }: DateCellProps) {
   return (
     <div className={cn(className, 'grid gap-1')}>
       <time
-        dateTime={formatDate(date, 'YYYY-MM-DD')}
+        dateTime={formatDate(date, 'DD. MMMM YYYY')}
         className={cn('font-medium text-gray-700', dateClassName)}
       >
         {formatDate(date, dateFormat)}
@@ -30,7 +30,7 @@ export default function DateCell({
         dateTime={formatDate(date, 'HH:mm:ss')}
         className={cn('text-[13px] text-gray-500', timeClassName)}
       >
-        {formatDate(date, timeFormat)}
+        {formatDate(date, timeFormat)} Uhr
       </time>
     </div>
   );

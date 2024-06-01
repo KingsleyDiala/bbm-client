@@ -7,7 +7,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import {
   PiMotorcycleFill,
   PiPoliceCarDuotone,
@@ -17,14 +17,13 @@ import {
 import { FaTractor } from 'react-icons/fa6';
 import { IoIosSchool } from 'react-icons/io';
 import { GiSailboat, GiCarWheel } from 'react-icons/gi';
-import { TbDrone } from "react-icons/tb";
-import { TbCertificate } from "react-icons/tb";
+import { TbDrone } from 'react-icons/tb';
+import { TbCertificate } from 'react-icons/tb';
 
 const statusColors = {
   false: '',
   true: 'success',
 } as { [key: string]: string };
-
 
 type Columns = {
   data: any[];
@@ -80,7 +79,7 @@ const getIcon = (category: string) => {
         <GiCarWheel className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
       );
   }
-}
+};
 
 export const getColumns = ({
   data,
@@ -210,7 +209,7 @@ export const getColumns = ({
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete Class`}
           description={`Are you sure you want to delete this class?`}
           // @ts-ignore

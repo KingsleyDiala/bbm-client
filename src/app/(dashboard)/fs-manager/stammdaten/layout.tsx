@@ -3,10 +3,10 @@
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import MasterPageNavigation from '@/app/shared/stammdaten/master-page-navigation';
-import { branchesData } from '@/data/fahrschule/branches-data';
-import { classesData } from '@/data/fahrschule/classes-data';
-import { paymentMethodsData } from '@/data/fahrschule/payment-methods-data';
-import { tuvsData } from '@/data/fahrschule/tuv-data';
+import { branchesData } from '@/data/api/helper/fahrschule/branch';
+import { classesData } from '@/data/api/helper/fahrschule/class';
+import { paymentMethodApiHelper } from '@/data/api/helper/fahrschule/payment-methods-data';
+import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassesStore from 'store/fs-manager/stammdaten/class-store';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
@@ -74,7 +74,7 @@ export default function MasterPageLayout({
 
   async function fetchPaymentMethods() {
     store.setIsBranchLoading(true);
-    await paymentMethodsData
+    await paymentMethodApiHelper
       .getAll()
       .then((response) => {
         paymentMethodsStore.setPaymentMethods(response.data);

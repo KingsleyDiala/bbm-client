@@ -11,7 +11,7 @@ import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
-import { tuvsData } from '@/data/fahrschule/tuv-data';
+import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';

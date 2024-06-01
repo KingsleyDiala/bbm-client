@@ -1,23 +1,21 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
-import { useModal } from '@/app/shared/modal-views/use-modal';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import Footer from './components/footer';
 import StudentDetailsBody from './components/body';
 import StudentDetailsHeader from './components/header';
-import { useClickAway } from '@/hooks/use-click-away';
 
 const StudentDetailView = () => {
-  const { openModal, closeModal } = useModal();
+  const { openModal } = useCustomModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
 
   useEffect(() => {
     if (
-      (pathname as string) ===
-      routes.fsManager.fahrschueler.details(params['id'] as string)
+      (pathname as string) === routes.fsManager.fahrschueler.details(params['id'] as string)
     ) {
       setShouldOpenModal(true);
     } else {
@@ -28,36 +26,28 @@ const StudentDetailView = () => {
   useEffect(() => {
     if (shouldOpenModal) {
       openModal({
-        view: <View closeModal={closeModal} />,
-        customSize: '1720px',
+        view: <View />,
+        size: '5xl',
+        className: 'max-w-[1710px]',
+        isDismissible: false,
       });
     }
-  }, [params, shouldOpenModal]);
+  }, [shouldOpenModal]);
 
   return null;
 };
 
 export default StudentDetailView;
 
-function View({ closeModal }: { closeModal: () => void }) {
-  const router = useRouter();
-  const ref = useRef(null);
-
-  useClickAway(ref, () => {
-    // Go back to previous route
-    router.push(routes.fsManager.fahrschueler.index);
-  });
+function View() {
 
   return (
-    <>
       <div
-        ref={ref}
-        className=" h-[90vh] min-h-[800px] w-[100%] px-[2%] py-[10px]"
+        className=" h-[86vh] relative min-h-[800px] w-[100%] px-[5px]"
       >
         <StudentDetailsHeader />
-        <StudentDetailsBody closeModal={closeModal} />
+        <StudentDetailsBody />
         <Footer />
       </div>
-    </>
   );
 }

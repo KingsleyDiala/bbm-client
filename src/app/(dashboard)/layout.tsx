@@ -15,6 +15,8 @@ import { setAuthorization } from '@/utils/api-core';
 import { externalAPI } from '@/utils/api';
 import { useEffect } from 'react';
 
+import OtherPagesLayout from '../(other-pages)/layout';
+
 export default function DefaultLayout({
   children,
 }: {
@@ -70,15 +72,19 @@ export default function DefaultLayout({
     setAuthorization(session?.user?.apiToken);
   }
 
-  if (layout === LAYOUT_OPTIONS.HELIUM) {
+  if (layout === LAYOUT_OPTIONS.HELIUM && session?.user) {
     return <HeliumLayout>{children}</HeliumLayout>;
   }
-  if (layout === LAYOUT_OPTIONS.LITHIUM) {
+  if (layout === LAYOUT_OPTIONS.LITHIUM && session?.user) {
     return <LithiumLayout>{children}</LithiumLayout>;
   }
-  if (layout === LAYOUT_OPTIONS.BERYLLIUM) {
+  if (layout === LAYOUT_OPTIONS.BERYLLIUM && session?.user) {
     return <BerylLiumLayout>{children}</BerylLiumLayout>;
   }
 
-  return <HydrogenLayout>{children}</HydrogenLayout>;
+  if (session?.user) {
+    return <HydrogenLayout>{children}</HydrogenLayout>;
+  } else {
+    return <OtherPagesLayout>{children}</OtherPagesLayout>;
+  }
 }

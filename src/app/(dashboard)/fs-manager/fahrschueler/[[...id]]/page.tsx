@@ -6,8 +6,7 @@ import { setAuthorization } from '@/utils/api-core';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 import StudentDetailView from '../details';
-import CreateStudentModal from '../create';
-import EditStudentModal from '../edit';
+import CreateEditStudentModal from '../create-edit';
 
 
 export const metadata = {
@@ -15,7 +14,7 @@ export const metadata = {
 };
 
 const pageHeader = {
-  title: 'Students',
+  title: 'Fahrschüler',
   breadcrumb: [
     {
       name: 'Apps',
@@ -41,12 +40,11 @@ export default async function FahrschuelerPage() {
       breadcrumb={pageHeader.breadcrumb}
       data={invoiceData}
       fileName="students_data"
-      header="ID,Name,Email,Amount,Status,Created, Balance"
+      header="ID,Name,Email,Amount,Status,Created,Balance"
     >
       <StudentsTable />
       <StudentDetailView />
-      <CreateStudentModal />
-      <EditStudentModal />
+      <CreateEditStudentModal />
     </TableLayout>
   );
 }

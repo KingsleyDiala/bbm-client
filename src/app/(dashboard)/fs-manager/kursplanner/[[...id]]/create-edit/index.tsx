@@ -49,9 +49,9 @@ const CreateCourseModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({ view: <View /> });
+      openModal({ view: <View />, size: '2xl' });
     } else if (shouldOpenEditModal && course) {
-      openModal({ view: <View course={course} /> });
+      openModal({ view: <View course={course} />, size: '2xl' });
     };
 
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.courses]);

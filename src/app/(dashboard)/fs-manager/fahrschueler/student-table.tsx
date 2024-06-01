@@ -9,9 +9,12 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
 import { invoiceData } from '@/data/invoice-data';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
+import studentApi from '@/data/api/fs-manager/students-data';
+import toast from 'react-hot-toast';
+
 // Dynamic imports
 const FilterElement = dynamic(
   () => import('@/app/shared/student/student-list/filter-element'),
@@ -33,11 +36,7 @@ export default function StudentsTable() {
       students.forEach((student: any) => {
         // Random number to 35
         const random = Math.floor(Math.random() * 35 + 1);
-        student.amount = invoiceData[random].amount;
         student.avatar = invoiceData[random].avatar;
-        student.status = invoiceData[random].status;
-        student.class = 'B';
-        student.name = student.firstName + ' ' + student.lastName;
       });
     }
   }, [loading]);
@@ -46,7 +45,7 @@ export default function StudentsTable() {
     return (
       <div className="flex h-[80%] w-full items-center justify-center gap-5">
         <LoadingSpinner />
-        <p>Loading students...</p>
+        <p>Lädt...</p>
       </div>
     );
   }
@@ -63,33 +62,40 @@ export default function StudentsTable() {
     );
   }
 
-  return (
-    <>
-      <StudentsList data={students} />
-    </>
-  );
+  return <>{students && <StudentsList students={students} />}</>;
+}
+export interface IFilterState {
+  balance: [string, string];
+  registration_date: [Date | null, Date | null];
+  dueDate: [Date | null, Date | null];
+  status: string[];
+  archiveStatus: string;
+  branch: string;
 }
 
-const filterState = {
-  amount: ['', ''],
-  createdAt: [null, null],
+const filterState: IFilterState = {
+  balance: ['', ''],
+  registration_date: [null, null],
   dueDate: [null, null],
-  status: '',
+  status: [],
+  archiveStatus: '',
+  branch: '',
 };
 
-function StudentsList({ data }: { data: StudentType[] }) {
-  const [pageSize, setPageSize] = useState(25);
+interface IStudentList {
+  students: Student[];
+}
 
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
+const StudentsList: React.FC<IStudentList> = ({ students }) => {
+  const store = useStudentStore();
 
-  const onDeleteItem = useCallback((id: string) => {
-    handleDelete(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [pageSize, setPageSize] = useState<number>(25);
+  const [showArchive, setShowArchive] = useState<boolean>(true);
+  const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden');
+  // @ts-ignore
+  const [studentList, setStudentList] = useState<Student[]>(
+    students.filter((student) => student?.archived_at === null) || []
+  );
 
   const {
     isLoading,
@@ -110,18 +116,104 @@ function StudentsList({ data }: { data: StudentType[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(studentList, pageSize, filterState);
+
+  const onHeaderCellClick = (value: string) => ({
+    onClick: () => {
+      handleSort(value);
+    },
+  });
+
+  const onShowArchived = useCallback(() => {
+    setStudentList(students.filter((student) => student?.archived_at !== null));
+  }, []);
+
+  const onHideArchived = useCallback(() => {
+    setStudentList(students.filter((student) => student?.archived_at === null));
+  }, []);
+
+  // Hides archived students
+  const onBlendOutArchive = useCallback(() => {
+    localStorage.setItem(
+      'student-table-filter',
+      JSON.stringify({ archiveStatus: 'Ausblenden' })
+    );
+    setArchiveStatus('Ausblenden');
+    setStudentList(students.filter((student) => student?.archived_at === null));
+    setShowArchive(false);
+  }, []);
+
+  // Shows archived students
+  const onBlendInArchive = useCallback(() => {
+    localStorage.setItem(
+      'student-table-filter',
+      JSON.stringify({ archiveStatus: 'Einblenden' })
+    );
+    setArchiveStatus('Einblenden');
+    setStudentList(students);
+    setShowArchive(true);
+  }, []);
+
+  const onArchiveItem = useCallback(async (id: string) => {
+    try {
+      const response = await studentApi.update({
+        id,
+        archived_at: new Date().toISOString() as unknown as Date,
+        status: 'Archiviert',
+      });
+      store.updateStudent(response.data);
+      // Filter out the archived student from the list
+      tableData.filter((student) => student.id !== id);
+      toast.success('Schüler erfolgreich archiviert');
+    } catch (error) {
+      toast.error('Fehler beim Archivieren des Schülers');
+    }
+  }, []);
+
+  const onRestoreItem = useCallback(async (id: string) => {
+    try {
+      const response = await studentApi.update({
+        id,
+        archived_at: null as unknown as Date,
+        status: 'Aktiv',
+      });
+      store.updateStudent(response.data);
+      // Remove the student from the list
+      tableData.filter((student) => student.id !== id);
+      toast.success('Schüler erfolgreich wiederhergestellt');
+    } catch (error) {
+      toast.error('Fehler beim Wiederherstellen des Schülers');
+    }
+  }, []);
+
+  const onDeleteItem = useCallback(async (id: string) => {
+    try {
+      await studentApi.update({
+        id,
+        deleted_at: new Date().toISOString() as unknown as Date,
+      });
+      store.removeStudent(id);
+      handleDelete(id);
+      toast.success('Schüler gelöscht');
+    } catch (error) {
+      toast.error('Fehler beim Löschen des Schülers');
+      console.error(error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const columns = React.useMemo(
     () =>
       getColumns({
-        data,
+        students,
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,
         onChecked: handleRowSelect,
         handleSelectAll,
+        onArchiveItem,
+        onRestoreItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -132,6 +224,8 @@ function StudentsList({ data }: { data: StudentType[] }) {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      onArchiveItem,
+      onRestoreItem,
     ]
   );
 
@@ -169,10 +263,16 @@ function StudentsList({ data }: { data: StudentType[] }) {
         }}
         filterElement={
           <FilterElement
+            onHideArchive={onHideArchived}
+            onShowArchive={onShowArchived}
             isFiltered={isFiltered}
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
+            showArchive={showArchive}
+            onBlendInArchive={onBlendInArchive}
+            onBlendOutArchive={onBlendOutArchive}
+            archiveStatus={archiveStatus}
           />
         }
         tableFooter={
@@ -184,8 +284,8 @@ function StudentsList({ data }: { data: StudentType[] }) {
             }}
           >
             <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Re-send {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Invoices' : 'Invoice'}{' '}
+              Erneut senden {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
             </Button>
           </TableFooter>
         }
@@ -193,4 +293,4 @@ function StudentsList({ data }: { data: StudentType[] }) {
       />
     </>
   );
-}
+};

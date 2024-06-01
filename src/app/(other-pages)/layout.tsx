@@ -16,7 +16,7 @@ export default function OtherPagesLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { back } = useRouter();
+  const { push } = useRouter();
   const pathName = usePathname();
   let notIn = !ignoreBackButtonRoutes.includes(pathName);
   return (
@@ -42,9 +42,9 @@ export default function OtherPagesLayout({
               variant="outline"
               size="sm"
               className="md:h-10 md:px-4 md:text-base"
-              onClick={() => back()}
+              onClick={() => push(routes.auth.signIn)}
             >
-              Go to home
+              Einloggen
             </Button>
           )}
         </div>

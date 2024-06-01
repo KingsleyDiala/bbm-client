@@ -13,7 +13,7 @@ import { addTuvInput, addTuvSchema } from '@/utils/validators/tuv-schema';
 import { Switch } from '@/components/ui/switch';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { useMutation } from 'react-query';
-import { tuvsData } from '@/data/fahrschule/tuv-data';
+import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 

@@ -12,11 +12,11 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 import { MdClass } from 'react-icons/md';
 
 function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
+  switch (status?.toLowerCase()) {
     case 'demnächst':
       return (
         <div className="flex items-center">
@@ -214,19 +214,31 @@ export const getColumns = ({
             </Link>
           </Tooltip>
         )}
-        <DeletePopover
+        <ActionPopover
           variant="info"
           title={`Kurs Info`}
           description={`${row.description || 'Keine Kursbeschreibung.'}.`}
           onClick={() => null}
         />
-        <DeletePopover
+        <ActionPopover
           variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={row.status === 'Archiviert' ? `Kurs wiederherstellen` : `Kurs archivieren`}
-          description={row.status === 'Archiviert' ? `Dieser Kurs ${row.id} wird wiederhergestellt.` : `Dieser Kurs ${row.id} wird archiviert.`}
-          onClick={row.status === 'Archiviert' ? () => onRestoreItem(row.id) : () => onArchiveItem(row.id)}
+          title={
+            row.status === 'Archiviert'
+              ? `Kurs wiederherstellen`
+              : `Kurs archivieren`
+          }
+          description={
+            row.status === 'Archiviert'
+              ? `Dieser Kurs ${row.id} wird wiederhergestellt.`
+              : `Dieser Kurs ${row.id} wird archiviert.`
+          }
+          onClick={
+            row.status === 'Archiviert'
+              ? () => onRestoreItem(row.id)
+              : () => onArchiveItem(row.id)
+          }
         />
-        <DeletePopover
+        <ActionPopover
           title={`Kurs löschen`}
           description={`Dieser Kurs ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
           onClick={() => onDeleteItem(row.id)}

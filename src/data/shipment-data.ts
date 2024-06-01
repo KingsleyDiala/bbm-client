@@ -68,13 +68,13 @@ export const shipmentData = [
     date: '2018-06-08T23:09:12.576Z',
     sender: {
       name: 'Tracy Rempel',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Priscilla Price',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -89,13 +89,13 @@ export const shipmentData = [
     date: '2021-08-23T01:40:25.825Z',
     sender: {
       name: 'Nelson Toy',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Wesley Gulgowski-Hayes',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -110,13 +110,13 @@ export const shipmentData = [
     date: '2018-12-12T14:11:29.183Z',
     sender: {
       name: 'Cristina Waelchi',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Owen Stokes',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -131,13 +131,13 @@ export const shipmentData = [
     date: '2021-07-08T18:04:03.850Z',
     sender: {
       name: 'Carole Bogan',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Billie Nienow',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -152,13 +152,13 @@ export const shipmentData = [
     date: '2022-12-28T05:29:57.101Z',
     sender: {
       name: 'Marian Will',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Nicholas Carter',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -173,13 +173,13 @@ export const shipmentData = [
     date: '2022-03-22T18:34:46.584Z',
     sender: {
       name: 'Kristen Kirlin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Audrey Conroy',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -194,13 +194,13 @@ export const shipmentData = [
     date: '2022-04-28T00:43:49.934Z',
     sender: {
       name: 'Kim Nicolas',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Randolph Heller',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -215,13 +215,13 @@ export const shipmentData = [
     date: '2018-01-30T08:52:47.969Z',
     sender: {
       name: 'Jaime Murazik',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Annette Hyatt',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -236,13 +236,13 @@ export const shipmentData = [
     date: '2021-12-03T10:40:20.654Z',
     sender: {
       name: 'Kathy Zemlak',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Gwen Bernier',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -257,13 +257,13 @@ export const shipmentData = [
     date: '2021-09-01T19:33:23.836Z',
     sender: {
       name: 'Mr. Luis Schmeler-Legros',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Noel Funk',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -278,13 +278,13 @@ export const shipmentData = [
     date: '2018-12-17T02:29:56.581Z',
     sender: {
       name: 'Laurie Beer',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'James Welch',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -299,13 +299,13 @@ export const shipmentData = [
     date: '2018-11-12T19:24:31.825Z',
     sender: {
       name: 'Cheryl Corkery',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Mr. Kyle Pfeffer',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -320,13 +320,13 @@ export const shipmentData = [
     date: '2019-07-21T21:25:28.867Z',
     sender: {
       name: 'Bennie Weber',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Arnold Leannon',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -341,13 +341,13 @@ export const shipmentData = [
     date: '2018-07-19T00:17:13.182Z',
     sender: {
       name: 'Moses Bashirian',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Dr. Darlene Roberts',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -362,13 +362,13 @@ export const shipmentData = [
     date: '2019-09-27T03:37:39.519Z',
     sender: {
       name: 'Beulah Rohan',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Arthur Goyette',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -383,13 +383,13 @@ export const shipmentData = [
     date: '2020-10-05T04:42:12.119Z',
     sender: {
       name: 'Kelli Pfannerstill',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Dr. Christopher Baumbach',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -404,13 +404,13 @@ export const shipmentData = [
     date: '2018-02-16T16:28:23.890Z',
     sender: {
       name: 'Terry Kautzer',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Alfredo Cruickshank',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -425,13 +425,13 @@ export const shipmentData = [
     date: '2022-08-12T19:29:25.633Z',
     sender: {
       name: 'Marco Koss',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Mario Howe',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -446,13 +446,13 @@ export const shipmentData = [
     date: '2018-06-21T09:13:03.760Z',
     sender: {
       name: 'Eugene Feest',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Sue Lind',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -467,13 +467,13 @@ export const shipmentData = [
     date: '2021-11-05T23:53:38.522Z',
     sender: {
       name: 'Pat Bruen',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Ted Ortiz',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -488,13 +488,13 @@ export const shipmentData = [
     date: '2018-04-17T14:57:41.296Z',
     sender: {
       name: 'Carole Price',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Donnie Medhurst DVM',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -509,13 +509,13 @@ export const shipmentData = [
     date: '2021-10-22T13:49:10.836Z',
     sender: {
       name: 'Gilbert McKenzie',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Kristen Legros',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -530,13 +530,13 @@ export const shipmentData = [
     date: '2023-07-29T06:31:45.685Z',
     sender: {
       name: 'Muriel Gorczany',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Wilfred Larson',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -551,13 +551,13 @@ export const shipmentData = [
     date: '2021-08-23T11:30:13.169Z',
     sender: {
       name: 'Lela Powlowski',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Dora Bradtke',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -572,13 +572,13 @@ export const shipmentData = [
     date: '2020-05-28T08:50:59.653Z',
     sender: {
       name: 'Ginger Effertz',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Janis Schiller',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -593,13 +593,13 @@ export const shipmentData = [
     date: '2021-03-30T17:06:03.915Z',
     sender: {
       name: 'Ross Conroy',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Hugo Bernier',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -614,13 +614,13 @@ export const shipmentData = [
     date: '2020-09-22T06:11:18.537Z',
     sender: {
       name: 'Sonja Cummings',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Bradford Marks',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -635,13 +635,13 @@ export const shipmentData = [
     date: '2023-01-23T19:53:33.091Z',
     sender: {
       name: 'Curtis Von',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Victor Simonis',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -656,13 +656,13 @@ export const shipmentData = [
     date: '2021-10-10T20:35:33.877Z',
     sender: {
       name: 'Nelson Effertz',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Mindy Hudson',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -677,13 +677,13 @@ export const shipmentData = [
     date: '2023-07-06T21:50:53.765Z',
     sender: {
       name: 'Sherman Kassulke',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Nina Leffler',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -698,13 +698,13 @@ export const shipmentData = [
     date: '2022-07-19T05:29:14.343Z',
     sender: {
       name: 'Keith Langworth',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Mr. Gene Stamm',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -719,13 +719,13 @@ export const shipmentData = [
     date: '2020-02-16T09:28:20.711Z',
     sender: {
       name: 'Willard Jones',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Antonia Feest',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -740,13 +740,13 @@ export const shipmentData = [
     date: '2018-08-27T10:58:54.073Z',
     sender: {
       name: 'Roderick Prohaska-Mosciski MD',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Trevor Beer I',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -761,13 +761,13 @@ export const shipmentData = [
     date: '2023-08-06T19:53:11.228Z',
     sender: {
       name: 'Neil Kshlerin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Mr. Leroy Lakin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -782,13 +782,13 @@ export const shipmentData = [
     date: '2021-08-18T10:15:27.413Z',
     sender: {
       name: 'Susan Pouros',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Frances Bins II',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -803,13 +803,13 @@ export const shipmentData = [
     date: '2021-09-30T20:23:11.357Z',
     sender: {
       name: 'Tabitha Weimann',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Gilbert Murazik',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -824,13 +824,13 @@ export const shipmentData = [
     date: '2018-08-15T01:15:48.050Z',
     sender: {
       name: 'Erick Metz',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Alfonso Fisher',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -845,13 +845,13 @@ export const shipmentData = [
     date: '2018-02-18T04:47:08.085Z',
     sender: {
       name: 'Orville Collier',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Kristy Koelpin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -866,13 +866,13 @@ export const shipmentData = [
     date: '2023-06-19T05:50:06.232Z',
     sender: {
       name: 'Sophia Powlowski',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Zachary Huels',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -887,13 +887,13 @@ export const shipmentData = [
     date: '2021-05-08T19:55:02.746Z',
     sender: {
       name: 'Mr. Eduardo Turner-Wiza',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Candace Baumbach',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -908,13 +908,13 @@ export const shipmentData = [
     date: '2023-07-28T14:51:46.161Z',
     sender: {
       name: 'Heidi Schultz',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Julia Johnston',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -929,13 +929,13 @@ export const shipmentData = [
     date: '2018-07-29T02:45:40.989Z',
     sender: {
       name: 'Mr. Joshua Kuhic',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Delbert King DVM',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -950,13 +950,13 @@ export const shipmentData = [
     date: '2019-03-30T19:51:45.881Z',
     sender: {
       name: 'Frederick Walker',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Dr. Ronnie Champlin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -971,13 +971,13 @@ export const shipmentData = [
     date: '2020-11-02T12:23:52.088Z',
     sender: {
       name: 'Amos Dibbert-Ebert',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Gwen Stokes',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -992,13 +992,13 @@ export const shipmentData = [
     date: '2020-01-15T17:41:49.349Z',
     sender: {
       name: 'Susan Cormier',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'James Rippin',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -1013,13 +1013,13 @@ export const shipmentData = [
     date: '2022-11-27T06:12:10.751Z',
     sender: {
       name: 'Dr. Gregory Sipes',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Ms. Connie Johnson',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -1034,13 +1034,13 @@ export const shipmentData = [
     date: '2018-06-21T20:50:43.930Z',
     sender: {
       name: 'Mr. Homer Ernser',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Erik Toy',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -1055,13 +1055,13 @@ export const shipmentData = [
     date: '2018-12-20T23:18:52.052Z',
     sender: {
       name: "Jesse O'Connell",
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Bonnie Breitenberg-Upton',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -1076,13 +1076,13 @@ export const shipmentData = [
     date: '2019-08-06T21:55:27.098Z',
     sender: {
       name: 'Marcus Rogahn',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Stacy Gulgowski',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
@@ -1097,13 +1097,13 @@ export const shipmentData = [
     date: '2023-02-15T02:39:05.012Z',
     sender: {
       name: 'Roger Barton',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },
     receiver: {
       name: 'Natalie Jakubowski',
-      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+      avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
         avatarIds
       )}.webp`,
     },

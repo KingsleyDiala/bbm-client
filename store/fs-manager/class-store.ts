@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ClassModel } from '@/data/fahrschule/classes-data';
+import { ClassModel } from '@/data/api/helper/fahrschule/class';
 
 interface ClassStoreState {
   classes: ClassModel[];

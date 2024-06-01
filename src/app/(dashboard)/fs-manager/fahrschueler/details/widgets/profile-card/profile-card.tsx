@@ -5,31 +5,30 @@ import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { useRouter } from 'next/navigation';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
 import Link from 'next/link';
 
 const ProfileCard = ({
-  buttonAction,
   student,
 }: {
-  buttonAction: () => void;
-  student: StudentType | undefined;
+  student: Student | undefined;
 }) => {
   const router = useRouter();
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-200 dark:text-gray-800">
       <Avatar
-        src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp"
+        // @ts-ignore
+        src={student?.avatar}
         name="Profile Image"
         customSize={130}
         className="h-[70px] w-[70px]"
       />
       <div className="flex flex-col gap-2 text-center">
         <h3 className="text-2xl font-bold">
-          {student?.firstName + ' ' + student?.lastName}
+          {student?.first_name + ' ' + student?.last_name}
         </h3>
         <p className="text-sm">ID: {student?.id}</p>
-        <h5 className="text-sm">Driving Student</h5>
+        <h5 className="text-sm">Fahrschüler</h5>
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
@@ -75,11 +74,10 @@ const ProfileCard = ({
       <Button
         onClick={() => {
           router.push(routes.fsManager.fahrschueler.update(`${student?.id}`));
-          buttonAction();
         }}
         className="mt-5 w-[70%]"
       >
-        Edit Student
+        Schüler bearbeiten
       </Button>
     </div>
   );

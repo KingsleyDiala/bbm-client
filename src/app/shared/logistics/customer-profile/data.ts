@@ -9,7 +9,7 @@ import TurtleIcon from '@/components/icons/turtle';
 import ShipWithContainer from '@/components/icons/ship-with-container';
 
 export const customer = {
-  avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-${getRandomArrayElement(
+  avatar: `https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-${getRandomArrayElement(
     avatarIds
   )}.png`,
   name: 'Irene Powlowski',

@@ -132,7 +132,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Fahrzeuge',
-            href: routes.fsManager.fahrzeuge,
+            href: routes.fsManager.fahrzeuge.index,
           },
           {
             name: 'Weiterbildung',
@@ -140,7 +140,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Kostenträger',
-            href: routes.fsManager.kostentraeger,
+            href: routes.fsManager.kostentraeger.index,
           },
           {
             name: 'Prüfungsplaner',

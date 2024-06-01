@@ -12,10 +12,11 @@ import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
+import cn from '@/utils/class-names';
 
 function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
+  switch (status?.toLowerCase()) {
     case 'pending':
       return (
         <div className="flex items-center">
@@ -23,7 +24,7 @@ function getStatusBadge(status: string) {
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
       );
-    case 'paid':
+    case 'aktiv':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
@@ -47,24 +48,88 @@ function getStatusBadge(status: string) {
   }
 }
 
+function getBalanceBadge(value: string) {
+  // Round the amount to 2 decimal places
+  const amount: any = parseFloat(value).toFixed(2);
+
+  switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
+    case 'plus':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-green-dark">€ {amount}</Text>
+        </div>
+      );
+    case 'overdue':
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-red-dark">€ {amount}</Text>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex items-center">
+          <Text className="ms-2 font-medium text-gray-600">€ {amount}</Text>
+        </div>
+      );
+  }
+}
+
+function GetStatusBadge(status: string) {
+  switch (status.toLowerCase()) {
+    case 'neu':
+      return (
+        <Badge
+          color="success"
+          variant="outline"
+          size="sm"
+          className={cn(
+            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+          )}
+        >
+          {status}
+        </Badge>
+      );
+    default:
+      return (
+        <Badge
+          color="danger"
+          variant="flat"
+          size="sm"
+          className={cn(
+            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
+            'bg-opacity-50'
+          )}
+        >
+          {status}
+        </Badge>
+      );
+  }
+}
+
 type Columns = {
-  data: any[];
+  students: any[];
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
   onDeleteItem: (id: string) => void;
+  onArchiveItem: (id: string) => void;
+  onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
 };
 
 export const getColumns = ({
-  data,
+  students,
   sortConfig,
   checkedItems,
   onDeleteItem,
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  onArchiveItem,
+  onRestoreItem,
 }: Columns) => [
   {
     title: (
@@ -72,7 +137,7 @@ export const getColumns = ({
         <Checkbox
           title={'Select All'}
           onChange={handleSelectAll}
-          checked={checkedItems.length === data.length}
+          checked={checkedItems.length === students.length}
           className="cursor-pointer"
         />
       </div>
@@ -91,82 +156,88 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Student" />,
+    title: <HeaderCell title="Schüler ID" />,
+    dataIndex: 'id',
+    key: 'id',
+    width: 120,
+    render: (id: string) => `#${id}`,
+  },
+  {
+    title: <HeaderCell title="Schüler" />,
     dataIndex: 'student',
     key: 'student',
-    width: 250,
+    width: 350,
     hidden: 'student',
 
     render: (_: string, row: any) => (
       <AvatarCard
         src={row.avatar}
-        name={row.firstName + ' ' + row.lastName}
-        description={`ID: ${row.id}`}
+        name={row.first_name + ' ' + row.last_name}
+        description={`${row.email}`}
+        // Render badge if created within the last 48 hours
+        badge={
+          new Date(row.registration_date) >
+            new Date(Date.now() - 168 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+        }
       />
     ),
-  },
-  {
-    title: <HeaderCell title="Email" />,
-    dataIndex: 'email',
-    key: 'email',
-    width: 250,
-    render: (email: string) => email.toLowerCase(),
   },
   {
     title: (
       <HeaderCell
-        title="Created"
+        title="Anmeldedatum"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
+          sortConfig?.direction === 'asc' &&
+          sortConfig?.key === 'registration_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('createdAt'),
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    onHeaderCell: () => onHeaderCellClick('registration_date'),
+    dataIndex: 'registration_date',
+    key: 'registration_date',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
   {
-    title: (
-      <HeaderCell
-        title="Class"
-        sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'class'
-        }
-      />
-    ),
-    onHeaderCell: () => onHeaderCellClick('class'),
-    dataIndex: 'class',
-    key: 'class',
+    title: <HeaderCell title="Klasse" />,
+    dataIndex: 'classes',
+    key: 'classes',
     width: 200,
-    render: (value: string) => (
+    render: (value: any[]) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        Class {value}
+        Klasse {value?.map((item) => item.name).join(', ')}
       </Text>
     ),
   },
   {
+    title: <HeaderCell title="Filiale" />,
+    dataIndex: 'branch',
+    key: 'branch',
+    width: 200,
+    render: (value: any) => {
+      return (
+        <Text className="font-medium text-gray-700 dark:text-gray-600">
+          {value?.name}
+        </Text>
+      );
+    },
+  },
+  {
     title: (
       <HeaderCell
-        title="Balance"
+        title="Saldo"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'balance'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('amount'),
-    dataIndex: 'amount',
-    key: 'amount',
-    width: 200,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
-        ${value}
-      </Text>
-    ),
+    onHeaderCell: () => onHeaderCellClick('balance'),
+    dataIndex: 'balance',
+    key: 'balance',
+    width: 120,
+    render: (value: string) => getBalanceBadge(value),
   },
   {
     title: <HeaderCell title="Status" />,
@@ -184,7 +255,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
-          content={() => 'Edit Student'}
+          content={() => 'Schüler bearbeiten'}
           placement="top"
           color="invert"
         >
@@ -201,7 +272,7 @@ export const getColumns = ({
         </Tooltip>
         <Tooltip
           size="sm"
-          content={() => 'View Student'}
+          content={() => 'Schüler ansehen'}
           placement="top"
           color="invert"
         >
@@ -216,9 +287,27 @@ export const getColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <DeletePopover
-          title={`Delete Student`}
-          description={`Are you sure you want to delete this student?`}
+        <ActionPopover
+          variant={
+            row.status === 'Archiviert' ? 'restore' : 'archive'
+          }
+          title={
+            row.status === 'Archiviert'
+              ? `Schüler wiederherstellen`
+              : `Schüler archivieren`
+          }
+          description={
+            row.status === 'Archiviert'
+              ? `Dieser Schüler ${row.id} wird wiederhergestellt.`
+              : `Dieser Schüler ${row.id} wird archiviert.`
+          }
+          onClick={() => row.status === 'Archiviert'
+              ?  onRestoreItem(row.id)
+              :  onArchiveItem(row.id)}
+        />
+        <ActionPopover
+          title={`Schüler löschen`}
+          description={`Möchtest du den Schüler ${row.first_name} ${row.last_name} wirklich löschen?`}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>

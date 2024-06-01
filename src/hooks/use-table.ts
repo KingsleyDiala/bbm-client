@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import isString from 'lodash/isString';
 
+
 interface AnyObject {
   [key: string]: any;
 }
@@ -110,7 +111,7 @@ export function useTable<T extends AnyObject>(
    * Handle Filters and searching
    */
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<Record<string, any>>(
+  const [filters, setFilters] = useState<Partial<Record<string, any>>>(
     initialFilterState ?? {}
   );
 
@@ -122,7 +123,6 @@ export function useTable<T extends AnyObject>(
     if (Array.isArray(filterValue) && filterValue.length !== 2) {
       throw new Error('filterValue data must be an array of length 2');
     }
-
     setFilters((prevFilters) => ({
       ...prevFilters,
       [columnId]: filterValue,
@@ -131,9 +131,9 @@ export function useTable<T extends AnyObject>(
 
   function applyFilters() {
     const searchTermLower = searchTerm.toLowerCase();
-
     return (
-      sortedData?.filter((item) => {
+      sortedData
+        ?.filter((item) => {
           const isMatchingItem = Object.entries(filters).some(
             ([columnId, filterValue]) => {
               if (
@@ -157,7 +157,10 @@ export function useTable<T extends AnyObject>(
                 );
               }
               if (isString(filterValue) && !Array.isArray(filterValue)) {
-                const itemValue = item[columnId]?.toString().toLowerCase();
+                const itemValue =
+                  typeof item[columnId] === 'object'
+                    ? item[columnId].name?.toLowerCase()
+                    : item[columnId]?.toString().toLowerCase();
                 if (itemValue !== filterValue.toString().toLowerCase()) {
                   return false;
                 }
@@ -232,7 +235,7 @@ export function useTable<T extends AnyObject>(
     return sortedData?.length;
   }
   const filteredAndSearchedData = isFiltered ? applyFilters() : searchedData();
-  const tableData = paginatedData(filteredAndSearchedData);
+  let tableData = paginatedData(filteredAndSearchedData);
 
   /*
    * Go to first page when data is filtered and searched
@@ -244,7 +247,7 @@ export function useTable<T extends AnyObject>(
   // Set Data state when initialData changes
   useEffect(() => {
     setData(initialData);
-  },[initialData])
+  }, [initialData]);
 
   // useTable returns
   return {

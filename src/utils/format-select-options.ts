@@ -1,10 +1,11 @@
 type SelectOption = {
-  label: string;
+  name: string;
   value: string;
+  category?: string;
 };
 
-export function getSelectOptions(data: any[], labelKey: string, valueKey: string): SelectOption[] {
+export function getSelectOptions(data: any[], labelKey: string, valueKey: string, category?: string): SelectOption[] {
   return data.map((item) => {
-    return { label: item[labelKey], value: item[valueKey] };
+    return { name: item[labelKey], value: item[valueKey], category: category && item[category] };
   });
 };

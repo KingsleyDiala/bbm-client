@@ -2,7 +2,7 @@ export const members = [
   {
     id: 1,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     name: 'Albert Flores',
     email: 'tanya.hill@example.com',
     color: 'text-[#00a76f]',
@@ -12,7 +12,7 @@ export const members = [
   {
     id: 2,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     name: 'Jenny Wilson',
     email: 'michael.mitc@example.com',
     color: 'text-[#00b8d9]',
@@ -22,7 +22,7 @@ export const members = [
   {
     id: 3,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-10.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-10.webp',
     name: 'Bessie Cooper',
     email: 'curtis.weaver@example.com',
     color: 'text-[#ff5630]',
@@ -32,7 +32,7 @@ export const members = [
   {
     id: 4,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     name: 'Wade Warren',
     email: 'debra.holt@example.com',
     color: 'text-[#00a76f]',
@@ -42,7 +42,7 @@ export const members = [
   {
     id: 5,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-02.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp',
     name: 'Robert Fox',
     email: 'michael.mitc@example.com',
     color: 'text-[#00b8d9]',
@@ -52,7 +52,7 @@ export const members = [
   {
     id: 6,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
     name: 'Sungla hass',
     email: 'sungla@example.com',
     color: 'text-[#ff5630]',
@@ -62,7 +62,7 @@ export const members = [
   {
     id: 7,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     name: 'Shoeie Fashio',
     email: 'fashio@example.com',
     color: 'text-[#00a76f]',
@@ -72,7 +72,7 @@ export const members = [
   {
     id: 8,
     thumbnail:
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     name: 'fume lueak',
     email: 'lueak@example.com',
     color: 'text-[#00b8d9]',

@@ -13,7 +13,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 1 * 24 * 60 * 60, // 30 days
+    maxAge: 12 * 60 * 60, // half a day
   },
   callbacks: {
     async session({ session, token }: { session: any; token: any }) {
@@ -63,7 +63,7 @@ export const authOptions: NextAuthOptions = {
           if (response.status === 200) {
             return response.data;
           } else {
-            return null;
+            throw new Error(response.data.message);
           }
         } catch (error: any) {
           console.error('API request failed:', error.message);

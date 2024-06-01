@@ -11,7 +11,7 @@ import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -57,7 +57,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Date"
+        title="Datum"
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
@@ -71,7 +71,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     render: (value: Date) => <DateCell date={value} />,
   },
   {
-    title: <HeaderCell title="Type" />,
+    title: <HeaderCell title="Fahrt" />,
     dataIndex: 'name',
     key: 'name',
     width: 250,
@@ -82,7 +82,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Price"
+        title="Preis"
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'price'
@@ -98,7 +98,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Instructor" />,
+    title: <HeaderCell title="Fahrlehrer" />,
     dataIndex: 'name',
     key: 'name',
     width: 250,
@@ -107,7 +107,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Class" />,
+    title: <HeaderCell title="Klasse" />,
     dataIndex: 'name',
     key: 'name',
     width: 250,
@@ -119,7 +119,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 100,
+    width: 120,
     render: (value: string) => getStatusBadge(value),
   },
 ];
@@ -269,7 +269,7 @@ export const getWidgetColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete the order`}
           description={`Are you sure you want to delete this #${row.id} order?`}
           onClick={() => onDeleteItem(row.id)}

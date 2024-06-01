@@ -9,7 +9,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 const statusColors = {
   Offline: '',
@@ -192,7 +192,7 @@ export const getColumns = ({
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete Member`}
           description={`Are you sure you want to delete this #${row.id} member?`}
           onClick={() => onDeleteItem(row.id)}

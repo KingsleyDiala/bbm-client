@@ -10,7 +10,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 
-const StudentDetailsBody = ({ closeModal }: { closeModal: () => void }) => {
+const StudentDetailsBody = () => {
   const store = useStudentStore();
   const isLoading = store.isStudentLoading;
   const param = useParams();
@@ -35,20 +35,24 @@ const StudentDetailsBody = ({ closeModal }: { closeModal: () => void }) => {
   }
 
   return (
-    <SimpleBar className="relative h-[calc(100%-160px)] w-full">
-      <div className="mb-5 flex h-fit w-full justify-center gap-5">
-        <div className="flex h-fit  w-[350px] flex-col items-center gap-5">
-          <ProfileCard buttonAction={closeModal} student={student} />
-          <Payments student={student} />
+    <div className="mb-5 flex h-[calc(100%-140px)] w-full flex-col justify-center gap-5 xl:flex-row">
+      <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
+        <ProfileCard student={student} />
+        <Payments student={student} />
+      </div>
+      <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
+        <div className="xl:hidden h-fit w-full flex md:flex-row flex-col items-start gap-5 xl:visible mb-5 mt-5 xl:mb-0">
+          <ProfileCard student={student} />
+          <Payments className='w-full min-w-5' student={student} />
         </div>
-        <div className="flex h-fit w-full flex-col items-center gap-5">
+        <div className="flex h-fit w-full flex-col items-center gap-5 transition-all ease-in-out duration-200">
           <PersonalInformation student={student} />
           <Training />
           <Appointment />
           <Exams />
         </div>
-      </div>
-    </SimpleBar>
+      </SimpleBar>
+    </div>
   );
 };
 

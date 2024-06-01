@@ -5,12 +5,17 @@ import { Controller } from 'react-hook-form';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import { Select, SelectItem } from '@nextui-org/react';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import { Textarea } from 'rizzui';
 import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
+import dynamic from 'next/dynamic';
+
+const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 // Internationalization
 import de from 'date-fns/locale/de';
@@ -46,7 +51,7 @@ const Body: React.FC<BodyProps> = ({
   // Render loading spinner if data is still loading
   if (isDataLoading) {
     return (
-      <div className="relative flex h-[400px] w-full items-center justify-center pb-8 pt-7">
+      <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
         <LoadingSpinner />
       </div>
     );
@@ -55,7 +60,7 @@ const Body: React.FC<BodyProps> = ({
   // Render error message if data fetching fails
   if (isLoadingError) {
     return (
-      <div className=" flex h-[400px] w-full items-center justify-center">
+      <div className=" flex h-[500px] w-full items-center justify-center">
         <FetchingError />
       </div>
     );
@@ -64,7 +69,7 @@ const Body: React.FC<BodyProps> = ({
   // Render Skeleton Loader if no data is available
   if (!classOptions.length) {
     return (
-      <SimpleBar className="relative h-[400px] w-full pb-8 pt-7">
+      <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
         <div className="flex flex-col gap-6 text-gray-700">
           <InputSkeleton numberOfItems={8} />
         </div>
@@ -73,7 +78,7 @@ const Body: React.FC<BodyProps> = ({
   }
 
   return (
-    <SimpleBar className="relative h-[400px] w-full pb-8 pt-7">
+    <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
       <div className="flex flex-col gap-6 text-gray-700">
         <Input
           maxLength={50}
@@ -203,27 +208,19 @@ const Body: React.FC<BodyProps> = ({
           <Controller
             control={control}
             name="classes"
-            render={({ field: { onChange, value, onBlur } }) => (
-              <Select
-                aria-label="Wählbar für Klassen"
-                placeholder="Führerscheinklasse wählen"
-                selectionMode="multiple"
-                className="w-full"
-                onChange={(e) => {
-                  onChange(e.target.value.split(','));
-                }}
-                variant="bordered"
-                value={value}
-                onBlur={onBlur}
+            render={({ field: { onChange, value } }) => (
+              <SelectDropdown
+                name="classes"
+                label="Klassen"
+                placeholder='Klassen auswählen'
+                options={classOptions}
                 defaultSelectedKeys={value}
-                errorMessage={errors?.class?.message}
-              >
-                {classOptions.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </Select>
+                value={value}
+                onChange={onChange}
+                errorMessage={errors?.classes?.message}
+                selectionMode='multiple'
+                withSection
+              />
             )}
           />
         ) : (

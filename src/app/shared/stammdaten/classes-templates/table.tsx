@@ -11,7 +11,7 @@ import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
-import { classesData } from '@/data/fahrschule/classes-data';
+import { classesData } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useClassStore from 'store/fs-manager/class-store';
@@ -23,7 +23,7 @@ const ClassTable = ({
 }: {
   className?: string;
   data: any[];
-  }) => {
+}) => {
   const router = useRouter();
   const store = useClassStore();
   const [pageSize, setPageSize] = useState(10);
@@ -55,13 +55,12 @@ const ClassTable = ({
     },
   });
 
-
   const onDeleteItem = (id: string | string[]) => {
     mutate.mutateAsync(id);
-  }
+  };
   const onEditItem = (id: string) => {
     router.push(routes.fsManager.stammdaten.classes.update(id));
-  }
+  };
 
   const {
     isLoading,
@@ -114,7 +113,7 @@ const ClassTable = ({
 
   if (store.isClassLoading) {
     return (
-      <div className='w-full h-[400px] flex items-center justify-center'>
+      <div className="flex h-[400px] w-full items-center justify-center">
         <LoadingSpinner />
       </div>
     );
@@ -159,7 +158,6 @@ const ClassTable = ({
       />
     </div>
   );
-}
-
+};
 
 export default ClassTable;

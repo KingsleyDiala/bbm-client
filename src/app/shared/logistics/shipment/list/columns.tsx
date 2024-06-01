@@ -10,7 +10,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { routes } from '@/config/routes';
 import PencilIcon from '@/components/icons/pencil';
 import EyeIcon from '@/components/icons/eye';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 type Columns = {
   data: any[];
@@ -252,7 +252,7 @@ export const getColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete the shipment`}
           description={`Are you sure you want to delete this #${row.id} shipment?`}
           onClick={() => onDeleteItem(row.id)}

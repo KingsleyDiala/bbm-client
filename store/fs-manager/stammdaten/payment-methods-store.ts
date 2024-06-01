@@ -1,28 +1,31 @@
 import { create } from 'zustand';
-import { PaymentMethodModel } from '@/data/fahrschule/payment-methods-data';
+import type { PaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 
 interface PaymentMethodStoreState {
-  paymentMethods: PaymentMethodModel[];
+  paymentMethods: PaymentMethod[];
   isPaymentMethodLoading: boolean;
   paymentMethodError: string | null | unknown;
   setPaymentMethodError: (error: string | null | unknown) => void;
   setIsPaymentMethodLoading: (isLoading: boolean) => void;
-  setPaymentMethods: (paymentMethods: PaymentMethodModel[]) => void;
-  addPaymentMethod: (paymentMethodModel: PaymentMethodModel) => void;
+  setPaymentMethods: (paymentMethods: PaymentMethod[]) => void;
+  addPaymentMethod: (paymentMethodModel: PaymentMethod) => void;
   removePaymentMethod: (ids: string[]) => void;
-  updatePaymentMethod: (paymentMethodModel: PaymentMethodModel) => void;
-  getPaymentMethod: (id: string) => PaymentMethodModel | undefined | [];
-};
+  updatePaymentMethod: (paymentMethodModel: PaymentMethod) => void;
+  getPaymentMethod: (id: string) => PaymentMethod | undefined | [];
+}
 
 const usePaymentMethodStore = create<PaymentMethodStoreState>((set) => ({
   paymentMethods: [],
   isPaymentMethodLoading: false,
   paymentMethodError: null,
   setPaymentMethodError: (error) => set({ paymentMethodError: error }),
-  setIsPaymentMethodLoading: (isLoading) => set({ isPaymentMethodLoading: isLoading }),
+  setIsPaymentMethodLoading: (isLoading) =>
+    set({ isPaymentMethodLoading: isLoading }),
   setPaymentMethods: (paymentMethods) => set({ paymentMethods }),
   addPaymentMethod: (paymentMethodModel) => {
-    set((state) => ({ paymentMethods: [paymentMethodModel, ...state.paymentMethods] }));
+    set((state) => ({
+      paymentMethods: [paymentMethodModel, ...state.paymentMethods],
+    }));
   },
   // Remove array of paymentMethods id from the store
   removePaymentMethod: (ids: string[]) => {

@@ -54,7 +54,7 @@ export default function AppointmentsTable({
   paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 1220, y: 400 },
+  scroll = { x: 520, y: 400 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -116,7 +116,6 @@ export default function AppointmentsTable({
           scroll={scroll}
           sticky={sticky}
           variant={variant}
-          className="mt-4"
           {...(enablePagination && {
             paginatorOptions: {
               pageSize,

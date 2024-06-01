@@ -9,6 +9,9 @@ import { Title } from '@/components/ui/text';
 import { PiArrowLineRight } from 'react-icons/pi';
 import OrSeparation from './or-separation';
 import { siteConfig } from '@/config/site.config';
+import { Button } from '@/components/ui/button';
+import { FcGoogle } from 'react-icons/fc';
+import { BsFacebook } from 'react-icons/bs';
 
 function AuthNavLink({
   href,
@@ -74,7 +77,7 @@ export default function AuthWrapperFour({
           </div>
           {isSocialLoginActive && (
             <>
-              {/* <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
+              <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
                 <Button className="h-11 w-full">
                   <FcGoogle className="me-2 h-4 w-4 shrink-0" />
                   <span className="truncate">Signin with Google</span>
@@ -83,9 +86,9 @@ export default function AuthWrapperFour({
                   <BsFacebook className="me-2 h-4 w-4 shrink-0 md:h-5 md:w-5" />
                   <span className="truncate">Signin with Facebook</span>
                 </Button>
-              </div> */}
+              </div>
               <OrSeparation
-                title={`Sign ${isSignIn ? 'in' : 'up'} to get started`}
+                title={isSignIn ? `Einlogen und loslegen`: 'Registrieren und loslegen'}
                 isCenter
                 className="mb-5 2xl:mb-7"
               />
@@ -115,7 +118,7 @@ function AuthHeader() {
       <div className="flex items-center space-x-2 md:space-x-4">
         <AuthNavLink href={routes.auth.signIn}>
           <PiArrowLineRight className="h-4 w-4" />
-          <span>Login</span>
+          <span>Einloggen</span>
         </AuthNavLink>
         {/* <AuthNavLink href={routes.auth.signUp}>
           <PiUserCirclePlus className="h-4 w-4" />
@@ -128,11 +131,11 @@ function AuthHeader() {
 
 const footerMenu = [
   {
-    name: 'Help',
+    name: 'Hilfe',
     href: '/',
   },
   {
-    name: 'Privacy',
+    name: 'Datenschutz',
     href: '/',
   },
   {

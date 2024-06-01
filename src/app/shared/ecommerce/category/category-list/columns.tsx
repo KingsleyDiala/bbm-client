@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
-import DeletePopover from '@/app/shared/delete-popover';
+import ActionPopover from '@/app/shared/delete-popover';
 
 type Columns = {
   sortConfig?: any;
@@ -137,7 +137,7 @@ export const getColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <DeletePopover
+        <ActionPopover
           title={`Delete the category`}
           description={`Are you sure you want to delete this #${row.id} category?`}
           onClick={() => onDeleteItem(row.id)}

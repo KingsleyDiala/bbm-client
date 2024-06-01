@@ -1,0 +1,62 @@
+import { ApiCore } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
+import type { ClassModel } from './class';
+
+const api = new ApiCore();
+
+export const vehicleApiHelper = {
+  getAll: async (params?: any): Promise<AxiosResponse<Vehicle[]>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
+      params
+    );
+    return response;
+  },
+  getOne: async (id: string, params?: any): Promise<AxiosResponse<Vehicle>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/vehicle/${id}`,
+      params
+    );
+    return response;
+  },
+  create: async (data: any): Promise<AxiosResponse<Vehicle>> => {
+    const response = await api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
+      data
+    );
+    return response;
+  },
+  update: async (data: any): Promise<AxiosResponse<Vehicle>> => {
+    const response = await api.updatePatch(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/vehicle`,
+      data
+    );
+    return response;
+  },
+  delete: async (id: string | string[]): Promise<AxiosResponse<any>> => {
+    const response = await api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/delete`,
+      { id: id }
+    );
+    return response;
+  },
+};
+
+export type Vehicle = {
+  id: string;
+  name: string;
+  license_plate: string;
+  chassis_no: string;
+  transmission: string;
+  driving_instructors: DrivingInstructor[];
+  appointments: TrainingAppointment[];
+  classes: ClassModel[];
+  status: string;
+  created_at: Date;
+  deleted_at?: Date;
+  archived_at?: Date;
+};
+
+type DrivingInstructor = {};
+
+type TrainingAppointment = {};

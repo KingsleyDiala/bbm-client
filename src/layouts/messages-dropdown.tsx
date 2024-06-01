@@ -23,7 +23,7 @@ const data = [
         quidem non. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
     ],
     name: 'Wade Warren',
     unRead: true,
@@ -34,7 +34,7 @@ const data = [
     message: ` Oh... Let's move on to something else for a bit. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-04.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-04.webp',
     ],
     name: 'Jane Cooper',
     unRead: true,
@@ -46,7 +46,7 @@ const data = [
         quidem non. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-12.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-12.webp',
     ],
     name: 'Leslie Alexander',
     unRead: false,
@@ -58,7 +58,7 @@ const data = [
         quidem non. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-07.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-07.webp',
     ],
     name: 'John Doe',
     unRead: false,
@@ -69,8 +69,8 @@ const data = [
     message: `They were delighted and set to work immediately. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-14.webp',
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-13.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-14.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-13.webp',
     ],
     name: 'Design & Frontend',
     unRead: true,
@@ -82,8 +82,8 @@ const data = [
         quidem non. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-01.webp',
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-05.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-01.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-05.webp',
     ],
     name: 'Laravel',
     unRead: true,
@@ -94,8 +94,8 @@ const data = [
 
     name: 'WordPress',
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-08.webp',
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-09.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-08.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-09.webp',
     ],
     unRead: false,
     sendTime: '2023-05-16T09:35:31.820Z',
@@ -105,7 +105,7 @@ const data = [
     message: `You: which is actually pretty clever and funny, inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-11.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp',
     ],
     name: 'Jenny Doe',
     unRead: false,
@@ -117,7 +117,7 @@ const data = [
         quidem non. Sint inventore quasi temporibus architecto eaque,
         natus aspernatur minus?`,
     avatar: [
-      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars-blur/avatar-03.webp',
+      'https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-03.webp',
     ],
     name: 'Bruce Warren',
     unRead: true,

@@ -3,6 +3,7 @@ import { Disclosure } from '@headlessui/react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import ExamsTable from './tables/exam-table';
 import { getColumns } from './tables/columns';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const examsData = [
   {
@@ -55,31 +56,43 @@ const examsData = [
   },
 ];
 
-const Exams = () => {
+const Exams: React.FC = () => {
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Tests</h2>
+              <h2>Prüfungen</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
-                } text-primary-100 h-5 w-5`}
+                } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
-            <Disclosure.Panel className="rounded-lg px-5 py-7 text-sm text-gray-500">
-              <div className="relative flex flex-wrap justify-between gap-6">
-                <ExamsTable
-                  variant="classic"
-                  title="Classic Table"
-                  data={examsData}
-                  // @ts-ignore
-                  getColumns={getColumns}
-                />
-              </div>
-            </Disclosure.Panel>
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  key={'exam-table'}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 416 }}
+                  exit={{ opacity: 0, height: 0 }}
+                >
+                  <Disclosure.Panel
+                    className="rounded-lg px-5 py-7 text-sm text-gray-500"
+                    static
+                  >
+                    <ExamsTable
+                      variant="classic"
+                      title="Prüfungsliste"
+                      data={examsData}
+                      // @ts-ignore
+                      getColumns={getColumns}
+                    />
+                  </Disclosure.Panel>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </>
         )}
       </Disclosure>

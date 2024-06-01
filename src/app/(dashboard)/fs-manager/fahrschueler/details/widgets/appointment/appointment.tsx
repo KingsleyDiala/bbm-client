@@ -4,32 +4,46 @@ import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
 import { orderData } from '@/data/training-data';
+import { AnimatePresence, motion } from 'framer-motion';
 
-const Appointment = () => {
+const Appointment: React.FC = () => {
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={false}>
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Appointments</h2>
+              <h2>Termine</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
-                } text-primary-100 h-5 w-5`}
+                } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
-            <Disclosure.Panel className=" rounded-lg px-5 py-7 text-sm text-gray-500">
-              <div className="relative flex flex-wrap justify-between gap-6">
-                <AppointmentsTable
-                  variant="classic"
-                  title="Classic Table"
-                  data={orderData}
-                  // @ts-ignore
-                  getColumns={getColumns}
-                />
-              </div>
-            </Disclosure.Panel>
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  key={'personal-info'}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 498 }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 }}
+                >
+                  <Disclosure.Panel
+                    className=" w-full rounded-lg px-5 py-7 text-sm text-gray-500"
+                    static
+                  >
+                    <AppointmentsTable
+                      variant="classic"
+                      title="Termin Liste"
+                      data={orderData}
+                      // @ts-ignore
+                      getColumns={getColumns}
+                    />
+                  </Disclosure.Panel>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </>
         )}
       </Disclosure>

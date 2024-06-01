@@ -4,10 +4,13 @@ import ModalFooter from '@/components/modal/footer';
 import Body from './body';
 import { Form } from '@/components/ui/form';
 import { useState } from 'react';
-import { addCourseSchema, addCourseInput } from '@/utils/validators/kursplanner-schema';
+import {
+  addCourseSchema,
+  addCourseInput,
+} from '@/utils/validators/kursplanner-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { CoursePlannerDefaultValues } from '../../form-default-values';
-import { trainingCourse } from '@/data/fahrschule/course-data';
+import { trainingCourse } from '@/data/api/helper/fahrschule/course';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
@@ -15,7 +18,7 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { fetchClasses } from '@/data/api/fs-manager/master-page';
 import { getSelectOptions } from '@/utils/format-select-options';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import type { TrainingCourseModel } from '@/data/fahrschule/course-data';
+import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 
 interface ContainerProps {
@@ -23,7 +26,7 @@ interface ContainerProps {
 }
 
 export type SelectOption = {
-  label: string;
+  name: string;
   value: string;
 };
 
@@ -49,7 +52,10 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         toast.success('Kurs erfolgreich angelegt');
         router.push(routes.fsManager.kursplanner.index);
       } else {
-        const response = await trainingCourse.update({ ...data, id: course.id });
+        const response = await trainingCourse.update({
+          ...data,
+          id: course.id,
+        });
         store.updateCourse(response.data);
         toast.success('Kurs erfolgreich bearbeitet');
         router.push(routes.fsManager.kursplanner.index);
@@ -66,28 +72,34 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
     classStore.setIsClassLoading(true);
     try {
       const response = await fetchClasses();
-      setClassesOptions(getSelectOptions(response.data, 'name', 'id'));
+      setClassesOptions(
+        getSelectOptions(response.data, 'name', 'id', 'category')
+      );
     } catch (error) {
       classStore.setClassError(error);
     } finally {
       classStore.setIsClassLoading(false);
     }
-  };
+  }
 
   // Fetch classes if not available in store
   useEffect(() => {
     if (!classStore.classes.length) {
       getData();
     } else {
-      setClassesOptions(getSelectOptions(classStore.classes, 'name', 'id'));
+      setClassesOptions(
+        getSelectOptions(classStore.classes, 'name', 'id', 'category')
+      );
       classStore.setIsClassLoading(false);
     }
   }, [classStore.classes]);
 
   // Create array of selected classes for select options
-  const classes = getSelectOptions(course?.classes || [], 'name', 'id').map(item => item.value);
+  const classes = getSelectOptions(course?.classes || [], 'name', 'id').map(
+    (item) => item.value
+  );
   const selectedCourse = camelCaseToUnderscore({ ...course, classes } as any);
-  
+
   return (
     <Form<addCourseInput>
       validationSchema={addCourseSchema}
@@ -98,7 +110,12 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
       {({ register, control, formState: { errors } }) => (
         <>
           <ModalHeader heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'} />
-          <Body classOptions={classesOptions} register={register} control={control} errors={errors} />
+          <Body
+            classOptions={classesOptions}
+            register={register}
+            control={control}
+            errors={errors}
+          />
           <ModalFooter isLoading={isLoading} />
         </>
       )}

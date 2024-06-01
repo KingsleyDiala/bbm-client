@@ -1,153 +1,210 @@
 import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
-import type { StudentType } from 'store/fs-manager/types';
+import type { Student } from 'store/fs-manager/types';
+import { motion, AnimatePresence } from 'framer-motion';
 
-const PersonalInformation = ({
+interface PersonalInformationProps {
+  student: Student | undefined;
+}
+
+const PersonalInformation: React.FC<PersonalInformationProps> = ({
   student,
-}: {
-  student: StudentType | undefined;
 }) => {
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
-              <h2>Personal Information</h2>
+              <h2>Persönliche Informationen</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
-                } h-5 w-5 text-primary-100`}
+                } h-5 w-5 text-gray-700`}
               />
             </Disclosure.Button>
-            <Disclosure.Panel className=" rounded-lg px-5 py-7 text-sm text-gray-500">
-              <div className="relative flex flex-wrap justify-between gap-6">
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    First Name:
-                  </h5>
-                  <p className="text-sm">{student?.firstName}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Middle Name:
-                  </h5>
-                  <p className="text-sm">{student?.middleName}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Last Name:
-                  </h5>
-                  <p className="text-sm">{student?.lastName}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Birthday:</h5>
-                  <p className="text-sm">{student?.birthday}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Place of Birth:
-                  </h5>
-                  <p className="text-sm">{student?.placeOfBirth}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Email:</h5>
-                  <p className="text-sm">
-                    <a href="mailto:diala@gmail.com">{student?.email}</a>
-                  </p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Phone:</h5>
-                  <p className="text-sm">
-                    <a href="tel:1234567890">+{student?.telephone}</a>
-                  </p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Registration:
-                  </h5>
-                  <p className="text-sm">
-                    {
-                      // get full date from string
-                      student?.registeredAt?.split('T')[0]
-                    }
-                  </p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Address:</h5>
-                  <p className="text-sm">{student?.address}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Zip Code:</h5>
-                  <p className="text-sm">{student?.postcode}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">City:</h5>
-                  <p className="text-sm">{student?.city}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Country:</h5>
-                  <p className="text-sm">{student?.country}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Language:</h5>
-                  <p className="text-sm">{student?.language}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Nationality:
-                  </h5>
-                  <p className="text-sm">{student?.citizenship}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Expiration Nr:
-                  </h5>
-                  <p className="text-sm">343934034582</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Expiration:
-                  </h5>
-                  <p className="text-sm">
-                    {' '}
-                    {student?.expirationDate || '02.12.23'}
-                  </p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Testing center:
-                  </h5>
-                  <p className="text-sm">{student?.testCenter || 'Erfurt'}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">TÜV:</h5>
-                  <p className="text-sm">
-                    Niederlassung Erfurt {student?.testCenter || 'Erfurt'}
-                  </p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">
-                    Visual Aid:
-                  </h5>
-                  <p className="text-sm">{student?.eyeAid ? 'Yes' : 'No'}</p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Info 1:</h5>
-                  <p className="text-sm">
-                    {student?.extraPersonalInfo || 'Here is a short info.'}
-                  </p>
-                </div>
-                <div className="relative flex w-[30%] items-center">
-                  <h5 className="h-fit w-[30%] text-sm font-bold">Info 2:</h5>
-                  <p className="text-sm">
-                    {student?.extraTrainingInfo ||
-                      'Here is another short info.'}
-                  </p>
-                </div>
-              </div>
-            </Disclosure.Panel>
+            <AnimatePresence>
+                {open && (
+                  <motion.div
+                    key={'personal-info'}
+                    initial={{ opacity: 0, height: 1 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                  >
+                    <div className="relative flex flex-wrap justify-between gap-6 px-5 py-6">
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Vorname:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.first_name || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Mittlerer Name:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.middle_name || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Nachname:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.last_name || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Geburtstag:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {new Date(
+                            student?.birthday as string
+                          ).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Geburtsort:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.place_of_birth || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          E-Mail:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          <a href="mailto:diala@gmail.com">{student?.email}</a>
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Telefon:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          <a href="tel:1234567890">+{student?.telephone}</a>
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Anmeldedatum:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {new Date(
+                            student?.registered_at as string
+                          ).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          {' '}
+                          Adresse:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.address || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Postleitzahl:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.postcode || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          {' '}
+                          Stadt:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.city || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          {' '}
+                          Land:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.country || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          {' '}
+                          Sprache:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.language || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Ablauf Nr:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.return_number || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Ablaufdatum:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.expiration_date || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Prüfungszentrum:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.test_center || '------' || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          TÜV:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.tuvs?.map((tuv) => tuv.name)}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Sehhilfe:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.visual_aid ? 'Ja' : 'Nein'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Info 1:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.extra_personal_info || '------'}
+                        </p>
+                      </div>
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          Info 2:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {student?.extra_training_info || '------'}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+            </AnimatePresence>
           </>
         )}
       </Disclosure>

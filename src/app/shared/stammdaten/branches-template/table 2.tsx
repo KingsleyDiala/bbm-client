@@ -11,7 +11,7 @@ import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
-import { branchesData } from '@/data/fahrschule/branches-data';
+import { branchesData } from '@/data/api/helper/fahrschule/branch';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';

@@ -47,11 +47,11 @@ type BasicTableWidgetProps = {
 export default function ExamsTable({
   data = [],
   getColumns,
-  pageSize = 50,
+  pageSize = 100,
   variant = 'modern',
   noGutter,
   sticky,
-  scroll = { x: 1220, y: 400 },
+  scroll = { x: 500, y: 400 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

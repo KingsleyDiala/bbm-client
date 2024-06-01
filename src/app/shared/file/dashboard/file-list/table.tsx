@@ -53,13 +53,13 @@ export default function FileListTable({
           as="h3"
           className="text-lg font-semibold text-gray-900 xl:text-xl"
         >
-          All Files
+          Alle Dateien
         </Title>
         <Link
           href={routes.file.manager}
           className="text-sm font-medium text-gray-900 hover:underline"
         >
-          View all
+          Alle anzeigen
         </Link>
       </div>
       <ControlledTable

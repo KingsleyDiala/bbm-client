@@ -1,18 +1,18 @@
 import { create } from 'zustand';
-import { StudentType } from './types';
+import type { Student } from './types';
 
 export interface StudentStateType {
-  students: StudentType[];
+  students: Student[];
   isStudentLoading: boolean;
   studentError: string | null;
   setStudentError: (error: string | null) => void;
   setIsStudentLoading: (isLoading: boolean) => void;
-  setStudents: (students: StudentType[]) => void;
-  addStudent: (student: StudentType) => void;
-  removeStudent: (student: StudentType) => void;
-  updateStudent: (student: StudentType) => void;
-  getStudent: (id: string) => StudentType | undefined | [];
-}
+  setStudents: (students: Student[]) => void;
+  addStudent: (student: Student) => void;
+  removeStudent: (id: string) => void;
+  updateStudent: (student: Student) => void;
+  getStudent: (id: string) => Student | undefined | [];
+};
 
 const useStudentStore = create<StudentStateType>((set) => ({
   students: [],
@@ -23,9 +23,9 @@ const useStudentStore = create<StudentStateType>((set) => ({
   setStudents: (students) => set({ students }),
   addStudent: (student) =>
     set((state) => ({ students: [...state.students, student] })),
-  removeStudent: (student) =>
+  removeStudent: (id) =>
     set((state) => ({
-      students: state.students.filter((s) => s.id !== student.id),
+      students: state.students?.filter((s) => s.id !== id),
     })),
   updateStudent: (student) =>
     set((state) => ({
@@ -33,7 +33,7 @@ const useStudentStore = create<StudentStateType>((set) => ({
     })),
   getStudent: (id) => {
     const state: StudentStateType = useStudentStore.getState();
-    return state.students.find((s) => s.id === id);
+    return state.students?.find((s) => s.id === id);
   },
 }));
 
