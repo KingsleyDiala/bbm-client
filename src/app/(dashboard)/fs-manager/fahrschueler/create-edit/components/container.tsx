@@ -28,8 +28,11 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 
-// Hooks for fetching data
-import {  fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrainingCourse } from '@/data/api/fs-manager/stammdaten/stammdaten';
+// for fetching data
+import classApi from '@/data/api/fs-manager/stammdaten/class-data';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-data';
+import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-data';
+import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-data';
 
 // View component Props
 interface IView {
@@ -139,28 +142,28 @@ const View = ({ student, className }: IView) => {
   });
 
   // Fetch classes
-  const { refetch: refreshClasses } = useQuery('classes', fetchClasses, {
+  const { refetch: refreshClasses } = useQuery('classes', classApi.getAll, {
     onSuccess: (data) => classStore.setClasses(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch payment methods
-  const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', fetchPaymentMethods, {
+  const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', paymentMethodApi.getAll, {
     onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch tuvs
-  const { refetch: refreshTuvs } = useQuery('tuvs', fetchTuvs, {
+  const { refetch: refreshTuvs } = useQuery('tuvs', tuvApi.getAll, {
     onSuccess: (data) => tuvStore.setTuvs(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch training course
-  const { refetch: refreshTrainingCourse } = useQuery('trainingCourse', fetchTrainingCourse, {
+  const { refetch: refreshTrainingCourse } = useQuery('trainingCourse', trainingCourseApi.getAll, {
     onSuccess: (data) => trainingCourseStore.setCourses(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,

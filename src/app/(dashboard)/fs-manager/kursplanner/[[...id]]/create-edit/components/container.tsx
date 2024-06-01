@@ -15,7 +15,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import { fetchClasses } from '@/data/api/fs-manager/master-page';
+import classApi from '@/data/api/fs-manager/stammdaten/class-data';
 import { getSelectOptions } from '@/utils/format-select-options';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
@@ -71,7 +71,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
   async function getData() {
     classStore.setIsClassLoading(true);
     try {
-      const response = await fetchClasses();
+      const response = await classApi.getAll();
       setClassesOptions(
         getSelectOptions(response.data, 'name', 'id', 'category')
       );

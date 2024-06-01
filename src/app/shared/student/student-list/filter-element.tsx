@@ -13,7 +13,7 @@ import { useMedia } from '@/hooks/use-media';
 import BranchField from '@/components/controlled-table/branch-field';
 import useBranchStore from 'store/fs-manager/branch-store';
 import SelectLoader from '@/components/loader/select-loader';
-import { fetchBranches } from '@/data/api/fs-manager/master-page';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
 import toast from 'react-hot-toast';
 
 const statusOptions = [
@@ -120,7 +120,7 @@ export default function FilterElement({
   }));
 
   async function fetchBranchesData() {
-    const response = await fetchBranches();
+    const response = await branchApi.getAll();
     if (response) {
       useBranchStore.setState({ branches: response.data });
     } else {

@@ -19,7 +19,7 @@ import useClassStore from 'store/fs-manager/class-store';
 import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
 import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
-import { fetchClasses } from '@/data/api/fs-manager/stammdaten/stammdaten';
+import classApi from '@/data/api/fs-manager/stammdaten/class-data';
 import compareObjects from '@/utils/compare-objects';
 
 interface IContainer {
@@ -112,7 +112,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
     vehicleStore.setIsVehicleLoading(true);
     try {
       // API call
-      const classResponse = await fetchClasses();
+      const classResponse = await classApi.getAll();
 
       // Convert response to option structure
       setFormUtils({
