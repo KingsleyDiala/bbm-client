@@ -6,7 +6,7 @@ import { routes } from '@/config/routes';
 import View from './components/container';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { useQuery } from 'react-query';
-import { fetchCourses } from '@/data/api/fs-manager/kursplanner';
+import courseApi from '@/data/api/fs-manager/kursplanner';
 
 const CreateCourseModal: React.FC = () => {
   const { openModal } = useModal();
@@ -21,7 +21,7 @@ const CreateCourseModal: React.FC = () => {
 
   // Fetch courses
   // Fetch courses
-  const {} = useQuery('courses', fetchCourses, {
+  const {} = useQuery('courses', courseApi.getAll, {
     onSuccess: (data) => {
       store.setCourses(data.data);
     },

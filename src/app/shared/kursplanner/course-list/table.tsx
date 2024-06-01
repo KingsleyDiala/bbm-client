@@ -7,7 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kursplanner/course-list/columns';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import { updateCourse } from '@/data/api/fs-manager/kursplanner';
+import courseApi from '@/data/api/fs-manager/kursplanner';
 import toast from 'react-hot-toast';
 
 const FilterElement = dynamic(
@@ -59,7 +59,7 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await updateCourse({ id, deleted_at: new Date().toISOString() });
+      await courseApi.update({ id, deleted_at: new Date().toISOString() });
       store.removeCourse(id);
       handleDelete(id);
       toast.success('Kurs gelöscht');
@@ -72,7 +72,7 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      const response = await updateCourse({ id, archived_at: new Date().toISOString(), status: 'Archiviert' });
+      const response = await courseApi.update({ id, archived_at: new Date().toISOString(), status: 'Archiviert' });
       store.updateCourse(response.data);
       toast.success('Kurs erfolgreich archiviert');
     } catch (error) {
@@ -82,7 +82,7 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateCourse({ id, archived_at: null, status: 'Demnächst' });
+      const response = await courseApi.update({ id, archived_at: null, status: 'Demnächst' });
       store.updateCourse(response.data);
       toast.success('Kurs erfolgreich wiederhergestellt');
     } catch (error) {
