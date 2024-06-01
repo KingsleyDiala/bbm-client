@@ -42,7 +42,7 @@ export const paymentMethodApiHelper = {
   },
 };
 
-export type PaymentMethod = {
+export type TPaymentMethod = {
   id: string;
   name: string;
   description?: string | null;

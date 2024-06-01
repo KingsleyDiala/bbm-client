@@ -8,7 +8,7 @@ import { trainingCourse } from '@/data/api/helper/fahrschule/course';
 // Types
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
-import type { PaymentMethod } from '../../helper/fahrschule/payment-methods-data';
+import type { TPaymentMethod } from '../../helper/fahrschule/payment-methods-data';
 import type { TuvModel } from '@/data/api/helper/fahrschule/tuv';
 import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
 import { AxiosResponse } from 'axios';
@@ -27,7 +27,7 @@ export const fetchClasses = async (): Promise<AxiosResponse<TClass[]>> => {
 
 // Get Payment Methods
 export const fetchPaymentMethods = async (): Promise<
-  AxiosResponse<PaymentMethod[]>
+  AxiosResponse<TPaymentMethod[]>
 > => {
   return await paymentMethodApiHelper.getAll();
 };

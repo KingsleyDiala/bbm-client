@@ -5,7 +5,7 @@ import { paymentMethodApiHelper } from '../helper/fahrschule/payment-methods-dat
 // Types
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
-import type { PaymentMethod } from '../helper/fahrschule/payment-methods-data';
+import type { TPaymentMethod } from '../helper/fahrschule/payment-methods-data';
 
 import { AxiosResponse } from 'axios';
 
@@ -22,8 +22,6 @@ export const fetchClasses = (): Promise<AxiosResponse<TClass[]>> => {
 };
 
 // GET Payment Methods
-export const fetchPaymentMethods = (): Promise<
-  AxiosResponse<PaymentMethod[]>
-> => {
+export const fetchPaymentMethods = (): Promise<AxiosResponse<TPaymentMethod[]>> => {
   return paymentMethodApiHelper.getAll();
 };
