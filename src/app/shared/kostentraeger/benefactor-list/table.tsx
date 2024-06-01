@@ -7,7 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import { updateBenefactor } from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors';
 import toast from 'react-hot-toast';
 import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
 
@@ -63,7 +63,7 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({ id, deleted_at: new Date().toISOString() });
+      await benefactorApi.update({ id, deleted_at: new Date().toISOString() });
       store.removeBenefactor(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -76,7 +76,7 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({
+      await benefactorApi.update({
         id,
         archived_at: new Date().toISOString(),
         status: 'Archiviert',
@@ -92,7 +92,7 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateBenefactor({
+      const response = await benefactorApi.update({
         id,
         archived_at: null,
         status: 'Aktiv',

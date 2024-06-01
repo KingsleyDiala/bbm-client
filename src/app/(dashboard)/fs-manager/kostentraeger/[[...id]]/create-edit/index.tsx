@@ -5,7 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import { useQuery } from 'react-query';
-import { fetchBenefactors } from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import toast from 'react-hot-toast';
 
@@ -21,7 +21,7 @@ const CreateEditBenefactorModal: React.FC = () => {
   const editUrl = routes.fsManager.kostentraeger.update(id);
 
   // Fetch courses
-  useQuery('benefactors', fetchBenefactors, {
+  useQuery('benefactors', benefactorApi.getAll, {
     onSuccess: (data) => {
       store.setBenefactors(data.data);
     },

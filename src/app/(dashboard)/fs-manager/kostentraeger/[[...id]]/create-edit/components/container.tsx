@@ -10,10 +10,7 @@ import {
 } from '@/utils/validators/kostentraeger-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { BenefactorDefaultValues } from '../../form-default-values';
-import {
-  createBenefactor,
-  updateBenefactor,
-} from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
@@ -62,12 +59,12 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
     try {
       // Check if benefactor exists and create or update accordingly
       if (!benefactor) {
-        const response = await createBenefactor(data);
+        const response = await benefactorApi.create(data);
         benefactorStore.addBenefactor(response.data);
         router.push(routes.fsManager.kostentraeger.index);
         toast.success('Kostenträger erfolgreich angelegt');
       } else {
-        const response = await updateBenefactor({ ...data, id: benefactor.id });
+        const response = await benefactorApi.update({ ...data, id: benefactor.id });
         benefactorStore.updateBenefactor(response.data);
         toast.success('Kostenträger erfolgreich bearbeitet');
         router.push(routes.fsManager.kostentraeger.index);
