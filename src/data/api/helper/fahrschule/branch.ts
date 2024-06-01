@@ -4,28 +4,28 @@ import { AxiosResponse } from 'axios';
 const api = new ApiCore();
 
 export const branchesData = {
-  getAll: async (params?: any): Promise<AxiosResponse<Branch[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TBranch[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches`,
       params
     );
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<Branch>> => {
+  getOne: async (id: string, params?: any): Promise<AxiosResponse<TBranch>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/branch/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<Branch>> => {
+  create: async (data: any): Promise<AxiosResponse<TBranch>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<Branch>> => {
+  update: async (data: any): Promise<AxiosResponse<TBranch>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/branch`,
       data
@@ -41,7 +41,7 @@ export const branchesData = {
   },
 };
 
-export type Branch = {
+export type TBranch = {
   id: string;
   name: string;
   address: string;

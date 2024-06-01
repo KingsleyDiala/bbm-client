@@ -17,7 +17,8 @@ import {
 import { Switch } from '@/components/ui/switch';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { useMutation } from 'react-query';
-import { Branch, branchesData } from '@/data/api/helper/fahrschule/branch';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import branchApi from '@/data/api/fs-manager/stammdaten/branches';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
@@ -31,7 +32,7 @@ export default function EditBranchModalView() {
   const router = useRouter();
 
   // Use to make api post request to crate new branch
-  const mutate = useMutation(branchesData.update, {
+  const mutate = useMutation(branchApi.update, {
     onSuccess: (data) => {
       store.updateBranch(data?.data);
     },
@@ -61,7 +62,7 @@ export default function EditBranchModalView() {
       router.push(routes.fsManager.stammdaten.branches.index);
       toast.success(
         <Text as="b" className="font-semibold">
-          Branch successfully Updated!
+          TBranch successfully Updated!
         </Text>
       );
     } catch (error: any) {
@@ -74,7 +75,7 @@ export default function EditBranchModalView() {
     }
   };
 
-  const branch: Branch | any = store.getBranch(id);
+  const branch: TBranch | any = store.getBranch(id);
 
   if (!branch) {
     return (
@@ -87,7 +88,7 @@ export default function EditBranchModalView() {
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Edit Branch
+        Edit TBranch
       </Title>
       <Form<addBrachInput>
         validationSchema={addBranchSchema}
@@ -145,7 +146,7 @@ export function BranchForm({ register, control, errors }: any) {
         type="text"
         label="Address"
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Branch Address"
+        placeholder="TBranch Address"
         {...register('address')}
         error={errors?.address?.message}
       />

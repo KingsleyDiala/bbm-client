@@ -28,7 +28,8 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 
 // Hooks for fetching data
-import { fetchBranches, fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrainingCourse } from '@/data/api/fs-manager/stammdaten';
+import {  fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrainingCourse } from '@/data/api/fs-manager/stammdaten/stammdaten';
+import branchApi from '@/data/api/fs-manager/stammdaten/branches';
 
 // View component Props
 interface IView {
@@ -131,7 +132,7 @@ const View = ({ student, className }: IView) => {
 
   // ======================== FETCH DEPENDENT DATA ========================
   // Fetch branches
-  const { refetch: refreshBranches } = useQuery('branches', fetchBranches, {
+  const { refetch: refreshBranches } = useQuery('branches', branchApi.getAll, {
     onSuccess: (data) => branchStore.setBranches(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,

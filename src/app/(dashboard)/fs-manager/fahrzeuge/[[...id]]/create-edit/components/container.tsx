@@ -19,7 +19,7 @@ import useClassStore from 'store/fs-manager/class-store';
 import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
 import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
-import { fetchClasses } from '@/data/api/fs-manager/stammdaten';
+import { fetchClasses } from '@/data/api/fs-manager/stammdaten/stammdaten';
 import compareObjects from '@/utils/compare-objects';
 
 interface IContainer {
