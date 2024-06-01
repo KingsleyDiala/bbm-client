@@ -2,7 +2,7 @@ import { ApiCore } from '@/utils/api-core';
 
 const api = new ApiCore();
 
-export const InstructorData = {
+const InstructorApi = {
   getAll: async (params?: any) => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors`,
@@ -36,7 +36,9 @@ export const InstructorData = {
   },
 };
 
-export interface InstructorModel {
+export default InstructorApi;
+
+export type InstructorModel = {
   id: string;
   firstName: string;
   lastName: string;
