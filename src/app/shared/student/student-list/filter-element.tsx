@@ -15,6 +15,12 @@ import useBranchStore from 'store/fs-manager/branch-store';
 import SelectLoader from '@/components/loader/select-loader';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
 import toast from 'react-hot-toast';
+import { useQuery } from 'react-query';
+import classApi from '@/data/api/fs-manager/stammdaten/class-data';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { AxiosResponse } from 'axios';
+import useClassStore from 'store/fs-manager/class-store';
 
 const statusOptions = [
   {
@@ -82,7 +88,7 @@ const archiveOptions = [
   },
 ];
 
-type FilterElementProps = {
+interface FilterElementProps {
   isFiltered: boolean;
   filters: { [key: string]: any };
   updateFilter: (columnId: string, filterValue: string | any[]) => void;
@@ -94,6 +100,12 @@ type FilterElementProps = {
   onBlendOutArchive?: () => void;
   archiveStatus?: string;
 };
+
+// FilterElement utility data types
+type TData = {
+    branches: AxiosResponse<TBranch[], any>;
+    classes: AxiosResponse<TClass[], any>;
+  }
 
 export default function FilterElement({
   isFiltered,
@@ -108,26 +120,43 @@ export default function FilterElement({
   archiveStatus,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const branchStore = useBranchStore();
+  const classStore = useClassStore();
+
   const options = showArchive
     ? statusOptions
     : statusOptions.filter((option) => option.value !== 'archiviert');
+  
+  // Runs when the api call is successful
+  const onSuccessfulApiCall = (data: TData) => {
+    branchStore.setBranches(data.branches.data ?? []);
+    classStore.setClasses(data.classes.data ?? []);
+  };
 
-  const branches = useBranchStore((state) => state.branches);
-  const branchOptions = branches.map((branch) => ({
+  // Runs when the api call fails
+  const onErrorApiCall = () => {
+    toast.error('Fehler beim Laden der Daten');
+  };
+  
+  // Use Query to await al api branches and classes
+  const { refetch } = useQuery('filter-data', async () => {
+    const branches = await branchApi.getAll();
+    const classes = await classApi.getAll();
+    return { branches, classes };
+  }, {
+    refetchOnWindowFocus: true,
+    onError: onErrorApiCall,
+    onSuccess: onSuccessfulApiCall,
+    retry: 2,
+    enabled: false,
+  });
+
+  // Get the branches from the branch store and map them to the branch options
+  const branchOptions = branchStore.branches.map((branch) => ({
     value: branch.id,
     name: branch.name,
     label: branch.name,
   }));
-
-  async function fetchBranchesData() {
-    const response = await branchApi.getAll();
-    if (response) {
-      useBranchStore.setState({ branches: response.data });
-    } else {
-      toast.error('Fehler beim Laden der Filialen');
-      useBranchStore.setState({ branches: [] });
-    }
-  }
 
   // Get branch key from the branch name
   function getBranchKey(name: string): string[] {
@@ -144,8 +173,8 @@ export default function FilterElement({
   }
 
   useEffect(() => {
-    if (branches.length === 0) {
-      fetchBranchesData();
+    if (branchStore.branches.length === 0 || classStore.classes.length === 0) {
+      refetch();
     }
   }, []);
 
@@ -171,14 +200,14 @@ export default function FilterElement({
         })}
       />
       {/* BRANCH */}
-      {branches ? (
+      {branchStore.branches ? (
         <BranchField
           name="branch-filter"
           value={filters['branch']}
           selectedKeys={
             filters['branch'] ? getBranchKey(filters['branch']) : []
           }
-          disabled={branches.length === 0}
+          disabled={branchStore.branches.length === 0}
           options={branchOptions}
           onChange={(value: string[]) => {
             updateFilter('branch', getBranchName(value[0]) ?? '');
