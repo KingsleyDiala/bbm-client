@@ -9,7 +9,7 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
 import { invoiceData } from '@/data/invoice-data';
-import type { Student } from 'store/fs-manager/types';
+import type { TStudent } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-data';
@@ -71,6 +71,7 @@ export interface IFilterState {
   status: string[];
   archiveStatus: string;
   branch: string;
+  classes: string;
 }
 
 const filterState: IFilterState = {
@@ -80,10 +81,11 @@ const filterState: IFilterState = {
   status: [],
   archiveStatus: '',
   branch: '',
+  classes: '',
 };
 
 interface IStudentList {
-  students: Student[];
+  students: TStudent[];
 }
 
 const StudentsList: React.FC<IStudentList> = ({ students }) => {
@@ -93,7 +95,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden');
   // @ts-ignore
-  const [studentList, setStudentList] = useState<Student[]>(
+  const [studentList, setStudentList] = useState<TStudent[]>(
     students.filter((student) => student?.archived_at === null) || []
   );
 
@@ -201,6 +203,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  console.log(students);
 
   const columns = React.useMemo(
     () =>

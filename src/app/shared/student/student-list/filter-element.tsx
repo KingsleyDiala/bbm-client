@@ -21,6 +21,7 @@ import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { AxiosResponse } from 'axios';
 import useClassStore from 'store/fs-manager/class-store';
+import AutocompleteInput from '@/components/ui/autocomplete';
 
 const statusOptions = [
   {
@@ -158,6 +159,14 @@ export default function FilterElement({
     label: branch.name,
   }));
 
+  // Get the classes from the class store and map them to the class options
+  const classOptions = classStore.classes.map(item => ({
+    value: item.id,
+    name: item.name,
+    label: item.name,
+    category: item.category,
+  }));
+
   // Get branch key from the branch name
   function getBranchKey(name: string): string[] {
     return branchOptions
@@ -264,6 +273,28 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
         })}
       />
+
+      {/* CLASS FILTER */}
+      {classStore.classes ? (
+        <AutocompleteInput
+          aria-label='Klasse'
+          returnType="string"
+          options={classOptions}
+          value={filters['classes']}
+          withSection
+          selectedKey={classStore.classes.find(item => item.name === filters['classes'])?.id}
+          onInputChange={(value) => {
+            const val = classStore?.classes?.find(item => item.id === value);
+            updateFilter('classes', val?.name ?? '');
+          }}
+          {...(isMediumScreen && {
+            label: 'Klasse',
+            labelClassName: 'font-medium text-gray-700',
+          })}
+        />
+      ) : (
+        <SelectLoader />
+      )}
 
       {/* RESET BUTTON */}
       {isFiltered ? (

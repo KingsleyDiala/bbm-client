@@ -1,10 +1,10 @@
-import { Student, InstructorType } from "../types";
+import { TStudent, TInstructorType } from "../types";
 
 export interface TrainingPaymentType {
   id: string;
   subject: string;
   price: number;
-  student: Student;
+  student: TStudent;
   class?: ClassType;
   classId?: string;
   studentId: string;
@@ -25,11 +25,11 @@ export interface TrainingAppointmentType {
   status: string;
   price: number;
   payments: TrainingPaymentType[];
-  instructor?: InstructorType;
+  instructor?: TInstructorType;
   instructorId?: string;
   createdAt: string;
   deletedAt?: string;
-  student: Student;
+  student: TStudent;
   studentId: string;
   archivedAt?: string;
 }
@@ -42,7 +42,7 @@ export interface TrainingProgressType {
   createdAt: string;
   deletedAt?: string;
   class: ClassType;
-  student: Student;
+  student: TStudent;
   studentId: string;
   classId: string;
   archivedAt?: string;
@@ -57,7 +57,7 @@ export interface TuvType {
   description?: string;
   createdAt: string;
   deletedAt?: string;
-  students: Student[];
+  students: TStudent[];
   archivedAt?: string;
 }
 
@@ -91,7 +91,7 @@ export interface StudentPaymentMethodType {
   description?: string;
   createdAt: string;
   deletedAt?: string;
-  students: Student[];
+  students: TStudent[];
   archivedAt?: string;
   isActive: boolean;
   paymentMethod: TrainingPayment;
@@ -114,7 +114,7 @@ export interface BenefactorType {
   info?: string;
   createdAt: string;
   deletedAt?: string;
-  student: Student;
+  student: TStudent;
   studentId: string;
   archivedAt?: string;
 };

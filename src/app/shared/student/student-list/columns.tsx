@@ -14,6 +14,7 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import cn from '@/utils/class-names';
+import { TStudent } from 'store/fs-manager/types';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -109,7 +110,7 @@ function GetStatusBadge(status: string) {
 }
 
 type Columns = {
-  students: any[];
+  students: TStudent[];
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
@@ -201,12 +202,13 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title="Klasse" />,
-    dataIndex: 'classes',
-    key: 'classes',
+    dataIndex: 'class',
+    key: 'class',
     width: 200,
     render: (value: any[]) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        Klasse {value?.map((item) => item.name).join(', ')}
+        {/* Klasse {value?.map((item) => item.name).join(', ')} */}
+        Klasse {value}
       </Text>
     ),
   },

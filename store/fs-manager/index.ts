@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import { Student } from './types';
+import { TStudent } from './types';
 
 export interface FsManagerStateType {
-  students: Student[];
+  students: TStudent[];
   isStudentLoading: boolean;
   studentError: string | null;
   setStudentError: (error: string | null) => void;
   setIsStudentLoading: (isLoading: boolean) => void;
-  setStudents: (students: Student[]) => void;
-  addStudent: (student: Student) => void;
-  removeStudent: (student: Student) => void;
-  updateStudent: (student: Student) => void;
-  getStudent: (id: string) => Student | undefined | [];
+  setStudents: (students: TStudent[]) => void;
+  addStudent: (student: TStudent) => void;
+  removeStudent: (student: TStudent) => void;
+  updateStudent: (student: TStudent) => void;
+  getStudent: (id: string) => TStudent | undefined | [];
   instructors: string[];
   getInstructor: (id: string) => string | undefined;
   setInstructors: (instructors: string[]) => void;

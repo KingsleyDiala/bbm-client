@@ -9,7 +9,7 @@ import {
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
-export type InstructorType = {
+export type TInstructorType = {
   id: string;
   firstName: string;
   lastName: string;
@@ -25,7 +25,7 @@ export type InstructorType = {
   activeSince?: string; // DateTime?
   activeTill?: string; // DateTime?
   alsoActiveAt: string;
-  students: Student[];
+  students: TStudent[];
   password?: string;
   createdAt: string; // DateTime
   deletedAt?: string; // DateTime?
@@ -33,7 +33,7 @@ export type InstructorType = {
   archivedAt?: string; // DateTime?
 };
 
-export type Student = {
+export type TStudent = {
   id: string;
   first_name: string;
   last_name: string;
@@ -76,7 +76,7 @@ export type Student = {
   invoices?: Invoice[];
   payment_methods?: StudentPaymentMethodType[];
   benefactors?: BenefactorType[];
-  driving_instructors?: InstructorType[];
+  driving_instructors?: TInstructorType[];
   trainings?: TrainingProgressType[];
   appointments?: TrainingAppointment[];
   payments?: TrainingPaymentType[];
