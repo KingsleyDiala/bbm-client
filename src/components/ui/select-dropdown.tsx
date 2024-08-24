@@ -116,7 +116,7 @@ export default function Select({
           base: [
             'rounded-md h-10',
             'dark:data-[hover=true]:bg-default-50',
-            'data-[selected=true]:bg-default-100',
+            'data-[selected=true]:bg-default-300',
             'dark:data-[selected=true]:bg-default-50',
           ],
           title: 'dark:text-gray-650',

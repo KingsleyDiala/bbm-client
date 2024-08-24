@@ -268,7 +268,7 @@ export default function FilterElement({
 
       {/* CLASS FILTER */}
       <Select
-        aria-label="Klasse"
+        aria-label="class-select-filter"
         options={classOptions}
         value={filters['class']?.value}
         withSection
