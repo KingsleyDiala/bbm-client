@@ -205,7 +205,7 @@ export const getColumns = ({
     dataIndex: 'class',
     key: 'class',
     width: 200,
-    render: (value: any[]) => (
+    render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         {/* Klasse {value?.map((item) => item.name).join(', ')} */}
         Klasse {value}
@@ -290,9 +290,7 @@ export const getColumns = ({
           </Link>
         </Tooltip>
         <ActionPopover
-          variant={
-            row.status === 'Archiviert' ? 'restore' : 'archive'
-          }
+          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
           title={
             row.status === 'Archiviert'
               ? `Schüler wiederherstellen`
@@ -303,9 +301,11 @@ export const getColumns = ({
               ? `Dieser Schüler ${row.id} wird wiederhergestellt.`
               : `Dieser Schüler ${row.id} wird archiviert.`
           }
-          onClick={() => row.status === 'Archiviert'
-              ?  onRestoreItem(row.id)
-              :  onArchiveItem(row.id)}
+          onClick={() =>
+            row.status === 'Archiviert'
+              ? onRestoreItem(row.id)
+              : onArchiveItem(row.id)
+          }
         />
         <ActionPopover
           title={`Schüler löschen`}

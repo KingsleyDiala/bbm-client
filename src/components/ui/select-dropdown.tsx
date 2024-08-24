@@ -1,11 +1,16 @@
 import type { SelectOption } from './select';
-import { Select as NextUiSelect, SelectItem, SelectSection } from '@nextui-org/react';
+import {
+  Select as NextUiSelect,
+  SelectItem,
+  SelectSection,
+} from '@nextui-org/react';
 import type { SelectProps as NextUiSelectProps } from '@nextui-org/react';
 import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
 
-export interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
+export interface SelectProps
+  extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
   options: SelectOption[];
   label?: string;
   name: string;
@@ -62,19 +67,24 @@ export default function Select({
   defaultSelectedKeys,
   ...props
 }: SelectProps) {
-
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
-  
+
   if (defaultSelectedKeys?.length && !options.length) {
     return <SelectLoader />;
   }
-  
+
+  if (!options.length) {
+    return <SelectLoader />;
+  }
+
   return (
     <NextUiSelect
       {...props}
       // @ts-ignore
-      defaultSelectedKeys={defaultSelectedKeys && defaultSelectedKeys[0] ? defaultSelectedKeys : []}
+      defaultSelectedKeys={
+        defaultSelectedKeys && defaultSelectedKeys[0] ? defaultSelectedKeys : []
+      }
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}

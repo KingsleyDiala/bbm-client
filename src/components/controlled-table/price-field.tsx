@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 type PriceFieldTypes = {
   label?: string;
-  value: string[];
+  value: IFilterCriteria;
   onChange: ([]: string[]) => void;
 };
 
@@ -15,8 +16,8 @@ export default function PriceField({
   value,
   onChange,
 }: PriceFieldTypes) {
-  const [minPrice, setMinPrice] = useState(value[0] ?? '');
-  const [maxPrice, setMaxPrice] = useState(value[1] ?? '');
+  const [minPrice, setMinPrice] = useState(value.value[0] ?? '');
+  const [maxPrice, setMaxPrice] = useState(value.value[1] ?? '');
 
   function handleMinPrice(value: string) {
     setMinPrice(() => value);
@@ -29,8 +30,8 @@ export default function PriceField({
   }
 
   useEffect(() => {
-    setMinPrice(value[0]);
-    setMaxPrice(value[1]);
+    setMinPrice(value.value[0]);
+    setMaxPrice(value.value[1]);
   }, [value]);
 
   return (
@@ -60,7 +61,7 @@ export default function PriceField({
           placeholder="100.00"
           value={maxPrice}
           onChange={(event) => handleMaxPrice(event.target.value)}
-          disabled={minPrice.length > 0 ? false : true}
+          disabled={minPrice?.length > 0 ? false : true}
         />
       </div>
     </div>

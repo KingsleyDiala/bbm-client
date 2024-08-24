@@ -64,24 +64,43 @@ export default function StudentsTable() {
 
   return <>{students && <StudentsList students={students} />}</>;
 }
+
+type DateRange = [Date | null, Date | null];
+type NumberRange = [number | null | string, number | null | string];
+
+interface IFilterCriteriaBase<T> {
+  type: T;
+  value: T extends 'range'
+    ? NumberRange
+    : T extends 'date'
+    ? DateRange
+    : T extends 'array'
+    ? string[]
+    : T extends 'string'
+    ? string
+    : T extends 'boolean'
+    ? boolean
+    : never;
+}
+
+type IFilterCriteria =
+  | IFilterCriteriaBase<'range'>
+  | IFilterCriteriaBase<'date'>
+  | IFilterCriteriaBase<'array'>
+  | IFilterCriteriaBase<'string'>
+  | IFilterCriteriaBase<'boolean'>;
 export interface IFilterState {
-  balance: [string, string];
-  registration_date: [Date | null, Date | null];
-  dueDate: [Date | null, Date | null];
-  status: string[];
-  archiveStatus: string;
-  branch: string;
-  classes: string;
+  [key: string]: IFilterCriteria;
 }
 
 const filterState: IFilterState = {
-  balance: ['', ''],
-  registration_date: [null, null],
-  dueDate: [null, null],
-  status: [],
-  archiveStatus: '',
-  branch: '',
-  classes: '',
+  balance: { type: 'range', value: ['', ''] },
+  registration_date: { type: 'date', value: [null, null] },
+  dueDate: { type: 'date', value: [null, null] },
+  status: { type: 'array', value: [] },
+  archiveStatus: { type: 'boolean', value: false },
+  branch: { type: 'array', value: [] },
+  class: { type: 'array', value: [] },
 };
 
 interface IStudentList {
@@ -203,8 +222,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  console.log(students);
 
   const columns = React.useMemo(
     () =>

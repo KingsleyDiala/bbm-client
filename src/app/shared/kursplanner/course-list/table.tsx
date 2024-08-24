@@ -9,6 +9,7 @@ import { getColumns } from '@/app/shared/kursplanner/course-list/columns';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import courseApi from '@/data/api/fs-manager/kursplanner';
 import toast from 'react-hot-toast';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -18,11 +19,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  startDate: [null, null],
-  endDate: [null, null],
-  status: '',
-  showArchived: false,
+const filterState: IFilterState = {
+  startDate: { type: 'date', value: [null, null] },
+  endDate: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
+  showArchived: { type: 'boolean', value: false },
 };
 
 export default function CourseTable() {
@@ -72,7 +73,11 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      const response = await courseApi.update({ id, archived_at: new Date().toISOString(), status: 'Archiviert' });
+      const response = await courseApi.update({
+        id,
+        archived_at: new Date().toISOString(),
+        status: 'Archiviert',
+      });
       store.updateCourse(response.data);
       toast.success('Kurs erfolgreich archiviert');
     } catch (error) {
@@ -82,13 +87,17 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await courseApi.update({ id, archived_at: null, status: 'Demnächst' });
+      const response = await courseApi.update({
+        id,
+        archived_at: null,
+        status: 'Demnächst',
+      });
       store.updateCourse(response.data);
       toast.success('Kurs erfolgreich wiederhergestellt');
     } catch (error) {
       toast.error('Fehler beim Wiederherstellen des Kurses');
     }
-  } , []);
+  }, []);
 
   const columns = React.useMemo(
     () =>
@@ -115,7 +124,8 @@ export default function CourseTable() {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } =
+    useColumn(columns);
 
   // Show only active courses when filter is not active
   useEffect(() => {
@@ -123,10 +133,9 @@ export default function CourseTable() {
     setCourses(store.courses.filter((course) => !course.archivedAt) || []);
   }, [store.courses]);
 
-
   // Show only archived courses when filter is active
   useEffect(() => {
-    if (filters.showArchived === 'true') {
+    if (filters.showArchived?.value === 'true') {
       // @ts-ignore
       setCourses(store.courses.filter((course) => course.archivedAt));
       setSelectedRowKeys([]);

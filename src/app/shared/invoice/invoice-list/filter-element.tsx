@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 const statusOptions = [
   {
@@ -57,7 +58,11 @@ const statusOptions = [
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[],
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
 };
 
@@ -72,14 +77,14 @@ export default function FilterElement({
     <>
       <PriceField
         value={filters['amount']}
-        onChange={(data) => updateFilter('amount', data)}
+        onChange={(data) => updateFilter('amount', data, 'range')}
       />
       <DateFiled
         selected={getDateRangeStateValues(filters['createdAt'][0])}
         startDate={getDateRangeStateValues(filters['createdAt'][0])}
         endDate={getDateRangeStateValues(filters['createdAt'][1])}
         onChange={(date: any) => {
-          updateFilter('createdAt', date);
+          updateFilter('createdAt', date, 'date');
         }}
         placeholderText="Select created date"
         {...(isMediumScreen && {
@@ -94,7 +99,7 @@ export default function FilterElement({
         startDate={getDateRangeStateValues(filters['dueDate'][0])}
         endDate={getDateRangeStateValues(filters['dueDate'][1])}
         onChange={(date: any) => {
-          updateFilter('dueDate', date);
+          updateFilter('dueDate', date, 'date');
         }}
         placeholderText="Select due date"
         {...(isMediumScreen && {
@@ -108,7 +113,7 @@ export default function FilterElement({
         options={statusOptions}
         value={filters['status']}
         onChange={(value: string) => {
-          updateFilter('status', value);
+          updateFilter('status', value, 'string');
         }}
         getOptionValue={(option) => option.value}
         displayValue={(selected: string) =>

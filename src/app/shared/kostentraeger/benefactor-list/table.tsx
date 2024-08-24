@@ -10,6 +10,7 @@ import useBenefactorStore from 'store/fs-manager/benefactors';
 import benefactorApi from '@/data/api/fs-manager/benefactors';
 import toast from 'react-hot-toast';
 import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -19,11 +20,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  startDate: [null, null],
-  endDate: [null, null],
-  status: '',
-  showArchived: false,
+const filterState: IFilterState = {
+  startDate: { type: 'date', value: [null, null] },
+  endDate: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
+  showArchived: { type: 'boolean', value: false },
 };
 
 export default function CourseTable() {
@@ -142,7 +143,7 @@ export default function CourseTable() {
 
   // Show only archived benefactorList when filter is active
   useEffect(() => {
-    if (filters.showArchived === 'true') {
+    if (filters.showArchived?.value === 'true') {
       // @ts-ignore
       setBenefactorList(
         store.benefactors.filter((benefactor) => benefactor.archived_at)
