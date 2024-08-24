@@ -230,6 +230,7 @@ export default function FilterElement({
       />
       {/* BRANCH */}
       <BranchField
+        aria-label="Filiale"
         name="branch-filter"
         value={filters['branch']?.value}
         selectedKeys={selectedBranch.map((branch) => branch.value)}
@@ -243,6 +244,7 @@ export default function FilterElement({
       />
       {/* SHOW OR HIDE ARCHIVED DATA */}
       <StatusField
+        aria-label={'Archiv'}
         options={archiveOptions}
         value={archiveStatus}
         onChange={(value: string) => {
@@ -266,6 +268,7 @@ export default function FilterElement({
 
       {/* CLASS FILTER */}
       <Select
+        aria-label="Klasse"
         options={classOptions}
         value={filters['class']?.value}
         withSection

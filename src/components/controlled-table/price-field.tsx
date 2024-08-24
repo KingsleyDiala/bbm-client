@@ -44,6 +44,7 @@ export default function PriceField({
       </Text>
       <div className="flex items-center">
         <Input
+          aria-label="price-min"
           prefix={'€'}
           inputClassName="w-24 h-9"
           type="number"
@@ -54,6 +55,7 @@ export default function PriceField({
         />
         <Text as="span" className="mx-1.5 h-0.5 w-3 bg-gray-200" />
         <Input
+          aria-label="price-max"
           prefix={'€'}
           min={Number(minPrice)}
           inputClassName="w-24 h-9"
