@@ -208,9 +208,15 @@ export default function FilterElement({
       />
       {/* REGISTRATION DATE */}
       <DateFiled
-        selected={getDateRangeStateValues(filters['registration_date'][0])}
-        startDate={getDateRangeStateValues(filters['registration_date'][0])}
-        endDate={getDateRangeStateValues(filters['registration_date'][1])}
+        selected={getDateRangeStateValues(
+          filters['registration_date']?.value[0]
+        )}
+        startDate={getDateRangeStateValues(
+          filters['registration_date']?.value[0]
+        )}
+        endDate={getDateRangeStateValues(
+          filters['registration_date']?.value[1]
+        )}
         onChange={(date: any) =>
           updateFilter('registration_date', date, 'date')
         }
@@ -260,12 +266,10 @@ export default function FilterElement({
 
       {/* CLASS FILTER */}
       <Select
-        aria-label="Klasse"
-        aria-labelledby="Klasse"
-        returnType="array"
         options={classOptions}
-        value={filters['class']}
+        value={filters['class']?.value}
         withSection
+        withChips
         selectionMode="multiple"
         selectedKeys={selectedClass.map((x) => x.value)}
         onChange={(value) => {

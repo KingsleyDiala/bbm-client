@@ -3,8 +3,12 @@ import {
   Select as NextUiSelect,
   SelectItem,
   SelectSection,
+  Chip,
 } from '@nextui-org/react';
-import type { SelectProps as NextUiSelectProps } from '@nextui-org/react';
+import type {
+  SelectProps as NextUiSelectProps,
+  SelectedItems,
+} from '@nextui-org/react';
 import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
@@ -26,6 +30,8 @@ export interface SelectProps
   scrollShadow?: boolean;
   withSection?: boolean;
   defaultSelectedKeys?: string[];
+  withChips?: boolean;
+  wrap?: boolean;
 }
 
 const optionClasses = {
@@ -65,6 +71,8 @@ export default function Select({
   scrollShadow = false,
   withSection = false,
   defaultSelectedKeys,
+  withChips,
+  wrap,
   ...props
 }: SelectProps) {
   const headingClasses =
@@ -129,6 +137,18 @@ export default function Select({
       variant={variant}
       radius={radius}
       disabledKeys={['not-found']}
+      {...(withChips && {
+        renderValue: (items: SelectedItems<any>) => {
+          return (
+            <div className={`flex items-center gap-2 ${wrap && 'flex-wrap'}`}>
+              {items.map((item) => (
+                <Chip key={item.key}>{item?.textValue}</Chip>
+              ))}
+            </div>
+          );
+        },
+        isMultiline: wrap,
+      })}
     >
       {!options.length ? (
         <SelectItem
