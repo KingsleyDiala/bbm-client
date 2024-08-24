@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './class';
+import type { TClass } from './class';
 
 const api = new ApiCore();
 
@@ -50,7 +50,7 @@ export type Vehicle = {
   transmission: string;
   driving_instructors: DrivingInstructor[];
   appointments: TrainingAppointment[];
-  classes: ClassModel[];
+  classes: TClass[];
   status: string;
   created_at: Date;
   deleted_at?: Date;

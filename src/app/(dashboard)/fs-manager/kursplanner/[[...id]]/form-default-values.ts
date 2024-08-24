@@ -1,8 +1,8 @@
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { parseISO } from 'date-fns';
 
 export function CoursePlannerDefaultValues(
-  course?: TrainingCourseModel | null | undefined
+  course?: TTrainingCourse | null | undefined
 ) {
   return {
     name: course?.name || '',

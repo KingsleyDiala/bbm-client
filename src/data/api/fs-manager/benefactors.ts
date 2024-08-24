@@ -1,34 +1,44 @@
 import {
-  benefactorApi,
+  benefactorApi as benefactorApiInstance,
   Benefactor,
 } from '@/data/api/helper/fahrschule/benefactor';
 import { AxiosResponse } from 'axios';
 
 // functions fetches specific data from the server
-export const fetchBenefactors = (): Promise<AxiosResponse<Benefactor[]>> => {
-  return benefactorApi.getAll();
+const getAll = (): Promise<AxiosResponse<Benefactor[]>> => {
+  return benefactorApiInstance.getAll();
 };
 
-export const fetchBenefactor = (
+const getOne = (
   id: string
 ): Promise<AxiosResponse<Benefactor>> => {
-  return benefactorApi.getOne(id);
+  return benefactorApiInstance.getOne(id);
 };
 
-export const createBenefactor = (
+const create = (
   data: any
 ): Promise<AxiosResponse<Benefactor>> => {
-  return benefactorApi.create(data);
+  return benefactorApiInstance.create(data);
 };
 
-export const updateBenefactor = (
+const update = (
   data: any
 ): Promise<AxiosResponse<Benefactor>> => {
-  return benefactorApi.update(data);
+  return benefactorApiInstance.update(data);
 };
 
-export const deleteBenefactor = (
+const deleteBenefactor = (
   id: string | string[]
 ): Promise<AxiosResponse<any>> => {
-  return benefactorApi.delete(id);
+  return benefactorApiInstance.delete(id);
 };
+
+const benefactorApi = {
+  getAll,
+  getOne,
+  create,
+  update,
+  deleteBenefactor,
+};
+
+export default benefactorApi;

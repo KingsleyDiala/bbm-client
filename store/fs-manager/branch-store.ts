@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import { Branch } from '@/data/api/helper/fahrschule/branch';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 
 interface BranchStoreState {
-  branches: Branch[];
+  branches: TBranch[];
   isBranchLoading: boolean;
   branchError: string | null | unknown;
   setBranchError: (error: string | null | unknown) => void;
   setIsBranchLoading: (isLoading: boolean) => void;
-  setBranches: (branches: Branch[]) => void;
-  addBranch: (branch: Branch) => void;
+  setBranches: (branches: TBranch[]) => void;
+  addBranch: (branch: TBranch) => void;
   removeBranch: (ids: string[]) => void;
-  updateBranch: (branch: Branch) => void;
-  getBranch: (id: string) => Branch | undefined | [];
+  updateBranch: (branch: TBranch) => void;
+  getBranch: (id: string) => TBranch | undefined | [];
 }
 
 const useBranchStore = create<BranchStoreState>((set) => ({

@@ -17,6 +17,7 @@ import cn from '@/utils/class-names';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
 
 // Stores
 import useStudentStore from 'store/fs-manager/students';
@@ -27,8 +28,11 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 
-// Hooks for fetching data
-import { fetchBranches, fetchClasses, fetchPaymentMethods, fetchTuvs, fetchTrainingCourse } from '@/data/api/fs-manager/stammdaten';
+// for fetching data
+import classApi from '@/data/api/fs-manager/stammdaten/class-data';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-data';
+import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-data';
+import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-data';
 
 // View component Props
 interface IView {
@@ -131,35 +135,35 @@ const View = ({ student, className }: IView) => {
 
   // ======================== FETCH DEPENDENT DATA ========================
   // Fetch branches
-  const { refetch: refreshBranches } = useQuery('branches', fetchBranches, {
+  const { refetch: refreshBranches } = useQuery('branches', branchApi.getAll, {
     onSuccess: (data) => branchStore.setBranches(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch classes
-  const { refetch: refreshClasses } = useQuery('classes', fetchClasses, {
+  const { refetch: refreshClasses } = useQuery('classes', classApi.getAll, {
     onSuccess: (data) => classStore.setClasses(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch payment methods
-  const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', fetchPaymentMethods, {
+  const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', paymentMethodApi.getAll, {
     onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch tuvs
-  const { refetch: refreshTuvs } = useQuery('tuvs', fetchTuvs, {
+  const { refetch: refreshTuvs } = useQuery('tuvs', tuvApi.getAll, {
     onSuccess: (data) => tuvStore.setTuvs(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
   // Fetch training course
-  const { refetch: refreshTrainingCourse } = useQuery('trainingCourse', fetchTrainingCourse, {
+  const { refetch: refreshTrainingCourse } = useQuery('trainingCourse', trainingCourseApi.getAll, {
     onSuccess: (data) => trainingCourseStore.setCourses(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,

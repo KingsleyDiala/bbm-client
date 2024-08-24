@@ -7,6 +7,7 @@ import DateFiled from '@/components/controlled-table/date-field';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { useMedia } from '@/hooks/use-media';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 const paymentStatusOptions = Object.entries(shippingStatuses).map(
   ([value, name]) => ({ name, value })
@@ -15,7 +16,11 @@ const paymentStatusOptions = Object.entries(shippingStatuses).map(
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[],
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
 };
 
@@ -35,7 +40,7 @@ export default function ShipmentTableFilters({
         startDate={getDateRangeStateValues(filters['date'][0])}
         endDate={getDateRangeStateValues(filters['date'][1])}
         onChange={(date: any) => {
-          updateFilter('date', date);
+          updateFilter('date', date, 'date');
         }}
         placeholderText="Select created date"
         {...(isMediumScreen && {
@@ -50,8 +55,7 @@ export default function ShipmentTableFilters({
         options={paymentStatusOptions}
         value={filters['status']}
         onChange={(value: string) => {
-          console.log('value', value);
-          updateFilter('status', value);
+          updateFilter('status', value, 'string');
         }}
         getOptionValue={(option) => option.name}
         displayValue={(selected: string) =>

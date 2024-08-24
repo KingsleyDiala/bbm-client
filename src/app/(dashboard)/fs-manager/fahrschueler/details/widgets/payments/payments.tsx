@@ -1,12 +1,12 @@
 import React from 'react';
 import { Disclosure } from '@headlessui/react';
 import { PiCaretUpBold } from 'react-icons/pi';
-import type { Student } from 'store/fs-manager/types';
+import type { TStudent } from 'store/fs-manager/types';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 import { AnimatePresence, motion } from 'framer-motion';
 
 interface Props {
-  student: Student | undefined;
+  student: TStudent | undefined;
   className?: string;
 }
 

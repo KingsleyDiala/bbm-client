@@ -1,5 +1,5 @@
 import { ApiCore } from '@/utils/api-core';
-import type { Student } from 'store/fs-manager/types';
+import type { TStudent } from 'store/fs-manager/types';
 import type { Benefactor } from './benefactor';
 
 const api = new ApiCore();
@@ -42,14 +42,14 @@ export const paymentMethodApiHelper = {
   },
 };
 
-export type PaymentMethod = {
+export type TPaymentMethod = {
   id: string;
   name: string;
   description?: string | null;
   is_active: boolean;
   created_at: Date;
   deleted_at?: Date | null;
-  students: Student[];
+  students: TStudent[];
   payment_methods: TrainingPayment[];
   benefactors: Benefactor[];
   archived_at?: Date | null;

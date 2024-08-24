@@ -7,9 +7,10 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import { updateBenefactor } from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors';
 import toast from 'react-hot-toast';
 import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -19,11 +20,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  startDate: [null, null],
-  endDate: [null, null],
-  status: '',
-  showArchived: false,
+const filterState: IFilterState = {
+  startDate: { type: 'date', value: [null, null] },
+  endDate: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
+  showArchived: { type: 'boolean', value: false },
 };
 
 export default function CourseTable() {
@@ -63,7 +64,7 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({ id, deleted_at: new Date().toISOString() });
+      await benefactorApi.update({ id, deleted_at: new Date().toISOString() });
       store.removeBenefactor(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -76,7 +77,7 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({
+      await benefactorApi.update({
         id,
         archived_at: new Date().toISOString(),
         status: 'Archiviert',
@@ -92,7 +93,7 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateBenefactor({
+      const response = await benefactorApi.update({
         id,
         archived_at: null,
         status: 'Aktiv',
@@ -142,7 +143,7 @@ export default function CourseTable() {
 
   // Show only archived benefactorList when filter is active
   useEffect(() => {
-    if (filters.showArchived === 'true') {
+    if (filters.showArchived?.value === 'true') {
       // @ts-ignore
       setBenefactorList(
         store.benefactors.filter((benefactor) => benefactor.archived_at)

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import DateFiled from '@/components/controlled-table/date-field';
 import PriceField from '@/components/controlled-table/price-field';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 const statusOptions = [
   {
@@ -46,7 +47,11 @@ const statusOptions = [
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[],
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
 };
 
@@ -60,14 +65,14 @@ export default function FilterElement({
     <>
       <PriceField
         value={filters['price']}
-        onChange={(data) => updateFilter('price', data)}
+        onChange={(data) => updateFilter('price', data, 'range')}
       />
       <DateFiled
         selected={getDateRangeStateValues(filters['createdAt'][0])}
         startDate={getDateRangeStateValues(filters['createdAt'][0])}
         endDate={getDateRangeStateValues(filters['createdAt'][1])}
         onChange={(date: any) => {
-          updateFilter('createdAt', date);
+          updateFilter('createdAt', date, 'date');
         }}
         placeholderText="Select created date"
         inputProps={{
@@ -80,7 +85,7 @@ export default function FilterElement({
         options={statusOptions}
         value={filters['status']}
         onChange={(value: string) => {
-          updateFilter('status', value);
+          updateFilter('status', value, 'string');
         }}
         getOptionValue={(option) => option.value}
         displayValue={(selected: string) =>

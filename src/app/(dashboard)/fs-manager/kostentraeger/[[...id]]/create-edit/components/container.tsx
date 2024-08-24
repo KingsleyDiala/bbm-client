@@ -10,20 +10,17 @@ import {
 } from '@/utils/validators/kostentraeger-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { BenefactorDefaultValues } from '../../form-default-values';
-import {
-  createBenefactor,
-  updateBenefactor,
-} from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-import { fetchBranches } from '@/data/api/fs-manager/master-page';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import useBranchStore from 'store/fs-manager/branch-store';
-import { fetchPaymentMethods } from '@/data/api/fs-manager/master-page';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-data';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 
 interface ContainerProps {
@@ -62,12 +59,12 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
     try {
       // Check if benefactor exists and create or update accordingly
       if (!benefactor) {
-        const response = await createBenefactor(data);
+        const response = await benefactorApi.create(data);
         benefactorStore.addBenefactor(response.data);
         router.push(routes.fsManager.kostentraeger.index);
         toast.success('Kostenträger erfolgreich angelegt');
       } else {
-        const response = await updateBenefactor({ ...data, id: benefactor.id });
+        const response = await benefactorApi.update({ ...data, id: benefactor.id });
         benefactorStore.updateBenefactor(response.data);
         toast.success('Kostenträger erfolgreich bearbeitet');
         router.push(routes.fsManager.kostentraeger.index);
@@ -85,8 +82,8 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
     benefactorStore.setIsBenefactorLoading(true);
     try {
       // API call
-      const branchResponse = await fetchBranches();
-      const paymentMethodResponse = await fetchPaymentMethods();
+      const branchResponse = await branchApi.getAll();
+      const paymentMethodResponse = await paymentMethodApi.getAll();
 
       // Convert response to option structure
       setFormUtils({

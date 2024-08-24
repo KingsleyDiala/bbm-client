@@ -1,13 +1,13 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './class';
+import type { TClass } from './class';
 
 const api = new ApiCore();
 
 export const trainingCourse = {
   getAll: async (
     params?: any
-  ): Promise<AxiosResponse<TrainingCourseModel[]>> => {
+  ): Promise<AxiosResponse<TTrainingCourse[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       params
@@ -17,21 +17,21 @@ export const trainingCourse = {
   getOne: async (
     id: string,
     params?: any
-  ): Promise<AxiosResponse<TrainingCourseModel>> => {
+  ): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  create: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  update: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${data.id}`,
       data
@@ -47,7 +47,7 @@ export const trainingCourse = {
   },
 };
 
-export type TrainingCourseModel = {
+export type TTrainingCourse = {
   id: string;
   name: string;
   description?: string;
@@ -58,6 +58,6 @@ export type TrainingCourseModel = {
   bookable_online: boolean;
   created_at: string; // Assuming the date is stored as a string, adjust if it's stored differently
   deleted_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
-  classes: ClassModel[];
+  classes: TClass[];
   archived_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
 };

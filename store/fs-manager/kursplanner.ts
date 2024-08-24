@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 export interface TrainingCourseStateType {
-  courses: TrainingCourseModel[];
+  courses: TTrainingCourse[];
   isCourseLoading: boolean;
   studentError: string | null;
   setCourseError: (error: string | null) => void;
   setIsCourseLoading: (isLoading: boolean) => void;
-  setCourses: (courses: TrainingCourseModel[]) => void;
-  addCourse: (course: TrainingCourseModel) => void;
+  setCourses: (courses: TTrainingCourse[]) => void;
+  addCourse: (course: TTrainingCourse) => void;
   removeCourse: (id: string) => void;
-  updateCourse: (course: TrainingCourseModel) => void;
-  getCourse: (id: string) => TrainingCourseModel | undefined | null;
+  updateCourse: (course: TTrainingCourse) => void;
+  getCourse: (id: string) => TTrainingCourse | undefined | null;
 }
 
 const useTrainingCourseStore = create<TrainingCourseStateType>((set) => ({

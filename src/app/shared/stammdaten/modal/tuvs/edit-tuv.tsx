@@ -14,7 +14,7 @@ import { addTuvInput, addTuvSchema } from '@/utils/validators/tuv-schema';
 import { Switch } from '@/components/ui/switch';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { useMutation } from 'react-query';
-import { TuvModel, tuvsData } from '@/data/api/helper/fahrschule/tuv';
+import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
@@ -63,7 +63,7 @@ export default function EditTuvModalView() {
     }
   };
 
-  const tuv: TuvModel | any = store.getTuv(id);
+  const tuv: TTuv | any = store.getTuv(id);
 
   if (!tuv) {
     return (

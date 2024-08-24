@@ -23,7 +23,7 @@ registerLocale('en', en);
 
 // Types
 import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Stores
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
@@ -51,7 +51,7 @@ interface Props {
   className?: string;
   instructors?: InstructorModel[];
   instructorOption?: SelectOption[];
-  courses?: TrainingCourseModel[];
+  courses?: TTrainingCourse[];
   setBenefactor?: (value: string) => void;
 }
 

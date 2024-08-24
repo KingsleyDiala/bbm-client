@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { Switch } from '@/components/ui/switch';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 const statusOptions = [
   {
@@ -35,7 +36,11 @@ const statusOptions = [
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[],
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
 };
 
@@ -45,7 +50,6 @@ export default function FilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
-
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   return (
     <>
@@ -53,7 +57,7 @@ export default function FilterElement({
         options={statusOptions}
         value={filters['status']}
         onChange={(value: string) => {
-          updateFilter('status', value);
+          updateFilter('status', value, 'string');
         }}
         getOptionValue={(option) => option.value}
         displayValue={(selected: string) =>
@@ -70,7 +74,9 @@ export default function FilterElement({
         label="Archiviert anzeigen"
         className="col-span-full"
         checked={filters['showArchived'] === 'true'}
-        onChange={(value) => updateFilter('showArchived', `${value.target.checked}`)}
+        onChange={(value) =>
+          updateFilter('showArchived', `${value.target.checked}`, 'boolean')
+        }
         switchClassName="dark:border-gray-400 "
         handlerClassName="dark:bg-gray-400"
       />

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import PriceField from '@/components/controlled-table/price-field';
@@ -12,9 +12,16 @@ import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
 import BranchField from '@/components/controlled-table/branch-field';
 import useBranchStore from 'store/fs-manager/branch-store';
-import SelectLoader from '@/components/loader/select-loader';
-import { fetchBranches } from '@/data/api/fs-manager/master-page';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
 import toast from 'react-hot-toast';
+import { useQuery } from 'react-query';
+import classApi from '@/data/api/fs-manager/stammdaten/class-data';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { AxiosResponse } from 'axios';
+import useClassStore from 'store/fs-manager/class-store';
+import Select from '@/components/ui/select-dropdown';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 const statusOptions = [
   {
@@ -82,10 +89,14 @@ const archiveOptions = [
   },
 ];
 
-type FilterElementProps = {
+interface FilterElementProps {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[],
+    type: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
   showArchive?: boolean;
   onShowArchive?: () => void;
@@ -93,6 +104,12 @@ type FilterElementProps = {
   onBlendInArchive?: () => void;
   onBlendOutArchive?: () => void;
   archiveStatus?: string;
+}
+
+// FilterElement utility data types
+type TData = {
+  branches: AxiosResponse<TBranch[], any>;
+  classes: AxiosResponse<TClass[], any>;
 };
 
 export default function FilterElement({
@@ -100,68 +117,103 @@ export default function FilterElement({
   filters,
   updateFilter,
   handleReset,
-  onHideArchive,
-  onShowArchive,
   onBlendInArchive,
   onBlendOutArchive,
-  showArchive = false,
   archiveStatus,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
-  const options = showArchive
-    ? statusOptions
-    : statusOptions.filter((option) => option.value !== 'archiviert');
+  const branchStore = useBranchStore();
+  const classStore = useClassStore();
 
-  const branches = useBranchStore((state) => state.branches);
-  const branchOptions = branches.map((branch) => ({
+  // Runs when the api call is successful
+  const onSuccessfulApiCall = (data: TData) => {
+    branchStore.setBranches(data.branches.data ?? []);
+    classStore.setClasses(data.classes.data ?? []);
+  };
+
+  // Runs when the api call fails
+  const onErrorApiCall = () => {
+    toast.error('Fehler beim Laden der Daten');
+  };
+
+  // Use Query to await al api branches and classes
+  const { refetch } = useQuery(
+    'filter-data',
+    async () => {
+      const branches = await branchApi.getAll();
+      const classes = await classApi.getAll();
+      return { branches, classes };
+    },
+    {
+      refetchOnWindowFocus: true,
+      onError: onErrorApiCall,
+      onSuccess: onSuccessfulApiCall,
+      retry: 2,
+      enabled: false,
+    }
+  );
+
+  // Get the branches from the branch store and map them to the branch options
+  const branchOptions = branchStore.branches.map((branch) => ({
     value: branch.id,
     name: branch.name,
     label: branch.name,
   }));
 
-  async function fetchBranchesData() {
-    const response = await fetchBranches();
-    if (response) {
-      useBranchStore.setState({ branches: response.data });
-    } else {
-      toast.error('Fehler beim Laden der Filialen');
-      useBranchStore.setState({ branches: [] });
-    }
-  }
+  // Get the classes from the class store and map them to the class options
+  const classOptions = classStore.classes.map((item) => ({
+    value: item.id,
+    name: item.name,
+    label: item.name,
+    category: item.category,
+  }));
 
-  // Get branch key from the branch name
-  function getBranchKey(name: string): string[] {
-    return branchOptions
-      .filter((branch) => branch.name === name)
-      .map((branch) => branch.value);
-  }
+  // Selected classes
+  const [selectedClass, setSelectedClass] = useState(
+    classOptions?.filter((item) => filters['class']?.value?.includes(item.name))
+  );
+  // Selected branches
+  const [selectedBranch, setSelectedBranch] = useState(
+    branchOptions?.filter(
+      (item) => filters['branch']?.value?.includes(item.name)
+    )
+  );
 
-  // Get branch name from the branch key
-  function getBranchName(key: string): string {
-    return branchOptions
-      .filter((branch) => branch.value === key)
-      .map((branch) => branch.name)[0];
-  }
+  const onSelectBranch = (value: string[]) => {
+    const options = branchOptions.filter((option) =>
+      value.includes(option.value)
+    );
+    setSelectedBranch(options);
+    const branches = options.map((options) => options.name);
+    updateFilter('branch', branches, 'array');
+  };
 
   useEffect(() => {
-    if (branches.length === 0) {
-      fetchBranchesData();
+    if (branchStore.branches.length === 0 || classStore.classes.length === 0) {
+      refetch();
     }
   }, []);
+
+  useEffect(() => {
+    if (!filters['class']?.value?.length) setSelectedClass([]);
+    if (!filters['branch']?.value?.length) setSelectedBranch([]);
+  }, [filters]);
 
   return (
     <>
       {/* PRICE  */}
       <PriceField
         value={filters['balance']}
-        onChange={(data) => updateFilter('balance', data)}
+        onChange={(data) => updateFilter('balance', data, 'range')}
       />
       {/* REGISTRATION DATE */}
       <DateFiled
         selected={getDateRangeStateValues(filters['registration_date'][0])}
         startDate={getDateRangeStateValues(filters['registration_date'][0])}
         endDate={getDateRangeStateValues(filters['registration_date'][1])}
-        onChange={(date: any) => updateFilter('registration_date', date)}
+        onChange={(date: any) =>
+          updateFilter('registration_date', date, 'date')
+        }
         placeholderText="Zeitraum auswählen"
         {...(isMediumScreen && {
           inputProps: {
@@ -171,26 +223,18 @@ export default function FilterElement({
         })}
       />
       {/* BRANCH */}
-      {branches ? (
-        <BranchField
-          name="branch-filter"
-          value={filters['branch']}
-          selectedKeys={
-            filters['branch'] ? getBranchKey(filters['branch']) : []
-          }
-          disabled={branches.length === 0}
-          options={branchOptions}
-          onChange={(value: string[]) => {
-            updateFilter('branch', getBranchName(value[0]) ?? '');
-          }}
-          {...(isMediumScreen && {
-            label: 'Filiale',
-            labelClassName: 'font-medium text-gray-700',
-          })}
-        />
-      ) : (
-        <SelectLoader />
-      )}
+      <BranchField
+        name="branch-filter"
+        value={filters['branch']?.value}
+        selectedKeys={selectedBranch.map((branch) => branch.value)}
+        disabled={branchStore.branches.length === 0}
+        options={branchOptions}
+        onChange={onSelectBranch}
+        {...(isMediumScreen && {
+          label: 'Filiale',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+      />
       {/* SHOW OR HIDE ARCHIVED DATA */}
       <StatusField
         options={archiveOptions}
@@ -213,27 +257,32 @@ export default function FilterElement({
         })}
       />
       {/* STATUS */}
-      <StatusField
-        options={options}
-        value={filters['status']}
-        onChange={(value: string) => {
-          updateFilter('status', value);
-          value.toLocaleLowerCase() === 'archiviert'
-            ? onShowArchive?.()
-            : onHideArchive?.();
+
+      {/* CLASS FILTER */}
+      <Select
+        aria-label="Klasse"
+        aria-labelledby="Klasse"
+        returnType="array"
+        options={classOptions}
+        value={filters['class']}
+        withSection
+        selectionMode="multiple"
+        selectedKeys={selectedClass.map((x) => x.value)}
+        onChange={(value) => {
+          const selectedClasses = (value as string[]).map(
+            (id) => classStore?.classes?.find((item) => item.id === id)
+          );
+          const query = selectedClasses.map((item) => item?.name);
+          setSelectedClass(
+            classOptions.filter((item) => value.includes(item.value))
+          );
+          updateFilter('class', query, 'array');
         }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string | []) =>
-          statusOptions.find(
-            (option) => option.value.toLocaleLowerCase() === selected
-          )?.label ?? typeof selected === 'string'
-            ? selected
-            : selected.join(' - ')
-        }
         {...(isMediumScreen && {
-          label: 'Status',
+          label: 'Klasse',
           labelClassName: 'font-medium text-gray-700',
         })}
+        name="student-filter-class"
       />
 
       {/* RESET BUTTON */}

@@ -10,6 +10,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles';
 import toast from 'react-hot-toast';
 import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/fahrzeuge/vehicle-list/filter-element'),
@@ -19,11 +20,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  startDate: [null, null],
-  endDate: [null, null],
-  status: '',
-  showArchived: false,
+const filterState: IFilterState = {
+  startDate: { type: 'date', value: [null, null] },
+  endDate: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
+  showArchived: { type: 'boolean', value: false },
 };
 
 export default function VehiclesTable() {
@@ -145,7 +146,7 @@ export default function VehiclesTable() {
 
   // Show only archived vehicleList when filter is active
   useEffect(() => {
-    if (filters.showArchived === 'true') {
+    if (filters.showArchived?.value === 'true') {
       // @ts-ignore
       setVehicleList(store.vehicles.filter((vehicle) => vehicle.archived_at));
       setSelectedRowKeys([]);

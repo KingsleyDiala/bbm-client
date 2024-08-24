@@ -9,7 +9,7 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
 import { invoiceData } from '@/data/invoice-data';
-import type { Student } from 'store/fs-manager/types';
+import type { TStudent } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-data';
@@ -64,26 +64,47 @@ export default function StudentsTable() {
 
   return <>{students && <StudentsList students={students} />}</>;
 }
+
+type DateRange = [Date | null, Date | null];
+type NumberRange = [number | null | string, number | null | string];
+
+interface IFilterCriteriaBase<T> {
+  type: T;
+  value: T extends 'range'
+    ? NumberRange
+    : T extends 'date'
+    ? DateRange
+    : T extends 'array'
+    ? string[]
+    : T extends 'string'
+    ? string
+    : T extends 'boolean'
+    ? boolean
+    : never;
+}
+
+type IFilterCriteria =
+  | IFilterCriteriaBase<'range'>
+  | IFilterCriteriaBase<'date'>
+  | IFilterCriteriaBase<'array'>
+  | IFilterCriteriaBase<'string'>
+  | IFilterCriteriaBase<'boolean'>;
 export interface IFilterState {
-  balance: [string, string];
-  registration_date: [Date | null, Date | null];
-  dueDate: [Date | null, Date | null];
-  status: string[];
-  archiveStatus: string;
-  branch: string;
+  [key: string]: IFilterCriteria;
 }
 
 const filterState: IFilterState = {
-  balance: ['', ''],
-  registration_date: [null, null],
-  dueDate: [null, null],
-  status: [],
-  archiveStatus: '',
-  branch: '',
+  balance: { type: 'range', value: ['', ''] },
+  registration_date: { type: 'date', value: [null, null] },
+  dueDate: { type: 'date', value: [null, null] },
+  status: { type: 'array', value: [] },
+  archiveStatus: { type: 'boolean', value: false },
+  branch: { type: 'array', value: [] },
+  class: { type: 'array', value: [] },
 };
 
 interface IStudentList {
-  students: Student[];
+  students: TStudent[];
 }
 
 const StudentsList: React.FC<IStudentList> = ({ students }) => {
@@ -93,7 +114,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden');
   // @ts-ignore
-  const [studentList, setStudentList] = useState<Student[]>(
+  const [studentList, setStudentList] = useState<TStudent[]>(
     students.filter((student) => student?.archived_at === null) || []
   );
 

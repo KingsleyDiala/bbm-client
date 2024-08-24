@@ -5,13 +5,13 @@ import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
 import { useRouter } from 'next/navigation';
-import type { Student } from 'store/fs-manager/types';
+import type { TStudent } from 'store/fs-manager/types';
 import Link from 'next/link';
 
 const ProfileCard = ({
   student,
 }: {
-  student: Student | undefined;
+  student: TStudent | undefined;
 }) => {
   const router = useRouter();
   return (
@@ -50,7 +50,7 @@ const ProfileCard = ({
           </Tooltip>
           <Tooltip
             size="sm"
-            content={() => 'Call Student'}
+            content={() => 'Call TStudent'}
             placement="top"
             color="invert"
           >

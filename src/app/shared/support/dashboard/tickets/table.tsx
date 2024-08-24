@@ -13,6 +13,7 @@ import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { useMedia } from '@/hooks/use-media';
 import { ticketsData } from '@/data/tickets-data';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const statuses = [
   {
@@ -57,9 +58,9 @@ const statuses = [
   },
 ];
 
-const filterState = {
-  date: [null, null],
-  status: '',
+const filterState: IFilterState = {
+  date: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
 };
 
 export default function TicketsTable() {
@@ -138,11 +139,11 @@ export default function TicketsTable() {
         filterElement={
           <>
             <DateFiled
-              selected={getDateRangeStateValues(filters['date'][0])}
-              startDate={getDateRangeStateValues(filters['date'][0])}
-              endDate={getDateRangeStateValues(filters['date'][1])}
+              selected={getDateRangeStateValues(filters['date']?.value?.[0])}
+              startDate={getDateRangeStateValues(filters['date']?.value?.[0])}
+              endDate={getDateRangeStateValues(filters['date']?.value?.[1])}
               onChange={(date: any) => {
-                updateFilter('date', date);
+                updateFilter('date', date, 'date');
               }}
               placeholderText="Select created date"
               {...(isMediumScreen && {
@@ -158,7 +159,7 @@ export default function TicketsTable() {
               value={filters['status']}
               onChange={(value: string) => {
                 console.log('value', value);
-                updateFilter('status', value);
+                updateFilter('status', value, 'string');
               }}
               getOptionValue={(option) => option.name}
               displayValue={(selected: string) =>
