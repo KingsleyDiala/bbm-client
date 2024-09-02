@@ -1,4 +1,4 @@
-import { TStudent, TInstructorType } from "../types";
+import { TStudent, TInstructorType } from '../types';
 
 export interface TrainingPaymentType {
   id: string;
@@ -61,7 +61,7 @@ export interface TuvType {
   archivedAt?: string;
 }
 
-export interface ClassType  {
+export interface ClassType {
   id: string;
   name: string;
   description?: string;
@@ -71,7 +71,7 @@ export interface ClassType  {
   trainings: TrainingProgressType[];
   archivedAt?: string;
   trainingPayments: TrainingPaymentType[];
-};
+}
 
 export interface PriceListType {
   id: string;
@@ -83,7 +83,7 @@ export interface PriceListType {
   class: ClassType;
   classId: string;
   archivedAt?: string;
-};
+}
 
 export interface StudentPaymentMethodType {
   id: string;
@@ -95,7 +95,7 @@ export interface StudentPaymentMethodType {
   archivedAt?: string;
   isActive: boolean;
   paymentMethod: TrainingPayment;
-};
+}
 
 type TrainingPayment = {
   /* Type for TrainingPayment model */
@@ -103,18 +103,22 @@ type TrainingPayment = {
 
 export interface BenefactorType {
   id: string;
-  firstName: string;
-  lastName: string;
-  companyName?: string;
+  name: string;
   address: string;
+  additional_address: string | null;
   city: string;
   postcode: string;
   telephone: string;
+  telephone_office: string;
   email: string;
-  info?: string;
-  createdAt: string;
-  deletedAt?: string;
-  student: TStudent;
-  studentId: string;
-  archivedAt?: string;
-};
+  info: string;
+  branch_id: string;
+  balance: string;
+  total: string;
+  paid: string;
+  payment_method_id: string;
+  created_at: string;
+  deleted_at: string | null;
+  status: string;
+  archived_at: string | null;
+}

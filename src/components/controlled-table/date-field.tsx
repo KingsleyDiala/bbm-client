@@ -15,6 +15,7 @@ export default function DateFiled({
         placeholderText={placeholderText}
         selectsRange
         inputProps={{
+          'aria-label': 'Select date range',
           inputClassName: 'h-9 [&_input]:text-ellipsis',
           ...inputProps,
         }}

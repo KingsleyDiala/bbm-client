@@ -1,7 +1,8 @@
+import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { useState, useEffect, useMemo } from 'react';
 
 export interface IFilterCriteria {
-  type: 'range' | 'date' | 'array' | 'string' | 'boolean';
+  type: 'range' | 'date' | 'array' | 'string' | 'boolean' | 'benefactors';
   value: any;
 }
 export type FilterState = Partial<Record<string, IFilterCriteria>>;
@@ -118,20 +119,6 @@ export function useTable<T extends AnyObject>(
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<FilterState>(initialFilterState ?? {});
 
-  // function updateFilter(columnId: string, filterValue: string | any[]) {
-  //   if (!Array.isArray(filterValue) && !isString(filterValue)) {
-  //     throw new Error('filterValue data type should be string or array of any');
-  //   }
-
-  //   if (Array.isArray(filterValue) && filterValue.length !== 2) {
-  //     throw new Error('filterValue data must be an array of length 2');
-  //   }
-  //   setFilters((prevFilters) => ({
-  //     ...prevFilters,
-  //     [columnId]: filterValue,
-  //   }));
-  // }
-
   function updateFilter(
     columnId: string,
     filterValue: string | any[],
@@ -171,65 +158,8 @@ export function useTable<T extends AnyObject>(
     }));
   }
 
-  // function applyFilters() {
-  //   const searchTermLower = searchTerm.toLowerCase();
-  //   return (
-  //     sortedData
-  //       ?.filter((item) => {
-  //         const isMatchingItem = Object.entries(filters).some(
-  //           ([columnId, filterValue]) => {
-  //             if (
-  //               Array.isArray(filterValue) &&
-  //               typeof filterValue[1] === 'object'
-  //             ) {
-  //               const itemValue = new Date(item[columnId]);
-  //               return (
-  //                 // @ts-ignore
-  //                 itemValue >= filterValue[0] && itemValue <= filterValue[1]
-  //               );
-  //             }
-  //             if (
-  //               Array.isArray(filterValue) &&
-  //               typeof filterValue[1] === 'string'
-  //             ) {
-  //               const itemPrice = Math.ceil(Number(item[columnId]));
-  //               return (
-  //                 itemPrice >= Number(filterValue[0]) &&
-  //                 itemPrice <= Number(filterValue[1])
-  //               );
-  //             }
-  //             if (isString(filterValue) && !Array.isArray(filterValue)) {
-  //               const itemValue =
-  //                 typeof item[columnId] === 'object'
-  //                   ? item[columnId].name?.toLowerCase()
-  //                   : item[columnId]?.toString().toLowerCase();
-  //               if (itemValue !== filterValue.toString().toLowerCase()) {
-  //                 return false;
-  //               }
-  //               return true;
-  //             }
-  //           }
-  //         );
-  //         return isMatchingItem;
-  //       })
-  //       // global search after running filters
-  //       .filter((item) =>
-  //         Object.values(item).some((value) =>
-  //           typeof value === 'object'
-  //             ? value &&
-  //               Object.values(value).some(
-  //                 (nestedItem) =>
-  //                   nestedItem &&
-  //                   String(nestedItem).toLowerCase().includes(searchTermLower)
-  //               )
-  //             : value && String(value).toLowerCase().includes(searchTermLower)
-  //         )
-  //       )
-  //   );
-  // }
-
   interface IFilterCriteria {
-    type: 'range' | 'date' | 'array' | 'string' | 'boolean';
+    type: 'range' | 'date' | 'array' | 'string' | 'boolean' | 'benefactors';
     value: any;
   }
 
@@ -240,7 +170,7 @@ export function useTable<T extends AnyObject>(
         .filter((item) => {
           return Object.entries(filters).some(([key, criteria]) => {
             const itemValue = item[key];
-            const filterValue = criteria?.value;
+            const filterValue: string[] = criteria?.value;
 
             switch (criteria?.type) {
               case 'range':
@@ -279,6 +209,14 @@ export function useTable<T extends AnyObject>(
                   typeof filterValue === 'boolean' && itemValue === filterValue
                 );
 
+              case 'benefactors':
+                if (!filterValue?.length || !itemValue?.length) {
+                  return false;
+                }
+                const benefactor = itemValue?.filter((item: TBenefactor) => {
+                  return filterValue.includes(item.name);
+                });
+                return !!benefactor.length;
               default:
                 return true;
             }

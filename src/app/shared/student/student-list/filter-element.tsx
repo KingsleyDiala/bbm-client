@@ -22,6 +22,10 @@ import { AxiosResponse } from 'axios';
 import useClassStore from 'store/fs-manager/class-store';
 import Select from '@/components/ui/select-dropdown';
 import { IFilterCriteria } from '@/hooks/use-table';
+import useBenefactorStore from 'store/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors';
+import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import BenefactorField from '@/components/controlled-table/benefactor-field';
 
 const statusOptions = [
   {
@@ -110,6 +114,7 @@ interface FilterElementProps {
 type TData = {
   branches: AxiosResponse<TBranch[], any>;
   classes: AxiosResponse<TClass[], any>;
+  benefactors: AxiosResponse<TBenefactor[], any>;
 };
 
 export default function FilterElement({
@@ -124,11 +129,13 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const branchStore = useBranchStore();
   const classStore = useClassStore();
+  const benefactorStore = useBenefactorStore();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
     branchStore.setBranches(data.branches.data ?? []);
     classStore.setClasses(data.classes.data ?? []);
+    benefactorStore.setBenefactors(data.benefactors.data ?? []);
   };
 
   // Runs when the api call fails
@@ -142,7 +149,8 @@ export default function FilterElement({
     async () => {
       const branches = await branchApi.getAll();
       const classes = await classApi.getAll();
-      return { branches, classes };
+      const benefactors = await benefactorApi.getAll();
+      return { branches, classes, benefactors };
     },
     {
       refetchOnWindowFocus: true,
@@ -168,6 +176,13 @@ export default function FilterElement({
     category: item.category,
   }));
 
+  // Get the benefactors from the store and map to benefactor options
+  const benefactorOptions = benefactorStore.benefactors.map((benefactor) => ({
+    value: benefactor.id,
+    name: benefactor.name,
+    label: benefactor.name,
+  }));
+
   // Selected classes
   const [selectedClass, setSelectedClass] = useState(
     classOptions?.filter((item) => filters['class']?.value?.includes(item.name))
@@ -176,6 +191,12 @@ export default function FilterElement({
   const [selectedBranch, setSelectedBranch] = useState(
     branchOptions?.filter(
       (item) => filters['branch']?.value?.includes(item.name)
+    )
+  );
+  // Selected Benefactors
+  const [selectedBenefactors, setSelectedBenefactors] = useState(
+    benefactorOptions?.filter(
+      (item) => filters['benefactors']?.value?.includes(item.name)
     )
   );
 
@@ -188,6 +209,15 @@ export default function FilterElement({
     updateFilter('branch', branches, 'array');
   };
 
+  const onSelectBenefactor = (value: string[]) => {
+    const options = benefactorOptions.filter((option) =>
+      value.includes(option.value)
+    );
+    setSelectedBenefactors(options);
+    const benefactors = options.map((options) => options.name);
+    updateFilter('benefactors', benefactors, 'benefactors');
+  };
+
   useEffect(() => {
     if (branchStore.branches.length === 0 || classStore.classes.length === 0) {
       refetch();
@@ -197,6 +227,7 @@ export default function FilterElement({
   useEffect(() => {
     if (!filters['class']?.value?.length) setSelectedClass([]);
     if (!filters['branch']?.value?.length) setSelectedBranch([]);
+    if (!filters['benefactors']?.value?.length) setSelectedBenefactors([]);
   }, [filters]);
 
   return (
@@ -290,6 +321,21 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
         })}
         name="student-filter-class"
+      />
+
+      {/* BENEFACTOR FILTER */}
+      <BenefactorField
+        aria-label="Benefactor-filter"
+        name="benefactor-filter"
+        value={filters['benefactors']?.value}
+        selectedKeys={selectedBenefactors.map((benefactor) => benefactor.value)}
+        disabled={benefactorStore.benefactors.length === 0}
+        options={benefactorOptions}
+        onChange={onSelectBenefactor}
+        {...(isMediumScreen && {
+          label: 'Kostenträger',
+          labelClassName: 'font-medium text-gray-700',
+        })}
       />
 
       {/* RESET BUTTON */}
