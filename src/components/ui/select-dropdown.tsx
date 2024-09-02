@@ -103,7 +103,7 @@ export default function Select({
         label: 'opacity-90 dark:opacity-60 z-0',
         base: 'h-fit-content',
         selectorIcon: 'dark:text-gray-600 text-black',
-        popoverContent: 'rounded-md bg-white dark:bg-gray-100',
+        popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
         trigger: ` ${
           errorMessage
             ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
