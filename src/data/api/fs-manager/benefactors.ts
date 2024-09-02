@@ -1,29 +1,23 @@
 import {
   benefactorApi as benefactorApiInstance,
-  Benefactor,
+  TBenefactor,
 } from '@/data/api/helper/fahrschule/benefactor';
 import { AxiosResponse } from 'axios';
 
 // functions fetches specific data from the server
-const getAll = (): Promise<AxiosResponse<Benefactor[]>> => {
+const getAll = (): Promise<AxiosResponse<TBenefactor[]>> => {
   return benefactorApiInstance.getAll();
 };
 
-const getOne = (
-  id: string
-): Promise<AxiosResponse<Benefactor>> => {
+const getOne = (id: string): Promise<AxiosResponse<TBenefactor>> => {
   return benefactorApiInstance.getOne(id);
 };
 
-const create = (
-  data: any
-): Promise<AxiosResponse<Benefactor>> => {
+const create = (data: any): Promise<AxiosResponse<TBenefactor>> => {
   return benefactorApiInstance.create(data);
 };
 
-const update = (
-  data: any
-): Promise<AxiosResponse<Benefactor>> => {
+const update = (data: any): Promise<AxiosResponse<TBenefactor>> => {
   return benefactorApiInstance.update(data);
 };
 

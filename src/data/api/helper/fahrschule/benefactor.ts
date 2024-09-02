@@ -7,7 +7,7 @@ import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-
 const api = new ApiCore();
 
 export const benefactorApi = {
-  getAll: async (params?: any): Promise<AxiosResponse<Benefactor[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TBenefactor[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors`,
       params
@@ -44,7 +44,7 @@ export const benefactorApi = {
   },
 };
 
-export type Benefactor = {
+export type TBenefactor = {
   id: string;
   name: string;
   address: string;

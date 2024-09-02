@@ -9,7 +9,7 @@ import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import benefactorApi from '@/data/api/fs-manager/benefactors';
 import toast from 'react-hot-toast';
-import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const FilterElement = dynamic(
@@ -30,7 +30,7 @@ const filterState: IFilterState = {
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useBenefactorStore();
-  const [benefactorList, setBenefactorList] = useState<Benefactor[]>(
+  const [benefactorList, setBenefactorList] = useState<TBenefactor[]>(
     store.benefactors.filter((benefactor) => benefactor.archived_at !== null) ||
       []
   );

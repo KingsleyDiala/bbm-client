@@ -101,6 +101,7 @@ const filterState: IFilterState = {
   archiveStatus: { type: 'boolean', value: false },
   branch: { type: 'array', value: [] },
   class: { type: 'array', value: [] },
+  benefactors: { type: 'array', value: [] },
 };
 
 interface IStudentList {
