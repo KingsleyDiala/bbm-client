@@ -98,7 +98,7 @@ const filterState: IFilterState = {
   registration_date: { type: 'date', value: [null, null] },
   dueDate: { type: 'date', value: [null, null] },
   status: { type: 'array', value: [] },
-  archiveStatus: { type: 'boolean', value: false },
+  isArchived: { type: 'boolean', value: false },
   branch: { type: 'array', value: [] },
   class: { type: 'array', value: [] },
   benefactors: { type: 'array', value: [] },
@@ -113,7 +113,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
-  const [archiveStatus, setArchiveStatus] = useState<string>('Ausblenden');
+  const [isArchived, setIsArchived] = useState<string>('Ausblenden');
   // @ts-ignore
   const [studentList, setStudentList] = useState<TStudent[]>(
     students.filter((student) => student?.archived_at === null) || []
@@ -138,7 +138,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(studentList, pageSize, filterState);
+  } = useTable(students, pageSize, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -146,21 +146,13 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     },
   });
 
-  const onShowArchived = useCallback(() => {
-    setStudentList(students.filter((student) => student?.archived_at !== null));
-  }, []);
-
-  const onHideArchived = useCallback(() => {
-    setStudentList(students.filter((student) => student?.archived_at === null));
-  }, []);
-
   // Hides archived students
   const onBlendOutArchive = useCallback(() => {
     localStorage.setItem(
       'student-table-filter',
-      JSON.stringify({ archiveStatus: 'Ausblenden' })
+      JSON.stringify({ isArchived: 'Ausblenden' })
     );
-    setArchiveStatus('Ausblenden');
+    setIsArchived('Ausblenden');
     setStudentList(students.filter((student) => student?.archived_at === null));
     setShowArchive(false);
   }, []);
@@ -169,9 +161,9 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const onBlendInArchive = useCallback(() => {
     localStorage.setItem(
       'student-table-filter',
-      JSON.stringify({ archiveStatus: 'Einblenden' })
+      JSON.stringify({ isArchived: 'Einblenden' })
     );
-    setArchiveStatus('Einblenden');
+    setIsArchived('Einblenden');
     setStudentList(students);
     setShowArchive(true);
   }, []);
@@ -285,8 +277,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         }}
         filterElement={
           <FilterElement
-            onHideArchive={onHideArchived}
-            onShowArchive={onShowArchived}
             isFiltered={isFiltered}
             filters={filters}
             updateFilter={updateFilter}
@@ -294,7 +284,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
             showArchive={showArchive}
             onBlendInArchive={onBlendInArchive}
             onBlendOutArchive={onBlendOutArchive}
-            archiveStatus={archiveStatus}
+            isArchived={isArchived}
           />
         }
         tableFooter={

@@ -29,7 +29,7 @@ import BenefactorField from '@/components/controlled-table/benefactor-field';
 
 const statusOptions = [
   {
-    value: 'aktiv',
+    value: 'Aktiv',
     name: 'Aktiv',
     label: (
       <div className="flex items-center">
@@ -39,7 +39,7 @@ const statusOptions = [
     ),
   },
   {
-    value: 'entwurf',
+    value: 'Entwurf',
     name: 'Entwurf',
     label: (
       <div className="flex items-center">
@@ -49,7 +49,7 @@ const statusOptions = [
     ),
   },
   {
-    value: 'inaktiv',
+    value: 'Inaktiv',
     name: 'Inaktiv',
     label: (
       <div className="flex items-center">
@@ -59,35 +59,12 @@ const statusOptions = [
     ),
   },
   {
-    value: 'archiviert',
+    value: 'Archiviert',
     name: 'Archiviert',
     label: (
       <div className="flex items-center">
         <Badge className="bg-gray-400" renderAsDot />
         <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
-      </div>
-    ),
-  },
-];
-
-const archiveOptions = [
-  {
-    value: 'einblenden',
-    name: 'einblenden',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Einblenden</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'ausblenden',
-    name: 'ausblenden',
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Ausblenden</Text>
       </div>
     ),
   },
@@ -107,7 +84,7 @@ interface FilterElementProps {
   onHideArchive?: () => void;
   onBlendInArchive?: () => void;
   onBlendOutArchive?: () => void;
-  archiveStatus?: string;
+  isArchived?: string;
 }
 
 // FilterElement utility data types
@@ -117,14 +94,13 @@ type TData = {
   benefactors: AxiosResponse<TBenefactor[], any>;
 };
 
+const StudentStatus: string[] = ['Aktiv', 'Archiviert', 'Ausstehend'];
+
 export default function FilterElement({
   isFiltered,
   filters,
   updateFilter,
   handleReset,
-  onBlendInArchive,
-  onBlendOutArchive,
-  archiveStatus,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const branchStore = useBranchStore();
@@ -200,6 +176,11 @@ export default function FilterElement({
     )
   );
 
+  // Selected status
+  const [selectedStatus, setSelectedStatus] = useState<string[]>(
+    StudentStatus.filter((item) => filters['status']?.value?.includes(item))
+  );
+
   const onSelectBranch = (value: string[]) => {
     const options = branchOptions.filter((option) =>
       value.includes(option.value)
@@ -216,6 +197,12 @@ export default function FilterElement({
     setSelectedBenefactors(options);
     const benefactors = options.map((options) => options.name);
     updateFilter('benefactors', benefactors, 'benefactors');
+  };
+
+  const onSelectStatus = (value: string[]) => {
+    const options = StudentStatus.filter((option) => value.includes(option));
+    setSelectedStatus(options);
+    updateFilter('status', options, 'array');
   };
 
   useEffect(() => {
@@ -273,16 +260,12 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
         })}
       />
-      {/* SHOW OR HIDE ARCHIVED DATA */}
+      {/* FILTER DATA BY STATUS */}
       <StatusField
-        aria-label={'Archiv'}
-        options={archiveOptions}
-        value={archiveStatus}
-        onChange={(value: string) => {
-          value.toLocaleLowerCase() === 'einblenden'
-            ? onBlendInArchive?.()
-            : onBlendOutArchive?.();
-        }}
+        aria-label={'Status'}
+        options={statusOptions}
+        value={selectedStatus}
+        onChange={onSelectStatus}
         getOptionValue={(option) => option.value}
         displayValue={(selected: string | []) =>
           statusOptions.find((option) => option.value === selected)?.label ??
@@ -291,11 +274,10 @@ export default function FilterElement({
             : selected.join(' - ')
         }
         {...(isMediumScreen && {
-          label: 'Archiv',
+          label: 'Status',
           labelClassName: 'font-medium text-gray-700',
         })}
       />
-      {/* STATUS */}
 
       {/* CLASS FILTER */}
       <Select
