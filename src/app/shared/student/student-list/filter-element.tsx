@@ -20,12 +20,12 @@ import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { AxiosResponse } from 'axios';
 import useClassStore from 'store/fs-manager/class-store';
-import Select from '@/components/ui/select-dropdown';
 import { IFilterCriteria } from '@/hooks/use-table';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import benefactorApi from '@/data/api/fs-manager/benefactors';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorField from '@/components/controlled-table/benefactor-field';
+import ClassField from '@/components/controlled-table/class-field';
 
 const statusOptions = [
   {
@@ -103,6 +103,7 @@ export default function FilterElement({
   handleReset,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const isSmallScreen = useMedia('max-width: 1440px', false);
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
@@ -239,7 +240,7 @@ export default function FilterElement({
           updateFilter('registration_date', date, 'date')
         }
         placeholderText="Zeitraum auswählen"
-        {...(isMediumScreen && {
+        {...(isSmallScreen && {
           inputProps: {
             label: 'Anmeldedatum von bis',
             labelClassName: 'font-medium text-gray-700',
@@ -255,7 +256,7 @@ export default function FilterElement({
         disabled={branchStore.branches.length === 0}
         options={branchOptions}
         onChange={onSelectBranch}
-        {...(isMediumScreen && {
+        {...(isSmallScreen && {
           label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
         })}
@@ -280,29 +281,17 @@ export default function FilterElement({
       />
 
       {/* CLASS FILTER */}
-      <Select
+      <ClassField
         aria-label="class-select-filter"
-        options={classOptions}
-        value={filters['class']?.value}
-        withSection
+        classOptions={classOptions}
+        filters={filters}
+        withSections
         withChips
         selectionMode="multiple"
-        selectedKeys={selectedClass.map((x) => x.value)}
-        onChange={(value) => {
-          const selectedClasses = (value as string[]).map(
-            (id) => classStore?.classes?.find((item) => item.id === id)
-          );
-          const query = selectedClasses.map((item) => item?.name);
-          setSelectedClass(
-            classOptions.filter((item) => value.includes(item.value))
-          );
-          updateFilter('class', query, 'array');
-        }}
-        {...(isMediumScreen && {
-          label: 'Klasse',
-          labelClassName: 'font-medium text-gray-700',
-        })}
-        name="student-filter-class"
+        selectedClass={selectedClass}
+        setSelectedClass={setSelectedClass}
+        isMediumScreen={isMediumScreen}
+        updateFilter={updateFilter}
       />
 
       {/* BENEFACTOR FILTER */}
