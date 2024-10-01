@@ -4,9 +4,10 @@ import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
 import ImportButton from '@/app/shared/import-button';
 import ExportButton from '@/app/shared/export-button';
 import { Button } from '@/components/ui/button';
-import { PiPlusBold } from 'react-icons/pi'
+import { PiPlusBold } from 'react-icons/pi';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
+import React from 'react';
 
 type TableLayoutProps = {
   data: unknown[];
@@ -30,11 +31,11 @@ export default function TableLayout({
           <ImportButton title={'Import File'} />
           <Button
             title="New Student"
-            className="dark:bg-primary dark:text-gray-800 active:dark:bg-primary"
+            className="bg-primary dark:text-gray-800 active:dark:bg-primary"
             onClick={() => router.push(routes.fsManager.fahrschueler.create)}
           >
             <PiPlusBold className="me-1.5 " />
-            New Student
+            Schüler anlegen
           </Button>
         </div>
       </PageHeader>

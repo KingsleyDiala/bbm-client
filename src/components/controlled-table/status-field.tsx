@@ -7,7 +7,7 @@ export default function StatusField({
   return (
     <Select
       placeholder={placeholder}
-      selectClassName="h-9 min-w-[150px]"
+      selectClassName="h-10 min-w-[150px]"
       dropdownClassName="p-1.5"
       optionClassName="h-9"
       {...props}

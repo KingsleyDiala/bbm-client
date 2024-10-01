@@ -9,7 +9,6 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
-import { useMedia } from '@/hooks/use-media';
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
   { ssr: false }
@@ -55,7 +54,7 @@ function FilterDrawerView({
         <Button
           size="lg"
           onClick={() => setOpenDrawer(false)}
-          className="mt-5 h-11 w-full text-sm"
+          className="mt-5 h-11 w-full bg-primary text-sm text-gray-0 dark:text-gray-1000"
         >
           Ergebnisse zeigen
         </Button>
@@ -90,13 +89,11 @@ export default function TableFilter({
   hideIndex,
   drawerTitle = 'Tabelle Filter',
   hasSearched,
-  enableDrawerFilter = false,
+  enableDrawerFilter = true,
   showSearchOnTheRight = false,
   menu,
   children,
 }: TableFilterProps) {
-  const isMediumScreen = useMedia('(max-width: 1860px)', false);
-  const [showFilters, setShowFilters] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(false);
 
   return (
@@ -121,7 +118,7 @@ export default function TableFilter({
 
         {children && (
           <>
-            {isMediumScreen || enableDrawerFilter ? (
+            {enableDrawerFilter ? (
               <FilterDrawerView
                 isOpen={openDrawer}
                 setOpenDrawer={setOpenDrawer}
@@ -130,9 +127,7 @@ export default function TableFilter({
               >
                 {children}
               </FilterDrawerView>
-            ) : (
-              <>{showFilters ? children : null}</>
-            )}
+            ) : null}
           </>
         )}
       </div>
@@ -154,25 +149,12 @@ export default function TableFilter({
 
         {children ? (
           <Button
-            {...(isMediumScreen || enableDrawerFilter
-              ? {
-                  onClick: () => {
-                    setOpenDrawer(() => !openDrawer);
-                  },
-                }
-              : { onClick: () => setShowFilters(() => !showFilters) })}
+            onClick={() => setOpenDrawer((prev) => !prev)}
             variant={'outline'}
-            className={cn(
-              'me-2.5 h-9 pe-3 ps-2.5',
-              !(isMediumScreen || enableDrawerFilter) &&
-                showFilters &&
-                'border-dashed border-gray-700'
-            )}
+            className={cn('me-2.5 h-9 pe-3 ps-2.5')}
           >
             <PiFunnel className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.7} />
-            {!(isMediumScreen || enableDrawerFilter) && showFilters
-              ? 'Hide Filters'
-              : 'Filters'}
+            Filters
           </Button>
         ) : null}
 
