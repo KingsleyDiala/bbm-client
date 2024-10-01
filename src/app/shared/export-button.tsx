@@ -11,7 +11,6 @@ type ExportButtonProps = {
   fileName: string;
   className?: string;
 };
-
 export default function ExportButton({
   data,
   header,
