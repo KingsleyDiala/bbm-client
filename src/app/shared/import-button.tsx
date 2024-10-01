@@ -26,6 +26,7 @@ export default function ImportButton({
 
   return (
     <Button
+      variant="outline"
       onClick={() =>
         openModal({
           view: (
@@ -39,10 +40,7 @@ export default function ImportButton({
           customSize: '480px',
         })
       }
-      className={cn(
-        'w-full @lg:w-auto dark:bg-gray-100 dark:text-white dark:active:bg-gray-100',
-        className
-      )}
+      className={cn('w-full @lg:w-auto', className)}
     >
       <PiArrowLineDownBold className="me-1.5 h-[17px] w-[17px]" />
       {buttonLabel}

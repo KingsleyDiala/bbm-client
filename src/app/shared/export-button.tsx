@@ -20,9 +20,12 @@ export default function ExportButton({
 }: ExportButtonProps) {
   return (
     <Button
-      variant="outline"
+      variant="solid"
       onClick={() => exportToCSV(data, header, fileName)}
-      className={cn('w-full @lg:w-auto', className)}
+      className={cn(
+        'w-full @lg:w-auto dark:bg-gray-100 dark:text-white dark:hover:border-white dark:active:bg-gray-100',
+        className
+      )}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
       Exportieren
