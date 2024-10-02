@@ -5,7 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useStudentStore from 'store/fs-manager/students';
-import studentApi from '@/data/api/fs-manager/students-data';
+import studentApi from '@/data/api/fs-manager/students-api';
 
 const CreateStudentModal: React.FC = () => {
   const { openModal } = useCustomModal();

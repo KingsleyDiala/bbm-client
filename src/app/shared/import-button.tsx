@@ -20,7 +20,7 @@ export default function ImportButton({
   title,
   modalBtnLabel = 'Import File',
   className,
-  buttonLabel = 'Import',
+  buttonLabel = 'Importieren',
 }: React.PropsWithChildren<ImportButtonProps>) {
   const { openModal } = useModal();
 

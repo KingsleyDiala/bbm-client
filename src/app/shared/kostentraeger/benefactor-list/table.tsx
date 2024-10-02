@@ -7,7 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import benefactorApi from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import toast from 'react-hot-toast';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';

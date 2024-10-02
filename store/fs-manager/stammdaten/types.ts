@@ -1,4 +1,4 @@
-import { TStudent, TInstructorType } from '../types';
+import { TStudent, TInstructor } from '../types';
 
 export interface TrainingPaymentType {
   id: string;
@@ -25,7 +25,7 @@ export interface TrainingAppointmentType {
   status: string;
   price: number;
   payments: TrainingPaymentType[];
-  instructor?: TInstructorType;
+  instructor?: TInstructor;
   instructorId?: string;
   createdAt: string;
   deletedAt?: string;

@@ -7,7 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import vehicleApi from '@/data/api/fs-manager/vehicles';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';

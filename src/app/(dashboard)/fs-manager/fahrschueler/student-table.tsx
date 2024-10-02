@@ -12,7 +12,7 @@ import { invoiceData } from '@/data/invoice-data';
 import type { TStudent } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
-import studentApi from '@/data/api/fs-manager/students-data';
+import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
 
 // Dynamic imports

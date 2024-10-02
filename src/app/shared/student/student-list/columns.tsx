@@ -15,6 +15,7 @@ import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
+import React from 'react';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {

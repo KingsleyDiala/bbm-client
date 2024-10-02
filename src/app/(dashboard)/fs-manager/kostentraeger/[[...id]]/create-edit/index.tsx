@@ -5,7 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import { useQuery } from 'react-query';
-import benefactorApi from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import toast from 'react-hot-toast';
 
@@ -55,8 +55,7 @@ const CreateEditBenefactorModal: React.FC = () => {
       openModal({ view: <View />, size: '3xl' });
     } else if (shouldOpenEditModal && benefactor) {
       openModal({ view: <View benefactor={benefactor} />, size: '3xl' });
-    };
-
+    }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.benefactors]);
 
   return null;
