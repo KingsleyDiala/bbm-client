@@ -17,28 +17,28 @@ const InstructorApiHelper = {
     params?: any
   ): Promise<AxiosResponse<TInstructor>> => {
     const response = await api.get(
-      `${process.env.API_URL}/students/instructor/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/instructor/${id}`,
       params
     );
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TInstructor>> => {
     const response = await api.create(
-      `${process.env.API_URL}/instructors`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors`,
       data
     );
     return response;
   },
   update: async (data: any): Promise<AxiosResponse<TInstructor>> => {
     const response = await api.updatePatch(
-      `${process.env.API_URL}/instructors/${data.id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/instructor`,
       data
     );
     return response;
   },
   delete: async (ids: string[] | string): Promise<AxiosResponse> => {
     const response = await api.delete(
-      `${process.env.API_URL}/instructors/${ids}`
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/${ids}`
     );
     return response;
   },
