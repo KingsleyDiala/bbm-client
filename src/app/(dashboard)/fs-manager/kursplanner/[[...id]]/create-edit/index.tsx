@@ -6,7 +6,7 @@ import { routes } from '@/config/routes';
 import View from './components/container';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { useQuery } from 'react-query';
-import courseApi from '@/data/api/fs-manager/kursplanner';
+import courseApi from '@/data/api/fs-manager/kursplanner-api';
 
 const CreateCourseModal: React.FC = () => {
   const { openModal } = useModal();
@@ -52,8 +52,7 @@ const CreateCourseModal: React.FC = () => {
       openModal({ view: <View />, size: '2xl' });
     } else if (shouldOpenEditModal && course) {
       openModal({ view: <View course={course} />, size: '2xl' });
-    };
-
+    }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.courses]);
 
   return null;

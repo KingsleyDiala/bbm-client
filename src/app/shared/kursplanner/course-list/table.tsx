@@ -7,7 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kursplanner/course-list/columns';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import courseApi from '@/data/api/fs-manager/kursplanner';
+import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 

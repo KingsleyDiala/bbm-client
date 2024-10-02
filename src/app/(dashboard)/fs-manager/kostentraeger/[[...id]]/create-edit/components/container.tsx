@@ -10,17 +10,17 @@ import {
 } from '@/utils/validators/kostentraeger-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { BenefactorDefaultValues } from '../../form-default-values';
-import benefactorApi from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import useBranchStore from 'store/fs-manager/branch-store';
-import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-data';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 
 interface ContainerProps {

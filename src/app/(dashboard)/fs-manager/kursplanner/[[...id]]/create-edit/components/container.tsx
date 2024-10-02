@@ -15,7 +15,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import classApi from '@/data/api/fs-manager/stammdaten/class-data';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { getSelectOptions } from '@/utils/format-select-options';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';

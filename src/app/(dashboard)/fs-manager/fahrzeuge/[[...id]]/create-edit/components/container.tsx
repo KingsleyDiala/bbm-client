@@ -10,7 +10,7 @@ import {
 } from '@/utils/validators/fahrzeug-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { VehicleDefaultValues } from '../../form-default-values';
-import vehicleApi from '@/data/api/fs-manager/vehicles';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
@@ -19,7 +19,7 @@ import useClassStore from 'store/fs-manager/class-store';
 import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
 import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
-import classApi from '@/data/api/fs-manager/stammdaten/class-data';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 
 interface IContainer {

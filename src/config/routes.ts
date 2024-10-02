@@ -8,7 +8,12 @@ export const routes = {
       details: (id: string) => `/fs-manager/fahrschueler/${id}`,
       update: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
     },
-    fahrlehrer: '/fs-manager/fahrlehrer',
+    fahrlehrer: {
+      index: '/fs-manager/fahrlehrer',
+      create: '/fs-manager/fahrlehrer/anlegen',
+      details: (id: string) => `/fs-manager/fahrlehrer/${id}`,
+      update: (id: string) => `/fs-manager/fahrlehrer/${id}/bearbeiten`,
+    },
     weiterbildung: '/fs-manager/weiterbildung',
     kostentraeger: {
       index: '/fs-manager/kostentraeger',

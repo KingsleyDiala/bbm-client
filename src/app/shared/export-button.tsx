@@ -22,7 +22,7 @@ export default function ExportButton({
       variant="solid"
       onClick={() => exportToCSV(data, header, fileName)}
       className={cn(
-        'w-full @lg:w-auto dark:bg-gray-100 dark:text-white dark:hover:border-white dark:active:bg-gray-100',
+        'w-full bg-gray-500 @lg:w-auto dark:bg-gray-100 dark:text-white dark:hover:border-white dark:active:bg-gray-100',
         className
       )}
     >

@@ -9,28 +9,30 @@ import {
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
-export type TInstructorType = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  middleName?: string;
-  gender: string;
-  birthday: string;
-  email: string;
-  telephone: string;
-  address?: string;
-  city?: string;
-  postcode?: string;
-  trainingClasses: string[];
-  activeSince?: string; // DateTime?
-  activeTill?: string; // DateTime?
-  alsoActiveAt: string;
-  students: TStudent[];
-  password?: string;
-  createdAt: string; // DateTime
-  deletedAt?: string; // DateTime?
-  trainingAppointments: TrainingAppointmentType[];
-  archivedAt?: string; // DateTime?
+export type TInstructor = {
+  id: string; // VarChar(10)
+  first_name: string; // VarChar(25)
+  last_name: string; // VarChar(25)
+  middle_name?: string | null; // Nullable, VarChar(25)
+  gender: string; // VarChar(15)
+  birthday: string; // VarChar(10)
+  email: string; // Unique, VarChar(50)
+  telephone: string; // VarChar(20)
+  address?: string | null; // Nullable, VarChar(80)
+  city?: string | null; // Nullable, VarChar(30)
+  postcode?: string | null; // Nullable, VarChar(10)
+  training_classes?: string[]; // Array of VarChar(10)
+  vehicles: TVehicle[]; // Array of related Vehicle type
+  active_since?: Date | null; // Nullable DateTime
+  active_till?: Date | null; // Nullable DateTime
+  also_active_at: string; // VarChar(50)
+  students: TStudent[]; // Array of related Student type
+  password?: string | null; // Nullable, VarChar(200)
+  created_at: Date; // DateTime with default (now())
+  deleted_at?: Date | null; // Nullable Timestamp
+  training_appointments?: TrainingAppointmentType[]; // Array of related TrainingAppointment type
+  archived_at?: Date | null; // Nullable Timestamp
+  status: string; // VarChar(10)
 };
 
 export type TStudent = {
@@ -76,7 +78,7 @@ export type TStudent = {
   invoices?: Invoice[];
   payment_methods?: StudentPaymentMethodType[];
   benefactors?: BenefactorType[];
-  driving_instructors?: TInstructorType[];
+  driving_instructors?: TInstructor[];
   trainings?: TrainingProgressType[];
   appointments?: TrainingAppointment[];
   payments?: TrainingPaymentType[];
@@ -110,4 +112,19 @@ type TrainingAppointment = {
 
 type Image = {
   // Define the properties of the Image type if not already defined
+};
+
+type TVehicle = {
+  id: string; // VarChar(50)
+  name: string; // Unique, VarChar(100)
+  license_plate: string; // Unique, VarChar(20)
+  chassis_no: string; // VarChar(50)
+  transmission: string; // VarChar(10)
+  driving_instructors: TInstructor[]; // Array of related DrivingInstructor type
+  appointments: TrainingAppointment[]; // Array of related TrainingAppointment type
+  classes: TClass[]; // Array of related Class type
+  status: string; // VarChar(30)
+  created_at: Date; // DateTime with default (now())
+  deleted_at?: Date | null; // Nullable Timestamp
+  archived_at?: Date | null; // Nullable Timestamp
 };

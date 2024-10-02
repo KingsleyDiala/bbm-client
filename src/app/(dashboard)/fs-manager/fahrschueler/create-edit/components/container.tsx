@@ -17,7 +17,7 @@ import cn from '@/utils/class-names';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-data';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 
 // Stores
 import useStudentStore from 'store/fs-manager/students';
@@ -27,12 +27,11 @@ import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-s
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
-
 // for fetching data
-import classApi from '@/data/api/fs-manager/stammdaten/class-data';
-import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-data';
-import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-data';
-import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-data';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
+import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
+import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
 
 // View component Props
 interface IView {
@@ -53,7 +52,6 @@ const View = ({ student, className }: IView) => {
   const tuvStore = useTuvStore();
   const trainingCourseStore = useTrainingCourseStore();
 
-
   const methods = useForm<CreateStudentInput>({
     resolver: zodResolver(studentFormSchema),
     defaultValues: defaultValues(student),
@@ -69,13 +67,19 @@ const View = ({ student, className }: IView) => {
         const defaultValue = defaultValues(student);
 
         // Changed input data
-        let updates: Partial<CreateStudentInput> = compareObjects(defaultValue, data);
+        let updates: Partial<CreateStudentInput> = compareObjects(
+          defaultValue,
+          data
+        );
 
         // check if gender, branch and registration date exists in the updates object
         if (updates.salutation) {
           // add gender to the updates object
-          // @ts-ignore
-          updates = { ...updates, gender: updates.salutation === 'Herr' ? 'Männlich' : 'Weiblich' };
+          updates = {
+            ...updates,
+            // @ts-ignore
+            gender: updates.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
+          };
         }
         if (updates.branch) {
           // add branch to the updates object
@@ -86,7 +90,12 @@ const View = ({ student, className }: IView) => {
         if (updates.registration_date) {
           // add registration date to the updates object
           // @ts-ignore
-          updates = { ...updates, registration_date: new Date(updates.registration_date).toISOString() };
+          updates = {
+            ...updates,
+            registration_date: new Date(
+              updates.registration_date
+            ).toISOString(),
+          };
         }
 
         // @ts-ignore
@@ -97,10 +106,10 @@ const View = ({ student, className }: IView) => {
         // @ts-ignore
         delete updates?.branch;
 
-          // Update student in the database
+        // Update student in the database
         const response = await studentsApi.update(student.id, updates);
 
-          // Update student in the store
+        // Update student in the store
         studentStore.updateStudent(response.data);
 
         router.push(routes.fsManager.fahrschueler.index);
@@ -108,22 +117,22 @@ const View = ({ student, className }: IView) => {
       } else {
         // Create student
         const payload = {
-        ...data,
-        gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
-        branch_id: data?.branch,
-        registration_date: new Date(data?.registration_date).toISOString(),
-      };
-      // remove value from data temporarily
-      delete payload.image_id;
-      // @ts-ignore
-      delete payload.branch;
+          ...data,
+          gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
+          branch_id: data?.branch,
+          registration_date: new Date(data?.registration_date).toISOString(),
+        };
+        // remove value from data temporarily
+        delete payload.image_id;
+        // @ts-ignore
+        delete payload.branch;
 
-      const response = await studentsApi.create(payload);
+        const response = await studentsApi.create(payload);
 
-      studentStore.addStudent(response.data);
+        studentStore.addStudent(response.data);
 
-      router.push(routes.fsManager.fahrschueler.details(response.data.id));
-      toast.success('Schüler erfolgreich registriert');
+        router.push(routes.fsManager.fahrschueler.details(response.data.id));
+        toast.success('Schüler erfolgreich registriert');
       }
     } catch (error) {
       toast.error('Fehler beim Erstellen des Schülers');
@@ -149,11 +158,15 @@ const View = ({ student, className }: IView) => {
   });
 
   // Fetch payment methods
-  const { refetch: refreshPaymentMethods } = useQuery('paymentMethods', paymentMethodApi.getAll, {
-    onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
+  const { refetch: refreshPaymentMethods } = useQuery(
+    'paymentMethods',
+    paymentMethodApi.getAll,
+    {
+      onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
 
   // Fetch tuvs
   const { refetch: refreshTuvs } = useQuery('tuvs', tuvApi.getAll, {
@@ -163,12 +176,15 @@ const View = ({ student, className }: IView) => {
   });
 
   // Fetch training course
-  const { refetch: refreshTrainingCourse } = useQuery('trainingCourse', trainingCourseApi.getAll, {
-    onSuccess: (data) => trainingCourseStore.setCourses(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
-
+  const { refetch: refreshTrainingCourse } = useQuery(
+    'trainingCourse',
+    trainingCourseApi.getAll,
+    {
+      onSuccess: (data) => trainingCourseStore.setCourses(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
 
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
@@ -178,7 +194,6 @@ const View = ({ student, className }: IView) => {
     !paymentMethodStore.paymentMethods.length && refreshPaymentMethods();
     !tuvStore.tuvs.length && refreshTuvs();
     !trainingCourseStore.courses.length && refreshTrainingCourse();
-
   }, []);
 
   return (
@@ -188,14 +203,18 @@ const View = ({ student, className }: IView) => {
           <form
             onSubmit={methods.handleSubmit(onSubmit)}
             autoComplete="off"
-            autoSave='off'
+            autoSave="off"
             className={cn(
               'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',
               className
             )}
           >
             <StudentCreateHeader
-              title={student ? `${student?.first_name} ${student?.middle_name} ${student?.last_name}` : 'Schüler anmelden'}
+              title={
+                student
+                  ? `${student?.first_name} ${student?.middle_name} ${student?.last_name}`
+                  : 'Schüler anmelden'
+              }
             />
             <CreateStudentBody />
             <StudentCreateFooter isLoading={isLoading} />
