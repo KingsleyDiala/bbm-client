@@ -4,6 +4,7 @@ import { useQuery } from 'react-query';
 import useStudentStore from 'store/fs-manager/students';
 import { studentsApi } from '@/utils/api/fs-manager/students-api';
 import { useEffect } from 'react';
+import React from 'react';
 
 export default function RootLayout({
   children,

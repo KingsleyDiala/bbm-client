@@ -11,6 +11,7 @@ type ExportButtonProps = {
   fileName: string;
   className?: string;
 };
+
 export default function ExportButton({
   data,
   header,
@@ -19,14 +20,11 @@ export default function ExportButton({
 }: ExportButtonProps) {
   return (
     <Button
-      variant="solid"
+      variant="outline"
       onClick={() => exportToCSV(data, header, fileName)}
-      className={cn(
-        'w-full bg-gray-500 @lg:w-auto dark:bg-gray-100 dark:text-white dark:hover:border-white dark:active:bg-gray-100',
-        className
-      )}
+      className={cn('w-full @lg:w-auto', className)}
     >
-      <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+      <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px] hover:border-primary hover:text-primary" />
       Exportieren
     </Button>
   );

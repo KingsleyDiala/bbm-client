@@ -31,7 +31,7 @@ export default function TableLayout({
           <ImportButton title={'Import File'} />
           <Button
             title="New instructor"
-            className="bg-primary dark:text-gray-800 active:dark:bg-primary"
+            className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
             onClick={() => router.push(routes.fsManager.fahrlehrer.create)}
           >
             <PiPlusBold className="me-1.5 " />
