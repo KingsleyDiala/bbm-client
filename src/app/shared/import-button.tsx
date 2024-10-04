@@ -26,7 +26,7 @@ export default function ImportButton({
 
   return (
     <Button
-      variant="outline"
+      variant="flat"
       onClick={() =>
         openModal({
           view: (

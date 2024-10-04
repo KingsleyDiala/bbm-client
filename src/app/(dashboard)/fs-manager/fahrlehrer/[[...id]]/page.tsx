@@ -1,5 +1,5 @@
 import { invoiceData } from '@/data/invoice-data';
-import TableLayout from '../../table-layout';
+import TableLayout from '../table-layout';
 import { metaObject } from '@/config/site.config';
 import InstructorTable from '../instructor-table';
 import { setAuthorization } from '@/utils/api-core';
