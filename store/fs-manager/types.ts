@@ -15,7 +15,7 @@ export type TInstructor = {
   last_name: string; // VarChar(25)
   middle_name?: string | null; // Nullable, VarChar(25)
   gender: string; // VarChar(15)
-  birthday: string; // VarChar(10)
+  birthday: string | Date; // VarChar(10)
   email: string; // Unique, VarChar(50)
   telephone: string; // VarChar(20)
   address?: string | null; // Nullable, VarChar(80)
@@ -26,13 +26,18 @@ export type TInstructor = {
   active_since?: Date | null; // Nullable DateTime
   active_till?: Date | null; // Nullable DateTime
   also_active_at: string; // VarChar(50)
-  students: TStudent[]; // Array of related Student type
+  students?: TStudent[]; // Array of related Student type
   password?: string | null; // Nullable, VarChar(200)
   created_at: Date; // DateTime with default (now())
   deleted_at?: Date | null; // Nullable Timestamp
   training_appointments?: TrainingAppointmentType[]; // Array of related TrainingAppointment type
   archived_at?: Date | null; // Nullable Timestamp
   status: string; // VarChar(10)
+  image_id?: string;
+  country: string;
+  salutation: string;
+  classes: TClass[];
+  additional_info?: string;
 };
 
 export type TStudent = {

@@ -9,7 +9,7 @@ import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
-import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
+import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const FilterElement = dynamic(
@@ -31,7 +31,7 @@ export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useVehicleStore();
 
-  const [vehicleList, setVehicleList] = useState<Vehicle[]>(
+  const [vehicleList, setVehicleList] = useState<TVehicle[]>(
     store.vehicles.filter((vehicle) => vehicle.archived_at !== null) || []
   );
 

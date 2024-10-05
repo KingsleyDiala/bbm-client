@@ -12,13 +12,13 @@ export default function StudentMedia({ className }: ProductMediaProps) {
 
   return (
     <FormGroup
-      title="Upload new student images"
-      description="Upload student image here"
+      title="Ein Bild hochladen"
+      description="Lade hier ein Bild hoch, das sich auf den Fahrlehrer bezieht"
       className={cn(className)}
     >
       <UploadZone
         className="col-span-full"
-        name="studentImage"
+        name="instructorImage"
         getValues={getValues}
         setValue={setValue}
       />

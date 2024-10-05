@@ -1,50 +1,33 @@
+// This file contains the default values for the instructor form.
+import type { CreateInstructorInput } from '@/utils/validators/create-instructor.schema';
+import type { TInstructor } from 'store/fs-manager/types';
 
-// This file contains the default values for the student form.
-import type { CreateStudentInput } from '@/utils/validators/create-student.schema';
-import type { TStudent } from 'store/fs-manager/types';
+export type ModifiedTInstructor = Omit<TInstructor, 'vehicles' | 'classes'> & {
+  vehicles: string[];
+  classes: string[];
+};
 
-export function defaultValues(student?: TStudent): CreateStudentInput {
+export function defaultValues(
+  instructor?: ModifiedTInstructor
+): CreateInstructorInput {
   return {
     // Personal Info
-    salutation: student?.salutation ?? '',
-    title: student?.title ?? '',
-    first_name: student?.first_name ?? '',
-    last_name: student?.last_name ?? '',
-    middle_name: student?.middle_name ?? '',
-    email: student?.email ?? '',
-    telephone: student?.telephone ?? '',
-    address: student?.address ?? '',
-    postcode: student?.postcode ?? '',
-    city: student?.city ?? '',
-    country: student?.country ?? '',
-    birthday: student?.birthday ? new Date(student.birthday) : '',
-    place_of_birth: student?.place_of_birth ?? '',
-    language: student?.language ?? '',
-    extra_personal_info: student?.extra_personal_info ?? '',
+    salutation: instructor?.salutation ?? '',
+    first_name: instructor?.first_name ?? '',
+    last_name: instructor?.last_name ?? '',
+    middle_name: instructor?.middle_name ?? '',
+    email: instructor?.email ?? '',
+    telephone: instructor?.telephone ?? '',
+    address: instructor?.address ?? '',
+    postcode: instructor?.postcode ?? '',
+    city: instructor?.city ?? '',
+    country: instructor?.country ?? 'Deutschland',
+    birthday: instructor?.birthday ? new Date(instructor.birthday) : '',
 
     // Training Info
-    // @ts-ignore
-    branch: student?.branch_id ?? '',
-    registration_date: student?.registration_date
-      ? new Date(student.registration_date)
-      : new Date(),
-    classes: student?.classes?.map(item => item.id) ?? [],
-    issue_type: student?.issue_type ?? '',
-    courses: student?.courses?.map(item => item.id) ?? [],
-    price_list: student?.price_list ?? '',
-    // @ts-ignore
-    payment_methods: student?.payment_methods.map(item => item.id) ?? [],
-    // @ts-ignore
-    benefactors: student?.benefactors?.map(item => item?.id) ?? [],
-    driving_instructors: student?.driving_instructors?.map(item => item.id) ?? [],
-    application_date: student?.application_date
-      ? new Date(student.application_date)
-      : undefined,
-    return_number: student?.return_number ?? '',
-    test_center: student?.test_center ?? '',
-    tuvs: student?.tuvs?.map(item => item.id) ?? [],
-    visual_aid: student?.visual_aid ?? false,
-    image_id: student?.image_id ?? '',
-    extra_training_info: student?.extra_training_info ?? '',
+    classes: instructor?.classes ?? [],
+    image_id: instructor?.image_id ?? '',
+    additional_info: instructor?.additional_info ?? '',
+    vehicles: instructor?.vehicles ?? [],
   };
 }

@@ -1,3 +1,4 @@
+import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-default-values';
 import instructorApiHelper from '../helper/fahrschule/instructor';
 import { AxiosResponse } from 'axios';
 import type { TInstructor } from 'store/fs-manager/types';
@@ -11,12 +12,14 @@ const getOne = (id: string): Promise<AxiosResponse<TInstructor>> => {
   return instructorApiHelper.getOne(id);
 };
 
-const create = (data: any): Promise<AxiosResponse<TInstructor>> => {
+const create = (
+  data: Partial<ModifiedTInstructor>
+): Promise<AxiosResponse<TInstructor>> => {
   return instructorApiHelper.create(data);
 };
 
 const update = (
-  data: Partial<TInstructor>
+  data: Partial<ModifiedTInstructor>
 ): Promise<AxiosResponse<TInstructor>> => {
   return instructorApiHelper.update(data);
 };

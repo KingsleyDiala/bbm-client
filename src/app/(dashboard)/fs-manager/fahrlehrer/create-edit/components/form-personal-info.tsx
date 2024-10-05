@@ -5,34 +5,27 @@ import cn from '@/utils/class-names';
 import { DatePicker } from '@/components/ui/datepicker';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
-import QuillLoader from '@/components/loader/quill-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { CountryInfo } from '@/utils/api/types';
-import {
-  germanLanguageOption,
-  salutationOption,
-  titleOption,
-} from './form-select-data';
+import { salutationOption } from './form-select-data';
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 
-
 registerLocale('de', de);
 registerLocale('en', en);
 
-const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
-  ssr: false,
-  loading: () => <QuillLoader className="col-span-full h-[143px]" />,
-});
 const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
   ssr: false,
   loading: () => <SelectLoader />,
 });
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 export default function PersonalInfoSection({
   className,
@@ -66,7 +59,7 @@ export default function PersonalInfoSection({
   return (
     <FormGroup
       title="Persönliche Informationen"
-      description="Füg hier die erforderlichen persönlichen Informationen hinzu"
+      description="Füg hier die erforderlichen persönlichen Informationen die sich auf den Fahrlehrer bezieht hinzu"
       className={cn(className)}
     >
       <Controller
@@ -82,24 +75,7 @@ export default function PersonalInfoSection({
             label="Anrede"
             defaultSelectedKeys={[value]}
             errorMessage={errors?.salutation?.message as string}
-            className='col-span-[1/2]'
-          />
-        )}
-      />
-
-      <Controller
-        name="title"
-        control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            returnType="string"
-            name="title"
-            options={titleOption}
-            value={value}
-            onChange={onChange}
-            label="Titel"
-            defaultSelectedKeys={[value]}
-            errorMessage={errors?.title?.message as string}
+            className="col-span-[1/2]"
           />
         )}
       />
@@ -127,7 +103,7 @@ export default function PersonalInfoSection({
         placeholder="Mittlerer Name"
         {...register('middle_name')}
         error={errors.middle_name?.message as string}
-        className="col-span-full"
+        className="col-span-[1/2]"
       />
 
       <Input
@@ -178,6 +154,23 @@ export default function PersonalInfoSection({
       />
 
       <Controller
+        name="country"
+        control={control}
+        render={({ field: { onChange, value } }) => (
+          <AutoComplete
+            name="country"
+            options={countriesOptions}
+            value={value}
+            onInputChange={onChange}
+            label="Land"
+            selectedKey={value}
+            errorMessage={errors?.country?.message as string}
+            returnType="string"
+          />
+        )}
+      />
+
+      <Controller
         name="birthday"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => {
@@ -198,69 +191,11 @@ export default function PersonalInfoSection({
               error={errors.birthday?.message as string}
               // Max date is 16 years ago
               maxDate={
-                new Date(new Date().setFullYear(new Date().getFullYear() - 15))
+                new Date(new Date().setFullYear(new Date().getFullYear() - 18))
               }
             />
           );
         }}
-      />
-
-      <Input
-        label="Geburtsort"
-        autoComplete="off"
-        placeholder="Geburtsort eingegeben"
-        {...register('place_of_birth')}
-        error={errors.place_of_birth?.message as string}
-      />
-
-      <Controller
-        name="language"
-        control={control}
-        render={({ field: { onChange, value } }) => {
-          return (
-            <AutoComplete
-              name="language"
-              options={germanLanguageOption}
-              value={value}
-              onInputChange={onChange}
-              label="Sprache"
-              selectedKey={value}
-              errorMessage={errors?.language?.message as string}
-              returnType="string"
-            />
-          );
-        }}
-      />
-
-      <Controller
-        name="country"
-        control={control}
-        render={({ field: { onChange, value } }) => (
-          <AutoComplete
-            name="country"
-            options={countriesOptions}
-            value={value}
-            onInputChange={onChange}
-            label="Staatsbürgerschaft"
-            selectedKey={value}
-            errorMessage={errors?.country?.message as string}
-            returnType="string"
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
-        name="extra_personal_info"
-        render={({ field: { onChange, value } }) => (
-          <QuillEditor
-            value={value}
-            onChange={onChange}
-            label="Zusätzliche Informationen (Optional)"
-            className="col-span-full [&_.ql-editor]:min-h-[100px]"
-            labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
-          />
-        )}
       />
     </FormGroup>
   );

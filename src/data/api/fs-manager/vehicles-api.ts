@@ -1,23 +1,26 @@
-import { vehicleApiHelper, Vehicle } from '@/data/api/helper/fahrschule/vehicle';
+import {
+  vehicleApiHelper,
+  TVehicle,
+} from '@/data/api/helper/fahrschule/vehicle';
 import { AxiosResponse } from 'axios';
-import type { Vehicle as VehicleType } from '@/data/api/helper/fahrschule/vehicle';
+import type { TVehicle as VehicleType } from '@/data/api/helper/fahrschule/vehicle';
 
 // functions fetches specific data from the server
-const getAll = (): Promise<AxiosResponse<Vehicle[]>> => {
+const getAll = (): Promise<AxiosResponse<TVehicle[]>> => {
   return vehicleApiHelper.getAll();
 };
 
-const getOne = (id: string): Promise<AxiosResponse<Vehicle>> => {
+const getOne = (id: string): Promise<AxiosResponse<TVehicle>> => {
   return vehicleApiHelper.getOne(id);
 };
 
-const create = (data: any): Promise<AxiosResponse<Vehicle>> => {
+const create = (data: any): Promise<AxiosResponse<TVehicle>> => {
   return vehicleApiHelper.create(data);
 };
 
 const update = (
   data: Partial<VehicleType>
-): Promise<AxiosResponse<Vehicle>> => {
+): Promise<AxiosResponse<TVehicle>> => {
   return vehicleApiHelper.update(data);
 };
 

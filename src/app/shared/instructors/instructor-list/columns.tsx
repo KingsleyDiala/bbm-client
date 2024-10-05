@@ -44,7 +44,7 @@ function getStatusBadge(status: string) {
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">Unbekannt</Text>
+          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
         </div>
       );
   }
@@ -56,7 +56,7 @@ function GetStatusBadge(status: string) {
       return (
         <Badge
           color="success"
-          variant="outline"
+          variant="flat"
           size="sm"
           className={cn(
             'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
@@ -153,10 +153,10 @@ export const getColumns = ({
           src={row.avatar}
           name={row.first_name + ' ' + row.last_name}
           description={`${row.email}`}
-          // Render badge if created within the last 48 hours
+          // Render badge if created within the last 5 days
           badge={
-            new Date(row.registration_date) >
-              new Date(Date.now() - 168 * 60 * 60 * 1000) &&
+            new Date(row.created_at) >
+              new Date(Date.now() - 120 * 60 * 60 * 1000) &&
             GetStatusBadge('Neu')
           }
         />
@@ -186,7 +186,7 @@ export const getColumns = ({
     width: 200,
     render: (value: string[]) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        Klasse {value?.map((item) => item).join(', ')}
+        {value?.map((item) => item).join(', ')}
         {/* Klasse {value} */}
       </Text>
     ),

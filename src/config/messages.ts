@@ -124,4 +124,6 @@ export const messages = {
   licensePlateIsRequired: 'Kennzeichen ist erforderlich',
   chassisNoIsRequired: 'Fahrgestellnummer ist erforderlich',
   transmissionIsRequired: 'Getriebe ist erforderlich',
+  // Driving instructor
+  vehicleIsRequired: 'Fahrzeug ist erforderlich',
 };
