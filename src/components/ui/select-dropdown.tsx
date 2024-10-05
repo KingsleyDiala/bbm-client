@@ -98,12 +98,13 @@ export default function Select({
       }}
       name={name}
       selectorIcon={<HiOutlineSelector />}
-      className={`w-full ${className} h-11 text-gray-50`}
+      className={`w-full ${className}`}
       classNames={{
-        label: 'opacity-90 dark:opacity-60 z-0',
-        base: 'h-fit-content',
+        label: '!text-gray-600 dark:opacity-60',
+        base: 'h-fit-content text-gray-600',
         selectorIcon: 'dark:text-gray-600 text-black',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
+        value: 'text-gray-1000',
         trigger: ` ${
           errorMessage
             ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
@@ -134,6 +135,7 @@ export default function Select({
       aria-label={label}
       placeholder={placeholder}
       errorMessage={errorMessage}
+      isInvalid={!!errorMessage}
       variant={variant}
       radius={radius}
       disabledKeys={['not-found']}

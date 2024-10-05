@@ -18,12 +18,12 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useClassStore from 'store/fs-manager/class-store';
 import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
-import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
+import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 
 interface IContainer {
-  vehicle?: Vehicle;
+  vehicle?: TVehicle;
 }
 
 export type SelectOption = {
@@ -90,7 +90,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
         toast.success('fahrzeug erfolgreich angelegt');
       } else {
         const defaultValue = VehicleDefaultValues(vehicle);
-        let updates: Partial<Vehicle> = compareObjects(defaultValue, data);
+        let updates: Partial<TVehicle> = compareObjects(defaultValue, data);
 
         updates = { ...updates, id: vehicle.id };
 

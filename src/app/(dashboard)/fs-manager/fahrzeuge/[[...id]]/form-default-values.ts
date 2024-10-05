@@ -1,7 +1,7 @@
-import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
+import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 export function VehicleDefaultValues(
-  vehicle?: Vehicle | null | undefined
+  vehicle?: TVehicle | null | undefined
 ): any {
   return {
     name: vehicle?.name || '',

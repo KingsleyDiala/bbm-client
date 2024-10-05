@@ -4,8 +4,8 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
-import useStudentStore from 'store/fs-manager/students';
-import studentApi from '@/data/api/fs-manager/students-api';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import useInstructorStore from 'store/fs-manager/instructors';
 
 const CreateInstructorModal: React.FC = () => {
   const { openModal } = useCustomModal();
@@ -16,7 +16,7 @@ const CreateInstructorModal: React.FC = () => {
   // Initialize hooks
   const pathname = usePathname();
   const params = useParams();
-  const studentStore = useStudentStore();
+  const instructorStore = useInstructorStore();
 
   // Routes
   const registerUrl = routes.fsManager.fahrlehrer.create;
@@ -25,12 +25,12 @@ const CreateInstructorModal: React.FC = () => {
   // Fetch instructor data and open the modal
   // Only if the user is on the Update page
   // and the instructor data is not already fetched
-  async function fetchStudent() {
-    const students = await studentApi.getAll();
-    studentStore.setStudents(students.data);
+  async function fetchInstructor() {
+    const instructors = await instructorApi.getAll();
+    instructorStore.setInstructor(instructors.data);
     // Open the modal with the instructor data
     openModal({
-      view: <View instructor={studentStore?.getStudent(id)} />,
+      view: <View instructor={instructorStore?.getInstructor(id)} />,
       size: '5xl',
       className: 'max-w-[1600px]',
       isDismissible: false,
@@ -66,15 +66,15 @@ const CreateInstructorModal: React.FC = () => {
         isDismissible: false,
       });
     } else if (shouldOpenEditForm) {
-      if (studentStore.students) {
+      if (instructorStore.instructors) {
         openModal({
-          view: <View instructor={studentStore?.getStudent(id)} />,
+          view: <View instructor={instructorStore?.getInstructor(id)} />,
           size: '5xl',
           className: 'max-w-[1600px]',
           isDismissible: false,
         });
       } else {
-        fetchStudent();
+        fetchInstructor();
       }
     }
   }, [shouldOpenRegisterForm, shouldOpenEditForm]);

@@ -5,8 +5,8 @@ import InstructorTable from '../instructor-table';
 import { setAuthorization } from '@/utils/api-core';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
-import StudentDetailView from '../details';
-import CreateEditStudentModal from '../create-edit';
+import InstructorDetailView from '../details';
+import CreateEditInstructorModal from '../create-edit';
 
 export const metadata = {
   ...metaObject('Instructor Table'),
@@ -42,8 +42,8 @@ export default async function FahrlehrerPage() {
       header="ID,Name,Email,Amount,Status,Created,Balance"
     >
       <InstructorTable />
-      <StudentDetailView />
-      <CreateEditStudentModal />
+      <InstructorDetailView />
+      <CreateEditInstructorModal />
     </TableLayout>
   );
 }

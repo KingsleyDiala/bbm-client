@@ -17,7 +17,6 @@ interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
   selectedKey?: string;
 }
 
-
 export default function AutocompleteInput({
   returnType = 'array',
   errorMessage,
@@ -31,10 +30,9 @@ export default function AutocompleteInput({
   selectedKey,
   ...Props
 }: AutocompleteInputProps) {
-
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
-  
+
   if (!options) {
     return <SelectLoader />;
   }
@@ -54,6 +52,7 @@ export default function AutocompleteInput({
       }}
       selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
       errorMessage={errorMessage}
+      isInvalid={!!errorMessage}
       autoComplete="off"
       labelPlacement={labelPlacement}
       placeholder={placeholder}
@@ -61,15 +60,15 @@ export default function AutocompleteInput({
       className="m-0 border-none bg-opacity-0 p-0 outline-none dark:bg-opacity-0 "
       variant="bordered"
       classNames={{
-        base: '',
+        base: 'text-gray-600',
         listboxWrapper: 'max-h-[320px]',
         selectorButton: 'text-default-500',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100',
       }}
       inputProps={{
         classNames: {
-          label: 'opacity-80 dark:opacity-60 z-0',
-          input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full`,
+          label: 'opacity-80 dark:opacity-60 !text-gray-600',
+          input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
           inputWrapper: `h-9 rounded-md ${
             errorMessage
               ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
@@ -82,7 +81,7 @@ export default function AutocompleteInput({
         hideSelectedIcon: false,
         itemClasses: {
           base: [
-            'rounded-small h-10 px-3',
+            'rounded-small px-3',
             'text-default-500',
             'transition-opacity',
             'data-[hover=true]:text-foreground',

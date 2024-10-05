@@ -5,28 +5,31 @@ import type { TClass } from './class';
 const api = new ApiCore();
 
 export const vehicleApiHelper = {
-  getAll: async (params?: any): Promise<AxiosResponse<Vehicle[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TVehicle[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
       params
     );
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<Vehicle>> => {
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<TVehicle>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/vehicle/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<Vehicle>> => {
+  create: async (data: any): Promise<AxiosResponse<TVehicle>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<Vehicle>> => {
+  update: async (data: any): Promise<AxiosResponse<TVehicle>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/vehicle`,
       data
@@ -42,7 +45,7 @@ export const vehicleApiHelper = {
   },
 };
 
-export type Vehicle = {
+export type TVehicle = {
   id: string;
   name: string;
   license_plate: string;

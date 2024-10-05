@@ -2,36 +2,31 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
-import CreateStudentBody from './body';
-import StudentCreateFooter from './footer';
+import CreateInstructorBody from './body';
+import InstructorCreateFooter from './footer';
 import StudentCreateHeader from './header';
 import {
-  studentFormSchema,
-  CreateStudentInput,
-} from '@/utils/validators/create-student.schema';
+  InstructorFormSchema,
+  CreateInstructorInput,
+} from '@/utils/validators/create-instructor.schema';
 import { useForm, FormProvider, SubmitHandler } from 'react-hook-form';
 import { defaultValues } from './form-default-values';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
-import { studentsApi } from '@/utils/api/fs-manager/students-api';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 
 // Stores
-import useStudentStore from 'store/fs-manager/students';
-import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
-import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import useInstructorStore from 'store/fs-manager/instructors';
 
 // for fetching data
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
-import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
-import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
+import useVehicleStore from 'store/fs-manager/vehicle-store';
+import axios from 'axios';
 
 // View component Props
 interface IView {
@@ -45,101 +40,86 @@ const View = ({ instructor, className }: IView) => {
   const [isLoading, setLoading] = useState(false);
 
   // Instantiate sores
-  const studentStore = useStudentStore();
-  const branchStore = useBranchStore();
+  const instructorStore = useInstructorStore();
   const classStore = useClassStore();
-  const paymentMethodStore = usePaymentMethodStore();
-  const tuvStore = useTuvStore();
-  const trainingCourseStore = useTrainingCourseStore();
+  const vehicleStore = useVehicleStore();
 
-  const methods = useForm<CreateStudentInput>({
-    resolver: zodResolver(studentFormSchema),
+  const methods = useForm<CreateInstructorInput>({
+    resolver: zodResolver(InstructorFormSchema),
     defaultValues: defaultValues(instructor),
   });
 
   // Submit form data to create a new instructor
-  const onSubmit: SubmitHandler<CreateStudentInput> = async (data) => {
+  const onSubmit: SubmitHandler<CreateInstructorInput> = async (data) => {
     setLoading(true);
     try {
       if (instructor) {
         // Update instructor
-
         const defaultValue = defaultValues(instructor);
 
         // Changed input data
-        let updates: Partial<CreateStudentInput> = compareObjects(
+        let updates: Partial<CreateInstructorInput> = compareObjects(
           defaultValue,
           data
         );
-
-        if (updates.branch) {
-          // add branch to the updates object
-          // @ts-ignore
-          updates = { ...updates, branch_id: updates.branch };
-          delete updates.branch;
-        }
-        if (updates.registration_date) {
-          // add registration date to the updates object
-          // @ts-ignore
-          updates = {
-            ...updates,
-            registration_date: new Date(
-              updates.registration_date
-            ).toISOString(),
-          };
-        }
 
         // @ts-ignore
         updates = { ...updates, id: instructor.id };
 
         // remove value from data temporarily
         delete updates?.image_id;
-        // @ts-ignore
-        delete updates?.branch;
 
         // Update instructor in the database
-        const response = await studentsApi.update(instructor.id, updates);
+        const response = await instructorApi.update(updates);
 
         // Update instructor in the store
-        studentStore.updateStudent(response.data);
+        instructorStore.updateInstructor(response.data);
 
-        router.push(routes.fsManager.fahrschueler.index);
+        router.push(routes.fsManager.fahrlehrer.index);
         toast.success('Schüler erfolgreich aktualisiert');
       } else {
-        // Create instructor
-        const payload = {
+        // Create instructor record
+        const payload: Partial<CreateInstructorInput> = {
           ...data,
-          gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
-          branch_id: data?.branch,
-          registration_date: new Date(data?.registration_date).toISOString(),
         };
         // remove value from data temporarily
         delete payload.image_id;
-        // @ts-ignore
-        delete payload.branch;
 
-        const response = await studentsApi.create(payload);
+        const response = await instructorApi.create(payload);
 
-        studentStore.addStudent(response.data);
+        instructorStore.addInstructor(response.data);
 
-        router.push(routes.fsManager.fahrschueler.details(response.data.id));
+        router.push(routes.fsManager.fahrlehrer.details(response.data.id));
         toast.success('Schüler erfolgreich registriert');
       }
     } catch (error) {
-      toast.error('Fehler beim Erstellen des Schülers');
-      console.error('Error creating instructor', error);
+      if (axios.isAxiosError(error) && error.status === 409) {
+        if (error.response?.data.message.toLowerCase() === 'email') {
+          toast.error(
+            'Diese E-Mail-Adresse ist bereits in der Datenbank vorhanden.'
+          );
+          methods.setError(
+            'email',
+            {
+              type: 'manual',
+              message: 'E-Mail existiert bereits.',
+            },
+            { shouldFocus: true }
+          );
+        } else
+          toast.error(
+            'Es gibt einen Konflikt mit den Daten. Prüfst du, ob die E-Mail-Adresse oder Telefonnummer schon in der Datenbank ist.'
+          );
+      } else {
+        toast.error('Fehler beim Erstellen des Fahrlehrers');
+        console.error('Error creating instructor', error);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   // ======================== FETCH DEPENDENT DATA ========================
-  // Fetch branches
-  const { refetch: refreshBranches } = useQuery('branches', branchApi.getAll, {
-    onSuccess: (data) => branchStore.setBranches(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
 
   // Fetch classes
   const { refetch: refreshClasses } = useQuery('classes', classApi.getAll, {
@@ -148,43 +128,18 @@ const View = ({ instructor, className }: IView) => {
     enabled: false,
   });
 
-  // Fetch payment methods
-  const { refetch: refreshPaymentMethods } = useQuery(
-    'paymentMethods',
-    paymentMethodApi.getAll,
-    {
-      onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
-  // Fetch tuvs
-  const { refetch: refreshTuvs } = useQuery('tuvs', tuvApi.getAll, {
-    onSuccess: (data) => tuvStore.setTuvs(data.data),
+  // Fetch vehicles
+  const { refetch: refreshVehicles } = useQuery('vehicles', vehicleApi.getAll, {
+    onSuccess: (data) => vehicleStore.setVehicles(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
   });
 
-  // Fetch training course
-  const { refetch: refreshTrainingCourse } = useQuery(
-    'trainingCourse',
-    trainingCourseApi.getAll,
-    {
-      onSuccess: (data) => trainingCourseStore.setCourses(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
     // Fetch data from the server on component mount if the data is not already in the store
-    !branchStore.branches.length && refreshBranches();
     !classStore.classes.length && refreshClasses();
-    !paymentMethodStore.paymentMethods.length && refreshPaymentMethods();
-    !tuvStore.tuvs.length && refreshTuvs();
-    !trainingCourseStore.courses.length && refreshTrainingCourse();
+    !vehicleStore.vehicles.length && refreshVehicles();
   }, []);
 
   return (
@@ -204,11 +159,11 @@ const View = ({ instructor, className }: IView) => {
               title={
                 instructor
                   ? `${instructor?.first_name} ${instructor?.middle_name} ${instructor?.last_name}`
-                  : 'Schüler anmelden'
+                  : 'Fahrlehrer anlegen'
               }
             />
-            <CreateStudentBody />
-            <StudentCreateFooter isLoading={isLoading} />
+            <CreateInstructorBody />
+            <InstructorCreateFooter isLoading={isLoading} />
           </form>
         </FormProvider>
       </div>
