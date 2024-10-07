@@ -19,7 +19,7 @@ const create = (
 };
 
 const update = (
-  data: Partial<ModifiedTInstructor>
+  data: Partial<TInstructor & {vehicles: string[], classes: string[]}>
 ): Promise<AxiosResponse<TInstructor>> => {
   return instructorApiHelper.update(data);
 };

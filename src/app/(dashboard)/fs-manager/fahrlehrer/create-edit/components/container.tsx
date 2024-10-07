@@ -27,11 +27,13 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import axios from 'axios';
+import { TInstructor } from 'store/fs-manager/types';
+import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 // View component Props
 interface IView {
   className?: string;
-  instructor?: any;
+  instructor?: Omit<TInstructor, 'vehicles'> & { vehicles: TVehicle[] };
 }
 
 // Modal View Component
@@ -70,6 +72,7 @@ const View = ({ instructor, className }: IView) => {
         delete updates?.image_id;
 
         // Update instructor in the database
+        // @ts-ignore
         const response = await instructorApi.update(updates);
 
         // Update instructor in the store
@@ -85,12 +88,13 @@ const View = ({ instructor, className }: IView) => {
         // remove value from data temporarily
         delete payload.image_id;
 
+        // @ts-ignore
         const response = await instructorApi.create(payload);
 
         instructorStore.addInstructor(response.data);
 
         router.push(routes.fsManager.fahrlehrer.details(response.data.id));
-        toast.success('Schüler erfolgreich registriert');
+        toast.success('Erfolgreich bearbeitet');
       }
     } catch (error) {
       if (axios.isAxiosError(error) && error.status === 409) {
@@ -111,7 +115,7 @@ const View = ({ instructor, className }: IView) => {
             'Es gibt einen Konflikt mit den Daten. Prüfst du, ob die E-Mail-Adresse oder Telefonnummer schon in der Datenbank ist.'
           );
       } else {
-        toast.error('Fehler beim Erstellen des Fahrlehrers');
+        toast.error('Fehler aufgetreten');
         console.error('Error creating instructor', error);
       }
     } finally {

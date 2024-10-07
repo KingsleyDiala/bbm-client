@@ -1,14 +1,16 @@
 // This file contains the default values for the instructor form.
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import type { CreateInstructorInput } from '@/utils/validators/create-instructor.schema';
 import type { TInstructor } from 'store/fs-manager/types';
 
 export type ModifiedTInstructor = Omit<TInstructor, 'vehicles' | 'classes'> & {
-  vehicles: string[];
-  classes: string[];
+  vehicles: TVehicle[];
+  classes: TClass[];
 };
 
 export function defaultValues(
-  instructor?: ModifiedTInstructor
+  instructor?: Partial<ModifiedTInstructor>
 ): CreateInstructorInput {
   return {
     // Personal Info
@@ -25,9 +27,13 @@ export function defaultValues(
     birthday: instructor?.birthday ? new Date(instructor.birthday) : '',
 
     // Training Info
-    classes: instructor?.classes ?? [],
+    classes: instructor?.classes
+      ? instructor?.classes.map((x) => x.id) ?? []
+      : [],
     image_id: instructor?.image_id ?? '',
     additional_info: instructor?.additional_info ?? '',
-    vehicles: instructor?.vehicles ?? [],
+    vehicles: instructor?.vehicles
+      ? instructor?.vehicles.map((x) => x.id) ?? []
+      : [],
   };
 }
