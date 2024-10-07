@@ -81,23 +81,25 @@ export default function TrainingInfoSection({
       <Controller
         name="classes"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={classOptions}
-            label="Klasse"
-            name="classes"
-            value={value}
-            onChange={onChange}
-            defaultSelectedKeys={value}
-            // @ts-ignore
-            errorMessage={
-              errors?.classes && (errors?.classes?.message as string)
-            }
-            withSection
-            returnType="array"
-            selectionMode="multiple"
-          />
-        )}
+        render={({ field: { onChange, value } }) => {
+          return (
+            <SelectDropdown
+              options={classOptions}
+              label="Klasse"
+              name="classes"
+              value={value}
+              onChange={onChange}
+              defaultSelectedKeys={value}
+              // @ts-ignore
+              errorMessage={
+                errors?.classes && (errors?.classes?.message as string)
+              }
+              withSection
+              returnType="array"
+              selectionMode="multiple"
+            />
+          );
+        }}
       />
 
       <Controller
@@ -110,7 +112,7 @@ export default function TrainingInfoSection({
             name="vehicles"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={value?.map((item: any) => item.id)}
+            defaultSelectedKeys={value}
             errorMessage={errors?.vehicles?.message as string}
             returnType="array"
             multiple

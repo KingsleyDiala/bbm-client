@@ -6,6 +6,8 @@ import { routes } from '@/config/routes';
 import View from './components/container';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
+import { TInstructor } from 'store/fs-manager/types';
+import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 const CreateInstructorModal: React.FC = () => {
   const { openModal } = useCustomModal();
@@ -30,7 +32,15 @@ const CreateInstructorModal: React.FC = () => {
     instructorStore.setInstructor(instructors.data);
     // Open the modal with the instructor data
     openModal({
-      view: <View instructor={instructorStore?.getInstructor(id)} />,
+      view: (
+        <View
+          instructor={
+            instructorStore?.getInstructor(id) as TInstructor & {
+              vehicles: TVehicle[];
+            }
+          }
+        />
+      ),
       size: '5xl',
       className: 'max-w-[1600px]',
       isDismissible: false,
@@ -68,7 +78,15 @@ const CreateInstructorModal: React.FC = () => {
     } else if (shouldOpenEditForm) {
       if (instructorStore.instructors) {
         openModal({
-          view: <View instructor={instructorStore?.getInstructor(id)} />,
+          view: (
+            <View
+              instructor={
+                instructorStore?.getInstructor(id) as TInstructor & {
+                  vehicles: TVehicle[];
+                }
+              }
+            />
+          ),
           size: '5xl',
           className: 'max-w-[1600px]',
           isDismissible: false,

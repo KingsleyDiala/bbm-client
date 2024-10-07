@@ -29,7 +29,7 @@ export type TInstructor = {
   students?: TStudent[]; // Array of related Student type
   password?: string | null; // Nullable, VarChar(200)
   created_at: Date; // DateTime with default (now())
-  deleted_at?: Date | null; // Nullable Timestamp
+  deleted_at?: Date | null | undefined; // Nullable Timestamp
   training_appointments?: TrainingAppointmentType[]; // Array of related TrainingAppointment type
   archived_at?: Date | null; // Nullable Timestamp
   status: string; // VarChar(10)
