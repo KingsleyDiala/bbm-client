@@ -6,8 +6,16 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 
+type VehicleData = {
+  name: string;
+  license_plate: string;
+  transmission: string;
+  classes: string[];
+  status: string;
+}[];
+
 type ColumnTypes = {
-  data?: any[];
+  data?: VehicleData[];
   sortConfig?: any;
   checkedItems?: string[];
   handleSelectAll?: any;
@@ -44,17 +52,14 @@ type BasicTableWidgetProps = {
   sticky?: boolean;
 };
 
-export default function TrainingsTable({
+export default function VehicleTable({
   data = [],
   getColumns,
-  pageSize = 50,
-  setPageSize,
-  enablePagination,
-  variant = 'classic',
-  paginatorClassName,
+  pageSize = 100,
+  variant = 'modern',
   noGutter,
   sticky,
-  scroll = {x: 500, y: 400}
+  scroll = { x: 500, y: 320 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -69,12 +74,9 @@ export default function TrainingsTable({
   const {
     isLoading,
     sortConfig,
-    totalItems,
     tableData,
-    currentPage,
     handleSort,
     handleDelete,
-    handlePaginate,
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
@@ -116,24 +118,9 @@ export default function TrainingsTable({
         isLoading={isLoading}
         data={tableData}
         columns={visibleColumns}
-        variant={variant}
         scroll={scroll}
         sticky={sticky}
-        className="mt-4"
-        {...(enablePagination && {
-          paginatorOptions: {
-            pageSize,
-            ...(setPageSize && { setPageSize }),
-            total: totalItems,
-            current: currentPage,
-            onChange: (page: number) => handlePaginate(page),
-          },
-          paginatorClassName: cn(
-            'mt-4 lg:mt-5',
-            noGutter && 'px-5 lg:px-7',
-            paginatorClassName
-          ),
-        })}
+        variant={variant}
       />
     </div>
   );

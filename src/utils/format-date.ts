@@ -11,9 +11,15 @@ dayjs.extend(localizedFormat);
 dayjs.locale(de);
 
 export function formatDate(
-  date?: Date,
+  date?: Date | string,
   format: string = 'DD. MMMM YYYY'
 ): string {
   if (!date) return '';
-  return dayjs(date).locale('de').tz('Europe/Berlin', true,).utc().local().format(format);
+  const newDate = new Date(date);
+  return dayjs(newDate)
+    .locale('de')
+    .tz('Europe/Berlin', true)
+    .utc()
+    .local()
+    .format(format);
 }

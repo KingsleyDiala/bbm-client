@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import NewRecord from '../new-record-button';
 import { useParams } from 'next/navigation';
-import useStudentStore from 'store/fs-manager/students';
+import useInstructorStore from 'store/fs-manager/instructors';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const InstructorDetailHeader = () => {
   const param = useParams();
-  const store = useStudentStore();
+  const store = useInstructorStore();
   const [id, setId] = useState('');
 
   useEffect(() => {
@@ -16,7 +15,7 @@ const InstructorDetailHeader = () => {
     }
   }, [param]);
 
-  const instructor = store?.students?.find(
+  const instructor = store?.instructors?.find(
     (instructor) => instructor.id === id
   );
 
@@ -42,9 +41,6 @@ const InstructorDetailHeader = () => {
             instructor.last_name}
         </h1>
         <p>ID: {instructor.id}</p>
-      </div>
-      <div>
-        <NewRecord />
       </div>
     </div>
   );
