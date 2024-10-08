@@ -67,7 +67,7 @@ export default function AutocompleteInput({
       }}
       inputProps={{
         classNames: {
-          label: 'opacity-80 dark:opacity-60 !text-gray-600',
+          label: '!text-gray-600 dark:opacity-60',
           input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
           inputWrapper: `h-9 rounded-md ${
             errorMessage

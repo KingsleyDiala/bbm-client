@@ -63,7 +63,7 @@ export const DatePicker = ({
   return (
     <div
       className={cn(
-        'flex [&_.react-datepicker-wrapper]:flex [&_.react-datepicker-wrapper]:w-full'
+        'flex [&_.react-datepicker-wrapper]:flex [&_.react-datepicker-wrapper]:w-full '
       )}
     >
       <ReactDatePicker
