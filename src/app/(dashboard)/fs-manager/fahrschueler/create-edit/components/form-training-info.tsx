@@ -22,15 +22,14 @@ registerLocale('de', de);
 registerLocale('en', en);
 
 // Types
-import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Stores
-import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
-import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { TInstructor } from 'store/fs-manager/types';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
+import { TTuv } from '@/data/api/helper/fahrschule/tuv';
+import { TClass } from '@/data/api/helper/fahrschule/class';
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
@@ -49,10 +48,13 @@ const SelectDropdown = dynamic(
 // Types
 interface Props {
   className?: string;
-  instructors?: InstructorModel[];
-  instructorOption?: SelectOption[];
-  courses?: TTrainingCourse[];
+  instructors: TInstructor[];
+  courses: TTrainingCourse[];
   setBenefactor?: (value: string) => void;
+  branches: TBranch[];
+  paymentMethods: TPaymentMethod[];
+  tuvs: TTuv[];
+  classes: TClass[];
 }
 
 type SelectOption = {
@@ -62,16 +64,14 @@ type SelectOption = {
 
 export default function TrainingInfoSection({
   className,
-  instructorOption = [],
   setBenefactor,
+  branches,
+  classes,
+  paymentMethods,
+  courses,
+  tuvs,
+  instructors,
 }: Props) {
-  // Initialize module
-  const branches = useBranchStore((state) => state.branches);
-  const classes = useClassStore((state) => state.classes);
-  const paymentMethods = usePaymentMethodStore((state) => state.paymentMethods);
-  const tuvs = useTuvStore((state) => state.tuvs);
-  const courses = useTrainingCourseStore((state) => state.courses);
-
   // Form context
   const {
     register,
@@ -89,17 +89,19 @@ export default function TrainingInfoSection({
   }
 
   // Convert data with firstName and lastName to select options
-  // function getUserOptions(data: any): SelectOption[] {
-  //   return data.map((instructor: any) => ({
-  //     value: instructor.id,
-  //     name: instructor.firstName + ' ' + instructor.lastName,
-  //   })).sort((a: any, b: any) => {
-  //     if (a.name < b.name) {
-  //       return -1;
-  //     }
-  //     return 1;
-  //   });
-  // }
+  function getUserOptions(data: any): SelectOption[] {
+    return data
+      .map((instructor: any) => ({
+        value: instructor.id,
+        name: instructor.first_name + ' ' + instructor.last_name,
+      }))
+      .sort((a: any, b: any) => {
+        if (a.name < b.name) {
+          return -1;
+        }
+        return 1;
+      });
+  }
 
   // Convert data to select options
   const branchOption = getOptions(branches);
@@ -107,6 +109,7 @@ export default function TrainingInfoSection({
   const paymentOption = getOptions(paymentMethods);
   const tuvOption = getOptions(tuvs);
   const courseOption = getOptions(courses);
+  const instructorOption = getUserOptions(instructors);
 
   return (
     <FormGroup
@@ -275,7 +278,7 @@ export default function TrainingInfoSection({
             name="driving_instructors"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={value.map((item: any) => item.id)}
+            defaultSelectedKeys={value}
             errorMessage={errors?.driving_instructors?.message as string}
           />
         )}

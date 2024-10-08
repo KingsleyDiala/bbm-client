@@ -82,7 +82,7 @@ export default function Select({
     return <SelectLoader />;
   }
 
-  if (!options.length) {
+  if (!options) {
     return <SelectLoader />;
   }
 
