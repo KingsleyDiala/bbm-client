@@ -17,7 +17,6 @@ import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 
-
 registerLocale('de', de);
 registerLocale('en', en);
 
@@ -29,10 +28,13 @@ const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
   ssr: false,
   loading: () => <SelectLoader />,
 });
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 export default function PersonalInfoSection({
   className,
@@ -82,7 +84,7 @@ export default function PersonalInfoSection({
             label="Anrede"
             defaultSelectedKeys={[value]}
             errorMessage={errors?.salutation?.message as string}
-            className='col-span-[1/2]'
+            className="col-span-[1/2]"
           />
         )}
       />
