@@ -32,6 +32,8 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import useInstructorStore from 'store/fs-manager/instructors';
 
 // View component Props
 interface IView {
@@ -51,6 +53,7 @@ const View = ({ student, className }: IView) => {
   const paymentMethodStore = usePaymentMethodStore();
   const tuvStore = useTuvStore();
   const trainingCourseStore = useTrainingCourseStore();
+  const instructorStore = useInstructorStore();
 
   const methods = useForm<CreateStudentInput>({
     resolver: zodResolver(studentFormSchema),
@@ -186,14 +189,28 @@ const View = ({ student, className }: IView) => {
     }
   );
 
+  // Fetch instructor
+  const { refetch: refreshInstructor } = useQuery(
+    'instructor',
+    instructorApi.getAll,
+    {
+      onSuccess: (data) => instructorStore.setInstructor(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
+
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
+    setLoading(true);
     // Fetch data from the server on component mount if the data is not already in the store
     !branchStore.branches.length && refreshBranches();
     !classStore.classes.length && refreshClasses();
     !paymentMethodStore.paymentMethods.length && refreshPaymentMethods();
     !tuvStore.tuvs.length && refreshTuvs();
     !trainingCourseStore.courses.length && refreshTrainingCourse();
+    !instructorStore.instructors.length && refreshInstructor();
+    setLoading(false);
   }, []);
 
   return (
