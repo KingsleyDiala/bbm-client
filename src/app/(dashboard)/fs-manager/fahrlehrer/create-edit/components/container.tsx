@@ -79,7 +79,7 @@ const View = ({ instructor, className }: IView) => {
         instructorStore.updateInstructor(response.data);
 
         router.push(routes.fsManager.fahrlehrer.index);
-        toast.success('Schüler erfolgreich aktualisiert');
+        toast.success('Fahrlehrer erfolgreich aktualisiert');
       } else {
         // Create instructor record
         const payload: Partial<CreateInstructorInput> = {
@@ -94,7 +94,7 @@ const View = ({ instructor, className }: IView) => {
         instructorStore.addInstructor(response.data);
 
         router.push(routes.fsManager.fahrlehrer.details(response.data.id));
-        toast.success('Erfolgreich bearbeitet');
+        toast.success('Erfolgreich erstellt');
       }
     } catch (error) {
       if (axios.isAxiosError(error) && error.status === 409) {
