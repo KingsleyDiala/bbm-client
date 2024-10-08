@@ -111,7 +111,7 @@ export const getColumns = ({
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Select All'}
+          title={'Alle auswählen'}
           onChange={handleSelectAll}
           checked={checkedItems.length === instructors.length}
           className="cursor-pointer"
@@ -141,12 +141,20 @@ export const getColumns = ({
     render: (id: string) => `#${id}`,
   },
   {
-    title: <HeaderCell title="Fahrlehrer" />,
+    title: (
+      <HeaderCell
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'first_name'
+        }
+        title="Fahrlehrer"
+      />
+    ),
     dataIndex: 'instructor',
     key: 'instructor',
     width: 350,
     hidden: 'instructor',
-
+    onHeaderCell: () => onHeaderCellClick('first_name'),
     render: (_: string, row: any) => {
       return (
         <AvatarCard

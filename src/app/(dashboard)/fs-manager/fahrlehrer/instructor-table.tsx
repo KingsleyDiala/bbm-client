@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 
 // Dynamic imports
 const FilterElement = dynamic(
-  () => import('@/app/shared/student/student-list/filter-element'),
+  () => import('@/app/shared/instructors/instructor-list/filter-element'),
   { ssr: false }
 );
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
@@ -94,14 +94,8 @@ export interface IFilterState {
 }
 
 const filterState: IFilterState = {
-  balance: { type: 'range', value: ['', ''] },
-  registration_date: { type: 'date', value: [null, null] },
-  dueDate: { type: 'date', value: [null, null] },
+  created_at: { type: 'date', value: [null, null] },
   status: { type: 'array', value: [] },
-  isArchived: { type: 'boolean', value: false },
-  branch: { type: 'array', value: [] },
-  class: { type: 'array', value: [] },
-  benefactors: { type: 'array', value: [] },
 };
 
 interface IInstructorsList {

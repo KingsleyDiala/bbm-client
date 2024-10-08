@@ -167,21 +167,29 @@ export const getColumns = ({
     render: (id: string) => `#${id}`,
   },
   {
-    title: <HeaderCell title="Schüler" />,
+    title: (
+      <HeaderCell
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'first_name'
+        }
+        title="Schüler"
+      />
+    ),
     dataIndex: 'student',
     key: 'student',
     width: 350,
     hidden: 'student',
-
+    onHeaderCell: () => onHeaderCellClick('first_name'),
     render: (_: string, row: any) => (
       <AvatarCard
         src={row.avatar}
         name={row.first_name + ' ' + row.last_name}
         description={`${row.email}`}
-        // Render badge if created within the last 48 hours
+        // Render badge if created within the last 5 days
         badge={
           new Date(row.registration_date) >
-            new Date(Date.now() - 168 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+            new Date(Date.now() - 120 * 60 * 60 * 1000) && GetStatusBadge('Neu')
         }
       />
     ),
