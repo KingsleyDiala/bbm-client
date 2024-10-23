@@ -25,11 +25,15 @@ export const routes = {
       create: '/fs-manager/fahrzeuge/anlegen',
       update: (id: string) => `/fs-manager/fahrzeuge/${id}/bearbeiten`,
     },
-    pruefungsplaner: '/fs-manager/pruefungsplaner',
     kursplanner: {
       index: '/fs-manager/kursplanner',
       create: '/fs-manager/kursplanner/anlegen',
       update: (id: string) => `/fs-manager/kursplanner/${id}/bearbeiten`,
+    },
+    pruefungsplaner: {
+      index: '/fs-manager/pruefungsplaner',
+      create: '/fs-manager/pruefungsplaner/anlegen',
+      update: (id: string) => `fs-manager/pruefungsplaner/${id}/bearbeiten`,
     },
     kontrolle: '/fs-manager/kontrolle',
     erfassung: '/fs-manager/erfassung',

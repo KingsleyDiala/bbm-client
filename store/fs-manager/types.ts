@@ -30,7 +30,7 @@ export type TInstructor = {
   password?: string | null; // Nullable, VarChar(200)
   created_at: Date; // DateTime with default (now())
   deleted_at?: Date | null | undefined; // Nullable Timestamp
-  training_appointments?: TrainingAppointmentType[]; // Array of related TrainingAppointment type
+  training_appointments?: TrainingAppointmentType[]; // Array of related TTrainingAppointment type
   archived_at?: Date | null; // Nullable Timestamp
   status: string; // VarChar(10)
   image_id?: string;
@@ -85,7 +85,7 @@ export type TStudent = {
   benefactors?: BenefactorType[];
   driving_instructors?: TInstructor[];
   trainings?: TrainingProgressType[];
-  appointments?: TrainingAppointment[];
+  appointments?: TTrainingAppointment[];
   payments?: TrainingPaymentType[];
   classes?: TClass[];
   created_at: Date;
@@ -111,8 +111,8 @@ type Invoice = {
   // Define the properties of the Invoice type if not already defined
 };
 
-type TrainingAppointment = {
-  // Define the properties of the TrainingAppointment type if not already defined
+export type TTrainingAppointment = {
+  // Define the properties of the TTrainingAppointment type if not already defined
 };
 
 type Image = {
@@ -126,7 +126,7 @@ type TVehicle = {
   chassis_no: string; // VarChar(50)
   transmission: string; // VarChar(10)
   driving_instructors: TInstructor[]; // Array of related DrivingInstructor type
-  appointments: TrainingAppointment[]; // Array of related TrainingAppointment type
+  appointments: TTrainingAppointment[]; // Array of related TTrainingAppointment type
   classes: TClass[]; // Array of related Class type
   status: string; // VarChar(30)
   created_at: Date; // DateTime with default (now())
