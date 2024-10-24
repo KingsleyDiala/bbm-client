@@ -18,14 +18,12 @@ import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-import useInstructorStore from 'store/fs-manager/instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { TTestPlannerStore } from 'store/fs-manager/test-store';
 import compareObjects from '@/utils/compare-objects';
 import useTestPlanStore from 'store/fs-manager/test-store';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import instructorApi from '@/data/api/fs-manager/instructor-api';
 
 interface IContainer {
   testPlan?: TTestPlannerStore;
@@ -38,7 +36,6 @@ export type SelectOption = {
 
 interface FormUtils {
   tuvOptions: SelectOption[];
-  instructorOptions: SelectOption[];
   statusOptions: SelectOption[];
   typeOptions: SelectOption[];
 }
@@ -53,7 +50,6 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
       name: item,
       value: item,
     })),
-    instructorOptions: [],
     statusOptions: Object.values(DrivingTestPlanStatus).map((item) => ({
       name: item,
       value: item,
@@ -65,7 +61,6 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
   const router = useRouter();
   const testPlanStore = useTestPlanStore();
   const tuvStore = useTuvStore();
-  const instructorStore = useInstructorStore();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addTestPlanInput> = async (data) => {
@@ -121,7 +116,6 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
     try {
       // API call
       const tuvResponse = await tuvApi.getAll();
-      const instructorResponse = await instructorApi.getAll();
 
       // Convert response to option structure
       setFormUtils({
@@ -133,13 +127,11 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
           name: item,
           value: item,
         })),
-        instructorOptions: [],
         tuvOptions: getSelectOptions(tuvResponse.data, 'name', 'id'),
       });
 
       // Store data respectively
       tuvStore.setTuvs(tuvResponse.data);
-      instructorStore.setInstructor(instructorResponse.data);
     } catch (error) {
       testPlanStore.setTestError(error as string);
       setFormUtils(undefined);
@@ -150,7 +142,7 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
 
   // Get required form utility data
   useEffect(() => {
-    if (!tuvStore.tuvs.length || !instructorStore.instructors.length) {
+    if (!tuvStore.tuvs.length) {
       fetchFormData();
     } else {
       setFormUtils({
@@ -158,11 +150,6 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
           name: item,
           value: item,
         })),
-        instructorOptions: getSelectOptions(
-          instructorStore.instructors,
-          'name',
-          'id'
-        ),
         tuvOptions: getSelectOptions(tuvStore.tuvs, 'name', 'id'),
         statusOptions: Object.values(DrivingTestPlanStatus).map((item) => ({
           name: item,
