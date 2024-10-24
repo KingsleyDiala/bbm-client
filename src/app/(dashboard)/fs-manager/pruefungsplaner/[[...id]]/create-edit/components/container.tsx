@@ -1,0 +1,178 @@
+import React, { useEffect } from 'react';
+import ModalHeader from '@/components/modal/header';
+import ModalFooter from '@/components/modal/footer';
+import Body from './body';
+import { Form } from '@/components/ui/form';
+import { useState } from 'react';
+import {
+  addVehicleSchema,
+  addVehicleInput,
+} from '@/utils/validators/fahrzeug-schema';
+import { SubmitHandler } from 'react-hook-form';
+import { VehicleDefaultValues } from '../../form-default-values';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
+import toast from 'react-hot-toast';
+import useVehicleStore from 'store/fs-manager/vehicle-store';
+import useClassStore from 'store/fs-manager/class-store';
+import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
+import { getSelectOptions } from '@/utils/format-select-options';
+import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import compareObjects from '@/utils/compare-objects';
+
+interface IContainer {
+  vehicle?: TVehicle;
+}
+
+export type SelectOption = {
+  name: string;
+  value: string;
+};
+
+interface FormUtils {
+  classOption: SelectOption[];
+  instructorOption: SelectOption[];
+  statusOption: {
+    name: string;
+    value: string;
+  }[];
+  transmissionOption: {
+    name: string;
+    value: string;
+  }[];
+}
+
+export const vehicleStatus = [
+  { name: 'Aktiv', value: 'Aktiv' },
+  { name: 'Inaktiv', value: 'Inaktiv' },
+  { name: 'In Wartung', value: 'In Wartung' },
+  { name: 'Außer Betrieb', value: 'Außer Betrieb' },
+  { name: 'Reserviert', value: 'Reserviert' },
+  { name: 'Warte auf Genehmigung', value: 'Warte auf Genehmigung' },
+  { name: 'Ausstehende Wartung', value: 'Ausstehende Wartung' },
+  { name: 'Beschädigt', value: 'Beschädigt' },
+];
+
+export const vehicleTransmission = [
+  { name: 'Schaltung', value: 'Schaltung' },
+  { name: 'Automatik', value: 'Automatik' },
+];
+
+const Container: React.FC<IContainer> = ({ vehicle }) => {
+  // @ts-ignore
+  const [reset, setReset] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
+    classOption: [],
+    instructorOption: [],
+    statusOption: vehicleStatus,
+    transmissionOption: vehicleTransmission,
+  });
+
+  // Instantiate functions
+  const router = useRouter();
+  const vehicleStore = useVehicleStore();
+  const classStore = useClassStore();
+  const instructorStore = useDrivingInstructorStore();
+
+  // Onsubmit function
+  const onSubmit: SubmitHandler<addVehicleInput> = async (data) => {
+    setIsLoading(true);
+    try {
+      // Check if vehicle exists and create or update accordingly
+      if (!vehicle) {
+        const response = await vehicleApi.create(data);
+        vehicleStore.addVehicle(response.data);
+        router.push(routes.fsManager.fahrzeuge.index);
+        toast.success('fahrzeug erfolgreich angelegt');
+      } else {
+        const defaultValue = VehicleDefaultValues(vehicle);
+        let updates: Partial<TVehicle> = compareObjects(defaultValue, data);
+
+        updates = { ...updates, id: vehicle.id };
+
+        const response = await vehicleApi.update(updates);
+        vehicleStore.updateVehicle(response.data);
+        toast.success('fahrzeug erfolgreich bearbeitet');
+        router.push(routes.fsManager.fahrzeuge.index);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Fehler beim Erstellen des fahrzeugs!');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Fetch form utility data
+  async function fetchFormData() {
+    vehicleStore.setIsVehicleLoading(true);
+    try {
+      // API call
+      const classResponse = await classApi.getAll();
+
+      // Convert response to option structure
+      setFormUtils({
+        statusOption: vehicleStatus,
+        transmissionOption: vehicleTransmission,
+        instructorOption: [],
+        classOption: getSelectOptions(classResponse.data, 'name', 'id'),
+      });
+
+      // Store data respectively
+      classStore.setClasses(classResponse.data);
+    } catch (error) {
+      vehicleStore.setVehicleError(error as string);
+      setFormUtils(undefined);
+    } finally {
+      vehicleStore.setIsVehicleLoading(false);
+    }
+  }
+
+  // Get required form utility data
+  useEffect(() => {
+    if (!classStore.classes.length || !instructorStore.instructors.length) {
+      fetchFormData();
+    } else {
+      setFormUtils({
+        transmissionOption: vehicleTransmission,
+        instructorOption: getSelectOptions(
+          instructorStore.instructors,
+          'name',
+          'id'
+        ),
+        classOption: getSelectOptions(classStore.classes, 'name', 'id'),
+        statusOption: vehicleStatus,
+      });
+    }
+  }, []);
+
+  return (
+    <Form<addVehicleInput>
+      validationSchema={addVehicleSchema}
+      resetValues={reset}
+      onSubmit={onSubmit}
+      defaultValues={VehicleDefaultValues(vehicle)}
+    >
+      {({ register, control, formState: { errors } }) => (
+        <>
+          <ModalHeader
+            heading={!vehicle ? 'Fahrzeug anlegen' : 'Fahrzeug bearbeiten'}
+          />
+          <Body
+            utils={formUtils}
+            register={register}
+            control={control}
+            errors={errors}
+          />
+          <ModalFooter isLoading={isLoading} />
+        </>
+      )}
+    </Form>
+  );
+};
+
+export default Container;
