@@ -24,7 +24,7 @@ export const testsPlanApiHelper = {
   },
   create: async (data: any): Promise<AxiosResponse<TestPlan>> => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plan`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plans`,
       data
     );
     return response;

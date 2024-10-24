@@ -78,7 +78,7 @@ export default function Select({
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
 
-  if (defaultSelectedKeys?.length && !options.length) {
+  if (defaultSelectedKeys?.length && !options?.length) {
     return <SelectLoader />;
   }
 
@@ -100,7 +100,7 @@ export default function Select({
       selectorIcon={<HiOutlineSelector />}
       className={`w-full ${className}`}
       classNames={{
-        label: '!text-gray-600 dark:opacity-60',
+        label: '!text-gray-600 dark:opacity-60 z-auto',
         base: 'h-fit-content text-gray-600',
         selectorIcon: 'dark:text-gray-600 text-black',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',

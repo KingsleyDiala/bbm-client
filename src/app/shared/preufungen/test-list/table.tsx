@@ -66,7 +66,7 @@ export default function TestsPlansTable() {
     try {
       await testsPlanApi.update({
         id,
-        deleted_at: new Date().toISOString() as unknown as Date,
+        deleted_at: new Date().toISOString(),
       });
       store.removeTest(id);
       handleDelete(id);
@@ -82,8 +82,7 @@ export default function TestsPlansTable() {
     try {
       await testsPlanApi.update({
         id,
-        archived_at: new Date().toISOString() as unknown as Date,
-        status: 'Inaktiv',
+        archived_at: new Date().toISOString(),
       });
       setTestsPlanList((prev) => prev.filter((test) => test.id !== id));
       toast.success('Prüfung erfolgreich archiviert');
@@ -96,8 +95,7 @@ export default function TestsPlansTable() {
     try {
       const response = await testsPlanApi.update({
         id,
-        archived_at: null as unknown as Date,
-        status: 'Aktiv',
+        archived_at: undefined,
       });
       store.updateTest(response.data);
       toast.success('Prüfung erfolgreich wiederhergestellt');
