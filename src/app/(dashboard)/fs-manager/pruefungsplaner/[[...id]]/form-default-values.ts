@@ -1,16 +1,36 @@
-import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { TTestPlannerStore } from 'store/fs-manager/test-store';
 
-export function VehicleDefaultValues(
-  vehicle?: TVehicle | null | undefined
-): any {
+export enum TrainingTestType {
+  Theory = 'Theorie',
+  Practical = 'Praxis',
+}
+export interface CreateTestPlannerBody {
+  type: TrainingTestType;
+  test_center: string;
+  date: string;
+  seats_available: number;
+  seats_booked?: number; // Optional
+  notes?: string; // Optional
+  status?: DrivingTestPlanStatus;
+}
+
+export enum DrivingTestPlanStatus {
+  Scheduled = 'Geplant',
+  Completed = 'Abgeschlossen',
+  Cancelled = 'Abgesagt',
+  Postponed = 'Aufgeschoben',
+}
+
+export function TestPlanDefaultValues(
+  testPlan?: TTestPlannerStore | null | undefined
+): CreateTestPlannerBody | {} {
   return {
-    name: vehicle?.name || '',
-    status: vehicle?.status || 'Aktiv',
-    classes: vehicle?.classes?.map((item: any) => item.id) || [],
-    license_plate: vehicle?.license_plate || '',
-    driving_instructors:
-      vehicle?.driving_instructors?.map((item: any) => item.id) || [],
-    chassis_no: vehicle?.chassis_no || '',
-    transmission: vehicle?.transmission || '',
+    type: testPlan?.type,
+    test_center: testPlan?.status,
+    date: testPlan?.date || '',
+    seats_available: testPlan?.seats_available,
+    seats_booked: testPlan?.seats_booked,
+    notes: testPlan?.notes || '',
+    status: testPlan?.status || DrivingTestPlanStatus.Scheduled,
   };
 }

@@ -8,30 +8,43 @@ import FetchingError from '@/components/errors/content-fetching';
 import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
+import { DatePicker } from '@/components/ui/datepicker';
+import QuillLoader from '@/components/loader/quill-loader';
+import { registerLocale } from 'react-datepicker';
+import de from 'date-fns/locale/de';
+import en from 'date-fns/locale/en-US';
 
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
+registerLocale('de', de);
+registerLocale('en', en);
+
+// Dynamic imports
+const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
-  loading: () => <SelectLoader />,
+  loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 interface BodyProps {
   register: any;
   control: any;
   errors: any;
-  utils: {
-    classOption: SelectOption[]
-    instructorOption: SelectOption[]
-    statusOption: SelectOption[]
-    transmissionOption: SelectOption[]
-  } | undefined | null;
+  utils:
+    | {
+        typeOptions: SelectOption[];
+        statusOptions: SelectOption[];
+        tuvOptions: SelectOption[];
+      }
+    | undefined
+    | null;
 }
 
-const Body: React.FC<BodyProps> = ({
-  register,
-  control,
-  errors,
-  utils
-}) => {
+const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
   // Instantiate store
   const classStore = useClassStore();
 
@@ -64,44 +77,66 @@ const Body: React.FC<BodyProps> = ({
           <InputSkeleton numberOfItems={6} />
         </div>
       </SimpleBar>
-    )
+    );
   }
-
+  console.log(errors);
   return (
     <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
+        <Controller
+          name="date"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => {
+            return (
+              <DatePicker
+                locale={'de'}
+                selected={value}
+                inputProps={{
+                  label: 'Prüfungsdatum *',
+                }}
+                placeholderText="Datum & Uhrzeit auswählen"
+                dateFormat="dd.MM.yyyy, HH:mm aa"
+                onChange={onChange}
+                onBlur={onBlur}
+                showYearDropdown
+                showTimeSelect
+                scrollableYearDropdown
+                showMonthDropdown
+                scrollableMonthYearDropdown
+                yearDropdownItemNumber={40}
+                error={errors.date?.message as string}
+                className="col-span-full w-full"
+              />
+            );
+          }}
+        />
         <Input
           maxLength={100}
           autoComplete="off"
-          type="text"
-          label="Name"
-          labelClassName="text-sm font-medium"
-          placeholder="Fahrzeug Name"
-          className="col-span-full"
-          {...register('name')}
-          error={errors?.name?.message}
-        />
-
-        <Input
-          maxLength={20}
-          autoComplete="off"
-          type="text"
-          label="Kennzeichnen"
-          labelClassName="text-sm font-medium"
-          placeholder="Fahrzeug Kennzeichnen"
-          className="col-span-full"
-          {...register('license_plate')}
-          error={errors?.license_plate?.message}
-        />
-
-        <Input
-          maxLength={20}
-          label="Fahrgestell Nr."
-          placeholder="Fahrgestell Nr"
-          {...register('chassis_no')}
           type="number"
-          autoComplete="off"
-          error={errors.chassis_no?.message as string}
+          label="Anzahl eingeben *"
+          labelClassName="text-sm font-medium"
+          placeholder="Plätze"
+          {...register('seats_available')}
+          error={errors?.seats_available?.message}
+        />
+
+        <Controller
+          control={control}
+          name="type"
+          render={({ field: { onChange, value } }) => (
+            <SelectDropdown
+              returnType="string"
+              name="type"
+              label="Prüfungsart"
+              options={utils.typeOptions}
+              defaultSelectedKeys={[value]}
+              value={value}
+              onChange={onChange}
+              errorMessage={errors?.type?.message}
+              className="col-span-full w-full"
+            />
+          )}
         />
 
         <Controller
@@ -112,51 +147,35 @@ const Body: React.FC<BodyProps> = ({
               returnType="string"
               name="status"
               label="Status"
-              options={utils.statusOption}
+              options={utils.statusOptions}
               defaultSelectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.status?.message}
+              className="col-span-full w-full"
             />
           )}
         />
 
         <Controller
           control={control}
-          name="transmission"
+          name="test_center"
           render={({ field: { onChange, value } }) => (
             <SelectDropdown
               returnType="string"
-              name="transmission"
-              label="Getriebe"
-              options={utils.transmissionOption}
+              name="test_center"
+              label="TÜV *"
+              options={utils.tuvOptions}
               defaultSelectedKeys={[value]}
               value={value}
               onChange={onChange}
-              errorMessage={errors?.transmission?.message}
+              errorMessage={errors?.test_center?.message}
+              className="col-span-full"
             />
           )}
         />
 
-        <Controller
-          control={control}
-          name="classes"
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              name="classes"
-              label="Klassen"
-              returnType='array'
-              options={utils.classOption}
-              defaultSelectedKeys={value}
-              value={value}
-              onChange={onChange}
-              errorMessage={errors?.classes?.message}
-              selectionMode="multiple"
-            />
-          )}
-        />
-
-        <Controller
+        {/* <Controller
           control={control}
           name="driving_instructor"
           render={({ field: { onChange, value } }) => (
@@ -172,6 +191,19 @@ const Body: React.FC<BodyProps> = ({
               className="col-span-full"
             />
           )}
+        /> */}
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field: { onChange, value } }) => (
+            <QuillEditor
+              value={value}
+              onChange={onChange}
+              label="Zusätzliche Informationen (optional)"
+              className="col-span-full [&_.ql-editor]:min-h-[100px]"
+              labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+            />
+          )}
         />
       </div>
     </SimpleBar>
@@ -184,8 +216,8 @@ interface SelectLoaderProps {
   numberOfItems?: number;
 }
 
-// Render Skeleton Loader 
-const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
+// Render Skeleton Loader
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
   return (
     <>
       {[...Array(numberOfItems)].map((_, index) => (
@@ -193,4 +225,4 @@ const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
       ))}
     </>
   );
-}
+};

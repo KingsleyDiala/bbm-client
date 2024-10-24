@@ -9,7 +9,7 @@ import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import useTestPlanStore from 'store/fs-manager/test-store';
 import toast from 'react-hot-toast';
 
-const CreateEditVehicleModal: React.FC = () => {
+const CreateEditTestPlanModal: React.FC = () => {
   const { openModal } = useModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
@@ -17,10 +17,10 @@ const CreateEditVehicleModal: React.FC = () => {
   const pathname = usePathname();
   const params = useParams();
   const store = useTestPlanStore();
-  const createUrl = routes.fsManager.fahrzeuge.create;
-  const editUrl = routes.fsManager.fahrzeuge.update(id);
+  const createUrl = routes.fsManager.pruefungsplaner.create;
+  const editUrl = routes.fsManager.pruefungsplaner.update(id);
 
-  // Fetch vehicles
+  // Fetch testPlans
   useQuery('testPlans', testsPlanApi.getAll, {
     onSuccess: (data) => {
       store.setTests(data.data);
@@ -48,18 +48,17 @@ const CreateEditVehicleModal: React.FC = () => {
       setId(params['id'][0]);
     }
 
-    const vehicle = store.getTest(id);
+    const testPlan = store.getTest(id);
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
       openModal({ view: <View />, size: '2xl' });
-    } else if (shouldOpenEditModal && vehicle) {
-      // @ts-ignore
-      openModal({ view: <View vehicle={vehicle} />, size: '2xl' });
+    } else if (shouldOpenEditModal && testPlan) {
+      openModal({ view: <View testPlan={testPlan} />, size: '2xl' });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.tests]);
 
   return null;
 };
 
-export default CreateEditVehicleModal;
+export default CreateEditTestPlanModal;

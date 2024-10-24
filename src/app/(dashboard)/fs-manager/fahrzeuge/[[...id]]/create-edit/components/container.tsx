@@ -16,7 +16,7 @@ import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useClassStore from 'store/fs-manager/class-store';
-import useDrivingInstructorStore from 'store/fs-manager/driving-instructors';
+import useInstructorStore from 'store/fs-manager/instructors';
 import { getSelectOptions } from '@/utils/format-select-options';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
@@ -76,7 +76,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
   const router = useRouter();
   const vehicleStore = useVehicleStore();
   const classStore = useClassStore();
-  const instructorStore = useDrivingInstructorStore();
+  const instructorStore = useInstructorStore();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addVehicleInput> = async (data) => {

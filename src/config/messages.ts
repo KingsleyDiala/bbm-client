@@ -40,7 +40,7 @@ export const messages = {
   addressIsRequired: 'Adresse ist erforderlich',
   createDateIsRequired: 'Create Date is required',
   dueDateIsRequired: 'Due Date is required',
-  statusIsRequired: 'Status is required',
+  statusIsRequired: 'Status ist erforderlich',
   discountIsRequired: 'Discount amount is required',
   taxIsRequired: 'Tax amount is required',
   itemNameIsRequired: 'Item Name is required',
@@ -126,4 +126,8 @@ export const messages = {
   transmissionIsRequired: 'Getriebe ist erforderlich',
   // Driving instructor
   vehicleIsRequired: 'Fahrzeug ist erforderlich',
+  // Test planner
+  dateIsRequired: 'Datum ist erforderlich',
+  seatsAvailableIsRequired: 'Plätze ist erforderlich',
+  testTypeIsRequired: 'Prüfungsart ist erforderlich',
 };
