@@ -29,7 +29,7 @@ export function TestPlanDefaultValues(
     test_center: testPlan?.status,
     date: testPlan?.date || '',
     seats_available: testPlan?.seats_available,
-    seats_booked: testPlan?.seats_booked,
+    seats_booked: testPlan?.seats_booked || 0,
     notes: testPlan?.notes || '',
     status: testPlan?.status || DrivingTestPlanStatus.Scheduled,
   };
