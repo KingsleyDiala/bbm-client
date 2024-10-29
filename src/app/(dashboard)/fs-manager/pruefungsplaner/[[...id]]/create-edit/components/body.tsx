@@ -79,8 +79,9 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
       </SimpleBar>
     );
   }
+
   return (
-    <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
+    <SimpleBar className="relative h-[600px] w-full pb-8 pt-7">
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
         <Controller
           name="date"

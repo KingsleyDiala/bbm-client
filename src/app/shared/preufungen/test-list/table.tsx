@@ -11,6 +11,8 @@ import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import toast from 'react-hot-toast';
 import { TTestPlannerStore as TTestsPlan } from 'store/fs-manager/test-store';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -30,6 +32,7 @@ const filterState: IFilterState = {
 export default function TestsPlansTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTestsPlanStore();
+  const route = useRouter();
 
   const [testPlanList, setTestsPlanList] = useState<TTestsPlan[]>(
     store.tests.filter((test) => test.archived_at !== null) || []
@@ -104,6 +107,10 @@ export default function TestsPlansTable() {
     }
   }, []);
 
+  const editCallback = (id: string) => {
+    route.push(routes.fsManager.pruefungsplaner.update(id));
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -116,6 +123,7 @@ export default function TestsPlansTable() {
         handleSelectAll,
         onArchiveItem,
         onRestoreItem,
+        editCallback,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

@@ -24,6 +24,7 @@ import compareObjects from '@/utils/compare-objects';
 import useTestPlanStore from 'store/fs-manager/test-store';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
+import axios from 'axios';
 
 interface IContainer {
   testPlan?: TTestPlannerStore;
@@ -103,8 +104,15 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
         router.push(routes.fsManager.pruefungsplaner.index);
       }
     } catch (error) {
-      console.error(error);
-      toast.error('Fehler beim Erstellen der Prüfung!');
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message ||
+            'Es ist ein Fehler beim Speichern der Daten aufgetreten.'
+        );
+      } else {
+        console.error(error);
+        toast.error('Es ist ein Fehler beim Speichern der Daten aufgetreten.');
+      }
     } finally {
       setIsLoading(false);
     }

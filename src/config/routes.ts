@@ -33,7 +33,7 @@ export const routes = {
     pruefungsplaner: {
       index: '/fs-manager/pruefungsplaner',
       create: '/fs-manager/pruefungsplaner/anlegen',
-      update: (id: string) => `fs-manager/pruefungsplaner/${id}/bearbeiten`,
+      update: (id: string) => `/fs-manager/pruefungsplaner/${id}/bearbeiten`,
     },
     kontrolle: '/fs-manager/kontrolle',
     erfassung: '/fs-manager/erfassung',
