@@ -26,9 +26,9 @@ export function TestPlanDefaultValues(
 ): CreateTestPlannerBody | {} {
   return {
     type: testPlan?.type,
-    test_center: testPlan?.status,
-    date: testPlan?.date || '',
-    seats_available: testPlan?.seats_available,
+    test_center: testPlan?.test_center?.id,
+    date: (testPlan?.date && new Date(testPlan?.date)) || '',
+    seats_available: testPlan?.seats_available.toString(),
     seats_booked: testPlan?.seats_booked || 0,
     notes: testPlan?.notes || '',
     status: testPlan?.status || DrivingTestPlanStatus.Scheduled,
