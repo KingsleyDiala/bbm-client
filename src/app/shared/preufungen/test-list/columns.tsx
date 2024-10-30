@@ -14,21 +14,21 @@ import { IoCarSport } from 'react-icons/io5';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
-    case 'inaktiv':
+    case 'aufgeschoben':
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
           <Text className="ms-2 font-medium text-gray-600">{status}</Text>
         </div>
       );
-    case 'aktiv':
+    case 'abgeschlossen':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'beschädigt':
+    case 'abgesagt':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
