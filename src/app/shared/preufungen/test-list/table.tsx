@@ -13,6 +13,8 @@ import { TTestPlannerStore as TTestsPlan } from 'store/fs-manager/test-store';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
+import axios from 'axios';
+import { isArray } from 'lodash';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -98,12 +100,22 @@ export default function TestsPlansTable() {
     try {
       const response = await testsPlanApi.update({
         id,
-        archived_at: undefined,
+        archived_at: null,
       });
       store.updateTest(response.data);
       toast.success('Prüfung erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen der Prüfung');
+      if (axios.isAxiosError(error)) {
+        if (isArray(error.response?.data)) {
+          error?.response?.data?.map((err) => {
+            toast.error(
+              err.msg ||
+                err.message ||
+                'Fehler beim Wiederherstellen der Prüfung'
+            );
+          });
+        }
+      } else toast.error('Fehler beim Wiederherstellen der Prüfung');
     }
   }, []);
 

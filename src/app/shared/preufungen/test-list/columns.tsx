@@ -202,21 +202,19 @@ export const getColumns = ({
           </Tooltip>
         )}
         <ActionPopover
-          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
+          variant={!row.archived_at ? 'archive' : 'restore'}
           title={
-            row.status === 'Archiviert'
-              ? `Prüfung wiederherstellen`
-              : `Prüfung archivieren`
+            !row.archive_at ? `Prüfung archivieren` : `Prüfung wiederherstellen`
           }
           description={
-            row.status === 'Archiviert'
-              ? `Dieser Prüfung ${row.id} wird wiederhergestellt.`
-              : `Dieser Prüfung ${row.id} wird archiviert.`
+            !row.archived_at
+              ? `Dieser Prüfung ${row.id} wird archiviert.`
+              : `Dieser Prüfung ${row.id} wird wiederhergestellt.`
           }
           onClick={
-            row.status === 'Archiviert'
-              ? () => onRestoreItem(row.id)
-              : () => onArchiveItem(row.id)
+            !row.archived_at
+              ? () => onArchiveItem(row.id)
+              : () => onRestoreItem(row.id)
           }
         />
         <ActionPopover

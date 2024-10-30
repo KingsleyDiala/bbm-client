@@ -24,9 +24,9 @@ const create = (
 const update = (
   data: Partial<CreateTestPlannerBody> & {
     id: string;
-    deleted_at?: string;
+    deleted_at?: string | null;
     status?: DrivingTestPlanStatus;
-    archived_at?: string;
+    archived_at?: string | null;
   }
 ): Promise<AxiosResponse<TestPlanType>> => {
   return testsPlanApiHelper.update(data);
