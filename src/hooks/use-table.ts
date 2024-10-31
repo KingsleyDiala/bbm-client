@@ -121,7 +121,7 @@ export function useTable<T extends AnyObject>(
 
   function updateFilter(
     columnId: string,
-    filterValue: string | any[],
+    filterValue: string | boolean | any[],
     filterType: IFilterCriteria['type']
   ) {
     // Type checking and validation
