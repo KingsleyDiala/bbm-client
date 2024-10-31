@@ -27,6 +27,8 @@ type ControlledTableProps = {
   tableFooter?: React.ReactNode;
   className?: string;
   paginatorClassName?: string;
+  showSearch?: boolean;
+  mediumScreen?: string;
 } & TableProps;
 
 export default function ControlledTable({
@@ -38,6 +40,8 @@ export default function ControlledTable({
   showLoadingText,
   paginatorClassName,
   className,
+  showSearch,
+  mediumScreen,
   ...tableProps
 }: ControlledTableProps) {
   if (isLoading) {
@@ -56,7 +60,13 @@ export default function ControlledTable({
   return (
     <>
       {!isEmpty(filterOptions) && (
-        <TableFilter {...filterOptions}>{filterElement}</TableFilter>
+        <TableFilter
+          mediumScreen={mediumScreen}
+          showSearch={showSearch}
+          {...filterOptions}
+        >
+          {filterElement}
+        </TableFilter>
       )}
 
       <div className="relative">

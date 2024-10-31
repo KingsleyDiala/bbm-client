@@ -25,8 +25,8 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  startDate: { type: 'date', value: [null, null] },
-  endDate: { type: 'date', value: [null, null] },
+  examType: { type: 'string', value: '' },
+  date: { type: 'date', value: [null, null] },
   status: { type: 'string', value: '' },
   showArchived: { type: 'boolean', value: false },
 };
@@ -92,7 +92,18 @@ export default function TestsPlansTable() {
       setTestsPlanList((prev) => prev.filter((test) => test.id !== id));
       toast.success('Prüfung erfolgreich archiviert');
     } catch (error) {
-      toast.error('Fehler beim Archivieren der Prüfung');
+      if (axios.isAxiosError(error)) {
+        if (isArray(error.response?.data)) {
+          error?.response?.data?.map((err) => {
+            toast.error(
+              err.msg ||
+                err.message ||
+                'Fehler beim Wiederherstellen der Prüfung'
+            );
+          });
+        }
+        console.log(error);
+      } else toast.error('Fehler beim Wiederherstellen der Prüfung');
     }
   }, []);
 
@@ -162,7 +173,7 @@ export default function TestsPlansTable() {
 
   // Show only archived testPlanList when filter is active
   useEffect(() => {
-    if (filters.showArchived?.value === 'true') {
+    if (filters.showArchived?.value) {
       // @ts-ignore
       setTestsPlanList(store.tests.filter((test) => test.archived_at));
       setSelectedRowKeys([]);
@@ -176,6 +187,8 @@ export default function TestsPlansTable() {
   return (
     <>
       <ControlledTable
+        mediumScreen="1024px"
+        showSearch={false}
         variant="modern"
         data={tableData}
         isLoading={isLoading}
@@ -208,6 +221,7 @@ export default function TestsPlansTable() {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
+            mediumScreen={'1024px'}
           />
         }
         tableFooter={

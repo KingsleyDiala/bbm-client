@@ -9,6 +9,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
+import { useMedia } from '@/hooks/use-media';
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
   { ssr: false }
@@ -54,7 +55,7 @@ function FilterDrawerView({
         <Button
           size="lg"
           onClick={() => setOpenDrawer(false)}
-          className="mt-5 h-11 w-full bg-primary text-sm text-gray-0 dark:text-gray-1000"
+          className="mt-5 h-11 w-full bg-primary text-sm hover:bg-primary-dark"
         >
           Ergebnisse zeigen
         </Button>
@@ -77,6 +78,8 @@ export type TableFilterProps = {
   showSearchOnTheRight?: boolean;
   enableDrawerFilter?: boolean;
   menu?: React.ReactNode;
+  showSearch?: boolean;
+  mediumScreen?: string;
 };
 
 export default function TableFilter({
@@ -89,17 +92,21 @@ export default function TableFilter({
   hideIndex,
   drawerTitle = 'Tabelle Filter',
   hasSearched,
-  enableDrawerFilter = true,
+  enableDrawerFilter = false,
   showSearchOnTheRight = false,
   menu,
+  showSearch = true,
   children,
+  mediumScreen = '1860px',
 }: TableFilterProps) {
   const [openDrawer, setOpenDrawer] = useState(false);
+  const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
+  const [showFilters, setShowFilters] = useState(true);
 
   return (
     <div className="table-filter mb-4 flex items-center justify-between">
       <div className="flex flex-wrap items-center gap-4">
-        {!showSearchOnTheRight ? (
+        {showSearch && !showSearchOnTheRight ? (
           <Input
             type="search"
             placeholder="Nach etwas suchen..."
@@ -118,7 +125,7 @@ export default function TableFilter({
 
         {children && (
           <>
-            {enableDrawerFilter ? (
+            {isMediumScreen || enableDrawerFilter ? (
               <FilterDrawerView
                 isOpen={openDrawer}
                 setOpenDrawer={setOpenDrawer}
@@ -127,13 +134,15 @@ export default function TableFilter({
               >
                 {children}
               </FilterDrawerView>
-            ) : null}
+            ) : (
+              <>{showFilters ? children : null}</>
+            )}
           </>
         )}
       </div>
 
       <div className="ms-4 flex flex-shrink-0 items-center">
-        {showSearchOnTheRight ? (
+        {showSearch && showSearchOnTheRight ? (
           <Input
             type="search"
             placeholder="Nach etwas suchen..."
@@ -149,12 +158,25 @@ export default function TableFilter({
 
         {children ? (
           <Button
-            onClick={() => setOpenDrawer((prev) => !prev)}
+            {...(isMediumScreen || enableDrawerFilter
+              ? {
+                  onClick: () => {
+                    setOpenDrawer(() => !openDrawer);
+                  },
+                }
+              : { onClick: () => setShowFilters(() => !showFilters) })}
             variant={'outline'}
-            className={cn('me-2.5 h-9 pe-3 ps-2.5')}
+            className={cn(
+              'me-2.5 h-9 pe-3 ps-2.5',
+              !(isMediumScreen || enableDrawerFilter) &&
+                showFilters &&
+                'border-dashed border-gray-700'
+            )}
           >
             <PiFunnel className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.7} />
-            Filters
+            {!(isMediumScreen || enableDrawerFilter) && showFilters
+              ? 'Filter ausblenden'
+              : 'Filters'}
           </Button>
         ) : null}
 

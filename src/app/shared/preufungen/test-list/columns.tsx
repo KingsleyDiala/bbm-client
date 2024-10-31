@@ -12,7 +12,7 @@ import ActionPopover from '@/app/shared/delete-popover';
 import { PiExamFill } from 'react-icons/pi';
 import { IoCarSport } from 'react-icons/io5';
 
-function getStatusBadge(status: string) {
+export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
     case 'aufgeschoben':
       return (
@@ -180,7 +180,7 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 140,
+    width: 100,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (

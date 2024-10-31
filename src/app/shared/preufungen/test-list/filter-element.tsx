@@ -3,45 +3,46 @@
 import React from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import StatusField from '@/components/controlled-table/status-field';
-import { Text } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
+import {
+  DrivingTestPlanStatus,
+  TrainingTestType,
+} from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { getStatusBadge } from './columns';
+import DateFiled from '@/components/controlled-table/date-field';
+import { getDateRangeStateValues } from '@/utils/get-formatted-date';
+import ExamTypeFilter from './exam-type-filter';
 
-const statusOptions = [
-  {
-    value: 'Aktiv',
-    name: 'Aktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Archiviert',
-    name: 'Archiviert',
-    label: (
-      <div className="flex items-center">
-        <Badge color="DEFAULT" renderAsDot />
-        <Text className="ms-2 font-medium ">Archiviert</Text>
-      </div>
-    ),
-  },
-];
+const statusOption = Object.values(DrivingTestPlanStatus).map((item) => ({
+  name: item,
+  value: item,
+}));
+
+const testTypeOption = Object.values(TrainingTestType).map((item) => ({
+  name: item,
+  value: item,
+}));
+
+const statusOptions: { value: string; name: string; label: React.ReactNode }[] =
+  statusOption.map((status) => ({
+    value: status.value as string,
+    name: status.name as string,
+    label: getStatusBadge(status.name),
+  }));
 
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
   updateFilter: (
     columnId: string,
-    filterValue: string | any[],
+    filterValue: string | any[] | boolean,
     filterType: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
+  mediumScreen?: string;
 };
 
 export default function FilterElement({
@@ -49,13 +50,41 @@ export default function FilterElement({
   filters,
   updateFilter,
   handleReset,
+  mediumScreen = '1860px',
 }: FilterElementProps) {
-  const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
   return (
     <>
+      <DateFiled
+        selected={getDateRangeStateValues(filters['date']?.value[0])}
+        startDate={getDateRangeStateValues(filters['date']?.value[0])}
+        endDate={getDateRangeStateValues(filters['date']?.value[1])}
+        onChange={(date: any) => updateFilter('date', date, 'date')}
+        placeholderText="Zeitraum auswählen"
+        {...(isMediumScreen && {
+          inputProps: {
+            label: 'Prüfungsdatum von bis',
+            labelClassName: 'font-medium text-gray-700',
+          },
+        })}
+      />
+      <ExamTypeFilter
+        options={testTypeOption}
+        value={filters['examType']?.value}
+        onChange={(value: string) => {
+          updateFilter('type', value, 'string');
+        }}
+        getOptionValue={(option) => option.value}
+        displayValue={(selected: string) => selected}
+        {...(isMediumScreen && {
+          label: 'Prüfungsart',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+        placeholder="Prüfungsart auswählen"
+      />
       <StatusField
         options={statusOptions}
-        value={filters['status']}
+        value={filters['status']?.value}
         onChange={(value: string) => {
           updateFilter('status', value, 'string');
         }}
@@ -73,10 +102,10 @@ export default function FilterElement({
       <Switch
         label="Archiviert anzeigen"
         className="col-span-full"
-        checked={filters['showArchived'] === 'true'}
-        onChange={(value) =>
-          updateFilter('showArchived', `${value.target.checked}`, 'boolean')
-        }
+        checked={filters['showArchived'].value}
+        onChange={(value) => {
+          updateFilter('showArchived', value.target.checked, 'boolean');
+        }}
         switchClassName="dark:border-gray-400 "
         handlerClassName="dark:bg-gray-400"
       />
