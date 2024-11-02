@@ -8,14 +8,16 @@ import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
-import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import usePriceListStore, {
+  TPriceList,
+} from 'store/fs-manager/finsuite/price-list-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import PriceListTable from './price-lists-templates/table';
 
 const PriceListFormModalView = dynamic(
-  () => import('./modal/price-lists/add-price-list')
+  () => import('./modal/price-lists/create-edit-price-list')
 );
 
 export default function PriceListsView() {
@@ -25,6 +27,7 @@ export default function PriceListsView() {
   const [shouldOpenEditModal, setShouldOpenEditModal] =
     useState<boolean>(false);
   const [id, setId] = useState<string>('');
+  const [priceList, setPriceList] = useState<TPriceList>();
   const store = usePriceListStore();
   const params = useParams();
   const pathname = usePathname();
@@ -48,6 +51,7 @@ export default function PriceListsView() {
     }
 
     if (pathname === routes.fsManager.finSuite.priceList.update(id)) {
+      setPriceList(store.getPriceListById(Number.parseInt(id)));
       setShouldOpenEditModal(true);
     } else {
       setShouldOpenEditModal(false);
@@ -59,7 +63,9 @@ export default function PriceListsView() {
       openModal({ view: <PriceListFormModalView /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <PriceListFormModalView /> });
+      openModal({
+        view: <PriceListFormModalView priceList={priceList} />,
+      });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 

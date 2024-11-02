@@ -20,7 +20,11 @@ import usePriceListStore, {
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 
-export default function PriceListFormModalView({}: { priceList?: TPriceList }) {
+export default function PriceListFormModalView({
+  priceList,
+}: {
+  priceList?: TPriceList;
+}) {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
@@ -32,15 +36,31 @@ export default function PriceListFormModalView({}: { priceList?: TPriceList }) {
       setLoading(true);
       // Delete temporarily
       delete data.copy_price_list;
-
-      const response = await priceListApi.create(data);
-      store.addPriceList(response.data);
-      router.push(routes.fsManager.finSuite.priceList.index);
-      toast.success(
-        <Text as="b" className="font-semibold">
-          Preisliste erfolgreich angelegt!
-        </Text>
-      );
+      if (priceList) {
+        // Update price List
+        const payload = {
+          ...data,
+        };
+        // @ts-ignore
+        const response = await priceListApi.update(priceList.id, payload);
+        store.updatePriceList(response.data);
+        router.push(routes.fsManager.finSuite.priceList.index);
+        toast.success(
+          <Text as="b" className="font-semibold">
+            Preisliste erfolgreich angelegt!
+          </Text>
+        );
+      } else {
+        // Create price list
+        const response = await priceListApi.create(data);
+        store.addPriceList(response.data);
+        router.push(routes.fsManager.finSuite.priceList.index);
+        toast.success(
+          <Text as="b" className="font-semibold">
+            Preisliste erfolgreich angelegt!
+          </Text>
+        );
+      }
       setLoading(false);
     } catch (error: any) {
       toast.error(
@@ -61,7 +81,10 @@ export default function PriceListFormModalView({}: { priceList?: TPriceList }) {
         validationSchema={addPriceListSchema}
         resetValues={reset}
         onSubmit={onSubmit}
-        defaultValues={{ is_standard: false }}
+        defaultValues={{
+          is_standard: priceList?.is_standard || false,
+          name: priceList?.name || '',
+        }}
       >
         {({ register, control, formState: { errors } }) => (
           <>
@@ -69,11 +92,12 @@ export default function PriceListFormModalView({}: { priceList?: TPriceList }) {
               control={control}
               register={register}
               errors={errors}
+              priceList={priceList}
             />
             <div className="mt-8 flex justify-end gap-3">
               <Button
                 className="w-auto"
-                variant="outline"
+                variant="flat"
                 onClick={() =>
                   router.push(routes.fsManager.finSuite.priceList.index)
                 }
@@ -95,7 +119,7 @@ export default function PriceListFormModalView({}: { priceList?: TPriceList }) {
   );
 }
 
-export function PriceListForm({ register, control, errors }: any) {
+export function PriceListForm({ register, control, errors, priceList }: any) {
   const store = usePriceListStore();
   const options = store.priceLists.map((item) => ({
     value: item.id,
@@ -118,6 +142,7 @@ export function PriceListForm({ register, control, errors }: any) {
             value={value}
             errorMessage={errors?.copy_price_list?.message as string}
             returnType="string"
+            isDisabled={Boolean(priceList)}
           />
         )}
       />
