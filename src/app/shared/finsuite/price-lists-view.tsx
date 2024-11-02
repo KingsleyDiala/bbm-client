@@ -106,9 +106,9 @@ export default function PriceListsView() {
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
         title="Preisliste"
-        description="Übersicht über alle Preislisten. Hier können Sie Preislisten bearbeiten, aktualisieren und löschen."
+        description="Übersicht über alle Preislisten. Hier werde mehrere Artikel gruppiert, die unter die Preisliste fallen."
         descriptionClassName="max-w-[352px]"
-        className="border-0 pb-10"
+        className="border-0 pb-20"
       >
         <PriceListTable className="mt-9 w-full @xs:col-span-full" data={[]} />
       </HorizontalFormBlockWrapper>

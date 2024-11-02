@@ -43,23 +43,22 @@ export default function PriceListFormModalView({
         };
         // @ts-ignore
         const response = await priceListApi.update(priceList.id, payload);
+        if (response.data.is_standard) {
+          const newPriceLists = store.priceLists.map((x) => ({
+            ...x,
+            is_standard: false,
+          }));
+          store.setPriceLists(newPriceLists);
+        }
         store.updatePriceList(response.data);
         router.push(routes.fsManager.finSuite.priceList.index);
-        toast.success(
-          <Text as="b" className="font-semibold">
-            Preisliste erfolgreich angelegt!
-          </Text>
-        );
+        toast.success('Preisliste erfolgreich angelegt!');
       } else {
         // Create price list
         const response = await priceListApi.create(data);
         store.addPriceList(response.data);
         router.push(routes.fsManager.finSuite.priceList.index);
-        toast.success(
-          <Text as="b" className="font-semibold">
-            Preisliste erfolgreich angelegt!
-          </Text>
-        );
+        toast.success('Preisliste erfolgreich angelegt!');
       }
       setLoading(false);
     } catch (error: any) {
@@ -107,7 +106,7 @@ export default function PriceListFormModalView({
               <Button
                 type="submit"
                 isLoading={isLoading}
-                className="w-auto bg-primary hover:bg-primary-dark"
+                className="w-auto bg-primary hover:bg-primary-dark dark:text-gray-1000"
               >
                 Speichern
               </Button>
@@ -170,6 +169,7 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
             handlerClassName="dark:bg-gray-400"
             className=""
             variant="flat"
+            disabled={Boolean(priceList?.archived_at)}
           />
         )}
       />

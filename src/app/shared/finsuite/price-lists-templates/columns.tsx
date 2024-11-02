@@ -11,6 +11,7 @@ import ActionPopover from '@/app/shared/delete-popover';
 import { MdPriceChange } from 'react-icons/md';
 import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import AvatarCard from '@/components/ui/avatar-card';
+import { LiaStarSolid } from 'react-icons/lia';
 
 type Columns = {
   data: any[];
@@ -21,6 +22,7 @@ type Columns = {
   onChecked?: (id: string) => void;
   onArchive: (id: number) => void;
   onEditItem: (id: number) => void;
+  onRestore: (id: number) => void;
 };
 
 export const getColumns = ({
@@ -32,6 +34,7 @@ export const getColumns = ({
   onChecked,
   onArchive,
   onEditItem,
+  onRestore,
 }: Columns) => [
   {
     title: (
@@ -63,13 +66,19 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'id',
     width: 150,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TPriceList) => (
       <div className="flex items-center gap-3">
-        <MdPriceChange className="h-8 w-8 flex-shrink-0 overflow-hidden object-contain" />
+        <MdPriceChange
+          className={`h-8 w-8 flex-shrink-0 overflow-hidden object-contain ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        />
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title
             as="h6"
-            className="mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium"
+            className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+              row.archived_at && 'text-gray-400'
+            }`}
           >
             {row?.name}
           </Title>
@@ -87,6 +96,7 @@ export const getColumns = ({
 
     render: (_: string, row: TPriceList) => (
       <AvatarCard
+        className={`${row.archived_at && 'opacity-[0.6]'}`}
         src={<></>}
         name={new Date(row.created_at).toLocaleDateString(undefined, {
           year: 'numeric',
@@ -118,7 +128,7 @@ export const getColumns = ({
       return (
         <>
           {archived_at ? (
-            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1 opacity-[0.7]">
               <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-gray-900">
                 Archiviert
@@ -142,12 +152,37 @@ export const getColumns = ({
     ),
     dataIndex: '_count',
     key: 'id',
-    width: 100,
+    width: 70,
     render: (_: any, row: TPriceList) => (
-      <span className="mr-6 block whitespace-nowrap">
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
         {row._count?.students}
       </span>
     ),
+  },
+  {
+    title: <HeaderCell title={<span className="whitespace-nowrap"></span>} />,
+    dataIndex: '_count',
+    key: 'id',
+    width: 20,
+    render: (_: any, row: TPriceList) => {
+      return row.is_standard ? (
+        <span
+          className={`mr-6 block whitespace-nowrap ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        >
+          <LiaStarSolid
+            className={`text-[1.2rem] text-primary ${
+              row.archived_at && '!text-gray-400'
+            }`}
+          />
+        </span>
+      ) : null;
+    },
   },
   {
     title: (
@@ -176,10 +211,20 @@ export const getColumns = ({
           </ActionIcon>
         </Tooltip>
         <ActionPopover
-          title={`Preisliste archivieren`}
-          description={`Bist du sicher, dass du diese Preisliste archivieren möchtest?`}
-          onClick={() => onArchive(row.id)}
-          variant="archive"
+          title={
+            row.archived_at
+              ? `Preisliste wiederherstellen`
+              : `Preisliste archivieren`
+          }
+          description={
+            row.archived_at
+              ? 'Diese Preislist wird wiederhergestellt.'
+              : 'Bist du sicher, dass du diese Preisliste archivieren möchtest?'
+          }
+          onClick={() =>
+            row.archived_at ? onRestore(row.id) : onArchive(row.id)
+          }
+          variant={row.archived_at ? 'restore' : 'archive'}
         />
       </div>
     ),

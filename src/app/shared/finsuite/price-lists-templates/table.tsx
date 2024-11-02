@@ -18,7 +18,7 @@ import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   const router = useRouter();
   const store = usePriceListStore();
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
 
   const onHeaderCellClick = (value: string) => ({
@@ -29,11 +29,11 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
 
   const onArchive = useCallback(async (id: number) => {
     try {
-      await priceListApi.update(id, {
-        deleted_at: new Date().toISOString(),
+      const response = await priceListApi.update(id, {
+        archived_at: new Date(),
       });
-      store.removePriceLists([id]);
-      toast.success('Preislist gelöscht');
+      store.updatePriceList(response.data);
+      toast.success('Preislist archiviert');
     } catch (error) {
       toast.error('Fehler beim Löschen der Prüfung');
       console.error(error);
@@ -42,6 +42,19 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   const onEditItem = (id: number) => {
     router.push(routes.fsManager.finSuite.priceList.update(id.toString()));
   };
+
+  const onRestore = useCallback(async (id: number) => {
+    try {
+      const response = await priceListApi.update(id, {
+        archived_at: null,
+      });
+      store.updatePriceList(response.data);
+      toast.success('Preislist wiederhergestellt');
+    } catch (error) {
+      toast.error('Fehler beim Löschen der Prüfung');
+      console.error(error);
+    }
+  }, []);
 
   const {
     isLoading,
@@ -68,6 +81,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
         handleSelectAll,
         onArchive,
         onEditItem,
+        onRestore,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -106,7 +120,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
       <ControlledTable
         isLoading={isLoading}
         data={tableData}
-        scroll={{ x: 500, y: 600 }}
+        scroll={{ x: 500, y: 400 }}
         // @ts-ignore
         columns={visibleColumns}
         variant="modern"
