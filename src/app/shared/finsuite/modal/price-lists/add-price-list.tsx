@@ -7,50 +7,41 @@ import { Text, Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import SelectBox from '@/components/ui/select';
-import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
+import Select from '@/components/ui/select-dropdown';
+import {
+  addPriceListSchema,
+  AddPriceListInput,
+} from '@/utils/validators/price-list-schema';
 import { Switch } from '@/components/ui/switch';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import { useMutation } from 'react-query';
-import { classesData } from '@/data/api/helper/fahrschule/class';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
+import usePriceListStore, {
+  TPriceList,
+} from 'store/fs-manager/finsuite/price-list-store';
+import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 
-export default function AddClassModalView() {
+export default function PriceListFormModalView({}: { priceList?: TPriceList }) {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
-  const store = useClassStore();
+  const store = usePriceListStore();
   const router = useRouter();
 
-  // Use to make api post request to crate new class
-  const mutate = useMutation(classesData.create, {
-    onSuccess: (data) => {
-      store.addClass(data?.data);
-    },
-    onError: (error: any) => {
-      console.log('error:', error);
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.message}
-        </Text>
-      );
-    },
-  });
-
-  const onSubmit: SubmitHandler<addClassInput> = async (data) => {
+  const onSubmit: SubmitHandler<AddPriceListInput> = async (data) => {
     try {
       setLoading(true);
+      // Delete temporarily
+      delete data.copy_price_list;
 
-      await mutate.mutateAsync(data);
-
-      setLoading(false);
-      router.push(routes.fsManager.stammdaten.classes.index);
+      const response = await priceListApi.create(data);
+      store.addPriceList(response.data);
+      router.push(routes.fsManager.finSuite.priceList.index);
       toast.success(
         <Text as="b" className="font-semibold">
-          Class successfully created and added!
+          Preisliste erfolgreich angelegt!
         </Text>
       );
+      setLoading(false);
     } catch (error: any) {
       toast.error(
         <Text as="b" className="font-semibold">
@@ -64,34 +55,37 @@ export default function AddClassModalView() {
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Add New Class
+        Preisliste anlegen
       </Title>
-      <Form<addClassInput>
-        validationSchema={addClassSchema}
+      <Form<AddPriceListInput>
+        validationSchema={addPriceListSchema}
         resetValues={reset}
         onSubmit={onSubmit}
-        defaultValues={{
-          name: null,
-          category: null,
-          description: '',
-          is_active: true,
-        }}
+        defaultValues={{ is_standard: false }}
       >
         {({ register, control, formState: { errors } }) => (
           <>
-            <ClassForm control={control} register={register} errors={errors} />
+            <PriceListForm
+              control={control}
+              register={register}
+              errors={errors}
+            />
             <div className="mt-8 flex justify-end gap-3">
               <Button
                 className="w-auto"
                 variant="outline"
                 onClick={() =>
-                  router.push(routes.fsManager.stammdaten.classes.index)
+                  router.push(routes.fsManager.finSuite.priceList.index)
                 }
               >
-                Cancel
+                Abbrechen
               </Button>
-              <Button type="submit" isLoading={isLoading} className="w-auto">
-                Add Class
+              <Button
+                type="submit"
+                isLoading={isLoading}
+                className="w-auto bg-primary hover:bg-primary-dark"
+              >
+                Speichern
               </Button>
             </div>
           </>
@@ -101,77 +95,56 @@ export default function AddClassModalView() {
   );
 }
 
-export function ClassForm({ register, control, errors }: any) {
-  // Class categories
-  const categories: any = [
-    { value: 'Motorrad', label: 'Motorrad' },
-    { value: 'PKW', label: 'PKW' },
-    { value: 'LKW', label: 'LKW' },
-    { value: 'Bus', label: 'Bus' },
-    { value: 'Traktor', label: 'Traktor' },
-    { value: 'Seminar', label: 'Seminar' },
-    { value: 'Qualifikation', label: 'Qualifikation' },
-    { value: 'Boot', label: 'Boot' },
-    { value: 'Drohne', label: 'Drohne' },
-    { value: 'Sonstiges', label: 'Sonstiges' },
-  ];
+export function PriceListForm({ register, control, errors }: any) {
+  const store = usePriceListStore();
+  const options = store.priceLists.map((item) => ({
+    value: item.id,
+    label: item.name,
+    name: item.name,
+  }));
 
   return (
     <div className="flex flex-col gap-4 text-gray-700">
-      <Input
-        autoComplete="off"
-        type="text"
-        label="Name"
-        labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Class name"
-        {...register('name')}
-        error={errors?.name?.message}
-      />
-      <Input
-        autoComplete="off"
-        type="text"
-        label="Description (optional)"
-        labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Class description"
-        {...register('description')}
-        maxLength={100}
-        error={errors?.address?.message}
-      />
       <Controller
         control={control}
-        name="category"
+        name="copy_price_list"
         render={({ field: { onChange, value } }) => (
-          <SelectBox
-            name="category"
-            label="Category"
-            dropdownClassName="w-full h-[230px]"
-            labelClassName="text-sm font-medium text-gray-900"
-            // @ts-ignore
-            placeholder="Select category"
-            options={categories}
-            onChange={onChange}
+          <Select
+            name="copy_price_list"
+            label="Daten übertragen"
+            placeholder="Preisliste auswählen"
+            options={options}
+            onChange={(e: any) => onChange(Number.parseInt(e))}
             value={value}
-            clearable
-            onClear={() => onChange(null)}
-            getOptionValue={(option) => option.value}
-            error={errors?.country?.message as string}
+            errorMessage={errors?.copy_price_list?.message as string}
+            returnType="string"
           />
         )}
       />
+      <Input
+        autoComplete="off"
+        type="text"
+        label="Name *"
+        labelClassName="text-sm font-medium text-gray-900"
+        placeholder="Name der Preisliste"
+        {...register('name')}
+        error={errors?.name?.message}
+      />
 
       <Controller
-        name="is_active"
+        name="is_standard"
         control={control}
         render={({ field: { value, onChange } }) => (
           <Switch
-            name="is_active"
-            label="Active status"
+            name="is_standard"
+            label="Als Standard einstellen"
             value={value}
             checked={value}
             onChange={onChange}
             switchClassName="dark:border-gray-400"
             handlerClassName="dark:bg-gray-400"
-            className="mt-5"
+            className=""
+            variant="flat"
           />
         )}
       />

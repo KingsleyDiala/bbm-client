@@ -2,7 +2,10 @@ import { priceListData } from '../../helper/fahrschule/finSuite/price-list';
 import type { AxiosResponse } from 'axios';
 import type { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 
-type CreatePriceListData = Omit<TPriceList, 'id' | 'created_at' | 'deleted_at'>;
+type CreatePriceListData = Omit<
+  TPriceList,
+  'id' | 'created_at' | 'deleted_at' | 'students' | 'items'
+>;
 type UpdatePriceListData = Partial<TPriceList>;
 
 // Centralized error handler for API calls

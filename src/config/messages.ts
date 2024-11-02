@@ -130,4 +130,7 @@ export const messages = {
   dateIsRequired: 'Datum ist erforderlich',
   seatsAvailableIsRequired: 'Plätze ist erforderlich',
   testTypeIsRequired: 'Prüfungsart ist erforderlich',
+  // Price List
+  invalidDate: 'Datum ist ungültig',
+  invalidType: 'Ungültiger Typ',
 };
