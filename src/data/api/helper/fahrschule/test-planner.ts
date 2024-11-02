@@ -7,7 +7,7 @@ const api = new ApiCore();
 export const testsPlanApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TestPlan[]>> => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plans`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans`,
       params
     );
     return response;
@@ -17,28 +17,28 @@ export const testsPlanApiHelper = {
     params?: any
   ): Promise<AxiosResponse<TestPlan>> => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plans/test_plan/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/test-plan/${id}`,
       params
     );
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TestPlan>> => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plans`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans`,
       data
     );
     return response;
   },
   update: async (data: any): Promise<AxiosResponse<TestPlan>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plans/test_plan`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/test-plan`,
       data
     );
     return response;
   },
   delete: async (id: string | string[]): Promise<AxiosResponse<any>> => {
     const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test_plans/delete`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/delete`,
       { id: id }
     );
     return response;

@@ -119,7 +119,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
     menuItems: [
       {
         name: 'FS Manager',
-        description: '"Driving school Managing Software!"',
+        description: 'Fahrschule Verwaltungssoftware.',
         icon: PiCar,
         subMenuItems: [
           {
@@ -164,7 +164,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'FinSuite',
-            href: routes.fsManager.finSuite,
+            href: routes.fsManager.finSuite.index,
           },
           {
             name: 'Stammdaten',

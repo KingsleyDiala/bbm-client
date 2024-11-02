@@ -38,7 +38,15 @@ export const routes = {
     kontrolle: '/fs-manager/kontrolle',
     erfassung: '/fs-manager/erfassung',
     dataSuite: '/fs-manager/datasuite',
-    finSuite: '/fs-manager/finsuite',
+    finSuite: {
+      index: '/fs-manager/finsuite/preisliste',
+      priceList: {
+        index: '/fs-manager/finsuite/preisliste',
+        create: '/fs-manager/finsuite/preisliste/anlegen',
+        update: (id: string) =>
+          `/fs-manager/finsuite/preisliste/${id}/bearbeiten`,
+      },
+    },
     stammdaten: {
       index: '/fs-manager/stammdaten',
       branches: {
