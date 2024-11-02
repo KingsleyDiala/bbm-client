@@ -56,9 +56,10 @@ export default function FinSuitePageLayout({
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
 
-    // Refetch every 10 seconds to keep data fresh while focused
-    refetchInterval: 10000,
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 1 * 60 * 1000,
     refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
 
     // Callbacks for success, error, and settled states
     onSuccess: (data) => {
