@@ -80,7 +80,6 @@ export default function TestsPlansTable() {
       toast.error('Fehler beim Löschen der Prüfung');
       console.error(error);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onArchiveItem = useCallback(async (id: string) => {
