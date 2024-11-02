@@ -14,11 +14,8 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import PriceListTable from './price-lists-templates/table';
 
-const AddPriceListModalView = dynamic(
+const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/add-price-list')
-);
-const EditPriceListModalView = dynamic(
-  () => import('./modal/price-lists/edit-price-list')
 );
 
 export default function PriceListsView() {
@@ -59,10 +56,10 @@ export default function PriceListsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <AddPriceListModalView /> });
+      openModal({ view: <PriceListFormModalView /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <EditPriceListModalView /> });
+      openModal({ view: <PriceListFormModalView /> });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
