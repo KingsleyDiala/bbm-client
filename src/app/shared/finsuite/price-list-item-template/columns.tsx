@@ -8,22 +8,8 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
-import {
-  PiMotorcycleFill,
-  PiPoliceCarDuotone,
-  PiTruck,
-  PiBusFill,
-} from 'react-icons/pi';
-import { FaTractor } from 'react-icons/fa6';
-import { IoIosSchool } from 'react-icons/io';
-import { GiSailboat, GiCarWheel } from 'react-icons/gi';
-import { TbDrone } from 'react-icons/tb';
-import { TbCertificate } from 'react-icons/tb';
-
-const statusColors = {
-  false: '',
-  true: 'success',
-} as { [key: string]: string };
+import { MdOutlinePriceChange } from 'react-icons/md';
+import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
 
 type Columns = {
   data: any[];
@@ -34,51 +20,6 @@ type Columns = {
   onChecked?: (id: string) => void;
   onDeleteItem: (id: string) => void;
   onEditItem: (id: string) => void;
-};
-
-const getIcon = (category: string) => {
-  switch (category) {
-    case 'Motorrad':
-      return (
-        <PiMotorcycleFill className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'PKW':
-      return (
-        <PiPoliceCarDuotone className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'LKW':
-      return (
-        <PiTruck className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'Bus':
-      return (
-        <PiBusFill className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'Traktor':
-      return (
-        <FaTractor className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'Seminar':
-      return (
-        <IoIosSchool className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'Qualifikation':
-      return (
-        <TbCertificate className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'Boot':
-      return (
-        <GiSailboat className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    case 'Drohne':
-      return (
-        <TbDrone className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-    default:
-      return (
-        <GiCarWheel className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
-      );
-  }
 };
 
 export const getColumns = ({
@@ -116,23 +57,94 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Name" />,
-    onHeaderCell: () => onHeaderCellClick('name'),
-    dataIndex: 'name',
+    title: <HeaderCell title="Eintragart" />,
+    onHeaderCell: () => onHeaderCellClick('entry_type'),
+    dataIndex: 'entry_type',
     key: 'id',
-    width: 200,
-    render: (_: string, row: any) => (
+    width: 150,
+    render: (_: string, row: TPriceListItem) => (
       <div className="flex items-center gap-3">
-        {getIcon(row?.category)}
+        <MdOutlinePriceChange className="h-8 w-8 flex-shrink-0 overflow-hidden object-contain" />
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title
             as="h6"
             className="mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium"
           >
-            {row?.name}
+            {row?.entry_type.name}
           </Title>
         </div>
       </div>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">Klasse</span>} />
+    ),
+    dataIndex: 'class',
+    key: 'id',
+    width: 100,
+    render: (_: any, row: TPriceListItem) => (
+      <span className="mr-6 block whitespace-nowrap">{row.class?.name}</span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Hauptklasse</span>}
+      />
+    ),
+    dataIndex: 'main_class_price',
+    key: 'id',
+    width: 100,
+    render: (main_class_price: number) => (
+      <span className="mr-6 block whitespace-nowrap">
+        €{main_class_price.toFixed(2)}
+      </span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Weitere Klasse</span>}
+      />
+    ),
+    dataIndex: 'additional_class_price',
+    key: 'id',
+    width: 100,
+    render: (additional_class_price: number) => (
+      <span className="mr-6 block whitespace-nowrap">
+        €{additional_class_price.toFixed(2)}
+      </span>
+    ),
+  },
+
+  {
+    title: (
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Aufstiegspreis</span>}
+      />
+    ),
+    dataIndex: 'upgrade_price',
+    key: 'id',
+    width: 100,
+    render: (_: any, row: TPriceListItem) => (
+      <span className="mr-6 block whitespace-nowrap">
+        €{row.upgrade_price?.toFixed(2)}
+      </span>
+    ),
+  },
+
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">USt.</span>} />
+    ),
+    dataIndex: 'tax_rate',
+    key: 'id',
+    width: 100,
+    render: (_: any, row: TPriceListItem) => (
+      <span className="mr-6 block whitespace-nowrap">
+        {row.tax_rate?.rate.toFixed(2)}%
+      </span>
     ),
   },
   {
@@ -145,25 +157,25 @@ export const getColumns = ({
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('status'),
-    dataIndex: 'isActive',
+    onHeaderCell: () => onHeaderCellClick('archived_at'),
+    dataIndex: 'archived_at',
     key: 'id',
-    width: 200,
-    render: (isActive: any) => {
+    width: 100,
+    render: (archived_at: string | null) => {
       return (
         <>
-          {isActive === false ? (
+          {archived_at ? (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Inactive
+                Inaktiv
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
-              <Badge renderAsDot color={statusColors[isActive] as any} />
+              <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-green-dark">
-                Active
+                Aktiv
               </span>
             </div>
           )}
@@ -171,18 +183,6 @@ export const getColumns = ({
       );
     },
   },
-  {
-    title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Category</span>} />
-    ),
-    dataIndex: 'category',
-    key: 'id',
-    width: 200,
-    render: (category: string) => (
-      <span className="mr-6 block whitespace-nowrap">{category}</span>
-    ),
-  },
-
   {
     title: (
       <HeaderCell

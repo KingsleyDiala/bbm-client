@@ -7,8 +7,7 @@ import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import { useQuery } from 'react-query';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import toast from 'react-hot-toast';
-import { Suspense } from 'react';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 
 const pageHeader = {
   title: 'FinSuite',
@@ -38,13 +37,19 @@ export default function FinSuitePageLayout({
 }) {
   const priceListStore = usePriceListStore();
 
-  // Define a function to fetch classes data
-  const fetchPriceList = async () => {
+  // Define a function to fetch price lists data
+  const fetchPriceLists = async () => {
     const response = await priceListApi.getAll();
     return response.data;
   };
 
-  useQuery('price-lists', fetchPriceList, {
+  // Define a function to fetch price list items data
+  const fetchPriceListItems = async () => {
+    const response = await priceListItemApi.getAll({});
+    return response.data;
+  };
+
+  useQuery('price-lists', fetchPriceLists, {
     // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
     staleTime: 5 * 60 * 1000, // 5 minutes
     cacheTime: 30 * 60 * 1000, // 30 minutes
@@ -78,19 +83,47 @@ export default function FinSuitePageLayout({
     },
   });
 
+  useQuery('price-list-items', fetchPriceListItems, {
+    // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 30 * 60 * 1000, // 30 minutes
+
+    // Enable suspense mode for smoother UI loading
+    suspense: true,
+
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 1 * 60 * 1000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+
+    // Callbacks for success, error, and settled states
+    onSuccess: (data) => {
+      priceListStore.setPriceListItems(data);
+    },
+    onError: (error: unknown) => {
+      const errorMessage =
+        (error as Error).message ||
+        'An error occurred while loading price list data.';
+      priceListStore.setError((error as Error).message);
+      toast.error(
+        `Preislistenartikel konnten nicht geladen werden: ${errorMessage}`
+      );
+      console.error('Error fetching price list items:', error);
+    },
+    onSettled: () => {
+      priceListStore.setIsLoading(false);
+    },
+  });
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
       <FinSuitePageNavigation />
-      <Suspense
-        fallback={
-          <div className="h-[calc(100% - 150px)] relative flex w-full items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        {children}
-      </Suspense>
+      {children}
     </>
   );
 }

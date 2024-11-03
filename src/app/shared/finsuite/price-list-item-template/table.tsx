@@ -41,7 +41,7 @@ const ClassTable = ({
       handleDelete(data?.data?.records);
       toast.success(
         <div>
-          <b>Class deleted successfully</b>
+          <b>Artikel erfolgreich gelöscht</b>
         </div>
       );
     },
@@ -122,11 +122,13 @@ const ClassTable = ({
   return (
     <div className={className}>
       <ControlledTable
+        showSearch
         isLoading={isLoading}
         data={tableData}
         scroll={{ x: 500, y: 600 }}
         // @ts-ignore
         columns={visibleColumns}
+        showLoadingText
         variant="modern"
         rowKey={(record) => record.id}
         className="w-full text-sm"
@@ -150,8 +152,8 @@ const ClassTable = ({
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
-              Download {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Files' : 'File'}
+              Herunterladen {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'}
             </Button>
           </TableFooter>
         }
