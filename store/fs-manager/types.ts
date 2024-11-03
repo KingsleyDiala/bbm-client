@@ -8,6 +8,7 @@ import {
 } from './stammdaten/types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TPriceListItem } from './finsuite/price-list-store';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -132,4 +133,55 @@ type TVehicle = {
   created_at: Date; // DateTime with default (now())
   deleted_at?: Date | null; // Nullable Timestamp
   archived_at?: Date | null; // Nullable Timestamp
+};
+
+export enum EntryTypes {
+  Grundbetrag = 'Grundbetrag',
+  GrundbetragErweiterung = 'Grundbetrag Erweiterung',
+  GrundbetragUmschreibung = 'Grundbetrag Umschreibung',
+  GrundbetragAufstieg = 'Grundbetrag Aufstieg',
+  GrundbetragWiedererteilung = 'Grundbetrag Wiedererteilung',
+  LehrmaterialGrundbetragFahrschulwechsel = 'Lehrmaterial Grundbetrag Fahrschulwechsel',
+  Grundfahraufgabe = 'Grundfahraufgabe',
+  Übungsfahrt = 'Übungsfahrt',
+  ÜbungsfahrtTyp1 = 'Übungsfahrt Typ 1',
+  ÜbungsfahrtTyp2 = 'Übungsfahrt Typ 2',
+  Überlandfahrt = 'Überlandfahrt',
+  Autobahnfahrt = 'Autobahnfahrt',
+  Beleuchtungsfahrt = 'Beleuchtungsfahrt',
+  Prüfungsfahrt = 'Prüfungsfahrt',
+  Testfahrt = 'Testfahrt',
+  PraktischeÜbung = 'Praktische Übung',
+  Beobachtungsfahrt = 'Beobachtungsfahrt',
+  SonstigeFehlstunde = 'Sonstige/Fehlstunde',
+  Unterweisung = 'Unterweisung',
+  Simulatorstunde = 'Simulatorstunde',
+  TheoretischePrüfung = 'Theoretische Prüfung',
+  PraktischePrüfung = 'Praktische Prüfung',
+  RetourgebührBank = 'Retourgebühr Bank',
+  TÜVGebührTheorie = 'TÜV Gebühr Theorie',
+  TÜVGebührPraxis = 'TÜV Gebühr Praxis',
+  SonstigeKosten = 'Sonstige Kosten',
+}
+
+export type TTaxRate = {
+  id: number;
+  rate: number;
+  description: string;
+  applicable_rules: string;
+  is_active: boolean;
+  created_at: Date;
+  archived_at?: Date | null;
+  deleted_at?: Date | null;
+  priceList_items: TPriceListItem[]; // Assuming TPriceListItem is defined elsewhere
+};
+
+export type TPriceListEntryType = {
+  id: number;
+  name: string;
+  description?: string | null;
+  created_at: Date;
+  archived_at?: Date | null;
+  deleted_at?: Date | null;
+  price_list_items: TPriceListItem[]; // Assuming TPriceListItem is defined elsewhere
 };

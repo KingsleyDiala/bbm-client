@@ -130,8 +130,8 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
             }}
           >
             <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Re-send {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Invoices' : 'Invoice'}{' '}
+              Neu senden {selectedRowKeys.length}
+              {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
             </Button>
           </TableFooter>
         }

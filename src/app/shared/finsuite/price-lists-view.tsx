@@ -35,7 +35,7 @@ export default function PriceListsView() {
 
   const isLoading = store.isLoading;
   const error = store.error;
-  const data = store.priceLists;
+  const data = store.priceListItems;
 
   useEffect(() => {
     if (params['id']) {
