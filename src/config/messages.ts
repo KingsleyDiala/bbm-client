@@ -71,7 +71,10 @@ export const messages = {
   roleNameLengthMin: 'Role name must be at least 3 letters',
   errorSendingEmail: 'Error sending email',
   emailSentSuccessfully: 'Your email has been sent successfully.',
-  maxLength: 'Maximaler Input erreicht.',
+  maxLength: 'Maximaler Input erreicht',
+  invalidNumber: 'Ungültige Nummer',
+  mustBePositive: 'Die Zahl muss positiv sein',
+  maxLengthExceeded: 'Maximale Länge überschritten',
   // Student Form
   salutationIsRequired: 'Anrede ist erforderlich',
   titleIsRequired: 'Titel ist erforderlich',

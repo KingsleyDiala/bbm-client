@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
-import { Text, Title } from '@/components/ui/text';
+import { Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -52,7 +52,7 @@ export default function PriceListFormModalView({
         }
         store.updatePriceList(response.data);
         router.push(routes.fsManager.finSuite.priceList.index);
-        toast.success('Preisliste erfolgreich angelegt!');
+        toast.success('Preisliste erfolgreich bearbeitet!');
       } else {
         // Create price list
         const response = await priceListApi.create(data);
@@ -62,11 +62,7 @@ export default function PriceListFormModalView({
       }
       setLoading(false);
     } catch (error: any) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.message}
-        </Text>
-      );
+      toast.error(error?.message);
       setLoading(false);
     }
   };
@@ -74,7 +70,7 @@ export default function PriceListFormModalView({
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Preisliste anlegen
+        {priceList ? `${priceList.name} bearbeiten` : 'Preisliste anlegen'}
       </Title>
       <Form<AddPriceListInput>
         validationSchema={addPriceListSchema}

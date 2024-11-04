@@ -16,3 +16,50 @@ export const addPriceListSchema = z.object({
 
 // Generate form types from Zod validation schema
 export type AddPriceListInput = z.infer<typeof addPriceListSchema>;
+
+// Define the schema for "Price List Item"
+export const addPriceListItemSchema = z.object({
+  description: z
+    .string()
+    .max(200, { message: messages.maxLengthExceeded })
+    .transform((val) => val.trim())
+    .optional(),
+
+  main_class_price: z.coerce
+    .number({ message: messages.invalidNumber })
+    .nonnegative(),
+
+  additional_class_price: z.coerce
+    .number({ message: messages.invalidNumber })
+    .nonnegative()
+    .optional(),
+
+  upgrade_price: z.coerce
+    .number({ message: messages.invalidNumber })
+    .nonnegative()
+    .optional(),
+
+  archived_at: z.date({ message: messages.invalidDate }).optional(),
+  deleted_at: z.date({ message: messages.invalidDate }).optional(),
+
+  price_list_id: z
+    .number()
+    .int({ message: messages.invalidNumber })
+    .positive({ message: messages.mustBePositive }),
+
+  tax_rate_id: z
+    .number()
+    .int({ message: messages.invalidNumber })
+    .positive({ message: messages.mustBePositive }),
+
+  entry_type_id: z
+    .number()
+    .int({ message: messages.invalidNumber })
+    .positive({ message: messages.mustBePositive }),
+
+  class_id: z.string().min(1, { message: messages.classIsRequired }),
+  print_contract: z.boolean().optional(),
+});
+
+// Generate form types from Zod validation schema
+export type AddPriceListItemInput = z.infer<typeof addPriceListItemSchema>;
