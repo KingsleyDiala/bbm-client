@@ -67,7 +67,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
           onClose={() => closeModal()}
         />
       ),
-      size: '2xl',
+      size: '3xl',
     });
   };
 

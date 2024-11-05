@@ -27,13 +27,11 @@ export default function PriceListFormModalView({
 }) {
   // @ts-ignore
   const [reset, setReset] = useState({});
-  const [isLoading, setLoading] = useState(false);
   const store = usePriceListStore();
   const router = useRouter();
 
   const onSubmit: SubmitHandler<AddPriceListInput> = async (data) => {
     try {
-      setLoading(true);
       // Delete temporarily
       delete data.copy_price_list;
       if (priceList) {
@@ -60,10 +58,8 @@ export default function PriceListFormModalView({
         router.push(routes.fsManager.finSuite.priceList.index);
         toast.success('Preisliste erfolgreich angelegt!');
       }
-      setLoading(false);
     } catch (error: any) {
       toast.error(error?.message);
-      setLoading(false);
     }
   };
 
@@ -81,34 +77,44 @@ export default function PriceListFormModalView({
           name: priceList?.name || '',
         }}
       >
-        {({ register, control, formState: { errors } }) => (
-          <>
-            <PriceListForm
-              control={control}
-              register={register}
-              errors={errors}
-              priceList={priceList}
-            />
-            <div className="mt-8 flex justify-end gap-3">
-              <Button
-                className="w-auto"
-                variant="flat"
-                onClick={() =>
-                  router.push(routes.fsManager.finSuite.priceList.index)
-                }
-              >
-                Abbrechen
-              </Button>
-              <Button
-                type="submit"
-                isLoading={isLoading}
-                className="w-auto bg-primary hover:bg-primary-dark dark:text-gray-1000"
-              >
-                Speichern
-              </Button>
-            </div>
-          </>
-        )}
+        {({
+          register,
+          control,
+          formState: { errors, isDirty, isValid, isSubmitting },
+        }) => {
+          const disabled = Boolean(isValid && isDirty);
+          return (
+            <>
+              <PriceListForm
+                control={control}
+                register={register}
+                errors={errors}
+                priceList={priceList}
+              />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button
+                  className="w-auto"
+                  variant="flat"
+                  onClick={() =>
+                    router.push(routes.fsManager.finSuite.priceList.index)
+                  }
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isSubmitting}
+                  disabled={!disabled}
+                  className={`w-auto bg-primary hover:bg-primary-dark dark:text-gray-1000 ${
+                    !disabled && 'bg-primary-lighter hover:bg-primary-lighter'
+                  }`}
+                >
+                  Speichern
+                </Button>
+              </div>
+            </>
+          );
+        }}
       </Form>
     </div>
   );
