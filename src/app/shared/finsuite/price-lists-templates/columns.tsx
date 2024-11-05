@@ -208,6 +208,7 @@ export const getColumns = ({
           <ActionIcon
             onClick={() => onAddItem(row.id)}
             size="sm"
+            disabled={!!row.archived_at}
             variant="outline"
           >
             <PiPlus className="h-4 w-4" />
@@ -221,6 +222,7 @@ export const getColumns = ({
         >
           <ActionIcon
             onClick={() => onEditItem(row.id)}
+            disabled={!!row.archived_at}
             size="sm"
             variant="outline"
           >
@@ -235,8 +237,8 @@ export const getColumns = ({
           }
           description={
             row.archived_at
-              ? 'Diese Preislist wird wiederhergestellt.'
-              : 'Bist du sicher, dass du diese Preisliste archivieren möchtest?'
+              ? 'Diese Preisliste wird zusammen mit allen zugehörigen Artikeln wiederhergestellt.'
+              : 'Diese Preisliste wird zusammen mit allen zugehörigen Artikeln archiviert. Möchtest du trotzdem fortfahren?'
           }
           onClick={() =>
             row.archived_at ? onRestore(row.id) : onArchive(row.id)
