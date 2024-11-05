@@ -27,13 +27,11 @@ export default function PriceListFormModalView({
 }) {
   // @ts-ignore
   const [reset, setReset] = useState({});
-  const [isLoading, setLoading] = useState(false);
   const store = usePriceListStore();
   const router = useRouter();
 
   const onSubmit: SubmitHandler<AddPriceListInput> = async (data) => {
     try {
-      setLoading(true);
       // Delete temporarily
       delete data.copy_price_list;
       if (priceList) {
@@ -60,10 +58,8 @@ export default function PriceListFormModalView({
         router.push(routes.fsManager.finSuite.priceList.index);
         toast.success('Preisliste erfolgreich angelegt!');
       }
-      setLoading(false);
     } catch (error: any) {
       toast.error(error?.message);
-      setLoading(false);
     }
   };
 
