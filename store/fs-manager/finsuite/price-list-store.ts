@@ -103,4 +103,5 @@ export type TPriceListItem = {
   deleted_at?: Date | null;
   created_at: Date;
   price_list_id: number; // Foreign key linking to PriceList model
+  print_contract: boolean;
 };

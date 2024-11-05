@@ -8,14 +8,14 @@ import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
 import { classesData } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
 
 const ClassTable = ({
   className,
@@ -24,8 +24,7 @@ const ClassTable = ({
   className?: string;
   data: any[];
 }) => {
-  const router = useRouter();
-  const store = useClassStore();
+  const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(10);
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -33,10 +32,12 @@ const ClassTable = ({
     },
   });
 
+  const { openModal, closeModal } = useCustomModal();
+
   // Use to make api post request to delete class
   const mutate = useMutation(classesData.delete, {
     onSuccess: (data) => {
-      store.removeClass(data?.data?.records);
+      store.removePriceListItems(data?.data?.records);
       // call handleDelete function to remove deleted class from table
       handleDelete(data?.data?.records);
       toast.success(
@@ -58,8 +59,18 @@ const ClassTable = ({
   const onDeleteItem = (id: string | string[]) => {
     mutate.mutateAsync(id);
   };
-  const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.classes.update(id));
+  const onEditItem = (id: number) => {
+    const selectedItem = store.getPriceListItemById(id);
+    openModal({
+      view: (
+        <PriceListItemFormModalView
+          item={selectedItem}
+          priceListId={selectedItem?.price_list_id}
+          onClose={() => closeModal()}
+        />
+      ),
+      size: '3xl',
+    });
   };
 
   const {
@@ -111,7 +122,7 @@ const ClassTable = ({
     );
   }
 
-  if (store.isClassLoading) {
+  if (store.isLoading) {
     return (
       <div className="flex h-[400px] w-full items-center justify-center">
         <LoadingSpinner />

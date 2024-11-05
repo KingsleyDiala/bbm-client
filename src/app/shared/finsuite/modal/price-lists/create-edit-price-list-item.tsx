@@ -36,7 +36,6 @@ export default function PriceListItemFormModalView({
 }) {
   // @ts-ignore
   const [reset, setReset] = useState({});
-  const [isLoading, setLoading] = useState(false);
   const store = usePriceListStore();
   const classesStore = useClassStore();
   const createPriceListItem =
@@ -58,7 +57,6 @@ export default function PriceListItemFormModalView({
 
   const onSubmit: SubmitHandler<AddPriceListItemInput> = async (data) => {
     try {
-      setLoading(true);
       if (item) {
         // Update price List
         const payload = { ...data } as any;
@@ -74,11 +72,21 @@ export default function PriceListItemFormModalView({
         onClose(false);
         toast.success('Artikel erfolgreich angelegt!');
       }
-      setLoading(false);
     } catch (error: any) {
       toast.error(error?.message);
-      setLoading(false);
     }
+  };
+
+  const defaultValues = {
+    price_list_id: priceListId ?? item?.price_list_id,
+    print_contract: item?.print_contract ?? false,
+    additional_class_price: item?.additional_class_price.toFixed(2),
+    main_class_price: item?.main_class_price.toFixed(2),
+    upgrade_price: item?.upgrade_price.toFixed(2),
+    tax_rate_id: item?.tax_rate.id,
+    class_id: item?.class.id,
+    entry_type_id: item?.entry_type.id,
+    description: item?.description || '',
   };
 
   return (
@@ -94,43 +102,46 @@ export default function PriceListItemFormModalView({
         validationSchema={addPriceListItemSchema}
         resetValues={reset}
         onSubmit={onSubmit}
-        defaultValues={{
-          price_list_id: priceListId ?? item?.id,
-          print_contract: item?.id ?? false,
-          additional_class_price: item?.additional_class_price,
-          main_class_price: item?.main_class_price,
-          upgrade_price: item?.upgrade_price,
-        }}
+        defaultValues={defaultValues}
       >
-        {({ register, control, formState: { errors, isValid } }) => (
-          <>
-            <PriceListForm
-              control={control}
-              register={register}
-              errors={errors}
-              priceList={item}
-            />
-            <div className="mt-8 flex justify-end gap-3">
-              <Button
-                className="w-auto"
-                variant="flat"
-                onClick={() => onClose(false)}
-              >
-                Abbrechen
-              </Button>
-              <Button
-                type="submit"
-                disabled={!isValid}
-                isLoading={isLoading}
-                className={`w-auto ${
-                  !isValid ? 'bg-primary-lighter' : 'bg-primary'
-                } ${isValid && 'hover:bg-primary-dark'} dark:text-gray-1000`}
-              >
-                Speichern
-              </Button>
-            </div>
-          </>
-        )}
+        {({
+          register,
+          control,
+          formState: { errors, isValid, isDirty, isSubmitting },
+        }) => {
+          const isDisabled = Boolean(isDirty && isValid);
+          return (
+            <>
+              <PriceListForm
+                control={control}
+                register={register}
+                errors={errors}
+                priceList={item}
+              />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button
+                  className="w-auto"
+                  variant="flat"
+                  onClick={() => onClose(false)}
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={!isDisabled}
+                  isLoading={isSubmitting}
+                  className={`w-auto ${
+                    !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
+                  } ${
+                    isDisabled && 'hover:bg-primary-dark'
+                  } dark:text-gray-1000`}
+                >
+                  Speichern
+                </Button>
+              </div>
+            </>
+          );
+        }}
       </Form>
     </div>
   );
@@ -189,8 +200,8 @@ export function PriceListForm({ register, control, errors }: any) {
 
   const taxRateOptions = taxRates?.map((rate) => ({
     value: rate.id,
-    name: `${rate.rate.toFixed(2)}%`,
-    label: rate.description,
+    name: `${rate.rate.toFixed(2)}% - ${rate.description}`,
+    label: `${rate.rate.toFixed(2)}% - ${rate.description}`,
   }));
 
   const entryTypeOptions = entryTypes?.map((entry) => ({
@@ -210,6 +221,7 @@ export function PriceListForm({ register, control, errors }: any) {
             label="Klasse *"
             placeholder="Klasse auswählen"
             options={classOptions}
+            defaultSelectedKeys={[value]}
             onChange={onChange}
             value={value}
             errorMessage={errors?.class_id?.message as string}
@@ -231,6 +243,7 @@ export function PriceListForm({ register, control, errors }: any) {
               typeof e === 'string' && onChange(Number.parseInt(e))
             }
             value={value}
+            defaultSelectedKeys={[value?.toString()]}
             errorMessage={errors?.entry_type_id?.message as string}
             returnType="string"
             className="col-span-full"
@@ -283,6 +296,7 @@ export function PriceListForm({ register, control, errors }: any) {
             value={value}
             errorMessage={errors?.tax_rate_id?.message as string}
             returnType="string"
+            defaultSelectedKeys={[value?.toString()]}
             className="col-span-[1/2]"
           />
         )}

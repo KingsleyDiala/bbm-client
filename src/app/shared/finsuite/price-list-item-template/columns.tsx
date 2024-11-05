@@ -19,7 +19,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onDeleteItem: (id: string) => void;
-  onEditItem: (id: string) => void;
+  onEditItem: (id: number) => void;
 };
 
 export const getColumns = ({
@@ -193,7 +193,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 120,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TPriceListItem) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
