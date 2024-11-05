@@ -98,7 +98,7 @@ export const getColumns = ({
     width: 100,
     render: (main_class_price: number) => (
       <span className="mr-6 block whitespace-nowrap">
-        €{main_class_price.toFixed(2)}
+        €{main_class_price?.toFixed(2)}
       </span>
     ),
   },
@@ -113,7 +113,7 @@ export const getColumns = ({
     width: 100,
     render: (additional_class_price: number) => (
       <span className="mr-6 block whitespace-nowrap">
-        €{additional_class_price.toFixed(2)}
+        €{additional_class_price?.toFixed(2)}
       </span>
     ),
   },
@@ -143,7 +143,7 @@ export const getColumns = ({
     width: 100,
     render: (_: any, row: TPriceListItem) => (
       <span className="mr-6 block whitespace-nowrap">
-        {row.tax_rate?.rate.toFixed(2)}%
+        {row.tax_rate?.rate?.toFixed(2)}%
       </span>
     ),
   },

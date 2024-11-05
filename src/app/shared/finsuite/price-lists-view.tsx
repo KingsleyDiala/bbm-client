@@ -15,18 +15,24 @@ import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import PriceListTable from './price-lists-templates/table';
+import ExportButton from '../export-button';
 
 const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/create-edit-price-list')
 );
 
+const PriceListItemFormModalView = dynamic(
+  () => import('./modal/price-lists/create-edit-price-list-item')
+);
+
 export default function PriceListsView() {
-  const { openModal } = useModal();
+  const { openModal, closeModal } = useModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
     useState<boolean>(false);
   const [id, setId] = useState<string>('');
+  const [openEditItemModal, setOpenEditItemModal] = useState<boolean>(false);
   const [priceList, setPriceList] = useState<TPriceList>();
   const store = usePriceListStore();
   const params = useParams();
@@ -68,6 +74,14 @@ export default function PriceListsView() {
       });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
+
+  useEffect(() => {
+    if (openEditItemModal) {
+      openModal({
+        view: <PriceListItemFormModalView onClose={setOpenEditItemModal} />,
+      });
+    } else closeModal();
+  }, [openEditItemModal]);
 
   if (isLoading) {
     return (
@@ -117,20 +131,15 @@ export default function PriceListsView() {
         childrenWrapperClassName="gap-0 @lg:gap-0"
         title="Artikel der Preisliste"
         description="Übersicht über alle Artikel der Preislisten. Hier kannst du Preislisten Artikel verwalten."
-        descriptionClassName="max-w-[352px]"
         className="border-0 border-t border-dashed border-gray-300 pb-0 pt-10"
       >
         <div className="col-span-2 flex justify-end gap-4">
-          <Button
-            type="button"
-            className="bg-primary hover:bg-primary-dark dark:text-white"
-            onClick={() =>
-              router.push(routes.fsManager.finSuite.priceList.create)
-            }
-          >
-            <PiPlusBold className="me-1.5 h-4 w-4" />
-            Artikel anlegen
-          </Button>
+          <ExportButton
+            variant="solid"
+            data={[]}
+            fileName="Preisliste der Artikel"
+            header=""
+          />
         </div>
       </HorizontalFormBlockWrapper>
 

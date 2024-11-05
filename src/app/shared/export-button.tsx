@@ -10,6 +10,7 @@ type ExportButtonProps = {
   header: string;
   fileName: string;
   className?: string;
+  variant?: 'text' | 'outline' | 'solid' | 'flat' | undefined;
 };
 
 export default function ExportButton({
@@ -17,10 +18,11 @@ export default function ExportButton({
   header,
   fileName,
   className,
+  variant = 'outline',
 }: ExportButtonProps) {
   return (
     <Button
-      variant="outline"
+      variant={variant}
       onClick={() => exportToCSV(data, header, fileName)}
       className={cn('w-full @lg:w-auto', className)}
     >

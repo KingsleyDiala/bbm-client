@@ -173,7 +173,7 @@ export type TTaxRate = {
   created_at: Date;
   archived_at?: Date | null;
   deleted_at?: Date | null;
-  priceList_items: TPriceListItem[]; // Assuming TPriceListItem is defined elsewhere
+  priceList_items: TPriceListItem[];
 };
 
 export type TPriceListEntryType = {
@@ -183,5 +183,5 @@ export type TPriceListEntryType = {
   created_at: Date;
   archived_at?: Date | null;
   deleted_at?: Date | null;
-  price_list_items: TPriceListItem[]; // Assuming TPriceListItem is defined elsewhere
+  price_list_items: TPriceListItem[];
 };

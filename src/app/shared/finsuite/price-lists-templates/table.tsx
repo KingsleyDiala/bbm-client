@@ -14,12 +14,15 @@ import toast from 'react-hot-toast';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
+import { useCustomModal as useModal } from '../../modal-views/use-custom-modal';
+import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
 
 const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   const router = useRouter();
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
+  const { openModal, closeModal } = useModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -56,6 +59,18 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
     }
   }, []);
 
+  const onAddItem = (id: number) => {
+    openModal({
+      view: (
+        <PriceListItemFormModalView
+          priceListId={id}
+          onClose={() => closeModal()}
+        />
+      ),
+      size: '2xl',
+    });
+  };
+
   const {
     isLoading,
     tableData,
@@ -82,6 +97,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
         onArchive,
         onEditItem,
         onRestore,
+        onAddItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

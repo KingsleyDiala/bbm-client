@@ -12,6 +12,7 @@ import { MdPriceChange } from 'react-icons/md';
 import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import AvatarCard from '@/components/ui/avatar-card';
 import { LiaStarSolid } from 'react-icons/lia';
+import { PiPlus } from 'react-icons/pi';
 
 type Columns = {
   data: any[];
@@ -21,6 +22,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onArchive: (id: number) => void;
+  onAddItem: (id: number) => void;
   onEditItem: (id: number) => void;
   onRestore: (id: number) => void;
 };
@@ -35,6 +37,7 @@ export const getColumns = ({
   onArchive,
   onEditItem,
   onRestore,
+  onAddItem,
 }: Columns) => [
   {
     title: (
@@ -198,7 +201,21 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Edit Class'}
+          content={() => 'Neuer Artikel'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onAddItem(row.id)}
+            size="sm"
+            variant="outline"
+          >
+            <PiPlus className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+        <Tooltip
+          size="sm"
+          content={() => 'Bearbeiten'}
           placement="top"
           color="invert"
         >
