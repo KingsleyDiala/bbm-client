@@ -18,8 +18,10 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string) => void;
+  onArchiveItem: (id: number) => void;
   onEditItem: (id: number) => void;
+  onDeleteItem: (id: number) => void;
+  onRestoreItem: (id: number) => void;
 };
 
 export const getColumns = ({
@@ -29,8 +31,8 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
-  onDeleteItem,
   onEditItem,
+  onDeleteItem,
 }: Columns) => [
   {
     title: (
@@ -68,7 +70,9 @@ export const getColumns = ({
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title
             as="h6"
-            className="mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium"
+            className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+              row.archived_at && 'text-gray-400'
+            }`}
           >
             {row?.entry_type.name}
           </Title>
@@ -84,7 +88,13 @@ export const getColumns = ({
     key: 'id',
     width: 100,
     render: (_: any, row: TPriceListItem) => (
-      <span className="mr-6 block whitespace-nowrap">{row.class?.name}</span>
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.class?.name}
+      </span>
     ),
   },
   {
@@ -96,8 +106,12 @@ export const getColumns = ({
     dataIndex: 'main_class_price',
     key: 'id',
     width: 100,
-    render: (main_class_price: number) => (
-      <span className="mr-6 block whitespace-nowrap">
+    render: (main_class_price: number, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
         €{main_class_price?.toFixed(2)}
       </span>
     ),
@@ -111,8 +125,12 @@ export const getColumns = ({
     dataIndex: 'additional_class_price',
     key: 'id',
     width: 100,
-    render: (additional_class_price: number) => (
-      <span className="mr-6 block whitespace-nowrap">
+    render: (additional_class_price: number, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
         €{additional_class_price?.toFixed(2)}
       </span>
     ),
@@ -128,7 +146,11 @@ export const getColumns = ({
     key: 'id',
     width: 100,
     render: (_: any, row: TPriceListItem) => (
-      <span className="mr-6 block whitespace-nowrap">
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
         €{row.upgrade_price?.toFixed(2)}
       </span>
     ),
@@ -142,7 +164,11 @@ export const getColumns = ({
     key: 'id',
     width: 100,
     render: (_: any, row: TPriceListItem) => (
-      <span className="mr-6 block whitespace-nowrap">
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
         {row.tax_rate?.rate?.toFixed(2)}%
       </span>
     ),
@@ -168,7 +194,7 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Inaktiv
+                Archiviert
               </span>
             </div>
           ) : (
@@ -197,11 +223,12 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Edit Class'}
+          content={() => 'Bearbeiten'}
           placement="top"
           color="invert"
         >
           <ActionIcon
+            disabled={!!row.archived_at}
             onClick={() => onEditItem(row.id)}
             size="sm"
             variant="outline"
@@ -210,10 +237,9 @@ export const getColumns = ({
           </ActionIcon>
         </Tooltip>
         <ActionPopover
-          title={`Delete Class`}
-          description={`Are you sure you want to delete this class?`}
-          // @ts-ignore
-          onDelete={() => onDeleteItem([row.id])}
+          title={`Löschen`}
+          description={`Bist du sicher, dass du diesen Artikel löschen möchtest?`}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

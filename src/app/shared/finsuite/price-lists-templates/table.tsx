@@ -16,6 +16,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { useCustomModal as useModal } from '../../modal-views/use-custom-modal';
 import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
+import { useQueryClient } from 'react-query';
 
 const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   const router = useRouter();
@@ -23,6 +24,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
   const { openModal, closeModal } = useModal();
+  const queryClient = useQueryClient();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -35,6 +37,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
       const response = await priceListApi.update(id, {
         archived_at: new Date(),
       });
+      queryClient.invalidateQueries(['price-list-items']);
       store.updatePriceList(response.data);
       toast.success('Preislist archiviert');
     } catch (error) {
@@ -51,6 +54,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
       const response = await priceListApi.update(id, {
         archived_at: null,
       });
+      queryClient.invalidateQueries(['price-list-items']);
       store.updatePriceList(response.data);
       toast.success('Preislist wiederhergestellt');
     } catch (error) {

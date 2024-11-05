@@ -8,16 +8,15 @@ import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
-import { useMutation } from 'react-query';
-import { classesData } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
-import { Text } from 'rizzui';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
+import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
+import axios from 'axios';
 
-const ClassTable = ({
+const PriceListItemTable = ({
   className,
   data = [],
 }: {
@@ -34,31 +33,69 @@ const ClassTable = ({
 
   const { openModal, closeModal } = useCustomModal();
 
-  // Use to make api post request to delete class
-  const mutate = useMutation(classesData.delete, {
-    onSuccess: (data) => {
-      store.removePriceListItems(data?.data?.records);
-      // call handleDelete function to remove deleted class from table
-      handleDelete(data?.data?.records);
-      toast.success(
-        <div>
-          <b>Artikel erfolgreich gelöscht</b>
-        </div>
-      );
-    },
-    onError: (error: any) => {
-      console.log('error:', error);
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.message}
-        </Text>
-      );
-    },
-  });
-
-  const onDeleteItem = (id: string | string[]) => {
-    mutate.mutateAsync(id);
+  const onArchiveItem = async (id: number) => {
+    try {
+      const response = await priceListItemApi.update(id, {
+        archived_at: new Date(),
+        status: 'Archiviert',
+      });
+      store.updatePriceListItem(response.data);
+      toast.success('Artikel erfolgreich archiviert');
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message ||
+            error.response?.data?.msg ||
+            'Fehler bei der Archivierung des Artikels'
+        );
+      } else {
+        toast.error('Fehler bei der Archivierung des Artikels');
+      }
+    }
   };
+
+  const onRestoreItem = async (id: number) => {
+    try {
+      const response = await priceListItemApi.update(id, {
+        archived_at: null,
+        status: 'Aktiv',
+      });
+      store.updatePriceListItem(response.data);
+      toast.success('Artikel erfolgreich wiederhergestellt');
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message ||
+            error.response?.data?.msg ||
+            'Fehler bei der Wiederherstellung des Artikels'
+        );
+      } else {
+        toast.error('Fehler bei der Wiederherstellung des Artikels');
+      }
+    }
+  };
+
+  const onDeleteItem = async (id: number) => {
+    try {
+      await priceListItemApi.update(id, {
+        deleted_at: new Date(),
+      });
+      handleDelete(id.toString());
+      store.removePriceListItems([id]);
+      toast.success('Artikel erfolgreich gelöscht');
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message ||
+            error.response?.data?.msg ||
+            'Fehler bei der Löschung des Artikels'
+        );
+      } else {
+        toast.error('Fehler bei der Löschung des Artikels');
+      }
+    }
+  };
+
   const onEditItem = (id: number) => {
     const selectedItem = store.getPriceListItemById(id);
     openModal({
@@ -97,8 +134,10 @@ const ClassTable = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onDeleteItem,
+        onArchiveItem,
         onEditItem,
+        onDeleteItem,
+        onRestoreItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -106,9 +145,12 @@ const ClassTable = ({
       onHeaderCellClick,
       sortConfig.key,
       sortConfig.direction,
+      onArchiveItem,
       onDeleteItem,
+      onEditItem,
       handleRowSelect,
       handleSelectAll,
+      onRestoreItem,
     ]
   );
   const { visibleColumns } = useColumn(columns);
@@ -155,7 +197,7 @@ const ClassTable = ({
             checkedItems={selectedRowKeys}
             handleDelete={(ids: string[]) => {
               setSelectedRowKeys([]);
-              onDeleteItem(ids);
+              ids.forEach((id) => onDeleteItem(Number.parseInt(id)));
             }}
           >
             <Button
@@ -173,4 +215,4 @@ const ClassTable = ({
   );
 };
 
-export default ClassTable;
+export default PriceListItemTable;
