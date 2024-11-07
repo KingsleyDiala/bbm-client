@@ -54,7 +54,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(benefactorList, pageSize, filterState);
+  } = useTable(benefactorList, pageSize, () => [], filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

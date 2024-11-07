@@ -1,4 +1,3 @@
-import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { useState, useEffect, useMemo } from 'react';
 
 export interface IFilterCriteria {
@@ -14,318 +13,134 @@ interface AnyObject {
 export function useTable<T extends AnyObject>(
   initialData: T[],
   countPerPage: number = 10,
+  applyFilters: (data: T[], filters: FilterState, searchTerm: string) => T[],
   initialFilterState?: FilterState
 ) {
   const [data, setData] = useState(initialData);
-
-  /*
-   * Dummy loading state.
-   */
   const [isLoading, setLoading] = useState(true);
-  useEffect(() => {
-    setLoading(false);
-  }, []);
-
-  /*
-   * Handle row selection
-   */
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const handleRowSelect = (recordKey: string) => {
-    const selectedKeys = [...selectedRowKeys];
-    if (selectedKeys.includes(recordKey)) {
-      setSelectedRowKeys(selectedKeys.filter((key) => key !== recordKey));
-    } else {
-      setSelectedRowKeys([...selectedKeys, recordKey]);
-    }
-  };
-  const handleSelectAll = () => {
-    if (selectedRowKeys.length === data.length) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(data.map((record) => record.id));
-    }
-  };
-
-  /*
-   * Handle sorting
-   */
   const [sortConfig, setSortConfig] = useState<AnyObject>({
     key: null,
     direction: null,
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState<FilterState>(initialFilterState ?? {});
+
+  useEffect(() => {
+    setLoading(false);
+  }, []);
+
+  const handleRowSelect = (recordKey: string) => {
+    setSelectedRowKeys((prev) =>
+      prev.includes(recordKey)
+        ? prev.filter((key) => key !== recordKey)
+        : [...prev, recordKey]
+    );
+  };
+
+  const handleSelectAll = () => {
+    setSelectedRowKeys(
+      selectedRowKeys.length === data.length
+        ? []
+        : data.map((record) => record.id)
+    );
+  };
 
   function sortData(data: T[], sortKey: string, sortDirection: string) {
     return [...data].sort((a, b) => {
       const aValue = a[sortKey];
       const bValue = b[sortKey];
-
-      if (aValue < bValue) {
-        return sortDirection === 'asc' ? -1 : 1;
-      } else if (aValue > bValue) {
-        return sortDirection === 'asc' ? 1 : -1;
-      }
+      if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
       return 0;
     });
   }
 
   const sortedData = useMemo(() => {
-    let newData = data;
-    if (!sortConfig.key) {
-      return newData;
-    }
-    return sortData(newData, sortConfig.key, sortConfig.direction);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return sortConfig.key
+      ? sortData(data, sortConfig.key, sortConfig.direction)
+      : data;
   }, [sortConfig, data]);
 
   function handleSort(key: string) {
-    let direction = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
-    setSortConfig({ key, direction });
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
+    }));
   }
 
-  /*
-   * Handle pagination
-   */
-  const [currentPage, setCurrentPage] = useState(1);
-  function paginatedData(data: T[] = sortedData) {
+  function paginatedData(data: T[]) {
     const start = (currentPage - 1) * countPerPage;
-    const end = start + countPerPage;
-
-    if (data?.length > start) return data.slice(start, end);
-    return data;
+    return data.slice(start, start + countPerPage);
   }
 
   function handlePaginate(pageNumber: number) {
     setCurrentPage(pageNumber);
   }
 
-  /*
-   * Handle delete
-   */
   function handleDelete(id: string | string[]) {
-    const updatedData = Array.isArray(id)
-      ? data.filter((item) => !id.includes(item.id))
-      : data.filter((item) => item.id !== id);
-
-    setData(updatedData);
+    setData((prev) =>
+      prev.filter((item) =>
+        Array.isArray(id) ? !id.includes(item.id) : item.id !== id
+      )
+    );
   }
-
-  /*
-   * Handle Filters and searching
-   */
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<FilterState>(initialFilterState ?? {});
 
   function updateFilter(
     columnId: string,
     filterValue: string | boolean | any[],
     filterType: IFilterCriteria['type']
   ) {
-    // Type checking and validation
-    if (filterType === 'string' && typeof filterValue !== 'string') {
-      throw new Error(
-        'filterValue data type should be string for string filters'
-      );
-    }
-
-    if (
-      (filterType === 'range' || filterType === 'date') &&
-      (!Array.isArray(filterValue) || filterValue.length !== 2)
-    ) {
-      throw new Error(
-        'filterValue data must be an array of length 2 for range or date filters'
-      );
-    }
-
-    if (filterType === 'array' && !Array.isArray(filterValue)) {
-      throw new Error(
-        'filterValue data type should be an array for array filters'
-      );
-    }
-
-    if (filterType === 'boolean' && typeof filterValue !== 'boolean') {
-      throw new Error(
-        'filterValue data type should be boolean for boolean filters'
-      );
-    }
-
-    setFilters((prevFilters: FilterState) => ({
-      ...prevFilters,
+    setFilters((prev) => ({
+      ...prev,
       [columnId]: { type: filterType, value: filterValue },
     }));
   }
 
-  interface IFilterCriteria {
-    type: 'range' | 'date' | 'array' | 'string' | 'boolean' | 'benefactors';
-    value: any;
-  }
+  const filteredAndSearchedData = useMemo(() => {
+    return applyFilters(sortedData, filters, searchTerm);
+  }, [sortedData, filters, searchTerm, applyFilters]);
 
-  function applyFilters() {
-    const searchTermLower = searchTerm.toLowerCase();
-    return (
-      sortedData
-        .filter((item) => {
-          return Object.entries(filters).some(([key, criteria]) => {
-            const itemValue = item[key];
-            const filterValue: string[] = criteria?.value;
+  const isFiltered = useMemo(() => {
+    // Check if there are any active filters
+    return Object.values(filters).some((criteria) => criteria?.value);
+  }, [filters]);
 
-            switch (criteria?.type) {
-              case 'range':
-                if (Array.isArray(filterValue) && filterValue.length === 2) {
-                  const [min, max]: any = filterValue;
-                  return itemValue >= min && itemValue <= max;
-                }
-                return true;
+  const totalItems = filteredAndSearchedData.length;
 
-              case 'date':
-                if (Array.isArray(filterValue) && filterValue.length === 2) {
-                  const [start, end]: any = filterValue;
-                  return (
-                    new Date(itemValue) >= new Date(start) &&
-                    new Date(itemValue) <= new Date(end)
-                  );
-                }
-                return true;
+  const tableData = paginatedData(filteredAndSearchedData);
 
-              case 'array':
-                // if (Array.isArray(filterValue) && filterValue.length > 0) {
-                //   return filterValue.includes(itemValue);
-                // }
-                return (
-                  filterValue.includes(itemValue) ||
-                  filterValue.includes(itemValue?.name)
-                );
-
-              case 'string':
-                return (
-                  typeof filterValue === 'string' && itemValue === filterValue
-                );
-
-              case 'boolean':
-                return (
-                  typeof filterValue === 'boolean' && itemValue === filterValue
-                );
-
-              case 'benefactors':
-                if (!filterValue?.length || !itemValue?.length) {
-                  return false;
-                }
-                const benefactor = itemValue?.filter((item: TBenefactor) => {
-                  return filterValue.includes(item.name);
-                });
-                return !!benefactor.length;
-              default:
-                return true;
-            }
-          });
-        })
-        //global search after running filters
-        .filter((item) =>
-          Object.values(item).some((value) =>
-            typeof value === 'object'
-              ? value &&
-                Object.values(value).some(
-                  (nestedItem) =>
-                    nestedItem &&
-                    String(nestedItem).toLowerCase().includes(searchTermLower)
-                )
-              : value && String(value).toLowerCase().includes(searchTermLower)
-          )
-        )
-    );
-  }
-
-  /*
-   * Handle searching
-   */
-  function handleSearch(searchValue: string) {
-    setSearchTerm(searchValue);
-  }
-
-  function searchedData() {
-    if (!searchTerm) return sortedData;
-
-    const searchTermLower = searchTerm.toLowerCase();
-
-    return sortedData.filter((item) =>
-      Object.values(item).some((value) =>
-        typeof value === 'object'
-          ? value &&
-            Object.values(value).some(
-              (nestedItem) =>
-                nestedItem &&
-                String(nestedItem).toLowerCase().includes(searchTermLower)
-            )
-          : value && String(value).toLowerCase().includes(searchTermLower)
-      )
-    );
-  }
-
-  /*
-   * Reset search and filters
-   */
-  function handleReset() {
-    setData(() => initialData);
-    handleSearch('');
-    if (initialFilterState) return setFilters(initialFilterState);
-  }
-
-  /*
-   * Set isFiltered and final filtered data
-   */
-  const isFiltered = applyFilters()?.length > 0;
-  function calculateTotalItems() {
-    if (isFiltered) {
-      return applyFilters().length;
-    }
-    if (searchTerm) {
-      return searchedData().length;
-    }
-    return sortedData?.length;
-  }
-  const filteredAndSearchedData = isFiltered ? applyFilters() : searchedData();
-  let tableData = paginatedData(filteredAndSearchedData);
-
-  /*
-   * Go to first page when data is filtered and searched
-   */
   useEffect(() => {
     handlePaginate(1);
-  }, [isFiltered, searchTerm]);
+  }, [filteredAndSearchedData, searchTerm]);
 
-  // Set Data state when initialData changes
   useEffect(() => {
     setData(initialData);
   }, [initialData]);
 
-  // useTable returns
   return {
     isLoading,
-    isFiltered,
     tableData,
-    // pagination
     currentPage,
     handlePaginate,
-    totalItems: calculateTotalItems(),
-    // sorting
+    totalItems,
+    isFiltered,
     sortConfig,
     handleSort,
-    // row selection
     selectedRowKeys,
     setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-    // searching
     searchTerm,
-    handleSearch,
-    // filters
+    handleSearch: setSearchTerm,
     filters,
     updateFilter,
-    applyFilters,
     handleDelete,
-    handleReset,
+    handleReset: () => {
+      setData(initialData);
+      setSearchTerm('');
+      setFilters(initialFilterState ?? {});
+    },
   };
 }

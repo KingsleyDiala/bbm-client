@@ -138,7 +138,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(students, pageSize, filterState);
+  } = useTable(students, pageSize, () => [], filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

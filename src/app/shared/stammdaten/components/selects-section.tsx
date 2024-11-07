@@ -41,7 +41,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -59,7 +59,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -77,7 +77,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -95,7 +95,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -113,7 +113,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -131,7 +131,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -149,7 +149,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -167,7 +167,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -185,7 +185,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"
@@ -203,7 +203,7 @@ const SelectsSection = () => {
               key={item.id}
               name={item.name}
               label={item.name}
-              checked={item.isActive}
+              checked={item.is_active}
               switchClassName="dark:border-gray-400"
               handlerClassName="dark:bg-gray-400"
               className="mt-5"

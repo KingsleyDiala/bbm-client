@@ -53,7 +53,7 @@ export default function ReviewsTable() {
     sortConfig,
     handleSort,
     handleDelete,
-  } = useTable(productReviews, pageSize);
+  } = useTable(productReviews, pageSize, () => []);
 
   const columns = useMemo(
     () =>

@@ -43,7 +43,7 @@ export default function ShipmentTable() {
     handleSort,
     handleDelete,
     handleReset,
-  } = useTable(pendingShipments, pageSize, filterState);
+  } = useTable(pendingShipments, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick, onDeleteItem }),

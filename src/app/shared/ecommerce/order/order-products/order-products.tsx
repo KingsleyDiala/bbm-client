@@ -141,7 +141,7 @@ export const getColumns = ({ onDeleteItem }: Columns) => [
 
 export default function OrderProducts() {
   const { isLoading, sortConfig, tableData, handleSort, handleDelete } =
-    useTable(initialData);
+    useTable(initialData, 10, () => []);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

@@ -95,7 +95,7 @@ export default function TicketsTable() {
     handleSort,
     handleDelete,
     handleReset,
-  } = useTable(ticketsData, pageSize, filterState);
+  } = useTable(ticketsData, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick, onDeleteItem }),

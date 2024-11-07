@@ -41,7 +41,7 @@ export default function PageMetrics({
     currentPage,
     handleSort,
     handlePaginate,
-  } = useTable(pageMetricData, pageSize);
+  } = useTable(pageMetricData, pageSize, () => []);
 
   const columns = React.useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick }),

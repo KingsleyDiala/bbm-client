@@ -59,7 +59,7 @@ export default function TestsPlansTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(testPlanList, pageSize, filterState);
+  } = useTable(testPlanList, pageSize, () => [], filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -166,22 +166,19 @@ export default function TestsPlansTable() {
 
   // Show only active testPlanList when filter is not active
   useEffect(() => {
-    // @ts-ignore
     setTestsPlanList(store.tests.filter((test) => !test.archived_at) || []);
   }, [store.tests]);
 
   // Show only archived testPlanList when filter is active
   useEffect(() => {
     if (filters.showArchived?.value) {
-      // @ts-ignore
       setTestsPlanList(store.tests.filter((test) => test.archived_at));
       setSelectedRowKeys([]);
     } else {
-      // @ts-ignore
       setTestsPlanList(store.tests.filter((test) => !test.archived_at));
       setSelectedRowKeys([]);
     }
-  }, [filters.showArchived]);
+  }, [filters.showArchived?.value]);
 
   return (
     <>

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { getColumns } from './columns';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
@@ -11,25 +11,32 @@ import { exportToCSV } from '@/utils/export-to-csv';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
-import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import usePriceListStore, {
+  TPriceListItem,
+} from 'store/fs-manager/finsuite/price-list-store';
 import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
 import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 import axios from 'axios';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import FilterElement from './filter-element';
 
-const PriceListItemTable = ({
-  className,
-  data = [],
-}: {
-  className?: string;
-  data: any[];
-}) => {
+const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
+  const listItems = store.priceListItems;
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
     },
   });
+
+  const filterState: IFilterState = {
+    status: { type: 'string', value: '' },
+    showArchived: { type: 'boolean', value: false },
+    priceList: { type: 'string', value: '' },
+    classes: { type: 'string', value: '' },
+  };
 
   const { openModal, closeModal } = useCustomModal();
 
@@ -110,6 +117,44 @@ const PriceListItemTable = ({
     });
   };
 
+  const applyFilters = (
+    data: TPriceListItem[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by price list ID
+      if (filters.priceList?.value) {
+        if (item.price_list_id.toString() !== filters.priceList.value)
+          return false;
+      }
+
+      // Filter by class ID
+      if (filters.classes?.value) {
+        if (item.class.id.toString() !== filters.classes.value) return false;
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
+
   const {
     isLoading,
     tableData,
@@ -118,17 +163,23 @@ const PriceListItemTable = ({
     handlePaginate,
     sortConfig,
     handleSort,
+    handleSearch,
     selectedRowKeys,
     setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize);
+    isFiltered,
+    filters,
+    updateFilter,
+    handleReset,
+    searchTerm,
+  } = useTable(listItems, pageSize, applyFilters, filterState);
 
   const columns = useMemo(
     () =>
       getColumns({
-        data,
+        data: listItems,
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
@@ -153,9 +204,12 @@ const PriceListItemTable = ({
       onRestoreItem,
     ]
   );
-  const { visibleColumns } = useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } =
+    useColumn(columns);
 
-  const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
+  const selectedData = listItems.filter((item) =>
+    selectedRowKeys.includes(item.id.toString())
+  );
   function handleExportData() {
     exportToCSV(
       selectedData,
@@ -192,6 +246,27 @@ const PriceListItemTable = ({
           current: currentPage,
           onChange: (page: number) => handlePaginate(page),
         }}
+        filterOptions={{
+          searchTerm,
+          onSearchClear: () => {
+            handleSearch('');
+          },
+          onSearchChange: (event) => {
+            handleSearch(event.target.value);
+          },
+          hasSearched: isFiltered,
+          columns,
+          checkedColumns,
+          setCheckedColumns,
+        }}
+        filterElement={
+          <FilterElement
+            isFiltered={isFiltered}
+            filters={filters}
+            updateFilter={updateFilter}
+            handleReset={handleReset}
+          />
+        }
         tableFooter={
           <TableFooter
             checkedItems={selectedRowKeys}

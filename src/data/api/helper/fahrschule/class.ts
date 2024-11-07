@@ -1,5 +1,9 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
+import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
+import { TInstructor, TStudent } from 'store/fs-manager/types';
+import { TTrainingCourse } from './course';
+import { TVehicle } from './vehicle';
 
 const api = new ApiCore();
 
@@ -44,10 +48,15 @@ export const classesData = {
 export type TClass = {
   id: string;
   name: string;
-  description: string;
+  description?: string | null;
+  created_at: Date;
+  deleted_at?: Date | null;
+  archived_at?: Date | null;
   category: string;
-  isActive: boolean;
-  createdAt: Date;
-  deletedAt?: Date | null;
-  archivedAt?: Date | null;
-}
+  is_active: boolean;
+  price_list_item: TPriceListItem[];
+  instructors: TInstructor[];
+  students: TStudent[];
+  courses: TTrainingCourse[];
+  vehicles: TVehicle[];
+};
