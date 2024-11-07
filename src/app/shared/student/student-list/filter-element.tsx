@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import PriceField from '@/components/controlled-table/price-field';
-import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,8 @@ import useBenefactorStore from 'store/fs-manager/benefactors';
 import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorField from '@/components/controlled-table/benefactor-field';
-import ClassField from '@/components/controlled-table/class-field';
+import { SelectOption } from '@/components/ui/select';
+import Select from '@/components/ui/select-dropdown';
 
 const statusOptions = [
   {
@@ -94,8 +94,6 @@ type TData = {
   benefactors: AxiosResponse<TBenefactor[], any>;
 };
 
-const StudentStatus: string[] = ['Aktiv', 'Archiviert', 'Ausstehend'];
-
 export default function FilterElement({
   isFiltered,
   filters,
@@ -146,11 +144,10 @@ export default function FilterElement({
   }));
 
   // Get the classes from the class store and map them to the class options
-  const classOptions = classStore.classes.map((item) => ({
+  const classOptions: SelectOption[] = classStore.classes.map((item) => ({
     value: item.id,
     name: item.name,
     label: item.name,
-    category: item.category,
   }));
 
   // Get the benefactors from the store and map to benefactor options
@@ -160,63 +157,11 @@ export default function FilterElement({
     label: benefactor.name,
   }));
 
-  // Selected classes
-  const [selectedClass, setSelectedClass] = useState(
-    classOptions?.filter((item) => filters['class']?.value?.includes(item.name))
-  );
-  // Selected branches
-  const [selectedBranch, setSelectedBranch] = useState(
-    branchOptions?.filter(
-      (item) => filters['branch']?.value?.includes(item.name)
-    )
-  );
-  // Selected Benefactors
-  const [selectedBenefactors, setSelectedBenefactors] = useState(
-    benefactorOptions?.filter(
-      (item) => filters['benefactors']?.value?.includes(item.name)
-    )
-  );
-
-  // Selected status
-  const [selectedStatus, setSelectedStatus] = useState<string[]>(
-    StudentStatus.filter((item) => filters['status']?.value?.includes(item))
-  );
-
-  const onSelectBranch = (value: string[]) => {
-    const options = branchOptions.filter((option) =>
-      value.includes(option.value)
-    );
-    setSelectedBranch(options);
-    const branches = options.map((options) => options.name);
-    updateFilter('branch', branches, 'array');
-  };
-
-  const onSelectBenefactor = (value: string[]) => {
-    const options = benefactorOptions.filter((option) =>
-      value.includes(option.value)
-    );
-    setSelectedBenefactors(options);
-    const benefactors = options.map((options) => options.name);
-    updateFilter('benefactors', benefactors, 'benefactors');
-  };
-
-  const onSelectStatus = (value: string[]) => {
-    const options = StudentStatus.filter((option) => value.includes(option));
-    setSelectedStatus(options);
-    updateFilter('status', options, 'array');
-  };
-
   useEffect(() => {
     if (branchStore.branches.length === 0 || classStore.classes.length === 0) {
       refetch();
     }
   }, []);
-
-  useEffect(() => {
-    if (!filters['class']?.value?.length) setSelectedClass([]);
-    if (!filters['branch']?.value?.length) setSelectedBranch([]);
-    if (!filters['benefactors']?.value?.length) setSelectedBenefactors([]);
-  }, [filters]);
 
   return (
     <>
@@ -252,46 +197,41 @@ export default function FilterElement({
         aria-label="Filiale"
         name="branch-filter"
         value={filters['branch']?.value}
-        selectedKeys={selectedBranch.map((branch) => branch.value)}
         disabled={branchStore.branches.length === 0}
         options={branchOptions}
-        onChange={onSelectBranch}
+        onChange={(e) => updateFilter('branch', e, 'array')}
+        className={' w-64'}
         {...(isSmallScreen && {
           label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
         })}
       />
       {/* FILTER DATA BY STATUS */}
-      <StatusField
+      <Select
+        name="status"
         aria-label={'Status'}
         options={statusOptions}
-        value={selectedStatus}
-        onChange={onSelectStatus}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string | []) =>
-          statusOptions.find((option) => option.value === selected)?.label ??
-          typeof selected === 'string'
-            ? selected
-            : selected.join(' - ')
-        }
+        value={filters['status']?.value}
+        onChange={(e: string[]) => updateFilter('status', e, 'array')}
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
         })}
+        placeholder="Status auswählen"
       />
 
       {/* CLASS FILTER */}
-      <ClassField
+      <Select
+        name="class"
+        placeholder="Klasse auswählen"
         aria-label="class-select-filter"
-        classOptions={classOptions}
-        filters={filters}
-        withSections
-        withChips
-        selectionMode="multiple"
-        selectedClass={selectedClass}
-        setSelectedClass={setSelectedClass}
-        isMediumScreen={isMediumScreen}
-        updateFilter={updateFilter}
+        options={classOptions}
+        value={filters['classes']?.value}
+        onChange={(e) => updateFilter('classes', e, 'array')}
+        {...(isMediumScreen && {
+          label: 'Klasse',
+          labelClassName: 'font-medium text-gray-700',
+        })}
       />
 
       {/* BENEFACTOR FILTER */}
@@ -299,10 +239,9 @@ export default function FilterElement({
         aria-label="Benefactor-filter"
         name="benefactor-filter"
         value={filters['benefactors']?.value}
-        selectedKeys={selectedBenefactors.map((benefactor) => benefactor.value)}
         disabled={benefactorStore.benefactors.length === 0}
         options={benefactorOptions}
-        onChange={onSelectBenefactor}
+        onChange={(e) => updateFilter('benefactor', e, 'array')}
         {...(isMediumScreen && {
           label: 'Kostenträger',
           labelClassName: 'font-medium text-gray-700',

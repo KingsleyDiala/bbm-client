@@ -42,7 +42,6 @@ const ClassField: React.FC<IClassField> = ({
   return (
     <div className="w-auto">
       <Select
-        label="Klasse"
         placeholder={placeholder}
         aria-label="class-select-filter"
         options={props.classOptions}

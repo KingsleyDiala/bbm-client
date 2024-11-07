@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 // import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
@@ -114,10 +114,41 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
-  // @ts-ignore
-  const [studentList, setStudentList] = useState<TStudent[]>(
-    students.filter((student) => student?.archived_at === null) || []
-  );
+
+  console.log(store.students);
+
+  // Filter function
+  const applyFilters = (
+    data: TStudent[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by branch
+      if (filters?.branch?.value?.length) {
+        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -138,7 +169,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(students, pageSize, () => [], filterState);
+  } = useTable(students, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -153,7 +184,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       JSON.stringify({ isArchived: 'Ausblenden' })
     );
     setIsArchived('Ausblenden');
-    setStudentList(students.filter((student) => student?.archived_at === null));
     setShowArchive(false);
   }, []);
 
@@ -164,7 +194,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       JSON.stringify({ isArchived: 'Einblenden' })
     );
     setIsArchived('Einblenden');
-    setStudentList(students);
     setShowArchive(true);
   }, []);
 

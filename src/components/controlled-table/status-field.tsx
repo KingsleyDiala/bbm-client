@@ -1,12 +1,10 @@
 import Select, { SelectBoxProps, SelectOption } from '@/components/ui/select';
 
 export default function StatusField({
-  placeholder = 'Status auswählen',
   ...props
 }: SelectBoxProps<SelectOption>) {
   return (
     <Select
-      placeholder={placeholder}
       selectClassName="h-10 min-w-[150px]"
       dropdownClassName="p-1.5"
       optionClassName="h-9"

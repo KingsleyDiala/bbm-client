@@ -9,6 +9,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
+import SimpleBar from '@/components/ui/simplebar';
 import { useMedia } from '@/hooks/use-media';
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
@@ -135,7 +136,11 @@ export default function TableFilter({
                 {children}
               </FilterDrawerView>
             ) : (
-              <>{showFilters ? children : null}</>
+              <SimpleBar className="h-[50px] w-full max-w-[930px]">
+                <div className="flex w-full items-center gap-5 py-1">
+                  {showFilters ? children : null}
+                </div>
+              </SimpleBar>
             )}
           </>
         )}
