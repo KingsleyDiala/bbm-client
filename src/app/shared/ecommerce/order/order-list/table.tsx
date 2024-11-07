@@ -81,7 +81,7 @@ export default function OrderTable({
     handleSort,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick, onDeleteItem }),

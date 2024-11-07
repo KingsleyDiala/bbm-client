@@ -55,7 +55,7 @@ export default function ProductsTable({ data = [] }: { data: any[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () =>

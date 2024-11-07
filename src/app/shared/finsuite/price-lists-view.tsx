@@ -41,7 +41,6 @@ export default function PriceListsView() {
 
   const isLoading = store.isLoading;
   const error = store.error;
-  const data = store.priceListItems;
 
   useEffect(() => {
     if (params['id']) {
@@ -144,7 +143,7 @@ export default function PriceListsView() {
       </HorizontalFormBlockWrapper>
 
       <div>
-        <PriceListItemTable data={data} className="mt-9 @xs:col-span-full" />
+        <PriceListItemTable className="mt-9 @xs:col-span-full" />
       </div>
     </div>
   );

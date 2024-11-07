@@ -98,8 +98,8 @@ export default function ShipmentListTable() {
     handleRowSelect,
     setSelectedRowKeys,
     selectedRowKeys,
-    // } = useTable(data, pageSize, filterState);
-  } = useTable(shipmentData, pageSize, filterState);
+    // } = useTable(data, pageSize, () => [],  filterState);
+  } = useTable(shipmentData, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () =>

@@ -72,7 +72,7 @@ export default function ExamsTable({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, () => []);
 
   const columns = React.useMemo(
     () =>
@@ -100,17 +100,20 @@ export default function ExamsTable({
   const { visibleColumns } = useColumn(columns);
 
   return (
-      <div
-        className={cn('table-wrapper flex-grow max-w-[1240px]', noGutter && 'w-[1000px]')}
-      >
+    <div
+      className={cn(
+        'table-wrapper max-w-[1240px] flex-grow',
+        noGutter && 'w-[1000px]'
+      )}
+    >
       <ControlledTable
-          isLoading={isLoading}
-          data={tableData}
-          columns={visibleColumns}
-          scroll={scroll}
-          sticky={sticky}
-          variant={variant}
-        />
-      </div>
+        isLoading={isLoading}
+        data={tableData}
+        columns={visibleColumns}
+        scroll={scroll}
+        sticky={sticky}
+        variant={variant}
+      />
+    </div>
   );
 }

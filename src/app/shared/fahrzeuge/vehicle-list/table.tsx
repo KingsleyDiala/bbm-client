@@ -54,7 +54,7 @@ export default function VehiclesTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(vehicleList, pageSize, filterState);
+  } = useTable(vehicleList, pageSize, () => [], filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

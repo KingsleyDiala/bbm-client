@@ -54,7 +54,7 @@ export default function TrainingsTable({
   paginatorClassName,
   noGutter,
   sticky,
-  scroll = {x: 500, y: 400}
+  scroll = { x: 500, y: 400 },
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -78,7 +78,7 @@ export default function TrainingsTable({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, () => []);
 
   const columns = React.useMemo(
     () =>

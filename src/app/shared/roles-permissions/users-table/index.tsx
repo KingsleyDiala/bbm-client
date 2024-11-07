@@ -53,7 +53,7 @@ export default function UsersTable({ data = [] }: { data: any[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () =>

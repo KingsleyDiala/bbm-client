@@ -132,7 +132,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(instructors, pageSize, filterState);
+  } = useTable(instructors, pageSize, () => [], filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

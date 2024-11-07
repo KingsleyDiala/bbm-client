@@ -78,7 +78,7 @@ export default function AppointmentsTable({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, () => []);
 
   const columns = React.useMemo(
     () =>
@@ -106,31 +106,34 @@ export default function AppointmentsTable({
   const { visibleColumns } = useColumn(columns);
 
   return (
-      <div
-        className={cn('table-wrapper flex-grow max-w-[1240px]', noGutter && 'w-[1000px]')}
-      >
+    <div
+      className={cn(
+        'table-wrapper max-w-[1240px] flex-grow',
+        noGutter && 'w-[1000px]'
+      )}
+    >
       <ControlledTable
-          isLoading={isLoading}
-          data={tableData}
-          columns={visibleColumns}
-          scroll={scroll}
-          sticky={sticky}
-          variant={variant}
-          {...(enablePagination && {
-            paginatorOptions: {
-              pageSize,
-              ...(setPageSize && { setPageSize }),
-              total: totalItems,
-              current: currentPage,
-              onChange: (page: number) => handlePaginate(page),
-            },
-            paginatorClassName: cn(
-              'mt-4 lg:mt-5',
-              noGutter && 'px-5 lg:px-7',
-              paginatorClassName
-            ),
-          })}
-        />
-      </div>
+        isLoading={isLoading}
+        data={tableData}
+        columns={visibleColumns}
+        scroll={scroll}
+        sticky={sticky}
+        variant={variant}
+        {...(enablePagination && {
+          paginatorOptions: {
+            pageSize,
+            ...(setPageSize && { setPageSize }),
+            total: totalItems,
+            current: currentPage,
+            onChange: (page: number) => handlePaginate(page),
+          },
+          paginatorClassName: cn(
+            'mt-4 lg:mt-5',
+            noGutter && 'px-5 lg:px-7',
+            paginatorClassName
+          ),
+        })}
+      />
+    </div>
   );
 }

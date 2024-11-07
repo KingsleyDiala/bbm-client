@@ -38,7 +38,7 @@ export default function WebsiteMetrics({
     handleSort,
     handleSearch,
     handlePaginate,
-  } = useTable(websiteMetricData, pageSize);
+  } = useTable(websiteMetricData, pageSize, () => []);
 
   const columns = React.useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick }),

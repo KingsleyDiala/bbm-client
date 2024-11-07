@@ -75,7 +75,7 @@ const TuvTable = ({
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, () => []);
 
   const columns = useMemo(
     () =>

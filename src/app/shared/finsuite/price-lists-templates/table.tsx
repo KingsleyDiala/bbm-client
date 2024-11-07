@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { getColumns } from './columns';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
@@ -11,7 +11,9 @@ import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import usePriceListStore, {
+  TPriceList,
+} from 'store/fs-manager/finsuite/price-list-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { useCustomModal as useModal } from '../../modal-views/use-custom-modal';
@@ -75,6 +77,34 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
     });
   };
 
+  const applyFilters = (
+    data: TPriceList[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      // Add other filter conditions as needed
+      return true;
+    });
+  };
+
   const {
     isLoading,
     tableData,
@@ -87,7 +117,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
     setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(priceLists, pageSize);
+  } = useTable(priceLists, pageSize, applyFilters);
 
   const columns = useMemo(
     () =>
