@@ -79,7 +79,14 @@ export default function Select({
   withCheckBox = false,
   ...props
 }: SelectProps) {
-  const [selectedKeys, setSelectedKeys] = useState<string[] | number[]>([]);
+  // Conditional type for selectedKeys based on ReturnType
+  type SelectedKeysType<T extends SelectProps['returnType']> =
+    T extends 'string' ? string | number : (string | number)[];
+
+  const [selectedKeys, setSelectedKeys] = useState<
+    SelectedKeysType<typeof returnType>
+  >(returnType === 'array' ? [] : '');
+
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
 
@@ -207,7 +214,11 @@ export default function Select({
                     startContent: (
                       <Checkbox
                         name={option.name}
-                        checked={selectedKeys.includes(option.value)}
+                        checked={
+                          returnType === 'array'
+                            ? (selectedKeys as any[]).includes(option.value)
+                            : !option.value
+                        }
                         readOnly
                       />
                     ),
@@ -232,8 +243,37 @@ export default function Select({
                 startContent: (
                   <Checkbox
                     name={option.name}
-                    checked={selectedKeys?.includes(option.value)}
-                    readOnly
+                    checked={
+                      returnType === 'array'
+                        ? (selectedKeys as any[]).includes(option.value)
+                        : !option.value
+                    }
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        // Unchecked
+                        if (returnType === 'array') {
+                          setSelectedKeys((prev) =>
+                            (prev as []).filter((x) => x !== option.value)
+                          );
+                          onChange(selectedKeys as any);
+                        } else {
+                          setSelectedKeys('' as string | number);
+                          onChange(selectedKeys as any);
+                        }
+                      } else {
+                        // Checked
+                        if (returnType === 'array') {
+                          setSelectedKeys((prev: any) => [
+                            ...prev,
+                            option.value,
+                          ]);
+                          onChange(selectedKeys as string[]);
+                        } else {
+                          setSelectedKeys(option.value);
+                          onChange(selectedKeys as any);
+                        }
+                      }
+                    }}
                   />
                 ),
               })}
