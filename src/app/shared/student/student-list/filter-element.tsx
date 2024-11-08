@@ -29,6 +29,10 @@ import Select from '@/components/ui/select-dropdown';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
+import usePriceListStore, {
+  TPriceList,
+} from 'store/fs-manager/finsuite/price-list-store';
+import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 
 type TStatusOptions = {
   value: string;
@@ -101,6 +105,7 @@ type TData = {
   classes: AxiosResponse<TClass[], any>;
   benefactors: AxiosResponse<TBenefactor[], any>;
   instructors: AxiosResponse<TInstructor[], any>;
+  priceLists: AxiosResponse<TPriceList[], any>;
 };
 
 export default function FilterElement({
@@ -115,6 +120,7 @@ export default function FilterElement({
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
   const instructorStore = useInstructorStore();
+  const priceListStore = usePriceListStore();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
@@ -122,6 +128,7 @@ export default function FilterElement({
     classStore.setClasses(data.classes.data ?? []);
     benefactorStore.setBenefactors(data.benefactors.data ?? []);
     instructorStore.setInstructor(data.instructors.data ?? []);
+    priceListStore.setPriceLists(data.priceLists.data);
   };
 
   // Runs when the api call fails
@@ -137,7 +144,8 @@ export default function FilterElement({
       const classes = await classApi.getAll();
       const benefactors = await benefactorApi.getAll();
       const instructors = await instructorApi.getAll();
-      return { branches, classes, benefactors, instructors };
+      const priceLists = await priceListApi.getAll();
+      return { branches, classes, benefactors, instructors, priceLists };
     },
     {
       refetchOnWindowFocus: true,
@@ -174,6 +182,13 @@ export default function FilterElement({
     value: instructor.id,
     name: `${instructor.first_name} ${instructor.last_name}`,
     label: `${instructor.first_name} ${instructor.last_name}`,
+  }));
+
+  // Get the price lists from the store and map to benefactor options
+  const priceListOptions = priceListStore.priceLists.map((priceList) => ({
+    value: priceList.id.toString(),
+    name: priceList.name,
+    label: priceList.name,
   }));
 
   useEffect(() => {
@@ -249,6 +264,25 @@ export default function FilterElement({
         })}
         className="min-w-[320px]"
       />
+      {/* CLASS FILTER */}
+      <Select
+        withCheckBox
+        name="class"
+        placeholder="Klasse auswählen"
+        aria-label="class-select-filter"
+        options={classOptions}
+        selectionMode="multiple"
+        returnType="array"
+        value={filters['classes']?.value}
+        selectedKeys={filters['classes']?.value}
+        onChange={(e) => updateFilter('class', e, 'array')}
+        {...(isMediumScreen && {
+          label: 'Klasse',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+        className="min-w-[200px]"
+      />
+
       {/* FILTER DATA BY STATUS */}
       <Select
         withCheckBox
@@ -267,20 +301,20 @@ export default function FilterElement({
         className="min-w-[200px]"
       />
 
-      {/* CLASS FILTER */}
+      {/* PRICE LIST FILTER */}
       <Select
         withCheckBox
-        name="class"
-        placeholder="Klasse auswählen"
-        aria-label="class-select-filter"
-        options={classOptions}
+        name="price-list"
+        placeholder="Preisliste auswählen"
+        aria-label="price-list-select-filter"
+        options={priceListOptions}
         selectionMode="multiple"
         returnType="array"
-        value={filters['classes']?.value}
-        selectedKeys={filters['classes']?.value}
-        onChange={(e) => updateFilter('class', e, 'array')}
+        value={filters['priceList']?.value}
+        selectedKeys={filters['priceList']?.value}
+        onChange={(e) => updateFilter('priceList', e, 'array')}
         {...(isMediumScreen && {
-          label: 'Klasse',
+          label: 'Preisliste',
           labelClassName: 'font-medium text-gray-700',
         })}
         className="min-w-[200px]"

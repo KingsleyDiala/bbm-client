@@ -103,6 +103,7 @@ const filterState: IFilterState = {
   class: { type: 'array', value: [] },
   benefactors: { type: 'array', value: [] },
   instructor: { type: 'array', value: [] },
+  priceList: { type: 'array', value: [] },
 };
 
 interface IStudentList {
@@ -181,6 +182,15 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
             filters.instructor?.value?.includes(x.id)
           )?.length
         )
+          return false;
+      }
+
+      // Filter by price list
+      if (
+        filters?.priceList?.value?.length &&
+        filters.priceList.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.priceList.value?.includes(item.price_list_id.toString()))
           return false;
       }
 

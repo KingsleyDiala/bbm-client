@@ -8,7 +8,7 @@ import {
 } from './stammdaten/types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
-import { TPriceListItem } from './finsuite/price-list-store';
+import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 
 export type TInstructor = {
@@ -60,8 +60,9 @@ export type TStudent = {
   place_of_birth?: string;
   salutation?: string;
   title?: string;
-  issue_type?: string;
-  price_list?: string;
+  issue_type: string;
+  price_list?: TPriceList;
+  price_list_id: string;
   language?: string;
   citizenship?: string;
   country?: string;
