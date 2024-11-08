@@ -32,6 +32,7 @@ export function defaultValues(
     classes: student?.classes?.map((item) => item.id) ?? [],
     issue_type: student?.issue_type ?? '',
     courses: student?.courses?.map((item) => item.id) ?? [],
+    // @ts-ignore
     price_list: student?.price_list ?? '',
     payment_methods: student?.payment_methods.map((item) => item.id) ?? [],
     benefactors: student?.benefactors?.map((item) => item?.id) ?? [],
