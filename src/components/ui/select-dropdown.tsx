@@ -12,6 +12,8 @@ import type {
 import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
+import { Checkbox } from 'rizzui';
+import { useEffect, useState } from 'react';
 
 export interface SelectProps
   extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
@@ -19,7 +21,7 @@ export interface SelectProps
   label?: string;
   name: string;
   errorMessage?: any;
-  value: string;
+  value: string | string[];
   onChange: (value: string[]) => void;
   placeholder?: string;
   variant?: 'bordered' | 'flat' | 'faded' | 'underlined' | undefined;
@@ -32,6 +34,7 @@ export interface SelectProps
   defaultSelectedKeys?: string[];
   withChips?: boolean;
   wrap?: boolean;
+  withCheckBox?: boolean;
 }
 
 const optionClasses = {
@@ -73,10 +76,20 @@ export default function Select({
   defaultSelectedKeys,
   withChips,
   wrap,
+  withCheckBox = false,
   ...props
 }: SelectProps) {
+  const [selectedKeys, setSelectedKeys] = useState<string[] | number[]>([]);
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
+
+  useEffect(() => {
+    if (typeof value === 'string') {
+      return;
+    } else {
+      if (!value?.length) setSelectedKeys([]);
+    }
+  }, [value]);
 
   if (defaultSelectedKeys?.length && !options?.length) {
     return <SelectLoader />;
@@ -96,7 +109,6 @@ export default function Select({
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
-      name={name}
       selectorIcon={<HiOutlineSelector />}
       className={`w-full ${className}`}
       classNames={{
@@ -132,7 +144,6 @@ export default function Select({
           : // @ts-ignore
             onChange(e.target.value)
       }
-      aria-label={label}
       placeholder={placeholder}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
@@ -151,6 +162,10 @@ export default function Select({
         },
         isMultiline: wrap,
       })}
+      onSelectionChange={(e) => {
+        const ids = Array.from(e).map((x) => x);
+        setSelectedKeys(ids as string[]);
+      }}
     >
       {!options.length ? (
         <SelectItem
@@ -187,7 +202,19 @@ export default function Select({
               title={category}
             >
               {options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
+                <SelectItem
+                  {...(withCheckBox && {
+                    startContent: (
+                      <Checkbox
+                        name={option.name}
+                        checked={selectedKeys.includes(option.value)}
+                        readOnly
+                      />
+                    ),
+                  })}
+                  key={option.value}
+                  value={option.value}
+                >
                   {option.name}
                 </SelectItem>
               ))}
@@ -197,8 +224,21 @@ export default function Select({
         options
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.name}
+            <SelectItem
+              key={option.value}
+              textValue={option.name}
+              value={option.value}
+              {...(withCheckBox && {
+                startContent: (
+                  <Checkbox
+                    name={option.name}
+                    checked={selectedKeys?.includes(option.value)}
+                    readOnly
+                  />
+                ),
+              })}
+            >
+              <div className="flex items-center gap-2">{option.name}</div>
             </SelectItem>
           ))
       )}

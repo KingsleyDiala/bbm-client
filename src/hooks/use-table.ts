@@ -103,8 +103,34 @@ export function useTable<T extends AnyObject>(
   }, [sortedData, filters, searchTerm, applyFilters]);
 
   const isFiltered = useMemo(() => {
-    // Check if there are any active filters
-    return Object.values(filters).some((criteria) => criteria?.value);
+    // Check if there are any active filters by comparing with the default filter state
+    return Object.keys(filters).some((key) => {
+      const currentFilter = filters[key]?.value;
+      const defaultFilter =
+        initialFilterState && initialFilterState[key]?.value;
+
+      // Function to check if array contains only empty strings or other falsy values
+      const isArrayEmptyOrBlank = (arr: any) =>
+        Array.isArray(arr) && arr.every((item) => !item);
+
+      // Handle different types based on filter type
+      if (Array.isArray(defaultFilter)) {
+        return (
+          Array.isArray(currentFilter) &&
+          !isArrayEmptyOrBlank(currentFilter) && // Ensure array is not just empty strings or nulls
+          currentFilter.some((item, index) => item !== defaultFilter[index])
+        );
+      } else if (typeof defaultFilter === 'object' && defaultFilter !== null) {
+        return (
+          Array.isArray(currentFilter) &&
+          !isArrayEmptyOrBlank(currentFilter) && // Check for empty strings in date arrays
+          currentFilter.some((item, index) => item !== defaultFilter[index])
+        );
+      } else {
+        // For other types like boolean or single values
+        return currentFilter !== defaultFilter;
+      }
+    });
   }, [filters]);
 
   const totalItems = filteredAndSearchedData.length;

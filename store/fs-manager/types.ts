@@ -9,6 +9,7 @@ import {
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TPriceListItem } from './finsuite/price-list-store';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -54,7 +55,7 @@ export type TStudent = {
   city: string;
   postcode: string;
   registered_at?: string;
-  branch?: Branch;
+  branch?: TBranch;
   branch_id?: string;
   place_of_birth?: string;
   salutation?: string;
@@ -94,10 +95,7 @@ export type TStudent = {
   images?: Image;
   image_id?: string;
   courses?: TTrainingCourse[];
-};
-
-type Branch = {
-  // Define the properties of the Branch type if not already defined
+  class: string;
 };
 
 type Ticket = {

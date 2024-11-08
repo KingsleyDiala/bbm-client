@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 // import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
@@ -73,14 +73,14 @@ interface IFilterCriteriaBase<T> {
   value: T extends 'range'
     ? NumberRange
     : T extends 'date'
-    ? DateRange
-    : T extends 'array'
-    ? string[]
-    : T extends 'string'
-    ? string
-    : T extends 'boolean'
-    ? boolean
-    : never;
+      ? DateRange
+      : T extends 'array'
+        ? string[]
+        : T extends 'string'
+          ? string
+          : T extends 'boolean'
+            ? boolean
+            : never;
 }
 
 type IFilterCriteria =
@@ -102,6 +102,7 @@ const filterState: IFilterState = {
   branch: { type: 'array', value: [] },
   class: { type: 'array', value: [] },
   benefactors: { type: 'array', value: [] },
+  instructor: { type: 'array', value: [] },
 };
 
 interface IStudentList {
@@ -114,10 +115,88 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
-  // @ts-ignore
-  const [studentList, setStudentList] = useState<TStudent[]>(
-    students.filter((student) => student?.archived_at === null) || []
-  );
+
+  // Filter function
+  const applyFilters = (
+    data: TStudent[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by branch
+      if (
+        filters?.branch?.value?.length &&
+        filters.branch.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by class
+      if (
+        filters?.class?.value?.length &&
+        filters.class.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.classes?.filter((x) => filters.class?.value?.includes(x.id))
+            ?.length
+        )
+          return false;
+      }
+
+      // Filter by benefactor
+      if (
+        filters?.benefactor?.value?.length &&
+        filters.benefactor.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.benefactors?.filter((x) =>
+            filters.benefactor?.value?.includes(x.id)
+          )?.length
+        )
+          return false;
+      }
+
+      // Filter by instructor
+      if (
+        filters?.instructor?.value?.length &&
+        filters.instructor.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.driving_instructors?.filter((x) =>
+            filters.instructor?.value?.includes(x.id)
+          )?.length
+        )
+          return false;
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -138,7 +217,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(students, pageSize, () => [], filterState);
+  } = useTable(students, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -153,7 +232,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       JSON.stringify({ isArchived: 'Ausblenden' })
     );
     setIsArchived('Ausblenden');
-    setStudentList(students.filter((student) => student?.archived_at === null));
     setShowArchive(false);
   }, []);
 
@@ -164,7 +242,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       JSON.stringify({ isArchived: 'Einblenden' })
     );
     setIsArchived('Einblenden');
-    setStudentList(students);
     setShowArchive(true);
   }, []);
 

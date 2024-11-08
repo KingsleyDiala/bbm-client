@@ -15,9 +15,7 @@ const create = (data: any): Promise<AxiosResponse<TStudent>> => {
   return studentApiHelper.create(data);
 };
 
-const update = (
-  data: Partial<TStudent>
-): Promise<AxiosResponse<TStudent>> => {
+const update = (data: Partial<TStudent>): Promise<AxiosResponse<TStudent>> => {
   return studentApiHelper.update(data);
 };
 

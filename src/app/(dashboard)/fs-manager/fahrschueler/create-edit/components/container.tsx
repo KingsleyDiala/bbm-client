@@ -14,7 +14,7 @@ import { defaultValues } from './form-default-values';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
-import { studentsApi } from '@/utils/api/fs-manager/students-api';
+import studentsApi from '@/data/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
@@ -110,7 +110,8 @@ const View = ({ student, className }: IView) => {
         delete updates?.branch;
 
         // Update student in the database
-        const response = await studentsApi.update(student.id, updates);
+        // @ts-ignore
+        const response = await studentsApi.update(updates);
 
         // Update student in the store
         studentStore.updateStudent(response.data);

@@ -1,16 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import PriceField from '@/components/controlled-table/price-field';
-import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
-import BranchField from '@/components/controlled-table/branch-field';
+import FilterField from '@/components/controlled-table/branch-field';
 import useBranchStore from 'store/fs-manager/branch-store';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
@@ -25,9 +24,18 @@ import useBenefactorStore from 'store/fs-manager/benefactors';
 import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorField from '@/components/controlled-table/benefactor-field';
-import ClassField from '@/components/controlled-table/class-field';
+import { SelectOption } from '@/components/ui/select';
+import Select from '@/components/ui/select-dropdown';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import useInstructorStore from 'store/fs-manager/instructors';
+import { TInstructor } from 'store/fs-manager/types';
 
-const statusOptions = [
+type TStatusOptions = {
+  value: string;
+  name: string;
+  label: React.ReactNode;
+}[];
+const statusOptions: TStatusOptions = [
   {
     value: 'Aktiv',
     name: 'Aktiv',
@@ -92,9 +100,8 @@ type TData = {
   branches: AxiosResponse<TBranch[], any>;
   classes: AxiosResponse<TClass[], any>;
   benefactors: AxiosResponse<TBenefactor[], any>;
+  instructors: AxiosResponse<TInstructor[], any>;
 };
-
-const StudentStatus: string[] = ['Aktiv', 'Archiviert', 'Ausstehend'];
 
 export default function FilterElement({
   isFiltered,
@@ -107,12 +114,14 @@ export default function FilterElement({
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
+  const instructorStore = useInstructorStore();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
     branchStore.setBranches(data.branches.data ?? []);
     classStore.setClasses(data.classes.data ?? []);
     benefactorStore.setBenefactors(data.benefactors.data ?? []);
+    instructorStore.setInstructor(data.instructors.data ?? []);
   };
 
   // Runs when the api call fails
@@ -127,7 +136,8 @@ export default function FilterElement({
       const branches = await branchApi.getAll();
       const classes = await classApi.getAll();
       const benefactors = await benefactorApi.getAll();
-      return { branches, classes, benefactors };
+      const instructors = await instructorApi.getAll();
+      return { branches, classes, benefactors, instructors };
     },
     {
       refetchOnWindowFocus: true,
@@ -146,11 +156,10 @@ export default function FilterElement({
   }));
 
   // Get the classes from the class store and map them to the class options
-  const classOptions = classStore.classes.map((item) => ({
+  const classOptions: SelectOption[] = classStore.classes.map((item) => ({
     value: item.id,
     name: item.name,
     label: item.name,
-    category: item.category,
   }));
 
   // Get the benefactors from the store and map to benefactor options
@@ -160,63 +169,22 @@ export default function FilterElement({
     label: benefactor.name,
   }));
 
-  // Selected classes
-  const [selectedClass, setSelectedClass] = useState(
-    classOptions?.filter((item) => filters['class']?.value?.includes(item.name))
-  );
-  // Selected branches
-  const [selectedBranch, setSelectedBranch] = useState(
-    branchOptions?.filter(
-      (item) => filters['branch']?.value?.includes(item.name)
-    )
-  );
-  // Selected Benefactors
-  const [selectedBenefactors, setSelectedBenefactors] = useState(
-    benefactorOptions?.filter(
-      (item) => filters['benefactors']?.value?.includes(item.name)
-    )
-  );
-
-  // Selected status
-  const [selectedStatus, setSelectedStatus] = useState<string[]>(
-    StudentStatus.filter((item) => filters['status']?.value?.includes(item))
-  );
-
-  const onSelectBranch = (value: string[]) => {
-    const options = branchOptions.filter((option) =>
-      value.includes(option.value)
-    );
-    setSelectedBranch(options);
-    const branches = options.map((options) => options.name);
-    updateFilter('branch', branches, 'array');
-  };
-
-  const onSelectBenefactor = (value: string[]) => {
-    const options = benefactorOptions.filter((option) =>
-      value.includes(option.value)
-    );
-    setSelectedBenefactors(options);
-    const benefactors = options.map((options) => options.name);
-    updateFilter('benefactors', benefactors, 'benefactors');
-  };
-
-  const onSelectStatus = (value: string[]) => {
-    const options = StudentStatus.filter((option) => value.includes(option));
-    setSelectedStatus(options);
-    updateFilter('status', options, 'array');
-  };
+  // Get the benefactors from the store and map to benefactor options
+  const instructorOptions = instructorStore.instructors.map((instructor) => ({
+    value: instructor.id,
+    name: `${instructor.first_name} ${instructor.last_name}`,
+    label: `${instructor.first_name} ${instructor.last_name}`,
+  }));
 
   useEffect(() => {
-    if (branchStore.branches.length === 0 || classStore.classes.length === 0) {
+    if (
+      !branchStore.branches.length ||
+      !classStore.classes.length ||
+      !instructorStore.instructors
+    ) {
       refetch();
     }
   }, []);
-
-  useEffect(() => {
-    if (!filters['class']?.value?.length) setSelectedClass([]);
-    if (!filters['branch']?.value?.length) setSelectedBranch([]);
-    if (!filters['benefactors']?.value?.length) setSelectedBenefactors([]);
-  }, [filters]);
 
   return (
     <>
@@ -247,51 +215,75 @@ export default function FilterElement({
           },
         })}
       />
+      {/* Driving Instructor */}
+      <FilterField
+        placeholder="Fahrlehrer auswählen"
+        withCheckBox
+        aria-label="Instructor"
+        name="instructor-filter"
+        value={filters['instructor']?.value}
+        selectedKeys={filters['instructor']?.value}
+        disabled={!instructorStore.instructors.length}
+        options={instructorOptions}
+        onChange={(e) => updateFilter('instructor', e, 'array')}
+        {...(isSmallScreen && {
+          label: 'Fahrlehrer',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+        className="min-w-[250px]"
+      />
       {/* BRANCH */}
-      <BranchField
+      <FilterField
+        placeholder="Filiale auswählen"
+        withCheckBox
         aria-label="Filiale"
         name="branch-filter"
         value={filters['branch']?.value}
-        selectedKeys={selectedBranch.map((branch) => branch.value)}
+        selectedKeys={filters['branch']?.value}
         disabled={branchStore.branches.length === 0}
         options={branchOptions}
-        onChange={onSelectBranch}
+        onChange={(e) => updateFilter('branch', e, 'array')}
         {...(isSmallScreen && {
           label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
         })}
+        className="min-w-[320px]"
       />
       {/* FILTER DATA BY STATUS */}
-      <StatusField
+      <Select
+        withCheckBox
+        name="status"
         aria-label={'Status'}
         options={statusOptions}
-        value={selectedStatus}
-        onChange={onSelectStatus}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string | []) =>
-          statusOptions.find((option) => option.value === selected)?.label ??
-          typeof selected === 'string'
-            ? selected
-            : selected.join(' - ')
-        }
+        selectedKeys={filters['status']?.value}
+        value={filters['status']?.value}
+        onChange={(e: string[]) => updateFilter('status', e, 'array')}
+        selectionMode="multiple"
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
         })}
+        placeholder="Status auswählen"
+        className="min-w-[200px]"
       />
 
       {/* CLASS FILTER */}
-      <ClassField
+      <Select
+        withCheckBox
+        name="class"
+        placeholder="Klasse auswählen"
         aria-label="class-select-filter"
-        classOptions={classOptions}
-        filters={filters}
-        withSections
-        withChips
+        options={classOptions}
         selectionMode="multiple"
-        selectedClass={selectedClass}
-        setSelectedClass={setSelectedClass}
-        isMediumScreen={isMediumScreen}
-        updateFilter={updateFilter}
+        returnType="array"
+        value={filters['classes']?.value}
+        selectedKeys={filters['classes']?.value}
+        onChange={(e) => updateFilter('class', e, 'array')}
+        {...(isMediumScreen && {
+          label: 'Klasse',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+        className="min-w-[200px]"
       />
 
       {/* BENEFACTOR FILTER */}
@@ -299,14 +291,15 @@ export default function FilterElement({
         aria-label="Benefactor-filter"
         name="benefactor-filter"
         value={filters['benefactors']?.value}
-        selectedKeys={selectedBenefactors.map((benefactor) => benefactor.value)}
         disabled={benefactorStore.benefactors.length === 0}
         options={benefactorOptions}
-        onChange={onSelectBenefactor}
+        selectedKeys={filters['benefactors']?.value}
+        onChange={(e) => updateFilter('benefactor', e, 'array')}
         {...(isMediumScreen && {
           label: 'Kostenträger',
           labelClassName: 'font-medium text-gray-700',
         })}
+        className="min-w-[200px]"
       />
 
       {/* RESET BUTTON */}

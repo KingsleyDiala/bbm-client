@@ -140,9 +140,24 @@ export default {
     nextui(),
     require('@tailwindcss/forms'),
     require('@tailwindcss/container-queries'),
-    plugin(function ({ addVariant }) {
+    plugin(function ({ addVariant, addUtilities }) {
       // required this to prevent any style on readOnly input elements
       addVariant('not-read-only', '&:not(:read-only)');
+      // Custom scrollbar utilities
+
+      addUtilities({
+        '.thin-scrollbar::-webkit-scrollbar': {
+          width: '6px',
+          height: '4px',
+        },
+        '.thin-scrollbar::-webkit-scrollbar-thumb': {
+          backgroundColor: 'rgba(0,0,0,0.3)',
+          borderRadius: '4px',
+        },
+        '.thin-scrollbar::-webkit-scrollbar-thumb:hover': {
+          backgroundColor: 'rgba(0,0,0,0.3)',
+        },
+      });
     }),
   ],
 } satisfies Config;
