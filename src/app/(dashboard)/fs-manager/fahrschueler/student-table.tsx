@@ -73,14 +73,14 @@ interface IFilterCriteriaBase<T> {
   value: T extends 'range'
     ? NumberRange
     : T extends 'date'
-    ? DateRange
-    : T extends 'array'
-    ? string[]
-    : T extends 'string'
-    ? string
-    : T extends 'boolean'
-    ? boolean
-    : never;
+      ? DateRange
+      : T extends 'array'
+        ? string[]
+        : T extends 'string'
+          ? string
+          : T extends 'boolean'
+            ? boolean
+            : never;
 }
 
 type IFilterCriteria =
@@ -102,6 +102,7 @@ const filterState: IFilterState = {
   branch: { type: 'array', value: [] },
   class: { type: 'array', value: [] },
   benefactors: { type: 'array', value: [] },
+  instructor: { type: 'array', value: [] },
 };
 
 interface IStudentList {
@@ -114,8 +115,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
-
-  console.log(store.students);
 
   // Filter function
   const applyFilters = (
@@ -132,8 +131,57 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       }
 
       // Filter by branch
-      if (filters?.branch?.value?.length) {
+      if (
+        filters?.branch?.value?.length &&
+        filters.branch.value.some((value: string) => value !== '')
+      ) {
         if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by class
+      if (
+        filters?.class?.value?.length &&
+        filters.class.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.classes?.filter((x) => filters.class?.value?.includes(x.id))
+            ?.length
+        )
+          return false;
+      }
+
+      // Filter by benefactor
+      if (
+        filters?.benefactor?.value?.length &&
+        filters.benefactor.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.benefactors?.filter((x) =>
+            filters.benefactor?.value?.includes(x.id)
+          )?.length
+        )
+          return false;
+      }
+
+      // Filter by instructor
+      if (
+        filters?.instructor?.value?.length &&
+        filters.instructor.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.driving_instructors?.filter((x) =>
+            filters.instructor?.value?.includes(x.id)
+          )?.length
+        )
+          return false;
       }
 
       // Filter by search term

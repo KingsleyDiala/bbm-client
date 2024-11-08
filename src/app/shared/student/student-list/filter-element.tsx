@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
-import BranchField from '@/components/controlled-table/branch-field';
+import FilterField from '@/components/controlled-table/branch-field';
 import useBranchStore from 'store/fs-manager/branch-store';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
@@ -26,8 +26,16 @@ import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorField from '@/components/controlled-table/benefactor-field';
 import { SelectOption } from '@/components/ui/select';
 import Select from '@/components/ui/select-dropdown';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import useInstructorStore from 'store/fs-manager/instructors';
+import { TInstructor } from 'store/fs-manager/types';
 
-const statusOptions = [
+type TStatusOptions = {
+  value: string;
+  name: string;
+  label: React.ReactNode;
+}[];
+const statusOptions: TStatusOptions = [
   {
     value: 'Aktiv',
     name: 'Aktiv',
@@ -92,6 +100,7 @@ type TData = {
   branches: AxiosResponse<TBranch[], any>;
   classes: AxiosResponse<TClass[], any>;
   benefactors: AxiosResponse<TBenefactor[], any>;
+  instructors: AxiosResponse<TInstructor[], any>;
 };
 
 export default function FilterElement({
@@ -105,12 +114,14 @@ export default function FilterElement({
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
+  const instructorStore = useInstructorStore();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
     branchStore.setBranches(data.branches.data ?? []);
     classStore.setClasses(data.classes.data ?? []);
     benefactorStore.setBenefactors(data.benefactors.data ?? []);
+    instructorStore.setInstructor(data.instructors.data ?? []);
   };
 
   // Runs when the api call fails
@@ -125,7 +136,8 @@ export default function FilterElement({
       const branches = await branchApi.getAll();
       const classes = await classApi.getAll();
       const benefactors = await benefactorApi.getAll();
-      return { branches, classes, benefactors };
+      const instructors = await instructorApi.getAll();
+      return { branches, classes, benefactors, instructors };
     },
     {
       refetchOnWindowFocus: true,
@@ -157,8 +169,19 @@ export default function FilterElement({
     label: benefactor.name,
   }));
 
+  // Get the benefactors from the store and map to benefactor options
+  const instructorOptions = instructorStore.instructors.map((instructor) => ({
+    value: instructor.id,
+    name: `${instructor.first_name} ${instructor.last_name}`,
+    label: `${instructor.first_name} ${instructor.last_name}`,
+  }));
+
   useEffect(() => {
-    if (branchStore.branches.length === 0 || classStore.classes.length === 0) {
+    if (
+      !branchStore.branches.length ||
+      !classStore.classes.length ||
+      !instructorStore.instructors
+    ) {
       refetch();
     }
   }, []);
@@ -192,46 +215,75 @@ export default function FilterElement({
           },
         })}
       />
+      {/* Driving Instructor */}
+      <FilterField
+        placeholder="Fahrlehrer auswählen"
+        withCheckBox
+        aria-label="Instructor"
+        name="instructor-filter"
+        value={filters['instructor']?.value}
+        selectedKeys={filters['instructor']?.value}
+        disabled={!instructorStore.instructors.length}
+        options={instructorOptions}
+        onChange={(e) => updateFilter('instructor', e, 'array')}
+        {...(isSmallScreen && {
+          label: 'Fahrlehrer',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+        className="min-w-[250px]"
+      />
       {/* BRANCH */}
-      <BranchField
+      <FilterField
+        placeholder="Filiale auswählen"
+        withCheckBox
         aria-label="Filiale"
         name="branch-filter"
         value={filters['branch']?.value}
+        selectedKeys={filters['branch']?.value}
         disabled={branchStore.branches.length === 0}
         options={branchOptions}
         onChange={(e) => updateFilter('branch', e, 'array')}
-        className={' w-64'}
         {...(isSmallScreen && {
           label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
         })}
+        className="min-w-[320px]"
       />
       {/* FILTER DATA BY STATUS */}
       <Select
+        withCheckBox
         name="status"
         aria-label={'Status'}
         options={statusOptions}
+        selectedKeys={filters['status']?.value}
         value={filters['status']?.value}
         onChange={(e: string[]) => updateFilter('status', e, 'array')}
+        selectionMode="multiple"
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
         })}
         placeholder="Status auswählen"
+        className="min-w-[200px]"
       />
 
       {/* CLASS FILTER */}
       <Select
+        withCheckBox
         name="class"
         placeholder="Klasse auswählen"
         aria-label="class-select-filter"
         options={classOptions}
+        selectionMode="multiple"
+        returnType="array"
         value={filters['classes']?.value}
-        onChange={(e) => updateFilter('classes', e, 'array')}
+        selectedKeys={filters['classes']?.value}
+        onChange={(e) => updateFilter('class', e, 'array')}
         {...(isMediumScreen && {
           label: 'Klasse',
           labelClassName: 'font-medium text-gray-700',
         })}
+        className="min-w-[200px]"
       />
 
       {/* BENEFACTOR FILTER */}
@@ -241,11 +293,13 @@ export default function FilterElement({
         value={filters['benefactors']?.value}
         disabled={benefactorStore.benefactors.length === 0}
         options={benefactorOptions}
+        selectedKeys={filters['benefactors']?.value}
         onChange={(e) => updateFilter('benefactor', e, 'array')}
         {...(isMediumScreen && {
           label: 'Kostenträger',
           labelClassName: 'font-medium text-gray-700',
         })}
+        className="min-w-[200px]"
       />
 
       {/* RESET BUTTON */}

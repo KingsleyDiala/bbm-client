@@ -95,6 +95,7 @@ export type TStudent = {
   images?: Image;
   image_id?: string;
   courses?: TTrainingCourse[];
+  class: string;
 };
 
 type Ticket = {

@@ -56,7 +56,7 @@ function FilterDrawerView({
         <Button
           size="lg"
           onClick={() => setOpenDrawer(false)}
-          className="mt-5 h-11 w-full bg-primary text-sm hover:bg-primary-dark"
+          className="mt-5 h-11 w-full bg-primary text-sm hover:bg-primary-dark dark:text-gray-900"
         >
           Ergebnisse zeigen
         </Button>
