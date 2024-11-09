@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
-import FilterField from '@/components/controlled-table/branch-field';
 import useBranchStore from 'store/fs-manager/branch-store';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
@@ -231,11 +230,12 @@ export default function FilterElement({
         })}
       />
       {/* Driving Instructor */}
-      <FilterField
+      <Select
         placeholder="Fahrlehrer auswählen"
         withCheckBox
         aria-label="Instructor"
         name="instructor-filter"
+        selectionMode="multiple"
         value={filters['instructor']?.value}
         selectedKeys={filters['instructor']?.value}
         disabled={!instructorStore.instructors.length}
@@ -248,11 +248,12 @@ export default function FilterElement({
         className="min-w-[250px]"
       />
       {/* BRANCH */}
-      <FilterField
+      <Select
         placeholder="Filiale auswählen"
         withCheckBox
         aria-label="Filiale"
         name="branch-filter"
+        selectionMode="multiple"
         value={filters['branch']?.value}
         selectedKeys={filters['branch']?.value}
         disabled={branchStore.branches.length === 0}
@@ -267,14 +268,13 @@ export default function FilterElement({
       {/* CLASS FILTER */}
       <Select
         withCheckBox
-        name="class"
+        name="classes"
         placeholder="Klasse auswählen"
         aria-label="class-select-filter"
         options={classOptions}
         selectionMode="multiple"
-        returnType="array"
-        value={filters['classes']?.value}
-        selectedKeys={filters['classes']?.value}
+        value={filters['class']?.value}
+        selectedKeys={filters['class']?.value}
         onChange={(e) => updateFilter('class', e, 'array')}
         {...(isMediumScreen && {
           label: 'Klasse',
@@ -324,6 +324,7 @@ export default function FilterElement({
       <BenefactorField
         aria-label="Benefactor-filter"
         name="benefactor-filter"
+        selectionMode="multiple"
         value={filters['benefactors']?.value}
         disabled={benefactorStore.benefactors.length === 0}
         options={benefactorOptions}
