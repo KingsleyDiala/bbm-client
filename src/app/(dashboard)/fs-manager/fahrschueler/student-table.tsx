@@ -73,14 +73,14 @@ interface IFilterCriteriaBase<T> {
   value: T extends 'range'
     ? NumberRange
     : T extends 'date'
-      ? DateRange
-      : T extends 'array'
-        ? string[]
-        : T extends 'string'
-          ? string
-          : T extends 'boolean'
-            ? boolean
-            : never;
+    ? DateRange
+    : T extends 'array'
+    ? string[]
+    : T extends 'string'
+    ? string
+    : T extends 'boolean'
+    ? boolean
+    : never;
 }
 
 type IFilterCriteria =
@@ -104,6 +104,7 @@ const filterState: IFilterState = {
   benefactors: { type: 'array', value: [] },
   instructor: { type: 'array', value: [] },
   priceList: { type: 'array', value: [] },
+  course: { type: 'array', value: [] },
 };
 
 interface IStudentList {
@@ -165,8 +166,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         filters.benefactor.value.some((value: string) => value !== '')
       ) {
         if (
-          !item.benefactors?.filter((x) =>
-            filters.benefactor?.value?.includes(x.id)
+          !item.benefactors?.filter(
+            (x) => filters.benefactor?.value?.includes(x.id)
           )?.length
         )
           return false;
@@ -178,8 +179,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         filters.instructor.value.some((value: string) => value !== '')
       ) {
         if (
-          !item.driving_instructors?.filter((x) =>
-            filters.instructor?.value?.includes(x.id)
+          !item.driving_instructors?.filter(
+            (x) => filters.instructor?.value?.includes(x.id)
           )?.length
         )
           return false;
@@ -191,6 +192,18 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         filters.priceList.value.some((value: string) => value !== '')
       ) {
         if (!filters.priceList.value?.includes(item.price_list_id.toString()))
+          return false;
+      }
+
+      // Filter by course
+      if (
+        filters?.course?.value?.length &&
+        filters.course.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.courses?.filter((x) => filters.course?.value?.includes(x.id))
+            ?.length
+        )
           return false;
       }
 

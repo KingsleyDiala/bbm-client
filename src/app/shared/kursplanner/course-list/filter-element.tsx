@@ -1,24 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import DateFiled from '@/components/controlled-table/date-field';
-import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDateRangeStateValues } from '@/utils/get-formatted-date';
+import { DateValue } from '@internationalized/date';
 import { useMedia } from '@/hooks/use-media';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
 import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
+import Select from '@/components/ui/select-dropdown';
+import DateRangePicker from '@/components/ui/date-range-picker';
+import { RangeValue } from '@nextui-org/react';
 
 registerLocale('de', de);
 registerLocale('en', en);
 
-const statusOptions = [
+export const statusOptions = [
   {
     value: 'Abgeschlossen',
     name: 'Abgeschlossen',
@@ -46,7 +47,7 @@ type FilterElementProps = {
   filters: { [key: string]: any };
   updateFilter: (
     columnId: string,
-    filterValue: string | any[],
+    filterValue: string | any[] | Date,
     filterType: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
@@ -59,51 +60,42 @@ export default function FilterElement({
   handleReset,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+
+  // Set the date value
+  const defaultDate: RangeValue<DateValue> = useMemo(() => {
+    return {
+      start: filters['date'].value[0] as DateValue,
+      end: filters['date'].value[1] as DateValue,
+    };
+  }, [filters]);
+
   return (
     <>
-      <DateFiled
-        selected={getDateRangeStateValues(filters['startDate'][0])}
-        startDate={getDateRangeStateValues(filters['startDate'][0])}
-        endDate={getDateRangeStateValues(filters['startDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('startDate', date, 'date');
+      <DateRangePicker
+        aria-label="Kursdatum"
+        onChange={(date) => {
+          updateFilter('date', [date.start, date.end], 'date');
         }}
-        placeholderText="Startdatum auswählen"
+        value={defaultDate}
+        visibleMonths={2}
         {...(isMediumScreen && {
-          inputProps: {
-            label: 'Startdatum',
-            labelClassName: 'font-medium text-gray-700',
-          },
+          label: 'Kursdatum',
         })}
-        locale={'de'}
       />
-      <DateFiled
-        selected={getDateRangeStateValues(filters['endDate'][0])}
-        startDate={getDateRangeStateValues(filters['endDate'][0])}
-        endDate={getDateRangeStateValues(filters['endDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('endDate', date, 'date');
-        }}
-        placeholderText="Enddatum auswählen"
-        {...(isMediumScreen && {
-          inputProps: {
-            label: 'Enddatum',
-            labelClassName: 'font-medium text-gray-700',
-          },
-        })}
-        locale={'de'}
-      />
-      <StatusField
+      <Select
+        name="status-filter"
+        aria-label="status-filter"
         options={statusOptions}
-        value={filters['status']}
-        onChange={(value: string) => {
+        withCheckBox
+        withChips
+        value={filters['status'].value}
+        selectedKeys={filters['status'].value}
+        returnType="array"
+        selectionMode="multiple"
+        className="w-fit min-w-[200px]"
+        onChange={(value: string[]) => {
           updateFilter('status', value, 'string');
         }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          statusOptions.find((option) => option?.value === selected)?.label ??
-          selected
-        }
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
@@ -113,9 +105,13 @@ export default function FilterElement({
       <Switch
         label="Archiviert anzeigen"
         className="col-span-full"
-        checked={filters['showArchived'] === 'true'}
+        checked={filters['showArchived'].value}
         onChange={(value) =>
-          updateFilter('showArchived', `${value.target.checked}`, 'boolean')
+          updateFilter(
+            'showArchived',
+            Boolean(value.target.checked) as any,
+            'boolean'
+          )
         }
         switchClassName="dark:border-gray-400 "
         handlerClassName="dark:bg-gray-400"

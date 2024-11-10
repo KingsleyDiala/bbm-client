@@ -136,8 +136,8 @@ export default function TableFilter({
                 {children}
               </FilterDrawerView>
             ) : (
-              <SimpleBar className="h-[50px] w-full max-w-[930px]">
-                <div className="flex w-full items-center gap-5 py-1">
+              <SimpleBar className="relative h-[50px] w-full max-w-[930px]">
+                <div className=" flex w-[full] items-center gap-5 py-1">
                   {showFilters ? children : null}
                 </div>
               </SimpleBar>
