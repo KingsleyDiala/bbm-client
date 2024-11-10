@@ -225,6 +225,22 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         }
       }
 
+      // Filter by balance, including negative numbers and ranges spanning negative to positive
+      if (filters.balance?.value.length === 2 && item.balance) {
+        const [start, end] = filters.balance.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.balance.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.balance.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
