@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { type Invoice } from '@/data/invoice-data';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +12,8 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
-import { MdClass } from 'react-icons/md';
+import { MdOutlineClass } from 'react-icons/md';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -85,7 +85,7 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 30,
-    render: (_: any, row: any) => (
+    render: (_: any, row: TTrainingCourse) => (
       <div className="inline-flex ps-2">
         <Checkbox
           className="cursor-pointer"
@@ -102,9 +102,9 @@ export const getColumns = ({
     width: 400,
     hidden: 'name',
 
-    render: (_: string, row: Invoice) => (
+    render: (_: string, row: TTrainingCourse) => (
       <AvatarCard
-        src={<MdClass className="h-8 w-8" />}
+        src={<MdOutlineClass className="h-8 w-8" />}
         name={row.name}
         description={`ID: ${row.id}`}
       />
@@ -116,13 +116,13 @@ export const getColumns = ({
         title="Beginn"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'startDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('startDate'),
-    dataIndex: 'startDate',
-    key: 'startDate',
+    onHeaderCell: () => onHeaderCellClick('start_date'),
+    dataIndex: 'start_date',
+    key: 'start_date',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
@@ -132,13 +132,13 @@ export const getColumns = ({
         title="Ende"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'endDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'end_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('endDate'),
-    dataIndex: 'endDate',
-    key: 'endDate',
+    onHeaderCell: () => onHeaderCellClick('end_date'),
+    dataIndex: 'end_date',
+    key: 'end_date',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
@@ -149,12 +149,12 @@ export const getColumns = ({
         sortable={false}
         ascending={
           sortConfig?.direction === 'asc' &&
-          sortConfig?.key === 'maxParticipants'
+          sortConfig?.key === 'max_participants'
         }
       />
     ),
-    dataIndex: 'maxParticipants',
-    key: 'maxParticipants',
+    dataIndex: 'max_participants',
+    key: 'max_participants',
     width: 150,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
@@ -193,7 +193,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 140,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TTrainingCourse) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (
           <Tooltip

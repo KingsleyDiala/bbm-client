@@ -89,7 +89,7 @@ export function useTable<T extends AnyObject>(
 
   function updateFilter(
     columnId: string,
-    filterValue: string | boolean | any[],
+    filterValue: string | boolean | Date | any[],
     filterType: IFilterCriteria['type']
   ) {
     setFilters((prev) => ({

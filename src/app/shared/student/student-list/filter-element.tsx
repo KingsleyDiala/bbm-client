@@ -32,6 +32,9 @@ import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
+import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 type TStatusOptions = {
   value: string;
@@ -105,6 +108,7 @@ type TData = {
   benefactors: AxiosResponse<TBenefactor[], any>;
   instructors: AxiosResponse<TInstructor[], any>;
   priceLists: AxiosResponse<TPriceList[], any>;
+  courses: AxiosResponse<TTrainingCourse[], any>;
 };
 
 export default function FilterElement({
@@ -120,6 +124,7 @@ export default function FilterElement({
   const benefactorStore = useBenefactorStore();
   const instructorStore = useInstructorStore();
   const priceListStore = usePriceListStore();
+  const courseStore = useTrainingCourseStore();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
@@ -128,6 +133,7 @@ export default function FilterElement({
     benefactorStore.setBenefactors(data.benefactors.data ?? []);
     instructorStore.setInstructor(data.instructors.data ?? []);
     priceListStore.setPriceLists(data.priceLists.data);
+    courseStore.setCourses(data.courses.data);
   };
 
   // Runs when the api call fails
@@ -144,7 +150,15 @@ export default function FilterElement({
       const benefactors = await benefactorApi.getAll();
       const instructors = await instructorApi.getAll();
       const priceLists = await priceListApi.getAll();
-      return { branches, classes, benefactors, instructors, priceLists };
+      const courses = await trainingCourseApi.getAll();
+      return {
+        branches,
+        classes,
+        benefactors,
+        instructors,
+        priceLists,
+        courses,
+      };
     },
     {
       refetchOnWindowFocus: true,
@@ -169,25 +183,32 @@ export default function FilterElement({
     label: item.name,
   }));
 
-  // Get the benefactors from the store and map to benefactor options
+  // Get the benefactors from the store and map to options
   const benefactorOptions = benefactorStore.benefactors.map((benefactor) => ({
     value: benefactor.id,
     name: benefactor.name,
     label: benefactor.name,
   }));
 
-  // Get the benefactors from the store and map to benefactor options
+  // Get the benefactors from the store and map to  options
   const instructorOptions = instructorStore.instructors.map((instructor) => ({
     value: instructor.id,
     name: `${instructor.first_name} ${instructor.last_name}`,
     label: `${instructor.first_name} ${instructor.last_name}`,
   }));
 
-  // Get the price lists from the store and map to benefactor options
+  // Get the price lists from the store and map to options
   const priceListOptions = priceListStore.priceLists.map((priceList) => ({
     value: priceList.id.toString(),
     name: priceList.name,
     label: priceList.name,
+  }));
+
+  // Get the courses from the store and map to  options
+  const courseOptions = courseStore.courses.map((course) => ({
+    value: course.id.toString(),
+    name: course.name,
+    label: course.name,
   }));
 
   useEffect(() => {
@@ -335,6 +356,25 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
         })}
         className="min-w-[200px]"
+      />
+
+      {/* COURSES FILTER */}
+      <Select
+        withCheckBox
+        name="Course filter"
+        placeholder="Kurs auswählen"
+        aria-label="course-select-filter"
+        options={courseOptions}
+        selectionMode="multiple"
+        returnType="array"
+        value={filters['course']?.value}
+        selectedKeys={filters['course']?.value}
+        onChange={(e) => updateFilter('course', e, 'array')}
+        {...(isMediumScreen && {
+          label: 'Kurse',
+          labelClassName: 'font-medium text-gray-700',
+        })}
+        className="min-w-[330px]"
       />
 
       {/* RESET BUTTON */}

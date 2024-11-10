@@ -5,9 +5,7 @@ import type { TClass } from './class';
 const api = new ApiCore();
 
 export const trainingCourse = {
-  getAll: async (
-    params?: any
-  ): Promise<AxiosResponse<TTrainingCourse[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TTrainingCourse[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       params
@@ -51,13 +49,14 @@ export type TTrainingCourse = {
   id: string;
   name: string;
   description?: string;
-  start_date: Date; // Assuming the date is stored as a string, adjust if it's stored differently
-  end_date: Date; // Assuming the date is stored as a string, adjust if it's stored differently
+  start_date: Date;
+  end_date: Date;
   max_participants: string;
   overbooking: boolean;
+  status: string;
   bookable_online: boolean;
-  created_at: string; // Assuming the date is stored as a string, adjust if it's stored differently
-  deleted_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
+  created_at: string;
+  deleted_at?: string | null;
   classes: TClass[];
-  archived_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
+  archived_at?: string | null;
 };

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kursplanner/course-list/columns';
@@ -10,6 +10,8 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { getLocalTimeZone } from '@internationalized/date';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -20,9 +22,9 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  startDate: { type: 'date', value: [null, null] },
+  date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'string', value: '' },
+  status: { type: 'array', value: [] },
   showArchived: { type: 'boolean', value: false },
 };
 
@@ -30,6 +32,64 @@ export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
   const [courses, setCourses] = useState(store.courses || []);
+
+  // Filter function
+  const applyFilters = (
+    data: TTrainingCourse[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by branch
+      if (
+        filters?.branch?.value?.length &&
+        filters.branch.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.branch.value?.includes(item.status)) return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by date range
+      if (filters?.date?.value?.length === 2) {
+        const [startDate, endDate] = filters.date.value;
+        if (startDate && endDate) {
+          const itemDate = new Date(item.start_date);
+          if (
+            itemDate < new Date(startDate?.toDate(getLocalTimeZone())) || // Item date is before the start date
+            itemDate > new Date(endDate?.toDate(getLocalTimeZone())) // Item date is after the end date
+          ) {
+            return false;
+          }
+        }
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -50,7 +110,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(courses, pageSize, () => [], filterState);
+  } = useTable(courses, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
