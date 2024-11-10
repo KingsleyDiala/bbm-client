@@ -14,6 +14,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
+import { DateValue, getLocalTimeZone } from '@internationalized/date';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -75,7 +76,7 @@ interface IFilterCriteriaBase<T> {
     : T extends 'date'
     ? DateRange
     : T extends 'array'
-    ? string[]
+    ? DateValue[]
     : T extends 'string'
     ? string
     : T extends 'boolean'
@@ -96,7 +97,6 @@ export interface IFilterState {
 const filterState: IFilterState = {
   balance: { type: 'range', value: ['', ''] },
   registration_date: { type: 'date', value: [null, null] },
-  dueDate: { type: 'date', value: [null, null] },
   status: { type: 'array', value: [] },
   isArchived: { type: 'boolean', value: false },
   branch: { type: 'array', value: [] },
@@ -205,6 +205,24 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
             ?.length
         )
           return false;
+      }
+
+      // Filter by date range
+      if (
+        filters?.registration_date?.value?.length === 2 &&
+        item.registration_date
+      ) {
+        const [startDate, endDate] = filters.registration_date.value;
+        if (startDate && endDate) {
+          const studentDate = new Date(item.registration_date);
+          const start = new Date(startDate?.toDate(getLocalTimeZone()));
+          const end = new Date(endDate?.toDate(getLocalTimeZone()));
+
+          if (studentDate < start || studentDate > end) {
+            // Exclude dates before start or after end
+            return false;
+          }
+        }
       }
 
       // Filter by search term
