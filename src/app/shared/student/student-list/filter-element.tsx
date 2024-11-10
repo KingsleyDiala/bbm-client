@@ -1,13 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import DateFiled from '@/components/controlled-table/date-field';
 import PriceField from '@/components/controlled-table/price-field';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { useMedia } from '@/hooks/use-media';
 import useBranchStore from 'store/fs-manager/branch-store';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
@@ -35,6 +33,8 @@ import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import DateRangePicker from '@/components/ui/date-range-picker';
+import { DateValue, RangeValue } from '@nextui-org/react';
 
 type TStatusOptions = {
   value: string;
@@ -118,7 +118,7 @@ export default function FilterElement({
   handleReset,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
-  const isSmallScreen = useMedia('max-width: 1440px', false);
+  // const isSmallScreen = useMedia('max-width: 1440px', false);
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
@@ -221,6 +221,14 @@ export default function FilterElement({
     }
   }, []);
 
+  // Set the date value
+  const defaultDate: RangeValue<DateValue> = useMemo(() => {
+    return {
+      start: filters['registration_date'].value[0] as DateValue,
+      end: filters['registration_date'].value[1] as DateValue,
+    };
+  }, [filters]);
+
   return (
     <>
       {/* PRICE  */}
@@ -229,25 +237,17 @@ export default function FilterElement({
         onChange={(data) => updateFilter('balance', data, 'range')}
       />
       {/* REGISTRATION DATE */}
-      <DateFiled
-        selected={getDateRangeStateValues(
-          filters['registration_date']?.value[0]
-        )}
-        startDate={getDateRangeStateValues(
-          filters['registration_date']?.value[0]
-        )}
-        endDate={getDateRangeStateValues(
-          filters['registration_date']?.value[1]
-        )}
-        onChange={(date: any) =>
-          updateFilter('registration_date', date, 'date')
-        }
-        placeholderText="Zeitraum auswählen"
-        {...(isSmallScreen && {
-          inputProps: {
-            label: 'Anmeldedatum von bis',
-            labelClassName: 'font-medium text-gray-700',
-          },
+      <DateRangePicker
+        aria-label="Anmeldedatum"
+        onChange={(date) => {
+          updateFilter('registration_date', [date.start, date.end], 'date');
+        }}
+        value={defaultDate}
+        visibleMonths={2}
+        className=" min-w-[250px]"
+        {...(isMediumScreen && {
+          label: 'Anmeldedatum',
+          className: 'w-full',
         })}
       />
       {/* Driving Instructor */}
@@ -262,7 +262,7 @@ export default function FilterElement({
         disabled={!instructorStore.instructors.length}
         options={instructorOptions}
         onChange={(e) => updateFilter('instructor', e, 'array')}
-        {...(isSmallScreen && {
+        {...(isMediumScreen && {
           label: 'Fahrlehrer',
           labelClassName: 'font-medium text-gray-700',
         })}
@@ -280,7 +280,7 @@ export default function FilterElement({
         disabled={branchStore.branches.length === 0}
         options={branchOptions}
         onChange={(e) => updateFilter('branch', e, 'array')}
-        {...(isSmallScreen && {
+        {...(isMediumScreen && {
           label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
         })}

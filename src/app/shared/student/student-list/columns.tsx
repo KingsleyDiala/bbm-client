@@ -216,10 +216,10 @@ export const getColumns = ({
     dataIndex: 'class',
     key: 'class',
     width: 200,
-    render: (value: string) => (
+    render: (_: string, row: TStudent) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        {/* Klasse {value?.map((item) => item.name).join(', ')} */}
-        Klasse {value}
+        Klasse{' '}
+        {row?.classes?.length ? row?.classes.map((x) => x.name) : row.class}
       </Text>
     ),
   },
