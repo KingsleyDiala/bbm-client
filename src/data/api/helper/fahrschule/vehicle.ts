@@ -1,6 +1,7 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
+import { TInstructor } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
@@ -51,7 +52,7 @@ export type TVehicle = {
   license_plate: string;
   chassis_no: string;
   transmission: string;
-  driving_instructors: DrivingInstructor[];
+  driving_instructors: TInstructor[];
   appointments: TrainingAppointment[];
   classes: TClass[];
   status: string;
@@ -59,7 +60,5 @@ export type TVehicle = {
   deleted_at?: Date;
   archived_at?: Date;
 };
-
-type DrivingInstructor = {};
 
 type TrainingAppointment = {};
