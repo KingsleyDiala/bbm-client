@@ -16,6 +16,8 @@ export default function DateRangePicker({
   variant = 'bordered',
   granularity = 'day',
   labelPlacement = 'outside',
+  classNames,
+  className,
   ...props
 }: IDateRangePicker) {
   const date: RangeValue<DateValue> | undefined | null = useMemo(() => {
@@ -41,26 +43,26 @@ export default function DateRangePicker({
       showMonthAndYearPickers
       selectorIcon={<MdOutlineCalendarMonth />}
       granularity={granularity}
-      className="m-0 border-none bg-opacity-0 p-0 outline-none dark:bg-opacity-0 "
+      className={`m-0 w-fit border-none bg-opacity-0 p-0 outline-none dark:bg-opacity-0 ${className}`}
       classNames={{
-        base: 'text-gray-600',
-        label: '!text-gray-600 dark:opacity-60',
+        base: `text-gray-600 ${classNames?.base}`,
+        label: `!text-gray-600 dark:opacity-60 ${classNames?.label}`,
         input: `${
           errorMessage &&
           '!border-red-600 hover:!border-red-600 focus:!border-red-600 focus:!ring-red-600'
-        } ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
-        inputWrapper: `h-9 rounded-md ${
+        } ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full w-fit text-gray-1000 ${classNames?.input}`,
+        inputWrapper: ` h-9 rounded-md w-fit ${
           errorMessage
             ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
             : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
-        }`,
-        errorMessage: 'text-red-600 dark:text-red-600',
+        } ${classNames?.inputWrapper}`,
+        errorMessage: `text-red-600 dark:text-red-600 ${classNames?.errorMessage}`,
       }}
-      {...props}
       variant={variant}
       errorMessage={errorMessage}
       labelPlacement={labelPlacement}
       value={date}
+      {...props}
     />
   );
 }

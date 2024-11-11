@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 // import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
@@ -14,6 +14,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
+import { getLocalTimeZone } from '@internationalized/date';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -24,7 +25,7 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-export default function StudentsTable() {
+export default function InstructorTable() {
   // Initialize the get values from store
   const store = useInstructorStore();
   const instructors = store.instructors;
@@ -94,8 +95,9 @@ export interface IFilterState {
 }
 
 const filterState: IFilterState = {
-  created_at: { type: 'date', value: [null, null] },
+  createdAt: { type: 'date', value: [null, null] },
   status: { type: 'array', value: [] },
+  class: { type: 'array', value: [] },
 };
 
 interface IInstructorsList {
@@ -112,6 +114,81 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
   const [studentList, setStudentList] = useState<TInstructor[]>(
     instructors.filter((instructor) => instructor?.archived_at === null) || []
   );
+
+  // Filter function
+  const applyFilters = (
+    data: TInstructor[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by branch
+      // if (
+      //   filters?.branch?.value?.length &&
+      //   filters.branch.value.some((value: string) => value !== '')
+      // ) {
+      //   if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      // }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by class
+      if (
+        filters?.class?.value?.length &&
+        filters.class.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.classes?.filter((x) => filters.class?.value?.includes(x.id))
+            ?.length
+        )
+          return false;
+      }
+
+      // Filter by date range
+      if (filters?.createdAt?.value?.length === 2 && item.created_at) {
+        const [startDate, endDate] = filters.createdAt.value;
+        if (startDate && endDate) {
+          const studentDate = new Date(item.created_at).toLocaleDateString();
+          const start = new Date(
+            startDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+          const end = new Date(
+            endDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+
+          if (studentDate < start || studentDate > end) {
+            // Exclude dates before start or after end
+            return false;
+          }
+        }
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -132,7 +209,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(instructors, pageSize, () => [], filterState);
+  } = useTable(instructors, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
