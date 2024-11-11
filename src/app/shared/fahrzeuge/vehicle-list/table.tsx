@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
@@ -11,6 +11,7 @@ import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { getLocalTimeZone } from '@internationalized/date';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/fahrzeuge/vehicle-list/filter-element'),
@@ -21,19 +22,116 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  startDate: { type: 'date', value: [null, null] },
-  endDate: { type: 'date', value: [null, null] },
-  status: { type: 'string', value: '' },
+  status: { type: 'array', value: [] },
   showArchived: { type: 'boolean', value: false },
+  class: { type: 'array', value: [] },
+  transmission: { type: 'array', value: [] },
+  instructor: { type: 'array', value: [] },
 };
 
 export default function VehiclesTable() {
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
   const store = useVehicleStore();
 
   const [vehicleList, setVehicleList] = useState<TVehicle[]>(
     store.vehicles.filter((vehicle) => vehicle.archived_at !== null) || []
   );
+
+  // Filter function
+  const applyFilters = (
+    data: TVehicle[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by branch
+      // if (
+      //   filters?.branch?.value?.length &&
+      //   filters.branch.value.some((value: string) => value !== '')
+      // ) {
+      //   if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      // }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by class
+      if (
+        filters?.class?.value?.length &&
+        filters.class.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.classes?.filter((x) => filters.class?.value?.includes(x.id))
+            ?.length
+        )
+          return false;
+      }
+
+      // Filter by instructor
+      if (
+        filters?.instructor?.value?.length &&
+        filters.instructor.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.driving_instructors?.filter(
+            (x) => filters.instructor?.value?.includes(x.id)
+          )?.length
+        )
+          return false;
+      }
+
+      // Filter by date range
+      if (filters?.createdAt?.value?.length === 2 && item.created_at) {
+        const [startDate, endDate] = filters.createdAt.value;
+        if (startDate && endDate) {
+          const studentDate = new Date(item.created_at).toLocaleDateString();
+          const start = new Date(
+            startDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+          const end = new Date(
+            endDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+
+          if (studentDate < start || studentDate > end) {
+            // Exclude dates before start or after end
+            return false;
+          }
+        }
+      }
+      // Filter by transmission
+      if (
+        filters?.transmission?.value?.length &&
+        filters.transmission.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.transmission.value?.includes(item.transmission))
+          return false;
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -54,7 +152,7 @@ export default function VehiclesTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(vehicleList, pageSize, () => [], filterState);
+  } = useTable(vehicleList, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
