@@ -117,7 +117,7 @@ export default function Select({
         isEnabled: scrollShadow,
       }}
       selectorIcon={<HiOutlineSelector />}
-      className={`w-full ${className}`}
+      className={`w-w-fit ${className}`}
       classNames={{
         label: '!text-gray-600 dark:opacity-60 z-auto',
         base: 'h-fit-content text-gray-600',

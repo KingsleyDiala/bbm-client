@@ -214,9 +214,15 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       ) {
         const [startDate, endDate] = filters.registration_date.value;
         if (startDate && endDate) {
-          const studentDate = new Date(item.registration_date);
-          const start = new Date(startDate?.toDate(getLocalTimeZone()));
-          const end = new Date(endDate?.toDate(getLocalTimeZone()));
+          const studentDate = new Date(
+            item.registration_date
+          ).toLocaleDateString();
+          const start = new Date(
+            startDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+          const end = new Date(
+            endDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
 
           if (studentDate < start || studentDate > end) {
             // Exclude dates before start or after end

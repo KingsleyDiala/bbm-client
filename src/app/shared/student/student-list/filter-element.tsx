@@ -224,8 +224,8 @@ export default function FilterElement({
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
     return {
-      start: filters['registration_date'].value[0] as DateValue,
-      end: filters['registration_date'].value[1] as DateValue,
+      start: filters['registration_date']?.value[0] as DateValue,
+      end: filters['registration_date']?.value[1] as DateValue,
     };
   }, [filters]);
 

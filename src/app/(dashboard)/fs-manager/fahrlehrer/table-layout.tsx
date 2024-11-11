@@ -28,7 +28,7 @@ export default function TableLayout({
       <PageHeader {...props}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
           <ExportButton data={data} fileName={fileName} header={header} />
-          <ImportButton title={'Import File'} />
+          <ImportButton title={'Datei importieren'} />
           <Button
             title="New instructor"
             className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
