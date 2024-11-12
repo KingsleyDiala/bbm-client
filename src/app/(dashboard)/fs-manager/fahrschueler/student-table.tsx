@@ -101,7 +101,7 @@ const filterState: IFilterState = {
   isArchived: { type: 'boolean', value: false },
   branch: { type: 'array', value: [] },
   class: { type: 'array', value: [] },
-  benefactors: { type: 'array', value: [] },
+  benefactor: { type: 'array', value: [] },
   instructor: { type: 'array', value: [] },
   priceList: { type: 'array', value: [] },
   course: { type: 'array', value: [] },

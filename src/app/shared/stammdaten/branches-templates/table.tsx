@@ -14,7 +14,7 @@ import { useMutation } from 'react-query';
 import { branchesData } from '@/data/api/helper/fahrschule/branch';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 const BranchTable = ({
