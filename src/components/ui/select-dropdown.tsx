@@ -233,7 +233,7 @@ export default function Select({
           ))
       ) : (
         options
-          .sort((a, b) => a.name.localeCompare(b.name))
+          .sort((a, b) => a.name?.localeCompare(b.name))
           .map((option) => (
             <SelectItem
               key={option.value}

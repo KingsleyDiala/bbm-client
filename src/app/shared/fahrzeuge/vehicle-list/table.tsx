@@ -33,9 +33,7 @@ export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useVehicleStore();
 
-  const [vehicleList, setVehicleList] = useState<TVehicle[]>(
-    store.vehicles.filter((vehicle) => vehicle.archived_at !== null) || []
-  );
+  const [vehicleList, setVehicleList] = useState<TVehicle[]>(store.vehicles);
 
   // Filter function
   const applyFilters = (
@@ -237,23 +235,8 @@ export default function VehiclesTable() {
   // Show only active vehicleList when filter is not active
   useEffect(() => {
     // @ts-ignore
-    setVehicleList(
-      store.vehicles.filter((vehicle) => !vehicle.archived_at) || []
-    );
+    setVehicleList(store.vehicles);
   }, [store.vehicles]);
-
-  // Show only archived vehicleList when filter is active
-  useEffect(() => {
-    if (filters.showArchived?.value === 'true') {
-      // @ts-ignore
-      setVehicleList(store.vehicles.filter((vehicle) => vehicle.archived_at));
-      setSelectedRowKeys([]);
-    } else {
-      // @ts-ignore
-      setVehicleList(store.vehicles.filter((vehicle) => !vehicle.archived_at));
-      setSelectedRowKeys([]);
-    }
-  }, [filters.showArchived]);
 
   return (
     <>

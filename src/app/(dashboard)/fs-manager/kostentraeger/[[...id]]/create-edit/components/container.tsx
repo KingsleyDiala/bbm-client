@@ -19,7 +19,7 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 

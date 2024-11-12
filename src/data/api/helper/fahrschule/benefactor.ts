@@ -62,6 +62,7 @@ export type TBenefactor = {
   payment_method_id: string;
   created_at: Date;
   deleted_at?: Date | null;
+  status: string;
   students: TStudent[];
   archived_at?: Date | null;
 };

@@ -123,6 +123,7 @@ export default function FilterElement({
     <>
       {/* CLASS FILTER */}
       <Select
+        withChips
         withCheckBox
         name="classes"
         placeholder="Klasse auswählen"
@@ -141,6 +142,7 @@ export default function FilterElement({
       />
       {/* Transmission FILTER */}
       <Select
+        withChips
         withCheckBox
         name="transmission"
         placeholder="Getriebe auswählen"
@@ -160,6 +162,7 @@ export default function FilterElement({
 
       {/* FILTER DATA BY INSTRUCTOR */}
       <Select
+        withChips
         withCheckBox
         name="instructor"
         placeholder="Fahrlehrer auswählen"
@@ -179,6 +182,7 @@ export default function FilterElement({
 
       {/* FILTER DATA BY STATUS */}
       <Select
+        withChips
         withCheckBox
         name="status"
         placeholder="Status auswählen"

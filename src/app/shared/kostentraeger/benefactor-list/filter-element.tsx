@@ -1,47 +1,34 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import StatusField from '@/components/controlled-table/status-field';
-import { Text } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
-
-const statusOptions = [
-  {
-    value: 'Aktiv',
-    name: 'Aktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Archiviert',
-    name: 'Archiviert',
-    label: (
-      <div className="flex items-center">
-        <Badge color="DEFAULT" renderAsDot />
-        <Text className="ms-2 font-medium ">Archiviert</Text>
-      </div>
-    ),
-  },
-];
+import Select from '@/components/ui/select-dropdown';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import toast from 'react-hot-toast';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import { AxiosResponse } from 'axios';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { useQuery } from 'react-query';
+import PriceField from '@/components/controlled-table/price-field';
 
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
   updateFilter: (
     columnId: string,
-    filterValue: string | any[],
+    filterValue: string | any[] | boolean,
     filterType: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
+};
+
+// FilterElement utility data types
+type TData = {
+  branches: AxiosResponse<TBranch[], any>;
 };
 
 export default function FilterElement({
@@ -51,31 +38,80 @@ export default function FilterElement({
   handleReset,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const branchStore = useBranchStore();
+
+  // Runs when the api call is successful
+  const onSuccessfulApiCall = (data: TData) => {
+    branchStore.setBranches(data.branches.data ?? []);
+  };
+
+  // Runs when the api call fails
+  const onErrorApiCall = () => {
+    toast.error('Fehler beim Laden der Daten');
+  };
+
+  // Use Query to await al api branches and classes
+  const { refetch } = useQuery(
+    'filter-data',
+    async () => {
+      const branches = await branchApi.getAll();
+      return {
+        branches,
+      };
+    },
+    {
+      refetchOnWindowFocus: true,
+      onError: onErrorApiCall,
+      onSuccess: onSuccessfulApiCall,
+      retry: 2,
+      enabled: false,
+    }
+  );
+  // Get the branches from the branch store and map them to the branch options
+  const branchOptions = branchStore.branches.map((branch) => ({
+    value: branch.id,
+    name: branch.name,
+    label: branch.name,
+  }));
+
+  useEffect(() => {
+    if (!branchStore.branches.length) {
+      refetch();
+    }
+  }, []);
+
   return (
     <>
-      <StatusField
-        options={statusOptions}
-        value={filters['status']}
-        onChange={(value: string) => {
-          updateFilter('status', value, 'string');
-        }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          statusOptions.find((option) => option?.value === selected)?.label ??
-          selected
-        }
+      {/* PRICE  */}
+      <PriceField
+        value={filters['balance']}
+        onChange={(data) => updateFilter('balance', data, 'range')}
+      />
+      {/* FILTER DATA BY BRANCH */}
+      <Select
+        withCheckBox
+        withChips
+        name="branch"
+        placeholder="Filiale auswählen"
+        aria-label="status-select-filter"
+        options={branchOptions}
+        selectionMode="multiple"
+        value={filters['branch']?.value}
+        selectedKeys={filters['branch']?.value}
+        onChange={(e) => updateFilter('branch', e, 'array')}
+        className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
-          label: 'Status',
+          label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
         })}
-        placeholder="Status auswählen"
       />
       <Switch
         label="Archiviert anzeigen"
         className="col-span-full"
-        checked={filters['showArchived'] === 'true'}
+        checked={filters['showArchived'].value}
         onChange={(value) =>
-          updateFilter('showArchived', `${value.target.checked}`, 'boolean')
+          updateFilter('showArchived', value.target.checked, 'boolean')
         }
         switchClassName="dark:border-gray-400 "
         handlerClassName="dark:bg-gray-400"

@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
-import useBranchStore from 'store/fs-manager/branch-store';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
@@ -254,6 +254,7 @@ export default function FilterElement({
       <Select
         placeholder="Fahrlehrer auswählen"
         withCheckBox
+        withChips
         aria-label="Instructor"
         name="instructor-filter"
         selectionMode="multiple"
@@ -272,12 +273,13 @@ export default function FilterElement({
       <Select
         placeholder="Filiale auswählen"
         withCheckBox
+        withChips
         aria-label="Filiale"
         name="branch-filter"
         selectionMode="multiple"
         value={filters['branch']?.value}
         selectedKeys={filters['branch']?.value}
-        disabled={branchStore.branches.length === 0}
+        disabled={!branchStore.branches.length}
         options={branchOptions}
         onChange={(e) => updateFilter('branch', e, 'array')}
         {...(isMediumScreen && {
@@ -289,10 +291,12 @@ export default function FilterElement({
       {/* CLASS FILTER */}
       <Select
         withCheckBox
+        withChips
         name="classes"
         placeholder="Klasse auswählen"
         aria-label="class-select-filter"
         options={classOptions}
+        disabled={!classOptions.length}
         selectionMode="multiple"
         value={filters['class']?.value}
         selectedKeys={filters['class']?.value}
@@ -307,6 +311,7 @@ export default function FilterElement({
       {/* FILTER DATA BY STATUS */}
       <Select
         withCheckBox
+        withChips
         name="status"
         aria-label={'Status'}
         options={statusOptions}
@@ -325,10 +330,12 @@ export default function FilterElement({
       {/* PRICE LIST FILTER */}
       <Select
         withCheckBox
+        withChips
         name="price-list"
         placeholder="Preisliste auswählen"
         aria-label="price-list-select-filter"
         options={priceListOptions}
+        disabled={!priceListOptions.length}
         selectionMode="multiple"
         returnType="array"
         value={filters['priceList']?.value}
@@ -343,11 +350,14 @@ export default function FilterElement({
 
       {/* BENEFACTOR FILTER */}
       <BenefactorField
+        withCheckBox
+        withChips
+        returnType="array"
         aria-label="Benefactor-filter"
         name="benefactor-filter"
         selectionMode="multiple"
         value={filters['benefactors']?.value}
-        disabled={benefactorStore.benefactors.length === 0}
+        disabled={!benefactorStore.benefactors.length}
         options={benefactorOptions}
         selectedKeys={filters['benefactors']?.value}
         onChange={(e) => updateFilter('benefactor', e, 'array')}
@@ -355,16 +365,18 @@ export default function FilterElement({
           label: 'Kostenträger',
           labelClassName: 'font-medium text-gray-700',
         })}
-        className="min-w-[200px]"
+        className="min-w-[330px]"
       />
 
       {/* COURSES FILTER */}
       <Select
         withCheckBox
+        withChips
         name="Course filter"
         placeholder="Kurs auswählen"
         aria-label="course-select-filter"
         options={courseOptions}
+        disabled={!courseOptions.length}
         selectionMode="multiple"
         returnType="array"
         value={filters['course']?.value}

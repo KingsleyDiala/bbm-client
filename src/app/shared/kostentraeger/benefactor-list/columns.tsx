@@ -12,7 +12,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import ActionPopover from '@/app/shared/delete-popover';
-import { GiPayMoney } from 'react-icons/gi';
+import { FcMoneyTransfer } from 'react-icons/fc';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -114,7 +114,7 @@ export const getColumns = ({
 
     render: (_: string, row: Invoice) => (
       <AvatarCard
-        src={<GiPayMoney className="h-8 w-8" />}
+        src={<FcMoneyTransfer className="h-8 w-8" />}
         name={row.name}
         description={`${row.email}`}
       />

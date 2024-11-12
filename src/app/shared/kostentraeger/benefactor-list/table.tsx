@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
@@ -11,6 +11,7 @@ import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import toast from 'react-hot-toast';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { getLocalTimeZone } from '@internationalized/date';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -21,19 +22,97 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  startDate: { type: 'date', value: [null, null] },
-  endDate: { type: 'date', value: [null, null] },
-  status: { type: 'string', value: '' },
+  status: { type: 'array', value: [] },
   showArchived: { type: 'boolean', value: false },
+  branch: { type: 'array', value: [] },
+  balance: { type: 'range', value: ['', ''] },
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useBenefactorStore();
   const [benefactorList, setBenefactorList] = useState<TBenefactor[]>(
-    store.benefactors.filter((benefactor) => benefactor.archived_at !== null) ||
-      []
+    store.benefactors
   );
+
+  // Filter function
+  const applyFilters = (
+    data: TBenefactor[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by branch
+      if (
+        filters?.branch?.value?.length &&
+        filters.branch.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by date range
+      if (filters?.createdAt?.value?.length === 2 && item.created_at) {
+        const [startDate, endDate] = filters.createdAt.value;
+        if (startDate && endDate) {
+          const studentDate = new Date(item.created_at).toLocaleDateString();
+          const start = new Date(
+            startDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+          const end = new Date(
+            endDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+
+          if (studentDate < start || studentDate > end) {
+            // Exclude dates before start or after end
+            return false;
+          }
+        }
+      }
+
+      // Filter by balance, including negative numbers and ranges spanning negative to positive
+      if (filters.balance?.value.length === 2 && item.balance) {
+        const [start, end] = filters.balance.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.balance.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.balance.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -54,7 +133,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(benefactorList, pageSize, () => [], filterState);
+  } = useTable(benefactorList, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -136,27 +215,8 @@ export default function CourseTable() {
   // Show only active benefactorList when filter is not active
   useEffect(() => {
     // @ts-ignore
-    setBenefactorList(
-      store.benefactors.filter((benefactor) => !benefactor.archived_at) || []
-    );
+    setBenefactorList(store.benefactors);
   }, [store.benefactors]);
-
-  // Show only archived benefactorList when filter is active
-  useEffect(() => {
-    if (filters.showArchived?.value === 'true') {
-      // @ts-ignore
-      setBenefactorList(
-        store.benefactors.filter((benefactor) => benefactor.archived_at)
-      );
-      setSelectedRowKeys([]);
-    } else {
-      // @ts-ignore
-      setBenefactorList(
-        store.benefactors.filter((benefactor) => !benefactor.archived_at)
-      );
-      setSelectedRowKeys([]);
-    }
-  }, [filters.showArchived]);
 
   return (
     <>
