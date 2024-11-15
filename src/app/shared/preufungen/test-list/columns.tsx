@@ -9,8 +9,8 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import ActionPopover from '@/app/shared/delete-popover';
-import { PiExamFill } from 'react-icons/pi';
-import { IoCarSport } from 'react-icons/io5';
+import { PiExamLight } from 'react-icons/pi';
+import { IoCarSportOutline } from 'react-icons/io5';
 
 export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -102,9 +102,9 @@ export const getColumns = ({
       <AvatarCard
         src={
           row?.type === 'Theorie' ? (
-            <PiExamFill className="h-8 w-8" />
+            <PiExamLight className="h-8 w-8" />
           ) : (
-            <IoCarSport className="h-8 w-8" />
+            <IoCarSportOutline className="h-8 w-8" />
           )
         }
         name={row?.test_center?.name}
