@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/preufungen/test-list/columns';
@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import axios from 'axios';
 import { isArray } from 'lodash';
+import { getLocalTimeZone } from '@internationalized/date';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -25,10 +26,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  examType: { type: 'string', value: '' },
+  type: { type: 'array', value: [] },
   date: { type: 'date', value: [null, null] },
-  status: { type: 'string', value: '' },
+  status: { type: 'array', value: [] },
   showArchived: { type: 'boolean', value: false },
+  testCenter: { type: 'array', value: [] },
 };
 
 export default function TestsPlansTable() {
@@ -36,9 +38,79 @@ export default function TestsPlansTable() {
   const store = useTestsPlanStore();
   const route = useRouter();
 
-  const [testPlanList, setTestsPlanList] = useState<TTestsPlan[]>(
-    store.tests.filter((test) => test.archived_at !== null) || []
-  );
+  const [testPlanList, setTestsPlanList] = useState<TTestsPlan[]>(store.tests);
+
+  // Filter function
+  const applyFilters = (
+    data: TTestsPlan[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by archived status
+      if (filters.showArchived?.value) {
+        if (!item.archived_at) return false;
+      } else if (item.archived_at) {
+        return false;
+      }
+
+      // Filter by test center
+      if (
+        filters?.testCenter?.value?.length &&
+        filters.testCenter.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.testCenter.value?.includes(item.test_center?.id))
+          return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by type
+      if (
+        filters?.type?.value?.length &&
+        filters.type.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.type.value?.includes(item.type)) return false;
+      }
+
+      // Filter by date range
+      if (filters?.date?.value?.length === 2 && item.date) {
+        const [startDate, endDate] = filters.date.value;
+        if (startDate && endDate) {
+          const studentDate = new Date(item.date).toLocaleDateString();
+          const start = new Date(
+            startDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+          const end = new Date(
+            endDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+
+          if (studentDate < start || studentDate > end) {
+            // Exclude dates before start or after end
+            return false;
+          }
+        }
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -59,7 +131,7 @@ export default function TestsPlansTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(testPlanList, pageSize, () => [], filterState);
+  } = useTable(testPlanList, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -166,24 +238,12 @@ export default function TestsPlansTable() {
 
   // Show only active testPlanList when filter is not active
   useEffect(() => {
-    setTestsPlanList(store.tests.filter((test) => !test.archived_at) || []);
+    setTestsPlanList(store.tests);
   }, [store.tests]);
-
-  // Show only archived testPlanList when filter is active
-  useEffect(() => {
-    if (filters.showArchived?.value) {
-      setTestsPlanList(store.tests.filter((test) => test.archived_at));
-      setSelectedRowKeys([]);
-    } else {
-      setTestsPlanList(store.tests.filter((test) => !test.archived_at));
-      setSelectedRowKeys([]);
-    }
-  }, [filters.showArchived?.value]);
 
   return (
     <>
       <ControlledTable
-        mediumScreen="1024px"
         showSearch={false}
         variant="modern"
         data={tableData}
@@ -217,7 +277,6 @@ export default function TestsPlansTable() {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
-            mediumScreen={'1024px'}
           />
         }
         tableFooter={

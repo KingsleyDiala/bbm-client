@@ -1,8 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { Switch } from '@/components/ui/switch';
@@ -12,9 +11,15 @@ import {
   TrainingTestType,
 } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import { getStatusBadge } from './columns';
-import DateFiled from '@/components/controlled-table/date-field';
-import { getDateRangeStateValues } from '@/utils/get-formatted-date';
-import ExamTypeFilter from './exam-type-filter';
+import Select from '@/components/ui/select-dropdown';
+import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
+import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
+import toast from 'react-hot-toast';
+import { AxiosResponse } from 'axios';
+import { TTuv } from '@/data/api/helper/fahrschule/tuv';
+import { useQuery } from 'react-query';
+import DateRangePicker from '@/components/ui/date-range-picker';
+import { DateValue, RangeValue } from '@nextui-org/react';
 
 const statusOption = Object.values(DrivingTestPlanStatus).map((item) => ({
   name: item,
@@ -45,6 +50,11 @@ type FilterElementProps = {
   mediumScreen?: string;
 };
 
+// FilterElement utility data types
+type TData = {
+  branches: AxiosResponse<TTuv[], any>;
+};
+
 export default function FilterElement({
   isFiltered,
   filters,
@@ -53,55 +63,127 @@ export default function FilterElement({
   mediumScreen = '1860px',
 }: FilterElementProps) {
   const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
+  const tuvStore = useTuvStore();
+
+  const tuvOptions: { value: string; name: string; label: React.ReactNode }[] =
+    tuvStore.tuvs.map((tuv) => ({
+      value: tuv.id,
+      name: tuv.name,
+      label: getStatusBadge(tuv.name),
+    }));
+
+  // Use Query to await al api branches and classes
+  const { refetch } = useQuery(
+    'filter-data',
+    async () => {
+      const branches = await tuvApi.getAll();
+      return {
+        branches,
+      };
+    },
+    {
+      refetchOnWindowFocus: true,
+      onError: () => {
+        toast.error('Fehler beim Laden der Daten');
+      },
+      onSuccess: (data: TData) => {
+        tuvStore.setTuvs(data.branches.data ?? []);
+      },
+      retry: 2,
+      enabled: false,
+    }
+  );
+
+  useEffect(() => {
+    if (!tuvStore.tuvs.length) {
+      refetch();
+    }
+  }, []);
+
+  // Set the date value
+  const defaultDate: RangeValue<DateValue> = useMemo(() => {
+    return {
+      start: filters['date']?.value[0] as DateValue,
+      end: filters['date']?.value[1] as DateValue,
+    };
+  }, [filters]);
+
   return (
     <>
-      <DateFiled
-        selected={getDateRangeStateValues(filters['date']?.value[0])}
-        startDate={getDateRangeStateValues(filters['date']?.value[0])}
-        endDate={getDateRangeStateValues(filters['date']?.value[1])}
-        onChange={(date: any) => updateFilter('date', date, 'date')}
-        placeholderText="Zeitraum auswählen"
+      {/* Test date */}
+      <DateRangePicker
+        aria-label="Anmeldedatum"
+        onChange={(date) => {
+          updateFilter('date', [date.start, date.end], 'date');
+        }}
+        value={defaultDate}
+        visibleMonths={2}
+        className=" min-w-[250px]"
         {...(isMediumScreen && {
-          inputProps: {
-            label: 'Prüfungsdatum von bis',
-            labelClassName: 'font-medium text-gray-700',
-          },
+          label: 'Anmeldedatum',
+          className: 'w-full',
         })}
       />
-      <ExamTypeFilter
+      {/* Test center filter */}
+      <Select
+        withCheckBox
+        withChips
+        name="testCenter"
+        placeholder="Prüfungsort auswählen"
+        aria-label="status-select-filter"
+        options={tuvOptions}
+        selectionMode="multiple"
+        value={filters['testCenter']?.value}
+        selectedKeys={filters['testCenter']?.value}
+        onChange={(e) => updateFilter('testCenter', e, 'array')}
+        className="w-fit min-w-[300px]"
+        {...(isMediumScreen && {
+          label: 'Prüfungsort',
+          labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
+        })}
+      />
+      {/* Test type filter */}
+      <Select
+        withCheckBox
+        withChips
+        name="type"
+        placeholder="Prüfungsart auswählen"
+        aria-label="status-select-filter"
         options={testTypeOption}
-        value={filters['examType']?.value}
-        onChange={(value: string) => {
-          updateFilter('type', value, 'string');
-        }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) => selected}
+        selectionMode="multiple"
+        value={filters['type']?.value}
+        selectedKeys={filters['type']?.value}
+        onChange={(e) => updateFilter('type', e, 'array')}
+        className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
           label: 'Prüfungsart',
           labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
         })}
-        placeholder="Prüfungsart auswählen"
       />
-      <StatusField
+      {/* Test status */}
+      <Select
+        withCheckBox
+        withChips
+        name="status"
+        placeholder="Status auswählen"
+        aria-label="status-select-filter"
         options={statusOptions}
+        selectionMode="multiple"
         value={filters['status']?.value}
-        onChange={(value: string) => {
-          updateFilter('status', value, 'string');
-        }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          statusOptions.find((option) => option?.value === selected)?.label ??
-          selected
-        }
+        selectedKeys={filters['status']?.value}
+        onChange={(e) => updateFilter('status', e, 'array')}
+        className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
         })}
-        placeholder="Status auswählen"
       />
       <Switch
         label="Archiviert anzeigen"
-        className="col-span-full"
+        className="col-span-full min-w-[200px]"
         checked={filters['showArchived'].value}
         onChange={(value) => {
           updateFilter('showArchived', value.target.checked, 'boolean');
