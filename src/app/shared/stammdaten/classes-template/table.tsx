@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { getColumns } from './columns';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
@@ -11,7 +11,7 @@ import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
-import { classesData } from '@/data/api/helper/fahrschule/class';
+import { classesData, TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
@@ -62,6 +62,23 @@ const ClassTable = ({
     router.push(routes.fsManager.stammdaten.classes.update(id));
   };
 
+  // Filter function
+  const applyFilters = (data: TClass[], _: FilterState, searchTerm: string) => {
+    return data.filter((item) => {
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
+
   const {
     isLoading,
     tableData,
@@ -75,7 +92,7 @@ const ClassTable = ({
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize, () => []);
+  } = useTable(data, pageSize, applyFilters);
 
   const columns = useMemo(
     () =>

@@ -9,10 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
 import {
-  PiMotorcycleFill,
+  PiMotorcycleLight,
   PiPoliceCarDuotone,
   PiTruck,
-  PiBusFill,
+  PiBusLight,
 } from 'react-icons/pi';
 import { FaTractor } from 'react-icons/fa6';
 import { IoIosSchool } from 'react-icons/io';
@@ -40,43 +40,43 @@ const getIcon = (category: string) => {
   switch (category) {
     case 'Motorrad':
       return (
-        <PiMotorcycleFill className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <PiMotorcycleLight className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'PKW':
       return (
-        <PiPoliceCarDuotone className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <PiPoliceCarDuotone className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'LKW':
       return (
-        <PiTruck className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <PiTruck className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'Bus':
       return (
-        <PiBusFill className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <PiBusLight className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'Traktor':
       return (
-        <FaTractor className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <FaTractor className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'Seminar':
       return (
-        <IoIosSchool className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <IoIosSchool className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'Qualifikation':
       return (
-        <TbCertificate className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <TbCertificate className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'Boot':
       return (
-        <GiSailboat className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <GiSailboat className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     case 'Drohne':
       return (
-        <TbDrone className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <TbDrone className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
     default:
       return (
-        <GiCarWheel className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
+        <GiCarWheel className="h-8 w-8 flex-shrink-0 overflow-hidden   object-contain " />
       );
   }
 };
@@ -95,7 +95,7 @@ export const getColumns = ({
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Select All'}
+          title={'Alle auswählen'}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           className="cursor-pointer"
@@ -104,7 +104,7 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 50,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -156,14 +156,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Inactive
+                Inaktiv
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={statusColors[isActive] as any} />
               <span className="text-xs font-semibold text-green-dark">
-                Active
+                Aktiv
               </span>
             </div>
           )}
@@ -173,7 +173,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Category</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Kategorie</span>}
+      />
     ),
     dataIndex: 'category',
     key: 'id',
