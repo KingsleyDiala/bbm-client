@@ -137,22 +137,32 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
       onSubmit={onSubmit}
       defaultValues={BenefactorDefaultValues(EditBenefactor)}
     >
-      {({ register, control, formState: { errors } }) => (
-        <>
-          <ModalHeader
-            heading={
-              !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
-            }
-          />
-          <Body
-            utils={formUtils}
-            register={register}
-            control={control}
-            errors={errors}
-          />
-          <ModalFooter isLoading={isLoading} />
-        </>
-      )}
+      {({
+        register,
+        control,
+        formState: { errors, isSubmitting, isDirty, isValid },
+      }) => {
+        const isDisabled = Boolean(isDirty && isValid);
+        return (
+          <>
+            <ModalHeader
+              heading={
+                !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
+              }
+            />
+            <Body
+              utils={formUtils}
+              register={register}
+              control={control}
+              errors={errors}
+            />
+            <ModalFooter
+              isLoading={isLoading || isSubmitting}
+              isDisabled={isDisabled}
+            />
+          </>
+        );
+      }}
     </Form>
   );
 };

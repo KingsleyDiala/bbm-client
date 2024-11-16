@@ -174,20 +174,30 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
       onSubmit={onSubmit}
       defaultValues={TestPlanDefaultValues(testPlan)}
     >
-      {({ register, control, formState: { errors } }) => (
-        <>
-          <ModalHeader
-            heading={!testPlan ? 'Prüfung anlegen' : 'Prüfung bearbeiten'}
-          />
-          <Body
-            utils={formUtils}
-            register={register}
-            control={control}
-            errors={errors}
-          />
-          <ModalFooter isLoading={isLoading} />
-        </>
-      )}
+      {({
+        register,
+        control,
+        formState: { errors, isSubmitting, isDirty, isValid },
+      }) => {
+        const isDisabled = Boolean(isDirty && isValid);
+        return (
+          <>
+            <ModalHeader
+              heading={!testPlan ? 'Prüfung anlegen' : 'Prüfung bearbeiten'}
+            />
+            <Body
+              utils={formUtils}
+              register={register}
+              control={control}
+              errors={errors}
+            />
+            <ModalFooter
+              isLoading={isLoading || isSubmitting}
+              isDisabled={isDisabled}
+            />
+          </>
+        );
+      }}
     </Form>
   );
 };

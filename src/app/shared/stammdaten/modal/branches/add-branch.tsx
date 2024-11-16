@@ -19,6 +19,7 @@ import { useMutation } from 'react-query';
 import { branchesData } from '@/data/api/helper/fahrschule/branch';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
+import cn from '@/utils/class-names';
 
 export default function AddBranchModalView() {
   // @ts-ignore
@@ -83,25 +84,47 @@ export default function AddBranchModalView() {
           is_active: true,
         }}
       >
-        {({ register, control, formState: { errors } }) => (
-          <>
-            <BranchForm control={control} register={register} errors={errors} />
-            <div className="mt-8 flex justify-end gap-3">
-              <Button
-                className="w-auto"
-                variant="outline"
-                onClick={() =>
-                  router.push(routes.fsManager.stammdaten.branches.index)
-                }
-              >
-                Cancel
-              </Button>
-              <Button type="submit" isLoading={isLoading} className="w-auto">
-                Add Branch
-              </Button>
-            </div>
-          </>
-        )}
+        {({
+          register,
+          control,
+          formState: { errors, isSubmitting, isDirty, isValid },
+        }) => {
+          const isDisabled = Boolean(isDirty && isValid);
+          return (
+            <>
+              <BranchForm
+                control={control}
+                register={register}
+                errors={errors}
+              />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button
+                  className="w-auto"
+                  variant="outline"
+                  onClick={() =>
+                    router.push(routes.fsManager.stammdaten.branches.index)
+                  }
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isLoading || isSubmitting}
+                  disabled={!isDisabled}
+                  className={cn(
+                    `w-auto ${
+                      !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
+                    } ${
+                      isDisabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
+                >
+                  Filiale anlegen
+                </Button>
+              </div>
+            </>
+          );
+        }}
       </Form>
     </div>
   );

@@ -1,14 +1,20 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import cn from '@/utils/class-names';
 
 interface FooterProps {
   // Array of button elements to be rendered in the footer
   extraButtons?: React.ReactNode[];
   isLoading?: boolean;
+  isDisabled?: boolean;
 }
 
-const ModalFooter: React.FC<FooterProps> = ({ extraButtons, isLoading }) => {
+const ModalFooter: React.FC<FooterProps> = ({
+  extraButtons,
+  isLoading,
+  isDisabled,
+}) => {
   const router = useRouter();
   return (
     <div className="flex h-[50px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0">
@@ -17,8 +23,13 @@ const ModalFooter: React.FC<FooterProps> = ({ extraButtons, isLoading }) => {
           Abbrechen
         </Button>
         <Button
-          className="bg-primary hover:bg-primary-dark dark:text-gray-1000"
+          className={cn(
+            `w-auto ${!isDisabled ? 'bg-primary-lighter' : 'bg-primary'} ${
+              isDisabled && 'hover:bg-primary-dark'
+            } dark:text-gray-1000`
+          )}
           isLoading={isLoading}
+          disabled={!isDisabled}
           type="submit"
         >
           Speichern

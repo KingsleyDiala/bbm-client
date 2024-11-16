@@ -54,8 +54,8 @@ export default function PaymentMethodView() {
   return (
     <div className="@container">
       <HorizontalFormBlockWrapper
-        title="Payment Methods"
-        description="Pick payment methods that are supported."
+        title="Zahlungsarten"
+        description="Wähl bitte die Zahlungsmethoden aus, die unterstützt werden sollen."
       />
       <div className="flex flex-col">
         {data.map((method) => (

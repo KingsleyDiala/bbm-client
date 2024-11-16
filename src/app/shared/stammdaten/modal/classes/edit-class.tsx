@@ -16,6 +16,7 @@ import { useMutation } from 'react-query';
 import { TClass, classesData } from '@/data/api/helper/fahrschule/class';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import cn from '@/utils/class-names';
 
 export default function EditClassModalView() {
   // @ts-ignore
@@ -57,7 +58,7 @@ export default function EditClassModalView() {
       router.push(routes.fsManager.stammdaten.classes.index);
       toast.success(
         <Text as="b" className="font-semibold">
-          Class successfully Updated!
+          Klasse erfolgreich aktualisiert!
         </Text>
       );
     } catch (error: any) {
@@ -83,7 +84,7 @@ export default function EditClassModalView() {
   return (
     <div className="m-auto  w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Edit Class
+        Klasse bearbeiten
       </Title>
       <Form<addClassInput>
         validationSchema={addClassSchema}
@@ -96,25 +97,46 @@ export default function EditClassModalView() {
           is_active: data?.isActive,
         }}
       >
-        {({ register, control, formState: { errors } }) => (
-          <>
-            <ClassForm control={control} register={register} errors={errors} />
-            <div className="mt-8 flex justify-end gap-3">
-              <Button
-                className="w-auto"
-                variant="outline"
-                onClick={() =>
-                  router.push(routes.fsManager.stammdaten.classes.index)
-                }
-              >
-                Cancel
-              </Button>
-              <Button type="submit" isLoading={isLoading} className="w-auto">
-                Save
-              </Button>
-            </div>
-          </>
-        )}
+        {({
+          register,
+          control,
+          formState: { errors, isSubmitting, isValid, isDirty },
+        }) => {
+          const isDisabled = Boolean(isDirty && isValid);
+          return (
+            <>
+              <ClassForm
+                control={control}
+                register={register}
+                errors={errors}
+              />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button
+                  className="w-auto"
+                  variant="outline"
+                  onClick={() =>
+                    router.push(routes.fsManager.stammdaten.classes.index)
+                  }
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isLoading || isSubmitting}
+                  className={cn(
+                    `w-auto ${
+                      !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
+                    } ${
+                      isDisabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
+                >
+                  Speichern
+                </Button>
+              </div>
+            </>
+          );
+        }}
       </Form>
     </div>
   );

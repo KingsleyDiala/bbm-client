@@ -157,20 +157,30 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
       onSubmit={onSubmit}
       defaultValues={VehicleDefaultValues(vehicle)}
     >
-      {({ register, control, formState: { errors } }) => (
-        <>
-          <ModalHeader
-            heading={!vehicle ? 'Fahrzeug anlegen' : 'Fahrzeug bearbeiten'}
-          />
-          <Body
-            utils={formUtils}
-            register={register}
-            control={control}
-            errors={errors}
-          />
-          <ModalFooter isLoading={isLoading} />
-        </>
-      )}
+      {({
+        register,
+        control,
+        formState: { errors, isSubmitting, isDirty, isValid },
+      }) => {
+        const isDisabled = Boolean(isDirty && isValid);
+        return (
+          <>
+            <ModalHeader
+              heading={!vehicle ? 'Fahrzeug anlegen' : 'Fahrzeug bearbeiten'}
+            />
+            <Body
+              utils={formUtils}
+              register={register}
+              control={control}
+              errors={errors}
+            />
+            <ModalFooter
+              isLoading={isLoading || isSubmitting}
+              isDisabled={isDisabled}
+            />
+          </>
+        );
+      }}
     </Form>
   );
 };

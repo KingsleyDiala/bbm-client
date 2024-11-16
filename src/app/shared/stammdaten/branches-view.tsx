@@ -94,13 +94,13 @@ export default function BranchesView() {
         <div className="col-span-2 flex justify-end gap-4">
           <Button
             type="button"
-            className="dark:bg-primary dark:text-white"
+            className="bg-primary hover:bg-primary-dark dark:bg-primary dark:text-white"
             onClick={() =>
               router.push(routes.fsManager.stammdaten.branches.create)
             }
           >
             <PiPlusBold className="me-1.5 h-4 w-4" />
-            Add Branch
+            Filiale anlegen
           </Button>
         </div>
       </HorizontalFormBlockWrapper>

@@ -107,18 +107,31 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
       onSubmit={onSubmit}
       defaultValues={CoursePlannerDefaultValues(selectedCourse)}
     >
-      {({ register, control, formState: { errors } }) => (
-        <>
-          <ModalHeader heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'} />
-          <Body
-            classOptions={classesOptions}
-            register={register}
-            control={control}
-            errors={errors}
-          />
-          <ModalFooter isLoading={isLoading} />
-        </>
-      )}
+      {({
+        register,
+        control,
+        formState: { errors, isSubmitting, isDirty, isValid },
+      }) => {
+        const isDisabled = Boolean(isDirty && isValid);
+        console.log(errors);
+        return (
+          <>
+            <ModalHeader
+              heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'}
+            />
+            <Body
+              classOptions={classesOptions}
+              register={register}
+              control={control}
+              errors={errors}
+            />
+            <ModalFooter
+              isLoading={isLoading || isSubmitting}
+              isDisabled={isDisabled}
+            />
+          </>
+        );
+      }}
     </Form>
   );
 };
