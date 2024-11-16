@@ -16,6 +16,7 @@ import { useMutation } from 'react-query';
 import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
+import cn from '@/utils/class-names';
 
 export default function AddTuvModalView() {
   const [reset, setReset] = useState({});
@@ -40,7 +41,7 @@ export default function AddTuvModalView() {
       router.push(routes.fsManager.stammdaten.tuv.index);
       toast.success(
         <Text as="b" className="font-semibold">
-          Tuv successfully created and added!
+          TÜV erfolgreich erstellt und hinzugefügt!
         </Text>
       );
       setReset({});
@@ -57,7 +58,7 @@ export default function AddTuvModalView() {
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Add New Tuv Branch
+        Neue TÜV-Filiale hinzufügen
       </Title>
       <Form<addTuvInput>
         validationSchema={addTuvSchema}
@@ -72,25 +73,43 @@ export default function AddTuvModalView() {
           is_active: true,
         }}
       >
-        {({ register, control, formState: { errors } }) => (
-          <>
-            <TuvForm control={control} register={register} errors={errors} />
-            <div className="mt-8 flex justify-end gap-3">
-              <Button
-                className="w-auto"
-                variant="outline"
-                onClick={() =>
-                  router.push(routes.fsManager.stammdaten.tuv.index)
-                }
-              >
-                Cancel
-              </Button>
-              <Button type="submit" isLoading={isLoading} className="w-auto">
-                Add Tuv
-              </Button>
-            </div>
-          </>
-        )}
+        {({
+          register,
+          control,
+          formState: { errors, isSubmitting, isValid, isDirty },
+        }) => {
+          const isDisabled = Boolean(isDirty && isValid);
+          return (
+            <>
+              <TuvForm control={control} register={register} errors={errors} />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button
+                  className="w-auto"
+                  variant="outline"
+                  onClick={() =>
+                    router.push(routes.fsManager.stammdaten.tuv.index)
+                  }
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isLoading || isSubmitting}
+                  disabled={!isDisabled}
+                  className={cn(
+                    `w-auto ${
+                      !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
+                    } ${
+                      isDisabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
+                >
+                  Tuv hinzufügen
+                </Button>
+              </div>
+            </>
+          );
+        }}
       </Form>
     </div>
   );

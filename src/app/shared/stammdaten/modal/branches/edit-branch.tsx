@@ -21,6 +21,7 @@ import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { useParams, useRouter } from 'next/navigation';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import cn from '@/utils/class-names';
 
 export default function EditBranchModalView() {
   // @ts-ignore
@@ -88,7 +89,7 @@ export default function EditBranchModalView() {
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Edit TBranch
+        Filiale bearbeiten
       </Title>
       <Form<addBrachInput>
         validationSchema={addBranchSchema}
@@ -103,25 +104,47 @@ export default function EditBranchModalView() {
           is_active: branch?.isActive,
         }}
       >
-        {({ register, control, formState: { errors } }) => (
-          <>
-            <BranchForm control={control} register={register} errors={errors} />
-            <div className="mt-8 flex justify-end gap-3">
-              <Button
-                className="w-auto"
-                variant="outline"
-                onClick={() =>
-                  router.push(routes.fsManager.stammdaten.branches.index)
-                }
-              >
-                Cancel
-              </Button>
-              <Button type="submit" isLoading={isLoading} className="w-auto">
-                Save
-              </Button>
-            </div>
-          </>
-        )}
+        {({
+          register,
+          control,
+          formState: { errors, isSubmitting, isValid, isDirty },
+        }) => {
+          const isDisabled = Boolean(isDirty && isValid);
+          return (
+            <>
+              <BranchForm
+                control={control}
+                register={register}
+                errors={errors}
+              />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button
+                  className="w-auto"
+                  variant="outline"
+                  onClick={() =>
+                    router.push(routes.fsManager.stammdaten.branches.index)
+                  }
+                >
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isLoading || isSubmitting}
+                  disabled={!isDisabled}
+                  className={cn(
+                    `w-auto ${
+                      !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
+                    } ${
+                      isDisabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
+                >
+                  Speichern
+                </Button>
+              </div>
+            </>
+          );
+        }}
       </Form>
     </div>
   );

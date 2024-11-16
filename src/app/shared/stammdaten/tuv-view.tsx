@@ -75,7 +75,7 @@ export default function TuvView() {
       <div className="flex h-[80vh] w-full items-center justify-center">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text="Something went wrong. Please try again later."
+          text="Es ist ein Fehler aufgetreten. Bitte versuch es später noch einmal."
         />
       </div>
     );
@@ -86,17 +86,17 @@ export default function TuvView() {
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
         title="TÜVs"
-        description="Manage TÜV locations."
+        description="TÜV-Standorte verwalten."
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
           <Button
             type="button"
-            className="dark:bg-primary dark:text-white"
+            className="bg-primary hover:bg-primary-dark dark:bg-primary dark:text-white"
             onClick={() => router.push(routes.fsManager.stammdaten.tuv.create)}
           >
             <PiPlusBold className="me-1.5 h-4 w-4" />
-            Add TÜV
+            TÜV hinzufügen
           </Button>
         </div>
       </HorizontalFormBlockWrapper>
