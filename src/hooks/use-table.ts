@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 
 export interface IFilterCriteria {
   type: 'range' | 'date' | 'array' | 'string' | 'boolean' | 'benefactors';
@@ -137,9 +137,21 @@ export function useTable<T extends AnyObject>(
 
   const tableData = paginatedData(filteredAndSearchedData);
 
+  const prevSearchTermRef = useRef(searchTerm);
+  const prevFiltersRef = useRef(filters);
+
   useEffect(() => {
-    handlePaginate(1);
-  }, [filteredAndSearchedData, searchTerm]);
+    const filtersChanged =
+      JSON.stringify(prevFiltersRef.current) !== JSON.stringify(filters);
+    const searchChanged = prevSearchTermRef.current !== searchTerm;
+
+    if (filtersChanged || searchChanged) {
+      handlePaginate(1); // Reset only if filters or search term changed
+    }
+
+    prevFiltersRef.current = filters;
+    prevSearchTermRef.current = searchTerm;
+  }, [filters, searchTerm]);
 
   useEffect(() => {
     setData(initialData);
