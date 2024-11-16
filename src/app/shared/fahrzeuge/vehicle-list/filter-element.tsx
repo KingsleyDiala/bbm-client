@@ -201,7 +201,7 @@ export default function FilterElement({
       />
       <Switch
         label="Archiviert anzeigen"
-        className="col-span-full"
+        className="min-w-[200px]"
         checked={filters['showArchived'].value}
         onChange={(value) =>
           updateFilter('showArchived', value.target.checked, 'boolean')
