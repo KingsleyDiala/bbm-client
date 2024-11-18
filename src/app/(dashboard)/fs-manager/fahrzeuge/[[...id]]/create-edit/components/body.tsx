@@ -9,29 +9,30 @@ import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 interface BodyProps {
   register: any;
   control: any;
   errors: any;
-  utils: {
-    classOption: SelectOption[]
-    instructorOption: SelectOption[]
-    statusOption: SelectOption[]
-    transmissionOption: SelectOption[]
-  } | undefined | null;
+  utils:
+    | {
+        classOption: SelectOption[];
+        instructorOption: SelectOption[];
+        statusOption: SelectOption[];
+        transmissionOption: SelectOption[];
+      }
+    | undefined
+    | null;
 }
 
-const Body: React.FC<BodyProps> = ({
-  register,
-  control,
-  errors,
-  utils
-}) => {
+const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
   // Instantiate store
   const classStore = useClassStore();
 
@@ -64,7 +65,7 @@ const Body: React.FC<BodyProps> = ({
           <InputSkeleton numberOfItems={6} />
         </div>
       </SimpleBar>
-    )
+    );
   }
 
   return (
@@ -145,10 +146,12 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               name="classes"
               label="Klassen"
-              returnType='array'
+              returnType="array"
               options={utils.classOption}
               defaultSelectedKeys={value}
               value={value}
+              withChips
+              withCheckBox
               onChange={onChange}
               errorMessage={errors?.classes?.message}
               selectionMode="multiple"
@@ -166,6 +169,8 @@ const Body: React.FC<BodyProps> = ({
               options={utils.instructorOption}
               defaultSelectedKeys={value}
               value={value}
+              withChips
+              withCheckBox
               onChange={onChange}
               errorMessage={errors?.driving_instructor?.message}
               selectionMode="multiple"
@@ -184,8 +189,8 @@ interface SelectLoaderProps {
   numberOfItems?: number;
 }
 
-// Render Skeleton Loader 
-const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
+// Render Skeleton Loader
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
   return (
     <>
       {[...Array(numberOfItems)].map((_, index) => (
@@ -193,4 +198,4 @@ const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
       ))}
     </>
   );
-}
+};

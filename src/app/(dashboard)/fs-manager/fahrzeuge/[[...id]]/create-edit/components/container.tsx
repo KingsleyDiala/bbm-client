@@ -17,10 +17,14 @@ import toast from 'react-hot-toast';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useClassStore from 'store/fs-manager/class-store';
 import useInstructorStore from 'store/fs-manager/instructors';
-import { getSelectOptions } from '@/utils/format-select-options';
+import {
+  getPersonSelectOptions,
+  getSelectOptions,
+} from '@/utils/format-select-options';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
 
 interface IContainer {
   vehicle?: TVehicle;
@@ -113,22 +117,32 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
     try {
       // API call
       const classResponse = await classApi.getAll();
+      const instructorResponse = await instructorApi.getAll();
 
       // Convert response to option structure
       setFormUtils({
         statusOption: vehicleStatus,
         transmissionOption: vehicleTransmission,
-        instructorOption: [],
         classOption: getSelectOptions(classResponse.data, 'name', 'id'),
+        instructorOption: getPersonSelectOptions(
+          instructorResponse.data,
+          'first_name',
+          'last_name',
+          'id'
+        ),
       });
 
       // Store data respectively
       classStore.setClasses(classResponse.data);
+      instructorStore.setInstructor(instructorResponse.data);
     } catch (error) {
+      toast.error('Fehler beim Abrufen von Ressourcen');
       vehicleStore.setVehicleError(error as string);
+      instructorStore.setInstructorError(error as string);
       setFormUtils(undefined);
     } finally {
       vehicleStore.setIsVehicleLoading(false);
+      instructorStore.setIsInstructorLoading(false);
     }
   }
 
