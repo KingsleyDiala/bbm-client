@@ -24,9 +24,11 @@ const ModalFooter: React.FC<FooterProps> = ({
         </Button>
         <Button
           className={cn(
-            `w-auto ${!isDisabled ? 'bg-primary-lighter' : 'bg-primary'} ${
-              isDisabled && 'hover:bg-primary-dark'
-            } dark:text-gray-1000`
+            `w-auto ${
+              !isDisabled
+                ? 'bg-primary-lighter dark:bg-primary-light'
+                : 'bg-primary'
+            } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
           )}
           isLoading={isLoading}
           disabled={!isDisabled}

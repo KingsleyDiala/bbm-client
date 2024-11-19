@@ -110,10 +110,11 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
       {({
         register,
         control,
+        setError,
+        clearErrors,
         formState: { errors, isSubmitting, isDirty, isValid },
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
-        console.log(errors);
         return (
           <>
             <ModalHeader
@@ -124,6 +125,8 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
               register={register}
               control={control}
               errors={errors}
+              setError={setError}
+              clearErrors={clearErrors}
             />
             <ModalFooter
               isLoading={isLoading || isSubmitting}

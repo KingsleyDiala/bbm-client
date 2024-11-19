@@ -22,7 +22,7 @@ export interface SelectProps
   name: string;
   errorMessage?: any;
   value: string | string[];
-  onChange: (value: string[]) => void;
+  onChange: (value: string | string[]) => void;
   placeholder?: string;
   variant?: 'bordered' | 'flat' | 'faded' | 'underlined' | undefined;
   radius?: 'none' | 'sm' | 'md' | 'lg' | 'full' | undefined;
@@ -98,7 +98,10 @@ export default function Select({
     }
   }, [value]);
 
-  if (defaultSelectedKeys?.length && !options?.length) {
+  if (
+    defaultSelectedKeys?.length ||
+    ((props?.selectedKeys as string[])?.length && !options?.length)
+  ) {
     return <SelectLoader />;
   }
 
@@ -119,7 +122,7 @@ export default function Select({
       selectorIcon={<HiOutlineSelector />}
       className={`w-w-fit ${className}`}
       classNames={{
-        label: '!text-gray-600 dark:opacity-60 z-auto',
+        label: '!text-gray-600  z-auto',
         base: 'h-fit-content text-gray-600',
         selectorIcon: 'dark:text-gray-600 text-black',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
@@ -145,12 +148,15 @@ export default function Select({
       value={value}
       labelPlacement={labelPlacement}
       label={label}
-      onChange={(e) =>
-        returnType === 'array'
-          ? onChange(e.target.value.split(','))
-          : // @ts-ignore
-            onChange(e.target.value)
-      }
+      onChange={(e) => {
+        if (returnType === 'array') {
+          setSelectedKeys(e.target.value.split(','));
+          onChange(e.target.value.split(','));
+        } else {
+          setSelectedKeys(e.target.value);
+          onChange(e.target.value);
+        }
+      }}
       placeholder={placeholder}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
@@ -169,10 +175,6 @@ export default function Select({
         },
         isMultiline: wrap,
       })}
-      onSelectionChange={(e) => {
-        const ids = Array.from(e).map((x) => x);
-        setSelectedKeys(ids as string[]);
-      }}
     >
       {!options.length ? (
         <SelectItem
@@ -220,6 +222,32 @@ export default function Select({
                             : !option.value
                         }
                         readOnly
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            // Unchecked
+                            if (returnType === 'array') {
+                              setSelectedKeys((prev) =>
+                                (prev as []).filter((x) => x !== option.value)
+                              );
+                              onChange(selectedKeys as any);
+                            } else {
+                              setSelectedKeys('' as string | number);
+                              onChange(selectedKeys as any);
+                            }
+                          } else {
+                            // Checked
+                            if (returnType === 'array') {
+                              setSelectedKeys((prev: any) => [
+                                ...prev,
+                                option.value,
+                              ]);
+                              onChange(selectedKeys as string[]);
+                            } else {
+                              setSelectedKeys(option.value);
+                              onChange(selectedKeys as any);
+                            }
+                          }
+                        }}
                       />
                     ),
                   })}
