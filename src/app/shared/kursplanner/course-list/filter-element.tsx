@@ -93,7 +93,7 @@ export default function FilterElement({
         returnType="array"
         selectionMode="multiple"
         className="w-fit min-w-[200px]"
-        onChange={(value: string[]) => {
+        onChange={(value) => {
           updateFilter('status', value, 'string');
         }}
         {...(isMediumScreen && {

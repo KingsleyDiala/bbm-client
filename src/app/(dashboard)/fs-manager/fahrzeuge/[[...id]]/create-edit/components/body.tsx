@@ -23,10 +23,10 @@ interface BodyProps {
   errors: any;
   utils:
     | {
-        classOption: SelectOption[];
-        instructorOption: SelectOption[];
-        statusOption: SelectOption[];
-        transmissionOption: SelectOption[];
+        classOptions: SelectOption[];
+        instructorOptions: SelectOption[];
+        statusOptions: SelectOption[];
+        transmissionOptions: SelectOption[];
       }
     | undefined
     | null;
@@ -113,8 +113,8 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               returnType="string"
               name="status"
               label="Status"
-              options={utils.statusOption}
-              defaultSelectedKeys={[value]}
+              options={utils.statusOptions}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.status?.message}
@@ -130,8 +130,8 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               returnType="string"
               name="transmission"
               label="Getriebe"
-              options={utils.transmissionOption}
-              defaultSelectedKeys={[value]}
+              options={utils.transmissionOptions}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.transmission?.message}
@@ -142,37 +142,41 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
         <Controller
           control={control}
           name="classes"
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              name="classes"
-              label="Klassen"
-              returnType="array"
-              options={utils.classOption}
-              defaultSelectedKeys={value}
-              value={value}
-              withChips
-              withCheckBox
-              onChange={onChange}
-              errorMessage={errors?.classes?.message}
-              selectionMode="multiple"
-            />
-          )}
+          render={({ field: { onChange, value } }) => {
+            return (
+              <SelectDropdown
+                name="classes"
+                label="Klassen"
+                returnType="array"
+                options={utils.classOptions}
+                selectedKeys={value}
+                value={value}
+                withChips
+                withCheckBox
+                withSection
+                onChange={onChange}
+                errorMessage={errors?.classes?.message}
+                selectionMode="multiple"
+              />
+            );
+          }}
         />
 
         <Controller
           control={control}
-          name="driving_instructor"
+          name="driving_instructors"
           render={({ field: { onChange, value } }) => (
             <SelectDropdown
-              name="driving_instructor"
+              name="driving_instructors"
               label="Fahrlehrer"
-              options={utils.instructorOption}
-              defaultSelectedKeys={value}
+              returnType="array"
+              options={utils.instructorOptions}
+              selectedKeys={value}
               value={value}
               withChips
               withCheckBox
               onChange={onChange}
-              errorMessage={errors?.driving_instructor?.message}
+              errorMessage={errors?.driving_instructors?.message}
               selectionMode="multiple"
               className="col-span-full"
             />

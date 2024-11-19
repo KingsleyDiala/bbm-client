@@ -317,7 +317,7 @@ export default function FilterElement({
         options={statusOptions}
         selectedKeys={filters['status']?.value}
         value={filters['status']?.value}
-        onChange={(e: string[]) => updateFilter('status', e, 'array')}
+        onChange={(e) => updateFilter('status', e, 'array')}
         selectionMode="multiple"
         {...(isMediumScreen && {
           label: 'Status',

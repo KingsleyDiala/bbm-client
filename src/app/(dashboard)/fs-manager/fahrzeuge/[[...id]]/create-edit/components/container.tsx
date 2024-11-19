@@ -36,13 +36,13 @@ export type SelectOption = {
 };
 
 interface FormUtils {
-  classOption: SelectOption[];
-  instructorOption: SelectOption[];
-  statusOption: {
+  classOptions: SelectOption[];
+  instructorOptions: SelectOption[];
+  statusOptions: {
     name: string;
     value: string;
   }[];
-  transmissionOption: {
+  transmissionOptions: {
     name: string;
     value: string;
   }[];
@@ -70,10 +70,10 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
-    classOption: [],
-    instructorOption: [],
-    statusOption: vehicleStatus,
-    transmissionOption: vehicleTransmission,
+    classOptions: [],
+    instructorOptions: [],
+    statusOptions: vehicleStatus,
+    transmissionOptions: vehicleTransmission,
   });
 
   // Instantiate functions
@@ -121,10 +121,15 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
 
       // Convert response to option structure
       setFormUtils({
-        statusOption: vehicleStatus,
-        transmissionOption: vehicleTransmission,
-        classOption: getSelectOptions(classResponse.data, 'name', 'id'),
-        instructorOption: getPersonSelectOptions(
+        statusOptions: vehicleStatus,
+        transmissionOptions: vehicleTransmission,
+        classOptions: getSelectOptions(
+          classResponse.data,
+          'name',
+          'id',
+          'category'
+        ),
+        instructorOptions: getPersonSelectOptions(
           instructorResponse.data,
           'first_name',
           'last_name',
@@ -152,14 +157,20 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
       fetchFormData();
     } else {
       setFormUtils({
-        transmissionOption: vehicleTransmission,
-        instructorOption: getSelectOptions(
+        transmissionOptions: vehicleTransmission,
+        instructorOptions: getPersonSelectOptions(
           instructorStore.instructors,
-          'name',
+          'first_name',
+          'last_name',
           'id'
         ),
-        classOption: getSelectOptions(classStore.classes, 'name', 'id'),
-        statusOption: vehicleStatus,
+        classOptions: getSelectOptions(
+          classStore.classes,
+          'name',
+          'id',
+          'category'
+        ),
+        statusOptions: vehicleStatus,
       });
     }
   }, []);

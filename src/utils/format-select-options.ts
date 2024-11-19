@@ -1,6 +1,7 @@
 type SelectOption = {
   name: string;
   value: string;
+  label?: string;
   category?: string;
 };
 
@@ -14,7 +15,8 @@ export function getSelectOptions(
     return {
       name: item[labelKey],
       value: item[valueKey],
-      category: category && item[category],
+      label: item[labelKey],
+      ...(category && { category: item[category] }),
     };
   });
 }
@@ -30,7 +32,8 @@ export function getPersonSelectOptions(
     return {
       name: `${item[firstName]} ${item[lastName]}`,
       value: item[valueKey],
-      category: category && item[category],
+      label: `${item[firstName]} ${item[lastName]}`,
+      ...(category && { category: item[category] }),
     };
   });
 }
