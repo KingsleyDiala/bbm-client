@@ -220,7 +220,7 @@ const View = ({ student, className }: IView) => {
         <FormProvider {...methods}>
           <form
             onSubmit={methods.handleSubmit(onSubmit)}
-            autoComplete="off"
+            autoComplete="none"
             autoSave="off"
             className={cn(
               'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',

@@ -43,7 +43,7 @@ export default function AutocompleteInput({
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
-      onSelectionChange={(value: any) => {
+      onInputChange={(value: string) => {
         if (returnType === 'array') {
           onInputChange([value]);
         } else {
@@ -53,7 +53,7 @@ export default function AutocompleteInput({
       selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
-      autoComplete="off"
+      autoComplete="none"
       labelPlacement={labelPlacement}
       placeholder={placeholder}
       radius={radius}
@@ -66,6 +66,7 @@ export default function AutocompleteInput({
         popoverContent: 'rounded-md bg-white dark:bg-gray-100',
       }}
       inputProps={{
+        autoComplete: 'none',
         classNames: {
           label: '!text-gray-600 dark:opacity-60',
           input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
@@ -116,17 +117,17 @@ export default function AutocompleteInput({
           )
         )
           .sort(([a], [b]) => a.localeCompare(b)) // Sort categories alphabetically
-          .map(([category, options]) => (
+          .map(([category, options], index) => (
             <AutocompleteSection
               classNames={{
                 heading: headingClasses,
               }}
               showDivider
-              key={category}
+              key={index}
               title={category}
             >
-              {options.map((option) => (
-                <AutocompleteItem key={option?.value} value={option?.value}>
+              {options.map((option, index) => (
+                <AutocompleteItem key={index} value={option?.value}>
                   {option?.name}
                 </AutocompleteItem>
               ))}
@@ -135,10 +136,10 @@ export default function AutocompleteInput({
       ) : (
         options
           .sort((a, b) => a.name.localeCompare(b.name)) // Sort options alphabetically
-          .map((option: any) => (
+          .map((option: any, index) => (
             <AutocompleteItem
               value={option.value}
-              key={option.value}
+              key={index}
               startContent={
                 option?.flag && (
                   <Avatar

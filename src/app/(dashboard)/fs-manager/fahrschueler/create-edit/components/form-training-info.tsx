@@ -123,7 +123,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={branchOption}
-            label="Filiale"
+            label="Filiale *"
             name="branch"
             value={value}
             onChange={onChange}
@@ -140,7 +140,7 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: 'Anmeldedatum' }}
+              inputProps={{ label: 'Anmeldedatum *' }}
               placeholderText="Datum auswählen"
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -163,7 +163,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={classOption}
-            label="Klasse"
+            label="Klasse *"
             name="classes"
             value={value}
             onChange={onChange}
@@ -184,7 +184,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={issueTypeOption}
-            label="Erteilung"
+            label="Erteilung *"
             name="issue_type"
             value={value}
             onChange={onChange}
@@ -217,7 +217,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={priceListOption}
-            label="Preisliste"
+            label="Preisliste *"
             name="price_list"
             value={value}
             onChange={onChange}
@@ -234,7 +234,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={paymentOption}
-            label="Zahlungsmethode"
+            label="Zahlungsmethode *"
             name="payment_methods"
             value={value}
             onChange={onChange}
@@ -255,7 +255,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={costBearersOption}
-            label="Kostenträger"
+            label="Kostenträger *"
             name="benefactors"
             value={value}
             onChange={(e) => {
