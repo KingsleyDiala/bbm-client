@@ -94,3 +94,69 @@ export interface CountryInfo {
     regex: string;
   };
 }
+
+type MatchCode = {
+  address_number: string;
+  street: string;
+  postcode: string;
+  place: string;
+  region: string;
+  locality: string;
+  country: string;
+  confidence: string;
+};
+
+type Context = {
+  id: string;
+  mapbox_id: string;
+  text_de: string;
+  text: string;
+  wikidata?: string;
+  language_de?: string;
+  language?: string;
+  short_code?: string;
+};
+
+type Metadata = {
+  iso_3166_2: string;
+  iso_3166_1: string;
+};
+
+type ExternalIds = {
+  carmen: string;
+  federated: string;
+};
+
+export type AddressData = {
+  accuracy: string;
+  mapbox_id: string;
+  match_code: MatchCode;
+  place_type: string[];
+  place_name: string;
+  address_number: string;
+  street: string;
+  context: Context[];
+  id: string;
+  external_ids: ExternalIds;
+  feature_name: string;
+  matching_name: string;
+  description: string;
+  metadata: Metadata;
+  language: string;
+  maki: string;
+  postcode: string;
+  locality: string;
+  place: string;
+  district: string;
+  region: string;
+  region_code: string;
+  country: string;
+  country_code: string;
+  full_address: string;
+  address_line1: string;
+  address_line2: string;
+  address_line3: string;
+  address_level1: string;
+  address_level2: string;
+  address_level3: string;
+};
