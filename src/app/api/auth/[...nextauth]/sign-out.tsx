@@ -9,7 +9,7 @@ const SignOut = () => {
     try {
       await signOut({ redirect: true });
       await api.create('/auth/logout', {});
-    } catch (error:any) {
+    } catch (error: any) {
       // Handle sign-out error
       console.error('Error signing out:', error);
       // toast.error(error?.response?.data?.message || error.message);
@@ -22,7 +22,7 @@ const SignOut = () => {
       variant="text"
       onClick={() => handleSignOut()}
     >
-      Sign Out
+      Abmelden
     </Button>
   );
 };

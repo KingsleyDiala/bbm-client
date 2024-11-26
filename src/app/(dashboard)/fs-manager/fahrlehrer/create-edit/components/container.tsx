@@ -68,9 +68,6 @@ const View = ({ instructor, className }: IView) => {
         // @ts-ignore
         updates = { ...updates, id: instructor.id };
 
-        // remove value from data temporarily
-        delete updates?.image_id;
-
         // Update instructor in the database
         // @ts-ignore
         const response = await instructorApi.update(updates);
@@ -85,8 +82,8 @@ const View = ({ instructor, className }: IView) => {
         const payload: Partial<CreateInstructorInput> = {
           ...data,
         };
-        // remove value from data temporarily
-        delete payload.image_id;
+
+        console.log(payload);
 
         // @ts-ignore
         const response = await instructorApi.create(payload);

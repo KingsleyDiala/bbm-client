@@ -3,12 +3,8 @@
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { useCallback, useState } from 'react';
-import type { FileWithPath } from '@uploadthing/react';
-import { useDropzone } from '@uploadthing/react/hooks';
-import {
-  UploadFileResponse,
-  generateClientDropzoneAccept,
-} from 'uploadthing/client';
+import { useDropzone } from '@uploadthing/react';
+import { generateClientDropzoneAccept } from 'uploadthing/client';
 import { useUploadThing } from '@/utils/uploadthing';
 import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
@@ -37,37 +33,32 @@ export default function AvatarUpload({
 
   const formValue = getValues(name);
 
-  const { startUpload, permittedFileInfo, isUploading } = useUploadThing(
-    'avatar',
-    {
-      onClientUploadComplete: (res: UploadFileResponse[] | undefined) => {
-        if (setValue) {
-          const respondedUrls = res?.map((r) => ({
-            name: r.name,
-            size: r.size,
-            url: r.url,
-          }));
-          setValue(name, respondedUrls?.[0]);
-        }
-        toast.success(
-          <Text as="b" className="font-semibold">
-            Avatar updated
-          </Text>
-        );
-      },
-      onUploadError: (error: Error) => {
-        console.error(error);
-        toast.error(error.message);
-      },
-    }
-  );
+  const { startUpload, routeConfig, isUploading } = useUploadThing('avatar', {
+    onClientUploadComplete: (res) => {
+      if (setValue) {
+        const respondedUrls = res?.map((r) => ({
+          name: r.name,
+          size: r.size,
+          url: r.url,
+        }));
+        setValue(name, respondedUrls?.[0]);
+      }
+      toast.success(
+        <Text as="b" className="font-semibold">
+          Avatar updated
+        </Text>
+      );
+    },
+    onUploadError: (error: Error) => {
+      console.error(error);
+      toast.error(error.message);
+    },
+  });
 
-  const fileTypes = permittedFileInfo?.config
-    ? Object.keys(permittedFileInfo?.config)
-    : [];
+  const fileTypes = routeConfig ? Object.keys(routeConfig) : [];
 
   const onDrop = useCallback(
-    (acceptedFiles: FileWithPath[]) => {
+    (acceptedFiles: any[]) => {
       setFiles([
         ...acceptedFiles.map((file) =>
           Object.assign(file, {

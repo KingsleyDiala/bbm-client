@@ -2,15 +2,18 @@
 type salutationOptionType = {
   value: string;
   name: string;
+  label?: string;
 }[];
 export const salutationOption: salutationOptionType = [
   {
     value: 'Herr',
     name: 'Herr',
+    label: 'Herr',
   },
   {
     value: 'Frau',
     name: 'Frau',
+    label: 'Frau',
   },
 ];
 
@@ -19,14 +22,17 @@ export const titleOption = [
   {
     value: 'Dr.',
     name: 'Dr.',
+    label: 'Dr.',
   },
   {
     value: 'Prof.',
     name: 'Prof.',
+    label: 'Prof.',
   },
   {
     value: 'Prof. Dr.',
     name: 'Prof. Dr.',
+    label: 'Prof. Dr.',
   },
 ];
 

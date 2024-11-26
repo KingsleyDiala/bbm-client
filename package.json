@@ -41,7 +41,7 @@
     "@react-types/shared": "^3.25.0",
     "@t3-oss/env-nextjs": "^0.7.3",
     "@tailwindcss/container-queries": "^0.1.1",
-    "@uploadthing/react": "^5.7.0",
+    "@uploadthing/react": "^7.1.1",
     "axios": "^1.7.5",
     "classnames": "^2.5.1",
     "clsx": "^2.1.1",
@@ -94,7 +94,7 @@
     "swiper": "^11.1.10",
     "tailwind-merge": "^2.5.2",
     "typescript": "5.2.2",
-    "uploadthing": "^5.7.4",
+    "uploadthing": "^7.3.0",
     "zod": "^3.23.8",
     "zustand": "^4.5.5"
   },
