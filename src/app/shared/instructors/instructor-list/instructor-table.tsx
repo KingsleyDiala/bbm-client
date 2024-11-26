@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -8,7 +8,6 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/instructors/instructor-list/columns';
 import useInstructorStore from 'store/fs-manager/instructors';
-import { invoiceData } from '@/data/invoice-data';
 import type { TInstructor } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
@@ -31,16 +30,6 @@ export default function InstructorTable() {
   const instructors = store.instructors;
   const loading = store.isInstructorLoading;
   const error = store.instructorError;
-
-  useEffect(() => {
-    if (instructors?.length > 0) {
-      instructors.forEach((instructor: any) => {
-        // Random number to 35
-        const random = Math.floor(Math.random() * 35 + 1);
-        instructor.avatar = invoiceData[random].avatar;
-      });
-    }
-  }, [loading]);
 
   if (loading) {
     return (
@@ -251,7 +240,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       store.updateInstructor(response.data);
       // Filter out the archived instructor from the list
       tableData.filter((instructor) => instructor.id !== id);
-      toast.success('Schüler erfolgreich archiviert');
+      toast.success('Lehrer erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des Schülers');
     }
@@ -267,9 +256,9 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       store.updateInstructor(response.data);
       // Remove the instructor from the list
       tableData.filter((instructor) => instructor.id !== id);
-      toast.success('Schüler erfolgreich wiederhergestellt');
+      toast.success('Fahrlehrer erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Schülers');
+      toast.error('Fehler beim Wiederherstellen des Fahrlehrers');
     }
   }, []);
 
@@ -281,9 +270,9 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       });
       store.removeInstructor(id);
       handleDelete(id);
-      toast.success('Schüler gelöscht');
+      toast.success('gelöscht');
     } catch (error) {
-      toast.error('Fehler beim Löschen des Schülers');
+      toast.error('Fehler bei der Löschung');
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

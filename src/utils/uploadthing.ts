@@ -1,10 +1,12 @@
-import { generateComponents } from '@uploadthing/react';
-export type { UploadFileResponse } from 'uploadthing/client';
-import { generateReactHelpers } from '@uploadthing/react/hooks';
+import {
+  UploadButton,
+  UploadDropzone,
+  Uploader,
+  generateReactHelpers,
+  generateUploadButton,
+} from '@uploadthing/react';
 import type { OurFileRouter } from '@/app/api/uploadthing/core';
+export { UploadButton, UploadDropzone, Uploader, generateUploadButton };
 
-export const { UploadButton, UploadDropzone, Uploader } =
-  generateComponents<OurFileRouter>();
-
-export const { useUploadThing, uploadFiles } =
+export const { useUploadThing, uploadFiles, createUpload } =
   generateReactHelpers<OurFileRouter>();

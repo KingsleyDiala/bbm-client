@@ -87,9 +87,11 @@ export default function TrainingInfoSection({
               options={classOptions}
               label="Klasse"
               name="classes"
+              withCheckBox
+              withChips
               value={value}
               onChange={onChange}
-              defaultSelectedKeys={value}
+              selectedKeys={value}
               // @ts-ignore
               errorMessage={
                 errors?.classes && (errors?.classes?.message as string)
@@ -110,9 +112,11 @@ export default function TrainingInfoSection({
             options={vehicleOptions}
             label="Fahrzeug"
             name="vehicles"
+            withCheckBox
+            withChips
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={value}
+            selectedKeys={value}
             errorMessage={errors?.vehicles?.message as string}
             returnType="array"
             multiple

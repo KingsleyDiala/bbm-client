@@ -43,14 +43,23 @@ export default function AutocompleteInput({
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
-      onInputChange={(value: string) => {
-        if (returnType === 'array') {
-          onInputChange([value]);
+      onSelectionChange={(value) => {
+        const index = value ? Number.parseInt(value as string) : null;
+        if (index) {
+          if (returnType === 'array') {
+            onInputChange([options[index].value]);
+          } else {
+            onInputChange(options[index].value);
+          }
         } else {
-          onInputChange(value);
+          if (returnType === 'array') {
+            onInputChange([]);
+          } else {
+            onInputChange('');
+          }
         }
       }}
-      selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
+      // selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
       autoComplete="none"

@@ -10,6 +10,7 @@ import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { TImage } from '@/data/api/helper/fahrschule/upload';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -40,6 +41,7 @@ export type TInstructor = {
   salutation: string;
   classes: TClass[];
   additional_info?: string;
+  image?: TImage;
 };
 
 export type TStudent = {

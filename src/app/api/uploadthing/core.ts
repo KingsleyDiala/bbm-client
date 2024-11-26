@@ -1,16 +1,30 @@
-// import { getServerSession } from 'next-auth/next';
+import { getServerSession } from 'next-auth/next';
 import { createUploadthing, type FileRouter } from 'uploadthing/next';
 // import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 
 const f = createUploadthing();
 
-// @ts-ignore
-const auth = (req: Request) => ({ id: 'fakeId' }); // Fake auth function
+// Authentication middleware
+const auth = async (_: Request) => {
+  const session = await getServerSession();
+
+  console.log(session);
+
+  if (!session || !session.user?.email) {
+    throw new Error('Unauthorized');
+  }
+
+  return { id: session.user.email };
+};
 
 // FileRouter for your app, can contain multiple FileRoutes
 export const ourFileRouter = {
   // Define as many FileRoutes as you like, each with a unique routeSlug
-  avatar: f({ image: { maxFileSize: '4MB' } })
+  avatar: f({ image: { maxFileSize: '4MB', maxFileCount: 4 } })
+    .middleware(({ req }) => auth(req))
+    .onUploadComplete((data) => console.log('file', data)),
+
+  profilePic: f({ image: { maxFileSize: '4MB', maxFileCount: 16 } })
     .middleware(({ req }) => auth(req))
     .onUploadComplete((data) => console.log('file', data)),
 

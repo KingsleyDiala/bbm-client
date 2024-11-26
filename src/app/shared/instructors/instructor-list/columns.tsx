@@ -155,10 +155,10 @@ export const getColumns = ({
     width: 350,
     hidden: 'instructor',
     onHeaderCell: () => onHeaderCellClick('first_name'),
-    render: (_: string, row: any) => {
+    render: (_: string, row: TInstructor) => {
       return (
         <AvatarCard
-          src={row.avatar}
+          src={row.image?.url ?? ''}
           name={row.first_name + ' ' + row.last_name}
           description={`${row.email}`}
           // Render badge if created within the last 5 days

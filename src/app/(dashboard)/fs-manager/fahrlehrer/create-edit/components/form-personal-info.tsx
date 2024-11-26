@@ -72,8 +72,8 @@ export default function PersonalInfoSection({
             options={salutationOption}
             value={value}
             onChange={onChange}
-            label="Anrede"
-            defaultSelectedKeys={[value]}
+            label="Anrede *"
+            selectedKeys={[value]}
             errorMessage={errors?.salutation?.message as string}
             className="col-span-[1/2]"
           />
@@ -81,24 +81,24 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="Vorname"
+        label="Vorname *"
         placeholder="Vorname"
         {...register('first_name')}
         error={errors.first_name?.message as string}
         autoFocus
-        autoComplete="off"
+        autoComplete="none"
       />
 
       <Input
-        autoComplete="off"
-        label="Nachname"
+        autoComplete="none"
+        label="Nachname *"
         placeholder="Nachname"
         {...register('last_name')}
         error={errors.last_name?.message as string}
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Mittlerer Name"
         placeholder="Mittlerer Name"
         {...register('middle_name')}
@@ -107,8 +107,9 @@ export default function PersonalInfoSection({
       />
 
       <Input
+        autoComplete="none"
         label="E-Mail"
-        placeholder="E-Mail"
+        placeholder="E-Mail *"
         {...register('email')}
         error={errors.email?.message as string}
       />
@@ -118,7 +119,7 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { value, onChange } }) => (
           <PhoneNumber
-            label="Telefonnummer"
+            label="Telefonnummer *"
             country="de"
             value={value}
             onChange={onChange}
@@ -129,25 +130,26 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Straße"
-        placeholder="Straße"
+        placeholder="Straße *"
         {...register('address')}
         error={errors.address?.message as string}
       />
 
       <Input
+        autoComplete="none"
         label="Postleitzahl"
-        placeholder="Postleitzahl"
+        placeholder="Postleitzahl *"
         {...register('postcode')}
         type="number"
         error={errors.postcode?.message as string}
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Stadt"
-        placeholder="Stadt"
+        placeholder="Stadt *"
         {...register('city')}
         error={errors.city?.message as string}
         className="col-span-full"
@@ -162,8 +164,8 @@ export default function PersonalInfoSection({
             options={countriesOptions}
             value={value}
             onInputChange={onChange}
-            label="Land"
-            selectedKey={value}
+            label="Land *"
+            defaultInputValue={value}
             errorMessage={errors?.country?.message as string}
             returnType="string"
           />
@@ -178,7 +180,7 @@ export default function PersonalInfoSection({
             <DatePicker
               locale={'de'}
               selected={value}
-              inputProps={{ label: 'Geburtsdatum' }}
+              inputProps={{ label: 'Geburtsdatum *' }}
               placeholderText="Datum auswählen"
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
