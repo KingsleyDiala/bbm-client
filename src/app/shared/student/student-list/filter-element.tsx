@@ -262,7 +262,7 @@ export default function FilterElement({
         selectedKeys={filters['instructor']?.value}
         disabled={!instructorStore.instructors.length}
         options={instructorOptions}
-        onChange={(e) => updateFilter('instructor', e, 'array')}
+        onChange={(e) => updateFilter('instructor', e as any[], 'array')}
         {...(isMediumScreen && {
           label: 'Fahrlehrer',
           labelClassName: 'font-medium text-gray-700',
@@ -281,7 +281,7 @@ export default function FilterElement({
         selectedKeys={filters['branch']?.value}
         disabled={!branchStore.branches.length}
         options={branchOptions}
-        onChange={(e) => updateFilter('branch', e, 'array')}
+        onChange={(e) => updateFilter('branch', e as any[], 'array')}
         {...(isMediumScreen && {
           label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
@@ -300,7 +300,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['class']?.value}
         selectedKeys={filters['class']?.value}
-        onChange={(e) => updateFilter('class', e, 'array')}
+        onChange={(e) => updateFilter('class', e as any[], 'array')}
         {...(isMediumScreen && {
           label: 'Klasse',
           labelClassName: 'font-medium text-gray-700',
@@ -317,7 +317,7 @@ export default function FilterElement({
         options={statusOptions}
         selectedKeys={filters['status']?.value}
         value={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e, 'array')}
+        onChange={(e) => updateFilter('status', e as any[], 'array')}
         selectionMode="multiple"
         {...(isMediumScreen && {
           label: 'Status',
@@ -340,7 +340,7 @@ export default function FilterElement({
         returnType="array"
         value={filters['priceList']?.value}
         selectedKeys={filters['priceList']?.value}
-        onChange={(e) => updateFilter('priceList', e, 'array')}
+        onChange={(e) => updateFilter('priceList', e as any[], 'array')}
         {...(isMediumScreen && {
           label: 'Preisliste',
           labelClassName: 'font-medium text-gray-700',
@@ -360,7 +360,9 @@ export default function FilterElement({
         disabled={!benefactorStore.benefactors.length}
         options={benefactorOptions}
         selectedKeys={filters['benefactors']?.value}
-        onChange={(e) => updateFilter('benefactor', e, 'array')}
+        onChange={(e) =>
+          updateFilter('benefactor', e as string | any[], 'array')
+        }
         {...(isMediumScreen && {
           label: 'Kostenträger',
           labelClassName: 'font-medium text-gray-700',
@@ -381,7 +383,7 @@ export default function FilterElement({
         returnType="array"
         value={filters['course']?.value}
         selectedKeys={filters['course']?.value}
-        onChange={(e) => updateFilter('course', e, 'array')}
+        onChange={(e) => updateFilter('course', e as any[], 'array')}
         {...(isMediumScreen && {
           label: 'Kurse',
           labelClassName: 'font-medium text-gray-700',

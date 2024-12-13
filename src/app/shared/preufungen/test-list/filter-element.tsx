@@ -135,7 +135,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['testCenter']?.value}
         selectedKeys={filters['testCenter']?.value}
-        onChange={(e) => updateFilter('testCenter', e, 'array')}
+        onChange={(e) => updateFilter('testCenter', e as any[], 'array')}
         className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
           label: 'Prüfungsort',
@@ -154,7 +154,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['type']?.value}
         selectedKeys={filters['type']?.value}
-        onChange={(e) => updateFilter('type', e, 'array')}
+        onChange={(e) => updateFilter('type', e as any[], 'array')}
         className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
           label: 'Prüfungsart',
@@ -173,7 +173,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['status']?.value}
         selectedKeys={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e, 'array')}
+        onChange={(e) => updateFilter('status', e as any[], 'array')}
         className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
           label: 'Status',

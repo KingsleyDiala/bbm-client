@@ -168,7 +168,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['status']?.value}
         selectedKeys={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e, 'array')}
+        onChange={(e) => updateFilter('status', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Status',
@@ -187,7 +187,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['class']?.value}
         selectedKeys={filters['class']?.value}
-        onChange={(e) => updateFilter('class', e, 'array')}
+        onChange={(e) => updateFilter('class', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Klasse',

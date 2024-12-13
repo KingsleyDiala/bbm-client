@@ -34,11 +34,14 @@ import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
+import { isEmpty } from 'lodash';
+import useBenefactorStore from 'store/fs-manager/benefactors';
+import { TStudent } from 'store/fs-manager/types';
 
 // View component Props
 interface IView {
   className?: string;
-  student?: any;
+  student?: TStudent;
 }
 
 // Modal View Component
@@ -54,10 +57,14 @@ const View = ({ student, className }: IView) => {
   const tuvStore = useTuvStore();
   const trainingCourseStore = useTrainingCourseStore();
   const instructorStore = useInstructorStore();
+  const benefactorStore = useBenefactorStore();
+
+  // @ts-ignore
+  const defaultValue = defaultValues(student);
 
   const methods = useForm<CreateStudentInput>({
     resolver: zodResolver(studentFormSchema),
-    defaultValues: defaultValues(student),
+    defaultValues: defaultValue,
   });
 
   // Submit form data to create a new student
@@ -66,8 +73,6 @@ const View = ({ student, className }: IView) => {
     try {
       if (student) {
         // Update student
-
-        const defaultValue = defaultValues(student);
 
         // Changed input data
         let updates: Partial<CreateStudentInput> = compareObjects(
@@ -104,11 +109,6 @@ const View = ({ student, className }: IView) => {
         // @ts-ignore
         updates = { ...updates, id: student.id };
 
-        // remove value from data temporarily
-        delete updates?.image_id;
-        // @ts-ignore
-        delete updates?.branch;
-
         // Update student in the database
         // @ts-ignore
         const response = await studentsApi.update(updates);
@@ -126,17 +126,16 @@ const View = ({ student, className }: IView) => {
           branch_id: data?.branch,
           registration_date: new Date(data?.registration_date).toISOString(),
         };
-        // remove value from data temporarily
-        delete payload.image_id;
+
         // @ts-ignore
-        delete payload.branch;
+        payload.branch && delete payload.branch;
 
         const response = await studentsApi.create(payload);
 
         studentStore.addStudent(response.data);
 
         router.push(routes.fsManager.fahrschueler.details(response.data.id));
-        toast.success('Schüler erfolgreich registriert');
+        toast.success('Schüler erfolgreich angelegt');
       }
     } catch (error) {
       toast.error('Fehler beim Erstellen des Schülers');
@@ -201,16 +200,28 @@ const View = ({ student, className }: IView) => {
     }
   );
 
+  // Fetch benefactor
+  const { refetch: refreshBenefactor } = useQuery(
+    'instructor',
+    instructorApi.getAll,
+    {
+      onSuccess: (data) => instructorStore.setInstructor(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
+
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
     setLoading(true);
     // Fetch data from the server on component mount if the data is not already in the store
-    !branchStore.branches.length && refreshBranches();
-    !classStore.classes.length && refreshClasses();
-    !paymentMethodStore.paymentMethods.length && refreshPaymentMethods();
-    !tuvStore.tuvs.length && refreshTuvs();
-    !trainingCourseStore.courses.length && refreshTrainingCourse();
-    !instructorStore.instructors.length && refreshInstructor();
+    isEmpty(branchStore.branches) && refreshBranches();
+    isEmpty(classStore.classes) && refreshClasses();
+    isEmpty(paymentMethodStore.paymentMethods) && refreshPaymentMethods();
+    isEmpty(tuvStore.tuvs) && refreshTuvs();
+    isEmpty(trainingCourseStore.courses) && refreshTrainingCourse();
+    isEmpty(instructorStore.instructors) && refreshInstructor();
+    isEmpty(benefactorStore.benefactors) && refreshBenefactor();
     setLoading(false);
   }, []);
 

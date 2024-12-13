@@ -132,7 +132,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['class']?.value}
         selectedKeys={filters['class']?.value}
-        onChange={(e) => updateFilter('class', e, 'array')}
+        onChange={(e) => updateFilter('class', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Klasse',
@@ -151,7 +151,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['transmission']?.value}
         selectedKeys={filters['transmission']?.value}
-        onChange={(e) => updateFilter('transmission', e, 'array')}
+        onChange={(e) => updateFilter('transmission', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Getriebe',
@@ -171,7 +171,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['instructor']?.value}
         selectedKeys={filters['instructor']?.value}
-        onChange={(e) => updateFilter('instructor', e, 'array')}
+        onChange={(e) => updateFilter('instructor', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Fahrlehrer',
@@ -191,7 +191,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['status']?.value}
         selectedKeys={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e, 'array')}
+        onChange={(e) => updateFilter('status', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Status',

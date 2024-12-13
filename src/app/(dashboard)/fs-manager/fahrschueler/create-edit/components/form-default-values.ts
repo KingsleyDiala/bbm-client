@@ -23,7 +23,7 @@ export function defaultValues(
     place_of_birth: student?.place_of_birth ?? '',
     language: student?.language ?? '',
     extra_personal_info: student?.extra_personal_info ?? '',
-
+    citizenship: student?.citizenship ?? '',
     // Training Info
     branch: student?.branch_id ?? '',
     registration_date: student?.registration_date
@@ -33,7 +33,7 @@ export function defaultValues(
     issue_type: student?.issue_type ?? '',
     courses: student?.courses?.map((item) => item.id) ?? [],
     // @ts-ignore
-    price_list: student?.price_list ?? '',
+    price_list_id: student?.price_list_id ?? null,
     payment_methods: student?.payment_methods.map((item) => item.id) ?? [],
     benefactors: student?.benefactors?.map((item) => item?.id) ?? [],
     driving_instructors:
@@ -45,7 +45,7 @@ export function defaultValues(
     test_center: student?.test_center ?? '',
     tuvs: student?.tuvs?.map((item) => item.id) ?? [],
     visual_aid: student?.visual_aid ?? false,
-    image_id: student?.image_id ?? '',
+    image_id: student?.image_id ?? null,
     extra_training_info: student?.extra_training_info ?? '',
   };
 }
