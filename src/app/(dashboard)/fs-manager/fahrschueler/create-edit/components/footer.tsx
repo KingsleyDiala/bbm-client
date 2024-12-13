@@ -35,7 +35,6 @@ export default function StudentCreateFooter({ isLoading }: FooterProps) {
           )}
           isLoading={isSubmitting || isLoading}
           type="submit"
-          disabled={!isDisabled}
         >
           Speichern
         </Button>

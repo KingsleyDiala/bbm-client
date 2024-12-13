@@ -1,4 +1,3 @@
-
 import { CreateStudentInput } from '@/utils/validators/create-student.schema';
 
 export function defaultValues(student?: CreateStudentInput) {
@@ -15,9 +14,7 @@ export function defaultValues(student?: CreateStudentInput) {
     postcode: student?.postcode ?? undefined,
     city: student?.city ?? '',
     country: student?.country ?? '',
-    birthday: student?.birthday
-      ? new Date(student.birthday)
-      : undefined,
+    birthday: student?.birthday ? new Date(student.birthday) : undefined,
     placeOfBirth: student?.place_of_birth ?? '',
     language: student?.language ?? '',
     extraPersonalInfo: student?.extra_personal_info ?? '',
@@ -30,7 +27,7 @@ export function defaultValues(student?: CreateStudentInput) {
     class: student?.classes ?? '',
     issueType: student?.issue_type ?? '',
     course: student?.courses ?? '',
-    priceList: student?.price_list ?? '',
+    priceList: student?.price_list_id ?? '',
     paymentMethod: student?.payment_methods ?? '',
     costBearer: student?.benefactors ?? '',
     drivingInstructor: student?.driving_instructors ?? '',

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -8,7 +8,6 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
-import { invoiceData } from '@/data/invoice-data';
 import type { TStudent } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
@@ -31,16 +30,6 @@ export default function StudentsTable() {
   const students = store.students;
   const loading = store.isStudentLoading;
   const error = store.studentError;
-
-  useEffect(() => {
-    if (students?.length > 0) {
-      students.forEach((student: any) => {
-        // Random number to 35
-        const random = Math.floor(Math.random() * 35 + 1);
-        student.avatar = invoiceData[random].avatar;
-      });
-    }
-  }, [loading]);
 
   if (loading) {
     return (

@@ -6,6 +6,8 @@ import { routes } from '@/config/routes';
 import View from './components/container';
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
+import { TStudent } from 'store/fs-manager/types';
+import { isEmpty } from 'lodash';
 
 const CreateStudentModal: React.FC = () => {
   const { openModal } = useCustomModal();
@@ -30,7 +32,7 @@ const CreateStudentModal: React.FC = () => {
     studentStore.setStudents(students.data);
     // Open the modal with the student data
     openModal({
-      view: <View student={studentStore?.getStudent(id)} />,
+      view: <View student={studentStore?.getStudent(id) as TStudent} />,
       size: '5xl',
       className: 'max-w-[1600px]',
       isDismissible: false,
@@ -66,9 +68,9 @@ const CreateStudentModal: React.FC = () => {
         isDismissible: false,
       });
     } else if (shouldOpenEditForm) {
-      if (studentStore.students) {
+      if (!isEmpty(studentStore.students)) {
         openModal({
-          view: <View student={studentStore?.getStudent(id)} />,
+          view: <View student={studentStore?.getStudent(id) as TStudent} />,
           size: '5xl',
           className: 'max-w-[1600px]',
           isDismissible: false,

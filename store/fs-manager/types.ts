@@ -64,7 +64,7 @@ export type TStudent = {
   title?: string;
   issue_type: string;
   price_list?: TPriceList;
-  price_list_id: string;
+  price_list_id: number;
   language?: string;
   citizenship?: string;
   country?: string;
@@ -95,8 +95,8 @@ export type TStudent = {
   classes?: TClass[];
   created_at: Date;
   archived_at?: Date;
-  images?: Image;
-  image_id?: string;
+  image?: TImage;
+  image_id?: number;
   courses?: TTrainingCourse[];
   class: string;
 };
@@ -115,10 +115,6 @@ type Invoice = {
 
 export type TTrainingAppointment = {
   // Define the properties of the TTrainingAppointment type if not already defined
-};
-
-type Image = {
-  // Define the properties of the Image type if not already defined
 };
 
 type TVehicle = {

@@ -29,6 +29,7 @@ export const messages = {
   cityIsRequired: 'Stadt ist erforderlich',
   stateIsRequired: 'State is required',
   countryIsRequired: 'Land ist erforderlich',
+  citizenshipIsRequired: 'Staatsbürgerschaft ist erforderlich',
   addressLineOneRequired: 'Adresszeile 1 ist erforderlich',
   zipCodeRequired: 'Postleitzahl ist erforderlich',
   cardHolderNameIsRequired: 'Card holder name is required',

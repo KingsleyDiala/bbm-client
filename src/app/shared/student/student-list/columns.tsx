@@ -181,14 +181,14 @@ export const getColumns = ({
     width: 350,
     hidden: 'student',
     onHeaderCell: () => onHeaderCellClick('first_name'),
-    render: (_: string, row: any) => (
+    render: (_: string, row: TStudent) => (
       <AvatarCard
-        src={row.avatar}
+        src={row.image?.url}
         name={row.first_name + ' ' + row.last_name}
         description={`${row.email}`}
         // Render badge if created within the last 5 days
         badge={
-          new Date(row.registration_date) >
+          new Date(row.created_at) >
             new Date(Date.now() - 120 * 60 * 60 * 1000) && GetStatusBadge('Neu')
         }
       />

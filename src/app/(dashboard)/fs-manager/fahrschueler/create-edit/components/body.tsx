@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
@@ -22,6 +22,10 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
+import useBenefactorStore from 'store/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
+import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 
 const CreateStudentBody = () => {
   const branchStore = useBranchStore();
@@ -30,8 +34,8 @@ const CreateStudentBody = () => {
   const tuvStore = useTuvStore();
   const trainingCourseStore = useTrainingCourseStore();
   const instructorStore = useInstructorStore();
-  // @ts-ignore
-  const [benefactor, setBenefactor] = useState('');
+  const benefactorStore = useBenefactorStore();
+  const priceListStore = usePriceListStore();
 
   // Fetch data
   const { data, isLoading, error, refetch } = useQuery(
@@ -57,6 +61,12 @@ const CreateStudentBody = () => {
         const courses = trainingCourseStore.courses.length
           ? trainingCourseStore.courses
           : (await trainingCourseApi.getAll()).data;
+        const benefactors = benefactorStore.benefactors.length
+          ? benefactorStore.benefactors
+          : (await benefactorApi.getAll()).data;
+        const priceLists = priceListStore.priceLists.length
+          ? priceListStore.priceLists
+          : (await priceListApi.getAll()).data;
         return {
           countries,
           instructors,
@@ -65,6 +75,8 @@ const CreateStudentBody = () => {
           paymentMethods,
           tuvs,
           courses,
+          benefactors,
+          priceLists,
         };
       },
       retry: 3,
@@ -106,9 +118,11 @@ const CreateStudentBody = () => {
             data.courses &&
             data.instructors &&
             data.paymentMethods &&
+            data.benefactors &&
+            data.priceLists &&
             data.tuvs && (
               <TrainingInfoSection
-                setBenefactor={setBenefactor}
+                priceList={data.priceLists}
                 courses={data.courses}
                 className="pt-9"
                 classes={data.classes}
@@ -116,6 +130,7 @@ const CreateStudentBody = () => {
                 instructors={data.instructors}
                 paymentMethods={data.paymentMethods}
                 tuvs={data.tuvs}
+                benefactors={data.benefactors}
               />
             )}
         </div>

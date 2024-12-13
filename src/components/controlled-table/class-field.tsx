@@ -56,7 +56,9 @@ const ClassField: React.FC<IClassField> = ({
           );
           const query = selectedClasses.map((item) => item?.name);
           props.setSelectedClass(
-            props.classOptions.filter((item) => value.includes(item.value))
+            props.classOptions.filter((item) =>
+              (value as string[]).includes(item.value)
+            )
           );
           props.updateFilter('class', query, 'array');
         }}

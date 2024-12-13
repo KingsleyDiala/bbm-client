@@ -98,7 +98,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['branch']?.value}
         selectedKeys={filters['branch']?.value}
-        onChange={(e) => updateFilter('branch', e, 'array')}
+        onChange={(e) => updateFilter('branch', e as any[], 'array')}
         className="w-fit min-w-[300px]"
         {...(isMediumScreen && {
           label: 'Filiale',

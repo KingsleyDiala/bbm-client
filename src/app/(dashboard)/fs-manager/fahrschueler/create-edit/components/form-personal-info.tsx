@@ -60,9 +60,7 @@ export default function PersonalInfoSection({
     if (selectedStreet) {
       setValue('postcode', selectedStreet.postcode);
       setValue('city', selectedStreet.place);
-    } else {
-      setValue('post_code', '');
-      setValue('city', '');
+      setValue('country', selectedStreet.country);
     }
   }, [selectedStreet]);
 
@@ -128,11 +126,11 @@ export default function PersonalInfoSection({
         placeholder="Vorname"
         {...register('first_name')}
         error={errors.first_name?.message as string}
-        autoComplete="off"
+        autoComplete="none"
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Nachname *"
         placeholder="Nachname"
         {...register('last_name')}
@@ -140,7 +138,7 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Mittlerer Name"
         placeholder="Mittlerer Name"
         {...register('middle_name')}
@@ -149,6 +147,7 @@ export default function PersonalInfoSection({
       />
 
       <Input
+        autoComplete="none"
         label="E-Mail *"
         placeholder="E-Mail"
         {...register('email')}
@@ -194,19 +193,28 @@ export default function PersonalInfoSection({
         autoComplete="none"
         label="Postleitzahl *"
         readOnly
-        placeholder="Postleitzahl eingeben"
+        placeholder="Postleitzahl"
         {...register('postcode')}
         type="number"
         error={errors.postcode?.message as string}
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Stadt *"
         readOnly
-        placeholder="Stadt eingeben"
+        placeholder="Stadt"
         {...register('city')}
         error={errors.city?.message as string}
+      />
+
+      <Input
+        autoComplete="none"
+        label="Land *"
+        readOnly
+        placeholder="Land"
+        {...register('country')}
+        error={errors.country?.message as string}
       />
 
       <Controller
@@ -239,7 +247,7 @@ export default function PersonalInfoSection({
 
       <Input
         label="Geburtsort *"
-        autoComplete="off"
+        autoComplete="none"
         placeholder="Geburtsort eingegeben"
         {...register('place_of_birth')}
         error={errors.place_of_birth?.message as string}
@@ -256,7 +264,7 @@ export default function PersonalInfoSection({
               value={value}
               onInputChange={onChange}
               label="Sprache *"
-              selectedKey={value}
+              defaultInputValue={value}
               errorMessage={errors?.language?.message as string}
               returnType="string"
             />
@@ -265,17 +273,17 @@ export default function PersonalInfoSection({
       />
 
       <Controller
-        name="country"
+        name="citizenship"
         control={control}
         render={({ field: { onChange, value } }) => (
           <AutoComplete
-            name="country"
+            name="citizenship"
             options={countriesOptions}
             value={value}
             onInputChange={onChange}
             label="Staatsbürgerschaft *"
-            selectedKey={value}
-            errorMessage={errors?.country?.message as string}
+            defaultInputValue={value}
+            errorMessage={errors?.citizenship?.message as string}
             returnType="string"
           />
         )}

@@ -13,7 +13,8 @@ import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
 import { Checkbox } from 'rizzui';
-import { useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
+import { isEmpty } from 'lodash';
 
 export interface SelectProps
   extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
@@ -22,16 +23,16 @@ export interface SelectProps
   name: string;
   errorMessage?: any;
   value: string | string[];
-  onChange: (value: string | string[]) => void;
+  onChange: (value: string | string[] | number | number[]) => void;
   placeholder?: string;
   variant?: 'bordered' | 'flat' | 'faded' | 'underlined' | undefined;
   radius?: 'none' | 'sm' | 'md' | 'lg' | 'full' | undefined;
   labelPlacement?: 'outside' | 'outside-left' | 'inside' | undefined;
   className?: string;
-  returnType?: 'string' | 'array';
+  returnType?: 'string' | 'array' | 'number' | 'arrayOfNumbers';
   scrollShadow?: boolean;
   withSection?: boolean;
-  defaultSelectedKeys?: string[];
+  defaultSelectedKeys?: string[] | number[];
   withChips?: boolean;
   wrap?: boolean;
   withCheckBox?: boolean;
@@ -60,10 +61,7 @@ const optionClasses = {
 
 export default function Select({
   options,
-  label,
-  name,
   errorMessage,
-  value,
   onChange,
   placeholder = 'Auswählen',
   variant = 'bordered',
@@ -81,46 +79,130 @@ export default function Select({
 }: SelectProps) {
   // Conditional type for selectedKeys based on ReturnType
   type SelectedKeysType<T extends SelectProps['returnType']> =
-    T extends 'string' ? string | number : (string | number)[];
+    T extends 'string' ? string : string[];
 
   const [selectedKeys, setSelectedKeys] = useState<
     SelectedKeysType<typeof returnType>
-  >(returnType === 'array' ? [] : '');
+  >([]);
 
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
 
   useEffect(() => {
-    if (typeof value === 'string') {
-      return;
-    } else {
-      if (!value?.length) setSelectedKeys([]);
+    if (typeof props.value === 'string') {
+      return; // Do nothing for string values
     }
-  }, [value]);
+    if (Array.isArray(props.value) && isEmpty(props.value)) {
+      setSelectedKeys([]);
+    }
+  }, [props.value]);
 
+  // Converts array of number to array of string
+  // Or converts number into string to avoid errors
+  useEffect(() => {
+    if (!selectedKeys) {
+      setSelectedKeys([]);
+    }
+    if (returnType === 'number' && typeof props.selectedKeys === 'number') {
+      setSelectedKeys([(props.selectedKeys as number).toString()]);
+    } else if (
+      returnType === 'arrayOfNumbers' &&
+      Array.isArray(props.selectedKeys)
+    ) {
+      setSelectedKeys((props.selectedKeys as number[]).map(String));
+    } else if (
+      returnType === 'number' &&
+      props.selectedKeys &&
+      typeof props.selectedKeys !== 'number'
+    ) {
+      console.warn(
+        `${
+          props.label ?? props.name
+        }: Selected key must be of type number because return type is number`
+      );
+    } else if (
+      returnType === 'arrayOfNumbers' &&
+      props.selectedKeys &&
+      Array.isArray(props.selectedKeys) &&
+      !props.selectedKeys.every((item) => typeof item === 'number')
+    ) {
+      console.warn(
+        `${
+          props.label ?? props.name
+        }: Selected keys must be of type array of numbers because return type is array of numbers`
+      );
+    }
+  }, [props.selectedKeys]);
+
+  if (options && isEmpty(options) && !isEmpty(selectedKeys)) {
+    return <SelectLoader label={props.label} />;
+  }
+
+  // Warn if defaultSelectedKeys is not an array
+  if (defaultSelectedKeys && !Array.isArray(defaultSelectedKeys)) {
+    console.warn(
+      `${props.label ?? props.name}: defaultSelectedKeys must be of type array`
+    );
+  }
+
+  // Render loader if defaultSelectedKeys has invalid states
   if (
-    defaultSelectedKeys?.length ||
-    ((props?.selectedKeys as string[])?.length && !options?.length)
+    defaultSelectedKeys &&
+    !isEmpty(defaultSelectedKeys) &&
+    (isEmpty(options) || defaultSelectedKeys.length > options.length)
   ) {
-    return <SelectLoader />;
+    return <SelectLoader label={props.label} />;
   }
 
-  if (!options) {
-    return <SelectLoader />;
+  // Render loader if props.selectedKeys has invalid states
+  if (
+    props.selectedKeys &&
+    ((Array.isArray(props.selectedKeys) &&
+      !isEmpty(props.selectedKeys) &&
+      (isEmpty(options) || props.selectedKeys.length > options.length)) ||
+      (!Array.isArray(props.selectedKeys) && isEmpty(options)))
+  ) {
+    return <SelectLoader label={props.label} />;
   }
+
+  const handleOnChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    let parsedValue;
+    const rawValue = e.target.value;
+
+    switch (returnType) {
+      case 'array':
+        parsedValue = rawValue.split(',');
+        setSelectedKeys(rawValue.split(','));
+        break;
+      case 'string':
+        parsedValue = rawValue;
+        setSelectedKeys([rawValue]);
+        break;
+      case 'number':
+        parsedValue = parseInt(rawValue, 10);
+        setSelectedKeys([rawValue]);
+        break;
+      case 'arrayOfNumbers':
+        parsedValue = rawValue
+          .split(',')
+          .map(Number)
+          .filter((num) => !isNaN(num));
+        setSelectedKeys(rawValue.split(','));
+        break;
+      default:
+        parsedValue = rawValue;
+    }
+    onChange(parsedValue);
+  };
 
   return (
     <NextUiSelect
       {...props}
-      // @ts-ignore
-      defaultSelectedKeys={
-        defaultSelectedKeys && defaultSelectedKeys[0] ? defaultSelectedKeys : []
-      }
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
       selectorIcon={<HiOutlineSelector />}
-      className={`w-w-fit ${className}`}
+      className={`${className}`}
       classNames={{
         label: '!text-gray-600  z-auto',
         base: 'h-fit-content text-gray-600',
@@ -145,23 +227,15 @@ export default function Select({
           title: 'dark:text-gray-650',
         },
       }}
-      value={value}
       labelPlacement={labelPlacement}
-      label={label}
-      onChange={(e) => {
-        if (returnType === 'array') {
-          setSelectedKeys(e.target.value.split(','));
-          onChange(e.target.value.split(','));
-        } else {
-          setSelectedKeys(e.target.value);
-          onChange(e.target.value);
-        }
-      }}
+      onChange={handleOnChange}
+      defaultSelectedKeys={defaultSelectedKeys}
       placeholder={placeholder}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
       variant={variant}
       radius={radius}
+      selectedKeys={selectedKeys}
       disabledKeys={['not-found']}
       {...(withChips && {
         renderValue: (items: SelectedItems<any>) => {
@@ -225,26 +299,82 @@ export default function Select({
                         onChange={(e) => {
                           if (e.target.checked) {
                             // Unchecked
-                            if (returnType === 'array') {
-                              setSelectedKeys((prev) =>
-                                (prev as []).filter((x) => x !== option.value)
-                              );
-                              onChange(selectedKeys as any);
-                            } else {
-                              setSelectedKeys('' as string | number);
-                              onChange(selectedKeys as any);
+                            switch (returnType) {
+                              case 'array':
+                                const arrString: string[] = [
+                                  ...(selectedKeys as string[]).filter(
+                                    (x) => x == option.value
+                                  ),
+                                  option.value as string,
+                                ];
+                                onChange(arrString);
+                                setSelectedKeys(arrString);
+                                break;
+                              case 'string':
+                                setSelectedKeys([option.value as string]);
+                                onChange(option.value as string);
+                                break;
+                              case 'number':
+                                setSelectedKeys([option.value.toString()]);
+                                onChange(
+                                  Number.parseInt(option.value as string)
+                                );
+                                break;
+                              case 'arrayOfNumbers':
+                                const val: number[] = [
+                                  ...(selectedKeys as string[])
+                                    .filter((x) => x == option.value)
+                                    .map((x) => Number.parseInt(x)),
+                                  Number.parseInt(option.value as string),
+                                ];
+                                val.push(
+                                  Number.parseInt(option.value as string)
+                                );
+                                onChange(val);
+                                setSelectedKeys((prev: any) => [
+                                  ...prev,
+                                  option.value.toString(),
+                                ]);
+                                break;
+                              default:
                             }
                           } else {
                             // Checked
-                            if (returnType === 'array') {
-                              setSelectedKeys((prev: any) => [
-                                ...prev,
-                                option.value,
-                              ]);
-                              onChange(selectedKeys as string[]);
-                            } else {
-                              setSelectedKeys(option.value);
-                              onChange(selectedKeys as any);
+                            switch (returnType) {
+                              case 'array':
+                                onChange([
+                                  ...(selectedKeys as string[]),
+                                  option.value as string,
+                                ]);
+                                setSelectedKeys((prev: any) => [
+                                  ...prev,
+                                  option.value,
+                                ]);
+                                break;
+                              case 'string':
+                                setSelectedKeys([option.value as string]);
+                                onChange(option.value as string);
+                                break;
+                              case 'number':
+                                setSelectedKeys([option.value.toString()]);
+                                onChange(
+                                  Number.parseInt(option.value as string)
+                                );
+                                break;
+                              case 'arrayOfNumbers':
+                                const val: number[] = [
+                                  ...(selectedKeys as string[]).map((x) =>
+                                    Number.parseInt(x)
+                                  ),
+                                  Number.parseInt(option.value as string),
+                                ];
+                                onChange(val);
+                                setSelectedKeys((prev: any) => [
+                                  ...prev,
+                                  option.value.toString(),
+                                ]);
+                                break;
+                              default:
                             }
                           }
                         }}
@@ -254,7 +384,7 @@ export default function Select({
                   key={option.value}
                   value={option.value}
                 >
-                  {option.name}
+                  {option.name ?? option.label}
                 </SelectItem>
               ))}
             </SelectSection>
@@ -279,26 +409,76 @@ export default function Select({
                     onChange={(e) => {
                       if (e.target.checked) {
                         // Unchecked
-                        if (returnType === 'array') {
-                          setSelectedKeys((prev) =>
-                            (prev as []).filter((x) => x !== option.value)
-                          );
-                          onChange(selectedKeys as any);
-                        } else {
-                          setSelectedKeys('' as string | number);
-                          onChange(selectedKeys as any);
+                        switch (returnType) {
+                          case 'array':
+                            const arrString: string[] = [
+                              ...(selectedKeys as string[]).filter(
+                                (x) => x == option.value
+                              ),
+                              option.value as string,
+                            ];
+                            onChange(arrString);
+                            setSelectedKeys(arrString);
+                            break;
+                          case 'string':
+                            setSelectedKeys([option.value as string]);
+                            onChange(option.value as string);
+                            break;
+                          case 'number':
+                            setSelectedKeys([option.value.toString()]);
+                            onChange(Number.parseInt(option.value as string));
+                            break;
+                          case 'arrayOfNumbers':
+                            const val: number[] = [
+                              ...(selectedKeys as string[])
+                                .filter((x) => x == option.value)
+                                .map((x) => Number.parseInt(x)),
+                              Number.parseInt(option.value as string),
+                            ];
+                            val.push(Number.parseInt(option.value as string));
+                            onChange(val);
+                            setSelectedKeys((prev: any) => [
+                              ...prev,
+                              option.value.toString(),
+                            ]);
+                            break;
+                          default:
                         }
                       } else {
                         // Checked
-                        if (returnType === 'array') {
-                          setSelectedKeys((prev: any) => [
-                            ...prev,
-                            option.value,
-                          ]);
-                          onChange(selectedKeys as string[]);
-                        } else {
-                          setSelectedKeys(option.value);
-                          onChange(selectedKeys as any);
+                        switch (returnType) {
+                          case 'array':
+                            onChange([
+                              ...(selectedKeys as string[]),
+                              option.value as string,
+                            ]);
+                            setSelectedKeys((prev: any) => [
+                              ...prev,
+                              option.value,
+                            ]);
+                            break;
+                          case 'string':
+                            setSelectedKeys([option.value as string]);
+                            onChange(option.value as string);
+                            break;
+                          case 'number':
+                            setSelectedKeys([option.value.toString()]);
+                            onChange(Number.parseInt(option.value as string));
+                            break;
+                          case 'arrayOfNumbers':
+                            const val: number[] = [
+                              ...(selectedKeys as string[]).map((x) =>
+                                Number.parseInt(x)
+                              ),
+                              Number.parseInt(option.value as string),
+                            ];
+                            onChange(val);
+                            setSelectedKeys((prev: any) => [
+                              ...prev,
+                              option.value.toString(),
+                            ]);
+                            break;
+                          default:
                         }
                       }
                     }}
@@ -306,7 +486,9 @@ export default function Select({
                 ),
               })}
             >
-              <div className="flex items-center gap-2">{option.name}</div>
+              <div className="flex items-center gap-2">
+                {option.name ?? option.label}
+              </div>
             </SelectItem>
           ))
       )}
