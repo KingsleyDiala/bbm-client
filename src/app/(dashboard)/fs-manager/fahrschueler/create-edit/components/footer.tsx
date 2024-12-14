@@ -34,6 +34,7 @@ export default function StudentCreateFooter({ isLoading }: FooterProps) {
             } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
           )}
           isLoading={isSubmitting || isLoading}
+          disabled={!isDisabled}
           type="submit"
         >
           Speichern

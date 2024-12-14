@@ -23,7 +23,7 @@ export interface SelectProps
   name: string;
   errorMessage?: any;
   value: string | string[];
-  onChange: (value: string | string[] | number | number[]) => void;
+  onChange: (value: string | string[] | number | number[] | null) => void;
   placeholder?: string;
   variant?: 'bordered' | 'flat' | 'faded' | 'underlined' | undefined;
   radius?: 'none' | 'sm' | 'md' | 'lg' | 'full' | undefined;
@@ -313,33 +313,26 @@ export default function Select({
                               case 'array':
                                 const arrString: string[] = [
                                   ...(selectedKeys as string[]).filter(
-                                    (x) => x == option.value
+                                    (x) => x !== option.value
                                   ),
-                                  option.value as string,
                                 ];
                                 onChange(arrString);
                                 setSelectedKeys(arrString);
                                 break;
                               case 'string':
-                                setSelectedKeys([option.value as string]);
-                                onChange(option.value as string);
+                                setSelectedKeys([]);
+                                onChange('');
                                 break;
                               case 'number':
-                                setSelectedKeys([option.value.toString()]);
-                                onChange(
-                                  Number.parseInt(option.value as string)
-                                );
+                                setSelectedKeys([]);
+                                onChange(null);
                                 break;
                               case 'arrayOfNumbers':
                                 const val: number[] = [
                                   ...(selectedKeys as string[])
-                                    .filter((x) => x == option.value)
-                                    .map((x) => Number.parseInt(x)),
-                                  Number.parseInt(option.value as string),
+                                    .filter((x) => x !== option.value)
+                                    .map(Number),
                                 ];
-                                val.push(
-                                  Number.parseInt(option.value as string)
-                                );
                                 onChange(val);
                                 setSelectedKeys((prev: any) => [
                                   ...prev,
@@ -373,9 +366,7 @@ export default function Select({
                                 break;
                               case 'arrayOfNumbers':
                                 const val: number[] = [
-                                  ...(selectedKeys as string[]).map((x) =>
-                                    Number.parseInt(x)
-                                  ),
+                                  ...(selectedKeys as string[]).map(Number),
                                   Number.parseInt(option.value as string),
                                 ];
                                 onChange(val);
@@ -423,29 +414,26 @@ export default function Select({
                           case 'array':
                             const arrString: string[] = [
                               ...(selectedKeys as string[]).filter(
-                                (x) => x == option.value
+                                (x) => x !== option.value
                               ),
-                              option.value as string,
                             ];
                             onChange(arrString);
                             setSelectedKeys(arrString);
                             break;
                           case 'string':
-                            setSelectedKeys([option.value as string]);
-                            onChange(option.value as string);
+                            setSelectedKeys([]);
+                            onChange('');
                             break;
                           case 'number':
-                            setSelectedKeys([option.value.toString()]);
-                            onChange(Number.parseInt(option.value as string));
+                            setSelectedKeys([]);
+                            onChange(null);
                             break;
                           case 'arrayOfNumbers':
                             const val: number[] = [
                               ...(selectedKeys as string[])
                                 .filter((x) => x == option.value)
-                                .map((x) => Number.parseInt(x)),
-                              Number.parseInt(option.value as string),
+                                .map(Number),
                             ];
-                            val.push(Number.parseInt(option.value as string));
                             onChange(val);
                             setSelectedKeys((prev: any) => [
                               ...prev,
@@ -477,9 +465,7 @@ export default function Select({
                             break;
                           case 'arrayOfNumbers':
                             const val: number[] = [
-                              ...(selectedKeys as string[]).map((x) =>
-                                Number.parseInt(x)
-                              ),
+                              ...(selectedKeys as string[]).map(Number),
                               Number.parseInt(option.value as string),
                             ];
                             onChange(val);
