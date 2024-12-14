@@ -89,19 +89,21 @@ export default function PersonalInfoSection({
       <Controller
         name="salutation"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            returnType="string"
-            name="salutation"
-            options={salutationOption}
-            value={value}
-            onChange={onChange}
-            label="Anrede *"
-            selectedKeys={[value]}
-            errorMessage={errors?.salutation?.message as string}
-            className="col-span-[1/2]"
-          />
-        )}
+        render={({ field: { onChange, value } }) => {
+          return (
+            <SelectDropdown
+              returnType="string"
+              name="salutation"
+              options={salutationOption}
+              value={value}
+              onChange={onChange}
+              label="Anrede *"
+              selectedKeys={value}
+              errorMessage={errors?.salutation?.message as string}
+              className="col-span-[1/2]"
+            />
+          );
+        }}
       />
 
       <Controller
