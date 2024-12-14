@@ -100,9 +100,19 @@ export default function Select({
   // Converts array of number to array of string
   // Or converts number into string to avoid errors
   useEffect(() => {
-    if (!selectedKeys) {
+    if (props.selectedKeys) {
       setSelectedKeys([]);
     }
+    if (typeof props.selectedKeys === 'string')
+      setSelectedKeys([props.selectedKeys]);
+
+    if (
+      Array.isArray(props.selectedKeys) &&
+      props.selectedKeys.every((item) => typeof item === 'string')
+    ) {
+      setSelectedKeys(props.selectedKeys as string[]);
+    }
+
     if (returnType === 'number' && typeof props.selectedKeys === 'number') {
       setSelectedKeys([(props.selectedKeys as number).toString()]);
     } else if (
