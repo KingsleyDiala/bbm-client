@@ -8,15 +8,10 @@ export const imageData = {
   getAll: async (
     params?: Record<string, any>
   ): Promise<AxiosResponse<TImage[]>> => {
-    try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
-        params
-      );
-    } catch (error) {
-      console.error('Failed to fetch all images:', error);
-      throw error;
-    }
+    return await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
+      params
+    );
   },
 
   // Fetch a single image by ID
@@ -24,28 +19,18 @@ export const imageData = {
     id: number,
     params?: Record<string, any>
   ): Promise<AxiosResponse<TImage>> => {
-    try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
-        params
-      );
-    } catch (error) {
-      console.error(`Failed to fetch image with ID ${id}:`, error);
-      throw error;
-    }
+    return await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
+      params
+    );
   },
 
   // Create a new image
   create: async (data: Partial<TImage>): Promise<AxiosResponse<TImage>> => {
-    try {
-      return await api.create(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
-        data
-      );
-    } catch (error) {
-      console.error('Failed to create image:', error);
-      throw error;
-    }
+    return await api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
+      data
+    );
   },
 
   // Update an existing image
@@ -53,29 +38,22 @@ export const imageData = {
     id: number,
     data: Partial<TImage>
   ): Promise<AxiosResponse<TImage>> => {
-    try {
-      return await api.updatePatch(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
-        data
-      );
-    } catch (error) {
-      console.error(`Failed to update image with ID ${id}:`, error);
-      throw error;
-    }
+    return await api.updatePatch(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
+      data
+    );
   },
 
   // Delete one or more images by IDs
-  delete: async (ids: number | number[]): Promise<AxiosResponse<void>> => {
-    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    try {
-      return await api.create(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/delete`,
-        payload
-      );
-    } catch (error) {
-      console.error(`Failed to delete image(s) with ID(s): ${ids}`, error);
-      throw error;
-    }
+  delete: async (ids: number[] | string[]): Promise<AxiosResponse<void>> => {
+    const isInt = ids.every((id) => typeof id === 'number');
+    const column = isInt ? 'ids' : 'urls';
+
+    const payload = { [column]: ids };
+    return await api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/delete`,
+      payload
+    );
   },
 };
 

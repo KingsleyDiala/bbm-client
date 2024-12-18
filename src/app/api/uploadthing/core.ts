@@ -8,8 +8,6 @@ const f = createUploadthing();
 const auth = async (_: Request) => {
   const session = await getServerSession();
 
-  console.log(session);
-
   if (!session || !session.user?.email) {
     throw new Error('Unauthorized');
   }
