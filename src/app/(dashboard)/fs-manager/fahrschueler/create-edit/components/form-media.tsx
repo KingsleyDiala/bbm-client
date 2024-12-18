@@ -5,6 +5,9 @@ import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
+import toast from 'react-hot-toast';
+import imageApi from '@/data/api/fs-manager/upload-api';
+import { useState } from 'react';
 
 interface ProductMediaProps {
   className?: string;
@@ -16,12 +19,57 @@ export default function StudentMedia({ className }: ProductMediaProps) {
   const params = useParams();
   const id = params['id'] && (params['id'][0] as string);
   const defaultMedia = id && (instructors.getStudent(id) as TStudent)?.image;
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [media, setMedia] = useState<
+    | {
+        name: string;
+        url: string;
+        size: number;
+        type: string;
+      }
+    | undefined
+  >(
+    defaultMedia
+      ? {
+          name: defaultMedia?.file_name,
+          url: defaultMedia?.url,
+          size: defaultMedia?.file_size,
+          type: defaultMedia?.file_type,
+        }
+      : undefined
+  );
 
-  const media = defaultMedia && {
-    name: defaultMedia.file_name,
-    url: defaultMedia.url,
-    size: defaultMedia.file_size,
-    type: defaultMedia.file_type,
+  const deleteFiles = async (
+    url: string,
+    callback: (index: number) => void,
+    index: number
+  ) => {
+    try {
+      setIsDeleting(true);
+      // Delete file from uploadthing database
+      await fetch('/api/uploadthing', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url }), // Send the body as JSON
+      });
+
+      // Delete file from backend api
+      await imageApi.delete([url]);
+
+      // Delete file from UI
+      callback(index);
+      setMedia(undefined);
+
+      toast.success('Bild gelöscht');
+    } catch (error) {
+      toast.error(
+        'Fehler beim Löschen. Versuch es erneut oder kontaktiere den Support.'
+      );
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -36,6 +84,8 @@ export default function StudentMedia({ className }: ProductMediaProps) {
         getValues={getValues}
         setValue={setValue}
         defaultFiles={media ? [media] : undefined}
+        deleteFile={deleteFiles}
+        isDeleting={isDeleting}
       />
     </FormGroup>
   );

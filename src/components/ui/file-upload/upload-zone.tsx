@@ -21,10 +21,16 @@ interface UploadZoneProps {
   label?: string;
   name: string;
   getValues: any;
-  setValue: any;
+  setValue?: any;
   className?: string;
   error?: string;
   defaultFiles?: any[];
+  deleteFile?: (
+    url: string,
+    callback: (index: number) => void,
+    index: number
+  ) => void;
+  isDeleting?: boolean;
 }
 
 interface FileType {
@@ -40,8 +46,10 @@ export default function UploadZone({
   setValue,
   error,
   defaultFiles = [],
+  ...props
 }: UploadZoneProps) {
   const [files, setFiles] = useState<File[]>([]);
+  const [uploadedItems, setUploadedItems] = useState<any[]>(defaultFiles);
 
   const onDrop = useCallback(
     (acceptedFiles: any[]) => {
@@ -68,9 +76,21 @@ export default function UploadZone({
     setFiles(updatedFiles);
   }
 
+  function handleRemoveUploadedFile(index: number) {
+    // Make a copy of the files array
+    const updatedFiles = [...files];
+
+    // Remove the file at the specified index
+    updatedFiles.splice(index, 1);
+
+    // Update the state
+    setUploadedItems(updatedFiles);
+    setValue && setValue(name, null, { shouldDirty: true });
+  }
+
   // const uploadedItem = isEmpty(getValues(name)) ? [] : getValues(name);
 
-  const [uploadedItems, setUploadedItems] = useState<any[]>(defaultFiles);
+  const [isHover, setIsHover] = useState<boolean>(false);
 
   const notUploadedItems = files.filter(
     (file) =>
@@ -111,7 +131,8 @@ export default function UploadZone({
 
           // Clear the files state and update the form value
           setFiles([]);
-          setValue(name, respondedUrls[0].id);
+          setValue &&
+            setValue(name, respondedUrls[0].id, { shouldDirty: true });
           setUploadedItems(respondedUrls);
 
           // Show success toast
@@ -204,16 +225,47 @@ export default function UploadZone({
       {(!isEmpty(uploadedItems) || !isEmpty(notUploadedItems)) && (
         <div className="mt-5 grid grid-cols-6 gap-4">
           {uploadedItems.map((file: any, index: number) => (
-            <div key={index} className={cn('relative')}>
-              <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
-                <MediaPreview name={file?.name} url={file?.url} />
-                <button
-                  type="button"
-                  className="absolute right-0 top-0 rounded-full bg-gray-700 p-1.5 transition duration-300"
-                >
-                  <PiCheckBold className="text-white" />
-                </button>
-              </figure>
+            <div
+              onMouseEnter={() => setIsHover(true)}
+              onMouseLeave={() => setIsHover(false)}
+              key={index}
+              className={cn('relative')}
+            >
+              {isHover ? (
+                <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
+                  <MediaPreview name={file?.name} url={file?.url} />
+                  {props.isDeleting ? (
+                    <div className="absolute inset-0 z-50 grid place-content-center rounded-md bg-gray-800/50">
+                      <LoadingSpinner />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        props.deleteFile &&
+                        props.deleteFile(
+                          file.url,
+                          handleRemoveUploadedFile,
+                          index
+                        )
+                      }
+                      className="absolute right-0 top-0 rounded-full bg-gray-700/70 p-1.5 opacity-20 transition duration-300 hover:bg-red-dark group-hover:opacity-100"
+                    >
+                      <PiTrashBold className="text-white" />
+                    </button>
+                  )}
+                </figure>
+              ) : (
+                <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
+                  <MediaPreview name={file?.name} url={file?.url} />
+                  <button
+                    type="button"
+                    className="absolute right-0 top-0 rounded-full bg-gray-700 p-1.5 transition duration-300"
+                  >
+                    <PiCheckBold className="text-white" />
+                  </button>
+                </figure>
+              )}
               <MediaCaption name={file?.name} size={file?.size} />
             </div>
           ))}
@@ -269,7 +321,7 @@ function UploadButtons({
         Dateien {files.length} löschen
       </Button>
       <Button
-        className="gap-2 bg-primary text-gray-1000 hover:bg-primary-dark"
+        className="gap-2 bg-primary hover:bg-primary-dark dark:text-gray-1000"
         isLoading={isLoading}
         onClick={onUpload}
       >
