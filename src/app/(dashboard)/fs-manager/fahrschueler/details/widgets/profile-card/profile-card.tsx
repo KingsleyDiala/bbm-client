@@ -75,7 +75,7 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
         onClick={() => {
           router.push(routes.fsManager.fahrschueler.update(`${student?.id}`));
         }}
-        className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark"
+        className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"
       >
         Schüler bearbeiten
       </Button>

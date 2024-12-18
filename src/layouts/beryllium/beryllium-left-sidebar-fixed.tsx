@@ -14,11 +14,19 @@ import {
 import { useAtom, useSetAtom } from 'jotai';
 import cn from '@/utils/class-names';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { SetStateAction, useEffect, useState } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { useWindowSize } from '@/hooks/use-window-size';
+import { Modal } from '@/components/ui/modal';
+import SearchList from '@/components/search/search-list';
 
-function MenuItem({ menu }: { menu: MenuItemsType }) {
+function MenuItem({
+  menu,
+  setOpen,
+}: {
+  menu: MenuItemsType;
+  setOpen: React.Dispatch<SetStateAction<boolean>>;
+}) {
   const { expandedLeft, setExpandedLeft } = useBerylliumSidebars();
   const [menuItems, setMenuItems] = useAtom(berylliumMenuItemAtom);
   const Icon = menu.icon;
@@ -34,7 +42,7 @@ function MenuItem({ menu }: { menu: MenuItemsType }) {
 
   return (
     <li
-      onClick={handleClick}
+      onClick={() => (menu.id === '3' ? setOpen(true) : handleClick())}
       className="group flex cursor-pointer flex-col items-center gap-1.5 pb-1.5 "
     >
       <span
@@ -51,15 +59,26 @@ function MenuItem({ menu }: { menu: MenuItemsType }) {
 }
 
 function MenuItems() {
+  const [open, setOpen] = useState<boolean>(false);
   return (
     <menu className="flex w-full justify-center">
       <SimpleBar className="h-[calc(100vh_-_105px)] w-full pb-5">
         <ul className="flex flex-col gap-6">
           {berylliumMenuItems.map((menu) => (
-            <MenuItem key={menu.id} menu={menu} />
+            <MenuItem setOpen={setOpen} key={menu.id} menu={menu} />
           ))}
         </ul>
       </SimpleBar>
+      {berylliumMenuItems[2] && (
+        <Modal
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          overlayClassName="dark:bg-opacity-20 dark:bg-gray-50 dark:backdrop-blur-sm"
+          containerClassName="dark:bg-gray-100/90 overflow-hidden"
+        >
+          <SearchList onClose={() => setOpen(false)} />
+        </Modal>
+      )}
     </menu>
   );
 }
