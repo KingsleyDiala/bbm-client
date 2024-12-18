@@ -13,7 +13,7 @@ interface Props {
 const Payments = ({ student, className }: Props) => {
   return (
     <div
-      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 xl:w-full  dark:bg-gray-200 dark:text-gray-800`}
+      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 dark:bg-gray-200  dark:text-gray-800 xl:w-full`}
     >
       <Disclosure defaultOpen={true}>
         {({ open }) => (
@@ -34,11 +34,9 @@ const Payments = ({ student, className }: Props) => {
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.1 }}
-                  className="w-full h-fit"
+                  className="h-fit w-full"
                 >
-                  <div
-                    className=" w-full rounded-lg px-5 py-2 pb-5 text-sm text-gray-500"
-                  >
+                  <div className=" w-full rounded-lg px-5 py-2 pb-5 text-sm text-gray-500">
                     <div className="relative flex w-full flex-col justify-center gap-3">
                       <div className="flex w-full items-center justify-between">
                         <h3 className="text-sm font-bold">Zu Zahlen:</h3>
@@ -60,10 +58,13 @@ const Payments = ({ student, className }: Props) => {
                         <h3 className="text-sm font-bold">Saldo:</h3>
                         <h3
                           className={`text-sm font-bold ${
-                            // @ts-ignore
-                            student && parseFloat(student?.balance) > 0
-                              ? 'text-red dark:text-red'
-                              : 'text-green dark:text-green'
+                            student?.balance &&
+                            parseFloat(student?.balance.toString()) > 0
+                              ? 'text-green dark:text-green'
+                              : student?.balance &&
+                                parseFloat(student?.balance.toString()) === 0
+                              ? 'text-gray-700'
+                              : 'text-red dark:text-red'
                           }`}
                         >
                           {student?.balance &&
