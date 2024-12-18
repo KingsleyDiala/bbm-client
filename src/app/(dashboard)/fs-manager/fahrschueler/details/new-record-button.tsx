@@ -14,7 +14,7 @@ export default function NewRecord({ className }: RoleCardProps) {
       className={className}
       trigger={
         <Button
-          className="bg-primary hover:bg-primary-dark active:!bg-primary-dark"
+          className="bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-primary-900"
           title="Neuer Eintrag"
           variant="solid"
         >
