@@ -40,11 +40,11 @@ export const studentFormSchema = z.object({
     .max(30, { message: messages.maxLength }),
   country: z
     .string()
-    .max(30, { message: messages.maxLength })
+    .max(100, { message: messages.maxLength })
     .min(1, { message: messages.countryIsRequired }),
   citizenship: z
     .string()
-    .max(30, { message: messages.maxLength })
+    .max(100, { message: messages.maxLength })
     .min(1, { message: messages.citizenshipIsRequired }),
   birthday: z
     .date()
