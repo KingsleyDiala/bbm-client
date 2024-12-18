@@ -9,6 +9,7 @@ import {
   PiUserGear,
   PiUser,
   PiLayoutDuotone,
+  PiCalendarPlus,
 } from 'react-icons/pi';
 import { IoColorPaletteOutline, IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
@@ -274,11 +275,11 @@ export const berylliumMenuItems: MenuItemsType[] = [
       //     },
       //   ],
       // },
-      // {
-      //   name: 'Event Calendar',
-      //   href: routes.eventCalendar,
-      //   icon: PiCalendarPlus,
-      // },
+      {
+        name: 'Event Calendar',
+        href: routes.eventCalendar,
+        icon: PiCalendarPlus,
+      },
       // {
       //   name: 'Roles & Permissions',
       //   href: routes.rolesPermissions,
