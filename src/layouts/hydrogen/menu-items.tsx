@@ -163,7 +163,7 @@ export const menuItems = [
     icon: <PiUserGearDuotone />,
   },
   {
-    name: 'Rollen und Berechtigungen',
+    name: 'Benutzer & Berechtigungen',
     href: routes.rolesPermissions,
     icon: <PiFolderLockDuotone />,
   },
