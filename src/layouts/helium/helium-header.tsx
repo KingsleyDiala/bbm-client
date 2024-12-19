@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { ActionIcon } from '@/components/ui/action-icon';
 import SearchWidget from '@/components/search/search';
-import MessagesDropdown from '@/layouts/messages-dropdown';
+// import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';
 import ProfileMenu from '@/layouts/profile-menu';
 import SettingsButton from '@/components/settings/settings-button';
 import HamburgerButton from '@/layouts/hamburger-button';
 import Logo from '@/components/logo';
 import {
-  PiChatCircleDotsFill,
+  // PiChatCircleDotsFill,
   PiBellSimpleRingingFill,
   PiGearFill,
 } from 'react-icons/pi';
@@ -20,8 +20,8 @@ import Sidebar from './helium-sidebar';
 
 function HeaderMenuRight() {
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-4 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
-      <MessagesDropdown>
+    <div className="ms-auto grid shrink-0 grid-cols-3 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+      {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
           variant="text"
@@ -37,7 +37,7 @@ function HeaderMenuRight() {
             className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
           />
         </ActionIcon>
-      </MessagesDropdown>
+      </MessagesDropdown> */}
       <NotificationDropdown>
         <ActionIcon
           aria-label="Notification"
