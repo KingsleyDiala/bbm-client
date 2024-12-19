@@ -145,6 +145,7 @@ export const menuItems = [
     name: 'Suche',
     href: routes.searchAndFilter.realEstate,
     icon: <PiMagnifyingGlassDuotone />,
+    index: 'search',
   },
   // label end
   // label start
