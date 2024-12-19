@@ -143,9 +143,9 @@ export const menuItems = [
   },
   {
     name: 'Suche',
-    href: routes.searchAndFilter.realEstate,
     icon: <PiMagnifyingGlassDuotone />,
     index: 'search',
+    href: routes.eventCalendar,
   },
   // label end
   // label start
@@ -154,17 +154,17 @@ export const menuItems = [
   },
   {
     name: 'Persönliche Informationen',
-    href: routes.searchAndFilter.realEstate,
+    href: routes.account.personalInformation,
     icon: <PiUserDuotone />,
   },
   {
     name: 'Kontoeinstellungen',
-    href: routes.searchAndFilter.realEstate,
+    href: routes.account.profileSettings,
     icon: <PiUserGearDuotone />,
   },
   {
     name: 'Benutzer & Berechtigungen',
-    href: routes.rolesPermissions,
+    href: routes.account.usersPermissions,
     icon: <PiFolderLockDuotone />,
   },
   // label end
@@ -174,17 +174,17 @@ export const menuItems = [
   },
   {
     name: 'Layout',
-    href: routes.searchAndFilter.realEstate,
+    href: routes.settings.layout,
     icon: <PiLayoutDuotone />,
   },
   {
     name: 'Farben',
-    href: routes.searchAndFilter.realEstate,
+    href: routes.settings.colors,
     icon: <IoColorPaletteOutline />,
   },
   {
     name: 'Erscheinungsbild',
-    href: routes.searchAndFilter.realEstate,
+    href: routes.settings.appearance,
     icon: <MdOutlineLightMode />,
   },
   // label end
