@@ -155,7 +155,7 @@ export const menuItems: MenuItemsType[] = [
     dropdownItems: [
       {
         name: 'Kontoeinstellungen',
-        href: routes.forms.profileSettings,
+        href: routes.account.profileSettings,
         icon: (
           <span>
             <PiUserGearDuotone className="h-5 w-5" />
@@ -173,7 +173,7 @@ export const menuItems: MenuItemsType[] = [
       // },
       {
         name: 'Persönliche Infos',
-        href: routes.forms.personalInformation,
+        href: routes.account.personalInformation,
         icon: (
           <span>
             <PiUserDuotone className="h-5 w-5" />
@@ -182,7 +182,7 @@ export const menuItems: MenuItemsType[] = [
       },
       {
         name: 'Users & Berechtigungen',
-        href: routes.rolesPermissions,
+        href: routes.account.usersPermissions,
         icon: (
           <span>
             <PiFolderLockDuotone className="h-5 w-5" />
@@ -199,7 +199,7 @@ export const menuItems: MenuItemsType[] = [
     dropdownItems: [
       {
         name: 'Layout',
-        href: routes.tables.basic,
+        href: routes.settings.layout,
         icon: (
           <span className="text-gray-500">
             <PiLayoutDuotone className="h-5 w-5" />
@@ -208,7 +208,7 @@ export const menuItems: MenuItemsType[] = [
       },
       {
         name: 'Farben',
-        href: routes.tables.collapsible,
+        href: routes.settings.colors,
         icon: (
           <span>
             <IoColorPaletteOutline className="h-5 w-5" />
@@ -217,7 +217,7 @@ export const menuItems: MenuItemsType[] = [
       },
       {
         name: 'Erscheinungsbild',
-        href: routes.tables.enhanced,
+        href: routes.settings.appearance,
         icon: (
           <span>
             <MdOutlineLightMode className="h-5 w-5" />

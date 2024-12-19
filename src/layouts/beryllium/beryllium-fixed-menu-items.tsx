@@ -10,6 +10,7 @@ import {
   PiUser,
   PiLayoutDuotone,
   PiCalendarPlus,
+  PiFolderLock,
 } from 'react-icons/pi';
 import { IoColorPaletteOutline, IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
@@ -116,94 +117,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
         ],
       },
-      // {
-      //   name: 'E-Commerce',
-      //   description: '"Shop Smart, Click Quick: Your One-Stop Solution!"',
-      //   icon: PiShoppingCart,
-      //   subMenuItems: [
-      //     {
-      //       name: 'Products',
-      //       href: routes.eCommerce.products,
-      //       badge: '',
-      //     },
-      //     {
-      //       name: 'Product Details',
-      //       href: routes.eCommerce.productDetails(DUMMY_ID),
-      //       badge: '',
-      //     },
-      //     {
-      //       name: 'Create Product',
-      //       href: routes.eCommerce.createProduct,
-      //     },
-      //     {
-      //       name: 'Edit Product',
-      //       href: routes.eCommerce.ediProduct(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Categories',
-      //       href: routes.eCommerce.categories,
-      //     },
-      //     {
-      //       name: 'Create Category',
-      //       href: routes.eCommerce.createCategory,
-      //     },
-      //     {
-      //       name: 'Edit Category',
-      //       href: routes.eCommerce.editCategory(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Orders',
-      //       href: routes.eCommerce.orders,
-      //     },
-      //     {
-      //       name: 'Order Details',
-      //       href: routes.eCommerce.orderDetails(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Create Order',
-      //       href: routes.eCommerce.createOrder,
-      //     },
-      //     {
-      //       name: 'Edit Order',
-      //       href: routes.eCommerce.editOrder(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Reviews',
-      //       href: routes.eCommerce.reviews,
-      //     },
-      //     {
-      //       name: 'Shop',
-      //       href: routes.eCommerce.shop,
-      //     },
-      //     {
-      //       name: 'Cart',
-      //       href: routes.eCommerce.cart,
-      //     },
-      //     {
-      //       name: 'Checkout & Payment',
-      //       href: routes.eCommerce.checkout,
-      //     },
-      //   ],
-      // },
-      // {
-      //   name: 'Support',
-      //   description: '"Effortless Assistance at your Fingertips!"',
-      //   icon: PiHeadset,
-      //   subMenuItems: [
-      //     {
-      //       name: 'Inbox',
-      //       href: routes.support.inbox,
-      //     },
-      //     {
-      //       name: 'Snippets',
-      //       href: routes.support.snippets,
-      //     },
-      //     {
-      //       name: 'Templates',
-      //       href: routes.support.templates,
-      //     },
-      //   ],
-      // },
+
       // {
       //   name: 'Invoice',
       //   description: 'Professional-looking invoices for each customer order',
@@ -228,38 +142,6 @@ export const berylliumMenuItems: MenuItemsType[] = [
       //   ],
       // },
       // {
-      //   name: 'Logistics',
-      //   description:
-      //     '"Streamline Shipments: Discover Efficiency with our Logistics!"',
-      //   icon: PiPackage,
-      //   subMenuItems: [
-      //     {
-      //       name: 'Shipment List',
-      //       href: routes.logistics.shipmentList,
-      //     },
-      //     {
-      //       name: 'Shipment Details',
-      //       href: routes.logistics.shipmentDetails(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Create Shipment',
-      //       href: routes.logistics.createShipment,
-      //     },
-      //     {
-      //       name: 'Edit Shipment',
-      //       href: routes.logistics.editShipment(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Customer Profile',
-      //       href: routes.logistics.customerProfile,
-      //     },
-      //     {
-      //       name: 'Tracking',
-      //       href: routes.logistics.tracking(DUMMY_ID),
-      //     },
-      //   ],
-      // },
-      // {
       //   name: 'File Manager',
       //   description:
       //     '"Organize, Access, and Share: Simplify your Digital World with us!"',
@@ -276,21 +158,10 @@ export const berylliumMenuItems: MenuItemsType[] = [
       //   ],
       // },
       {
-        name: 'Event Calendar',
+        name: 'Kalendar',
         href: routes.eventCalendar,
         icon: PiCalendarPlus,
       },
-      // {
-      //   name: 'Roles & Permissions',
-      //   href: routes.rolesPermissions,
-      //   icon: PiFolderLock,
-      // },
-      // {
-      //   name: 'Point of Sell',
-      //   href: routes.pos.index,
-      //   icon: PiCreditCard,
-      //   badge: 'Update',
-      // },
     ],
   },
   {
@@ -308,14 +179,20 @@ export const berylliumMenuItems: MenuItemsType[] = [
     menuItems: [
       {
         name: 'Persönliche Informationen',
-        href: routes.searchAndFilter.realEstate,
+        href: routes.account.personalInformation,
         icon: PiUser,
         badge: '',
       },
       {
         name: 'Kontoeinstellungen',
-        href: routes.searchAndFilter.realEstate,
+        href: routes.account.profileSettings,
         icon: PiUserGear,
+        badge: '',
+      },
+      {
+        name: 'Benutzer & Berechtigungen',
+        href: routes.account.personalInformation,
+        icon: PiFolderLock,
         badge: '',
       },
     ],
@@ -328,19 +205,19 @@ export const berylliumMenuItems: MenuItemsType[] = [
     menuItems: [
       {
         name: 'Layout',
-        href: routes.searchAndFilter.realEstate,
+        href: routes.settings.layout,
         icon: PiLayoutDuotone,
         badge: '',
       },
       {
         name: 'Farben',
-        href: routes.searchAndFilter.realEstate,
+        href: routes.settings.colors,
         icon: IoColorPaletteOutline,
         badge: '',
       },
       {
         name: 'Erscheinungsbild',
-        href: routes.searchAndFilter.realEstate,
+        href: routes.settings.appearance,
         icon: MdOutlineLightMode,
         badge: '',
       },

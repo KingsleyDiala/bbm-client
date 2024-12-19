@@ -1,5 +1,4 @@
 import { routes } from '@/config/routes';
-import { DUMMY_ID } from '@/config/constants';
 
 // Note: do not add href in the label object, it is rendering as label
 export const pageLinks = [
@@ -9,333 +8,151 @@ export const pageLinks = [
   },
   // label end
   {
-    name: 'E-Commerce',
-    href: routes.eCommerce.dashboard,
+    name: 'Fahrschule',
+    href: routes.fsManager.fahrschule,
   },
-  {
-    name: 'Support',
-    href: routes.support.dashboard,
-  },
-  {
-    name: 'Logistics',
-    href: routes.logistics.dashboard,
-  },
-  {
-    name: 'Analytics',
-    href: routes.analytics,
-  },
-  {
-    name: 'File',
-    href: routes.file.dashboard,
-  },
+
   // label start
   {
     name: 'Apps',
   },
   // label end
   {
-    name: 'Products',
-    href: routes.eCommerce.products,
+    name: 'Fahrschüler',
+    href: routes.fsManager.fahrschueler.index,
   },
   {
-    name: 'Product Details',
-    href: routes.eCommerce.productDetails(DUMMY_ID),
+    name: 'Fahrschüler anlegen',
+    href: routes.fsManager.fahrschueler.create,
   },
   {
-    name: 'Create Product',
-    href: routes.eCommerce.createProduct,
+    name: 'Fahrlehrer',
+    href: routes.fsManager.fahrlehrer.index,
   },
   {
-    name: 'Edit Product',
-    href: routes.eCommerce.ediProduct(DUMMY_ID),
+    name: 'Fahrlehrer anlegen',
+    href: routes.fsManager.fahrlehrer.create,
   },
   {
-    name: 'Categories',
-    href: routes.eCommerce.categories,
+    name: 'Fahrzeuge',
+    href: routes.fsManager.fahrzeuge.index,
   },
   {
-    name: 'Create Category',
-    href: routes.eCommerce.createCategory,
+    name: 'Fahrzeuge anlegen',
+    href: routes.fsManager.fahrzeuge.create,
   },
   {
-    name: 'Edit Category',
-    href: routes.eCommerce.editCategory(DUMMY_ID),
+    name: 'Weiterbildung',
+    href: routes.fsManager.weiterbildung,
   },
   {
-    name: 'Orders',
-    href: routes.eCommerce.orders,
+    name: 'Kostenträger',
+    href: routes.fsManager.kostentraeger.index,
   },
   {
-    name: 'Order Details',
-    href: routes.eCommerce.orderDetails(DUMMY_ID),
+    name: 'Kostenträger anlegen',
+    href: routes.fsManager.kostentraeger.create,
   },
   {
-    name: 'Create Order',
-    href: routes.eCommerce.createOrder,
+    name: 'Prüfungsplaner',
+    href: routes.fsManager.pruefungsplaner.index,
   },
   {
-    name: 'Edit Order',
-    href: routes.eCommerce.editOrder(DUMMY_ID),
+    name: 'Prüfungsplaner anlegen',
+    href: routes.fsManager.pruefungsplaner.create,
   },
   {
-    name: 'Reviews',
-    href: routes.eCommerce.reviews,
+    name: 'Kursplanner',
+    href: routes.fsManager.kursplanner.index,
   },
   {
-    name: 'Shop',
-    href: routes.eCommerce.shop,
+    name: 'Kursplanner anlegen',
+    href: routes.fsManager.kursplanner.create,
   },
   {
-    name: 'Cart',
-    href: routes.eCommerce.cart,
+    name: 'DataSuite',
+    href: routes.fsManager.dataSuite,
   },
   {
-    name: 'Checkout & Payment',
-    href: routes.eCommerce.checkout,
+    name: 'FinSuite',
+    href: routes.fsManager.finSuite.index,
   },
   {
-    name: 'Support Inbox',
-    href: routes.support.inbox,
+    name: 'PriceListen',
+    href: routes.fsManager.finSuite.priceList.index,
   },
   {
-    name: 'Support Snippets',
-    href: routes.support.snippets,
+    name: 'PriceListe anlegen',
+    href: routes.fsManager.finSuite.priceList.create,
   },
   {
-    name: 'Support Templates',
-    href: routes.support.templates,
+    name: 'Stammdaten',
+    href: routes.fsManager.stammdaten.index,
   },
   {
-    name: 'Invoice List',
-    href: routes.invoice.home,
+    name: 'Filialen',
+    href: routes.fsManager.stammdaten.branches.index,
   },
   {
-    name: 'Invoice Details',
-    href: routes.invoice.details(DUMMY_ID),
+    name: 'Filiale anlegen',
+    href: routes.fsManager.stammdaten.branches.create,
   },
   {
-    name: 'Create Invoice',
-    href: routes.invoice.create,
+    name: 'Klassen',
+    href: routes.fsManager.stammdaten.classes.index,
   },
   {
-    name: 'Edit Invoice',
-    href: routes.invoice.edit(DUMMY_ID),
+    name: 'Klasse anlegen',
+    href: routes.fsManager.stammdaten.classes.create,
   },
   {
-    name: 'Shipment List',
-    href: routes.logistics.shipmentList,
+    name: 'Zahlungsmethoden',
+    href: routes.fsManager.stammdaten.paymentMethods.index,
   },
   {
-    name: 'Shipment Details',
-    href: routes.logistics.shipmentDetails(DUMMY_ID),
+    name: 'Zahlungsmethode anlegen',
+    href: routes.fsManager.stammdaten.paymentMethods.create,
   },
   {
-    name: 'Tracking',
-    href: routes.logistics.tracking(DUMMY_ID),
+    name: 'TÜV',
+    href: routes.fsManager.stammdaten.tuv.index,
   },
   {
-    name: 'File Manager',
-    href: routes.file.manager,
-  },
-  // label start
-  {
-    name: 'Widgets',
-  },
-  // label end
-  {
-    name: 'Cards',
-    href: routes.widgets.cards,
-  },
-  {
-    name: 'Icons',
-    href: routes.widgets.icons,
-  },
-  {
-    name: 'Charts',
-    href: routes.widgets.charts,
-  },
-  // {
-  //   name: 'Banners',
-  //   href: routes.widgets.banners,
-  // },
-  {
-    name: 'Maps',
-    href: routes.widgets.maps,
+    name: 'TÜV anlegen',
+    href: routes.fsManager.stammdaten.tuv.create,
   },
   // label start
   {
-    name: 'Forms',
+    name: 'Konto',
   },
   // label end
   {
-    name: 'Profile Settings',
-    href: routes.forms.profileSettings,
+    name: 'Persönliche Informationen',
+    href: routes.account.personalInformation,
   },
   {
-    name: 'Notification Preference',
-    href: routes.forms.notificationPreference,
+    name: 'Kontoeinstellungen',
+    href: routes.account.profileSettings,
   },
   {
-    name: 'Personal Information',
-    href: routes.forms.personalInformation,
-  },
-  {
-    name: 'Newsletter',
-    href: routes.forms.newsletter,
-  },
-  // {
-  //   name: 'Multi Step',
-  //   href: routes.forms.multiStep,
-  // },
-  {
-    name: 'Payment checkout',
-    href: routes.eCommerce.checkout,
+    name: 'Benutzer & Berechtigungen',
+    href: routes.account.usersPermissions,
   },
   // label start
   {
-    name: 'Tables',
+    name: 'Einstellungen',
   },
   // label end
   {
-    name: 'Basic',
-    href: routes.tables.basic,
+    name: 'Layout',
+    href: routes.settings.layout,
   },
   {
-    name: 'Collapsible',
-    href: routes.tables.collapsible,
+    name: 'Farben',
+    href: routes.settings.colors,
   },
   {
-    name: 'Enhanced',
-    href: routes.tables.enhanced,
-  },
-  {
-    name: 'Sticky Header',
-    href: routes.tables.stickyHeader,
-  },
-  {
-    name: 'Pagination',
-    href: routes.tables.pagination,
-  },
-  {
-    name: 'Search',
-    href: routes.tables.search,
-  },
-  // label start
-  {
-    name: 'Pages',
-  },
-  // label end
-  {
-    name: 'Profile',
-    href: routes.profile,
-  },
-  {
-    name: 'Welcome',
-    href: routes.welcome,
-  },
-  {
-    name: 'Coming soon',
-    href: routes.comingSoon,
-  },
-  {
-    name: 'Access Denied',
-    href: routes.accessDenied,
-  },
-  {
-    name: 'Not Found',
-    href: routes.notFound,
-  },
-  {
-    name: 'Maintenance',
-    href: routes.maintenance,
-  },
-  {
-    name: 'Blank',
-    href: routes.blank,
-  },
-  // label start
-  {
-    name: 'Authentication',
-  },
-  // label end
-  {
-    name: 'Modern Sign Up',
-    href: routes.auth.signUp,
-  },
-  {
-    name: 'Vintage Sign Up',
-    href: routes.auth.signUp,
-  },
-  {
-    name: 'Trendy Sign Up',
-    href: routes.auth.signUp,
-  },
-  {
-    name: 'Elegant Sign Up',
-    href: routes.auth.signUp,
-  },
-  {
-    name: 'Classic Sign Up',
-    href: routes.auth.signUp,
-  },
-  {
-    name: 'Modern Sign In',
-    href: routes.auth.signIn,
-  },
-  {
-    name: 'Vintage Sign In',
-    href: routes.auth.signIn,
-  },
-  {
-    name: 'Trendy Sign In',
-    href: routes.auth.signIn,
-  },
-  {
-    name: 'Elegant Sign In',
-    href: routes.auth.signIn,
-  },
-  {
-    name: 'Classic Sign In',
-    href: routes.auth.signIn,
-  },
-  {
-    name: 'Modern Forgot Password',
-    href: routes.auth.forgotPassword,
-  },
-  {
-    name: 'Vintage Forgot Password',
-    href: routes.auth.forgotPassword,
-  },
-  {
-    name: 'Trendy Forgot Password',
-    href: routes.auth.forgotPassword,
-  },
-  {
-    name: 'Elegant Forgot Password',
-    href: routes.auth.forgotPassword,
-  },
-  {
-    name: 'Classic Forgot Password',
-    href: routes.auth.forgotPassword,
-  },
-  {
-    name: 'Modern OTP Page',
-    href: routes.auth.otp,
-  },
-  {
-    name: 'Vintage OTP Page',
-    href: routes.auth.otp,
-  },
-  {
-    name: 'Trendy OTP Page',
-    href: routes.auth.otp,
-  },
-  {
-    name: 'Elegant OTP Page',
-    href: routes.auth.otp,
-  },
-  {
-    name: 'Classic OTP Page',
-    href: routes.auth.otp,
+    name: 'Erscheinungsbild',
+    href: routes.settings.appearance,
   },
 ];

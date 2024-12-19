@@ -164,6 +164,17 @@ export const routes = {
     personalInformation: '/forms/profile-settings/profile',
     newsletter: '/forms/newsletter',
   },
+  account: {
+    profileSettings: '/account/profile-settings',
+    notificationPreference: '/account/notification',
+    personalInformation: '/account/personal-information',
+    usersPermissions: '/account/permissions',
+  },
+  settings: {
+    layout: '/settings/layout',
+    colors: '/settings/colors',
+    appearance: '/settings/appearance',
+  },
   emailTemplates: '/email-templates',
   profile: '/profile',
   welcome: '/welcome',
