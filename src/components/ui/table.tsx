@@ -199,18 +199,24 @@ export function ToggleColumns<T>({
               setValues={setCheckedColumns}
               className="grid grid-cols-2 gap-x-6 gap-y-5 px-1.5 pb-3.5 pt-4"
             >
-              {columns.map((column: any, index) => (
-                <Checkbox
-                  key={index}
-                  value={column.dataIndex}
-                  label={addSpacesToCamelCase(column.dataIndex)}
-                  labelClassName="ml-2 rtl:mr-2 text-[13px] font-medium"
-                  containerClassName="cursor-pointer capitalize"
-                  className={cn(
-                    hideIndex && index === hideIndex ? 'hidden' : ''
-                  )}
-                />
-              ))}
+              {columns.map((column: any, index) => {
+                return (
+                  column.dataIndex.toLowerCase() !== 'checked' && (
+                    <Checkbox
+                      key={index}
+                      value={column.dataIndex}
+                      label={addSpacesToCamelCase(
+                        column.title.props.title ?? column.dataIndex
+                      )}
+                      labelClassName="ml-2 rtl:mr-2 text-[13px] font-medium"
+                      containerClassName="cursor-pointer capitalize"
+                      className={cn(
+                        hideIndex && index === hideIndex ? 'hidden' : ''
+                      )}
+                    />
+                  )
+                );
+              })}
             </CheckboxGroup>
           </div>
         )}
