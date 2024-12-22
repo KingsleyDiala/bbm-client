@@ -10,7 +10,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(' ');
 }
 
-const Training:React.FC = () => {
+const Training: React.FC = () => {
   let [categories] = useState({
     A: 'Klasse A',
     B: 'Klasse B',
@@ -24,56 +24,56 @@ const Training:React.FC = () => {
       type: 'Überlandfahrten',
       mandatory: 4,
       completed: 4,
-      status: 'completed',
+      status: 'abgeschlossen',
     },
     {
       id: 2,
       type: 'Autobahnfahrten',
       mandatory: 4,
       completed: 0,
-      status: 'pending',
+      status: 'unvollständig',
     },
     {
       id: 3,
       type: 'Nachtfahrten',
       mandatory: 3,
       completed: 0,
-      status: 'pending',
+      status: 'unvollständig',
     },
     {
       id: 4,
       type: 'Übungsfahrten',
       mandatory: 0,
       completed: 11,
-      status: 'completed',
+      status: 'abgeschlossen',
     },
     {
       id: 5,
       type: 'Schalterstunden',
       mandatory: 10,
       completed: 4,
-      status: 'pending',
+      status: 'unvollständig',
     },
     {
       id: 6,
       type: 'TestFahrt',
       mandatory: 0,
       completed: 3,
-      status: 'pending',
+      status: 'unvollständig',
     },
     {
       id: 7,
       type: 'Sonstige',
       mandatory: 12,
       completed: 10,
-      status: 'completed',
+      status: 'abgeschlossen',
     },
     {
       id: 8,
       type: 'Theorie',
       mandatory: 12,
       completed: 10,
-      status: 'completed',
+      status: 'abgeschlossen',
     },
   ];
   return (
@@ -108,10 +108,9 @@ const Training:React.FC = () => {
                             key={category}
                             className={({ selected }) =>
                               classNames(
-                                'w-full rounded-md py-2.5 text-sm font-medium leading-5 hover:text-gray-100',
-                                '',
+                                'w-full rounded-md py-2.5 text-sm font-medium leading-5 hover:!text-gray-900',
                                 selected
-                                  ? 'dark:tex-primary rounded-md bg-gray-900 text-gray-100 shadow'
+                                  ? 'rounded-md bg-primary text-gray-100 shadow hover:!text-gray-100 dark:text-gray-900 dark:hover:!text-gray-900'
                                   : 'hover: text-gray-900 hover:bg-white/[0.40] hover:text-primary dark:hover:bg-white/[0.12] dark:hover:text-white'
                               )
                             }

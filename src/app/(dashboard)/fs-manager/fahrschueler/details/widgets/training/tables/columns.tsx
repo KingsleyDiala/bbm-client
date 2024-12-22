@@ -11,21 +11,21 @@ import { PiPlusBold } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
-    case 'pending':
+    case 'unvollständig':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
       );
-    case 'completed':
+    case 'abgeschlossen':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'cancelled':
+    case 'abgesagt':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
