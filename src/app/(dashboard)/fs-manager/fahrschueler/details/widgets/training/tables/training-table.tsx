@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
+import { TStudent } from 'store/fs-manager/types';
 
 type ColumnTypes = {
   data?: any[];
@@ -66,6 +67,27 @@ export default function TrainingsTable({
     handleDelete(id);
   };
 
+  // Filter function
+  const applyFilters = (
+    data: TStudent[],
+    _: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
+
   const {
     isLoading,
     sortConfig,
@@ -78,7 +100,7 @@ export default function TrainingsTable({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(data, pageSize, () => []);
+  } = useTable(data, pageSize, applyFilters);
 
   const columns = React.useMemo(
     () =>
