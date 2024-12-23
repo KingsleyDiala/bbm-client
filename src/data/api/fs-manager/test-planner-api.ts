@@ -1,4 +1,4 @@
-import { TTestPlannerStore as TestPlanType } from 'store/fs-manager/test-store';
+import { TTestPlan as TestPlanType } from 'store/fs-manager/test-store';
 import { testsPlanApiHelper } from '../helper/fahrschule/test-planner';
 import { AxiosResponse } from 'axios';
 import {

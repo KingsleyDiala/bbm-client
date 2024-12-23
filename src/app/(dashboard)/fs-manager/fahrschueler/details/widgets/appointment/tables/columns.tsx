@@ -12,24 +12,25 @@ import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
+import { TTrainingAppointment } from 'store/fs-manager/types';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
-    case 'pending':
+    case 'ausstehend':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
       );
-    case 'completed':
+    case 'abgeschlossen':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'cancelled':
+    case 'abgesagt':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
@@ -60,20 +61,20 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
         title="Datum"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
         }
       />
     ),
     onHeaderCell: () => onHeaderCellClick('createdAt'),
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    dataIndex: 'created_at',
+    key: 'created_at',
     width: 200,
     render: (value: Date) => <DateCell date={value} />,
   },
   {
     title: <HeaderCell title="Fahrt" />,
-    dataIndex: 'name',
-    key: 'name',
+    dataIndex: 'type',
+    key: 'type',
     width: 250,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
@@ -99,27 +100,29 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   },
   {
     title: <HeaderCell title="Fahrlehrer" />,
-    dataIndex: 'name',
-    key: 'name',
+    dataIndex: 'instructor',
+    key: 'instructor',
     width: 250,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+    render: (_: string, row: TTrainingAppointment) => (
+      <Text className="font-medium text-gray-700">{`${row.instructor?.first_name} ${row.instructor?.last_name}`}</Text>
     ),
   },
   {
     title: <HeaderCell title="Klasse" />,
-    dataIndex: 'name',
-    key: 'name',
-    width: 250,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+    dataIndex: 'payments',
+    key: 'payments',
+    width: 150,
+    render: (_: string, row: TTrainingAppointment) => (
+      <Text className="font-medium text-gray-700">
+        {row.class?.name ?? 'unbekannt'}
+      </Text>
     ),
   },
   {
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 120,
+    width: 200,
     render: (value: string) => getStatusBadge(value),
   },
 ];

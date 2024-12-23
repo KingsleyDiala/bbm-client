@@ -19,7 +19,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import { getSelectOptions } from '@/utils/format-select-options';
-import { TTestPlannerStore } from 'store/fs-manager/test-store';
+import { TTestPlan } from 'store/fs-manager/test-store';
 import compareObjects from '@/utils/compare-objects';
 import useTestPlanStore from 'store/fs-manager/test-store';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
@@ -27,7 +27,7 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import axios from 'axios';
 
 interface IContainer {
-  testPlan?: TTestPlannerStore;
+  testPlan?: TTestPlan;
 }
 
 export type SelectOption = {
@@ -83,7 +83,7 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
         const defaultValue = TestPlanDefaultValues(testPlan);
         // @ts-ignore
         let updates: Partial<
-          Omit<TTestPlannerStore, 'test_center' | 'type' | 'status'>
+          Omit<TTestPlan, 'test_center' | 'type' | 'status'>
         > & {
           test_center?: string;
           type?: TrainingTestType;

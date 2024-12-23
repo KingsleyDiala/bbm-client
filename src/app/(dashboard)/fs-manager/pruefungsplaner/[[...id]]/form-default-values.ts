@@ -1,4 +1,4 @@
-import { TTestPlannerStore } from 'store/fs-manager/test-store';
+import { TTestPlan } from 'store/fs-manager/test-store';
 
 export enum TrainingTestType {
   Theory = 'Theorie',
@@ -22,7 +22,7 @@ export enum DrivingTestPlanStatus {
 }
 
 export function TestPlanDefaultValues(
-  testPlan?: TTestPlannerStore | null | undefined
+  testPlan?: TTestPlan | null | undefined
 ): CreateTestPlannerBody | {} {
   return {
     type: testPlan?.type,

@@ -11,6 +11,8 @@ import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TImage } from '@/data/api/helper/fahrschule/upload';
+import { TTestPlan } from './test-store';
+import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -113,8 +115,44 @@ type Invoice = {
   // Define the properties of the Invoice type if not already defined
 };
 
+export type TTrainingPayment = {
+  id: string;
+  subject: string;
+  price: number;
+  class_id?: string | null;
+  student_id: string;
+  created_at: Date;
+  deleted_at?: Date | null;
+  archived_at?: Date | null;
+  training_appointment_id?: string | null;
+  class?: TClass | null;
+  student: TStudent;
+  training_appointment?: TTrainingAppointment | null;
+  payment_method: TPaymentMethod[];
+};
+
 export type TTrainingAppointment = {
-  // Define the properties of the TTrainingAppointment type if not already defined
+  id: string;
+  type: string;
+  date: string;
+  minutes?: string | null;
+  status: string;
+  price?: number | null;
+  instructor_id?: string | null;
+  created_at?: Date | null;
+  deleted_at?: Date | null;
+  student_id: string;
+  archived_at?: Date | null;
+  vehicle_id?: string | null;
+  class_id?: string | null;
+  notes?: string | null;
+  class?: TClass | null;
+  test_info_id?: string | null;
+  instructor?: TInstructor | null;
+  student: TStudent;
+  test_info?: TTestPlan | null;
+  vehicle?: TVehicle | null;
+  payments: TTrainingPayment[];
 };
 
 type TVehicle = {

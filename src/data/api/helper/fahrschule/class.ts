@@ -1,7 +1,11 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
-import { TInstructor, TStudent } from 'store/fs-manager/types';
+import {
+  TInstructor,
+  TStudent,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
 import { TTrainingCourse } from './course';
 import { TVehicle } from './vehicle';
 
@@ -59,4 +63,5 @@ export type TClass = {
   students: TStudent[];
   courses: TTrainingCourse[];
   vehicles: TVehicle[];
+  appointments: TTrainingAppointment[];
 };
