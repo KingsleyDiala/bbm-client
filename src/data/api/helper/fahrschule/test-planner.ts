@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import { TTestPlannerStore as TestPlan } from 'store/fs-manager/test-store';
+import { TTestPlan as TestPlan } from 'store/fs-manager/test-store';
 
 const api = new ApiCore();
 

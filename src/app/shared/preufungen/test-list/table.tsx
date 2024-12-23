@@ -9,7 +9,7 @@ import { getColumns } from '@/app/shared/preufungen/test-list/columns';
 import useTestsPlanStore from 'store/fs-manager/test-store';
 import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import toast from 'react-hot-toast';
-import { TTestPlannerStore as TTestsPlan } from 'store/fs-manager/test-store';
+import { TTestPlan as TTestsPlan } from 'store/fs-manager/test-store';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';

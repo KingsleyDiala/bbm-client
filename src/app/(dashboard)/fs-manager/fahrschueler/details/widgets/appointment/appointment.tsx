@@ -3,10 +3,16 @@ import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
-import { orderData } from '@/data/training-data';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useParams } from 'next/navigation';
+import useStudentStore from 'store/fs-manager/students';
+import { TStudent } from 'store/fs-manager/types';
 
 const Appointment: React.FC = () => {
+  const store = useStudentStore();
+  const params = useParams()['id']?.[0];
+  const student = store.getStudent(params) as TStudent;
+
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={false}>
@@ -36,7 +42,7 @@ const Appointment: React.FC = () => {
                     <AppointmentsTable
                       variant="classic"
                       title="Termin Liste"
-                      data={orderData}
+                      data={student?.appointments ?? []}
                       // @ts-ignore
                       getColumns={getColumns}
                     />

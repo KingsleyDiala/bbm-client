@@ -15,7 +15,8 @@ const StudentDetailView = () => {
 
   useEffect(() => {
     if (
-      (pathname as string) === routes.fsManager.fahrschueler.details(params['id'] as string)
+      (pathname as string) ===
+      routes.fsManager.fahrschueler.details(params['id'] as string)
     ) {
       setShouldOpenModal(true);
     } else {
@@ -40,14 +41,11 @@ const StudentDetailView = () => {
 export default StudentDetailView;
 
 function View() {
-
   return (
-      <div
-        className=" h-[86vh] relative min-h-[800px] w-[100%] px-[5px]"
-      >
-        <StudentDetailsHeader />
-        <StudentDetailsBody />
-        <Footer />
-      </div>
+    <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
+      <StudentDetailsHeader />
+      <StudentDetailsBody />
+      <Footer />
+    </div>
   );
 }
