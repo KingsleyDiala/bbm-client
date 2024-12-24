@@ -1,4 +1,3 @@
-
 'use client';
 
 import { HeaderCell } from '@/components/ui/table';
@@ -6,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
 import { formatDate } from '@/utils/format-date';
 import cn from '@/utils/class-names';
+import { TTrainingAppointment } from 'store/fs-manager/types';
 
 interface DateCellProps {
   date: Date;
@@ -62,8 +62,6 @@ function TimeCell({
     </div>
   );
 }
-
-
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -135,16 +133,30 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Zeit"
+        title="Start"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'time'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('time'),
-    dataIndex: 'time',
-    key: 'time',
+    onHeaderCell: () => onHeaderCellClick('start'),
+    dataIndex: 'start',
+    key: 'start',
+    width: 70,
+    render: (value: Date) => <TimeCell date={value} />,
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Ende"
+        sortable
+        ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('end'),
+    dataIndex: 'end',
+    key: 'end',
     width: 70,
     render: (value: Date) => <TimeCell date={value} />,
   },
@@ -153,8 +165,8 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     dataIndex: 'class',
     key: 'id',
     width: 60,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+    render: (_: string, row: TTrainingAppointment) => (
+      <Text className="font-medium text-gray-700">{row.class?.name}</Text>
     ),
   },
   {

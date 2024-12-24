@@ -138,6 +138,8 @@ export type TTrainingAppointment = {
   minutes?: string | null;
   status: string;
   price?: number | null;
+  start: Date;
+  end: Date;
   instructor_id?: string | null;
   created_at?: Date | null;
   deleted_at?: Date | null;
