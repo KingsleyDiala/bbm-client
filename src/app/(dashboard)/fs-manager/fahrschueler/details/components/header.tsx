@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import NewRecord from '../new-record-button';
+import NewRecord from '../new-entry/button';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,7 +31,7 @@ const StudentDetailHeader = () => {
 
   return (
     <div className="flex h-[70px] items-center justify-between">
-      <div className="sm:flex sm:visible flex-col justify-center gap-1 hidden">
+      <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
         <h1>
           {student.first_name +
             ' ' +

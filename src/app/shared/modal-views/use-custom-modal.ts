@@ -13,6 +13,8 @@ type ModalTypes = {
   isKeyboardDismissDisabled?: boolean;
   shadow?: 'lg' | 'sm' | 'md' | undefined;
   className?: string;
+  header?: JSX.Element;
+  footer?: JSX.Element;
   size?:
     | 'lg'
     | 'sm'
@@ -66,6 +68,8 @@ export function useCustomModal() {
     placement = 'auto',
     shadow = 'sm',
     className,
+    header,
+    footer,
   }: ModalTypes) => {
     setState({
       ...state,
@@ -81,6 +85,8 @@ export function useCustomModal() {
       placement,
       shadow,
       className,
+      header,
+      footer,
     });
   };
 
