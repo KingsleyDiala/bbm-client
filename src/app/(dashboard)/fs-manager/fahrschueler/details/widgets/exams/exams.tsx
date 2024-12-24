@@ -4,59 +4,14 @@ import { PiCaretUpBold } from 'react-icons/pi';
 import ExamsTable from './tables/exam-table';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
-
-const examsData = [
-  {
-    id: '1',
-    date: '2021-05-01',
-    time: '2023-08-06T00:01:51.735Z',
-    type: 'Theorie',
-    status: 'Bestanden',
-    class: 'B',
-  },
-  {
-    id: '2',
-    date: '2023-04-05',
-    time: '2023-08-06T00:01:51.735Z',
-    type: 'Praxis',
-    status: 'Ausstehend',
-    class: 'C',
-  },
-  {
-    id: '3',
-    date: '2023-04-05',
-    time: '2023-08-06T00:01:51.735Z',
-    type: 'Praxis',
-    status: 'Nicht bestanden',
-    class: 'A',
-  },
-  {
-    id: '4',
-    date: '2023-04-05',
-    time: '2023-08-06T00:01:51.735Z',
-    type: 'Praxis',
-    status: 'Ausstehend',
-    class: 'B',
-  },
-  {
-    id: '5',
-    date: '2023-04-05',
-    time: '2023-08-06T00:01:51.735Z',
-    type: 'Praxis',
-    status: 'Nicht bestanden',
-    class: 'B',
-  },
-  { 
-    id: '6',
-    date: '2023-04-05',
-    time: '2023-08-06T00:01:51.735Z',
-    type: 'Praxis',
-    status: 'Ausstehend',
-    class: 'C',
-  },
-];
+import useStudentStore from 'store/fs-manager/students';
+import { useParams } from 'next/navigation';
+import { TStudent } from 'store/fs-manager/types';
 
 const Exams: React.FC = () => {
+  const store = useStudentStore();
+  const params = useParams()['id']?.[0];
+  const student = store.getStudent(params) as TStudent;
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
@@ -85,7 +40,7 @@ const Exams: React.FC = () => {
                     <ExamsTable
                       variant="classic"
                       title="Prüfungsliste"
-                      data={examsData}
+                      data={student?.appointments ?? []}
                       // @ts-ignore
                       getColumns={getColumns}
                     />
@@ -98,6 +53,6 @@ const Exams: React.FC = () => {
       </Disclosure>
     </div>
   );
-}
+};
 
 export default Exams;
