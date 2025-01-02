@@ -17,6 +17,7 @@ import {
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import Sidebar from './helium-sidebar';
+import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 
 function HeaderMenuRight() {
   return (
@@ -55,6 +56,7 @@ function HeaderMenuRight() {
           />
         </ActionIcon>
       </NotificationDropdown>
+      <ThemeButtonSwitcher />
       <SettingsButton className="rounded-full before:absolute before:h-full before:w-full before:-rotate-45 before:rounded-full before:bg-gradient-to-l before:from-green-dark/25 before:via-green-dark/0 before:to-green-dark/0 3xl:h-10 3xl:w-10">
         <PiGearFill className="h-[22px] w-auto animate-spin-slow" />
       </SettingsButton>
