@@ -11,8 +11,10 @@ const getAll = (): Promise<AxiosResponse<TestPlanType[]>> => {
   return testsPlanApiHelper.getAll();
 };
 
-const getOne = (id: string): Promise<AxiosResponse<TestPlanType>> => {
-  return testsPlanApiHelper.getOne(id);
+const fetch = (
+  id: string
+): Promise<AxiosResponse<TestPlanType | TestPlanType[]>> => {
+  return id ? testsPlanApiHelper.getOne(id) : testsPlanApiHelper.getAll();
 };
 
 const create = (
@@ -22,14 +24,17 @@ const create = (
 };
 
 const update = (
-  data: Partial<CreateTestPlannerBody> & {
-    id: string;
-    deleted_at?: string | null;
-    status?: DrivingTestPlanStatus;
-    archived_at?: string | null;
-  }
+  id: string,
+  data: Omit<
+    Partial<CreateTestPlannerBody> & {
+      deleted_at?: string | null;
+      status?: DrivingTestPlanStatus;
+      archived_at?: string | null;
+    },
+    'id'
+  >
 ): Promise<AxiosResponse<TestPlanType>> => {
-  return testsPlanApiHelper.update(data);
+  return testsPlanApiHelper.update(id, data);
 };
 
 const deleteTestPlan = (id: string | string[]): Promise<AxiosResponse<any>> => {
@@ -39,7 +44,7 @@ const deleteTestPlan = (id: string | string[]): Promise<AxiosResponse<any>> => {
 // Object of functions to communicate with the server
 const testsPlanApi = {
   getAll,
-  getOne,
+  fetch,
   create,
   update,
   deleteTestPlan,

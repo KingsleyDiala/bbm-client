@@ -260,7 +260,7 @@ export default function Select({
         isMultiline: wrap,
       })}
     >
-      {!options.length ? (
+      {!options?.length ? (
         <SelectItem
           key={'not-found'}
           className={cn(
@@ -273,7 +273,7 @@ export default function Select({
         </SelectItem>
       ) : withSection ? (
         Object.entries(
-          options.reduce(
+          options?.reduce(
             (groups, option) => {
               const category: any = option?.category || '';
               if (!groups[category]) {

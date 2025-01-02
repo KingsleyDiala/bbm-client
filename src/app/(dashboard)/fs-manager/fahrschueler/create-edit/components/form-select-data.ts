@@ -14,6 +14,17 @@ export const salutationOption: salutationOptionType = [
   },
 ];
 
+export const testType = [
+  {
+    value: 'Theorie',
+    name: 'Theorie',
+  },
+  {
+    value: 'Praxis',
+    name: 'Praxis',
+  },
+];
+
 // Professional title option
 export const titleOption = [
   {
