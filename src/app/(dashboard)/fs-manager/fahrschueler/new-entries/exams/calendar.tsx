@@ -1,0 +1,93 @@
+import React from 'react';
+import { Calendar, DateValue } from '@nextui-org/react';
+import { getLocalTimeZone, fromDate } from '@internationalized/date';
+import cn from '@/utils/class-names';
+import { I18nProvider } from '@react-aria/i18n';
+
+interface TestBookingCalendarProps {
+  availableDates: Date[];
+  value?: Date | null;
+  onChange?: (value: Date | null) => void | null;
+  errorMessage?: string;
+}
+
+const TestBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
+  const [value, setValue] = React.useState<DateValue | null>(
+    props.value ? fromDate(props.value, getLocalTimeZone()) : null
+  );
+
+  const calendarAvailableDates = React.useMemo(
+    () =>
+      props.availableDates?.map((date) => fromDate(date, getLocalTimeZone())),
+    [props.availableDates]
+  );
+
+  const isDateUnavailable = React.useCallback(
+    (date: DateValue) => {
+      return !calendarAvailableDates?.some(
+        (availableDate) => date.compare(availableDate) === 0
+      );
+    },
+    [calendarAvailableDates]
+  );
+
+  React.useEffect(() => {
+    if (props.value) {
+      const newValue = fromDate(props.value, getLocalTimeZone());
+      if (!value || value?.compare(newValue) !== 0) {
+        setValue(newValue);
+      }
+    } else if (value !== null) {
+      setValue(null);
+    }
+  }, [props.value]);
+
+  React.useEffect(() => {
+    if (value) {
+      const newDate = value?.toDate(getLocalTimeZone());
+      if (props.value?.getTime() !== newDate.getTime()) {
+        props.onChange?.(newDate);
+      }
+    } else if (props.value !== null) {
+      props.onChange?.(null);
+    }
+  }, [value]);
+
+  return (
+    <I18nProvider locale="DE-de">
+      <Calendar
+        aria-label="Date"
+        isDateUnavailable={isDateUnavailable}
+        showMonthAndYearPickers
+        value={value}
+        onChange={setValue}
+        errorMessage={props.errorMessage ?? 'Ausgewählter Termin unverfügbar'}
+        classNames={{
+          base: cn(
+            'relative w-[calc(100%)] block overflow-y-hidden dark:bg-gray-100 rounded-sm !max-w-[calc(100%)] bg-transparent h-[calc(100%)] m-0 shadow-none'
+          ),
+          headerWrapper: cn('bg-gray-200 w-[calc(100%)] max-w-[calc(100%)]'),
+          gridHeader: cn(
+            'bg-gray-200 w-[calc(100%)] max-w-[calc(100%)] shadow-none'
+          ),
+          gridWrapper: cn('w-[calc(100%)] max-w-[calc(100%)]'),
+          grid: cn('w-[calc(100%)] max-w-[calc(100%)]'),
+          content: cn('w-[calc(100%)] max-w-[calc(100%)]'),
+          gridBody: cn('w-[calc(100%)] max-w-[calc(100%)]'),
+          gridHeaderCell: cn('w-[calc(100%)] text-gray-600 font-[700]'),
+          cellButton: ['w-10 h-10 rounded-lg '],
+          prevButton: ['w-10 h-10 rounded-lg'],
+          nextButton: ['w-10 h-10 rounded-lg'],
+          gridBodyRow: cn(
+            'w-[calc(100%)] justify-between px-5 flex items-center max-w-[calc(100%)]'
+          ),
+          pickerWrapper: cn('h-[220px] dark:bg-gray-100 shadow-none'),
+          errorMessage:
+            'text-red-600 dark:text-red-600 max-w-[calc(100%)] w-[calc(100%)]',
+        }}
+      />
+    </I18nProvider>
+  );
+};
+
+export default TestBookingCalendar;

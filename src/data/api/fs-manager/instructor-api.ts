@@ -8,8 +8,10 @@ const getAll = (): Promise<AxiosResponse<TInstructor[]>> => {
   return instructorApiHelper.getAll();
 };
 
-const getOne = (id: string): Promise<AxiosResponse<TInstructor>> => {
-  return instructorApiHelper.getOne(id);
+const fetch = (
+  id?: string
+): Promise<AxiosResponse<TInstructor | TInstructor[]>> => {
+  return id ? instructorApiHelper.getOne(id) : instructorApiHelper.getAll();
 };
 
 const create = (
@@ -19,9 +21,10 @@ const create = (
 };
 
 const update = (
-  data: Partial<TInstructor & {vehicles: string[], classes: string[]}>
+  id: string,
+  data: Partial<TInstructor & { vehicles: string[]; classes: string[] }>
 ): Promise<AxiosResponse<TInstructor>> => {
-  return instructorApiHelper.update(data);
+  return instructorApiHelper.update(id, data);
 };
 
 const deleteInstructor = (
@@ -33,7 +36,7 @@ const deleteInstructor = (
 // Object of functions to communicate with the server
 const instructorApi = {
   getAll,
-  getOne,
+  fetch,
   create,
   update,
   deleteInstructor,

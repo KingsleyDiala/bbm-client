@@ -1,0 +1,71 @@
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { ApiCore } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
+import {
+  DrivingAppointmentTypes,
+  TrainingTestAppointmentStatus,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
+
+export type TrainingAppointmentApiBody = {
+  type: DrivingAppointmentTypes | TrainingTestType; // Appointment type (e.g., DrivingAppointmentType enum)
+  date: string; // Date in date format
+  minutes?: string; // Optional: Duration in minutes as a string
+  status?: TrainingTestAppointmentStatus; // Status of the appointment, defaulting to "ausstehend" ("pending")
+  price?: number; // Optional: Price in decimal format
+  test_info: string; // Optional: Related test info ID (if any)
+  instructor?: string; // Optional: Instructor ID
+  vehicle?: string; // Optional: Vehicle ID
+  student: string; // Required: Student ID
+  notes?: string; // Optional: Notes about the appointment
+  start_time: string;
+  end?: string;
+  payments?: string[];
+};
+
+const api = new ApiCore();
+
+export const trainingAppointmentsApi = {
+  // Fetch all training appointments with optional query parameters
+  fetch: (
+    id?: number,
+    params?: Record<string, any>
+  ): Promise<AxiosResponse<TTrainingAppointment | TTrainingAppointment[]>> =>
+    id
+      ? api.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments${id}`,
+          params
+        )
+      : api.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+          params
+        ),
+
+  // Create a new training appointment
+  create: (
+    data: TrainingAppointmentApiBody
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+      data
+    ),
+
+  // Update an existing training appointment
+  update: (
+    id: number,
+    data: Partial<TrainingAppointmentApiBody>
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.updatePatch(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments/${id}`,
+      data
+    ),
+
+  // Delete one or more training appointments by IDs
+  delete: (ids: number | number[]): Promise<AxiosResponse<void>> => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    return api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+      payload
+    );
+  },
+};

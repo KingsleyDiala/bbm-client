@@ -17,7 +17,7 @@ const InstructorApiHelper = {
     params?: any
   ): Promise<AxiosResponse<TInstructor>> => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/instructor/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/${id}`,
       params
     );
     return response;
@@ -29,9 +29,12 @@ const InstructorApiHelper = {
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TInstructor>> => {
+  update: async (
+    id: string,
+    data: any
+  ): Promise<AxiosResponse<TInstructor>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/instructor`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/${id}`,
       data
     );
     return response;

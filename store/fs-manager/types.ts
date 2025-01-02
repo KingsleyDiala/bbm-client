@@ -13,6 +13,7 @@ import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TImage } from '@/data/api/helper/fahrschule/upload';
 import { TTestPlan } from './test-store';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -133,7 +134,7 @@ export type TTrainingPayment = {
 
 export type TTrainingAppointment = {
   id: string;
-  type: string;
+  type: DrivingAppointmentTypes | TrainingTestType;
   date: string;
   minutes?: string | null;
   status: string;
@@ -222,3 +223,24 @@ export type TPriceListEntryType = {
   deleted_at?: Date | null;
   price_list_items: TPriceListItem[];
 };
+
+export enum DrivingAppointmentTypes {
+  BasicDrivingTask = 'Grundfahraufgabe',
+  PracticeDrive = 'Übungsfahrt',
+  HighwayDrive = 'Autobahnfahrt',
+  CountryDrive = 'Überlandfahrt',
+  NightDrive = 'Nachtfahrt',
+  GearShiftCompetence = 'Schaltkompetenz',
+  MissedLesson = 'Fehlstunde',
+  Instruction = 'Unterweisung',
+  SimulatorSession = 'Simulatorstunde',
+  exam = 'Prüfung',
+}
+
+export enum TrainingTestAppointmentStatus {
+  Pending = 'Ausstehend',
+  Failed = 'Gescheitert',
+  Passed = 'Bestanden',
+  Cancelled = 'Abgesagt',
+  Missed = 'Verpasst',
+}

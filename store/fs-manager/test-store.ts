@@ -12,7 +12,7 @@ export type TTestPlan = {
   date: string; // Date of the test in string format
   status: string; // Status of the test, defaulting to "Geplant" (planned)
   seats_available: number; // Number of available seats for the test
-  seats_booked?: number; // Optional number of booked seats
+  seats_booked: number; // Number of booked seats
   test_center: TTuv; // Name or ID of the test center (depending on how you plan to store it on the frontend)
   appointment_info: TTrainingAppointment[]; // Array of related training appointments
   students: TStudent[]; // Array of student IDs related to the test
@@ -45,7 +45,7 @@ const useTestPlanStore = create<TestStateType>((set) => ({
     })),
   updateTest: (test) =>
     set((state) => ({
-      tests: state.tests.map((s) => (s.id === test.id ? test : s)),
+      tests: state.tests?.map((s) => (s.id === test.id ? test : s)),
     })),
   getTest: (id) => {
     const state: TestStateType = useTestPlanStore.getState();

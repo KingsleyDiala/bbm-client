@@ -5,7 +5,6 @@ import { atom, useAtom, useSetAtom } from 'jotai';
 import { usePathname, useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { Badge } from '@/components/ui/badge';
-import { useCreateQueryString } from '@/hooks/use-create-query-string';
 import MessageDetails from '@/app/shared/support/inbox/message-details';
 import SimpleBar from '@/components/ui/simplebar';
 import {
@@ -13,6 +12,7 @@ import {
   messageIdAtom,
 } from '@/app/shared/support/inbox/message-list';
 import { messages } from '@/data/support-inbox';
+import { useCreateQueryString } from '@/hooks/use-create-query-string';
 
 export const supportNavItems = [
   {

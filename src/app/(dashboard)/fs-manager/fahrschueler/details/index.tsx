@@ -6,6 +6,7 @@ import { routes } from '@/config/routes';
 import Footer from './components/footer';
 import StudentDetailsBody from './components/body';
 import StudentDetailsHeader from './components/header';
+import StudentEntries from '../new-entries/new-entries';
 
 const StudentDetailView = () => {
   const { openModal } = useCustomModal();
@@ -42,10 +43,12 @@ export default StudentDetailView;
 
 function View() {
   return (
-    <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-      <StudentDetailsHeader />
-      <StudentDetailsBody />
-      <Footer />
-    </div>
+    <StudentEntries>
+      <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
+        <StudentDetailsHeader />
+        <StudentDetailsBody />
+        <Footer />
+      </div>
+    </StudentEntries>
   );
 }

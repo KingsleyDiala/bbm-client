@@ -95,10 +95,9 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
 
         updates = {
           ...updates,
-          id: testPlan.id,
         };
 
-        const response = await testsPlanApi.update(updates);
+        const response = await testsPlanApi.update(testPlan.id, updates);
         testPlanStore.updateTest(response.data);
         toast.success('Prüfung erfolgreich bearbeitet');
         router.push(routes.fsManager.pruefungsplaner.index);

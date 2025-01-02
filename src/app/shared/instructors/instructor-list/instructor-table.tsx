@@ -232,8 +232,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      const response = await instructorApi.update({
-        id,
+      const response = await instructorApi.update(id, {
         archived_at: new Date().toISOString() as unknown as Date,
         status: 'Archiviert',
       });
@@ -248,8 +247,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await instructorApi.update({
-        id,
+      const response = await instructorApi.update(id, {
         archived_at: null as unknown as Date,
         status: 'Aktiv',
       });
@@ -264,8 +262,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await instructorApi.update({
-        id,
+      await instructorApi.update(id, {
         deleted_at: new Date().toISOString() as unknown as Date,
       });
       store.removeInstructor(id);

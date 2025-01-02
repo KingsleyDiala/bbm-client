@@ -2,16 +2,35 @@ import { IoCreateOutline } from 'react-icons/io5';
 import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
+import { useAddQuery } from '@/hooks/use-add-query';
+import React from 'react';
 
 interface ViewProps {}
-const View: React.FC<ViewProps> = () => {
+
+const NewStudentEntryView: React.FC<ViewProps> = () => {
+  React.useEffect(() => {}, []);
   const safeBack = useSafeBack();
-  const buttons = [
-    { name: 'Prüfung', url: '#' },
-    { name: 'Zahlung', url: '#' },
-    { name: 'Fahrtermin', url: '#' },
-    { name: 'Theorieunterricht', url: '#' },
+  const { addQuery } = useAddQuery();
+
+  const buttons: { name: string; callback: () => void }[] = [
+    {
+      name: 'Prüfung',
+      callback: () => addQuery('newTestEntry', 'true', { replaceAll: true }),
+    },
+    {
+      name: 'Zahlung',
+      callback: () => addQuery('newPaymentEntry', 'true', { replaceAll: true }),
+    },
+    {
+      name: 'Fahrtermin',
+      callback: () => addQuery('newDriveEntry', 'true', { replaceAll: true }),
+    },
+    {
+      name: 'Theorieunterricht',
+      callback: () => addQuery('newTheoryEntry', 'true', { replaceAll: true }),
+    },
   ];
+
   return (
     <div className="flex h-fit min-h-[400px] flex-col items-center justify-start gap-2 !bg-gray-100">
       {/* Header */}
@@ -25,9 +44,10 @@ const View: React.FC<ViewProps> = () => {
           <LiaTimesSolid className="cursor-pointer text-[1.6rem] text-gray-900" />
         </Button>
       </div>
+
       {/* Body */}
-      <div className="flex w-full flex-col items-center justify-center gap-3 pb-6 text-center">
-        <IoCreateOutline className="text-[3rem] text-gray-400" />
+      <div className="flex w-full flex-col items-center justify-center gap-4 pb-6 text-center">
+        <IoCreateOutline className="text-[3.5rem] text-gray-400" />
         <h3>Neuen Eintrag anlegen.</h3>
         <p>
           Einen neuen Eintrag für den ausgewählten Fahrschüler erfassen. <br />
@@ -37,19 +57,21 @@ const View: React.FC<ViewProps> = () => {
           {buttons.map((item, index) => (
             <Button
               key={index}
-              className="w-full border-1 border-solid border-gray-300 hover:border-[1px] hover:border-solid hover:border-primary dark:bg-gray-100 dark:text-primary-900 dark:hover:border-primary dark:hover:!bg-gray-100"
+              className="w-full border border-solid border-gray-300  hover:border-primary dark:bg-gray-100 dark:text-primary-900 dark:hover:border-primary dark:hover:bg-gray-50"
               title={item.name}
               variant="flat"
+              onClick={item.callback}
             >
-              {<span className="text-gray-6700">{item.name}</span>}
+              <span className="text-gray-700">{item.name}</span>
             </Button>
           ))}
         </div>
       </div>
+
       {/* Footer */}
-      <div className="flex w-full items-center justify-end border-t-1 border-solid border-gray-300 p-6">
+      <div className="flex w-full items-center justify-end border-t border-solid border-gray-300 p-6">
         <Button
-          className="bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-primary-900"
+          className="bg-primary hover:bg-primary-dark active:bg-primary-dark dark:text-primary-900"
           title="Abbrechen"
           variant="solid"
           onClick={safeBack}
@@ -61,4 +83,4 @@ const View: React.FC<ViewProps> = () => {
   );
 };
 
-export default View;
+export default NewStudentEntryView;

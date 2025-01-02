@@ -29,9 +29,9 @@ export const testsPlanApiHelper = {
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TestPlan>> => {
+  update: async (id: string, data: any): Promise<AxiosResponse<TestPlan>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/test-plan`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/${id}`,
       data
     );
     return response;
