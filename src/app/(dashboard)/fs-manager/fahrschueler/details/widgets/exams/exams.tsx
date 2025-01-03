@@ -13,7 +13,7 @@ const Exams: React.FC = () => {
   const params = useParams()['id']?.[0];
   const student = store.getStudent(params) as TStudent;
   const tests = React.useMemo(() => {
-    return student.appointments?.filter(
+    return student?.appointments?.filter(
       (x) =>
         (x.type as string) === TrainingTestAppointmentTypes.Practical ||
         (x.type as string) === TrainingTestAppointmentTypes.Theory
