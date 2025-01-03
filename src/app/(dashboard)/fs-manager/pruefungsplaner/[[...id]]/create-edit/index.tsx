@@ -54,7 +54,7 @@ const CreateEditTestPlanModal: React.FC = () => {
     if (shouldOpenCreateModal) {
       openModal({ view: <View />, size: '2xl' });
     } else if (shouldOpenEditModal && testPlan) {
-      openModal({ view: <View testPlan={testPlan} />, size: '2xl' });
+      openModal({ view: <View testPlan={testPlan as any} />, size: '2xl' });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.tests]);
 

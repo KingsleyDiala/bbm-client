@@ -39,9 +39,9 @@ interface BodyProps {
         typeOptions: SelectOption[];
         statusOptions: SelectOption[];
         tuvOptions: SelectOption[];
+        classOptions: SelectOption[];
       }
-    | undefined
-    | null;
+    | undefined;
 }
 
 const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
@@ -128,9 +128,9 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
             <SelectDropdown
               returnType="string"
               name="type"
-              label="Prüfungsart"
+              label="Prüfungsart *"
               options={utils.typeOptions}
-              defaultSelectedKeys={[value]}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.type?.message}
@@ -138,6 +138,27 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
             />
           )}
         />
+
+        <div className="col-span-full">
+          <Controller
+            control={control}
+            name="class"
+            render={({ field: { onChange, value } }) => (
+              <SelectDropdown
+                returnType="string"
+                name="status"
+                label="Klasse *"
+                options={utils.classOptions}
+                value={value}
+                onChange={onChange}
+                selectedKeys={[value]}
+                withSection
+                errorMessage={errors?.class?.message}
+                className="col-span-full !w-full "
+              />
+            )}
+          />
+        </div>
 
         <Controller
           control={control}
@@ -148,7 +169,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               name="status"
               label="Status"
               options={utils.statusOptions}
-              defaultSelectedKeys={[value]}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.status?.message}
@@ -166,7 +187,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               name="test_center"
               label="TÜV *"
               options={utils.tuvOptions}
-              defaultSelectedKeys={[value]}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.test_center?.message}
@@ -175,26 +196,9 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
           )}
         />
 
-        {/* <Controller
-          control={control}
-          name="driving_instructor"
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              name="driving_instructor"
-              label="Fahrlehrer"
-              options={utils.instructorOption}
-              defaultSelectedKeys={value}
-              value={value}
-              onChange={onChange}
-              errorMessage={errors?.driving_instructor?.message}
-              selectionMode="multiple"
-              className="col-span-full"
-            />
-          )}
-        /> */}
         <Controller
           control={control}
-          name="notes"
+          name="notes (optional)"
           render={({ field: { onChange, value } }) => (
             <QuillEditor
               value={value}
