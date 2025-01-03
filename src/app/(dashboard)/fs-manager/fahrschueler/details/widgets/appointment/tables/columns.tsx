@@ -13,6 +13,7 @@ import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import { TTrainingAppointment } from 'store/fs-manager/types';
+import { formatDate } from '@/utils/format-date';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -61,25 +62,57 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
         title="Datum"
         sortable
         ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'date'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('date'),
+    dataIndex: 'date',
+    key: 'date',
+    width: 200,
+    render: (_: Date, row: TTrainingAppointment) => {
+      return <DateCell date={new Date(row.test_info?.date)} />;
+    },
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Erstellt am"
+        sortable
+        ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('createdAt'),
+    onHeaderCell: () => onHeaderCellClick('created_at'),
     dataIndex: 'created_at',
     key: 'created_at',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date) => (
+      <Text className="font-medium text-gray-700">
+        {formatDate(value, 'DD. MMMM YYYY')}
+      </Text>
+    ),
   },
   {
-    title: <HeaderCell title="Fahrt" />,
+    title: (
+      <HeaderCell
+        sortable
+        title="Fahrt"
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'type'
+        }
+      />
+    ),
     dataIndex: 'type',
     key: 'type',
-    width: 250,
+    width: 150,
+    onHeaderCell: () => onHeaderCellClick('type'),
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
     ),
   },
+
   {
     title: (
       <HeaderCell
@@ -94,18 +127,24 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     dataIndex: 'price',
     key: 'price',
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">${value}</Text>
-    ),
+    render: (value: string) => {
+      return (
+        <Text className="font-medium text-gray-700">€ {value ?? '0,00'}</Text>
+      );
+    },
   },
   {
     title: <HeaderCell title="Fahrlehrer" />,
     dataIndex: 'instructor',
     key: 'instructor',
     width: 250,
-    render: (_: string, row: TTrainingAppointment) => (
-      <Text className="font-medium text-gray-700">{`${row.instructor?.first_name} ${row.instructor?.last_name}`}</Text>
-    ),
+    render: (_: string, row: TTrainingAppointment) => {
+      return (
+        <Text className="font-medium text-gray-700">{`${
+          row.instructor?.first_name ?? 'Nicht erforderlich'
+        } ${row.instructor?.last_name ?? ''}`}</Text>
+      );
+    },
   },
   {
     title: <HeaderCell title="Klasse" />,
@@ -114,7 +153,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     width: 150,
     render: (_: string, row: TTrainingAppointment) => (
       <Text className="font-medium text-gray-700">
-        {row.class?.name ?? 'unbekannt'}
+        Klasse {row.class?.name ?? 'unbekannt'}
       </Text>
     ),
   },
@@ -122,7 +161,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 200,
+    width: 150,
     render: (value: string) => getStatusBadge(value),
   },
 ];

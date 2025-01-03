@@ -139,7 +139,7 @@ export type TTrainingAppointment = {
   minutes?: string | null;
   status: string;
   price?: number | null;
-  start: Date;
+  start_time: string;
   end: Date;
   instructor_id?: string | null;
   created_at?: Date | null;
@@ -153,7 +153,7 @@ export type TTrainingAppointment = {
   test_info_id?: string | null;
   instructor?: TInstructor | null;
   student: TStudent;
-  test_info?: TTestPlan | null;
+  test_info: TTestPlan;
   vehicle?: TVehicle | null;
   payments: TTrainingPayment[];
 };
@@ -234,7 +234,7 @@ export enum DrivingAppointmentTypes {
   MissedLesson = 'Fehlstunde',
   Instruction = 'Unterweisung',
   SimulatorSession = 'Simulatorstunde',
-  exam = 'Prüfung',
+  Exam = 'Prüfung',
 }
 
 export enum TrainingTestAppointmentStatus {
@@ -243,4 +243,9 @@ export enum TrainingTestAppointmentStatus {
   Passed = 'Bestanden',
   Cancelled = 'Abgesagt',
   Missed = 'Verpasst',
+}
+
+export enum TrainingTestAppointmentTypes {
+  Theory = 'Theorie',
+  Practical = 'Praxis',
 }
