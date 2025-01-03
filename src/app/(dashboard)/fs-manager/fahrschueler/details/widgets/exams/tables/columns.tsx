@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { formatDate } from '@/utils/format-date';
 import cn from '@/utils/class-names';
 import { TTrainingAppointment } from 'store/fs-manager/types';
+import { formatTime } from '@/utils/format-time';
 
 interface DateCellProps {
   date: Date;
@@ -34,34 +35,34 @@ function DateCell({
   );
 }
 
-interface TimeCellProps {
-  date: Date;
-  className?: string;
-  dateFormat?: string;
-  dateClassName?: string;
-  timeFormat?: string;
-  timeClassName?: string;
-}
+// interface TimeCellProps {
+//   date: Date;
+//   className?: string;
+//   dateFormat?: string;
+//   dateClassName?: string;
+//   timeFormat?: string;
+//   timeClassName?: string;
+// }
 
 // Time cell
 
-function TimeCell({
-  date,
-  className,
-  timeClassName,
-  timeFormat = 'h:mm A',
-}: TimeCellProps) {
-  return (
-    <div className={cn(className, 'grid gap-1')}>
-      <time
-        dateTime={formatDate(date, 'HH:mm:ss')}
-        className={cn('text-[13px] text-gray-500', timeClassName)}
-      >
-        {formatDate(date, timeFormat)}
-      </time>
-    </div>
-  );
-}
+// function TimeCell({
+//   date,
+//   className,
+//   timeClassName,
+//   timeFormat = 'h:mm A',
+// }: TimeCellProps) {
+//   return (
+//     <div className={cn(className, 'grid gap-1')}>
+//       <time
+//         dateTime={formatDate(date, 'HH:mm:ss')}
+//         className={cn('text-[13px] text-gray-500', timeClassName)}
+//       >
+//         {formatDate(date, timeFormat)}
+//       </time>
+//     </div>
+//   );
+// }
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -136,29 +137,39 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
         title="Start"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start_time'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('start'),
-    dataIndex: 'start',
-    key: 'start',
+    onHeaderCell: () => onHeaderCellClick('start_time'),
+    dataIndex: 'start_time',
+    key: 'start_time',
     width: 70,
-    render: (value: Date) => <TimeCell date={value} />,
+    render: (value: Date) => (
+      <Text className="font-medium text-gray-700">{formatTime(value)} Uhr</Text>
+    ),
   },
   {
     title: (
       <HeaderCell
         title="Ende"
         sortable
-        ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'end_time'
+        }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('end'),
-    dataIndex: 'end',
-    key: 'end',
+    onHeaderCell: () => onHeaderCellClick('end_time'),
+    dataIndex: 'end_time',
+    key: 'end_time',
     width: 70,
-    render: (value: Date) => <TimeCell date={value} />,
+    render: (value: Date) => {
+      return (
+        <Text className="font-medium text-gray-700">
+          {formatTime(value)} Uhr
+        </Text>
+      );
+    },
   },
   {
     title: <HeaderCell title="Klasse" />,
