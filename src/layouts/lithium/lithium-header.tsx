@@ -24,6 +24,7 @@ import { usePathname } from 'next/navigation';
 import Sidebar from '@/layouts/hydrogen/sidebar';
 import { useIsMounted } from '@/hooks/use-is-mounted';
 import { useWindowScroll } from '@/hooks/use-window-scroll';
+import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 
 function HeaderMenusLeft() {
   const pathname = usePathname();
@@ -85,6 +86,7 @@ function HeaderMenuRight() {
           />
         </ActionIcon>
       </NotificationDropdown>
+      <ThemeButtonSwitcher />
       <SettingsButton className="rounded-full text-gray-700 shadow-none backdrop-blur-none hover:text-gray-1000 dark:bg-gray-100/0 3xl:h-10 3xl:w-10">
         <PiGearDuotone className="h-[22px] w-auto animate-spin-slow" />
       </SettingsButton>
