@@ -18,8 +18,7 @@ import {
 } from '@/data/api/fs-manager/training-appointments';
 import { formatTime } from '@/utils/format-time';
 import { useParams, useRouter } from 'next/navigation';
-import { useFetchTestPlans } from '@/hooks/api/use-fetch-test-plans';
-import useTestPlanStore, { TTestPlan } from 'store/fs-manager/test-store';
+import useTestPlanStore from 'store/fs-manager/test-store';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import useInvalidateQuery from '@/hooks/use-invalidate-query';
@@ -37,9 +36,7 @@ const ExamView: React.FC<ViewProps> = () => {
   const [index, setIndex] = React.useState<number>(0);
   const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
   const params = useParams();
-  const { fetchTestPlans } = useFetchTestPlans();
   const testPlanStore = useTestPlanStore();
-  const tests = fetchTestPlans();
   const navigate = useRouter();
   const refetchAppointments = useInvalidateQuery(['students']);
 
@@ -115,11 +112,6 @@ const ExamView: React.FC<ViewProps> = () => {
       });
     }
   }, [selectedTime]);
-
-  React.useEffect(() => {
-    if (tests.status === 'success')
-      testPlanStore.setTests(tests.data as TTestPlan[]);
-  }, [tests.data]);
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     const selectedPlan = testPlanStore.tests.filter(

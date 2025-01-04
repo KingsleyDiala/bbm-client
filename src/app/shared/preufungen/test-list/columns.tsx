@@ -11,6 +11,7 @@ import AvatarCard from '@/components/ui/avatar-card';
 import ActionPopover from '@/app/shared/delete-popover';
 import { PiExamLight } from 'react-icons/pi';
 import { TbRoad } from 'react-icons/tb';
+import { TTestPlan } from 'store/fs-manager/test-store';
 
 export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -145,6 +146,19 @@ export const getColumns = ({
         {`${value} Prüfung`}
       </Text>
     ),
+  },
+  {
+    title: <HeaderCell title="Klasse" />,
+    dataIndex: 'class',
+    key: 'class',
+    width: 170,
+    render: (_: string, row: TTestPlan) => {
+      return (
+        <Text className="font-medium text-gray-1000 dark:text-gray-600">
+          {`Klasse ${row.class.name}`}
+        </Text>
+      );
+    },
   },
   {
     title: <HeaderCell title="Plätze" />,

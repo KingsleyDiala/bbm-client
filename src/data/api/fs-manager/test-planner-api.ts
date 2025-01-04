@@ -11,6 +11,12 @@ const getAll = (): Promise<AxiosResponse<TestPlanType[]>> => {
   return testsPlanApiHelper.getAll();
 };
 
+const getAvailablePlans = (
+  params?: any
+): Promise<AxiosResponse<TestPlanType[]>> => {
+  return testsPlanApiHelper.getAvailablePlans(params);
+};
+
 const fetch = (
   id: string
 ): Promise<AxiosResponse<TestPlanType | TestPlanType[]>> => {
@@ -48,6 +54,7 @@ const testsPlanApi = {
   create,
   update,
   deleteTestPlan,
+  getAvailablePlans,
 };
 
 export default testsPlanApi;
