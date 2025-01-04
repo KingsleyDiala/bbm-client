@@ -16,6 +16,7 @@ import ActionPopover from '@/app/shared/delete-popover';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import React from 'react';
+import { HiOutlinePlus } from 'react-icons/hi2';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -266,6 +267,27 @@ export const getColumns = ({
     width: 140,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
+        <Tooltip
+          size="sm"
+          content={() => 'Neuer Eintrag'}
+          placement="top"
+          color="invert"
+        >
+          <Link
+            href={`${routes.fsManager.fahrschueler.details(
+              row.id
+            )}?newStudentEntry=true`}
+          >
+            <ActionIcon
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="hover:!border-gray-900 hover:text-gray-700"
+            >
+              <HiOutlinePlus className="h-4 w-4" />
+            </ActionIcon>
+          </Link>
+        </Tooltip>
         <Tooltip
           size="sm"
           content={() => 'Schüler bearbeiten'}
