@@ -25,9 +25,11 @@ import useTestPlanStore from 'store/fs-manager/test-store';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import axios from 'axios';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import useClassStore from 'store/fs-manager/class-store';
 
 interface IContainer {
-  testPlan?: TTestPlan;
+  testPlan?: Omit<TTestPlan, 'class'> & { class: string };
 }
 
 export type SelectOption = {
@@ -39,6 +41,7 @@ interface FormUtils {
   tuvOptions: SelectOption[];
   statusOptions: SelectOption[];
   typeOptions: SelectOption[];
+  classOptions: SelectOption[];
 }
 
 const Container: React.FC<IContainer> = ({ testPlan }) => {
@@ -56,12 +59,14 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
       value: item,
     })),
     tuvOptions: [],
+    classOptions: [],
   });
 
   // Instantiate functions
   const router = useRouter();
   const testPlanStore = useTestPlanStore();
   const tuvStore = useTuvStore();
+  const classStore = useClassStore();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addTestPlanInput> = async (data) => {
@@ -83,7 +88,7 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
         const defaultValue = TestPlanDefaultValues(testPlan);
         // @ts-ignore
         let updates: Partial<
-          Omit<TTestPlan, 'test_center' | 'type' | 'status'>
+          Omit<TTestPlan, 'test_center' | 'type' | 'status' | 'class'>
         > & {
           test_center?: string;
           type?: TrainingTestType;
@@ -91,6 +96,7 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
           id: string;
           deleted_at?: string;
           archived_at?: string;
+          class?: string;
         } = compareObjects(defaultValue, data);
 
         updates = {
@@ -120,9 +126,11 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
   // Fetch form utility data
   async function fetchFormData() {
     testPlanStore.setIsTestLoading(true);
+    classStore.setIsClassLoading(true);
     try {
       // API call
       const tuvResponse = await tuvApi.getAll();
+      const classResponse = await classApi.getAll();
 
       // Convert response to option structure
       setFormUtils({
@@ -135,21 +143,23 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
           value: item,
         })),
         tuvOptions: getSelectOptions(tuvResponse.data, 'name', 'id'),
+        classOptions: getSelectOptions(classResponse.data, 'name', 'id'),
       });
 
       // Store data respectively
       tuvStore.setTuvs(tuvResponse.data);
+      classStore.setClasses(classResponse.data);
     } catch (error) {
-      testPlanStore.setTestError(error as string);
       setFormUtils(undefined);
     } finally {
       testPlanStore.setIsTestLoading(false);
+      classStore.setIsClassLoading(false);
     }
   }
 
   // Get required form utility data
   useEffect(() => {
-    if (!tuvStore.tuvs.length) {
+    if (!tuvStore.tuvs.length || !classStore.classes.length) {
       fetchFormData();
     } else {
       setFormUtils({
@@ -162,6 +172,12 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
           name: item,
           value: item,
         })),
+        classOptions: getSelectOptions(
+          classStore.classes,
+          'name',
+          'id',
+          'category'
+        ),
       });
     }
   }, []);

@@ -10,7 +10,7 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import ActionPopover from '@/app/shared/delete-popover';
 import { PiExamLight } from 'react-icons/pi';
-import { IoCarSportOutline } from 'react-icons/io5';
+import { TbRoad } from 'react-icons/tb';
 
 export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -104,7 +104,7 @@ export const getColumns = ({
           row?.type === 'Theorie' ? (
             <PiExamLight className="h-8 w-8" />
           ) : (
-            <IoCarSportOutline className="h-8 w-8" />
+            <TbRoad className="h-8 w-8" />
           )
         }
         name={row?.test_center?.name}

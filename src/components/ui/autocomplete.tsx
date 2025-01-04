@@ -39,7 +39,6 @@ export default function AutocompleteInput({
 
   return (
     <Autocomplete
-      {...Props}
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
@@ -59,10 +58,9 @@ export default function AutocompleteInput({
           }
         }
       }}
-      // selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
-      autoComplete="none"
+      autoComplete="off"
       labelPlacement={labelPlacement}
       placeholder={placeholder}
       radius={radius}
@@ -72,10 +70,10 @@ export default function AutocompleteInput({
         base: 'text-gray-600',
         listboxWrapper: 'max-h-[320px]',
         selectorButton: 'text-default-500',
-        popoverContent: 'rounded-md bg-white dark:bg-gray-100',
+        popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
       }}
       inputProps={{
-        autoComplete: 'none',
+        autoComplete: 'off',
         classNames: {
           label: '!text-gray-600 dark:opacity-60',
           input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
@@ -91,8 +89,8 @@ export default function AutocompleteInput({
         hideSelectedIcon: false,
         itemClasses: {
           base: [
-            'rounded-small px-3',
-            'text-default-500',
+            'rounded-md h-10',
+            'px-3',
             'transition-opacity',
             'data-[hover=true]:text-foreground',
             'dark:data-[hover=true]:bg-default-300',
@@ -102,10 +100,15 @@ export default function AutocompleteInput({
             'data-[focus-visible=true]:ring-default-500',
             'data-[selected=true]:bg-default-100',
             'dark:data-[selected=true]:bg-default-50',
+            'dark:data-[hover=true]:bg-default-50',
+            'data-[selected=true]:bg-default-300',
+            'dark:data-[selected=true]:bg-default-50',
           ],
+          title: 'dark:text-gray-650',
         },
       }}
       disabledKeys={['not-found']}
+      {...Props}
     >
       {!options.length ? (
         <AutocompleteItem className="h-16" key="not-found">

@@ -18,6 +18,7 @@ export const addTestPlanSchema = z.object({
     .string()
     .min(1, { message: messages.seatsAvailableIsRequired }),
   seats_booked: z.number().optional(),
+  class: z.string().min(1, { message: messages.classIsRequired }),
   notes: z.string().optional(),
 });
 
