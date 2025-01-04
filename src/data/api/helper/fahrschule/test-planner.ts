@@ -12,12 +12,21 @@ export const testsPlanApiHelper = {
     );
     return response;
   },
+  getAvailablePlans: async (
+    params?: any
+  ): Promise<AxiosResponse<TestPlan[]>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/available-test-plans`,
+      params
+    );
+    return response;
+  },
   getOne: async (
     id: string,
     params?: any
   ): Promise<AxiosResponse<TestPlan>> => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/test-plan/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/${id}`,
       params
     );
     return response;

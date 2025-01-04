@@ -4,7 +4,11 @@ import TimeSelector from './time-selector';
 import SimpleBar from 'simplebar-react';
 import { FieldError } from 'rizzui';
 import { useFormContext } from 'react-hook-form';
-import useTestPlanStore from 'store/fs-manager/test-store';
+import { TTestPlan } from 'store/fs-manager/test-store';
+import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
+import { useParams } from 'next/navigation';
+import { isAxiosError } from 'axios';
+import toast from 'react-hot-toast';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
@@ -13,16 +17,38 @@ interface DateTimeFieldsProps {
   selectedTime: Date | null;
 }
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
-  const store = useTestPlanStore();
+  const params = useParams();
+  const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
 
   const {
     formState: { errors },
     watch,
   } = useFormContext();
 
+  async function fetchAvailableTests(params?: any) {
+    try {
+      const plans = await testsPlanApi.getAvailablePlans(params);
+      return setTestPlans(plans.data);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        toast.error(
+          error.response?.data.message ??
+            error.response?.data.msg ??
+            'Fehler beim Abrufen verfügbarer Termine.'
+        );
+      } else {
+        toast.error('Fehler beim Abrufen verfügbarer Termine.');
+      }
+    }
+  }
+
+  React.useEffect(() => {
+    if (params.id?.[0]) fetchAvailableTests({ student_id: params.id?.[0] });
+  }, []);
+
   // Available dates for booking
   const availableDates: Date[] = React.useMemo(() => {
-    const filterAvailableSeats = store.tests?.filter(
+    const filterAvailableSeats = testPlans?.filter(
       (test) =>
         test.seats_available > test.seats_booked &&
         new Date(test.date) > new Date()
@@ -32,7 +58,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
         (test) => test.type?.toLowerCase() === watch('type').toLowerCase()
       )
       .map((test) => new Date(test.date));
-  }, [store.tests]);
+  }, [testPlans]);
 
   return (
     <>
