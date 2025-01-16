@@ -4,7 +4,7 @@ import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/fahrlehrer/cre
 
 export const useFetchInstructors = () => {
   const { useFetchData, useCreateData, useUpdateData } = useGlobalFetch({
-    queryKey: 'training-appointments',
+    queryKey: 'instructor',
     fetchFunction: (id) =>
       instructorApi.fetch(id as string).then((res) => res.data), // Extract data from AxiosResponse
     createFunction: (data: ModifiedTInstructor) =>

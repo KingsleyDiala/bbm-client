@@ -36,6 +36,7 @@ export interface SelectProps
   withChips?: boolean;
   wrap?: boolean;
   withCheckBox?: boolean;
+  emptyMessage?: string;
 }
 
 const optionClasses = {
@@ -246,7 +247,6 @@ export default function Select({
       variant={variant}
       radius={radius}
       selectedKeys={selectedKeys}
-      disabledKeys={['not-found']}
       {...(withChips && {
         renderValue: (items: SelectedItems<any>) => {
           return (
@@ -262,6 +262,7 @@ export default function Select({
     >
       {!options?.length ? (
         <SelectItem
+          isReadOnly
           key={'not-found'}
           className={cn(
             optionClasses.notFound,
@@ -269,7 +270,7 @@ export default function Select({
             'h-16'
           )}
         >
-          Nichts gefunden.
+          {props.emptyMessage ?? 'Nichts gefunden.'}
         </SelectItem>
       ) : withSection ? (
         Object.entries(

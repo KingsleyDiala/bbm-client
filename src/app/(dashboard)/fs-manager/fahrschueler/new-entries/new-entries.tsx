@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import NewStudentEntryView from '../details/new-entry/view';
 import ExamView from './exams';
+import DriveView from './drive';
 
 interface StudentEntriesProps {
   children: React.ReactNode;
@@ -26,6 +27,7 @@ const ANIMATION_VARIANTS = {
 const MODAL_SIZES: Record<string, 'sm' | 'DEFAULT' | 'lg' | 'xl' | 'full'> = {
   newStudentEntry: 'lg',
   newTestEntry: 'lg',
+  newDriveEntry: 'lg',
 };
 
 const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
@@ -59,6 +61,8 @@ const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
         return <NewStudentEntryView />;
       case 'newTestEntry':
         return <ExamView />;
+      case 'newDriveEntry':
+        return <DriveView />;
       default:
         return null;
     }

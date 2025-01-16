@@ -66,12 +66,12 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('date'),
-    dataIndex: 'date',
-    key: 'date',
+    onHeaderCell: () => onHeaderCellClick('start'),
+    dataIndex: 'start',
+    key: 'start',
     width: 200,
     render: (_: Date, row: TTrainingAppointment) => {
-      return <DateCell date={new Date(row.test_info?.date)} />;
+      return <DateCell date={new Date(row.start)} />;
     },
   },
   {

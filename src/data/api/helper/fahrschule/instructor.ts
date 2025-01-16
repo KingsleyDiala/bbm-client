@@ -45,6 +45,29 @@ const InstructorApiHelper = {
     );
     return response;
   },
+  // Check vehicle availability
+  checkVehicleAvailability: (id: string, params: Record<string, any>) => {
+    return api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/vehicles/availability/${id}`,
+      params
+    );
+  },
+
+  // Get available times
+  getAvailableTimes: (id: string, params: Record<string, any>) => {
+    return api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/availability/times/${id}`,
+      params
+    );
+  },
+
+  // Get available days
+  getAvailableDays: (id: string, params?: Record<string, any>) => {
+    return api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/availability/days/${id}`,
+      params
+    );
+  },
 };
 
 export default InstructorApiHelper;

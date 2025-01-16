@@ -146,7 +146,9 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     key: 'start_time',
     width: 70,
     render: (value: Date) => (
-      <Text className="font-medium text-gray-700">{formatTime(value)} Uhr</Text>
+      <Text className="font-medium text-gray-700">
+        {formatTime(value).timeString} Uhr
+      </Text>
     ),
   },
   {
@@ -166,7 +168,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     render: (value: Date) => {
       return (
         <Text className="font-medium text-gray-700">
-          {formatTime(value)} Uhr
+          {formatTime(value).timeString} Uhr
         </Text>
       );
     },

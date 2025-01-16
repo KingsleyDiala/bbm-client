@@ -11,8 +11,8 @@ export interface StudentStateType {
   addStudent: (student: TStudent) => void;
   removeStudent: (id: string) => void;
   updateStudent: (student: TStudent) => void;
-  getStudent: (id: string) => TStudent | undefined | [];
-};
+  getStudent: (id: string) => TStudent | undefined;
+}
 
 const useStudentStore = create<StudentStateType>((set) => ({
   students: [],

@@ -135,12 +135,11 @@ export type TTrainingPayment = {
 export type TTrainingAppointment = {
   id: string;
   type: DrivingAppointmentTypes | TrainingTestType;
-  date: string;
-  minutes?: string | null;
+  start: string;
+  end: string;
+  units: string;
   status: string;
   price?: number | null;
-  start_time: string;
-  end: Date;
   instructor_id?: string | null;
   created_at?: Date | null;
   deleted_at?: Date | null;
@@ -156,6 +155,7 @@ export type TTrainingAppointment = {
   test_info: TTestPlan;
   vehicle?: TVehicle | null;
   payments: TTrainingPayment[];
+  email_invoice: boolean;
 };
 
 type TVehicle = {
@@ -234,7 +234,6 @@ export enum DrivingAppointmentTypes {
   MissedLesson = 'Fehlstunde',
   Instruction = 'Unterweisung',
   SimulatorSession = 'Simulatorstunde',
-  Exam = 'Prüfung',
 }
 
 export enum TrainingTestAppointmentStatus {

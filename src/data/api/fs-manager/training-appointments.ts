@@ -4,6 +4,7 @@ import type { AxiosResponse } from 'axios';
 import {
   DrivingAppointmentTypes,
   TrainingTestAppointmentStatus,
+  TStudent,
   TTrainingAppointment,
 } from 'store/fs-manager/types';
 
@@ -13,14 +14,30 @@ export type TrainingAppointmentApiBody = {
   minutes?: string; // Optional: Duration in minutes as a string
   status?: TrainingTestAppointmentStatus; // Status of the appointment, defaulting to "ausstehend" ("pending")
   price?: number; // Optional: Price in decimal format
-  test_info: string; // Optional: Related test info ID (if any)
+  test_info?: string; // Optional: Related test info ID (if any)
   instructor?: string; // Optional: Instructor ID
   vehicle?: string; // Optional: Vehicle ID
   student: string; // Required: Student ID
   notes?: string; // Optional: Notes about the appointment
   start_time: string;
+  units?: number;
   end?: string;
   payments?: string[];
+  email_invoice: boolean;
+};
+
+export type CreateDriveAppointment = {
+  type: DrivingAppointmentTypes; // Appointment type (e.g., DrivingAppointmentType enum)
+  start: string; // Date format
+  price?: number; // Optional: Price in decimal format
+  instructor: string; // Optional: Instructor ID
+  vehicle: string; // Optional: Vehicle ID
+  student: string; // Required: Student ID
+  notes?: string; // Optional: Notes about the appointment
+  payments?: string[];
+  class: string;
+  units: number;
+  email_invoice: boolean;
 };
 
 const api = new ApiCore();
@@ -47,6 +64,15 @@ export const trainingAppointmentsApi = {
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
     api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+      data
+    ),
+
+  // Create a new training appointment
+  createNewDriveAppointment: (
+    data: CreateDriveAppointment
+  ): Promise<AxiosResponse<TStudent>> =>
+    api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical`,
       data
     ),
 
