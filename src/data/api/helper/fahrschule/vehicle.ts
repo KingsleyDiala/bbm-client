@@ -44,6 +44,16 @@ export const vehicleApiHelper = {
     );
     return response;
   },
+  checkAvailability: async (
+    id: string,
+    params: Record<string, any>
+  ): Promise<AxiosResponse<{ isAvailable: boolean }>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/availability/${id}`,
+      params
+    );
+    return response;
+  },
 };
 
 export type TVehicle = {

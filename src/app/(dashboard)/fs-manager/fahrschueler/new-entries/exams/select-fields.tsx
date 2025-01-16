@@ -122,7 +122,7 @@ export default function SelectFields() {
                   onChange={onChange}
                   label="Fahrzeug *"
                   selectedKeys={value}
-                  errorMessage={errors?.instructor?.message as string}
+                  errorMessage={errors?.vehicle?.message as string}
                   className="w-full"
                 />
               );

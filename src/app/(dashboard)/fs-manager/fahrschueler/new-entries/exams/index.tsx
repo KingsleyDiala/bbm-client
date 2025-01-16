@@ -120,12 +120,13 @@ const ExamView: React.FC<ViewProps> = () => {
     try {
       const payload: TrainingAppointmentApiBody = {
         date: data.start_date.toISOString(),
-        start_time: formatTime(data.start_date),
+        start_time: formatTime(data.start_date).timeString,
         type: data.type,
         vehicle: data.vehicle,
         instructor: data.instructor,
         student: params.id[0],
         test_info: selectedPlan[0].id,
+        email_invoice: true, // TODO add a checkbox
       };
       await trainingAppointmentsApi.create(cleanObject(payload));
       // Refetch appointments

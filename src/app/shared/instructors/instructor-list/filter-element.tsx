@@ -149,7 +149,7 @@ export default function FilterElement({
       <DateRangePicker
         aria-label="Anmeldedatum"
         onChange={(date) => {
-          updateFilter('createdAt', [date.start, date.end], 'date');
+          updateFilter('createdAt', [date?.start, date?.end], 'date');
         }}
         value={defaultDate}
         visibleMonths={2}

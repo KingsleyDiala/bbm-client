@@ -28,6 +28,10 @@ const deleteVehicle = (id: string | string[]): Promise<AxiosResponse<any>> => {
   return vehicleApiHelper.delete(id);
 };
 
+const checkAvailability = (id: string, params: Record<string, any>) => {
+  return vehicleApiHelper.checkAvailability(id, params);
+};
+
 // Object of functions to communicate with the server
 const vehicleApi = {
   getAll,
@@ -35,6 +39,7 @@ const vehicleApi = {
   create,
   update,
   deleteVehicle,
+  checkAvailability,
 };
 
 export default vehicleApi;

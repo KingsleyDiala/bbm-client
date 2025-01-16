@@ -11,7 +11,7 @@ interface TestBookingCalendarProps {
   errorMessage?: string;
 }
 
-const TestBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
+const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
   const [value, setValue] = React.useState<DateValue | null>(
     props.value ? fromDate(props.value, getLocalTimeZone()) : null
   );
@@ -90,4 +90,4 @@ const TestBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
   );
 };
 
-export default TestBookingCalendar;
+export default ExamBookingCalendar;

@@ -2,6 +2,23 @@ import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/fahrlehrer/cre
 import instructorApiHelper from '../helper/fahrschule/instructor';
 import { AxiosResponse } from 'axios';
 import type { TInstructor } from 'store/fs-manager/types';
+import { TVehicle } from '../helper/fahrschule/vehicle';
+
+enum Day {
+  'Montag',
+  'Dienstag',
+  'Mittwoch',
+  'Donnerstag',
+  'Freitag',
+  'Samstag',
+  'Sonntag',
+}
+export interface IInstructorAvailableDays {
+  from_time: string;
+  till_time: string;
+  is_available: boolean;
+  day: Day;
+}
 
 // functions fetches specific data from the server
 const getAll = (): Promise<AxiosResponse<TInstructor[]>> => {
@@ -33,6 +50,30 @@ const deleteInstructor = (
   return instructorApiHelper.delete(id);
 };
 
+// Check vehicle availability
+const getAvailableVehicles = (
+  instructorId: string,
+  params: Record<string, any>
+): Promise<AxiosResponse<TVehicle[]>> => {
+  return instructorApiHelper.checkVehicleAvailability(instructorId, params);
+};
+
+// Get available times
+const getAvailableTimes = (
+  instructorId: string,
+  params: Record<string, any>
+): Promise<AxiosResponse<string[]>> => {
+  return instructorApiHelper.getAvailableTimes(instructorId, params);
+};
+
+// Get available days
+const getAvailableDays = (
+  instructorId: string,
+  params?: Record<string, any>
+): Promise<AxiosResponse<IInstructorAvailableDays[]>> => {
+  return instructorApiHelper.getAvailableDays(instructorId, params);
+};
+
 // Object of functions to communicate with the server
 const instructorApi = {
   getAll,
@@ -40,6 +81,9 @@ const instructorApi = {
   create,
   update,
   deleteInstructor,
+  getAvailableVehicles,
+  getAvailableTimes,
+  getAvailableDays,
 };
 
 export default instructorApi;
