@@ -109,16 +109,16 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: (
       <HeaderCell
         title="Datum"
-        key="date"
+        key="start"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'date'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
         }
       />
     ),
     onHeaderCell: () => onHeaderCellClick('date'),
-    dataIndex: 'date',
-    key: 'date',
+    dataIndex: 'start',
+    key: 'start',
     width: 100,
     render: (value: Date) => <DateCell date={value} />,
   },
@@ -137,17 +137,17 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
         title="Start"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'start_time'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('start_time'),
-    dataIndex: 'start_time',
-    key: 'start_time',
+    onHeaderCell: () => onHeaderCellClick('start'),
+    dataIndex: 'start',
+    key: 'start',
     width: 70,
     render: (value: Date) => (
       <Text className="font-medium text-gray-700">
-        {formatTime(value).timeString} Uhr
+        {formatTime(new Date(value)).timeString} Uhr
       </Text>
     ),
   },
@@ -156,19 +156,17 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
       <HeaderCell
         title="Ende"
         sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'end_time'
-        }
+        ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('end_time'),
-    dataIndex: 'end_time',
-    key: 'end_time',
+    onHeaderCell: () => onHeaderCellClick('end'),
+    dataIndex: 'end',
+    key: 'end',
     width: 70,
     render: (value: Date) => {
       return (
         <Text className="font-medium text-gray-700">
-          {formatTime(value).timeString} Uhr
+          {formatTime(new Date(value)).timeString} Uhr
         </Text>
       );
     },
