@@ -9,7 +9,7 @@ import { useMedia } from '@/hooks/use-media';
 
 import { IFilterCriteria } from '@/hooks/use-table';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { DateValue, RangeValue } from '@nextui-org/react';
+import { DateValue, RangeValue } from "@heroui/react";
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
 import { useQuery } from 'react-query';

@@ -19,7 +19,7 @@ import { AxiosResponse } from 'axios';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import { useQuery } from 'react-query';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { DateValue, RangeValue } from '@nextui-org/react';
+import { DateValue, RangeValue } from "@heroui/react";
 
 const statusOption = Object.values(DrivingTestPlanStatus).map((item) => ({
   name: item,

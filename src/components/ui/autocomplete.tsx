@@ -4,8 +4,8 @@ import {
   AutocompleteItem,
   Avatar,
   AutocompleteSection,
-} from '@nextui-org/react';
-import type { AutocompleteProps } from '@nextui-org/react';
+} from "@heroui/react";
+import type { AutocompleteProps } from "@heroui/react";
 import SelectLoader from '../loader/select-loader';
 
 interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {

@@ -372,12 +372,15 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
-    useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'students-table-data'
+  );
 
   return (
     <>
       <ControlledTable
+        scroll={{ x: 1400 }}
         variant="modern"
         data={tableData}
         isLoading={isLoading}

@@ -14,7 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { RangeValue } from '@nextui-org/react';
+import { RangeValue } from "@heroui/react";
 
 registerLocale('de', de);
 registerLocale('en', en);

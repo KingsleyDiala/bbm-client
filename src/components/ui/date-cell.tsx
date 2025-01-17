@@ -8,6 +8,8 @@ interface DateCellProps {
   dateClassName?: string;
   timeFormat?: string;
   timeClassName?: string;
+  hideTime?: boolean;
+  hideDate?: boolean;
 }
 
 export default function DateCell({
@@ -17,21 +19,27 @@ export default function DateCell({
   dateClassName,
   dateFormat = 'DD. MMMM YYYY',
   timeFormat = 'HH:mm',
+  hideDate,
+  hideTime,
 }: DateCellProps) {
   return (
     <div className={cn(className, 'grid gap-1')}>
-      <time
-        dateTime={formatDate(date, 'DD. MMMM YYYY')}
-        className={cn('font-medium text-gray-700', dateClassName)}
-      >
-        {formatDate(date, dateFormat)}
-      </time>
-      <time
-        dateTime={formatDate(date, 'HH:mm:ss')}
-        className={cn('text-[13px] text-gray-500', timeClassName)}
-      >
-        {formatDate(date, timeFormat)} Uhr
-      </time>
+      {!hideDate && (
+        <time
+          dateTime={formatDate(date, 'DD. MMMM YYYY')}
+          className={cn('font-medium text-gray-700', dateClassName)}
+        >
+          {formatDate(date, dateFormat)}
+        </time>
+      )}
+      {!hideTime && (
+        <time
+          dateTime={formatDate(date, 'HH:mm:ss')}
+          className={cn('text-[13px] text-gray-500', timeClassName)}
+        >
+          {formatDate(date, timeFormat)} Uhr
+        </time>
+      )}
     </div>
   );
 }
