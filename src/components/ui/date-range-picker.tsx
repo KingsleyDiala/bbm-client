@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { DateRangePicker as DatePicker } from '@nextui-org/react';
-import type { DateRangePickerProps } from '@nextui-org/react';
+import { DateRangePicker as DatePicker } from "@heroui/react";
+import type { DateRangePickerProps } from "@heroui/react";
 import {
   DateValue,
   getLocalTimeZone,

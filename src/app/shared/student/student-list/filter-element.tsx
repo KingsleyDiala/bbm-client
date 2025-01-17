@@ -34,7 +34,7 @@ import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { DateValue, RangeValue } from '@nextui-org/react';
+import { DateValue, RangeValue } from "@heroui/react";
 
 type TStatusOptions = {
   value: string;

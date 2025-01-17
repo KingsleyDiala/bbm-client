@@ -9,7 +9,7 @@ import {
   ModalBody,
   ModalHeader,
   ModalFooter,
-} from '@nextui-org/react';
+} from "@heroui/react";
 
 export default function CustomGlobalModal() {
   const {

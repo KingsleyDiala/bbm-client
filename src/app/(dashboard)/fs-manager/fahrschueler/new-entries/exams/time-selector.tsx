@@ -5,7 +5,7 @@ import {
   VisuallyHidden,
   RadioProps,
   cn,
-} from '@nextui-org/react';
+} from "@heroui/react";
 import useTimeFormat from '@/hooks/use-time-format';
 import addTimeSuffix from '@/utils/add-time-surfix';
 import { isEmpty } from 'lodash';

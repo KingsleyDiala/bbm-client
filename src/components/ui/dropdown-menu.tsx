@@ -1,0 +1,110 @@
+import React from 'react';
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownSection,
+  DropdownItem,
+  DropdownProps,
+  Button,
+} from '@heroui/react';
+import { useRouter } from 'next/navigation';
+
+interface IDropdownItems {
+  path?: string;
+  description?: string;
+  startContent?: React.JSX.Element;
+  className?: string;
+  title: string;
+  color?:
+    | 'default'
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | undefined;
+}
+
+interface IDropdownSection {
+  title?: string;
+  dropdownItems: IDropdownItems[];
+}
+interface IDropdownMenuComponent extends Omit<DropdownProps, 'children'> {
+  button: React.JSX.Element;
+  section: IDropdownSection[];
+}
+
+const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
+  const navigate = useRouter();
+  return (
+    <Dropdown
+      showArrow
+      classNames={{
+        base: 'before:bg-default-200', // change arrow background
+        content:
+          'py-1 px-1 border border-default-200 bg-gradient-to-br from-white to-default-200 dark:from-default-50 dark:to-black',
+      }}
+      placement="bottom-end"
+    >
+      <DropdownTrigger>
+        <Button
+          disableAnimation
+          aria-label="button"
+          className="bg-transparent hover:bg-transparent"
+          isIconOnly
+        >
+          {props.button}
+        </Button>
+      </DropdownTrigger>
+      <DropdownMenu
+        className="min-w-[300px]"
+        aria-label="Dropdown menu with description"
+        variant="faded"
+      >
+        {props.section[0].title ? (
+          <>
+            {props.section.map((section) => {
+              return (
+                <DropdownSection key={section.title} title={section.title}>
+                  {section.dropdownItems.map((item) => {
+                    return (
+                      <DropdownItem
+                        key={item.title}
+                        description={item.description}
+                        startContent={item.startContent}
+                        color={item.color ?? 'default'}
+                        className={item.className}
+                        onPress={() => item.path && navigate.push(item.path)}
+                      >
+                        {item.title}
+                      </DropdownItem>
+                    );
+                  })}
+                </DropdownSection>
+              );
+            })}
+          </>
+        ) : (
+          <>
+            {props.section[0].dropdownItems.map((item) => {
+              return (
+                <DropdownItem
+                  key={item.title}
+                  description={item.description}
+                  startContent={item.startContent}
+                  color={item.color ?? 'default'}
+                  className={item.className}
+                >
+                  {item.title}
+                </DropdownItem>
+              );
+            })}
+          </>
+        )}
+      </DropdownMenu>
+    </Dropdown>
+  );
+};
+
+export default DropdownMenuComponent;

@@ -201,7 +201,7 @@ export function ToggleColumns<T>({
             >
               {columns.map((column: any, index) => {
                 return (
-                  column.dataIndex.toLowerCase() !== 'checked' && (
+                  column.dataIndex?.toLowerCase() !== 'checked' && (
                     <Checkbox
                       key={index}
                       value={column.dataIndex}

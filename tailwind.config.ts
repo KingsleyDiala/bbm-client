@@ -1,12 +1,12 @@
 import type { Config } from 'tailwindcss';
-import { nextui } from '@nextui-org/react';
+import { heroui } from "@heroui/react";
 import plugin from 'tailwindcss/plugin';
 
 export default {
   content: [
     './src/**/*.{js,ts,jsx,tsx}',
     './node_modules/rizzui/dist/*.{js,ts,jsx,tsx}', // must use this line to compile and generate our RizzUI components style
-    './node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}', // must use this line to compile and generate our NextUI components style
+    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}", // must use this line to compile and generate our NextUI components style
   ],
   darkMode: ['class', '[data-theme="dark"]'],
   theme: {
@@ -137,7 +137,7 @@ export default {
     },
   },
   plugins: [
-    nextui(),
+    heroui(),
     require('@tailwindcss/forms'),
     require('@tailwindcss/container-queries'),
     plugin(function ({ addVariant, addUtilities }) {

@@ -4,11 +4,11 @@ import {
   SelectItem,
   SelectSection,
   Chip,
-} from '@nextui-org/react';
+} from "@heroui/react";
 import type {
   SelectProps as NextUiSelectProps,
   SelectedItems,
-} from '@nextui-org/react';
+} from "@heroui/react";
 import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, DateValue } from '@nextui-org/react';
+import { Calendar, DateValue } from "@heroui/react";
 import { getLocalTimeZone, fromDate } from '@internationalized/date';
 import cn from '@/utils/class-names';
 import { I18nProvider } from '@react-aria/i18n';
