@@ -10,7 +10,6 @@ import {
 
 export type TrainingAppointmentApiBody = {
   type: DrivingAppointmentTypes | TrainingTestType; // Appointment type (e.g., DrivingAppointmentType enum)
-  date: string; // Date in date format
   minutes?: string; // Optional: Duration in minutes as a string
   status?: TrainingTestAppointmentStatus; // Status of the appointment, defaulting to "ausstehend" ("pending")
   price?: number; // Optional: Price in decimal format
@@ -19,7 +18,7 @@ export type TrainingAppointmentApiBody = {
   vehicle?: string; // Optional: Vehicle ID
   student: string; // Required: Student ID
   notes?: string; // Optional: Notes about the appointment
-  start_time: string;
+  start: string;
   units?: number;
   end?: string;
   payments?: string[];
@@ -50,11 +49,11 @@ export const trainingAppointmentsApi = {
   ): Promise<AxiosResponse<TTrainingAppointment | TTrainingAppointment[]>> =>
     id
       ? api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments${id}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments${id}`,
           params
         )
       : api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
           params
         ),
 
@@ -63,7 +62,7 @@ export const trainingAppointmentsApi = {
     data: TrainingAppointmentApiBody
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
     api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/tests`,
       data
     ),
 
@@ -82,7 +81,7 @@ export const trainingAppointmentsApi = {
     data: Partial<TrainingAppointmentApiBody>
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
     api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/${id}`,
       data
     ),
 
@@ -90,7 +89,7 @@ export const trainingAppointmentsApi = {
   delete: (ids: number | number[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     return api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-appointments`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
       payload
     );
   },

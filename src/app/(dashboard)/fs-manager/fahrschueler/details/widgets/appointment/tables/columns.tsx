@@ -13,7 +13,6 @@ import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import { TTrainingAppointment } from 'store/fs-manager/types';
-import { formatDate } from '@/utils/format-date';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -59,11 +58,9 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Datum"
+        title="Begin"
         sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'date'
-        }
+        ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
       />
     ),
     onHeaderCell: () => onHeaderCellClick('start'),
@@ -77,22 +74,18 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Erstellt am"
+        title="Ende"
         sortable
-        ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
-        }
+        ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('created_at'),
-    dataIndex: 'created_at',
-    key: 'created_at',
+    onHeaderCell: () => onHeaderCellClick('end'),
+    dataIndex: 'end',
+    key: 'end',
     width: 200,
-    render: (value: Date) => (
-      <Text className="font-medium text-gray-700">
-        {formatDate(value, 'DD. MMMM YYYY')}
-      </Text>
-    ),
+    render: (_: Date, row: TTrainingAppointment) => {
+      return <DateCell date={new Date(row.end)} />;
+    },
   },
   {
     title: (
@@ -110,6 +103,25 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     onHeaderCell: () => onHeaderCellClick('type'),
     render: (value: string) => (
       <Text className="font-medium text-gray-700">{value}</Text>
+    ),
+  },
+
+  {
+    title: (
+      <HeaderCell
+        sortable
+        title="Stunden"
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'units'
+        }
+      />
+    ),
+    dataIndex: 'units',
+    key: 'units',
+    width: 140,
+    onHeaderCell: () => onHeaderCellClick('units'),
+    render: (value: string) => (
+      <Text className="ml-5 font-medium text-gray-700">{value ?? 1}</Text>
     ),
   },
 

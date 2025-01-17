@@ -16,7 +16,6 @@ import {
   TrainingAppointmentApiBody,
   trainingAppointmentsApi,
 } from '@/data/api/fs-manager/training-appointments';
-import { formatTime } from '@/utils/format-time';
 import { useParams, useRouter } from 'next/navigation';
 import useTestPlanStore from 'store/fs-manager/test-store';
 import toast from 'react-hot-toast';
@@ -24,6 +23,8 @@ import { isAxiosError } from 'axios';
 import useInvalidateQuery from '@/hooks/use-invalidate-query';
 import { routes } from '@/config/routes';
 import { cleanObject } from '@/utils/clean-object';
+import toISODateFormat from '@/utils/to-iso-date-format';
+import combineDateAndTime from '@/utils/combine-date-time';
 
 export const appointmentDataSchema = z.object({
   date: z.date().refine((value) => value !== null, 'Please select a date'),
@@ -72,6 +73,7 @@ const ExamView: React.FC<ViewProps> = () => {
   const type = methods.watch('type');
   const vehicle = methods.watch('vehicle');
   const instructor = methods.watch('instructor');
+  const studentId = params.id?.[0];
 
   const disable: boolean = React.useMemo(() => {
     if (
@@ -114,19 +116,24 @@ const ExamView: React.FC<ViewProps> = () => {
   }, [selectedTime]);
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
+    const dateTime = combineDateAndTime(
+      new Date(data.start_date),
+      new Date(data.time)
+    );
+
     const selectedPlan = testPlanStore.tests.filter(
-      (t) => t.date === selectedTime?.toISOString()
+      (t) => new Date(t.date).toString() === dateTime.toString()
     );
     try {
       const payload: TrainingAppointmentApiBody = {
-        date: data.start_date.toISOString(),
-        start_time: formatTime(data.start_date).timeString,
+        start: toISODateFormat(data.start_date),
         type: data.type,
         vehicle: data.vehicle,
         instructor: data.instructor,
-        student: params.id[0],
+        student: studentId,
         test_info: selectedPlan[0].id,
         email_invoice: true, // TODO add a checkbox
+        units: 1,
       };
       await trainingAppointmentsApi.create(cleanObject(payload));
       // Refetch appointments
