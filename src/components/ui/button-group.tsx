@@ -45,6 +45,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
       variant="solid"
     >
       <Button
+        disableAnimation
         startContent={props.mainButton.startContent}
         onPress={props.mainButton.onClick}
       >
@@ -61,7 +62,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
         }}
       >
         <DropdownTrigger>
-          <Button isIconOnly>
+          <Button disableAnimation isIconOnly>
             <ChevronDownIcon />
           </Button>
         </DropdownTrigger>
