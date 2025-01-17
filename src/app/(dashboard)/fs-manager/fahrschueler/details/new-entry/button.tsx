@@ -1,8 +1,8 @@
 'use client';
 
 import { PiPlusBold } from 'react-icons/pi';
-import { Button } from '@/components/ui/button';
 import { useAddQuery } from '@/hooks/use-add-query';
+import ButtonGroupComponent from '@/components/ui/button-group';
 
 interface RoleCardProps {
   className?: string;
@@ -13,17 +13,40 @@ export default function NewRecord({}: RoleCardProps) {
 
   return (
     <>
-      <Button
-        className="bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-primary-900"
-        title="Neuer Eintrag"
-        variant="solid"
-        onClick={() =>
-          addQuery('newStudentEntry', 'true', { replaceAll: true })
-        }
-      >
-        <PiPlusBold strokeWidth="2" className="mr-2 h-4 w-6" />
-        <span>Neuer Eintrag</span>
-      </Button>
+      <ButtonGroupComponent
+        mainButton={{
+          onClick: () =>
+            addQuery('newStudentEntry', 'true', { replaceAll: true }),
+          label: 'Neuer Eintrag',
+          startContent: <PiPlusBold />,
+        }}
+        dropdownButtons={[
+          {
+            onClick: () =>
+              addQuery('newTestEntry', 'true', { replaceAll: true }),
+            label: 'Prüfung',
+            description: 'Einen Prüfungstermin buchen oder protokollieren',
+          },
+          {
+            onClick: () =>
+              addQuery('newPaymentEntry', 'true', { replaceAll: true }),
+            label: 'Zahlung',
+            description: 'Zahlung verbuchen oder erfassen',
+          },
+          {
+            onClick: () =>
+              addQuery('newDriveEntry', 'true', { replaceAll: true }),
+            label: 'Fahrtermin',
+            description: 'Fahrtermin buchen oder protokollieren ',
+          },
+          {
+            onClick: () =>
+              addQuery('newTheoryEntry', 'true', { replaceAll: true }),
+            label: 'Theorieunterricht',
+            description: 'Themen für den Theorieunterricht eintragen',
+          },
+        ]}
+      />
     </>
   );
 }

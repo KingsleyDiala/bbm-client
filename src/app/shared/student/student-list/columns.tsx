@@ -13,12 +13,13 @@ import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import React from 'react';
 import DropdownMenuComponent from '@/components/ui/dropdown-menu';
-import { HiDotsVertical } from 'react-icons/hi';
-import EditDocumentIcon from '@/components/icons/edit-document';
-import { AiTwotoneEye, AiTwotoneFileAdd } from 'react-icons/ai';
+import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { IoArchiveOutline } from 'react-icons/io5';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
+import { PiCopySimpleLight } from 'react-icons/pi';
+import { RiAddFill } from 'react-icons/ri';
+import { LuPencil } from 'react-icons/lu';
 
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
@@ -380,25 +381,39 @@ export const getColumns = ({
                   title: 'Ansehen',
                   description: 'Details zu diesem Schüler anzeigen',
                   startContent: (
-                    <AiTwotoneEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                    <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                   ),
                   path: routes.fsManager.fahrschueler.details(row.id),
+                  color: 'primary',
                 },
                 {
                   title: 'Neuer Eintrag',
                   description: 'Einen neuen Eintrag erstellen',
-                  startContent: <AiTwotoneFileAdd className={iconClasses} />,
+                  startContent: (
+                    <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
+                  ),
                   path: `${routes.fsManager.fahrschueler.details(
                     row.id
                   )}?newStudentEntry=true`,
+                  color: 'primary',
                 },
                 {
                   title: 'Bearbeiten',
                   description: 'Schülerinformationen aktualisieren',
-                  startContent: <EditDocumentIcon className={iconClasses} />,
+                  startContent: (
+                    <LuPencil className={cn(iconClasses, 'h-4, w-4')} />
+                  ),
                   path: routes.fsManager.fahrschueler.update(row.id),
+                  color: 'primary',
                 },
                 {
+                  title: 'ID kopieren',
+                  description: 'Schüler-ID kopieren',
+                  startContent: <PiCopySimpleLight className={iconClasses} />,
+                  color: 'primary',
+                },
+                {
+                  color: 'primary',
                   title:
                     row.status !== 'Archiviert'
                       ? 'Archivieren'

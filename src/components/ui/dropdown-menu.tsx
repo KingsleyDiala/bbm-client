@@ -9,6 +9,7 @@ import {
   Button,
 } from '@heroui/react';
 import { useRouter } from 'next/navigation';
+import cn from '@/utils/class-names';
 
 interface IDropdownItems {
   path?: string;
@@ -39,6 +40,7 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
   const navigate = useRouter();
   return (
     <Dropdown
+      backdrop="opaque"
       showArrow
       classNames={{
         base: 'before:bg-default-200', // change arrow background
@@ -74,7 +76,7 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
                         description={item.description}
                         startContent={item.startContent}
                         color={item.color ?? 'default'}
-                        className={item.className}
+                        className={cn(item.className, 'py-2')}
                         onPress={() => item.path && navigate.push(item.path)}
                       >
                         {item.title}
@@ -94,7 +96,7 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
                   description={item.description}
                   startContent={item.startContent}
                   color={item.color ?? 'default'}
-                  className={item.className}
+                  className={cn(item.className, 'py-2')}
                 >
                   {item.title}
                 </DropdownItem>
