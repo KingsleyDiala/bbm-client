@@ -5,6 +5,7 @@ import { Tab } from '@headlessui/react';
 import TrainingsTable from './tables/training-table';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useDisclosureState } from '@/hooks/use-disclosure-state';
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(' ');
@@ -76,12 +77,24 @@ const Training: React.FC = () => {
       status: 'abgeschlossen',
     },
   ];
+
+  const disclosureName = 'training';
+  const localStorageKey = 'student-detail-view';
+
+  const { isOpen, toggleDisclosure } = useDisclosureState(
+    localStorageKey,
+    disclosureName,
+    true
+  );
   return (
     <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
-      <Disclosure defaultOpen={false}>
+      <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800">
+            <Disclosure.Button
+              onClick={toggleDisclosure}
+              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800"
+            >
               <h2>Ausbildung</h2>
               <PiCaretUpBold
                 className={`${
