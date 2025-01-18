@@ -100,7 +100,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
 
-  const [state, copyToClipboard] = useCopyToClipboard();
+  const [_, copyToClipboard] = useCopyToClipboard();
   const { openModal, closeModal } = useCustomModal();
 
   // Filter function
@@ -351,11 +351,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
-    if (!state.error && state.value) {
-      toast.success('ID kopiert');
-    } else {
-      toast.error('ID kann nicht kopiert werden');
-    }
+    toast.success('ID kopiert');
   };
 
   const handleConfirmArchive = (id: string) => {
