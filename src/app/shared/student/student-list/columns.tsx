@@ -127,6 +127,7 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onCopy?: (value: string) => void;
 };
 
 export const getColumns = ({
@@ -136,6 +137,7 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  ...props
 }: Columns) => [
   {
     title: (
@@ -410,6 +412,7 @@ export const getColumns = ({
                   title: 'ID kopieren',
                   description: 'Schüler-ID kopieren',
                   startContent: <PiCopySimpleLight className={iconClasses} />,
+                  onClick: () => props.onCopy && props.onCopy(row.id),
                   color: 'primary',
                 },
                 {

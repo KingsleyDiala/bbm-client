@@ -14,6 +14,7 @@ import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
 import { DateValue, getLocalTimeZone } from '@internationalized/date';
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -106,6 +107,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
+
+  const [state, copyToClipboard] = useCopyToClipboard();
 
   // Filter function
   const applyFilters = (
@@ -345,6 +348,15 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleCopyToClipboard = (value: string) => {
+    copyToClipboard(value);
+    if (!state.error && state.value) {
+      console.log(state);
+    } else {
+      toast.error('ID kann nicht kopiert werden');
+    }
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -357,6 +369,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         handleSelectAll,
         onArchiveItem,
         onRestoreItem,
+        onCopy: handleCopyToClipboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
