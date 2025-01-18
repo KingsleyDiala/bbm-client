@@ -17,6 +17,7 @@ interface IDropdownItems {
   startContent?: React.JSX.Element;
   className?: string;
   title: string;
+  onClick?: () => void;
   color?:
     | 'default'
     | 'primary'
@@ -77,7 +78,13 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
                         startContent={item.startContent}
                         color={item.color ?? 'default'}
                         className={cn(item.className, 'py-2')}
-                        onPress={() => item.path && navigate.push(item.path)}
+                        onPress={() =>
+                          item.path
+                            ? navigate.push(item.path)
+                            : item.onClick
+                            ? item.onClick()
+                            : null
+                        }
                       >
                         {item.title}
                       </DropdownItem>
