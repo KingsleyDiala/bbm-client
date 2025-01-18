@@ -1,13 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
-import { Tooltip } from '@/components/ui/tooltip';
-import { ActionIcon } from '@/components/ui/action-icon';
-import { routes } from '@/config/routes';
-import { PiPlusBold } from 'react-icons/pi';
+import { Progress } from '@heroui/react';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -81,35 +77,24 @@ export const getColumns = ({}: Columns) => [
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'id',
-    width: 70,
+    width: 80,
     render: (value: string) => getStatusBadge(value),
   },
+
   {
-    // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
-    title: <HeaderCell title="Actions" className="opacity-0" />,
+    title: <HeaderCell title="Fortschritt" />,
     dataIndex: 'action',
     key: 'action',
-    width: 10,
+    width: 100,
     render: (_: string, row: any) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => 'New Record'}
-          placement="top"
-          color="invert"
-        >
-          <Link href={routes.eCommerce.editOrder(row.id)}>
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="hover:text-gray-700"
-            >
-              <PiPlusBold className="h-4 w-4" />
-            </ActionIcon>
-          </Link>
-        </Tooltip>
-      </div>
+      <Progress
+        aria-label="Progress..."
+        className="w-full max-w-md"
+        color="primary"
+        showValueLabel={true}
+        size="sm"
+        value={(row.completed / row.mandatory) * 100}
+      />
     ),
   },
 ];
