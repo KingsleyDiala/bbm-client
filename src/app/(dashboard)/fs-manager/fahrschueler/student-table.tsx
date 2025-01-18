@@ -4,7 +4,6 @@ import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-// import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
@@ -13,8 +12,14 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
-import { DateValue, getLocalTimeZone } from '@internationalized/date';
+import { getLocalTimeZone } from '@internationalized/date';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { IoArchiveOutline } from 'react-icons/io5';
+import { BsTrash3 } from 'react-icons/bs';
+import ActionConfirmationBody from '@/app/shared/action-confirmation-body';
+import ActionConfirmationFooter from '@/app/shared/action-confirmation-footer';
+import { LuArchiveRestore } from 'react-icons/lu';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -56,22 +61,9 @@ export default function StudentsTable() {
   return <>{students && <StudentsList students={students} />}</>;
 }
 
-type DateRange = [Date | null, Date | null];
-type NumberRange = [number | null | string, number | null | string];
-
 interface IFilterCriteriaBase<T> {
   type: T;
-  value: T extends 'range'
-    ? NumberRange
-    : T extends 'date'
-    ? DateRange
-    : T extends 'array'
-    ? DateValue[]
-    : T extends 'string'
-    ? string
-    : T extends 'boolean'
-    ? boolean
-    : never;
+  value: any;
 }
 
 type IFilterCriteria =
@@ -87,7 +79,7 @@ export interface IFilterState {
 const filterState: IFilterState = {
   balance: { type: 'range', value: ['', ''] },
   registration_date: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: [] },
+  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
   isArchived: { type: 'boolean', value: false },
   branch: { type: 'array', value: [] },
   class: { type: 'array', value: [] },
@@ -109,6 +101,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
 
   const [state, copyToClipboard] = useCopyToClipboard();
+  const { openModal, closeModal } = useCustomModal();
 
   // Filter function
   const applyFilters = (
@@ -118,11 +111,11 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   ) => {
     return data.filter((item) => {
       // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
+      // if (filters.showArchived?.value) {
+      //   if (!item.archived_at) return false;
+      // } else if (item.archived_at) {
+      //   return false;
+      // }
 
       // Filter by branch
       if (
@@ -137,7 +130,12 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        if (!filters.status.value?.includes(item.status)) return false;
+        if (
+          !filters.status.value
+            ?.map((x: string) => x.toLocaleLowerCase())
+            .includes(item.status?.toLocaleLowerCase())
+        )
+          return false;
       }
 
       // Filter by class
@@ -311,6 +309,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       // Filter out the archived student from the list
       tableData.filter((student) => student.id !== id);
       toast.success('Schüler erfolgreich archiviert');
+      closeModal();
     } catch (error) {
       toast.error('Fehler beim Archivieren des Schülers');
     }
@@ -327,6 +326,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       // Remove the student from the list
       tableData.filter((student) => student.id !== id);
       toast.success('Schüler erfolgreich wiederhergestellt');
+      closeModal();
     } catch (error) {
       toast.error('Fehler beim Wiederherstellen des Schülers');
     }
@@ -340,6 +340,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       });
       store.removeStudent(id);
       handleDelete(id);
+      closeModal();
       toast.success('Schüler gelöscht');
     } catch (error) {
       toast.error('Fehler beim Löschen des Schülers');
@@ -351,9 +352,101 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
     if (!state.error && state.value) {
-      console.log(state);
+      toast.success('ID kopiert');
     } else {
       toast.error('ID kann nicht kopiert werden');
+    }
+  };
+
+  const handleConfirmArchive = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Schüler archiveiern"
+            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
+              Der Schüler mit der ID ${id} wird archiviert.`}
+            icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
+            className="bg-warning-50 bg-opacity-50 p-5"
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Archivieren"
+            rejectTitle="Abbrechen"
+            onAccept={() => onArchiveItem(id)}
+            onReject={() => closeModal()}
+            color="warning"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleConfirmRestore = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Schüler wiederherstellen"
+            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
+              Der Schüler mit der ID ${id} wird wiederhergestellt.`}
+            icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
+            className="bg-warning-50 bg-opacity-50 p-5"
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Wiederherstellen"
+            rejectTitle="Abbrechen"
+            onAccept={() => onRestoreItem(id)}
+            onReject={() => closeModal()}
+            color="warning"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleConfirmDelete = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Schüler löschen"
+            description={`Diese Aktion kann nicht rückgängig
+              gemacht werden. Der Schüler mit der ID
+              ${id}
+              wird dauerhaft gelöscht.`}
+            className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
+            icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Löschen"
+            rejectTitle="Abbrechen"
+            onAccept={() => onDeleteItem(id)}
+            onReject={() => closeModal()}
+            color="danger"
+          />
+        ),
+      });
     }
   };
 
@@ -364,11 +457,11 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onRestoreItem,
+        onArchiveItem: handleConfirmArchive,
+        onRestoreItem: handleConfirmRestore,
         onCopy: handleCopyToClipboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
