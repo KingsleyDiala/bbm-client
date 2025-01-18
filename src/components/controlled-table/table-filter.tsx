@@ -35,7 +35,6 @@ function FilterDrawerView({
 }>) {
   return (
     <Drawer
-      size="sm"
       isOpen={isOpen ?? false}
       onClose={() => setOpenDrawer(false)}
       overlayClassName="dark:bg-opacity-20 backdrop-blur-md"

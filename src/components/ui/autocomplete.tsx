@@ -4,8 +4,8 @@ import {
   AutocompleteItem,
   Avatar,
   AutocompleteSection,
-} from "@heroui/react";
-import type { AutocompleteProps } from "@heroui/react";
+} from '@heroui/react';
+import type { AutocompleteProps } from '@heroui/react';
 import SelectLoader from '../loader/select-loader';
 
 interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
@@ -77,7 +77,7 @@ export default function AutocompleteInput({
         classNames: {
           label: '!text-gray-600 dark:opacity-60',
           input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
-          inputWrapper: `h-9 rounded-md ${
+          inputWrapper: `h-10 rounded-md ${
             errorMessage
               ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
               : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'

@@ -4,11 +4,11 @@ import {
   SelectItem,
   SelectSection,
   Chip,
-} from "@heroui/react";
+} from '@heroui/react';
 import type {
   SelectProps as NextUiSelectProps,
   SelectedItems,
-} from "@heroui/react";
+} from '@heroui/react';
 import cn from 'classnames';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
@@ -220,6 +220,7 @@ export default function Select({
         selectorIcon: 'dark:text-gray-600 text-black',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
         value: 'text-gray-1000',
+        innerWrapper: 'h-10',
         trigger: ` ${
           errorMessage
             ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
