@@ -9,7 +9,7 @@ import {
   ModalBody,
   ModalHeader,
   ModalFooter,
-} from "@heroui/react";
+} from '@heroui/react';
 
 export default function CustomGlobalModal() {
   const {
@@ -76,9 +76,11 @@ export default function CustomGlobalModal() {
     >
       {header && footer ? (
         <>
-          <ModalHeader>{header}</ModalHeader>
-          <ModalBody>{view}</ModalBody>
-          <ModalFooter>{footer}</ModalFooter>
+          <ModalContent>
+            <ModalHeader>{header}</ModalHeader>
+            <ModalBody>{view}</ModalBody>
+            <ModalFooter>{footer}</ModalFooter>
+          </ModalContent>
         </>
       ) : (
         <ModalContent className="p-6">{view}</ModalContent>

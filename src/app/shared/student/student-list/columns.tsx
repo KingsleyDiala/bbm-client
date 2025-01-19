@@ -402,21 +402,25 @@ export const getColumns = ({
                 {
                   title: 'Bearbeiten',
                   description: 'Schülerinformationen aktualisieren',
-                  startContent: (
-                    <LuPencil className={cn(iconClasses, 'h-4, w-4')} />
-                  ),
+                  startContent: <LuPencil className={cn(iconClasses)} />,
                   path: routes.fsManager.fahrschueler.update(row.id),
                   color: 'primary',
                 },
                 {
                   title: 'ID kopieren',
                   description: 'Schüler-ID kopieren',
-                  startContent: <PiCopySimpleLight className={iconClasses} />,
+                  startContent: (
+                    <PiCopySimpleLight className={`${iconClasses}`} />
+                  ),
                   onClick: () => props.onCopy && props.onCopy(row.id),
                   color: 'primary',
                 },
                 {
-                  color: 'primary',
+                  onClick: () =>
+                    row.status !== 'Archiviert'
+                      ? props.onArchiveItem(row.id)
+                      : props.onRestoreItem(row.id),
+                  color: 'warning',
                   title:
                     row.status !== 'Archiviert'
                       ? 'Archivieren'
@@ -443,6 +447,7 @@ export const getColumns = ({
                   startContent: (
                     <DeleteIcon className={cn(iconClasses, 'text-danger')} />
                   ),
+                  onClick: () => props.onDeleteItem(row.id),
                   className: 'text-danger',
                   color: 'danger',
                 },
