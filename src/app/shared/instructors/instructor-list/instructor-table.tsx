@@ -85,7 +85,7 @@ export interface IFilterState {
 
 const filterState: IFilterState = {
   createdAt: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: [] },
+  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
   class: { type: 'array', value: [] },
 };
 
@@ -302,8 +302,10 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
-    useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'instructor-table-data'
+  );
 
   return (
     <>

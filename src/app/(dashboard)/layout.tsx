@@ -57,6 +57,7 @@ export default function DefaultLayout({
         console.log('error', error);
         store.setError(error);
       },
+      refetchInterval: 10 * 60 * 1000, // 10 minutes
     }
   );
 

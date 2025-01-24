@@ -50,10 +50,9 @@ const View = ({ instructor, className }: IView) => {
     resolver: zodResolver(InstructorFormSchema),
     defaultValues: defaultValues(instructor),
   });
-
   // Submit form data to create a new instructor
+
   const onSubmit: SubmitHandler<CreateInstructorInput> = async (data) => {
-    setLoading(true);
     try {
       if (instructor) {
         // Update instructor
@@ -65,12 +64,9 @@ const View = ({ instructor, className }: IView) => {
           data
         );
 
-        // @ts-ignore
-        updates = { ...updates, id: instructor.id };
-
         // Update instructor in the database
         // @ts-ignore
-        const response = await instructorApi.update(updates);
+        const response = await instructorApi.update(instructor.id, updates);
 
         // Update instructor in the store
         instructorStore.updateInstructor(response.data);

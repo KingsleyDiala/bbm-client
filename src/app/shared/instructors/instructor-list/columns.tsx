@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -8,14 +7,19 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
-import EyeIcon from '@/components/icons/eye';
-import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import ActionPopover from '@/app/shared/delete-popover';
 import cn from '@/utils/class-names';
 import { TInstructor } from 'store/fs-manager/types';
 import React from 'react';
+import Select from '@/components/ui/select-dropdown';
+import { getSelectOptions } from '@/utils/format-select-options';
+import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
+import { LuPencil } from 'react-icons/lu';
+import { IoArchiveOutline } from 'react-icons/io5';
+import { MdSettingsBackupRestore } from 'react-icons/md';
+import DeleteIcon from '@/components/icons/delete';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -49,6 +53,9 @@ function getStatusBadge(status: string) {
       );
   }
 }
+
+const iconClasses =
+  'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
 function GetStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -100,12 +107,10 @@ export const getColumns = ({
   instructors,
   sortConfig,
   checkedItems,
-  onDeleteItem,
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
-  onArchiveItem,
-  onRestoreItem,
+  ...props
 }: Columns) => [
   {
     title: (
@@ -153,7 +158,6 @@ export const getColumns = ({
     dataIndex: 'instructor',
     key: 'instructor',
     width: 350,
-    hidden: 'instructor',
     onHeaderCell: () => onHeaderCellClick('first_name'),
     render: (_: string, row: TInstructor) => {
       return (
@@ -188,14 +192,94 @@ export const getColumns = ({
     render: (value: Date) => <DateCell date={value} />,
   },
   {
+    title: (
+      <HeaderCell
+        title="Geburtsdatum"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'birthday'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('birthday'),
+    dataIndex: 'birthday',
+    key: 'birthday',
+    width: 200,
+    render: (value: Date) => <DateCell hideTime date={value} />,
+    hidden: true,
+  },
+  {
     title: <HeaderCell title="Ausb. Klassen" />,
-    dataIndex: 'training_classes',
+    dataIndex: 'class',
     key: 'class',
     width: 200,
-    render: (value: string[]) => (
+    render: (_: string[], row: TInstructor) => {
+      const options = getSelectOptions(row.classes, 'name', 'id');
+      return (
+        <>
+          <Select
+            options={options}
+            name="Ausb. Klassen"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Ausb. Klassen"
+            className="w-[150px] opacity-80"
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            }
+            isReadOnly
+          />
+        </>
+      );
+    },
+  },
+  {
+    title: <HeaderCell title="Fahrzeuge" />,
+    dataIndex: 'vehicles',
+    key: 'vehicles',
+    width: 250,
+    hidden: true,
+    render: (_: string[], row: TInstructor) => {
+      const options = getSelectOptions(row.vehicles, 'name', 'id');
+      return (
+        <>
+          <Select
+            options={options}
+            name="Fahrzeuge"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Ausb. Klassen"
+            className=" opacity-80"
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            }
+            isReadOnly
+          />
+        </>
+      );
+    },
+  },
+  {
+    title: <HeaderCell title="Telefon" />,
+    dataIndex: 'telephone',
+    key: 'telephone',
+    width: 150,
+    hidden: true,
+    render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
-        {value?.map((item) => item).join(', ')}
-        {/* Klasse {value} */}
+        +{value}
+      </Text>
+    ),
+  },
+  {
+    title: <HeaderCell title="Gender" />,
+    dataIndex: 'gender',
+    key: 'gender',
+    hidden: true,
+    width: 150,
+    render: (value: string) => (
+      <Text className="font-medium text-gray-700 dark:text-gray-600">
+        {value}
       </Text>
     ),
   },
@@ -210,63 +294,88 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 140,
+    width: 70,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        <Tooltip
-          size="sm"
-          content={() => 'Bearbeiten'}
-          placement="top"
-          color="invert"
-        >
-          <Link href={routes.fsManager.fahrlehrer.update(row.id)}>
-            <ActionIcon
-              tag="span"
+        <DropdownMenuComponent
+          button={
+            <Tooltip
               size="sm"
-              variant="outline"
-              className="hover:!border-gray-900 hover:text-gray-700"
+              content={() => 'Aktionen'}
+              placement="top"
+              color="invert"
             >
-              <PencilIcon className="h-4 w-4" />
-            </ActionIcon>
-          </Link>
-        </Tooltip>
-        <Tooltip
-          size="sm"
-          content={() => 'Ansehen'}
-          placement="top"
-          color="invert"
-        >
-          <Link href={routes.fsManager.fahrlehrer.details(row.id)}>
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="hover:!border-gray-900 hover:text-gray-700"
-            >
-              <EyeIcon className="h-4 w-4" />
-            </ActionIcon>
-          </Link>
-        </Tooltip>
-        <ActionPopover
-          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={
-            row.status === 'Archiviert' ? `Wiederherstellen` : `Archivieren`
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+              >
+                <HiDotsVertical className="h-4 w-4 opacity-60" />
+              </ActionIcon>
+            </Tooltip>
           }
-          description={
-            row.status === 'Archiviert'
-              ? `Dieser Fahrlehrer ${row.id} wird wiederhergestellt.`
-              : `Dieser Fahrlehrer ${row.id} wird archiviert.`
-          }
-          onClick={() =>
-            row.status === 'Archiviert'
-              ? onRestoreItem(row.id)
-              : onArchiveItem(row.id)
-          }
-        />
-        <ActionPopover
-          title={`Löschen`}
-          description={`Möchtest du den Fahrlehrer ${row.first_name} ${row.last_name} wirklich löschen?`}
-          onClick={() => onDeleteItem(row.id)}
+          section={[
+            {
+              title: 'Aktionen',
+              dropdownItems: [
+                {
+                  title: 'Ansehen',
+                  description: 'Details zu diesem Fahrlehrer anzeigen',
+                  startContent: (
+                    <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                  ),
+                  path: routes.fsManager.fahrlehrer.details(row.id),
+                  color: 'primary',
+                },
+                {
+                  title: 'Bearbeiten',
+                  description: 'Schülerinformationen aktualisieren',
+                  startContent: <LuPencil className={cn(iconClasses)} />,
+                  path: routes.fsManager.fahrlehrer.update(row.id),
+                  color: 'primary',
+                },
+              ],
+            },
+            {
+              title: 'Gefahrenzone',
+              dropdownItems: [
+                {
+                  onClick: () =>
+                    row.status !== 'Archiviert'
+                      ? props.onArchiveItem(row.id)
+                      : props.onRestoreItem(row.id),
+                  color: 'warning',
+                  title:
+                    row.status !== 'Archiviert'
+                      ? 'Archivieren'
+                      : 'Wiederherstellen',
+                  description:
+                    row.status !== 'Archiviert'
+                      ? 'Diesen Fahrlehrer archivieren'
+                      : 'Diesen Fahrlehrer wiederherstellen',
+                  startContent:
+                    row.status !== 'Archiviert' ? (
+                      <IoArchiveOutline
+                        className={cn(iconClasses, 'text-warning')}
+                      />
+                    ) : (
+                      <MdSettingsBackupRestore className={iconClasses} />
+                    ),
+                },
+                {
+                  title: 'Löschen',
+                  description: 'Diesen Fahrlehrer dauerhaft löschen.',
+                  startContent: (
+                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+                  ),
+                  onClick: () => props.onDeleteItem(row.id),
+                  className: 'text-danger',
+                  color: 'danger',
+                },
+              ],
+            },
+          ]}
         />
       </div>
     ),

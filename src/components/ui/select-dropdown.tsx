@@ -37,6 +37,7 @@ export interface SelectProps
   wrap?: boolean;
   withCheckBox?: boolean;
   emptyMessage?: string;
+  isReadOnly?: boolean;
 }
 
 const optionClasses = {
@@ -165,16 +166,7 @@ export default function Select({
     return <SelectLoader label={props.label} />;
   }
 
-  // Render loader if props.selectedKeys has invalid states
-  if (
-    props.selectedKeys &&
-    ((Array.isArray(props.selectedKeys) &&
-      !isEmpty(props.selectedKeys) &&
-      (isEmpty(options) || props.selectedKeys.length > options.length)) ||
-      (!Array.isArray(props.selectedKeys) && isEmpty(options)))
-  ) {
-    return <SelectLoader label={props.label} />;
-  }
+  // Render loader if props.selectedKeys has invalid state
 
   const handleOnChange = (e: ChangeEvent<HTMLSelectElement>) => {
     let parsedValue;
@@ -298,6 +290,7 @@ export default function Select({
             >
               {options.map((option) => (
                 <SelectItem
+                  isReadOnly={props.isReadOnly}
                   {...(withCheckBox && {
                     startContent: (
                       <Checkbox
@@ -397,6 +390,7 @@ export default function Select({
           .sort((a, b) => a.name?.localeCompare(b.name))
           .map((option) => (
             <SelectItem
+              isReadOnly={props.isReadOnly}
               key={option.value}
               textValue={option.name}
               value={option.value}
@@ -448,13 +442,13 @@ export default function Select({
                         // Checked
                         switch (returnType) {
                           case 'array':
-                            onChange([
-                              ...(selectedKeys as string[]),
-                              option.value as string,
-                            ]);
                             setSelectedKeys((prev: any) => [
                               ...prev,
                               option.value,
+                            ]);
+                            onChange([
+                              ...(selectedKeys as string[]),
+                              option.value as string,
                             ]);
                             break;
                           case 'string':

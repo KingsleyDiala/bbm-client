@@ -9,7 +9,7 @@ import { useMedia } from '@/hooks/use-media';
 
 import { IFilterCriteria } from '@/hooks/use-table';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { DateValue, RangeValue } from "@heroui/react";
+import { DateValue, RangeValue } from '@heroui/react';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
 import { useQuery } from 'react-query';
@@ -153,7 +153,6 @@ export default function FilterElement({
         }}
         value={defaultDate}
         visibleMonths={2}
-        classNames={{ inputWrapper: 'w-fit' }}
         {...(isMediumScreen && {
           label: 'Anmeldedatum',
         })}
@@ -168,8 +167,11 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['status']?.value}
         selectedKeys={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e as any[], 'array')}
+        onChange={(e) => {
+          updateFilter('status', e as any[], 'array');
+        }}
         className="w-fit min-w-[200px]"
+        withChips
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
@@ -187,6 +189,7 @@ export default function FilterElement({
         selectionMode="multiple"
         value={filters['class']?.value}
         selectedKeys={filters['class']?.value}
+        withChips
         onChange={(e) => updateFilter('class', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
