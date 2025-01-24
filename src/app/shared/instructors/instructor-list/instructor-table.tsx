@@ -14,6 +14,12 @@ import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import ActionConfirmationBody from '../../action-confirmation-body';
+import { IoArchiveOutline } from 'react-icons/io5';
+import ActionConfirmationFooter from '../../action-confirmation-footer';
+import { LuArchiveRestore } from 'react-icons/lu';
+import { BsTrash3 } from 'react-icons/bs';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -95,6 +101,7 @@ interface IInstructorsList {
 
 const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
   const store = useInstructorStore();
+  const { openModal, closeModal } = useCustomModal();
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
@@ -111,13 +118,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
-
       // Filter by branch
       // if (
       //   filters?.branch?.value?.length &&
@@ -219,17 +219,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     setShowArchive(false);
   }, []);
 
-  // Shows archived instructors
-  const onBlendInArchive = useCallback(() => {
-    localStorage.setItem(
-      'instructor-table-filter',
-      JSON.stringify({ isArchived: 'Einblenden' })
-    );
-    setIsArchived('Einblenden');
-    setStudentList(instructors);
-    setShowArchive(true);
-  }, []);
-
   const onArchiveItem = useCallback(async (id: string) => {
     try {
       const response = await instructorApi.update(id, {
@@ -239,6 +228,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       store.updateInstructor(response.data);
       // Filter out the archived instructor from the list
       tableData.filter((instructor) => instructor.id !== id);
+      closeModal();
       toast.success('Lehrer erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des Schülers');
@@ -254,6 +244,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       store.updateInstructor(response.data);
       // Remove the instructor from the list
       tableData.filter((instructor) => instructor.id !== id);
+      closeModal();
       toast.success('Fahrlehrer erfolgreich wiederhergestellt');
     } catch (error) {
       toast.error('Fehler beim Wiederherstellen des Fahrlehrers');
@@ -267,6 +258,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       });
       store.removeInstructor(id);
       handleDelete(id);
+      closeModal();
       toast.success('gelöscht');
     } catch (error) {
       toast.error('Fehler bei der Löschung');
@@ -275,6 +267,98 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleConfirmArchive = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Fahrlehrer archiveiern"
+            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
+              Der Fahrlehrer mit der ID ${id} wird archiviert.`}
+            icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
+            className="bg-warning-50 bg-opacity-50 p-5"
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Archivieren"
+            rejectTitle="Abbrechen"
+            onAccept={() => onArchiveItem(id)}
+            onReject={() => closeModal()}
+            color="warning"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleConfirmRestore = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Fahrlehrer wiederherstellen"
+            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
+              Der Fahrlehrer mit der ID ${id} wird wiederhergestellt.`}
+            icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
+            className="bg-warning-50 bg-opacity-50 p-5"
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Wiederherstellen"
+            rejectTitle="Abbrechen"
+            onAccept={() => onRestoreItem(id)}
+            onReject={() => closeModal()}
+            color="warning"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleConfirmDelete = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Fahrlehrer löschen"
+            description={`Diese Aktion kann nicht rückgängig
+              gemacht werden. Der Fahrlehrer mit der ID
+              ${id}
+              wird dauerhaft gelöscht.`}
+            className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
+            icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Löschen"
+            rejectTitle="Abbrechen"
+            onAccept={() => onDeleteItem(id)}
+            onReject={() => closeModal()}
+            color="danger"
+          />
+        ),
+      });
+    }
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -282,11 +366,11 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onRestoreItem,
+        onArchiveItem: handleConfirmArchive,
+        onRestoreItem: handleConfirmRestore,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -343,7 +427,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
             updateFilter={updateFilter}
             handleReset={handleReset}
             showArchive={showArchive}
-            onBlendInArchive={onBlendInArchive}
             onBlendOutArchive={onBlendOutArchive}
             isArchived={isArchived}
           />

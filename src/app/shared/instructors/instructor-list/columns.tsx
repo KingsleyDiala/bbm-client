@@ -162,6 +162,7 @@ export const getColumns = ({
     render: (_: string, row: TInstructor) => {
       return (
         <AvatarCard
+          className={`${row.archived_at && 'opacity-40'}`}
           src={row.image?.url ?? ''}
           name={row.first_name + ' ' + row.last_name}
           description={`${row.email}`}
@@ -189,7 +190,9 @@ export const getColumns = ({
     dataIndex: 'created_at',
     key: 'created_at',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date, row: TInstructor) => (
+      <DateCell className={`${row.archived_at && 'opacity-40'}`} date={value} />
+    ),
   },
   {
     title: (
@@ -205,7 +208,13 @@ export const getColumns = ({
     dataIndex: 'birthday',
     key: 'birthday',
     width: 200,
-    render: (value: Date) => <DateCell hideTime date={value} />,
+    render: (value: Date, row: TInstructor) => (
+      <DateCell
+        className={`${row.archived_at && 'opacity-40'}`}
+        hideTime
+        date={value}
+      />
+    ),
     hidden: true,
   },
   {
@@ -223,7 +232,9 @@ export const getColumns = ({
             onChange={() => null}
             value={options[0]?.value}
             aria-label="Ausb. Klassen"
-            className="w-[150px] opacity-80"
+            className={`opacity-80 ${
+              row.archived_at && 'opacity-40'
+            } w-[150px]`}
             placeholder={
               !options.length ? 'Noch nicht zugeordnet' : options[0].label
             }
@@ -249,7 +260,7 @@ export const getColumns = ({
             onChange={() => null}
             value={options[0]?.value}
             aria-label="Ausb. Klassen"
-            className=" opacity-80"
+            className={`opacity-80 ${row.archived_at && 'opacity-40'}`}
             placeholder={
               !options.length ? 'Noch nicht zugeordnet' : options[0].label
             }
@@ -265,8 +276,12 @@ export const getColumns = ({
     key: 'telephone',
     width: 150,
     hidden: true,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TInstructor) => (
+      <Text
+        className={`font-medium text-gray-700 dark:text-gray-600 ${
+          row.archived_at && 'opacity-40'
+        }`}
+      >
         +{value}
       </Text>
     ),
@@ -277,8 +292,12 @@ export const getColumns = ({
     key: 'gender',
     hidden: true,
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TInstructor) => (
+      <Text
+        className={`font-medium text-gray-700 dark:text-gray-600 ${
+          row.archived_at && 'opacity-40'
+        }`}
+      >
         {value}
       </Text>
     ),
