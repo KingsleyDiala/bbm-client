@@ -2,11 +2,12 @@ import { Metadata } from 'next';
 import logoImg from '@public/logo.svg';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { OpenGraph } from 'next/dist/lib/metadata/types/opengraph-types';
-import logoIconImg from '@public/logo/BA Logo.png'
+import logoIconImg from '@public/logo/BA Logo.png';
 
 enum MODE {
   DARK = 'dark',
   LIGHT = 'light',
+  SYSTEM = 'system',
 }
 
 export const siteConfig = {
@@ -14,7 +15,7 @@ export const siteConfig = {
   description: `Bildungsakademie Business Manager is the all in one admin dashboard for full business management from business website to accounting to Driving school etc..`,
   logo: logoImg,
   icon: logoIconImg,
-  mode: MODE.DARK,
+  mode: MODE.SYSTEM,
   layout: LAYOUT_OPTIONS.BERYLLIUM,
   // TODO: favicon
 };

@@ -35,6 +35,8 @@ interface IDropdownSection {
 interface IDropdownMenuComponent extends Omit<DropdownProps, 'children'> {
   button: React.JSX.Element;
   section: IDropdownSection[];
+  selectedKeys?: string[];
+  selectionMode?: 'single' | 'multiple';
 }
 
 const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
@@ -61,7 +63,9 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
         </Button>
       </DropdownTrigger>
       <DropdownMenu
-        className="min-w-[300px]"
+        selectedKeys={new Set(props.selectedKeys)}
+        selectionMode={props.selectionMode}
+        className={`min-w-[300px] ${props.className}`}
         aria-label="Dropdown menu with description"
         variant="faded"
       >
@@ -104,6 +108,13 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
                   startContent={item.startContent}
                   color={item.color ?? 'default'}
                   className={cn(item.className, 'py-2')}
+                  onPress={() =>
+                    item.path
+                      ? navigate.push(item.path)
+                      : item.onClick
+                      ? item.onClick()
+                      : null
+                  }
                 >
                   {item.title}
                 </DropdownItem>
