@@ -3,10 +3,13 @@ import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
-import { orderData } from '@/data/training-data';
 import { AnimatePresence, motion } from 'framer-motion';
+import { TTrainingAppointment } from 'store/fs-manager/types';
 
-const Appointment: React.FC = () => {
+interface IAppointment {
+  appointments: TTrainingAppointment[];
+}
+const Appointment: React.FC<IAppointment> = (props) => {
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
@@ -36,7 +39,7 @@ const Appointment: React.FC = () => {
                     <AppointmentsTable
                       variant="classic"
                       title="Termin Liste"
-                      data={orderData}
+                      data={props.appointments}
                       // @ts-ignore
                       getColumns={getColumns}
                     />

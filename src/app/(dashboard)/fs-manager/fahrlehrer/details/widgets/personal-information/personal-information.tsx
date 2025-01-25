@@ -33,94 +33,78 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                 >
-                  <div className="relative flex flex-wrap justify-between gap-6 px-5 py-6">
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Vorname:
-                      </h5>
-                      <p className="text-sm text-gray-700">
+                  <div className="relative flex flex-wrap justify-between gap-4 px-5 py-6">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit text-sm font-bold">Vorname:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.first_name || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">
                         Andere Namen:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.middle_name || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Nachname:
-                      </h5>
-                      <p className="text-sm text-gray-700">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Nachname:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.last_name || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Geburtstag:
-                      </h5>
-                      <p className="text-sm text-gray-700">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Geburtstag:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {formatDate(instructor?.birthday)}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        E-Mail:
-                      </h5>
-                      <p className="text-sm text-gray-700 hover:text-primary">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">E-Mail:</h5>
+                      <p className="col-span-2 text-sm text-gray-700 hover:text-primary">
                         <a href={`mailto:${instructor?.email}`}>
                           {instructor?.email}
                         </a>
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Telefon:
-                      </h5>
-                      <p className="text-sm text-gray-700 hover:text-primary">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Telefon:</h5>
+                      <p className="col-span-2 text-sm text-gray-700 hover:text-primary">
                         <a href={`tel:+${instructor?.telephone}`}>
                           +{instructor?.telephone}
                         </a>
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Adresse:
-                      </h5>
-                      <p className="text-sm text-gray-700">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Adresse:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.address || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">
                         Postleitzahl:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.postcode || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Stadt:
-                      </h5>
-                      <p className="text-sm text-gray-700">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Stadt:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.city || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">Land:</h5>
-                      <p className="text-sm text-gray-700">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Land:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.country || '------'}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Info 1:
-                      </h5>
-                      <p className="text-sm text-gray-700">
+                    <div className="relative grid h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center ">
+                      <h5 className="h-fit  text-sm font-bold">Info 1:</h5>
+                      <p className="col-span-2 text-sm text-gray-700">
                         {instructor?.additional_info || '------'}
                       </p>
                     </div>
