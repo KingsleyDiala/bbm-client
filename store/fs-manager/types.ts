@@ -1,5 +1,4 @@
 import {
-  TrainingAppointmentType,
   TuvType,
   StudentPaymentMethodType,
   BenefactorType,
@@ -36,7 +35,7 @@ export type TInstructor = {
   password?: string | null; // Nullable, VarChar(200)
   created_at: Date; // DateTime with default (now())
   deleted_at?: Date | null | undefined; // Nullable Timestamp
-  training_appointments?: TrainingAppointmentType[]; // Array of related TTrainingAppointment type
+  training_appointments?: TTrainingAppointment[]; // Array of related TTrainingAppointment type
   archived_at?: Date | null; // Nullable Timestamp
   status: string; // VarChar(10)
   image_id?: string;

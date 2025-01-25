@@ -18,7 +18,7 @@ const ProfileCard = ({
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-200 dark:text-gray-800">
       <Avatar
         // @ts-ignore
-        src={instructor?.avatar}
+        src={instructor?.image?.url}
         name="Profile Image"
         customSize={130}
         className="h-[70px] w-[70px]"
@@ -43,7 +43,7 @@ const ProfileCard = ({
               className="cursor-pointer"
             >
               <IoMail
-                className="hover:!border-gray-900 hover:text-gray-700"
+                className="hover:!border-gray-900 hover:text-primary"
                 size={20}
               />
             </Link>
@@ -60,14 +60,15 @@ const ProfileCard = ({
               href={`tel:${instructor?.telephone}`}
             >
               <IoCall
-                className="hover:!border-gray-900 hover:text-gray-700"
+                className="hover:!border-gray-900 hover:text-primary"
                 size={20}
               />
             </Link>
           </Tooltip>
         </div>
         <p className="text-sm">
-          {instructor?.address} <br /> {instructor?.postcode} {instructor?.city}
+          {instructor?.address}, <br /> {instructor?.postcode}{' '}
+          {instructor?.city}
         </p>
       </div>
 
@@ -75,7 +76,8 @@ const ProfileCard = ({
         onClick={() => {
           router.push(routes.fsManager.fahrlehrer.update(`${instructor?.id}`));
         }}
-        className="mt-5 w-[70%]"
+        className="mt-5 w-[70%] bg-primary hover:bg-primary-dark dark:text-gray-900"
+        variant="solid"
       >
         Fahrlehrer bearbeiten
       </Button>

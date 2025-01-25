@@ -49,7 +49,7 @@ const InstructorDetailsBody = () => {
           {instructor?.vehicles && (
             <Vehicles vehicles={instructor?.vehicles as TVehicle[]} />
           )}
-          <Appointment />
+          <Appointment appointments={instructor?.training_appointments ?? []} />
         </div>
       </SimpleBar>
     </div>
