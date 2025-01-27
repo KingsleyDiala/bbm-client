@@ -44,6 +44,7 @@ export type TInstructor = {
   classes: TClass[];
   additional_info?: string;
   image?: TImage;
+  availability: TAvailability[];
 };
 
 export type TStudent = {
@@ -101,6 +102,18 @@ export type TStudent = {
   image_id?: number;
   courses?: TTrainingCourse[];
   class: string;
+};
+
+export type TAvailability = {
+  id: number; // Matches Int in Prisma
+  day: Day; // Assuming Day is an enum or type defined elsewhere
+  is_available: boolean; // Adjusted to camelCase for TypeScript conventions
+  from_time: string; // Matches String in Prisma
+  till_time: string; // Matches String in Prisma
+  created_at: Date; // Matches DateTime in Prisma
+  deleted_at?: Date | null; // Matches optional DateTime in Prisma
+  instructor: TInstructor; // Matches DrivingInstructor relation
+  instructor_id: string; // Matches instructor_id in Prisma
 };
 
 type Ticket = {
