@@ -8,6 +8,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import Availability from '../widgets/availability/availability';
 
 const InstructorDetailsBody = () => {
   const store = useInstructorStore();
@@ -37,12 +38,16 @@ const InstructorDetailsBody = () => {
 
   return (
     <div className="mb-5 flex h-[calc(100%-140px)] w-full flex-col justify-center gap-5 xl:flex-row">
-      <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
-        <ProfileCard instructor={instructor} />
-      </div>
+      <SimpleBar>
+        <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
+          <ProfileCard instructor={instructor} />
+          <Availability availability={instructor?.availability ?? []} />
+        </div>
+      </SimpleBar>
       <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
         <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:visible xl:mb-0 xl:hidden">
           <ProfileCard instructor={instructor} />
+          <Availability availability={instructor?.availability ?? []} />
         </div>
         <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation instructor={instructor} />
