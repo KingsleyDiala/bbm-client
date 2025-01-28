@@ -8,7 +8,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/instructors/instructor-list/columns';
 import useInstructorStore from 'store/fs-manager/instructors';
-import type { TInstructor } from 'store/fs-manager/types';
+import { type TInstructor } from 'store/fs-manager/types';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
@@ -20,6 +20,8 @@ import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
+import { useDisclosure } from '@heroui/react';
+import UpdateAvailability from '../availability';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -102,10 +104,12 @@ interface IInstructorsList {
 const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
   const store = useInstructorStore();
   const { openModal, closeModal } = useCustomModal();
+  const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [showArchive, setShowArchive] = useState<boolean>(true);
   const [isArchived, setIsArchived] = useState<string>('Ausblenden');
+  const [instructor, setInstructor] = useState<TInstructor>();
   // @ts-ignore
   const [studentList, setStudentList] = useState<TInstructor[]>(
     instructors.filter((instructor) => instructor?.archived_at === null) || []
@@ -371,6 +375,10 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
         handleSelectAll,
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
+        onOpenAvailability: (data) => {
+          setInstructor(data);
+          onOpen();
+        },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -393,6 +401,14 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
 
   return (
     <>
+      {instructor && (
+        <UpdateAvailability
+          onClose={onClose}
+          onOpenChange={onOpenChange}
+          isOpen={isOpen}
+          instructor={instructor}
+        />
+      )}
       <ControlledTable
         variant="modern"
         data={tableData}
@@ -438,12 +454,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
               setSelectedRowKeys([]);
               handleDelete(ids);
             }}
-          >
-            {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Erneut senden {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
-            </Button> */}
-          </TableFooter>
+          ></TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />

@@ -39,7 +39,18 @@ const create = (
 
 const update = (
   id: string,
-  data: Partial<TInstructor & { vehicles: string[]; classes: string[] }>
+  data: Partial<
+    Omit<TInstructor, 'availability'> & {
+      vehicles: string[];
+      classes: string[];
+      availability: {
+        id: number;
+        from_time: string;
+        till_time: string;
+        is_available: boolean;
+      }[];
+    }
+  >
 ): Promise<AxiosResponse<TInstructor>> => {
   return instructorApiHelper.update(id, data);
 };
