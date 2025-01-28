@@ -9,6 +9,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
+import { useMedia } from '@/hooks/use-media';
 
 type VehicleData = {
   id: string;
@@ -25,6 +26,7 @@ interface IVehicles {
 
 const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
   const store = useVehicleStore();
+  const isMedium = useMedia('(max-width: 1200px)', false);
 
   // Fetch vehicles
   useQuery('vehicles', vehicleApi.getAll, {
@@ -69,21 +71,22 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
             <AnimatePresence>
               {open && (
                 <motion.div
-                  key={'exam-table'}
+                  key={'vehicle-table'}
                   initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 416 }}
+                  animate={{ opacity: 1, height: 450 }}
                   exit={{ opacity: 0, height: 0 }}
                 >
                   <Disclosure.Panel
-                    className="rounded-lg px-5 py-7 text-sm text-gray-500"
+                    className="rounded-lg px-5 py-5 text-sm text-gray-500 "
                     static
                   >
                     <VehicleTable
                       variant="classic"
-                      title="Prüfungsliste"
+                      title="Fahrzeuge"
                       data={vehiclesData}
                       // @ts-ignore
                       getColumns={getColumns}
+                      scroll={{ x: isMedium ? 1000 : 0, y: 360 }}
                     />
                   </Disclosure.Panel>
                 </motion.div>

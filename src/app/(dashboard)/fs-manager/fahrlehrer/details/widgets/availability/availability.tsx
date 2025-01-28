@@ -62,9 +62,9 @@ const Availability = (props: Props): JSX.Element => {
                   transition={{ duration: 0.1 }}
                   className="flex w-full flex-col items-center justify-center overflow-hidden px-3 py-2 pb-7"
                 >
-                  <Disclosure.Panel static className=" w-full">
+                  <Disclosure.Panel static className="">
                     <AvailabilityTable
-                      variant="minimal"
+                      variant="classic"
                       title="Verfügbarkeitsliste"
                       data={props.availability}
                       // @ts-ignore
