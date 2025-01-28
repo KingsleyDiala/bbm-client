@@ -5,11 +5,13 @@ import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TTrainingAppointment } from 'store/fs-manager/types';
+import { useMedia } from '@/hooks/use-media';
 
 interface IAppointment {
   appointments: TTrainingAppointment[];
 }
 const Appointment: React.FC<IAppointment> = (props) => {
+  const isMedium = useMedia('(max-width: 1200px)', false);
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
@@ -28,12 +30,12 @@ const Appointment: React.FC<IAppointment> = (props) => {
                 <motion.div
                   key={'personal-info'}
                   initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 498 }}
+                  animate={{ opacity: 1, height: 500 }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.3, delay: 0.1 }}
                 >
                   <Disclosure.Panel
-                    className=" w-full rounded-lg px-5 py-7 text-sm text-gray-500"
+                    className=" w-full rounded-lg px-5 py-5 text-sm text-gray-500 "
                     static
                   >
                     <AppointmentsTable
@@ -42,6 +44,7 @@ const Appointment: React.FC<IAppointment> = (props) => {
                       data={props.appointments}
                       // @ts-ignore
                       getColumns={getColumns}
+                      scroll={{ x: isMedium ? 1000 : 0, y: 400 }}
                     />
                   </Disclosure.Panel>
                 </motion.div>

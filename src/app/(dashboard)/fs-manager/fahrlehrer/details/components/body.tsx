@@ -9,6 +9,7 @@ import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import Availability from '../widgets/availability/availability';
+import Students from '../widgets/students/student';
 
 const InstructorDetailsBody = () => {
   const store = useInstructorStore();
@@ -51,6 +52,7 @@ const InstructorDetailsBody = () => {
         </div>
         <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation instructor={instructor} />
+          <Students students={instructor?.students ?? []} />
           {instructor?.vehicles && (
             <Vehicles vehicles={instructor?.vehicles as TVehicle[]} />
           )}
