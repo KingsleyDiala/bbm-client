@@ -18,7 +18,10 @@ import DropdownMenuComponent from '@/components/ui/dropdown-menu';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { LuPencil } from 'react-icons/lu';
 import { IoArchiveOutline } from 'react-icons/io5';
-import { MdSettingsBackupRestore } from 'react-icons/md';
+import {
+  MdOutlineEventAvailable,
+  MdSettingsBackupRestore,
+} from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 
 function getStatusBadge(status: string) {
@@ -101,6 +104,7 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onOpenAvailability: (instructor: TInstructor) => void;
 };
 
 export const getColumns = ({
@@ -314,7 +318,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 70,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TInstructor) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         <DropdownMenuComponent
           button={
@@ -352,6 +356,15 @@ export const getColumns = ({
                   description: 'Schülerinformationen aktualisieren',
                   startContent: <LuPencil className={cn(iconClasses)} />,
                   path: routes.fsManager.fahrlehrer.update(row.id),
+                  color: 'primary',
+                },
+                {
+                  title: 'Verfügbarkeit',
+                  description: 'Verfügbarkeit anzeigen und bearbeiten',
+                  startContent: (
+                    <MdOutlineEventAvailable className={cn(iconClasses)} />
+                  ),
+                  onClick: () => props.onOpenAvailability(row),
                   color: 'primary',
                 },
               ],
