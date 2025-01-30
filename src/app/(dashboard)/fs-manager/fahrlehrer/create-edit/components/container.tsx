@@ -77,9 +77,8 @@ const View = ({ instructor, className }: IView) => {
         // Create instructor record
         const payload: Partial<CreateInstructorInput> = {
           ...data,
+          image_id: data.image_id === '' ? undefined : data.image_id,
         };
-
-        console.log(payload);
 
         // @ts-ignore
         const response = await instructorApi.create(payload);
@@ -109,7 +108,6 @@ const View = ({ instructor, className }: IView) => {
           );
       } else {
         toast.error('Fehler aufgetreten');
-        console.error('Error creating instructor', error);
       }
     } finally {
       setLoading(false);
