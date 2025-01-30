@@ -37,6 +37,7 @@ export default function PersonalInfoSection({
   const {
     register,
     control,
+    trigger,
     formState: { errors },
   } = useFormContext();
 
@@ -112,15 +113,17 @@ export default function PersonalInfoSection({
         placeholder="E-Mail *"
         {...register('email')}
         error={errors.email?.message as string}
+        onBlur={() => trigger('email', { shouldFocus: true })}
       />
 
       <Controller
         name="telephone"
         control={control}
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value, onChange, onBlur } }) => (
           <PhoneNumber
             label="Telefonnummer *"
             country="de"
+            onBlur={onBlur}
             value={value}
             onChange={onChange}
             // @ts-ignore
@@ -135,6 +138,7 @@ export default function PersonalInfoSection({
         placeholder="Straße *"
         {...register('address')}
         error={errors.address?.message as string}
+        className="col-span-full"
       />
 
       <Input
@@ -143,6 +147,7 @@ export default function PersonalInfoSection({
         placeholder="Postleitzahl *"
         {...register('postcode')}
         type="number"
+        onBlur={() => trigger('postcode', { shouldFocus: true })}
         error={errors.postcode?.message as string}
       />
 
@@ -152,7 +157,6 @@ export default function PersonalInfoSection({
         placeholder="Stadt *"
         {...register('city')}
         error={errors.city?.message as string}
-        className="col-span-full"
       />
 
       <Controller
