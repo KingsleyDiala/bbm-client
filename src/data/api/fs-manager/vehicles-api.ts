@@ -19,7 +19,10 @@ const create = (data: any): Promise<AxiosResponse<TVehicle>> => {
 };
 
 const update = (
-  data: Partial<VehicleType>
+  data: Partial<Omit<VehicleType, 'classes' | 'driving_instructors'>> & {
+    classes?: string[];
+    driving_instructors?: string[];
+  }
 ): Promise<AxiosResponse<TVehicle>> => {
   return vehicleApiHelper.update(data);
 };

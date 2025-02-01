@@ -4,7 +4,6 @@ import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
-import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import { vehicleStatus } from '@/app/(dashboard)/fs-manager/fahrzeuge/[[...id]]/create-edit/components/container';
@@ -198,16 +197,6 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
           className: 'w-full',
         })}
-      />
-      <Switch
-        label="Archiviert anzeigen"
-        className="min-w-[200px]"
-        checked={filters['showArchived'].value}
-        onChange={(value) =>
-          updateFilter('showArchived', value.target.checked, 'boolean')
-        }
-        switchClassName="dark:border-gray-400 "
-        handlerClassName="dark:bg-gray-400"
       />
       {isFiltered ? (
         <Button

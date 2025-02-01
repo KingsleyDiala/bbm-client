@@ -79,7 +79,6 @@ const View = ({ instructor, className }: IView) => {
           ...data,
           image_id: data.image_id === '' ? undefined : data.image_id,
         };
-
         // @ts-ignore
         const response = await instructorApi.create(payload);
 

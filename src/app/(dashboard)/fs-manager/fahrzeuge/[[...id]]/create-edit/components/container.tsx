@@ -25,6 +25,7 @@ import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { cleanArray } from '@/utils/clean-array';
 
 interface IContainer {
   vehicle?: TVehicle;
@@ -57,6 +58,7 @@ export const vehicleStatus = [
   { name: 'Warte auf Genehmigung', value: 'Warte auf Genehmigung' },
   { name: 'Ausstehende Wartung', value: 'Ausstehende Wartung' },
   { name: 'Beschädigt', value: 'Beschädigt' },
+  { name: 'Archiviert', value: 'Archiviert' },
 ];
 
 export const vehicleTransmission = [
@@ -94,9 +96,21 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
         toast.success('fahrzeug erfolgreich angelegt');
       } else {
         const defaultValue = VehicleDefaultValues(vehicle);
-        let updates: Partial<TVehicle> = compareObjects(defaultValue, data);
+        let updates: Partial<
+          Omit<TVehicle, 'classes' | 'driving_instructors'>
+        > & {
+          classes?: string[];
+          driving_instructors?: string[];
+        } = compareObjects(defaultValue, data);
 
-        updates = { ...updates, id: vehicle.id };
+        updates = {
+          ...updates,
+          id: vehicle.id,
+          ...(updates.classes && { classes: cleanArray(updates.classes) }),
+          ...(updates.driving_instructors && {
+            driving_instructors: cleanArray(updates.driving_instructors),
+          }),
+        };
 
         const response = await vehicleApi.update(updates);
         vehicleStore.updateVehicle(response.data);
@@ -185,9 +199,10 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
       {({
         register,
         control,
+        trigger,
         formState: { errors, isSubmitting, isDirty, isValid },
       }) => {
-        const isDisabled = Boolean(isDirty && isValid);
+        const isDisabled = Boolean(isValid && isDirty);
         return (
           <>
             <ModalHeader
@@ -198,6 +213,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
               register={register}
               control={control}
               errors={errors}
+              trigger={trigger}
             />
             <ModalFooter
               isLoading={isLoading || isSubmitting}

@@ -132,7 +132,6 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'name',
     width: 330,
-    hidden: 'name',
 
     render: (_: string, row: any) => (
       <AvatarCard
@@ -197,7 +196,7 @@ export const getColumns = ({
     dataIndex: 'status',
     onHeaderCell: () => onHeaderCellClick('status'),
     key: 'status',
-    width: 150,
+    width: 90,
     render: (value: string) => getStatusBadge(value),
   },
   {
