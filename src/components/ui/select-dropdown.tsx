@@ -15,6 +15,7 @@ import { HiOutlineSelector } from 'react-icons/hi';
 import { Checkbox } from 'rizzui';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
+import { cleanArray } from '@/utils/clean-array';
 
 export interface SelectProps
   extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
@@ -311,7 +312,7 @@ export default function Select({
                                     (x) => x !== option.value
                                   ),
                                 ];
-                                onChange(arrString);
+                                onChange(cleanArray(arrString));
                                 setSelectedKeys(arrString);
                                 break;
                               case 'string':
@@ -340,10 +341,12 @@ export default function Select({
                             // Checked
                             switch (returnType) {
                               case 'array':
-                                onChange([
-                                  ...(selectedKeys as string[]),
-                                  option.value as string,
-                                ]);
+                                onChange(
+                                  cleanArray([
+                                    ...(selectedKeys as string[]),
+                                    option.value as string,
+                                  ])
+                                );
                                 setSelectedKeys((prev: any) => [
                                   ...prev,
                                   option.value,
@@ -413,7 +416,7 @@ export default function Select({
                                 (x) => x !== option.value
                               ),
                             ];
-                            onChange(arrString);
+                            onChange(cleanArray(arrString));
                             setSelectedKeys(arrString);
                             break;
                           case 'string':

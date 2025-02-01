@@ -18,7 +18,7 @@ export const addVehicleSchema = z.object({
     .max(10, { message: messages.maxLength }),
   // Other fields from the Vehicle model
   driving_instructors: z.array(z.string()).optional(),
-  classes: z.array(z.string()).min(1, { message: messages.classIsRequired }),
+  classes: z.array(z.string()).min(0, { message: messages.classIsRequired }),
   status: z.string().min(1, { message: messages.statusIsRequired }),
 });
 

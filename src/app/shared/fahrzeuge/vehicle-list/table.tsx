@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -22,8 +22,19 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  status: { type: 'array', value: [] },
-  showArchived: { type: 'boolean', value: false },
+  status: {
+    type: 'array',
+    value: [
+      'Aktiv',
+      'Inaktiv',
+      'In Wartung',
+      'Reserviert',
+      'Warte auf Genehmigung',
+      'Ausstehende Wartung',
+      'Beschädigt',
+      'Außer Betrieb',
+    ],
+  },
   class: { type: 'array', value: [] },
   transmission: { type: 'array', value: [] },
   instructor: { type: 'array', value: [] },
@@ -33,8 +44,6 @@ export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useVehicleStore();
 
-  const [vehicleList, setVehicleList] = useState<TVehicle[]>(store.vehicles);
-
   // Filter function
   const applyFilters = (
     data: TVehicle[],
@@ -42,13 +51,6 @@ export default function VehiclesTable() {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
-
       // Filter by branch
       // if (
       //   filters?.branch?.value?.length &&
@@ -150,7 +152,7 @@ export default function VehiclesTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(vehicleList, pageSize, applyFilters, filterState);
+  } = useTable(store.vehicles, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -166,9 +168,9 @@ export default function VehiclesTable() {
       });
       store.removeVehicle(id);
       handleDelete(id);
-      toast.success('kostenträger gelöscht');
+      toast.success('Fahrzeug gelöscht');
     } catch (error) {
-      toast.error('Fehler beim Löschen des kostenträgers');
+      toast.error('Fehler beim Löschen des Fahrzeugs');
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,18 +178,19 @@ export default function VehiclesTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await vehicleApi.update({
+      const vehicle = await vehicleApi.update({
         id,
         archived_at: new Date().toISOString() as unknown as Date,
-        status: 'Inaktiv',
+        status: 'Archiviert',
       });
-      setVehicleList((prev) => prev.filter((vehicle) => vehicle.id !== id));
-      toast.success('kostenträger erfolgreich archiviert');
+      if (!filters?.status?.value?.includes('Archiviert')) {
+        store.updateVehicle(vehicle.data);
+      }
+      toast.success('Fahrzeug erfolgreich archiviert');
     } catch (error) {
-      toast.error('Fehler beim Archivieren des kostenträgers');
+      toast.error('Fehler beim Archivieren des Fahrzeugs');
     }
   }, []);
-
   const onRestoreItem = useCallback(async (id: string) => {
     try {
       const response = await vehicleApi.update({
@@ -196,9 +199,9 @@ export default function VehiclesTable() {
         status: 'Aktiv',
       });
       store.updateVehicle(response.data);
-      toast.success('kostenträger erfolgreich wiederhergestellt');
+      toast.success('Fahrzeug erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des kostenträgers');
+      toast.error('Fehler beim Wiederherstellen des Fahrzeugs');
     }
   }, []);
 
@@ -231,12 +234,6 @@ export default function VehiclesTable() {
 
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
-
-  // Show only active vehicleList when filter is not active
-  useEffect(() => {
-    // @ts-ignore
-    setVehicleList(store.vehicles);
-  }, [store.vehicles]);
 
   return (
     <>

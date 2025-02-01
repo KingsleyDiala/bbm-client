@@ -1,7 +1,7 @@
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
-import { Controller } from 'react-hook-form';
+import { Controller, UseFormTrigger } from 'react-hook-form';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
@@ -20,6 +20,15 @@ const SelectDropdown = dynamic(
 interface BodyProps {
   register: any;
   control: any;
+  trigger: UseFormTrigger<{
+    name: string;
+    license_plate: string;
+    chassis_no: string;
+    transmission: string;
+    status: string;
+    classes: string[];
+    driving_instructors?: string[] | undefined;
+  }>;
   errors: any;
   utils:
     | {
@@ -32,7 +41,13 @@ interface BodyProps {
     | null;
 }
 
-const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
+const Body: React.FC<BodyProps> = ({
+  register,
+  control,
+  errors,
+  utils,
+  trigger,
+}) => {
   // Instantiate store
   const classStore = useClassStore();
 
@@ -71,16 +86,24 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
   return (
     <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
-        <Input
-          maxLength={100}
-          autoComplete="off"
-          type="text"
-          label="Name"
-          labelClassName="text-sm font-medium"
-          placeholder="Fahrzeug Name"
-          className="col-span-full"
-          {...register('name')}
-          error={errors?.name?.message}
+        <Controller
+          control={control}
+          name="name"
+          render={({ field: { onChange, value } }) => (
+            <Input
+              maxLength={100}
+              autoComplete="off"
+              type="text"
+              label="Name"
+              labelClassName="text-sm font-medium"
+              placeholder="Fahrzeug Name"
+              className="col-span-full"
+              onChange={onChange}
+              value={value}
+              onBlur={() => trigger('name')}
+              error={errors?.name?.message}
+            />
+          )}
         />
 
         <Input
@@ -92,6 +115,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
           placeholder="Fahrzeug Kennzeichnen"
           className="col-span-full"
           {...register('license_plate')}
+          onBlur={() => trigger('license_plate')}
           error={errors?.license_plate?.message}
         />
 
@@ -100,6 +124,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
           label="Fahrgestell Nr."
           placeholder="Fahrgestell Nr"
           {...register('chassis_no')}
+          onBlur={() => trigger('chassis_no')}
           type="number"
           autoComplete="off"
           error={errors.chassis_no?.message as string}
