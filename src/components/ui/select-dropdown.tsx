@@ -206,9 +206,11 @@ export default function Select({
         isEnabled: scrollShadow,
       }}
       selectorIcon={<HiOutlineSelector />}
-      className={`${className}`}
+      className={cn(className)}
       classNames={{
-        label: '!text-gray-600  z-auto',
+        label: cn('!text-gray-500  z-auto', {
+          'mt-[10px]': labelPlacement === 'outside-left',
+        }),
         base: 'h-fit-content text-gray-600',
         selectorIcon: 'dark:text-gray-600 text-black',
         popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',

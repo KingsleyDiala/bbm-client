@@ -236,7 +236,7 @@ export const getColumns = ({
     title: <HeaderCell title="Klasse" />,
     dataIndex: 'class',
     key: 'class',
-    width: 200,
+    width: 150,
     render: (_: string, row: TStudent) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         Klasse{' '}
@@ -277,7 +277,7 @@ export const getColumns = ({
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 140,
+    width: 120,
     render: (value: string) => getStatusBadge(value),
   },
   {
@@ -299,7 +299,7 @@ export const getColumns = ({
     dataIndex: 'gender',
     key: 'gender',
     hidden: true,
-    width: 200,
+    width: 150,
     render: (value: any) => {
       return (
         <Text className="font-medium text-gray-700 dark:text-gray-600">
@@ -312,7 +312,7 @@ export const getColumns = ({
     title: <HeaderCell title="Sprache" />,
     dataIndex: 'language',
     key: 'language',
-    width: 200,
+    width: 150,
     hidden: true,
     render: (value: any) => {
       return (
@@ -326,7 +326,7 @@ export const getColumns = ({
     title: <HeaderCell title="Geburtsort" />,
     dataIndex: 'place_of_birth',
     key: 'place_of_birth',
-    width: 200,
+    width: 150,
     hidden: true,
     render: (value: any) => {
       return (
@@ -340,7 +340,7 @@ export const getColumns = ({
     title: <HeaderCell title="Sehhilfe" />,
     dataIndex: 'visual_aid',
     key: 'visual_aid',
-    width: 200,
+    width: 50,
     hidden: true,
     render: (value: any) => {
       return (

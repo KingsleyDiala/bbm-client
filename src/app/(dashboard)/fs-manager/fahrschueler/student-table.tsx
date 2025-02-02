@@ -479,10 +479,15 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     'students-table-data'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       <ControlledTable
-        scroll={{ x: 1400 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         isLoading={isLoading}

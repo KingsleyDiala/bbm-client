@@ -399,6 +399,11 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     'instructor-table-data'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       {instructor && (
@@ -416,6 +421,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
+        scroll={{ x: columnMinWidth }}
         paginatorOptions={{
           pageSize,
           setPageSize,

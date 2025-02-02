@@ -3,20 +3,14 @@
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ToggleColumns } from '@/components/ui/table';
-import {
-  PiMagnifyingGlassBold,
-  PiFunnel,
-  PiXBold,
-  PiCaretLeftBold,
-  PiCaretRightBold,
-} from 'react-icons/pi';
+import { PiMagnifyingGlassBold, PiFunnel, PiXBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import { useMedia } from '@/hooks/use-media';
-import { useScrollableSlider } from '@/hooks/use-scrollable-slider';
+import { ScrollShadow } from '@heroui/react';
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
   { ssr: false }
@@ -108,13 +102,6 @@ export default function TableFilter({
   const [openDrawer, setOpenDrawer] = useState(false);
   const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
   const [showFilters, setShowFilters] = useState(true);
-  const {
-    sliderEl,
-    sliderPrevBtn,
-    sliderNextBtn,
-    scrollToTheRight,
-    scrollToTheLeft,
-  } = useScrollableSlider();
 
   return (
     <div className="table-filter mb-4 flex items-center justify-between">
@@ -154,30 +141,15 @@ export default function TableFilter({
                   'relative flex w-auto items-center overflow-hidden'
                 )}
               >
-                <Button
-                  variant="text"
-                  ref={sliderPrevBtn}
-                  onClick={() => scrollToTheLeft()}
-                  className="!absolute left-0 top-0 z-10 !h-full w-8 !justify-start rounded-none bg-gradient-to-r from-white via-white to-transparent px-0 text-gray-500 hover:text-primary dark:from-gray-50/80 dark:via-gray-50/80 3xl:hidden"
-                >
-                  <PiCaretLeftBold className="h-5 w-5 hover:text-primary" />
-                </Button>
-                <div
-                  ref={sliderEl}
-                  className="custom-scrollbar-x grid  grid-flow-col !items-center gap-5 overflow-x-auto scroll-smooth px-1 2xl:gap-6 3xl:gap-8"
+                <ScrollShadow
+                  size={50}
+                  orientation="horizontal"
+                  className="px-5"
                 >
                   <div className=" flex w-fit items-center gap-5">
                     {showFilters ? children : null}
                   </div>
-                </div>
-                <Button
-                  variant="text"
-                  ref={sliderNextBtn}
-                  onClick={() => scrollToTheRight()}
-                  className="!absolute right-0 top-0 z-10 !h-full w-8 !justify-end rounded-none bg-gradient-to-l from-white via-white to-transparent px-0 text-gray-500 hover:text-primary dark:from-gray-50/80 dark:via-gray-50/80 3xl:hidden"
-                >
-                  <PiCaretRightBold className="h-5 w-5 hover:text-primary" />
-                </Button>
+                </ScrollShadow>
               </div>
             )}
           </>
