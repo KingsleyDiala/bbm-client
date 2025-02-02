@@ -58,6 +58,8 @@ export type TBenefactor = {
   branch?: TBranch | null;
   branch_id: string;
   balance: number;
+  paid: number;
+  total: number;
   payment_method: StudentPaymentMethod;
   payment_method_id: string;
   created_at: Date;

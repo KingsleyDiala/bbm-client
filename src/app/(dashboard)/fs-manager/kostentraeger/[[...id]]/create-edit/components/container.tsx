@@ -140,6 +140,7 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
       {({
         register,
         control,
+        trigger,
         formState: { errors, isSubmitting, isDirty, isValid },
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
@@ -155,6 +156,7 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
               register={register}
               control={control}
               errors={errors}
+              trigger={trigger}
             />
             <ModalFooter
               isLoading={isLoading || isSubmitting}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
+import toISODateFormat from '@/utils/to-iso-date-format';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -22,18 +23,16 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  status: { type: 'array', value: [] },
-  showArchived: { type: 'boolean', value: false },
+  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
   branch: { type: 'array', value: [] },
   balance: { type: 'range', value: ['', ''] },
+  paid: { type: 'range', value: ['', ''] },
+  total: { type: 'range', value: ['', ''] },
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useBenefactorStore();
-  const [benefactorList, setBenefactorList] = useState<TBenefactor[]>(
-    store.benefactors
-  );
 
   // Filter function
   const applyFilters = (
@@ -42,13 +41,6 @@ export default function CourseTable() {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
-
       // Filter by branch
       if (
         filters?.branch?.value?.length &&
@@ -100,6 +92,38 @@ export default function CourseTable() {
         }
       }
 
+      // Filter by paid, including negative numbers and ranges spanning negative to positive
+      if (filters.paid?.value.length === 2 && item.paid) {
+        const [start, end] = filters.paid.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.paid.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.paid.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
+      // Filter by total, including negative numbers and ranges spanning negative to positive
+      if (filters.total?.value.length === 2 && item.total) {
+        const [start, end] = filters.total.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.total.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.total.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -133,7 +157,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(benefactorList, pageSize, applyFilters, filterState);
+  } = useTable(store.benefactors, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -143,7 +167,10 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await benefactorApi.update({ id, deleted_at: new Date().toISOString() });
+      await benefactorApi.update({
+        id,
+        deleted_at: toISODateFormat(new Date().toISOString()),
+      });
       store.removeBenefactor(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -156,14 +183,13 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await benefactorApi.update({
+      const benefactor = await benefactorApi.update({
         id,
-        archived_at: new Date().toISOString(),
+        archived_at: toISODateFormat(new Date().toISOString()),
         status: 'Archiviert',
       });
-      setBenefactorList((prev) =>
-        prev.filter((benefactor) => benefactor.id !== id)
-      );
+      store.updateBenefactor(benefactor.data);
+      !filters?.status?.value?.includes('Archiviert') && handleDelete(id);
       toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des kostenträgers');
@@ -212,15 +238,16 @@ export default function CourseTable() {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  // Show only active benefactorList when filter is not active
-  useEffect(() => {
-    // @ts-ignore
-    setBenefactorList(store.benefactors);
-  }, [store.benefactors]);
+  // Combine all column width
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, column) => acc + (column.width || 0),
+    200
+  );
 
   return (
     <>
       <ControlledTable
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         isLoading={isLoading}
