@@ -6,23 +6,27 @@ import { routes } from '@/config/routes';
 import Footer from './components/footer';
 import InstructorDetailsBody from './components/body';
 import InstructorDetailsHeader from './components/header';
+import useInstructorStore from 'store/fs-manager/instructors';
 
 const InstructorDetailView = () => {
   const { openModal } = useCustomModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
+  const store = useInstructorStore();
 
   useEffect(() => {
+    const instructor = store.getInstructor(params?.id?.[0]);
     if (
+      !!instructor &&
       (pathname as string) ===
-      routes.fsManager.fahrlehrer.details(params['id'] as string)
+        routes.fsManager.fahrlehrer.details(params?.id?.[0])
     ) {
       setShouldOpenModal(true);
     } else {
       setShouldOpenModal(false);
     }
-  }, [pathname]);
+  }, [pathname, store.instructors]);
 
   useEffect(() => {
     if (shouldOpenModal) {

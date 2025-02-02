@@ -11,7 +11,7 @@ export interface InstructorStateType {
   addInstructor: (instructor: TInstructor) => void;
   removeInstructor: (id: string) => void;
   updateInstructor: (instructor: TInstructor) => void;
-  getInstructor: (id: string) => TInstructor | undefined | [];
+  getInstructor: (id: string) => TInstructor | undefined;
 }
 
 const useInstructorStore = create<InstructorStateType>((set) => ({

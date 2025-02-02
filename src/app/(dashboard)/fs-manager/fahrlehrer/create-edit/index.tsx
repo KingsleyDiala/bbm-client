@@ -55,17 +55,19 @@ const CreateInstructorModal: React.FC = () => {
   }, [params]);
 
   useEffect(() => {
+    const instructor = instructorStore.getInstructor(id);
+
     if (pathname === registerUrl) {
       setShouldOpenRegisterForm(true);
       setShouldOpenEditForm(false);
-    } else if (pathname === editUrl) {
+    } else if (pathname === editUrl && !!instructor) {
       setShouldOpenEditForm(true);
       setShouldOpenRegisterForm(false);
     } else {
       setShouldOpenRegisterForm(false);
       setShouldOpenEditForm(false);
     }
-  }, [pathname, id]);
+  }, [pathname, id, instructorStore.instructors]);
 
   useEffect(() => {
     if (shouldOpenRegisterForm) {
