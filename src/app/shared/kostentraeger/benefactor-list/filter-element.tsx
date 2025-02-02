@@ -4,7 +4,6 @@ import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
-import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
@@ -14,6 +13,55 @@ import { AxiosResponse } from 'axios';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useQuery } from 'react-query';
 import PriceField from '@/components/controlled-table/price-field';
+import { Badge, Text } from 'rizzui';
+
+type TStatusOptions = {
+  value: string;
+  name: string;
+  label: React.ReactNode;
+}[];
+const statusOptions: TStatusOptions = [
+  {
+    value: 'Aktiv',
+    name: 'Aktiv',
+    label: (
+      <div className="flex items-center">
+        <Badge color="success" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'Entwurf',
+    name: 'Entwurf',
+    label: (
+      <div className="flex items-center">
+        <Badge color="warning" renderAsDot />
+        <Text className="ms-2 font-medium text-orange-dark">Entwurf</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'Inaktiv',
+    name: 'Inaktiv',
+    label: (
+      <div className="flex items-center">
+        <Badge color="danger" renderAsDot />
+        <Text className="ms-2 font-medium text-red-dark">Inaktiv</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'Archiviert',
+    name: 'Archiviert',
+    label: (
+      <div className="flex items-center">
+        <Badge className="bg-gray-400" renderAsDot />
+        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
+      </div>
+    ),
+  },
+];
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -82,10 +130,25 @@ export default function FilterElement({
 
   return (
     <>
-      {/* PRICE  */}
+      {/* PRICE BALANCE  */}
       <PriceField
+        label="Saldo"
         value={filters['balance']}
         onChange={(data) => updateFilter('balance', data, 'range')}
+      />
+
+      {/* PRICE PAID  */}
+      <PriceField
+        label="Gezahlt"
+        value={filters['paid']}
+        onChange={(data) => updateFilter('paid', data, 'range')}
+      />
+
+      {/* PRICE TOTAL  */}
+      <PriceField
+        label="Zu zahlen"
+        value={filters['total']}
+        onChange={(data) => updateFilter('total', data, 'range')}
       />
       {/* FILTER DATA BY BRANCH */}
       <Select
@@ -93,7 +156,7 @@ export default function FilterElement({
         withChips
         name="branch"
         placeholder="Filiale auswählen"
-        aria-label="status-select-filter"
+        aria-label="branch-select-filter"
         options={branchOptions}
         selectionMode="multiple"
         value={filters['branch']?.value}
@@ -106,15 +169,25 @@ export default function FilterElement({
           className: 'w-full',
         })}
       />
-      <Switch
-        label="Archiviert anzeigen"
-        className="col-span-full"
-        checked={filters['showArchived'].value}
-        onChange={(value) =>
-          updateFilter('showArchived', value.target.checked, 'boolean')
-        }
-        switchClassName="dark:border-gray-400 "
-        handlerClassName="dark:bg-gray-400"
+
+      {/* FILTER DATA BY STATUS */}
+      <Select
+        withCheckBox
+        withChips
+        name="status"
+        placeholder="Status auswählen"
+        aria-label="status-select-filter"
+        options={statusOptions}
+        selectionMode="multiple"
+        value={filters['status']?.value}
+        selectedKeys={filters['status']?.value}
+        onChange={(e) => updateFilter('status', e as any[], 'array')}
+        className="w-fit min-w-[300px]"
+        {...(isMediumScreen && {
+          label: 'Status',
+          labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
+        })}
       />
       {isFiltered ? (
         <Button
