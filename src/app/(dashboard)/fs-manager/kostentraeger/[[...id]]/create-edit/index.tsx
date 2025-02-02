@@ -33,14 +33,15 @@ const CreateEditBenefactorModal: React.FC = () => {
   });
 
   useEffect(() => {
+    const benefactor = store.getBenefactor(id);
     if (pathname === createUrl) {
       setShouldOpenCreateModal(true);
-    } else if (pathname === editUrl) {
+    } else if (pathname === editUrl && !!benefactor) {
       setShouldOpenEditModal(true);
     } else {
       setShouldOpenCreateModal(false);
     }
-  }, [editUrl, createUrl]);
+  }, [editUrl, createUrl, store.benefactors, id]);
 
   useEffect(() => {
     // Set the id if it exists
