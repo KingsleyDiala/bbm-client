@@ -162,11 +162,11 @@ export default function FilterElement({
         value={filters['branch']?.value}
         selectedKeys={filters['branch']?.value}
         onChange={(e) => updateFilter('branch', e as any[], 'array')}
-        className="w-fit min-w-[300px]"
+        className="w-fit min-w-[300px] max-w-[400px]"
         {...(isMediumScreen && {
-          label: 'Filiale',
           labelClassName: 'font-medium text-gray-700',
           className: 'w-full',
+          label: 'Filiale',
         })}
       />
 
@@ -182,9 +182,9 @@ export default function FilterElement({
         value={filters['status']?.value}
         selectedKeys={filters['status']?.value}
         onChange={(e) => updateFilter('status', e as any[], 'array')}
-        className="w-fit min-w-[300px]"
+        className="w-fit min-w-[300px] max-w-[400px]"
         {...(isMediumScreen && {
-          label: 'Status',
+          lable: 'Status',
           labelClassName: 'font-medium text-gray-700',
           className: 'w-full',
         })}
