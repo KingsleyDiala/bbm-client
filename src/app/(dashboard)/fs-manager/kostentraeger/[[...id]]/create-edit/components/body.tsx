@@ -203,10 +203,10 @@ const Body: React.FC<BodyProps> = ({
         />
 
         <Input
-          maxLength={10}
           label="Postleitzahl"
           placeholder="Postleitzahl"
           {...register('postcode')}
+          maxLength={5}
           onBlur={() => trigger('postcode')}
           type="number"
           error={errors.postcode?.message as string}

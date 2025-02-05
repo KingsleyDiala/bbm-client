@@ -167,10 +167,12 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await benefactorApi.update({
-        id,
-        deleted_at: toISODateFormat(new Date().toISOString()),
-      });
+      await benefactorApi.update(
+        {
+          deleted_at: toISODateFormat(new Date().toISOString()),
+        },
+        id
+      );
       store.removeBenefactor(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -183,11 +185,13 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      const benefactor = await benefactorApi.update({
-        id,
-        archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'Archiviert',
-      });
+      const benefactor = await benefactorApi.update(
+        {
+          archived_at: toISODateFormat(new Date().toISOString()),
+          status: 'Archiviert',
+        },
+        id
+      );
       store.updateBenefactor(benefactor.data);
       !filters?.status?.value?.includes('Archiviert') && handleDelete(id);
       toast.success('kostenträger erfolgreich archiviert');
@@ -198,11 +202,13 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await benefactorApi.update({
-        id,
-        archived_at: null,
-        status: 'Aktiv',
-      });
+      const response = await benefactorApi.update(
+        {
+          archived_at: null,
+          status: 'Aktiv',
+        },
+        id
+      );
       store.updateBenefactor(response.data);
       toast.success('kostenträger erfolgreich wiederhergestellt');
     } catch (error) {

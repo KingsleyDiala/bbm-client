@@ -22,6 +22,7 @@ import useBenefactorStore from 'store/fs-manager/benefactors';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
+import { cleanObject } from '@/utils/clean-object';
 
 interface ContainerProps {
   benefactor?: TBenefactor | undefined | null;
@@ -52,22 +53,21 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
   const benefactorStore = useBenefactorStore();
   const paymentMethodStore = usePaymentMethodStore();
   const branchStore = useBranchStore();
-
   // Onsubmit function
   const onSubmit: SubmitHandler<addBenefactorInput> = async (data) => {
     setIsLoading(true);
     try {
       // Check if benefactor exists and create or update accordingly
       if (!benefactor) {
-        const response = await benefactorApi.create(data);
+        const response = await benefactorApi.create(cleanObject(data));
         benefactorStore.addBenefactor(response.data);
         router.push(routes.fsManager.kostentraeger.index);
         toast.success('Kostenträger erfolgreich angelegt');
       } else {
-        const response = await benefactorApi.update({
-          ...data,
-          id: benefactor.id,
-        });
+        const response = await benefactorApi.update(
+          cleanObject(data),
+          benefactor.id
+        );
         benefactorStore.updateBenefactor(response.data);
         toast.success('Kostenträger erfolgreich bearbeitet');
         router.push(routes.fsManager.kostentraeger.index);

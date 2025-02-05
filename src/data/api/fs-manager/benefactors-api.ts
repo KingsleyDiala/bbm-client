@@ -17,8 +17,8 @@ const create = (data: any): Promise<AxiosResponse<TBenefactor>> => {
   return benefactorApiInstance.create(data);
 };
 
-const update = (data: any): Promise<AxiosResponse<TBenefactor>> => {
-  return benefactorApiInstance.update(data);
+const update = (data: any, id: string): Promise<AxiosResponse<TBenefactor>> => {
+  return benefactorApiInstance.update(data, id);
 };
 
 const deleteBenefactor = (
