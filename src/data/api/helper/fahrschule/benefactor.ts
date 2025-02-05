@@ -28,9 +28,9 @@ export const benefactorApi = {
     );
     return response;
   },
-  update: async (data: any) => {
+  update: async (data: any, id: string) => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/benefactor`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/${id}`,
       data
     );
     return response;
