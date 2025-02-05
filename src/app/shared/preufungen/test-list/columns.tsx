@@ -12,10 +12,18 @@ import ActionPopover from '@/app/shared/delete-popover';
 import { PiExamLight } from 'react-icons/pi';
 import { TbRoad } from 'react-icons/tb';
 import { TTestPlan } from 'store/fs-manager/test-store';
+import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 
 export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
     case 'aufgeschoben':
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+        </div>
+      );
+    case 'archiviert':
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
@@ -98,9 +106,10 @@ export const getColumns = ({
     title: <HeaderCell title="Prüfungsort" />,
     dataIndex: 'test_center',
     key: 'test_center',
-    width: 320,
+    width: 420,
     render: (_: any, row: any) => (
       <AvatarCard
+        className={`${row.archived_at && 'opacity-50'}`}
         src={
           row?.type === 'Theorie' ? (
             <PiExamLight className="h-8 w-8" />
@@ -119,10 +128,10 @@ export const getColumns = ({
     dataIndex: 'date',
     key: 'date',
     width: 120,
-    hidden: 'date',
 
-    render: (_: string, row: any) => (
+    render: (_: string, row: TTestPlan) => (
       <AvatarCard
+        className={`${row.archived_at && 'opacity-50'}`}
         src={<></>}
         name={new Date(row.date).toLocaleDateString(undefined, {
           year: 'numeric',
@@ -141,8 +150,12 @@ export const getColumns = ({
     dataIndex: 'type',
     key: 'type',
     width: 170,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-1000 dark:text-gray-600">
+    render: (value: string, row: TTestPlan) => (
+      <Text
+        className={`font-medium text-gray-1000 dark:text-gray-600 ${
+          row.archived_at && 'opacity-50'
+        }`}
+      >
         {`${value} Prüfung`}
       </Text>
     ),
@@ -154,7 +167,11 @@ export const getColumns = ({
     width: 170,
     render: (_: string, row: TTestPlan) => {
       return (
-        <Text className="font-medium text-gray-1000 dark:text-gray-600">
+        <Text
+          className={`font-medium text-gray-1000 dark:text-gray-600 ${
+            row.archived_at && 'opacity-50'
+          }`}
+        >
           {`Klasse ${row.class.name}`}
         </Text>
       );
@@ -165,8 +182,12 @@ export const getColumns = ({
     dataIndex: 'seats_available',
     key: 'seats_available',
     width: 100,
-    render: (value: number) => (
-      <Text className="font-medium text-gray-1000 dark:text-gray-600">
+    render: (value: number, row: TTestPlan) => (
+      <Text
+        className={`font-medium text-gray-1000 dark:text-gray-600 ${
+          row.archived_at && 'opacity-50'
+        }`}
+      >
         {value}
       </Text>
     ),
@@ -176,8 +197,12 @@ export const getColumns = ({
     dataIndex: 'seats_booked',
     key: 'seats_booked',
     width: 100,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-1000 dark:text-gray-600">
+    render: (value: string, row: TTestPlan) => (
+      <Text
+        className={`font-medium text-gray-1000 dark:text-gray-600 ${
+          row.archived_at && 'opacity-50'
+        }`}
+      >
         {value}
       </Text>
     ),
@@ -188,16 +213,22 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('status'),
     key: 'status',
     width: 100,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string, row: TTestPlan) => (
+      <div className={`${row.archived_at && 'opacity-50'}`}>
+        {getStatusBadge(
+          row.archived_at ? DrivingTestPlanStatus.Archived : value
+        )}
+      </div>
+    ),
   },
   {
     title: <></>,
     dataIndex: 'action',
     key: 'action',
     width: 100,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TTestPlan) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        {row.status !== 'Archiviert' && (
+        {!row.archived_at && (
           <Tooltip
             size="sm"
             content={() => 'Prüfung bearbeiten'}
@@ -218,7 +249,9 @@ export const getColumns = ({
         <ActionPopover
           variant={!row.archived_at ? 'archive' : 'restore'}
           title={
-            !row.archive_at ? `Prüfung archivieren` : `Prüfung wiederherstellen`
+            !row.archived_at
+              ? `Prüfung archivieren`
+              : `Prüfung wiederherstellen`
           }
           description={
             !row.archived_at

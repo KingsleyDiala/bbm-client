@@ -44,9 +44,18 @@ interface BodyProps {
     | undefined;
 }
 
-const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
+const Body: React.FC<BodyProps> = ({
+  register,
+  control,
+  errors,
+  utils: formUtilities,
+}) => {
   // Instantiate store
   const classStore = useClassStore();
+
+  const utils = React.useMemo(() => {
+    return formUtilities;
+  }, [formUtilities]);
 
   const isDataLoading = classStore.isClassLoading;
   const isLoadingError = classStore.classError;
@@ -124,7 +133,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
         <Controller
           control={control}
           name="type"
-          render={({ field: { onChange, value } }) => (
+          render={({ field: { onChange, value, onBlur } }) => (
             <SelectDropdown
               returnType="string"
               name="type"
@@ -132,6 +141,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               options={utils.typeOptions}
               selectedKeys={[value]}
               value={value}
+              onBlur={onBlur}
               onChange={onChange}
               errorMessage={errors?.type?.message}
               className="col-span-full w-full"
@@ -143,7 +153,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
           <Controller
             control={control}
             name="class"
-            render={({ field: { onChange, value } }) => (
+            render={({ field: { onChange, value, onBlur } }) => (
               <SelectDropdown
                 returnType="string"
                 name="status"
@@ -151,6 +161,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
                 options={utils.classOptions}
                 value={value}
                 onChange={onChange}
+                onBlur={onBlur}
                 selectedKeys={[value]}
                 withSection
                 errorMessage={errors?.class?.message}
@@ -163,7 +174,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
         <Controller
           control={control}
           name="status"
-          render={({ field: { onChange, value } }) => (
+          render={({ field: { onChange, value, onBlur } }) => (
             <SelectDropdown
               returnType="string"
               name="status"
@@ -172,6 +183,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               selectedKeys={[value]}
               value={value}
               onChange={onChange}
+              onBlur={onBlur}
               errorMessage={errors?.status?.message}
               className="col-span-full w-full"
             />
@@ -181,7 +193,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
         <Controller
           control={control}
           name="test_center"
-          render={({ field: { onChange, value } }) => (
+          render={({ field: { onChange, value, onBlur } }) => (
             <SelectDropdown
               returnType="string"
               name="test_center"
@@ -190,6 +202,7 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
               selectedKeys={[value]}
               value={value}
               onChange={onChange}
+              onBlur={onBlur}
               errorMessage={errors?.test_center?.message}
               className="col-span-full"
             />
@@ -199,10 +212,11 @@ const Body: React.FC<BodyProps> = ({ register, control, errors, utils }) => {
         <Controller
           control={control}
           name="notes (optional)"
-          render={({ field: { onChange, value } }) => (
+          render={({ field: { onChange, value, onBlur } }) => (
             <QuillEditor
               value={value}
               onChange={onChange}
+              onBlur={onBlur}
               label="Zusätzliche Informationen (optional)"
               className="col-span-full [&_.ql-editor]:min-h-[100px]"
               labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"

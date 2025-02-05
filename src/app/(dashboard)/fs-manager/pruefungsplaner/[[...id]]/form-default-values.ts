@@ -20,6 +20,7 @@ export enum DrivingTestPlanStatus {
   Completed = 'Abgeschlossen',
   Cancelled = 'Abgesagt',
   Postponed = 'Aufgeschoben',
+  Archived = 'Archiviert',
 }
 
 export function TestPlanDefaultValues(

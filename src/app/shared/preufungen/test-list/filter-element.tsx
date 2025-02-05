@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
-import { Switch } from '@/components/ui/switch';
+
 import { IFilterCriteria } from '@/hooks/use-table';
 import {
   DrivingTestPlanStatus,
@@ -19,7 +19,7 @@ import { AxiosResponse } from 'axios';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import { useQuery } from 'react-query';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { DateValue, RangeValue } from "@heroui/react";
+import { DateValue, RangeValue } from '@heroui/react';
 
 const statusOption = Object.values(DrivingTestPlanStatus).map((item) => ({
   name: item,
@@ -180,16 +180,6 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
           className: 'w-full',
         })}
-      />
-      <Switch
-        label="Archiviert anzeigen"
-        className="col-span-full min-w-[200px]"
-        checked={filters['showArchived'].value}
-        onChange={(value) => {
-          updateFilter('showArchived', value.target.checked, 'boolean');
-        }}
-        switchClassName="dark:border-gray-400 "
-        handlerClassName="dark:bg-gray-400"
       />
       {isFiltered ? (
         <Button

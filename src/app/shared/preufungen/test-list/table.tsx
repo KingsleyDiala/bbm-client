@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -16,6 +16,8 @@ import { routes } from '@/config/routes';
 import axios from 'axios';
 import { isArray } from 'lodash';
 import { getLocalTimeZone } from '@internationalized/date';
+import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import toISODateFormat from '@/utils/to-iso-date-format';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -26,10 +28,20 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  type: { type: 'array', value: [] },
+  type: {
+    type: 'array',
+    value: [],
+  },
   date: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: [] },
-  showArchived: { type: 'boolean', value: false },
+  status: {
+    type: 'array',
+    value: [
+      DrivingTestPlanStatus.Cancelled,
+      DrivingTestPlanStatus.Completed,
+      DrivingTestPlanStatus.Postponed,
+      DrivingTestPlanStatus.Scheduled,
+    ],
+  },
   testCenter: { type: 'array', value: [] },
 };
 
@@ -38,8 +50,6 @@ export default function TestsPlansTable() {
   const store = useTestsPlanStore();
   const route = useRouter();
 
-  const [testPlanList, setTestsPlanList] = useState<TTestsPlan[]>(store.tests);
-
   // Filter function
   const applyFilters = (
     data: TTestsPlan[],
@@ -47,13 +57,6 @@ export default function TestsPlansTable() {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
-
       // Filter by test center
       if (
         filters?.testCenter?.value?.length &&
@@ -131,7 +134,7 @@ export default function TestsPlansTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(testPlanList, pageSize, applyFilters, filterState);
+  } = useTable(store.tests, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -142,7 +145,7 @@ export default function TestsPlansTable() {
   const onDeleteItem = useCallback(async (id: string) => {
     try {
       await testsPlanApi.update(id, {
-        deleted_at: new Date().toISOString(),
+        deleted_at: toISODateFormat(new Date().toISOString()),
       });
       store.removeTest(id);
       handleDelete(id);
@@ -156,9 +159,12 @@ export default function TestsPlansTable() {
   const onArchiveItem = useCallback(async (id: string) => {
     try {
       await testsPlanApi.update(id, {
-        archived_at: new Date().toISOString(),
+        archived_at: toISODateFormat(new Date().toISOString()),
+        status: DrivingTestPlanStatus.Archived,
       });
-      setTestsPlanList((prev) => prev.filter((test) => test.id !== id));
+      if (!filters['status']?.value?.includes(DrivingTestPlanStatus.Archived)) {
+        handleDelete(id);
+      }
       toast.success('Prüfung erfolgreich archiviert');
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -180,6 +186,7 @@ export default function TestsPlansTable() {
     try {
       const response = await testsPlanApi.update(id, {
         archived_at: null,
+        status: DrivingTestPlanStatus.Scheduled,
       });
       store.updateTest(response.data);
       toast.success('Prüfung erfolgreich wiederhergestellt');
@@ -233,15 +240,16 @@ export default function TestsPlansTable() {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  // Show only active testPlanList when filter is not active
-  useEffect(() => {
-    setTestsPlanList(store.tests);
-  }, [store.tests]);
+  const minColumnWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
 
   return (
     <>
       <ControlledTable
         showSearch={false}
+        scroll={{ x: minColumnWidth }}
         variant="modern"
         data={tableData}
         isLoading={isLoading}
