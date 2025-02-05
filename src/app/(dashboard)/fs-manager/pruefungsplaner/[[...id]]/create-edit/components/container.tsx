@@ -188,6 +188,7 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={TestPlanDefaultValues(testPlan)}
+      useFormProps={{ mode: 'all' }}
     >
       {({
         register,

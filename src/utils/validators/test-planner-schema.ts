@@ -11,6 +11,7 @@ export const addTestPlanSchema = z.object({
   date: z
     .date({
       required_error: messages.dateIsRequired,
+      invalid_type_error: messages.dateIsRequired,
     })
     .min(new Date('1900-01-01'), { message: 'Date cannot be before 1900' }), // Adjust the minimum date as needed
   status: z.string().min(1, { message: messages.statusIsRequired }).optional(),
