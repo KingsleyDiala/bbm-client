@@ -10,11 +10,10 @@ import { useMedia } from '@/hooks/use-media';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
-import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import DateRangePicker from '@/components/ui/date-range-picker';
-import { RangeValue } from "@heroui/react";
+import { RangeValue } from '@heroui/react';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -37,6 +36,26 @@ export const statusOptions = [
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
         <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'Abgesagt',
+    name: 'Abgesagt',
+    label: (
+      <div className="flex items-center">
+        <Badge color="danger" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Abgesagt</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'Archiviert',
+    name: 'Archiviert',
+    label: (
+      <div className="flex items-center">
+        <Badge color="danger" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Archiviert</Text>
       </div>
     ),
   },
@@ -92,7 +111,7 @@ export default function FilterElement({
         selectedKeys={filters['status'].value}
         returnType="array"
         selectionMode="multiple"
-        className="w-fit min-w-[200px]"
+        className=" min-w-[200px] max-w-[400px]"
         onChange={(value) => {
           updateFilter('status', value as any[], 'string');
         }}
@@ -101,20 +120,6 @@ export default function FilterElement({
           labelClassName: 'font-medium text-gray-700',
         })}
         placeholder="Status auswählen"
-      />
-      <Switch
-        label="Archiviert anzeigen"
-        className="col-span-full"
-        checked={filters['showArchived'].value}
-        onChange={(value) =>
-          updateFilter(
-            'showArchived',
-            Boolean(value.target.checked) as any,
-            'boolean'
-          )
-        }
-        switchClassName="dark:border-gray-400 "
-        handlerClassName="dark:bg-gray-400"
       />
       {isFiltered ? (
         <Button

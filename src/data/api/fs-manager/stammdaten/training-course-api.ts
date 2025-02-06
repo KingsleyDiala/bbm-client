@@ -1,5 +1,7 @@
-
-import { TTrainingCourse, trainingCourse } from '@/data/api/helper/fahrschule/course';
+import {
+  TTrainingCourse,
+  trainingCourse,
+} from '@/data/api/helper/fahrschule/course';
 import { AxiosResponse } from 'axios';
 
 // functions fetches specific data from the server
@@ -15,8 +17,11 @@ const create = (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
   return trainingCourse.create(data);
 };
 
-const update = (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
-  return trainingCourse.update(data);
+const update = (
+  id: string,
+  data: any
+): Promise<AxiosResponse<TTrainingCourse>> => {
+  return trainingCourse.update(id, data);
 };
 
 const deleteCourse = (id: string | string[]): Promise<AxiosResponse<any>> => {

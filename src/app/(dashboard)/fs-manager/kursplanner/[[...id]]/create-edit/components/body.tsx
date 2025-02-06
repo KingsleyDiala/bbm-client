@@ -5,6 +5,7 @@ import {
   Controller,
   UseFormClearErrors,
   UseFormSetError,
+  UseFormWatch,
 } from 'react-hook-form';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -37,6 +38,16 @@ interface BodyProps {
   register: any;
   control: any;
   errors: any;
+  watch: UseFormWatch<{
+    classes: string[];
+    name: string;
+    start_date: string | Date;
+    end_date: string | Date;
+    max_participants: string;
+    description?: string | undefined;
+    overbooking?: boolean | undefined;
+    bookable_online?: boolean | undefined;
+  }>;
   classOptions: SelectOption[];
   setError: UseFormSetError<addCourseInput>;
   clearErrors: UseFormClearErrors<addCourseInput>;
@@ -49,6 +60,7 @@ const Body: React.FC<BodyProps> = ({
   classOptions,
   setError,
   clearErrors,
+  watch,
 }) => {
   // Instantiate store
   const classStore = useClassStore();
@@ -148,8 +160,8 @@ const Body: React.FC<BodyProps> = ({
               }}
               locale={'de'}
               maxDate={endDate}
-              // @ts-ignore
               error={errors?.start_date?.message}
+              value={value}
             />
           )}
         />
@@ -167,7 +179,7 @@ const Body: React.FC<BodyProps> = ({
                 setEndDate(date);
                 onChange(date);
               }}
-              disabled={startDate === undefined}
+              disabled={!watch('start_date')}
               dateFormat="d MMMM yyyy, h:mm aa"
               placeholderText="Datum und Uhrzeit wählen"
               showTimeSelect
@@ -176,6 +188,7 @@ const Body: React.FC<BodyProps> = ({
                 error: errors?.end_date?.message,
               }}
               minDate={startDate}
+              value={value}
             />
           )}
         />
@@ -199,43 +212,43 @@ const Body: React.FC<BodyProps> = ({
             />
           )}
         />
-        <Controller
-          name="overbooking"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <Checkbox
-              name="overbooking"
-              value={value}
-              checked={value}
-              onChange={onChange}
-              label="Überbuchung zulassen"
-              className="col-span-full ml-2"
-              onBlur={onBlur}
-            />
-          )}
-        />
+        <div className="grid grid-cols-2">
+          <Controller
+            name="overbooking"
+            control={control}
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Checkbox
+                name="overbooking"
+                value={value}
+                checked={value}
+                onChange={onChange}
+                label="Überbuchung zulassen"
+                onBlur={onBlur}
+              />
+            )}
+          />
 
-        <Controller
-          name="bookable_online"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <Checkbox
-              name="bookable_online"
-              value={value}
-              checked={value}
-              onChange={onChange}
-              label="Buchbar bei der Online-Anmeldung"
-              className="col-span-full ml-2"
-              onBlur={onBlur}
-            />
-          )}
-        />
+          <Controller
+            name="bookable_online"
+            control={control}
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Checkbox
+                name="bookable_online"
+                value={value}
+                checked={value}
+                onChange={onChange}
+                label="Buchbar bei der Online-Anmeldung"
+                onBlur={onBlur}
+              />
+            )}
+          />
+        </div>
 
         {classOptions.length > 0 ? (
           <Controller
             control={control}
             name="classes"
-            render={({ field: { onChange, value } }) => (
+            render={({ field: { onChange, value, onBlur } }) => (
               <SelectDropdown
                 name="classes"
                 label="Klassen *"
@@ -245,6 +258,7 @@ const Body: React.FC<BodyProps> = ({
                 withCheckBox
                 withChips
                 value={value}
+                onBlur={onBlur}
                 onChange={onChange}
                 errorMessage={errors?.classes?.message}
                 selectionMode="multiple"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
+import toISODateFormat from '@/utils/to-iso-date-format';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -24,14 +25,12 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: [] },
-  showArchived: { type: 'boolean', value: false },
+  status: { type: 'array', value: ['Abgeschlossen', 'Demnächst', 'Abgesagt'] },
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
-  const [courses, setCourses] = useState(store.courses || []);
 
   // Filter function
   const applyFilters = (
@@ -40,13 +39,6 @@ export default function CourseTable() {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
-
       // Filter by branch
       if (
         filters?.branch?.value?.length &&
@@ -110,7 +102,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(courses, pageSize, applyFilters, filterState);
+  } = useTable(store.courses, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -120,7 +112,9 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await courseApi.update({ id, deleted_at: new Date().toISOString() });
+      await courseApi.update(id, {
+        deleted_at: toISODateFormat(new Date().toISOString()),
+      });
       store.removeCourse(id);
       handleDelete(id);
       toast.success('Kurs gelöscht');
@@ -133,9 +127,8 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      const response = await courseApi.update({
-        id,
-        archived_at: new Date().toISOString(),
+      const response = await courseApi.update(id, {
+        archived_at: toISODateFormat(new Date().toISOString()),
         status: 'Archiviert',
       });
       store.updateCourse(response.data);
@@ -147,8 +140,7 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await courseApi.update({
-        id,
+      const response = await courseApi.update(id, {
         archived_at: null,
         status: 'Demnächst',
       });
@@ -187,24 +179,10 @@ export default function CourseTable() {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  // Show only active courses when filter is not active
-  useEffect(() => {
-    // @ts-ignore
-    setCourses(store.courses.filter((course) => !course.archivedAt) || []);
-  }, [store.courses]);
-
-  // Show only archived courses when filter is active
-  useEffect(() => {
-    if (filters.showArchived?.value === 'true') {
-      // @ts-ignore
-      setCourses(store.courses.filter((course) => course.archivedAt));
-      setSelectedRowKeys([]);
-    } else {
-      // @ts-ignore
-      setCourses(store.courses.filter((course) => !course.archivedAt));
-      setSelectedRowKeys([]);
-    }
-  }, [filters.showArchived]);
+  const minColumnWidth = visibleColumns.reduce(
+    (acc, col) => acc + col.width || 0,
+    0
+  );
 
   return (
     <>
@@ -213,6 +191,7 @@ export default function CourseTable() {
         data={tableData}
         isLoading={isLoading}
         showLoadingText={true}
+        scroll={{ x: minColumnWidth }}
         // @ts-ignore
         columns={visibleColumns}
         paginatorOptions={{
