@@ -186,16 +186,16 @@ export const getColumns = ({
         }
       />
     ),
-    dataIndex: 'students',
-    key: 'students',
+    dataIndex: 'participants',
+    key: 'participants',
     width: 150,
-    render: (value: string, row: TTrainingCourse) => (
+    render: (_: string, row: TTrainingCourse) => (
       <Text
         className={`${
           row.archived_at && 'opacity-40'
         } font-medium text-gray-700 dark:text-gray-600`}
       >
-        {value?.length}
+        {row.students?.length}
       </Text>
     ),
   },
