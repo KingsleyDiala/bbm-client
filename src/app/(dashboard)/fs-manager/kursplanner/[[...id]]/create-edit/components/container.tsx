@@ -20,6 +20,7 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
+import compareObjects from '@/utils/compare-objects';
 
 interface ContainerProps {
   course?: TTrainingCourse | undefined | null;
@@ -52,10 +53,11 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         toast.success('Kurs erfolgreich angelegt');
         router.push(routes.fsManager.kursplanner.index);
       } else {
-        const response = await trainingCourse.update({
-          ...data,
-          id: course.id,
-        });
+        const updatedFields = compareObjects(
+          CoursePlannerDefaultValues(selectedCourse),
+          data as any
+        );
+        const response = await trainingCourse.update(course.id, updatedFields);
         store.updateCourse(response.data);
         toast.success('Kurs erfolgreich bearbeitet');
         router.push(routes.fsManager.kursplanner.index);
@@ -106,12 +108,14 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={CoursePlannerDefaultValues(selectedCourse)}
+      useFormProps={{ mode: 'all' }}
     >
       {({
         register,
         control,
         setError,
         clearErrors,
+        watch,
         formState: { errors, isSubmitting, isDirty, isValid },
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
@@ -127,6 +131,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
               errors={errors}
               setError={setError}
               clearErrors={clearErrors}
+              watch={watch}
             />
             <ModalFooter
               isLoading={isLoading || isSubmitting}

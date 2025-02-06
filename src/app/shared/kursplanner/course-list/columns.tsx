@@ -14,6 +14,8 @@ import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import { MdOutlineClass } from 'react-icons/md';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import Select from '@/components/ui/select-dropdown';
+import { getSelectOptions } from '@/utils/format-select-options';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -31,7 +33,7 @@ function getStatusBadge(status: string) {
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'abgebrochen':
+    case 'abgesagt':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
@@ -100,10 +102,10 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'name',
     width: 400,
-    hidden: 'name',
 
     render: (_: string, row: TTrainingCourse) => (
       <AvatarCard
+        className={`${row.archived_at && 'opacity-40'}`}
         src={<MdOutlineClass className="h-8 w-8" />}
         name={row.name}
         description={`ID: ${row.id}`}
@@ -124,7 +126,11 @@ export const getColumns = ({
     dataIndex: 'start_date',
     key: 'start_date',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date, row: TTrainingCourse) => (
+      <div className={`${row.archived_at && 'opacity-40'}`}>
+        <DateCell date={value} />
+      </div>
+    ),
   },
   {
     title: (
@@ -140,7 +146,11 @@ export const getColumns = ({
     dataIndex: 'end_date',
     key: 'end_date',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date, row: TTrainingCourse) => (
+      <div className={`${row.archived_at && 'opacity-40'}`}>
+        <DateCell date={value} />
+      </div>
+    ),
   },
   {
     title: (
@@ -156,8 +166,12 @@ export const getColumns = ({
     dataIndex: 'max_participants',
     key: 'max_participants',
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TTrainingCourse) => (
+      <Text
+        className={`${
+          row.archived_at && 'opacity-40'
+        } font-medium text-gray-700 dark:text-gray-600`}
+      >
         {value}
       </Text>
     ),
@@ -175,11 +189,70 @@ export const getColumns = ({
     dataIndex: 'students',
     key: 'students',
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TTrainingCourse) => (
+      <Text
+        className={`${
+          row.archived_at && 'opacity-40'
+        } font-medium text-gray-700 dark:text-gray-600`}
+      >
         {value?.length}
       </Text>
     ),
+  },
+  {
+    title: <HeaderCell title="Klassen" />,
+    dataIndex: 'classes',
+    key: 'classes',
+    width: 200,
+    render: (_: Date, row: TTrainingCourse) => {
+      const options = getSelectOptions(row.classes, 'name', 'id');
+      return (
+        <Select
+          options={options}
+          name="Ausb. Klassen"
+          onChange={() => null}
+          value={options[0]?.value}
+          aria-label="Ausb. Klassen"
+          className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[150px]`}
+          placeholder={
+            !options.length ? 'Noch nicht zugeordnet' : options[0].label
+          }
+          isReadOnly
+        />
+      );
+    },
+  },
+
+  {
+    title: <HeaderCell title="Fahrschüler" />,
+    dataIndex: 'students',
+    key: 'students',
+    width: 250,
+    render: (_: Date, row: TTrainingCourse) => {
+      const options = row.students.map((x) => ({
+        name: `${x.first_name} ${x.last_name}`,
+        label: `${x.first_name} ${x.last_name}`,
+        value: x.id,
+        email: x.email,
+        url: x.image?.url,
+      }));
+      return (
+        <Select
+          options={options}
+          name="Fahrschüler"
+          onChange={() => null}
+          value={options[0]?.value}
+          aria-label="Fahrschüler"
+          className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[250px]`}
+          renderUser={true}
+          placeholder={
+            !options.length ? 'Noch nicht zugeordnet' : options[0].label
+          }
+          userSelect
+          isReadOnly
+        />
+      );
+    },
   },
   {
     title: <HeaderCell title="Status" />,

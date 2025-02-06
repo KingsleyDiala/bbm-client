@@ -1,6 +1,7 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
+import { TStudent } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
@@ -29,9 +30,12 @@ export const trainingCourse = {
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
+  update: async (
+    id: string,
+    data: any
+  ): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${data.id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       data
     );
     return response;
@@ -59,4 +63,5 @@ export type TTrainingCourse = {
   deleted_at?: string | null;
   classes: TClass[];
   archived_at?: string | null;
+  students: TStudent[];
 };

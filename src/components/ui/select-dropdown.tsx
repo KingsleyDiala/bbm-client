@@ -4,6 +4,7 @@ import {
   SelectItem,
   SelectSection,
   Chip,
+  Avatar,
 } from '@heroui/react';
 import type {
   SelectProps as NextUiSelectProps,
@@ -39,6 +40,8 @@ export interface SelectProps
   withCheckBox?: boolean;
   emptyMessage?: string;
   isReadOnly?: boolean;
+  userSelect?: boolean;
+  renderUser?: boolean;
 }
 
 const optionClasses = {
@@ -226,7 +229,8 @@ export default function Select({
       listboxProps={{
         itemClasses: {
           base: [
-            'rounded-md h-10',
+            `${props.userSelect ? 'min-h-10' : 'h-10'}`,
+            'rounded-md',
             'dark:data-[hover=true]:bg-default-50',
             'data-[selected=true]:bg-default-300',
             'dark:data-[selected=true]:bg-default-50',
@@ -293,6 +297,7 @@ export default function Select({
             >
               {options.map((option) => (
                 <SelectItem
+                  textValue={option.name ?? option.label}
                   isReadOnly={props.isReadOnly}
                   {...(withCheckBox && {
                     startContent: (
@@ -385,7 +390,26 @@ export default function Select({
                   key={option.value}
                   value={option.value}
                 >
-                  {option.name ?? option.label}
+                  {props.userSelect ? (
+                    <div className="flex items-center gap-2">
+                      <Avatar
+                        alt={option.name}
+                        className="flex-shrink-0"
+                        size="sm"
+                        src={option?.url}
+                      />
+                      <div className="flex flex-col">
+                        <span className="text-small">{option.name}</span>
+                        <span className="text-tiny text-default-400">
+                          {option?.email}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      {option.name ?? option.label}
+                    </div>
+                  )}
                 </SelectItem>
               ))}
             </SelectSection>
@@ -397,7 +421,7 @@ export default function Select({
             <SelectItem
               isReadOnly={props.isReadOnly}
               key={option.value}
-              textValue={option.name}
+              textValue={option.name ?? option.label}
               value={option.value}
               {...(withCheckBox && {
                 startContent: (
@@ -451,10 +475,12 @@ export default function Select({
                               ...prev,
                               option.value,
                             ]);
-                            onChange([
-                              ...(selectedKeys as string[]),
-                              option.value as string,
-                            ]);
+                            onChange(
+                              cleanArray([
+                                ...(selectedKeys as string[]),
+                                option.value as string,
+                              ])
+                            );
                             break;
                           case 'string':
                             setSelectedKeys([option.value as string]);
@@ -483,9 +509,26 @@ export default function Select({
                 ),
               })}
             >
-              <div className="flex items-center gap-2">
-                {option.name ?? option.label}
-              </div>
+              {props.userSelect ? (
+                <div className="flex items-center gap-2">
+                  <Avatar
+                    alt={option.name}
+                    className="flex-shrink-0"
+                    size="sm"
+                    src={option?.url}
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-small">{option.name}</span>
+                    <span className="text-tiny text-default-400">
+                      {option?.email}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  {option.name ?? option.label}
+                </div>
+              )}
             </SelectItem>
           ))
       )}
