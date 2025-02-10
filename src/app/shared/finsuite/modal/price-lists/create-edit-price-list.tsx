@@ -12,13 +12,14 @@ import {
   addPriceListSchema,
   AddPriceListInput,
 } from '@/utils/validators/price-list-schema';
-import { Switch } from '@/components/ui/switch';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
+import SwitchComponent from '@/components/ui/switch-component';
+import cn from '@/utils/class-names';
 
 export default function PriceListFormModalView({
   priceList,
@@ -65,7 +66,7 @@ export default function PriceListFormModalView({
 
   return (
     <div className="m-auto w-full">
-      <Title as="h3" className="mb-6 text-lg">
+      <Title as="h3" className="mb-5 py-3 text-lg">
         {priceList ? `${priceList.name} bearbeiten` : 'Preisliste anlegen'}
       </Title>
       <Form<AddPriceListInput>
@@ -76,6 +77,7 @@ export default function PriceListFormModalView({
           is_standard: priceList?.is_standard || false,
           name: priceList?.name || '',
         }}
+        useFormProps={{ mode: 'all' }}
       >
         {({
           register,
@@ -105,9 +107,15 @@ export default function PriceListFormModalView({
                   type="submit"
                   isLoading={isSubmitting}
                   disabled={!disabled}
-                  className={`w-auto bg-primary hover:bg-primary-dark dark:text-gray-1000 ${
-                    !disabled && 'bg-primary-lighter hover:bg-primary-lighter'
-                  }`}
+                  className={cn(
+                    `w-auto ${
+                      !disabled
+                        ? 'bg-primary-lighter dark:bg-primary-light'
+                        : 'bg-primary'
+                    } ${
+                      disabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
                 >
                   Speichern
                 </Button>
@@ -133,7 +141,7 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
       <Controller
         control={control}
         name="copy_price_list"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="copy_price_list"
             label="Daten übertragen"
@@ -143,7 +151,9 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
             value={value}
             errorMessage={errors?.copy_price_list?.message as string}
             returnType="string"
+            selectedKeys={value}
             isDisabled={Boolean(priceList)}
+            onBlur={onBlur}
           />
         )}
       />
@@ -160,19 +170,18 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
       <Controller
         name="is_standard"
         control={control}
-        render={({ field: { value, onChange } }) => (
-          <Switch
+        render={({ field: { value, onChange, onBlur } }) => (
+          <SwitchComponent
             name="is_standard"
-            label="Als Standard einstellen"
             value={value}
             checked={value}
             onChange={onChange}
-            switchClassName="dark:border-gray-400"
-            handlerClassName="dark:bg-gray-400"
-            className=""
-            variant="flat"
+            onBlur={onBlur}
+            className="ml-1 mt-1"
             disabled={Boolean(priceList?.archived_at)}
-          />
+          >
+            <p className="text-[0.9rem]">Als Standard einstellen</p>
+          </SwitchComponent>
         )}
       />
     </div>

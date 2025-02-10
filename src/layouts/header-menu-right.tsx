@@ -35,7 +35,6 @@ export default function HeaderMenuRight() {
           <RingBellSolidIcon className="h-[18px] w-auto" />
           <Badge
             renderAsDot
-            color="warning"
             enableOutlineRing
             className="absolute right-2.5 top-2.5 -translate-y-1/3 translate-x-1/2"
           />

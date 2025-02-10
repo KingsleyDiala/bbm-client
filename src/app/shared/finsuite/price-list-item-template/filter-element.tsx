@@ -5,7 +5,6 @@ import { PiTrashDuotone } from 'react-icons/pi';
 import SelectComponent from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
-import { Switch } from '@/components/ui/switch';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select, { SelectOption } from '@/components/ui/select';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
@@ -90,16 +89,6 @@ export default function FilterElement({
         placeholder="Klasse auswählen"
         clearable
         onClear={() => updateFilter('classes', '', 'string')}
-      />
-      <Switch
-        label="Archiviert anzeigen"
-        className="col-span-full"
-        checked={filters['showArchived']?.value}
-        onChange={(value) => {
-          updateFilter('showArchived', value.target.checked, 'boolean');
-        }}
-        switchClassName="dark:border-gray-400"
-        handlerClassName="dark:bg-gray-400"
       />
       {isFiltered ? (
         <Button

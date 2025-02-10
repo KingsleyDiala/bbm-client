@@ -12,7 +12,6 @@ import {
   addPriceListItemSchema,
   AddPriceListItemInput,
 } from '@/utils/validators/price-list-schema';
-import { Switch } from '@/components/ui/switch';
 import usePriceListStore, {
   TPriceListItem,
 } from 'store/fs-manager/finsuite/price-list-store';
@@ -24,6 +23,8 @@ import { TPriceListEntryType, TTaxRate } from 'store/fs-manager/types';
 import taxRateApi from '@/data/api/fs-manager/static-data/tax-rates-api';
 import axios from 'axios';
 import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
+import cn from '@/utils/class-names';
+import SwitchComponent from '@/components/ui/switch-component';
 
 export default function PriceListItemFormModalView({
   item,
@@ -84,8 +85,8 @@ export default function PriceListItemFormModalView({
     main_class_price: item?.main_class_price.toFixed(2),
     upgrade_price: item?.upgrade_price.toFixed(2),
     tax_rate_id: item?.tax_rate.id,
-    class_id: item?.class.id,
-    entry_type_id: item?.entry_type.id,
+    class_id: item?.class.id || '',
+    entry_type_id: item?.entry_type.id || undefined,
     description: item?.description || '',
   };
 
@@ -103,6 +104,7 @@ export default function PriceListItemFormModalView({
         resetValues={reset}
         onSubmit={onSubmit}
         defaultValues={defaultValues}
+        useFormProps={{ mode: 'all' }}
       >
         {({
           register,
@@ -130,11 +132,15 @@ export default function PriceListItemFormModalView({
                   type="submit"
                   disabled={!isDisabled}
                   isLoading={isSubmitting}
-                  className={`w-auto ${
-                    !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
-                  } ${
-                    isDisabled && 'hover:bg-primary-dark'
-                  } dark:text-gray-1000`}
+                  className={cn(
+                    `w-auto ${
+                      !isDisabled
+                        ? 'bg-primary-lighter dark:bg-primary-light'
+                        : 'bg-primary'
+                    } ${
+                      isDisabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
                 >
                   Speichern
                 </Button>
@@ -196,6 +202,7 @@ export function PriceListForm({ register, control, errors }: any) {
     value: item.id,
     label: item.name,
     name: item.name,
+    category: item.category,
   }));
 
   const taxRateOptions = taxRates?.map((rate) => ({
@@ -215,35 +222,38 @@ export function PriceListForm({ register, control, errors }: any) {
       <Controller
         control={control}
         name="class_id"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="class_id"
             label="Klasse *"
             placeholder="Klasse auswählen"
+            onBlur={onBlur}
             options={classOptions}
-            defaultSelectedKeys={[value]}
+            selectedKeys={value}
             onChange={onChange}
             value={value}
             errorMessage={errors?.class_id?.message as string}
             returnType="string"
             className="col-span-full"
+            withSection
           />
         )}
       />
       <Controller
         control={control}
         name="entry_type_id"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="entry_type_id"
             label="Eintragart *"
             placeholder="Eintrag auswählen"
+            onBlur={onBlur}
             options={entryTypeOptions ?? []}
             onChange={(e) =>
               typeof e === 'string' && onChange(Number.parseInt(e))
             }
             value={value}
-            defaultSelectedKeys={[value?.toString()]}
+            selectedKeys={value?.toString()}
             errorMessage={errors?.entry_type_id?.message as string}
             returnType="string"
             className="col-span-full"
@@ -284,19 +294,20 @@ export function PriceListForm({ register, control, errors }: any) {
       <Controller
         control={control}
         name="tax_rate_id"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="tax_rate_id"
             label="MwSt. *"
             placeholder="Auswählen"
             options={taxRateOptions ?? []}
+            onBlur={onBlur}
             onChange={(e) =>
               typeof e === 'string' && onChange(Number.parseInt(e))
             }
             value={value}
             errorMessage={errors?.tax_rate_id?.message as string}
             returnType="string"
-            defaultSelectedKeys={[value?.toString()]}
+            selectedKeys={value?.toString()}
             className="col-span-[1/2]"
           />
         )}
@@ -316,18 +327,18 @@ export function PriceListForm({ register, control, errors }: any) {
       <Controller
         name="print_contract"
         control={control}
-        render={({ field: { value, onChange } }) => (
-          <Switch
+        render={({ field: { value, onChange, onBlur } }) => (
+          <SwitchComponent
             name="print_contract"
-            label="Ausdruck auf Ausbildungsvertrag"
             value={value}
             checked={value}
             onChange={onChange}
-            switchClassName="dark:border-gray-400"
-            handlerClassName="dark:bg-gray-400"
-            className=""
-            variant="flat"
-          />
+            onBlur={onBlur}
+            className="mt-1"
+            isSelected={value}
+          >
+            <p className="text-[0.9rem]">Ausdruck auf Ausbildungsvertrag</p>
+          </SwitchComponent>
         )}
       />
     </div>

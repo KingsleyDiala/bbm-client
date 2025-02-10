@@ -151,10 +151,27 @@ export const getColumns = ({
   },
   {
     title: (
+      <HeaderCell title={<span className="whitespace-nowrap">Artikel</span>} />
+    ),
+    dataIndex: '_count',
+    key: 'items',
+    width: 70,
+    render: (_: any, row: TPriceList) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row._count?.items}
+      </span>
+    ),
+  },
+  {
+    title: (
       <HeaderCell title={<span className="whitespace-nowrap">Schüler</span>} />
     ),
     dataIndex: '_count',
-    key: 'id',
+    key: 'student',
     width: 70,
     render: (_: any, row: TPriceList) => (
       <span

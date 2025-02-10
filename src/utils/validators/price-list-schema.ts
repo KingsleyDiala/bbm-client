@@ -26,21 +26,22 @@ export const addPriceListItemSchema = z.object({
     .optional(),
 
   main_class_price: z.coerce
-    .number({ message: messages.invalidNumber })
-    .nonnegative(),
+    .number({
+      message: messages.invalidNumber,
+      required_error: messages.itemPriceIsRequired,
+    })
+    .nonnegative({ message: messages.mustBePositive })
+    .min(1, { message: messages.itemPriceIsRequired }),
 
   additional_class_price: z.coerce
     .number({ message: messages.invalidNumber })
-    .nonnegative()
+    .nonnegative({ message: messages.mustBePositive })
     .optional(),
 
   upgrade_price: z.coerce
     .number({ message: messages.invalidNumber })
-    .nonnegative()
+    .nonnegative({ message: messages.mustBePositive })
     .optional(),
-
-  archived_at: z.date({ message: messages.invalidDate }).optional(),
-  deleted_at: z.date({ message: messages.invalidDate }).optional(),
 
   price_list_id: z
     .number()
@@ -53,7 +54,10 @@ export const addPriceListItemSchema = z.object({
     .positive({ message: messages.mustBePositive }),
 
   entry_type_id: z
-    .number()
+    .number({
+      invalid_type_error: messages.required,
+      required_error: messages.required,
+    })
     .int({ message: messages.invalidNumber })
     .positive({ message: messages.mustBePositive }),
 
