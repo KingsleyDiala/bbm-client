@@ -14,7 +14,6 @@ import toast from 'react-hot-toast';
 import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { useCustomModal as useModal } from '../../modal-views/use-custom-modal';
 import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
@@ -157,20 +156,14 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
     );
   }
 
-  if (store.isLoading) {
-    return (
-      <div className="flex h-[400px] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
   return (
     <div className={className}>
       <ControlledTable
-        isLoading={isLoading}
+        isLoading={isLoading || store.isLoading}
         data={tableData}
-        scroll={{ x: 500, y: 400 }}
+        scroll={{ x: minWidth, y: 400 }}
         // @ts-ignore
         columns={visibleColumns}
         variant="modern"

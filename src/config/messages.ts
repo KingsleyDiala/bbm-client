@@ -47,7 +47,7 @@ export const messages = {
   itemNameIsRequired: 'Item Name is required',
   itemDescIsRequired: 'Item Description is required',
   itemQtyIsRequired: 'Item Quantity is required',
-  itemPriceIsRequired: 'Item Price is required',
+  itemPriceIsRequired: 'Artikel Preis ist erforderlich',
   fullNameIsRequired: 'Full name is required',
   propertyTypeIsRequired: 'Property type is required',
   placeTypeIsRequired: 'Place type is required',

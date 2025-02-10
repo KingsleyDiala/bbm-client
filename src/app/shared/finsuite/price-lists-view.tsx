@@ -136,7 +136,7 @@ export default function PriceListsView() {
           <ExportButton
             variant="solid"
             data={[]}
-            fileName="Preisliste der Artikel"
+            fileName="Preisliste Artikeln"
             header=""
           />
         </div>
