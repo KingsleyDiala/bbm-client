@@ -11,7 +11,7 @@ interface BranchStoreState {
   addBranch: (branch: TBranch) => void;
   removeBranch: (ids: string[]) => void;
   updateBranch: (branch: TBranch) => void;
-  getBranch: (id: string) => TBranch | undefined | [];
+  getBranch: (id: string) => TBranch | undefined;
 }
 
 const useBranchStore = create<BranchStoreState>((set) => ({

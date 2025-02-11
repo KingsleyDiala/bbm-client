@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Fragment, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Title } from '@/components/ui/text';
-
 import { Collapse } from '@/components/ui/collapse';
 import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
@@ -18,6 +17,7 @@ import SearchList from '@/components/search/search-list';
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
+
   return (
     <aside
       className={cn(
@@ -42,9 +42,9 @@ export default function Sidebar({ className }: { className?: string }) {
         </Modal>
         <div className="mt-4 pb-3 3xl:mt-6">
           {menuItems.map((item, index) => {
-            const isActive = pathname === (item?.href as string);
+            const isActive = pathname.startsWith(item?.href as string);
             const pathnameExistInDropdowns: any = item?.dropdownItems?.filter(
-              (dropdownItem) => dropdownItem.href === pathname
+              (dropdownItem) => pathname.startsWith(dropdownItem.href)
             );
             const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
             return (
@@ -91,8 +91,9 @@ export default function Sidebar({ className }: { className?: string }) {
                         )}
                       >
                         {item?.dropdownItems?.map((dropdownItem, index) => {
-                          const isChildActive =
-                            pathname === (dropdownItem?.href as string);
+                          const isChildActive = pathname.startsWith(
+                            dropdownItem?.href
+                          );
 
                           return (
                             <Link
