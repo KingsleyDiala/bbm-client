@@ -11,7 +11,7 @@ interface ClassStoreState {
   addClass: (classModel: TClass) => void;
   removeClass: (ids: string[]) => void;
   updateClass: (classModel: TClass) => void;
-  getClass: (id: string) => TClass | undefined | [];
+  getClass: (id: string) => TClass | undefined;
 }
 
 const useClassStore = create<ClassStoreState>((set) => ({

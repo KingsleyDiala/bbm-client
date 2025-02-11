@@ -6,16 +6,18 @@ import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import SelectsSection from './components/selects-section';
+import { useQuery } from 'react-query';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import toast from 'react-hot-toast';
 
-const AddClassModalView = dynamic(() => import('./modal/classes/add-class'));
-const EditClassModalView = dynamic(() => import('./modal/classes/edit-class'));
+const CreateUpdateClassModalView = dynamic(
+  () => import('./modal/classes/create-update-classes')
+);
 
 export default function ClassesView() {
   const { openModal } = useModal();
@@ -29,9 +31,19 @@ export default function ClassesView() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isLoading = store.isClassLoading;
-  const error = store.classError;
-  const data = store.classes;
+  // Fetch classes
+  const classes = useQuery('classes', classApi.getAll, {
+    onSuccess: (data) => {
+      store.setClasses(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Laden der Klassendaten!');
+    },
+    refetchOnWindowFocus: true,
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+  });
 
   useEffect(() => {
     if (params['id']) {
@@ -55,39 +67,22 @@ export default function ClassesView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <AddClassModalView /> });
+      openModal({ view: <CreateUpdateClassModalView /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <EditClassModalView /> });
+      const classData = store.getClass(id);
+      if (classData) {
+        openModal({ view: <CreateUpdateClassModalView class={classData} /> });
+      }
     }
-  }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
-
-  if (isLoading) {
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
-  if (error) {
-    console.log(error);
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <Empty
-          image={<EmptyProductBoxIcon />}
-          text="Es ist ein Fehler aufgetreten. Bitte versuch es später noch einmal."
-        />
-      </div>
-    );
-  }
+  }, [shouldOpenCreateModal, shouldOpenEditModal, params, store.classes]);
 
   return (
     <div className="@container">
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Classes"
-        description="Führerscheinklassen verwalten"
+        title="Klassen"
+        description="Alle Führerscheinklassen verwalten"
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
@@ -110,12 +105,16 @@ export default function ClassesView() {
 
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="All Classes"
-        description="Overview of all classes. Edit, update and delete classes here."
+        title="Alle Klassen"
+        description="Übersicht über alle Klassen. Hier kannst du Klassen bearbeiten, aktualisieren und löschen."
         descriptionClassName="max-w-[352px]"
         className="border-0 pb-0"
       >
-        <ClassTable data={data} className="mt-9 @xs:col-span-full" />
+        <ClassTable
+          loading={classes.isLoading}
+          data={classes.isError ? [] : store.classes}
+          className="mt-9 @xs:col-span-full"
+        />
       </HorizontalFormBlockWrapper>
     </div>
   );

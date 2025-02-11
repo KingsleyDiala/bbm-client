@@ -20,9 +20,11 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 const TuvTable = ({
   className,
   data = [],
+  isDataLoading,
 }: {
   className?: string;
   data: any[];
+  isDataLoading: boolean;
 }) => {
   const router = useRouter();
   const store = useBranchStore();
@@ -144,7 +146,7 @@ const TuvTable = ({
   return (
     <div className={className}>
       <ControlledTable
-        isLoading={isLoading}
+        isLoading={isLoading || isDataLoading}
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}

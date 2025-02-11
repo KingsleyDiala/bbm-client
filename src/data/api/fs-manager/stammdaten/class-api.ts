@@ -14,12 +14,12 @@ const create = (data: any): Promise<AxiosResponse<TClass>> => {
   return classesData.create(data);
 };
 
-const update = (data: any): Promise<AxiosResponse<TClass>> => {
-  return classesData.update(data);
+const update = (id: string, data: any): Promise<AxiosResponse<TClass>> => {
+  return classesData.update(id, data);
 };
 
-const deleteCourse = (id: string | string[]): Promise<AxiosResponse<any>> => {
-  return classesData.delete(id);
+const deleteClass = (ids: string[]): Promise<AxiosResponse<any>> => {
+  return classesData.delete(ids);
 };
 
 const classApi = {
@@ -27,7 +27,7 @@ const classApi = {
   getOne,
   create,
   update,
-  deleteCourse,
+  deleteClass,
 };
 
 export default classApi;
