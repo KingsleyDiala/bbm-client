@@ -13,7 +13,7 @@ export const branchesData = {
   },
   getOne: async (id: string, params?: any): Promise<AxiosResponse<TBranch>> => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/branch/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/${id}`,
       params
     );
     return response;
@@ -25,9 +25,9 @@ export const branchesData = {
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TBranch>> => {
+  update: async (id: string, data: any): Promise<AxiosResponse<TBranch>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/branch`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/branches/${id}`,
       data
     );
     return response;
@@ -48,8 +48,7 @@ export type TBranch = {
   city: string;
   postcode: string;
   country: string;
-  isActive: boolean;
-  createdAt: Date;
-  deletedAt?: Date | null;
-  archivedAt?: Date | null;
+  is_active: boolean;
+  created_at: Date;
+  archive_at?: Date | null;
 };

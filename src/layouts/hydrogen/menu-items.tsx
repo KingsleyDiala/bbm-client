@@ -80,10 +80,15 @@ export const menuItems = [
         badge: '',
       },
       {
-        name: 'Weiterbildung',
-        href: routes.fsManager.weiterbildung,
+        name: 'Kalender',
+        href: routes.fsManager.calendar,
         badge: '',
       },
+      // {
+      //   name: 'Weiterbildung',
+      //   href: routes.fsManager.weiterbildung,
+      //   badge: '',
+      // },
       {
         name: 'Kostenträger',
         href: routes.fsManager.kostentraeger.index,
@@ -99,21 +104,21 @@ export const menuItems = [
         href: routes.fsManager.kursplanner.index,
         badge: '',
       },
-      {
-        name: 'Kontrolle',
-        href: routes.fsManager.kontrolle,
-        badge: '',
-      },
-      {
-        name: 'Erfassung',
-        href: routes.fsManager.erfassung,
-        badge: '',
-      },
-      {
-        name: 'DataSuite',
-        href: routes.fsManager.dataSuite,
-        badge: '',
-      },
+      // {
+      //   name: 'Kontrolle',
+      //   href: routes.fsManager.kontrolle,
+      //   badge: '',
+      // },
+      // {
+      //   name: 'Erfassung',
+      //   href: routes.fsManager.erfassung,
+      //   badge: '',
+      // },
+      // {
+      //   name: 'DataSuite',
+      //   href: routes.fsManager.dataSuite,
+      //   badge: '',
+      // },
       {
         name: 'FinSuite',
         href: routes.fsManager.finSuite.index,

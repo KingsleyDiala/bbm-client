@@ -25,6 +25,7 @@ export const routes = {
       create: '/fs-manager/fahrzeuge/anlegen',
       update: (id: string) => `/fs-manager/fahrzeuge/${id}/bearbeiten`,
     },
+    calendar: '/fs-manager/kalender',
     kursplanner: {
       index: '/fs-manager/kursplanner',
       create: '/fs-manager/kursplanner/anlegen',

@@ -4,10 +4,10 @@ import { useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import { Button } from '@/components/ui/button';
+// import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+// import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
@@ -41,7 +41,7 @@ const TuvTable = ({
       handleDelete(data?.data?.records);
       toast.success(
         <div>
-          <b>TÜV deleted successfully</b>
+          <b>Filiale erfolgreich gelöscht</b>
         </div>
       );
     },
@@ -49,7 +49,8 @@ const TuvTable = ({
       console.log('error:', error);
       toast.error(
         <Text as="b" className="font-semibold">
-          {error?.message}
+          {error?.message ||
+            'Fehler beim Löschen der Filiale. Versuch es noch einmal.'}
         </Text>
       );
     },
@@ -123,14 +124,14 @@ const TuvTable = ({
   );
   const { visibleColumns } = useColumn(columns);
 
-  const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name,Address,IsActive,Postcode, City, Country',
-      `Filialen_${selectedData.length}`
-    );
-  }
+  // const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
+  // function handleExportData() {
+  //   exportToCSV(
+  //     selectedData,
+  //     'Id,Name,Address,IsActive,Postcode, City, Country',
+  //     `Filialen_${selectedData.length}`
+  //   );
+  // }
 
   if (store.isBranchLoading) {
     return (
@@ -165,14 +166,14 @@ const TuvTable = ({
               onDeleteItem(ids);
             }}
           >
-            <Button
+            {/* <Button
               size="sm"
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
               Download {selectedRowKeys.length}{' '}
               {selectedRowKeys.length > 1 ? 'Files' : 'File'}
-            </Button>
+            </Button> */}
           </TableFooter>
         }
       />

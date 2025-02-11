@@ -13,9 +13,8 @@ import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 
-const AddBranchModalView = dynamic(() => import('./modal/branches/add-branch'));
-const EditBranchModalView = dynamic(
-  () => import('./modal/branches/edit-branch')
+const CreateUpdateBranchModal = dynamic(
+  () => import('./modal/branches/create-update-branch')
 );
 
 export default function BranchesView() {
@@ -56,10 +55,13 @@ export default function BranchesView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <AddBranchModalView /> });
+      openModal({ view: <CreateUpdateBranchModal /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <EditBranchModalView /> });
+      const branch = store.getBranch(id);
+      if (branch) {
+        openModal({ view: <CreateUpdateBranchModal branch={branch} /> });
+      }
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
@@ -72,12 +74,11 @@ export default function BranchesView() {
   }
 
   if (error) {
-    console.log(error);
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text="Something went wrong. Please try again later."
+          text="Es ist ein Fehler aufgetreten. Bitte versuche es noch einmal."
         />
       </div>
     );
