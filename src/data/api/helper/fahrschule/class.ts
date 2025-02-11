@@ -33,17 +33,17 @@ export const classesData = {
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TClass>> => {
+  update: async (id: string, data: any): Promise<AxiosResponse<TClass>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes/class`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes/${id}`,
       data
     );
     return response;
   },
-  delete: async (id: string | string[]) => {
+  delete: async (ids: string[]) => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes/delete`,
-      { id: id }
+      { ids: ids }
     );
     return response;
   },

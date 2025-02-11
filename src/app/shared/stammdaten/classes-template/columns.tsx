@@ -36,7 +36,18 @@ type Columns = {
   onEditItem: (id: string) => void;
 };
 
-const getIcon = (category: string) => {
+export const getClassIcon = (
+  category:
+    | 'Motorrad'
+    | 'PKW'
+    | 'LKW'
+    | 'Bus'
+    | 'Traktor'
+    | 'Seminar'
+    | 'Qualifikation'
+    | 'Boot'
+    | 'Drohne'
+) => {
   switch (category) {
     case 'Motorrad':
       return (
@@ -123,7 +134,7 @@ export const getColumns = ({
     width: 200,
     render: (_: string, row: any) => (
       <div className="flex items-center gap-3">
-        {getIcon(row?.category)}
+        {getClassIcon(row?.category)}
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title
             as="h6"
@@ -145,14 +156,14 @@ export const getColumns = ({
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('status'),
-    dataIndex: 'isActive',
+    onHeaderCell: () => onHeaderCellClick('is_active'),
+    dataIndex: 'is_active',
     key: 'id',
     width: 200,
-    render: (isActive: any) => {
+    render: (is_active: any) => {
       return (
         <>
-          {isActive === false ? (
+          {is_active === false ? (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
@@ -161,7 +172,7 @@ export const getColumns = ({
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
-              <Badge renderAsDot color={statusColors[isActive] as any} />
+              <Badge renderAsDot color={statusColors[is_active] as any} />
               <span className="text-xs font-semibold text-green-dark">
                 Aktiv
               </span>
@@ -189,7 +200,7 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Actions</span>}
+        title={<span className="whitespace-nowrap">Aktionen</span>}
       />
     ),
     dataIndex: 'action',
@@ -199,7 +210,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Edit Class'}
+          content={() => 'Klasse bearbeiten'}
           placement="top"
           color="invert"
         >
@@ -212,10 +223,9 @@ export const getColumns = ({
           </ActionIcon>
         </Tooltip>
         <ActionPopover
-          title={`Delete Class`}
-          description={`Are you sure you want to delete this class?`}
-          // @ts-ignore
-          onDelete={() => onDeleteItem([row.id])}
+          title={`Klasse löschen`}
+          description={`Bist du sicher, dass du diese Klasse löschen willst?`}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

@@ -9,15 +9,28 @@ import { BsBank, BsCreditCard } from 'react-icons/bs';
 import { FaFileInvoiceDollar } from 'react-icons/fa6';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import { RiMoneyEuroCircleFill } from 'react-icons/ri';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import toast from 'react-hot-toast';
 import { paymentMethodApiHelper } from '@/data/api/helper/fahrschule/payment-methods-data';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
   const data = store.paymentMethods;
-  const isLoading = store.isPaymentMethodLoading;
+
+  // Fetch payment methods
+  useQuery('paymentMethods', paymentMethodApi.getAll, {
+    onSuccess: (data) => {
+      store.setPaymentMethods(data.data);
+    },
+    onError: (error) => {
+      store.setPaymentMethodError(error);
+    },
+    refetchOnWindowFocus: true,
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+  });
 
   // Use to make api post request to crate new class
   const mutate = useMutation(paymentMethodApiHelper.update, {
@@ -43,13 +56,6 @@ export default function PaymentMethodView() {
       );
     }
   };
-
-  if (isLoading)
-    return (
-      <div className="flex h-[70vh] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
 
   return (
     <div className="@container">

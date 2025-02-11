@@ -1,101 +1,103 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { Text, Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import SelectBox from '@/components/ui/select';
-import { routes } from '@/config/routes';
 import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
-import { Switch } from '@/components/ui/switch';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { useMutation } from 'react-query';
-import { TClass, classesData } from '@/data/api/helper/fahrschule/class';
-import { useParams, useRouter } from 'next/navigation';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
 import cn from '@/utils/class-names';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import compareObjects from '@/utils/compare-objects';
+import SwitchComponent from '@/components/ui/switch-component';
+import Select from '@/components/ui/select-dropdown';
 
-export default function EditClassModalView() {
+interface AddClassModalViewProps {
+  class?: TClass;
+}
+export default function CreateUpdateClassModalView(
+  props: AddClassModalViewProps
+) {
   // @ts-ignore
   const [reset, setReset] = useState({});
-  const [isLoading, setLoading] = useState(false);
-  const [id, setId] = useState<string>('');
   const store = useClassStore();
-  const params = useParams();
   const router = useRouter();
 
-  // Use to make api post request to crate new class
-  const mutate = useMutation(classesData.update, {
-    onSuccess: (data) => {
-      store.updateClass(data?.data);
-    },
-    onError: (error: any) => {
-      console.log('error:', error);
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.message}
-        </Text>
-      );
-    },
-  });
+  const defaultValues = {
+    name: props.class?.name ?? '',
+    category: props.class?.category ?? '',
+    description: props.class?.description ?? '',
+    is_active:
+      props.class?.is_active === undefined ? true : props.class?.is_active,
+  };
 
-  useEffect(() => {
-    if (params['id']) {
-      setId(params['id'][0]);
-    }
-  }, [params]);
+  // Use to make api post request to crate or update class
+  const createMutation = useMutation(classApi.create);
+  const updateMutation = useMutation(
+    ({ id, data }: { id: string; data: Partial<TClass> }) =>
+      classApi.update(id, data)
+  );
 
   const onSubmit: SubmitHandler<addClassInput> = async (data) => {
-    try {
-      setLoading(true);
-
-      await mutate.mutateAsync({ ...data, id });
-
-      setLoading(false);
-      router.push(routes.fsManager.stammdaten.classes.index);
-      toast.success(
-        <Text as="b" className="font-semibold">
-          Klasse erfolgreich aktualisiert!
-        </Text>
-      );
-    } catch (error: any) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.message}
-        </Text>
-      );
-      setLoading(false);
+    if (!props.class) {
+      try {
+        const res = await createMutation.mutateAsync(data);
+        store.addClass(res.data);
+        router.push(routes.fsManager.stammdaten.classes.index);
+        toast.success(
+          <Text as="b" className="font-semibold">
+            Klasse erfolgreich angelegt!
+          </Text>
+        );
+      } catch (error) {
+        toast.error(
+          <Text as="b" className="font-semibold">
+            Fehler beim Erstellen der Klasse! Versuch es noch einmal.
+          </Text>
+        );
+      }
+    } else {
+      try {
+        const compare = compareObjects(defaultValues, data);
+        const res = await updateMutation.mutateAsync({
+          id: props.class.id,
+          data: compare,
+        });
+        store.updateClass(res.data);
+        router.push(routes.fsManager.stammdaten.classes.index);
+        toast.success(
+          <Text as="b" className="font-semibold">
+            Klasse erfolgreich aktualisiert!
+          </Text>
+        );
+      } catch (error) {
+        toast.error(
+          <Text as="b" className="font-semibold">
+            Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.
+          </Text>
+        );
+      }
     }
   };
 
-  const data: TClass | any = store.getClass(id);
-
-  if (!data) {
-    return (
-      <div className="flex h-[400px] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
   return (
-    <div className="m-auto  w-full">
+    <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        Klasse bearbeiten
+        Klasse anlegen
       </Title>
       <Form<addClassInput>
         validationSchema={addClassSchema}
         resetValues={reset}
         onSubmit={onSubmit}
-        defaultValues={{
-          name: data?.name,
-          category: data?.category,
-          description: data?.description,
-          is_active: data?.isActive,
-        }}
+        defaultValues={defaultValues}
+        useFormProps={{ mode: 'all' }}
       >
         {({
           register,
@@ -122,10 +124,13 @@ export default function EditClassModalView() {
                 </Button>
                 <Button
                   type="submit"
-                  isLoading={isLoading || isSubmitting}
+                  isLoading={isSubmitting}
+                  disabled={!isDisabled}
                   className={cn(
                     `w-auto ${
-                      !isDisabled ? 'bg-primary-lighter' : 'bg-primary'
+                      !isDisabled
+                        ? 'bg-primary-lighter dark:bg-primary-light'
+                        : 'bg-primary'
                     } ${
                       isDisabled && 'hover:bg-primary-dark'
                     } dark:text-gray-1000`
@@ -158,42 +163,41 @@ export function ClassForm({ register, control, errors }: any) {
   ];
 
   return (
-    <div className="flex flex-col gap-4 text-gray-700">
+    <div className="flex flex-col gap-5 text-gray-700">
       <Input
         autoComplete="off"
         type="text"
-        label="Name"
+        label="Name *"
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Class Name"
+        placeholder="Name der Klasse"
         {...register('name')}
         error={errors?.name?.message}
       />
       <Input
         autoComplete="off"
         type="text"
-        label="Description (optional)"
+        label="Beschreibung (optional)"
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Class description"
+        placeholder="Klassenbeschreibung"
         {...register('description')}
-        error={errors?.address?.message}
+        maxLength={100}
+        error={errors?.description?.message}
       />
       <Controller
         control={control}
         name="category"
-        render={({ field: { onChange, value } }) => (
-          <SelectBox
+        render={({ field: { onChange, value, onBlur } }) => (
+          <Select
             name="category"
-            label="Category"
-            labelClassName="text-sm font-medium text-gray-900"
-            // @ts-ignore
-            placeholder="Select category"
+            label="Kategorie *"
+            placeholder="Kategorie auswählen"
             options={categories}
+            selectedKeys={value}
+            onBlur={onBlur}
             onChange={onChange}
             value={value}
-            clearable
-            onClear={() => onChange(null)}
-            getOptionValue={(option) => option.value}
-            error={errors?.country?.message as string}
+            returnType="string"
+            errorMessage={errors?.category?.message as string}
           />
         )}
       />
@@ -202,16 +206,15 @@ export function ClassForm({ register, control, errors }: any) {
         name="is_active"
         control={control}
         render={({ field: { value, onChange } }) => (
-          <Switch
+          <SwitchComponent
             name="is_active"
-            label="Active status"
             value={value}
             checked={value}
             onChange={onChange}
-            switchClassName="dark:border-gray-400"
-            handlerClassName="dark:bg-gray-400"
-            className="mt-5"
-          />
+            defaultSelected={value}
+          >
+            Active status
+          </SwitchComponent>
         )}
       />
     </div>

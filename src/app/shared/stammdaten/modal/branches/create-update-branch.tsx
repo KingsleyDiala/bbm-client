@@ -60,7 +60,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
         router.push(routes.fsManager.stammdaten.branches.index);
         toast.success(
           <Text as="b" className="font-semibold">
-            Zweigstelle erfolgreich erstellt!
+            Filiale erfolgreich erstellt!
           </Text>
         );
       } else {

@@ -215,13 +215,15 @@ export default function Select({
           'mt-[10px]': labelPlacement === 'outside-left',
         }),
         base: 'h-fit-content text-gray-600',
-        selectorIcon: 'dark:text-gray-600 text-black',
+        selectorIcon: `dark:text-gray-600 text-black ${
+          errorMessage && '!text-red-600'
+        }`,
         popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
-        value: 'text-gray-1000',
-        innerWrapper: 'h-10',
+        value: `text-gray-1000 ${errorMessage && '!text-red-600'}`,
+        innerWrapper: `h-10`,
         trigger: ` ${
           errorMessage
-            ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
+            ? 'dark:!border-red-600 dark:border-1 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
             : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
         }`,
         errorMessage: 'text-red-600 dark:text-red-600',

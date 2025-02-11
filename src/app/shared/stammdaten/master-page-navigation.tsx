@@ -71,25 +71,28 @@ export default function MasterPageNavigation() {
             className="-mb-7 flex w-full gap-3 overflow-x-auto scroll-smooth pb-7 md:gap-5 lg:gap-8"
             ref={sliderEl}
           >
-            {menuItems.map((menu, index) => (
-              <Link
-                href={`${menu.value}`}
-                key={`menu-${index}`}
-                className={cn(
-                  'group relative cursor-pointer whitespace-nowrap py-2.5 font-medium text-gray-500 before:absolute before:bottom-0 before:left-0 before:z-[1] before:h-0.5  before:bg-gray-1000 before:transition-all hover:text-gray-900',
-                  pathname.startsWith(menu.value)
-                    ? 'before:visible before:w-full before:opacity-100'
-                    : 'before:invisible before:w-0 before:opacity-0'
-                )}
-              >
-                <Text
-                  as="span"
-                  className="inline-flex rounded-md px-2.5 py-1.5 transition-all duration-200 group-hover:bg-gray-100/70"
+            {menuItems.map((menu, index) => {
+              const isActive = pathname.startsWith(menu.value);
+              return (
+                <Link
+                  href={`${menu.value}`}
+                  key={`menu-${index}`}
+                  className={cn(
+                    'group relative cursor-pointer whitespace-nowrap py-2.5 font-medium text-gray-500 before:absolute before:bottom-0 before:left-0 before:z-[1] before:h-0.5  before:bg-gray-1000 before:transition-all hover:text-gray-900',
+                    isActive
+                      ? 'before:visible before:w-full before:bg-primary before:opacity-100'
+                      : 'before:invisible before:w-0 before:opacity-0'
+                  )}
                 >
-                  {menu.label}
-                </Text>
-              </Link>
-            ))}
+                  <Text
+                    as="span"
+                    className={`inline-flex rounded-md px-2.5 py-1.5 transition-all duration-200 group-hover:bg-gray-100/70`}
+                  >
+                    {menu.label}
+                  </Text>
+                </Link>
+              );
+            })}
           </div>
         </div>
         <Button
