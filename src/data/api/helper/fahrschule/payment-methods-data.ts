@@ -26,9 +26,9 @@ export const paymentMethodApiHelper = {
     );
     return response;
   },
-  update: async (data: any) => {
+  update: async (id: string, data: any) => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/method`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/${id}`,
       data
     );
     return response;

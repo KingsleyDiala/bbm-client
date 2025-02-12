@@ -2,7 +2,6 @@
 
 import cn from '@/utils/class-names';
 import { Title, Text } from '@/components/ui/text';
-import { Switch } from '@/components/ui/switch';
 import { SlPaypal } from 'react-icons/sl';
 import { FaCashRegister } from 'react-icons/fa';
 import { BsBank, BsCreditCard } from 'react-icons/bs';
@@ -11,15 +10,16 @@ import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-s
 import { RiMoneyEuroCircleFill } from 'react-icons/ri';
 import { useMutation, useQuery } from 'react-query';
 import toast from 'react-hot-toast';
-import { paymentMethodApiHelper } from '@/data/api/helper/fahrschule/payment-methods-data';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
+import SwitchComponent from '@/components/ui/switch-component';
+import { EmptyProductBoxIcon } from 'rizzui';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
   const data = store.paymentMethods;
 
   // Fetch payment methods
-  useQuery('paymentMethods', paymentMethodApi.getAll, {
+  const paymentMethods = useQuery('paymentMethods', paymentMethodApi.getAll, {
     onSuccess: (data) => {
       store.setPaymentMethods(data.data);
     },
@@ -33,25 +33,23 @@ export default function PaymentMethodView() {
   });
 
   // Use to make api post request to crate new class
-  const mutate = useMutation(paymentMethodApiHelper.update, {
-    onSuccess: (data) => {
-      store.updatePaymentMethod(data?.data);
+  const mutate = useMutation(({ id, data }: { id: string; data: any }) =>
+    paymentMethodApi.update(id, data)
+  );
+
+  const handleSwitch = async (id: string, data: { is_active: boolean }) => {
+    try {
+      const res = await mutate.mutateAsync({ id, data });
+      store.updatePaymentMethod(res.data);
       toast.success(
         <Text as="b" className="font-semibold">
-          Payment Method successfully Updated!
+          Zahlungsmethode erfolgreich aktualisiert!
         </Text>
       );
-    },
-  });
-
-  const handleSwitch = async (method: any) => {
-    try {
-      await mutate.mutateAsync(method);
     } catch (error: any) {
-      console.log('error:', error);
       toast.error(
         <Text as="b" className="font-semibold">
-          {error?.message}
+          Fehler beim Aktualisieren der Zahlungsmethode! Erneut versuchen
         </Text>
       );
     }
@@ -60,37 +58,45 @@ export default function PaymentMethodView() {
   return (
     <div className="@container">
       <HorizontalFormBlockWrapper
-        title="Zahlungsarten"
+        title="Zahlungsmethode"
         description="Wähl bitte die Zahlungsmethoden aus, die unterstützt werden sollen."
       />
       <div className="flex flex-col">
-        {data.map((method) => (
-          <div
-            key={`payment_method-${method.id}`}
-            className="col-span-2 my-3 flex gap-3 rounded-lg border border-gray-200 p-6 sm:my-4"
-          >
-            <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden">
-              {getIcons(method.name)}
-            </div>
-            <div className="flex flex-grow flex-col sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <Title as="h3" className="mb-1 text-base font-semibold">
-                  {method.name}
-                </Title>
-                <Text className="text-sm text-gray-500 transition-colors">
-                  {method.description}
-                </Text>
+        {!paymentMethods.isError ? (
+          data.map((method) => (
+            <div
+              key={`payment_method-${method.id}`}
+              className="col-span-2 my-3 flex gap-3 rounded-lg border border-gray-200 p-6 sm:my-4"
+            >
+              <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden">
+                {getIcons(method.name)}
               </div>
+              <div className="flex flex-grow flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <Title as="h3" className="mb-1 text-base font-semibold">
+                    {method.name}
+                  </Title>
+                  <Text className=" text-sm text-gray-500 transition-colors">
+                    {method.description}
+                  </Text>
+                </div>
+              </div>
+              <SwitchComponent
+                onValueChange={(value) =>
+                  handleSwitch(method.id, { is_active: value })
+                }
+                defaultSelected={method.is_active}
+              />
             </div>
-            <Switch
-              onChange={(prev) =>
-                handleSwitch({ id: method.id, is_active: prev.target.checked })
-              }
-              variant="flat"
-              checked={method.is_active}
-            />
+          ))
+        ) : (
+          <div className="flex min-h-full flex-col items-center justify-center gap-5">
+            <EmptyProductBoxIcon />
+            <Text className=" text-sm text-gray-500 transition-colors">
+              Fehler beim Laden von Zahlungsmitteln! Erneut versuchen
+            </Text>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );
