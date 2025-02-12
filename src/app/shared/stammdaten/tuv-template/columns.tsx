@@ -86,18 +86,18 @@ export const getColumns = ({
         title="Status"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'status'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'is_active'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('status'),
-    dataIndex: 'isActive',
+    onHeaderCell: () => onHeaderCellClick('is_active'),
+    dataIndex: 'is_active',
     key: 'id',
     width: 200,
-    render: (isActive: any) => {
+    render: (is_active: any) => {
       return (
         <>
-          {isActive === false ? (
+          {is_active === false ? (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
@@ -106,7 +106,7 @@ export const getColumns = ({
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
-              <Badge renderAsDot color={statusColors[isActive] as any} />
+              <Badge renderAsDot color={statusColors[is_active] as any} />
               <span className="text-xs font-semibold text-green-dark">
                 Active
               </span>
@@ -178,8 +178,7 @@ export const getColumns = ({
         <ActionPopover
           title={`Delete Branch`}
           description={`Are you sure you want to delete this branch?`}
-          // @ts-ignore
-          onDelete={() => onDeleteItem([row.id])}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

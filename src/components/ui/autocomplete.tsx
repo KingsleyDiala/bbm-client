@@ -79,7 +79,7 @@ export default function AutocompleteInput({
           input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
           inputWrapper: `h-10 rounded-md ${
             errorMessage
-              ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
+              ? 'dark:!border-red-600 !border-red-600 !border-1 dark:hover:border-red-600 hover:border-red-600'
               : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
           }`,
           errorMessage: 'text-red-600 dark:text-red-600',

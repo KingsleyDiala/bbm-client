@@ -11,7 +11,7 @@ interface TuvStoreState {
   addTuv: (tuv: TTuv) => void;
   removeTuv: (ids: string[]) => void;
   updateTuv: (tuv: TTuv) => void;
-  getTuv: (id: string) => TTuv | undefined | [];
+  getTuv: (id: string) => TTuv | undefined;
 }
 
 const useTuvStore = create<TuvStoreState>((set) => ({

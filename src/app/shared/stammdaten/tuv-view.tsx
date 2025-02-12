@@ -13,8 +13,9 @@ import { routes } from '@/config/routes';
 import { useQuery } from 'react-query';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 
-const AddBranchModalView = dynamic(() => import('./modal/tuvs/add-tuv'));
-const EditBranchModalView = dynamic(() => import('./modal/tuvs/edit-tuv'));
+const CreateUpdateTuvModalView = dynamic(
+  () => import('./modal/tuvs/create-update-tuv')
+);
 
 export default function TuvView() {
   const { openModal } = useModal();
@@ -64,12 +65,15 @@ export default function TuvView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <AddBranchModalView /> });
+      openModal({ view: <CreateUpdateTuvModalView /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <EditBranchModalView /> });
+      const tuv = store.getTuv(id);
+      if (tuv) {
+        openModal({ view: <CreateUpdateTuvModalView tuv={tuv} /> });
+      }
     }
-  }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
+  }, [shouldOpenCreateModal, shouldOpenEditModal, params, store.tuvs]);
 
   return (
     <div className="@container">

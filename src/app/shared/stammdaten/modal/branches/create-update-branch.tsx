@@ -31,7 +31,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   const router = useRouter();
   const countryStore = useCountriesStore();
 
-  const {} = useQuery('countries', externalAPI.getCountries, {
+  useQuery('countries', externalAPI.getCountries, {
     onSuccess: (data) => countryStore.setCountries(data.data as any),
     onError: (err) => {
       console.log(err);
@@ -88,10 +88,10 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   };
 
   const defaultValue = {
-    name: props.branch?.name || null,
-    address: props.branch?.address || null,
-    postcode: props.branch?.postcode || null,
-    city: props.branch?.city || null,
+    name: props.branch?.name || '',
+    address: props.branch?.address || '',
+    postcode: props.branch?.postcode || '',
+    city: props.branch?.city || '',
     country: props.branch?.country || 'Deutschland',
     is_active: props.branch?.is_active || false,
   };
