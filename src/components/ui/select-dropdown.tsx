@@ -224,7 +224,7 @@ export default function Select({
         trigger: ` ${
           errorMessage
             ? 'dark:!border-red-600 dark:border-1 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
-            : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
+            : 'hover:border-[1.5px] hover:!border-gray-900 border-1 dark:border-1 dark:border-gray-300'
         }`,
         errorMessage: 'text-red-600 dark:text-red-600',
       }}

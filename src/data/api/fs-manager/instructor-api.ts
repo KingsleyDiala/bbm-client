@@ -1,7 +1,7 @@
 import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-default-values';
 import instructorApiHelper from '../helper/fahrschule/instructor';
 import { AxiosResponse } from 'axios';
-import type { TInstructor } from 'store/fs-manager/types';
+import type { TInstructor, TTrainingAppointment } from 'store/fs-manager/types';
 import { TVehicle } from '../helper/fahrschule/vehicle';
 
 enum Day {
@@ -85,6 +85,14 @@ const getAvailableDays = (
   return instructorApiHelper.getAvailableDays(instructorId, params);
 };
 
+// Get appointments
+const getAppointments = (
+  instructorId: string,
+  params?: Record<string, any>
+): Promise<AxiosResponse<TTrainingAppointment[]>> => {
+  return instructorApiHelper.getAppointments(instructorId, params);
+};
+
 // Object of functions to communicate with the server
 const instructorApi = {
   getAll,
@@ -95,6 +103,7 @@ const instructorApi = {
   getAvailableVehicles,
   getAvailableTimes,
   getAvailableDays,
+  getAppointments,
 };
 
 export default instructorApi;

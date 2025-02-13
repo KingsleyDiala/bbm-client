@@ -3,11 +3,13 @@ export const POS_CART_KEY = 'isomorphic-pos-cart';
 export const DUMMY_ID = 'FC6723757651DB74';
 export const CHECKOUT = 'isomorphic-checkout';
 export const CURRENCY_CODE = 'EUR';
-export const LOCALE = 'en';
+export const LOCALE = 'de';
 export const CURRENCY_OPTIONS = {
   formation: 'de-DE',
   fractions: 2,
 };
+export const CALENDAR_SELECTED_INSTRUCTOR =
+  'fs-manager_calendar_selected_instructor';
 
 export const ROW_PER_PAGE_OPTIONS = [
   {

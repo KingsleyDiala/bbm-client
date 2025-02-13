@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { TInstructor } from './types';
+import { CALENDAR_SELECTED_INSTRUCTOR } from '@/config/constants';
 
 export interface InstructorStateType {
   instructors: TInstructor[];
@@ -12,6 +13,8 @@ export interface InstructorStateType {
   removeInstructor: (id: string) => void;
   updateInstructor: (instructor: TInstructor) => void;
   getInstructor: (id: string) => TInstructor | undefined;
+  calendarSelected: string | undefined;
+  setCalendarSelected: (id: string | undefined) => void;
 }
 
 const useInstructorStore = create<InstructorStateType>((set) => ({
@@ -37,6 +40,14 @@ const useInstructorStore = create<InstructorStateType>((set) => ({
   getInstructor: (id) => {
     const state: InstructorStateType = useInstructorStore.getState();
     return state.instructors?.find((s) => s.id === id);
+  },
+  calendarSelected: localStorage.getItem(CALENDAR_SELECTED_INSTRUCTOR)
+    ? (JSON.parse(
+        localStorage.getItem(CALENDAR_SELECTED_INSTRUCTOR) as string
+      ) as string)
+    : undefined,
+  setCalendarSelected: (id) => {
+    set({ calendarSelected: id });
   },
 }));
 

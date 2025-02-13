@@ -68,6 +68,14 @@ const InstructorApiHelper = {
       params
     );
   },
+
+  // Get appointments
+  getAppointments: (id: string, params?: Record<string, any>) => {
+    return api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/appointments/${id}`,
+      params
+    );
+  },
 };
 
 export default InstructorApiHelper;
