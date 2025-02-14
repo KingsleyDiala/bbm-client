@@ -1058,7 +1058,7 @@ div[style='z-index: 1000001;'],
 }
 
 .rbc-today {
-  @apply bg-blue-lighter/10;
+  @apply bg-primary-lighter/60 dark:bg-primary-dark/20;
 }
 
 .rbc-day-slot .rbc-time-slot,
@@ -1071,7 +1071,7 @@ div[style='z-index: 1000001;'],
 }
 
 .rbc-day-slot .rbc-event {
-  @apply !h-auto border-0;
+  @apply border-0;
 }
 .rbc-event,
 .rbc-day-slot .rbc-background-event {
@@ -1134,15 +1134,19 @@ div[style='z-index: 1000001;'],
 }
 
 .rbc-btn-group button {
-  @apply !m-0 !rounded-md border-0 text-sm font-medium text-gray-500 shadow-none hover:bg-white hover:text-gray-800 focus:bg-white active:bg-white active:shadow-none dark:hover:bg-gray-100 dark:focus:bg-gray-100 dark:focus:text-white dark:active:bg-gray-100 dark:active:text-white;
+  @apply !m-0 !rounded-md border-0 text-sm font-medium text-gray-500 shadow-none hover:bg-white hover:text-gray-800 focus:bg-white active:bg-white active:shadow-none dark:hover:bg-gray-100 dark:focus:!bg-primary dark:focus:text-white dark:active:!bg-primary dark:active:text-white;
 }
 
 .rbc-toolbar button.rbc-active {
-  @apply border-gray-900 bg-gray-900 text-white shadow-none focus:border-gray-900 focus:bg-gray-900 focus:text-white dark:bg-gray-100;
+  @apply border-gray-900 bg-primary text-white shadow-none focus:border-gray-900 focus:bg-gray-900 focus:text-white dark:bg-primary;
 }
 
 .rbc-toolbar-label {
   @apply font-lexend text-xl font-medium text-gray-900 dark:text-white;
+}
+
+.rbc-show-more {
+  background-color: transparent;
 }
 
 .rbc-agenda-view {

@@ -91,6 +91,8 @@ export default function Select({
     SelectedKeysType<typeof returnType>
   >([]);
 
+  const [isOpen, setIsOpen] = useState(false);
+
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
 
@@ -209,6 +211,7 @@ export default function Select({
         isEnabled: scrollShadow,
       }}
       selectorIcon={<HiOutlineSelector />}
+      onOpenChange={setIsOpen}
       className={cn(className)}
       classNames={{
         label: cn('!text-gray-500  z-auto', {
@@ -218,13 +221,15 @@ export default function Select({
         selectorIcon: `dark:text-gray-600 text-black ${
           errorMessage && '!text-red-600'
         }`,
-        popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
-        value: `text-gray-1000 ${errorMessage && '!text-red-600'}`,
+        popoverContent: 'rounded-md bg-white dark:bg-gray-200 drop-shadow-sm',
+        value: `text-gray-600 ${errorMessage && '!text-red-600'}`,
         innerWrapper: `h-10`,
         trigger: ` ${
           errorMessage
             ? 'dark:!border-red-600 dark:border-1 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
-            : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
+            : `hover:border-[1.5px] hover:!border-primary border-1 dark:border-1 dark:border-gray-300 ${
+                isOpen && '!border-primary !border-2'
+              }`
         }`,
         errorMessage: 'text-red-600 dark:text-red-600',
       }}
@@ -233,9 +238,10 @@ export default function Select({
           base: [
             `${props.userSelect ? 'min-h-10' : 'h-10'}`,
             'rounded-md',
-            'dark:data-[hover=true]:bg-default-50',
+            'dark:data-[hover=true]:bg-default-200',
             'data-[selected=true]:bg-default-300',
-            'dark:data-[selected=true]:bg-default-50',
+            'dark:data-[selected=true]:bg-default-100',
+            'dark:data-[selected=true]:text-default-800',
           ],
           title: 'dark:text-gray-650',
         },

@@ -360,12 +360,15 @@ function MediaCaption({ name, size }: { name: string; size: number }) {
     </div>
   );
 }
-
-export function LoadingSpinner() {
+interface LoadingSpinnerProps {
+  width?: number;
+  height?: number;
+}
+export function LoadingSpinner(props: LoadingSpinnerProps) {
   return (
     <svg
-      width="38"
-      height="38"
+      width={props.width ?? '38'}
+      height={props.height ?? '38'}
       viewBox="0 0 38 38"
       xmlns="http://www.w3.org/2000/svg"
     >
