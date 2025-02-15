@@ -65,9 +65,11 @@ export const messages = {
   descriptionIsRequired: 'Beschreibung ist erforderlich',
   locationIsRequired: 'Location is Required',
   startDateIsRequired: 'Startdatum ist erforderlich',
+  startDateAndTimeIsRequired: 'Startdatum und Uhrzeit ist erforderlich',
   startTimeIsRequired: 'Startzeit ist erforderlich',
   timeIsRequired: 'Uhrzeit ist erforderlich',
   endDateIsRequired: 'Enddatum ist erforderlich',
+  endDateAndTimeIsRequired: 'Enddatum und Uhrzeit ist erforderlich',
   endTimeIsRequired: 'Endzeit ist erforderlich',
   roleNameIsRequired: 'Role Name is Required',
   roleNameLengthMin: 'Role name must be at least 3 letters',
@@ -99,6 +101,7 @@ export const messages = {
   paymentMethodIsRequired: 'Zahlungsmethode ist erforderlich',
   costBearerIsRequired: 'Kostenträger ist erforderlich',
   drivingInstructorIsRequired: 'Fahrlehrer ist erforderlich',
+  studentIsRequired: 'Fahrschüler ist erforderlich',
   applicationDateIsRequired: 'Antragsdatum ist erforderlich',
   returnNoIsRequired: 'Rücksendenummer ist erforderlich',
   testCenterIsRequired: 'Testzentrum ist erforderlich',
@@ -135,7 +138,7 @@ export const messages = {
   dateIsRequired: 'Datum ist erforderlich',
   seatsAvailableIsRequired: 'Plätze ist erforderlich',
   testTypeIsRequired: 'Prüfungsart ist erforderlich',
-  driveTypeIsRequired: 'Fahrtart ist erforderlich',
+  driveTypeIsRequired: 'Fahrt ist erforderlich',
   // Price List
   invalidDate: 'Datum ist ungültig',
   // Drive booking

@@ -69,7 +69,7 @@ export default function Select({
   options,
   errorMessage,
   onChange,
-  placeholder = 'Auswählen',
+  placeholder = 'auswählen',
   variant = 'bordered',
   labelPlacement = 'outside',
   className,
@@ -222,11 +222,11 @@ export default function Select({
           errorMessage && '!text-red-600'
         }`,
         popoverContent: 'rounded-md bg-white dark:bg-gray-200 drop-shadow-sm',
-        value: `text-gray-600 ${errorMessage && '!text-red-600'}`,
+        value: `!text-gray-700 ${errorMessage && '!text-red-600'}`,
         innerWrapper: `h-10`,
-        trigger: ` ${
+        trigger: `focus:!border-primary ${
           errorMessage
-            ? 'dark:!border-red-600 dark:border-1 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
+            ? 'dark:!border-red-600  dark:border-1 !border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
             : `hover:border-[1.5px] hover:!border-primary border-1 dark:border-1 dark:border-gray-300 ${
                 isOpen && '!border-primary !border-2'
               }`

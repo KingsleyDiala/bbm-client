@@ -10,6 +10,7 @@ export default function QuantityInput({
   defaultValue,
   label,
   min = 1,
+  onBlur,
 }: {
   name?: string;
   label?: string;
@@ -17,6 +18,7 @@ export default function QuantityInput({
   onChange?: (value: number) => void;
   defaultValue?: number;
   min?: number;
+  onBlur?: React.FocusEventHandler<HTMLInputElement> | undefined;
 }) {
   const [value, setValue] = React.useState(defaultValue ?? 1);
 
@@ -49,6 +51,7 @@ export default function QuantityInput({
       type="number"
       min={min}
       name={name}
+      onBlur={onBlur}
       value={value}
       placeholder="1"
       onChange={(e) => handleOnChange(Number(e.target.value))}
