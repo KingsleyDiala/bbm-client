@@ -16,8 +16,7 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
 import { useQuery } from 'react-query';
 import { toast } from 'sonner';
-import { addMinutes, differenceInMinutes, format } from 'date-fns';
-import { messages } from '@/config/messages';
+import { addMinutes, differenceInMinutes } from 'date-fns';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -49,11 +48,35 @@ export default function FormFields(props: SelectFieldsProps) {
   const {
     control,
     watch,
-    trigger,
     setValue,
     setError,
+    clearErrors,
     formState: { errors },
   } = useFormContext();
+
+  const start = watch('start');
+  const end = watch('end');
+
+  React.useEffect(() => {
+    if (!start || !end) return;
+
+    const mins = differenceInMinutes(end, start);
+    const isValid = mins % 45 === 0;
+
+    if (!isValid) {
+      setError('end', {
+        type: 'manual',
+        message: 'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+      });
+      setError('start', {
+        type: 'manual',
+        message: 'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+      });
+    } else {
+      clearErrors(['end', 'start']);
+      setValue('units', Math.ceil(mins / 45), { shouldValidate: true });
+    }
+  }, [start, end, setError, clearErrors]);
 
   const instructor = instructorStore.getInstructor(
     props.instructorId
@@ -87,33 +110,6 @@ export default function FormFields(props: SelectFieldsProps) {
       toast.error('Fehler beim Abrufen von Fahrzeugen');
     },
   });
-
-  const handleEndDateChange = (value: any) => {
-    if (!value.target.value)
-      setError(
-        'end',
-        {
-          message: messages.startDateAndTimeIsRequired,
-        },
-        { shouldFocus: true }
-      );
-
-    const mins = differenceInMinutes(value.target.value, selectedStart);
-    const isValid = mins % 45 === 0;
-
-    if (!isValid) {
-      setError(
-        'end',
-        {
-          message: 'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
-          type: 'validate',
-        },
-        { shouldFocus: true }
-      );
-    }
-
-    return true; // Ensure a valid input passes
-  };
 
   const availableVehicles = React.useMemo(() => {
     if (props.start && props.end && selectedUnits && props.instructorId) {
@@ -168,20 +164,12 @@ export default function FormFields(props: SelectFieldsProps) {
   }, []);
 
   React.useEffect(() => {
-    if (selectedUnits && props.end !== selectedEnd) {
-      const newTime = addMinutes(selectedStart, 45 * selectedUnits);
+    const newTime = addMinutes(selectedStart, 45 * selectedUnits);
+    const duration = differenceInMinutes(selectedEnd, selectedStart);
+
+    if (duration % 45 === 0 && newTime) {
       setValue('end', newTime, {
         shouldValidate: true,
-      });
-
-      toast.info('Start und Endzeit aktualisiert', {
-        description: `${format(selectedStart, 'd.MM.yy HH:mm', {
-          locale: de,
-        })} Uhr - ${format(newTime, 'd.MM.yy HH:mm', {
-          locale: de,
-        })} Uhr`,
-        closeButton: true,
-        duration: 10000,
       });
     }
   }, [selectedUnits]);
@@ -235,27 +223,6 @@ export default function FormFields(props: SelectFieldsProps) {
         />
       )}
 
-      {/* Student */}
-      <div className="col-span-full">
-        <Controller
-          name="student"
-          control={control}
-          render={({ field: { onChange, value, onBlur } }) => {
-            return (
-              <UserSelectorComponent
-                onBlur={onBlur}
-                options={studentOptions}
-                value={value}
-                onChange={onChange}
-                label="Fahrschüler *"
-                defaultSelectedKey={value}
-                errorMessage={errors?.instructor?.message as string}
-              />
-            );
-          }}
-        />
-      </div>
-
       <Controller
         name="type"
         control={control}
@@ -291,7 +258,6 @@ export default function FormFields(props: SelectFieldsProps) {
               value={value}
               onChange={(e) => {
                 onChange(e);
-                trigger('vehicle', { shouldFocus: true });
               }}
               label="Fahrzeug *"
               errorMessage={errors?.vehicle?.message as string}
@@ -299,6 +265,26 @@ export default function FormFields(props: SelectFieldsProps) {
           );
         }}
       />
+      {/* Student */}
+      <div className="col-span-full">
+        <Controller
+          name="student"
+          control={control}
+          render={({ field: { onChange, value, onBlur } }) => {
+            return (
+              <UserSelectorComponent
+                onBlur={onBlur}
+                options={studentOptions}
+                value={value}
+                onChange={onChange}
+                label="Fahrschüler *"
+                defaultSelectedKey={value}
+                errorMessage={errors.student?.message as string}
+              />
+            );
+          }}
+        />
+      </div>
       <Controller
         name="start"
         control={control}
@@ -313,19 +299,15 @@ export default function FormFields(props: SelectFieldsProps) {
             showTimeSelect
             timeIntervals={15}
             onBlur={onBlur}
-            inputProps={{ onBlur: onBlur }}
             dateFormat="d MMMM, yyyy HH:mm a"
+            error={errors?.start?.message as string}
           />
         )}
       />
       <Controller
         name="end"
         control={control}
-        rules={{
-          required: messages.startDateAndTimeIsRequired,
-          onChange: handleEndDateChange,
-        }}
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
             onChange={(date) => {
@@ -333,6 +315,7 @@ export default function FormFields(props: SelectFieldsProps) {
             }}
             selectsEnd
             timeIntervals={15}
+            onBlur={onBlur}
             minDate={selectedStart}
             startDate={selectedStart}
             endDate={value}

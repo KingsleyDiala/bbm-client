@@ -37,6 +37,7 @@ export type CreateDriveAppointment = {
   class: string;
   units: number;
   email_invoice: boolean;
+  end?: string;
 };
 
 const api = new ApiCore();

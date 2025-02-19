@@ -1279,7 +1279,7 @@ div[style='z-index: 1000001;'],
 }
 
 .react-datepicker .react-datepicker__day--selected {
-  @apply !bg-primary text-white;
+  @apply !bg-primary !text-white;
 }
 
 @layer base {

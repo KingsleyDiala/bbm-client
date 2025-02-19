@@ -2,17 +2,24 @@ import { z } from 'zod';
 import { messages } from '@/config/messages';
 import { DrivingAppointmentTypes } from 'store/fs-manager/types';
 
+const today = new Date();
+
 const SelectFieldsSchema = z.object({
-  start: z.date({
-    message: messages.startDateAndTimeIsRequired,
-    required_error: messages.startDateAndTimeIsRequired,
-    invalid_type_error: messages.invalidType,
-  }),
-  end: z.date({
-    message: messages.endDateAndTimeIsRequired,
-    required_error: messages.endDateAndTimeIsRequired,
-    invalid_type_error: messages.invalidType,
-  }),
+  start: z
+    .date({
+      message: messages.startDateAndTimeIsRequired,
+      invalid_type_error: messages.startDateAndTimeIsRequired,
+    })
+    .min(today, { message: 'Datum darf nicht in der Vergangenheit liegen' })
+    .max(new Date(today.getFullYear() + 1, 11, 31), {
+      message: 'Datum darf maximal ein Jahr in der Zukunft liegen',
+    }),
+  end: z
+    .date({ invalid_type_error: messages.startDateAndTimeIsRequired })
+    .min(today, { message: 'Datum darf nicht in der Vergangenheit liegen' })
+    .max(new Date(today.getFullYear() + 1, 11, 31), {
+      message: 'Datum darf maximal ein Jahr in der Zukunft liegen',
+    }),
   type: z.nativeEnum(DrivingAppointmentTypes, {
     message: messages.driveTypeIsRequired,
   }),

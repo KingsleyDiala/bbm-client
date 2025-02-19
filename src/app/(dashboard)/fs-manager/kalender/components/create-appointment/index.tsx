@@ -10,18 +10,17 @@ import {
   CreateDriveAppointment,
   trainingAppointmentsApi,
 } from '@/data/api/fs-manager/training-appointments';
-import { formatTime } from '@/utils/format-time';
-import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import useInvalidateQuery from '@/hooks/use-invalidate-query';
-import { routes } from '@/config/routes';
 import SimpleBar from 'simplebar-react';
-import useStudentStore from 'store/fs-manager/students';
-import combineDateAndTime from '@/utils/combine-date-time';
-import { addMinutes, differenceInMinutes, format } from 'date-fns';
-import toISODateFormat from '@/utils/to-iso-date-format';
+import { addMinutes, differenceInMinutes, format, parseISO } from 'date-fns';
 import cn from '@/utils/class-names';
+import { useQuery } from 'react-query';
+import studentApi from '@/data/api/fs-manager/students-api';
+import { useAlertDialog } from '@/hooks/use-alert-dialog';
+import { TTrainingAppointment } from 'store/fs-manager/types';
+import { de } from 'date-fns/locale';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -30,13 +29,11 @@ interface NewAppointmentViewProps {
   onClose: () => void;
 }
 const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
-  const params = useParams();
-  const navigate = useRouter();
-  const refetchAppointments = useInvalidateQuery(['instructor_events']);
-  const studentStore = useStudentStore();
-
-  const [selectedTime] = React.useState<string>('');
-  const student = useStudentStore().getStudent(params?.id?.[0]);
+  const refetchAppointments = useInvalidateQuery([
+    'instructor_events',
+    props.selectedInstructor,
+  ]);
+  const { showDialog } = useAlertDialog();
 
   // Difference in minutes between initial start and end times
   const duration = differenceInMinutes(props.endDate, props.startDate);
@@ -49,7 +46,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       : props.endDate;
 
   const methods = useForm<addTestInput>({
-    mode: 'all',
+    mode: 'onChange',
     resolver: zodResolver(SelectFieldsSchema),
     defaultValues: {
       end: end,
@@ -59,45 +56,69 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       vehicle: '',
       email_invoice: true,
       units: units,
+      student: undefined,
     },
   });
 
+  const studentId = methods.watch('student');
+
+  // Fetch student
+  const student = useQuery(
+    ['student', studentId],
+    () => (studentId ? studentApi.getOne(studentId) : null),
+    {
+      onError: () => {
+        toast.error(
+          'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
+        );
+      },
+      enabled: !!studentId, // 👈 Prevents fetching if studentId is null/undefined
+    }
+  );
+
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
-      const date = format(data.start, 'yyyy-MM-dd');
-      // Combine date and time to create a single date object
-      const start = combineDateAndTime(
-        new Date(date),
-        formatTime(selectedTime).timeDate
-      );
+      // Trigger a refetch for students
+      await student.refetch();
 
       const payload: CreateDriveAppointment = {
-        start: toISODateFormat(start),
+        start: data.start.toISOString(),
+        end: data.end.toISOString(),
         type: data.type,
         vehicle: data.vehicle,
         instructor: data.instructor,
         units: data.units,
-        student: params.id[0],
+        student: studentId,
         email_invoice: data.email_invoice,
-        class: student?.classes?.[0].id as string, // TODO: Fix this in the instance where student has multiple class
+        class: student.data?.data.classes?.[0].id as string, // TODO: Fix this in the instance where student has multiple class
       };
-      const updatedStudent =
-        await trainingAppointmentsApi.createNewDriveAppointment(payload);
-      // Push updated student to store
-      studentStore.updateStudent(updatedStudent?.data);
+
+      await trainingAppointmentsApi.createNewDriveAppointment(payload);
       // Force refetch
       refetchAppointments();
       // Display success message
-      toast.success('Erfolgreich');
-      // Push to details view
-      navigate.push(routes.fsManager.fahrschueler.details(params.id[0]));
+      toast.success('Erfolgreich gebucht');
+      // Close modal
+      props.onClose();
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
-        toast.error(
-          error.response?.data.msg ??
-            error.response?.data.message ??
-            error.message
-        );
+        const appointment: TTrainingAppointment = error.response?.data;
+        showDialog({
+          title: 'Terminüberschneidung',
+          action: {
+            text: 'Schließen',
+            onClick: () => null,
+          },
+          description: `Der Termin überschneidet sich mit einem anderen Termin: ${
+            appointment.type
+          } der für den ${format(parseISO(appointment.start), 'd.MM.yyyy', {
+            locale: de,
+          })} von ${format(parseISO(appointment.start), 'HH:mm', {
+            locale: de,
+          })} bis ${format(parseISO(appointment.end), 'HH:mm', {
+            locale: de,
+          })} Uhr angesetzt ist. Wähle einen anderen Termin.`,
+        });
       } else {
         toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
       }
@@ -132,7 +153,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
             <div className="flex min-h-[400px] w-full max-w-[1000px] flex-col items-center justify-center gap-4 pb-3 text-center">
               <BsCalendar2Date className="text-[3.5rem] text-primary" />
               <h3>Fahrtermin buchen.</h3>
-              <p>
+              <p className="text-default-600 md:max-w-[90%]">
                 Nur verfügbare Termine können gebucht werden. Jede weitere
                 gebuchte Minute wird als komplette Einheit berechnet.
               </p>

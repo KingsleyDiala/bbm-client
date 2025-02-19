@@ -43,7 +43,7 @@ export default function QuantityInput({
     setValue(defaultValue ?? 1);
     onChange && onChange(defaultValue ?? 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [defaultValue]);
 
   return (
     <Input
@@ -58,7 +58,7 @@ export default function QuantityInput({
       suffix={
         <>
           <ActionIcon
-            title="Decrement"
+            title="Dekrement"
             size="sm"
             variant="outline"
             className="scale-90 shadow-sm"
@@ -67,7 +67,7 @@ export default function QuantityInput({
             <PiMinusBold className="h-3.5 w-3.5" strokeWidth={2} />
           </ActionIcon>
           <ActionIcon
-            title="Increment"
+            title="Inkrement"
             size="sm"
             variant="outline"
             className="scale-90 shadow-sm"

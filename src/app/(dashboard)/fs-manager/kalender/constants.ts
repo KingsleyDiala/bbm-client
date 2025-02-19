@@ -44,9 +44,9 @@ export const eventColors: Record<
   [DrivingAppointmentTypes.GearShiftCompetence]: 'bg-cyan-600',
   [DrivingAppointmentTypes.MissedLesson]: 'bg-rose-600',
   [DrivingAppointmentTypes.Instruction]: 'bg-sky-600',
-  [DrivingAppointmentTypes.SimulatorSession]: 'bg-gray-600',
+  [DrivingAppointmentTypes.SimulatorSession]: 'bg-lime-600',
 
   // TEST TYPES
   [TrainingTestType.Practical]: 'bg-violet-600',
-  [TrainingTestType.Theory]: 'bg-navy-600',
+  [TrainingTestType.Theory]: 'bg-fuchsia-600',
 };

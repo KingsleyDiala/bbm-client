@@ -12,9 +12,12 @@ const studentApiHelper = {
     );
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<TStudent>> => {
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<TStudent>> => {
     const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}`,
       params
     );
     return response;
