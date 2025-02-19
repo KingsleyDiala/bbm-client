@@ -20,8 +20,12 @@ interface UserSelectorComponentProps {
   selectionMode?: 'single' | 'multiple' | 'none';
   truncateEmail?: boolean;
   truncateEmailMax?: number;
+  onBlur?: ((e: React.FocusEvent<Element, Element>) => void) | undefined;
+  label?: string;
+  errorMessage?: string;
 }
 const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
+  const [isOpen, setIsOpen] = React.useState(false);
   const selectedKeys: 'all' | Iterable<Key> | undefined = React.useMemo(() => {
     if (props.options?.length && props.defaultSelectedKey) {
       if (
@@ -39,6 +43,10 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
 
   return (
     <Select
+      errorMessage={props.errorMessage}
+      onOpenChange={setIsOpen}
+      onBlur={props.onBlur}
+      label={props.label}
       value={props.value}
       onChange={(value) => {
         if (value.target.value) {
@@ -59,15 +67,16 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
         base: 'text-gray-600',
         selectorIcon: `dark:text-gray-600 text-black`,
         popoverContent: 'rounded-md bg-white  dark:bg-gray-100 drop-shadow-xl',
-        value: `text-gray-600`,
+        value: `!text-gray-700`,
         errorMessage: 'text-red-600 dark:text-red-600',
         trigger: ` ${cn(
-          'hover:border-[1.5px] h-11 rounded-[8px] hover:!border-gray-900 border-1 dark:border-1 dark:border-gray-300'
+          '!hover:border-[1.5px] focus:!border-primary h-11 rounded-[8px] hover:!border-primary border-1 dark:border-1 dark:border-gray-300',
+          isOpen && '!border-primary !border-2'
         )}`,
       }}
       items={props.options}
       aria-label="Instructors"
-      placeholder="Fahlerer wählen"
+      placeholder="auswählen"
       listboxProps={{
         itemClasses: {
           base: [

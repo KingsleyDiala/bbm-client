@@ -4,9 +4,7 @@ import type { CalendarEvent } from '@/types';
 import dayjs from 'dayjs';
 import React, { useCallback, useMemo } from 'react';
 import { Calendar, dayjsLocalizer } from 'react-big-calendar';
-import EventForm from '@/app/shared/event-calendar/event-form';
 import DetailsEvents from '@/app/shared/event-calendar/details-event';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
 import { useQuery } from 'react-query';
@@ -16,6 +14,12 @@ import { formatTime } from '@/utils/format-time';
 import toast from 'react-hot-toast';
 import { Loader } from '@/components/ui/loader';
 import { navigate, views as viewsText } from './constants';
+import EventItem from './components/event-item';
+import NewAppointmentView from './components/create-appointment';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { format, isAfter } from 'date-fns';
+import { useAlertDialog } from '@/hooks/use-alert-dialog';
+import { de } from 'date-fns/locale';
 
 const messages = {
   previous: navigate.PREVIOUS,
@@ -45,8 +49,10 @@ const calendarToolbarClassName =
 
 export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
-  const { openModal } = useModal();
+  const { openModal, closeModal } = useCustomModal();
   const store = useInstructorStore();
+
+  const { showDialog } = useAlertDialog();
 
   const instructorId = store.calendarSelected;
   // If there is an active selection
@@ -63,18 +69,26 @@ export default function FSCalendar() {
     {
       onSuccess: (response) => {
         const data = response.data;
-        const eventData: CalendarEvent[] = data.map((appointment) => ({
-          start: new Date(appointment.start),
-          end: new Date(appointment.end),
-          title: appointment.type,
-          allDay: false,
-          id: appointment.id,
-          description: `${appointment.type} mit ${
-            appointment.student.first_name
-          } ${appointment.student.last_name} um ${
-            formatTime(new Date(appointment.start)).timeString
-          } Uhr.`,
-        }));
+
+        const eventData: CalendarEvent[] = data.map((appointment) => {
+          return {
+            start: new Date(appointment.start),
+            end: new Date(appointment.end),
+            title: appointment.type,
+            allDay: false,
+            id: appointment.id,
+            description: `${appointment.type} mit ${
+              appointment.student.first_name
+            } ${appointment.student.last_name} um ${
+              formatTime(new Date(appointment.start)).timeString
+            } Uhr.`,
+            type: appointment.type,
+            participants: [
+              `${appointment.student.first_name} ${appointment.student.last_name}`,
+            ],
+            vehicles: [`${appointment.vehicle?.name}`],
+          };
+        });
         setEvents(eventData);
       },
       onError: () => {
@@ -111,10 +125,39 @@ export default function FSCalendar() {
 
   const handleSelectSlot = useCallback(
     ({ start, end }: { start: Date; end: Date }) => {
-      openModal({
-        view: <EventForm startDate={start} endDate={end} />,
-        customSize: '650px',
-      });
+      // Ensure both dates and times are not in the past
+      const now = new Date();
+      const isStartValid = isAfter(start, now);
+      const isEndValid = isAfter(end, start);
+
+      if (isStartValid && isEndValid) {
+        instructorId &&
+          openModal({
+            view: (
+              <NewAppointmentView
+                startDate={start}
+                selectedInstructor={instructorId}
+                endDate={end}
+                onClose={closeModal}
+              />
+            ),
+            backdrop: 'blur',
+            size: '3xl',
+            isDismissible: false,
+            isKeyboardDismissDisabled: true,
+            placement: 'bottom-center',
+          });
+      } else {
+        showDialog({
+          title: 'Unzulässiger Zeitraum',
+          description: `Datum von ${format(start, 'd MMMM yyyy HH:mm', {
+            locale: de,
+          })} bis ${format(end, 'd MMMM yyyy HH:mm', {
+            locale: de,
+          })} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.`,
+          action: { text: 'Erneut wählen', onClick: () => null },
+        });
+      }
     },
     [openModal]
   );
@@ -123,7 +166,9 @@ export default function FSCalendar() {
     (event: CalendarEvent) => {
       openModal({
         view: <DetailsEvents event={event} />,
-        customSize: '500px',
+        isDismissible: true,
+        isKeyboardDismissDisabled: true,
+        size: 'xl',
       });
     },
     [openModal]
@@ -246,6 +291,7 @@ export default function FSCalendar() {
         className={cn('h-[650px] md:h-[1000px]', calendarToolbarClassName)}
         components={{
           timeSlotWrapper: TimeSlotWrapper,
+          event: EventItem,
         }}
         messages={messages}
         onSelecting={onSelecting}

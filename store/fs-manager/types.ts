@@ -146,7 +146,7 @@ export type TTrainingPayment = {
 
 export type TTrainingAppointment = {
   id: string;
-  type: DrivingAppointmentTypes | TrainingTestType;
+  type: DrivingAppointmentTypes & TrainingTestType;
   start: string;
   end: string;
   units: string;

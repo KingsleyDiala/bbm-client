@@ -2,7 +2,7 @@ import { metaObject } from '@/config/site.config';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import InstructorSelector from './components/instructorSelector';
-import FSCalendar from './components';
+import FSCalendar from './calendar';
 
 export const metadata = {
   ...metaObject('Terminkalender'),

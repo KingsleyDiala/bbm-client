@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { SyntheticEvent, useState } from 'react';
 import { cn, Input, InputProps } from 'rizzui';
 import { PiCalendarBlank, PiCaretDownBold } from 'react-icons/pi';
 import ReactDatePicker, { type ReactDatePickerProps } from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { de } from 'date-fns/locale';
 
 const calendarContainerClasses = {
   base: '[&.react-datepicker]:shadow-lg [&.react-datepicker]:border-gray-100 [&.react-datepicker]:rounded-md',
@@ -42,6 +43,8 @@ export interface DatePickerProps<selectsRange extends boolean | undefined>
   /** Pass input props to style input */
   inputProps?: InputProps;
   error?: string;
+  label?: string;
+  helperText?: string;
 }
 
 export const DatePicker = ({
@@ -54,11 +57,28 @@ export const DatePicker = ({
   inputProps,
   calendarClassName,
   error,
+  label,
+  helperText,
+  onChange,
   ...props
 }: DatePickerProps<boolean>) => {
   const [isCalenderOpen, setIsCalenderOpen] = useState(false);
   const handleCalenderOpen = () => setIsCalenderOpen(true);
   const handleCalenderClose = () => setIsCalenderOpen(false);
+
+  const handleChange = (
+    date: Date | [Date | null, Date | null] | null,
+    event: SyntheticEvent<any, Event> | undefined
+  ) => {
+    if (Array.isArray(date)) {
+      // Handle range selection
+      const [start, end] = date;
+      onChange([start, end], event);
+    } else {
+      // Handle single date selection
+      onChange(date, event);
+    }
+  };
 
   return (
     <div
@@ -70,8 +90,18 @@ export const DatePicker = ({
         customInput={
           customInput || (
             <Input
+              label={label}
               error={error}
-              prefix={<PiCalendarBlank className="h-5 w-5 text-gray-500" />}
+              helperText={helperText}
+              helperClassName="text-warning"
+              prefix={
+                <PiCalendarBlank className={cn('h-5 w-5 text-gray-500')} />
+              }
+              inputClassName={cn(
+                'hover:border-primary focus:border-primary',
+                isCalenderOpen && '!ring-primary !border-primary'
+              )}
+              readOnly={true}
               suffix={
                 <PiCaretDownBold
                   className={cn(
@@ -84,9 +114,10 @@ export const DatePicker = ({
             />
           )
         }
+        locale={de}
         showPopperArrow={showPopperArrow}
         dateFormat={dateFormat}
-        selectsRange={selectsRange}
+        {...(selectsRange && { selectsRange })}
         onCalendarOpen={onCalendarOpen || handleCalenderOpen}
         onCalendarClose={onCalendarClose || handleCalenderClose}
         calendarClassName={cn(
@@ -102,6 +133,8 @@ export const DatePicker = ({
           calendarClassName
         )}
         {...props}
+        onChange={handleChange}
+        onBlur={props.onBlur}
       />
     </div>
   );
