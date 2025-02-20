@@ -4,8 +4,8 @@ export interface AlertDialogOptions {
   type?: 'info' | 'warning' | 'error' | 'success';
   title?: string;
   description?: string;
-  cancel?: { text: string; onClick?: () => void };
-  action?: { text: string; onClick?: () => void };
+  cancel?: { text: string; onClick?: () => void; disabled?: boolean };
+  action?: { text: string; onClick?: () => void; disabled?: boolean };
 }
 
 interface AlertDialogContextProps {

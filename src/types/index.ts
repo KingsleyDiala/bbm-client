@@ -98,4 +98,6 @@ export interface CalendarEvent {
   type?: DrivingAppointmentTypes & TEventType & TrainingTestType;
   participants?: string[];
   vehicles?: string[];
+  isDraggable?: boolean;
+  instructorId?: string;
 }

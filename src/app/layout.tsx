@@ -49,7 +49,7 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <AppProviders>
             <ThemeProvider>
-              <SonnerToaster />
+              <SonnerToaster richColors={true} />
               <NextProgress />
               {children}
               <Toaster />
