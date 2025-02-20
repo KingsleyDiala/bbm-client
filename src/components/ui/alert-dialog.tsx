@@ -48,7 +48,7 @@ const AlertDialogOverlay = React.forwardRef<
   <AlertDialogPrimitive.Overlay
     className={cn(
       'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0  fixed inset-0 z-50 ',
-      'dark:bg-backdrop-blur-2xl  bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20 dark:from-transparent dark:to-transparent dark:backdrop-opacity-100',
+      'dark:!bg-backdrop-blur-2xl  bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20 dark:from-transparent dark:to-transparent dark:backdrop-opacity-[100]',
       'fixed inset-0 z-50 backdrop-blur-sm',
       'data-[state=open]:animate-fade-in',
       'data-[state=closed]:animate-fade-out',

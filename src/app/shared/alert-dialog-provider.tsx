@@ -54,12 +54,18 @@ export const AlertDialogProvider: React.FC<AlertDialogProviderProps> = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             {dialogOptions.cancel && (
-              <AlertDialogCancel onClick={dialogOptions.cancel.onClick}>
+              <AlertDialogCancel
+                disabled={dialogOptions.cancel.disabled}
+                onClick={dialogOptions.cancel.onClick}
+              >
                 {dialogOptions.cancel.text}
               </AlertDialogCancel>
             )}
             {dialogOptions.action && (
-              <AlertDialogAction onClick={dialogOptions.action.onClick}>
+              <AlertDialogAction
+                disabled={dialogOptions.action.disabled}
+                onClick={dialogOptions.action.onClick}
+              >
                 {dialogOptions.action.text}
               </AlertDialogAction>
             )}

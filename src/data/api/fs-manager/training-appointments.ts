@@ -76,6 +76,16 @@ export const trainingAppointmentsApi = {
       data
     ),
 
+  // Create a new training appointment
+  updateDriveAppointment: (
+    id: string,
+    data: Partial<CreateDriveAppointment>
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
+      data
+    ),
+
   // Update an existing training appointment
   update: (
     id: number,

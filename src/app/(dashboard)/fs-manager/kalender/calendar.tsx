@@ -7,7 +7,7 @@ import { Calendar, dayjsLocalizer } from 'react-big-calendar';
 import DetailsEvents from '@/app/shared/event-calendar/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { formatTime } from '@/utils/format-time';
@@ -17,9 +17,29 @@ import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
 import NewAppointmentView from './components/create-appointment';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import { format, isAfter } from 'date-fns';
+import {
+  areIntervalsOverlapping,
+  differenceInMinutes,
+  format,
+  formatISO,
+  isAfter,
+  isEqual,
+  isFuture,
+  isPast,
+  parseISO,
+} from 'date-fns';
 import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import { de } from 'date-fns/locale';
+import withDragAndDrop, {
+  EventInteractionArgs,
+} from 'react-big-calendar/lib/addons/dragAndDrop';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
+import { toast as sonner } from 'sonner';
+import AlertComponent from '@/components/ui/alert-component';
+import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
+import { isAxiosError } from 'axios';
+
+const DnDCalendar = withDragAndDrop(Calendar);
 
 const messages = {
   previous: navigate.PREVIOUS,
@@ -87,6 +107,15 @@ export default function FSCalendar() {
               `${appointment.student.first_name} ${appointment.student.last_name}`,
             ],
             vehicles: [`${appointment.vehicle?.name}`],
+            isDraggable:
+              isFuture(parseISO(appointment.start)) &&
+              isFuture(parseISO(appointment.end)),
+            isResizable:
+              isFuture(parseISO(appointment.start)) &&
+              isFuture(parseISO(appointment.end)),
+            ...(appointment.instructor_id && {
+              instructorId: appointment.instructor_id,
+            }),
           };
         });
         setEvents(eventData);
@@ -162,16 +191,226 @@ export default function FSCalendar() {
     [openModal]
   );
 
-  const handleSelectEvent = useCallback(
-    (event: CalendarEvent) => {
+  const handleSelectEvent = React.useCallback(
+    (event: object, _: React.SyntheticEvent<HTMLElement>) => {
+      const calendarEvent = event as CalendarEvent; // Type assertion
       openModal({
-        view: <DetailsEvents event={event} />,
+        view: <DetailsEvents event={calendarEvent} />,
         isDismissible: true,
         isKeyboardDismissDisabled: true,
         size: 'xl',
       });
     },
     [openModal]
+  );
+
+  // Handles updating drive appointment
+  const mutateEvent = useMutation({
+    mutationKey: 'update-appointment',
+    mutationFn: (data: any) =>
+      trainingAppointmentsApi.updateDriveAppointment(data.id, data.payload),
+    onSuccess: (response) => {
+      const event = response.data;
+      setEvents((prev) =>
+        prev.map((e) =>
+          e.id === event.id
+            ? { ...e, start: parseISO(event.start), end: parseISO(event.end) }
+            : e
+        )
+      );
+      toast.success('Der Termin wurde aktualisiert.');
+    },
+    onError: (error) => {
+      if (isAxiosError(error) && error.status === 409) {
+        if (!error.response?.data?.success) {
+          sonner(
+            <AlertComponent
+              description={error.response?.data?.message ?? error.message}
+              title={'Nicht verfügbar'}
+              color="warning"
+            />,
+            {
+              closeButton: true,
+              style: {
+                backgroundColor: 'transparent',
+                padding: 0,
+                margin: 0,
+                borderColor: 'transparent',
+                boxShadow: 'none',
+                border: '0px',
+              },
+            }
+          );
+        } else {
+          sonner(
+            <AlertComponent
+              description={
+                'Der Termin überschneidet sich mit einem anderen Termin'
+              }
+              title={'Terminüberschneidung'}
+              color="danger"
+            />,
+            {
+              closeButton: true,
+              style: {
+                backgroundColor: 'transparent',
+                padding: 0,
+                margin: 0,
+                borderColor: 'transparent',
+                boxShadow: 'none',
+                border: '0px',
+              },
+            }
+          );
+        }
+      } else {
+        toast.error(
+          'Fehler beim Aktualisieren des Termins. Versuch es noch einmal.'
+        );
+      }
+    },
+  });
+
+  // Handle event change
+  const handleEventChange = React.useCallback(
+    async (props: EventInteractionArgs<any>) => {
+      try {
+        const { event, start, end }: any = props;
+
+        // Check if the new time conflicts with any existing event
+        const isOverlapping = events.some((e) => {
+          if (e.id === event.id) return false; // Skip the dragged event itself
+
+          return areIntervalsOverlapping(
+            { start: start, end: end },
+            { start: e.start, end: e.end },
+            { inclusive: false }
+          );
+        });
+
+        if (isOverlapping) {
+          return sonner(
+            <AlertComponent
+              description={`Der Termin überschneidet sich mit einem anderen Termin`}
+              title={'Terminüberschneidung'}
+              color="danger"
+            />,
+            {
+              closeButton: true,
+              style: {
+                backgroundColor: 'transparent',
+                padding: 0,
+                margin: 0,
+                borderColor: 'transparent',
+                boxShadow: 'none',
+                border: '0px',
+              },
+            }
+          );
+        }
+
+        if (isPast(start) || isPast(end)) {
+          sonner(
+            <AlertComponent
+              description={`Der Termin darf nicht in der Vergangenheit liegen.`}
+              title={'Vergangene Termine nicht zulässig'}
+              color="warning"
+            />,
+            {
+              closeButton: true,
+              style: {
+                backgroundColor: 'transparent',
+                padding: 0,
+                margin: 0,
+                borderColor: 'transparent',
+                boxShadow: 'none',
+                border: '0px',
+              },
+            }
+          );
+        } else {
+          if (!isEqual(start, event.start) || !isEqual(end, event.end)) {
+            if (differenceInMinutes(start, end) % 45 !== 0) {
+              return sonner(
+                <AlertComponent
+                  description="Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
+                  title={'Terminüberschneidung'}
+                  color="warning"
+                />,
+                {
+                  closeButton: true,
+                  style: {
+                    backgroundColor: 'transparent',
+                    padding: 0,
+                    margin: 0,
+                    borderColor: 'transparent',
+                    boxShadow: 'none',
+                    border: '0px',
+                  },
+                }
+              );
+            }
+            const data = {
+              id: event.id,
+              payload: {
+                start: formatISO(start),
+                end: formatISO(end),
+                instructor: event.instructorId,
+              },
+            };
+
+            const prevData = events;
+
+            showDialog({
+              title: 'Termin aktualisieren?',
+              description: `Der Termin wird geändert und beginnt am ${format(
+                start,
+                "d. MMMM yyyy 'um' HH:mm",
+                {
+                  locale: de,
+                }
+              )} Uhr und endet am ${format(end, "d. MMMM yyyy 'um' HH:mm", {
+                locale: de,
+              })} Uhr.`,
+              action: {
+                text: 'Aktualisieren',
+                onClick: async () => {
+                  try {
+                    // Optimistically update the UI
+                    await mutateEvent.mutateAsync(data);
+                  } catch (error) {
+                    setEvents(prevData);
+                    return;
+                  }
+                },
+                disabled: mutateEvent.isLoading,
+              },
+              cancel: {
+                text: 'Abbrechen',
+                disabled: mutateEvent.isLoading,
+                onClick: () => setEvents(prevData),
+              },
+            });
+
+            // Optimistically update UI
+            setEvents((prev) =>
+              prev.map((e) =>
+                e.id === data.id
+                  ? {
+                      ...e,
+                      start: parseISO(data.payload.start),
+                      end: parseISO(data.payload.end),
+                    }
+                  : e
+              )
+            );
+          }
+        }
+      } catch (error) {
+        toast.error('Bei der Anfrage ist etwas schief gegangen.');
+      }
+    },
+    [setEvents, events, mutateEvent]
   );
 
   const dayMap: Record<number, string> = {
@@ -273,7 +512,7 @@ export default function FSCalendar() {
         </div>
       )}
 
-      <Calendar
+      <DnDCalendar
         localizer={localizer}
         events={events}
         views={views}
@@ -281,18 +520,28 @@ export default function FSCalendar() {
         defaultView="week"
         timeslots={4}
         step={15}
-        startAccessor="start"
-        endAccessor="end"
+        startAccessor={(event: any) => new Date(event.start as string)} // Ensure it returns a Date
+        endAccessor={(event: any) => new Date(event.end as string)} // Ensure it returns a Date
         dayLayoutAlgorithm="no-overlap"
         onSelectEvent={handleSelectEvent}
         onSelectSlot={handleSelectSlot}
+        draggableAccessor={(e: any) => e.isDraggable}
+        resizableAccessor={(e: any) => e.isResizable}
+        resizable={true}
         selectable
         scrollToTime={scrollToTime}
-        className={cn('h-[650px] md:h-[1000px]', calendarToolbarClassName)}
+        className={cn(
+          'h-[650px] md:h-full md:max-h-[1100px] md:min-h-[1000px]',
+          calendarToolbarClassName
+        )}
         components={{
           timeSlotWrapper: TimeSlotWrapper,
-          event: EventItem,
+          event: (props) => (
+            <EventItem {...props} event={props.event as CalendarEvent} />
+          ),
         }}
+        onEventDrop={handleEventChange} // Enable drag-and-drop
+        onEventResize={handleEventChange}
         messages={messages}
         onSelecting={onSelecting}
       />
