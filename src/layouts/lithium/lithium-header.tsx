@@ -80,9 +80,9 @@ function HeaderMenuRight() {
           <PiBellSimpleRingingDuotone className="h-6 w-auto" />
           <Badge
             renderAsDot
-            color="warning"
+            color="DEFAULT"
             enableOutlineRing
-            className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
+            className="absolute right-1 top-2.5 hidden -translate-x-1 -translate-y-1/4"
           />
         </ActionIcon>
       </NotificationDropdown>

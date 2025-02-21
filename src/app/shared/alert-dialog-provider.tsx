@@ -57,6 +57,8 @@ export const AlertDialogProvider: React.FC<AlertDialogProviderProps> = ({
               <AlertDialogCancel
                 disabled={dialogOptions.cancel.disabled}
                 onClick={dialogOptions.cancel.onClick}
+                size={dialogOptions.cancel.size}
+                variant={dialogOptions.cancel.variant}
               >
                 {dialogOptions.cancel.text}
               </AlertDialogCancel>
@@ -65,6 +67,9 @@ export const AlertDialogProvider: React.FC<AlertDialogProviderProps> = ({
               <AlertDialogAction
                 disabled={dialogOptions.action.disabled}
                 onClick={dialogOptions.action.onClick}
+                color="warning"
+                size={dialogOptions.action.size}
+                variant={dialogOptions.action.variant}
               >
                 {dialogOptions.action.text}
               </AlertDialogAction>

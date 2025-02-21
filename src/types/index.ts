@@ -100,4 +100,6 @@ export interface CalendarEvent {
   vehicles?: string[];
   isDraggable?: boolean;
   instructorId?: string;
+  instructor?: string;
+  student?: string;
 }
