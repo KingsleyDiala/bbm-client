@@ -4,8 +4,32 @@ export interface AlertDialogOptions {
   type?: 'info' | 'warning' | 'error' | 'success';
   title?: string;
   description?: string;
-  cancel?: { text: string; onClick?: () => void; disabled?: boolean };
-  action?: { text: string; onClick?: () => void; disabled?: boolean };
+  cancel?: {
+    text: string;
+    onClick?: () => void;
+    disabled?: boolean;
+    variant?:
+      | 'default'
+      | 'destructive'
+      | 'outline'
+      | 'secondary'
+      | 'ghost'
+      | 'link';
+    size?: 'default' | 'sm' | 'lg' | 'icon';
+  };
+  action?: {
+    text: string;
+    onClick?: () => void;
+    disabled?: boolean;
+    variant?:
+      | 'default'
+      | 'destructive'
+      | 'outline'
+      | 'secondary'
+      | 'ghost'
+      | 'link';
+    size?: 'default' | 'sm' | 'lg' | 'icon';
+  };
 }
 
 interface AlertDialogContextProps {

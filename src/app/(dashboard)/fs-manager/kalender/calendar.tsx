@@ -4,7 +4,7 @@ import type { CalendarEvent } from '@/types';
 import dayjs from 'dayjs';
 import React, { useCallback, useMemo } from 'react';
 import { Calendar, dayjsLocalizer } from 'react-big-calendar';
-import DetailsEvents from '@/app/shared/event-calendar/details-event';
+import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
 import { useMutation, useQuery } from 'react-query';
@@ -115,6 +115,10 @@ export default function FSCalendar() {
               isFuture(parseISO(appointment.end)),
             ...(appointment.instructor_id && {
               instructorId: appointment.instructor_id,
+              student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+              ...(appointment.instructor && {
+                instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
+              }),
             }),
           };
         });
@@ -195,10 +199,10 @@ export default function FSCalendar() {
     (event: object, _: React.SyntheticEvent<HTMLElement>) => {
       const calendarEvent = event as CalendarEvent; // Type assertion
       openModal({
-        view: <DetailsEvents event={calendarEvent} />,
+        view: <DetailsEvents closeModal={closeModal} event={calendarEvent} />,
         isDismissible: true,
         isKeyboardDismissDisabled: true,
-        size: 'xl',
+        size: '2xl',
       });
     },
     [openModal]
@@ -520,6 +524,7 @@ export default function FSCalendar() {
         defaultView="week"
         timeslots={4}
         step={15}
+        culture={'de'}
         startAccessor={(event: any) => new Date(event.start as string)} // Ensure it returns a Date
         endAccessor={(event: any) => new Date(event.end as string)} // Ensure it returns a Date
         dayLayoutAlgorithm="no-overlap"

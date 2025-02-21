@@ -1,7 +1,8 @@
 import { CalendarEvent } from '@/types';
 import React from 'react';
 import { eventColors } from '../constants';
-import dayjs from 'dayjs';
+import { format } from 'date-fns';
+import { de } from 'date-fns/locale';
 
 interface EventItemProps {
   event: CalendarEvent;
@@ -18,14 +19,11 @@ const EventItem: React.FC<EventItemProps> = (props) => {
         {props.event.title}
       </p>
       {props.event.start && props.event.end && (
-        <p className="text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900">{`${dayjs(
-          new Date(props.event.start),
-          {
-            locale: 'de',
-          }
-        ).format('HH:mm')} - ${dayjs(new Date(props.event.end), {
-          locale: 'de',
-        }).format('HH:mm')} Uhr`}</p>
+        <p className="text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900">{`${format(
+          props.event.start,
+          "HH:mm 'Uhr'",
+          { locale: de }
+        )} - ${format(props.event.end, "HH:mm 'Uhr'", { locale: de })}`}</p>
       )}
       {props.event.participants && (
         <p className="text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900">
