@@ -24,6 +24,7 @@ import useStudentStore from 'store/fs-manager/students';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { format } from 'date-fns';
 import toISODateFormat from '@/utils/to-iso-date-format';
+import studentApi from '@/data/api/fs-manager/students-api';
 
 export const appointmentDataSchema = z.object({
   date: z.date().refine((value) => value !== null, 'Please select a date'),
@@ -90,10 +91,12 @@ const DriveView: React.FC<ViewProps> = () => {
         email_invoice: data.email_invoice,
         class: student?.classes?.[0].id as string, // TODO: Fix this in the instance where student has multiple class
       };
-      const updatedStudent =
-        await trainingAppointmentsApi.createNewDriveAppointment(payload);
-      // Push updated student to store
-      studentStore.updateStudent(updatedStudent?.data);
+
+      await trainingAppointmentsApi.createNewDriveAppointment(payload);
+
+      const students = await studentApi.getAll();
+
+      studentStore.setStudents(students.data);
       // Force refetch
       refetchAppointments();
       // Display success message

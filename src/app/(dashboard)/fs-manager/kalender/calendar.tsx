@@ -10,7 +10,6 @@ import cn from '@/utils/class-names';
 import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
-import { formatTime } from '@/utils/format-time';
 import toast from 'react-hot-toast';
 import { Loader } from '@/components/ui/loader';
 import { navigate, views as viewsText } from './constants';
@@ -99,9 +98,10 @@ export default function FSCalendar() {
             id: appointment.id,
             description: `${appointment.type} mit ${
               appointment.student.first_name
-            } ${appointment.student.last_name} um ${
-              formatTime(new Date(appointment.start)).timeString
-            } Uhr.`,
+            } ${appointment.student.last_name} um ${format(
+              parseISO(appointment.start),
+              'HH:mm'
+            )} Uhr.`,
             type: appointment.type,
             participants: [
               `${appointment.student.first_name} ${appointment.student.last_name}`,
@@ -118,6 +118,15 @@ export default function FSCalendar() {
               student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
               ...(appointment.instructor && {
                 instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
+              }),
+              email_invoice: appointment.email_invoice,
+              ...(appointment.vehicle_id && {
+                vehicle_id: appointment.vehicle_id,
+              }),
+              student_id: appointment.student_id,
+              created_at: parseISO(appointment.created_at as string),
+              ...(appointment.updated_at && {
+                updated_at: parseISO(appointment.updated_at),
               }),
             }),
           };
@@ -205,7 +214,7 @@ export default function FSCalendar() {
         size: '2xl',
       });
     },
-    [openModal]
+    [openModal, events]
   );
 
   // Handles updating drive appointment

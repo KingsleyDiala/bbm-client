@@ -23,6 +23,7 @@ interface UserSelectorComponentProps {
   onBlur?: ((e: React.FocusEvent<Element, Element>) => void) | undefined;
   label?: string;
   errorMessage?: string;
+  isDisabled?: boolean;
 }
 const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -43,6 +44,7 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
 
   return (
     <Select
+      isDisabled={props.isDisabled}
       errorMessage={props.errorMessage}
       onOpenChange={setIsOpen}
       onBlur={props.onBlur}

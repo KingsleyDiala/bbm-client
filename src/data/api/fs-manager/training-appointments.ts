@@ -4,7 +4,6 @@ import type { AxiosResponse } from 'axios';
 import {
   DrivingAppointmentTypes,
   TrainingTestAppointmentStatus,
-  TStudent,
   TTrainingAppointment,
 } from 'store/fs-manager/types';
 
@@ -34,7 +33,7 @@ export type CreateDriveAppointment = {
   student: string; // Required: Student ID
   notes?: string; // Optional: Notes about the appointment
   payments?: string[];
-  class: string;
+  class?: string;
   units: number;
   email_invoice: boolean;
   end?: string;
@@ -70,7 +69,7 @@ export const trainingAppointmentsApi = {
   // Create a new training appointment
   createNewDriveAppointment: (
     data: CreateDriveAppointment
-  ): Promise<AxiosResponse<TStudent>> =>
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
     api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical`,
       data
