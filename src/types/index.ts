@@ -99,7 +99,14 @@ export interface CalendarEvent {
   participants?: string[];
   vehicles?: string[];
   isDraggable?: boolean;
+  isResizable?: boolean;
   instructorId?: string;
   instructor?: string;
   student?: string;
+  student_id?: string;
+  vehicle_id?: string;
+  email_invoice?: boolean;
+  units?: number;
+  created_at?: Date;
+  updated_at?: Date;
 }

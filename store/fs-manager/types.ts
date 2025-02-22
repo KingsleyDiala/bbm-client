@@ -153,10 +153,11 @@ export type TTrainingAppointment = {
   status: string;
   price?: number | null;
   instructor_id?: string | null;
-  created_at?: Date | null;
-  deleted_at?: Date | null;
+  created_at?: string | null;
+  deleted_at?: string | null;
   student_id: string;
-  archived_at?: Date | null;
+  archived_at?: string | null;
+  updated_at?: string | undefined;
   vehicle_id?: string | null;
   class_id?: string | null;
   notes?: string | null;

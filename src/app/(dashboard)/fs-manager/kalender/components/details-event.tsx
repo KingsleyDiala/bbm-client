@@ -4,13 +4,13 @@ import { ActionIcon, Button, Text, Title } from 'rizzui';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import cn from '@/utils/class-names';
 import useEventCalendar from '@/hooks/use-event-calendar';
-import EventForm from '@/app/shared/event-calendar/event-form';
-import { format } from 'date-fns';
+import { format, isEqual, isFuture } from 'date-fns';
 import de from 'date-fns/locale/de';
 import { IoCarSportOutline } from 'react-icons/io5';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { AiOutlineUser } from 'react-icons/ai';
 import { useAlertDialog } from '@/hooks/use-alert-dialog';
+import NewAppointmentView from './create-appointment';
 
 function DetailsEvents({
   event,
@@ -20,15 +20,27 @@ function DetailsEvents({
   closeModal: () => void;
 }) {
   const { deleteEvent } = useEventCalendar();
-  const { openModal } = useCustomModal();
+  const { openModal, closeModal } = useCustomModal();
   const { showDialog } = useAlertDialog();
 
+  const isInFuture = isFuture(event.start);
+
   function handleEditModal() {
-    props.closeModal(),
+    if (isInFuture && event.instructorId) {
+      props.closeModal();
       openModal({
-        view: <EventForm event={event} />,
-        size: '2xl',
+        view: (
+          <NewAppointmentView
+            startDate={event.start}
+            endDate={event.end}
+            selectedInstructor={event.instructorId}
+            onClose={closeModal}
+            appointment={event}
+          />
+        ),
+        size: '3xl',
       });
+    }
   }
 
   function handleDelete(eventID: string) {
@@ -128,21 +140,57 @@ function DetailsEvents({
               </span>
             </li>
           )}
+          {event.created_at && (
+            <li className="flex gap-2">
+              <MdOutlineCalendarMonth className="h-5 w-5" />
+              <span>Erstellt am:</span>
+              <span className="font-medium text-gray-1000">
+                {format(event.created_at, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
+                  locale: de,
+                })}
+              </span>
+            </li>
+          )}
+          {event.updated_at &&
+            event.created_at &&
+            !isEqual(event.created_at, event.updated_at) && (
+              <li className="flex gap-2">
+                <MdOutlineCalendarMonth className="h-5 w-5" />
+                <span>Aktualisiert am:</span>
+                <span className="font-medium text-gray-1000">
+                  {format(event.updated_at, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
+                    locale: de,
+                  })}
+                </span>
+              </li>
+            )}
         </ul>
-        <div className={cn('mt-5 grid grid-cols-2 gap-4 pt-5 ')}>
+        <div
+          className={cn(
+            'mt-5 grid gap-4 pt-5 sm:grid-cols-2',
+            !isFuture(event.start) && 'items-end'
+          )}
+        >
           <Button
-            variant="outline"
+            variant={!isInFuture ? 'solid' : 'outline'}
             onClick={() => handleDelete(event.id as string)}
-            className="border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white"
+            className={cn(
+              ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white',
+              !isInFuture &&
+                'bg-danger text-white hover:!bg-danger-600 sm:col-start-2'
+            )}
           >
             Löschen
           </Button>
-          <Button
-            className="bg-primary text-white hover:bg-primary-dark "
-            onClick={handleEditModal}
-          >
-            Bearbeiten
-          </Button>
+          {isInFuture && (
+            <Button
+              disabled={!isInFuture}
+              className="bg-primary text-white hover:bg-primary-dark "
+              onClick={handleEditModal}
+            >
+              Bearbeiten
+            </Button>
+          )}
         </div>
       </div>
     </div>

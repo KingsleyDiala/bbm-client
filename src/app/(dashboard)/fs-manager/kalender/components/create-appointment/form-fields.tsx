@@ -38,6 +38,7 @@ interface SelectFieldsProps {
   start: Date;
   end: Date;
   instructorId: string;
+  isUpdate: boolean;
 }
 export default function FormFields(props: SelectFieldsProps) {
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
@@ -56,6 +57,7 @@ export default function FormFields(props: SelectFieldsProps) {
 
   const start = watch('start');
   const end = watch('end');
+  const drive = watch('type');
 
   React.useEffect(() => {
     if (!start || !end) return;
@@ -123,7 +125,7 @@ export default function FormFields(props: SelectFieldsProps) {
         : [];
       return options;
     }
-  }, [props.start, props.end, props.instructorId]);
+  }, [props.start, props.end, props.instructorId, selectedStart, selectedEnd]);
 
   const instructorOptions = React.useMemo(() => {
     const instructors = instructorStore.instructors;
@@ -210,6 +212,7 @@ export default function FormFields(props: SelectFieldsProps) {
           render={({ field: { onChange, value, onBlur } }) => {
             return (
               <UserSelectorComponent
+                isDisabled={true}
                 onBlur={onBlur}
                 options={instructorOptions}
                 value={value}
@@ -236,7 +239,7 @@ export default function FormFields(props: SelectFieldsProps) {
               value={value}
               onChange={onChange}
               label="Fahrt *"
-              selectedKeys={value}
+              selectedKeys={[value]}
               errorMessage={errors?.type?.message as string}
             />
           );
@@ -252,9 +255,11 @@ export default function FormFields(props: SelectFieldsProps) {
               emptyMessage="Für die ausgewählten Termine sind keine Fahrzeuge verfügbar."
               returnType="string"
               name="vehicle"
+              isDisabled={drive === DrivingAppointmentTypes.SimulatorSession}
               onBlur={onBlur}
               options={availableVehicles ?? []}
               disabledKeys={unavailableVehicle}
+              selectedKeys={[value]}
               value={value}
               onChange={(e) => {
                 onChange(e);
@@ -326,25 +331,27 @@ export default function FormFields(props: SelectFieldsProps) {
           />
         )}
       />
-      <div className="col-span-full mt-2 w-fit">
-        <Controller
-          name="email_invoice"
-          render={({ field: { value, onChange } }) => (
-            <div className="ml-2 flex items-center gap-3">
-              <CheckboxComponent
-                checked={value}
-                value={value}
-                onChange={onChange}
-                size="lg"
-              />
-              <span className=" flex items-center gap-1">
-                Rechnung per E-Mail senden
-                <PiEnvelopeSimple className="h-4 w-4" />
-              </span>
-            </div>
-          )}
-        />
-      </div>
+      {!props.isUpdate && (
+        <div className="col-span-full mt-2 w-fit">
+          <Controller
+            name="email_invoice"
+            render={({ field: { value, onChange } }) => (
+              <div className="ml-2 flex items-center gap-3">
+                <CheckboxComponent
+                  checked={value}
+                  value={value}
+                  onChange={onChange}
+                  size="lg"
+                />
+                <span className=" flex items-center gap-1">
+                  Rechnung per E-Mail senden
+                  <PiEnvelopeSimple className="h-4 w-4" />
+                </span>
+              </div>
+            )}
+          />
+        </div>
+      )}
     </div>
   );
 }
