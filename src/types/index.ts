@@ -109,4 +109,5 @@ export interface CalendarEvent {
   units?: number;
   created_at?: Date;
   updated_at?: Date;
+  status?: string;
 }
