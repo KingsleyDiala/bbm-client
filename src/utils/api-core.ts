@@ -1,22 +1,22 @@
 import axios from 'axios';
 
 // Content types
-axios.defaults.headers.post['Content-Type'] =
-  'application/json';
-  // Remove default Content-Type header
+axios.defaults.headers.post['Content-Type'] = 'application/json';
+// Remove default Content-Type header
 delete axios.defaults.headers.post['Content-Type'];
-  // Set content type for JSON requests
+// Set content type for JSON requests
 axios.defaults.headers['Content-Type'] = 'application/json';
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL as string;
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
-axios.defaults.headers.common['Access-Control-Allow-Methods'] = 'GET,PUT,POST,DELETE,PATCH,OPTIONS';
-axios.defaults.headers.common['Access-Control-Allow-Headers'] = 'Origin, X-Requested-With, Content-Type, Accept, Authorization';
+axios.defaults.headers.common['Access-Control-Allow-Methods'] =
+  'GET,PUT,POST,DELETE,PATCH,OPTIONS';
+axios.defaults.headers.common['Access-Control-Allow-Headers'] =
+  'Origin, X-Requested-With, Content-Type, Accept, Authorization';
 axios.defaults.headers.common['Access-Control-Allow-Credentials'] = 'true';
 
 // Confidential
 const AUTH_SESSION_KEY = process.env.NEXTAUTH_SECRET as string;
-
 
 // Sets the Authorization
 const setAuthorization = (token: string | null) => {
@@ -113,8 +113,8 @@ class ApiCore {
   };
 
   // Delete resource
-  delete = (url: string) => {
-    return axios.delete(url);
+  delete = (url: string, data?: any) => {
+    return axios.delete(url, { data: data });
   };
 
   // Create new data with file

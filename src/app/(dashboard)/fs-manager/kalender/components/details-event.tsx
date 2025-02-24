@@ -11,6 +11,9 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { AiOutlineUser } from 'react-icons/ai';
 import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import NewAppointmentView from './create-appointment';
+import { useMutation } from 'react-query';
+import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
+import toast from 'react-hot-toast';
 
 function DetailsEvents({
   event,
@@ -22,6 +25,12 @@ function DetailsEvents({
   const { deleteEvent } = useEventCalendar();
   const { openModal, closeModal } = useCustomModal();
   const { showDialog } = useAlertDialog();
+
+  // Delete event mutation
+  const deleteMutation = useMutation({
+    mutationKey: 'delete-appointment',
+    mutationFn: trainingAppointmentsApi.delete,
+  });
 
   const isInFuture = isFuture(event.start);
 
@@ -49,12 +58,22 @@ function DetailsEvents({
       description: `Diese Aktion kann nicht rückgängig gemacht werden. Bist du sicher, dass du diesen Termin löschen möchtest?`,
       action: {
         text: 'Löschen',
+        disabled: deleteMutation.isLoading,
         onClick: async () => {
-          deleteEvent(eventID);
+          try {
+            await deleteMutation.mutateAsync(Number(event.id));
+            deleteEvent(eventID);
+            toast.success('Erfolgreich gelöscht');
+          } catch (error) {
+            toast.error(
+              'Fehler beim Löschen des Termins. Versuch es noch einmal.'
+            );
+          }
         },
         variant: 'destructive',
       },
       cancel: {
+        disabled: deleteMutation.isLoading,
         text: 'Abbrechen',
       },
     });

@@ -21,11 +21,9 @@ const CreateUpdateClassModalView = dynamic(
 
 export default function ClassesView() {
   const { openModal } = useModal();
-  const [shouldOpenCreateModal, setShouldOpenCreateModal] =
-    useState<boolean>(false);
-  const [shouldOpenEditModal, setShouldOpenEditModal] =
-    useState<boolean>(false);
-  const [id, setId] = useState<string>('');
+  const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
+  const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
+  const [id, setId] = useState('');
   const store = useClassStore();
   const params = useParams();
   const pathname = usePathname();
@@ -40,17 +38,18 @@ export default function ClassesView() {
       toast.error('Fehler beim Laden der Klassendaten!');
     },
     refetchOnWindowFocus: true,
-    // Retry failed requests up to 3 times with exponential delay
     retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
   });
 
+  // Update id when params change
   useEffect(() => {
     if (params['id']) {
       setId(params['id'][0]);
     }
-  }, [params, pathname]);
+  }, [params, pathname]); // Added pathname as a dependency
 
+  // Check route and set modal states
   useEffect(() => {
     if (pathname === routes.fsManager.stammdaten.classes.create) {
       setShouldOpenCreateModal(true);
@@ -63,8 +62,9 @@ export default function ClassesView() {
     } else {
       setShouldOpenEditModal(false);
     }
-  }, [id]);
+  }, [id, pathname]); // Added id and pathname as dependencies
 
+  // Open modals based on state
   useEffect(() => {
     if (shouldOpenCreateModal) {
       openModal({ view: <CreateUpdateClassModalView /> });
@@ -75,7 +75,7 @@ export default function ClassesView() {
         openModal({ view: <CreateUpdateClassModalView class={classData} /> });
       }
     }
-  }, [shouldOpenCreateModal, shouldOpenEditModal, params, store.classes]);
+  }, [shouldOpenCreateModal, shouldOpenEditModal, id, openModal, store]); // Added id, openModal, and store
 
   return (
     <div className="@container">

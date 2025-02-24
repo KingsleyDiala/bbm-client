@@ -1,9 +1,8 @@
 'use client';
 
 import type { CalendarEvent } from '@/types';
-import dayjs from 'dayjs';
 import React, { useCallback, useMemo } from 'react';
-import { Calendar, dayjsLocalizer } from 'react-big-calendar';
+import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
@@ -21,11 +20,13 @@ import {
   differenceInMinutes,
   format,
   formatISO,
+  getDay,
   isAfter,
   isEqual,
   isFuture,
   isPast,
   parseISO,
+  startOfWeek,
 } from 'date-fns';
 import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import { de } from 'date-fns/locale';
@@ -37,6 +38,7 @@ import { toast as sonner } from 'sonner';
 import AlertComponent from '@/components/ui/alert-component';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import { isAxiosError } from 'axios';
+import { parse } from 'path';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -59,8 +61,16 @@ const messages = {
   yesterday: viewsText.YESTERDAY,
 };
 
-dayjs.locale('de');
-const localizer = dayjsLocalizer(dayjs);
+// Configure the localizer
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales: {
+    de: de, // Add the locale(s) you want to support
+  },
+});
 
 // rbc-active -> black button active
 const calendarToolbarClassName =
@@ -457,7 +467,7 @@ export default function FSCalendar() {
         weekdayFormat: (date: Date, culture: any, localizer: any) =>
           localizer.format(date, 'dd', culture), // Short weekday (Mo, Di, Mi...)
         dayFormat: (date: Date, culture: any, localizer: any) =>
-          localizer.format(date, 'dd, D. MMM', culture), // "Montag, 5. Februar"
+          localizer.format(date, 'dd, d. MMM', culture), // "Montag, 5. Februar"
         timeGutterFormat: (date: Date, culture: any, localizer: any) =>
           localizer.format(date, 'HH:mm', culture), // "13:45"
       },
