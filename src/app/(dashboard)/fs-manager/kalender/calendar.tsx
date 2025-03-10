@@ -463,7 +463,7 @@ export default function FSCalendar() {
         8
       ),
       formats: {
-        dateFormat: 'D', // Day of the month
+        dateFormat: 'd', // Day of the month
         weekdayFormat: (date: Date, culture: any, localizer: any) =>
           localizer.format(date, 'dd', culture), // Short weekday (Mo, Di, Mi...)
         dayFormat: (date: Date, culture: any, localizer: any) =>

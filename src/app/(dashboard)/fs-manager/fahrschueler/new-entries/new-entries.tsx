@@ -24,10 +24,13 @@ const ANIMATION_VARIANTS = {
   },
 };
 
-const MODAL_SIZES: Record<string, 'sm' | 'DEFAULT' | 'lg' | 'xl' | 'full'> = {
+const MODAL_SIZES: Record<
+  string,
+  'sm' | 'DEFAULT' | 'lg' | 'xl' | 'full' | any
+> = {
   newStudentEntry: 'lg',
   newTestEntry: 'lg',
-  newDriveEntry: 'lg',
+  newDriveEntry: '1000px',
 };
 
 const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
@@ -83,9 +86,11 @@ const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
             <Modal
               isOpen={isOpen}
               onClose={safeBack}
-              overlayClassName="dark:bg-opacity-20 dark:bg-gray-50 dark:backdrop-blur-sm backdrop-blur-sm"
+              overlayClassName=" dark:bg-gray-50 dark:backdrop-blur-lg bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20"
               containerClassName="dark:bg-gray-100/90 overflow-hidden"
-              size={modalSize}
+              {...(modalSize.includes('px')
+                ? { customSize: modalSize }
+                : { size: modalSize })}
             >
               {renderActiveView}
             </Modal>

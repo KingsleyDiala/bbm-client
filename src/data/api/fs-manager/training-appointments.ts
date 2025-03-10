@@ -34,9 +34,9 @@ export type CreateDriveAppointment = {
   notes?: string; // Optional: Notes about the appointment
   payments?: string[];
   class?: string;
-  units: number;
+  units?: number;
   email_invoice: boolean;
-  end?: string;
+  end: string;
 };
 
 const api = new ApiCore();

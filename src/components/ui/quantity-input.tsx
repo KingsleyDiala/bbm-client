@@ -11,6 +11,7 @@ export default function QuantityInput({
   label,
   min = 1,
   onBlur,
+  isDisabled,
 }: {
   name?: string;
   label?: string;
@@ -19,6 +20,7 @@ export default function QuantityInput({
   defaultValue?: number;
   min?: number;
   onBlur?: React.FocusEventHandler<HTMLInputElement> | undefined;
+  isDisabled?: boolean;
 }) {
   const [value, setValue] = React.useState(defaultValue ?? 1);
 
@@ -51,6 +53,7 @@ export default function QuantityInput({
       type="number"
       min={min}
       name={name}
+      disabled={isDisabled}
       onBlur={onBlur}
       value={value}
       placeholder="1"
@@ -59,6 +62,7 @@ export default function QuantityInput({
         <>
           <ActionIcon
             title="Dekrement"
+            disabled={isDisabled}
             size="sm"
             variant="outline"
             className="scale-90 shadow-sm"
@@ -68,6 +72,7 @@ export default function QuantityInput({
           </ActionIcon>
           <ActionIcon
             title="Inkrement"
+            disabled={isDisabled}
             size="sm"
             variant="outline"
             className="scale-90 shadow-sm"

@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
-import type { TStudent } from 'store/fs-manager/types';
+import type { TInstructor, TStudent } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
@@ -40,6 +40,16 @@ const studentApiHelper = {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/delete`,
       ids
+    );
+    return response;
+  },
+  getInstructors: async (
+    id: string,
+    params?: Record<string, any>
+  ): Promise<AxiosResponse<TInstructor[]>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}/instructors`,
+      params
     );
     return response;
   },
