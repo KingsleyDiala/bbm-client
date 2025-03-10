@@ -24,23 +24,59 @@ interface UserSelectorComponentProps {
   label?: string;
   errorMessage?: string;
   isDisabled?: boolean;
+  disabledKeys?: string[];
 }
 const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
   const [isOpen, setIsOpen] = React.useState(false);
-  const selectedKeys: 'all' | Iterable<Key> | undefined = React.useMemo(() => {
-    if (props.options?.length && props.defaultSelectedKey) {
-      if (
-        typeof props.defaultSelectedKey === 'string' ||
-        typeof props.defaultSelectedKey === 'number'
-      ) {
-        return [props.defaultSelectedKey];
-      } else {
-        return props.defaultSelectedKey;
-      }
-    } else {
+  const selectedKeys: Key[] = React.useMemo(() => {
+    // If no options or no defaultSelectedKey, return empty array
+    if (!props.options?.length || !props.defaultSelectedKey) {
       return [];
     }
-  }, [props.defaultSelectedKey, props.options]);
+
+    // Helper to check if a key is disabled
+    const isDisabled = (key: Key) =>
+      props.disabledKeys?.includes(String(key)) || false;
+
+    // Handle single key (string or number)
+    if (
+      typeof props.defaultSelectedKey === 'string' ||
+      typeof props.defaultSelectedKey === 'number'
+    ) {
+      const key = props.defaultSelectedKey;
+      const isKeyPresent = props.options.some((option) => option.key === key);
+      // If key is present and not disabled, return it; otherwise, return []
+      return isKeyPresent && !isDisabled(key) ? [key] : [];
+    }
+
+    // Handle iterable (e.g., array of keys)
+    if (
+      props.options.length &&
+      Symbol.iterator in Object(props.defaultSelectedKey)
+    ) {
+      const defaultKeys = Array.from(props.defaultSelectedKey as Iterable<Key>);
+      // Filter to include only keys that exist in options and are not disabled
+      const existingKeys = defaultKeys.filter(
+        (key) =>
+          props.options?.some((option) => option.key === key) &&
+          !isDisabled(key)
+      );
+      return existingKeys; // Return only existing and non-disabled keys
+    }
+
+    // Fallback for unexpected cases
+    return [];
+  }, [props.defaultSelectedKey, props.options, props.disabledKeys]);
+
+  React.useEffect(() => {
+    if (props.disabledKeys && props.value && props.options) {
+      props.options?.forEach((option) => {
+        if (props.disabledKeys?.includes(option.id.toString())) {
+          props.onChange(undefined);
+        }
+      });
+    }
+  }, [props.disabledKeys, props.options]);
 
   return (
     <Select
@@ -49,6 +85,7 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
       onOpenChange={setIsOpen}
       onBlur={props.onBlur}
       label={props.label}
+      disabledKeys={props.disabledKeys}
       value={props.value}
       onChange={(value) => {
         if (value.target.value) {

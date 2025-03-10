@@ -244,7 +244,6 @@ export const getColumns = ({
           value={options[0]?.value}
           aria-label="Fahrschüler"
           className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[250px]`}
-          renderUser={true}
           placeholder={
             !options.length ? 'Noch nicht zugeordnet' : options[0].label
           }
