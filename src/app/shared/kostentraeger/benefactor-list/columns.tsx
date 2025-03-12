@@ -95,7 +95,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: TBenefactor) => (
       <div
         className={cn('inline-flex ps-2', { 'opacity-40': !!row.archived_at })}
@@ -142,7 +143,7 @@ export const getColumns = ({
     title: <HeaderCell title="Telefon" sortable={false} />,
     dataIndex: 'telephone',
     key: 'telephone',
-    width: 100,
+    width: 150,
     render: (value: string, row: TBenefactor) => (
       <Text
         className={cn('font-medium text-gray-700 dark:text-gray-600', {
@@ -189,7 +190,7 @@ export const getColumns = ({
     dataIndex: 'balance',
     onHeaderCell: () => onHeaderCellClick('balance'),
     key: 'balance',
-    width: 40,
+    width: 100,
     render: (value: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>
         {getBalanceBadge(value)}
@@ -200,7 +201,8 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 100,
+    width: 170,
+    fixed: 'right',
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (

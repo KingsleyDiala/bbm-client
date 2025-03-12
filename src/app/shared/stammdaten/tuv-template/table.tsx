@@ -133,9 +133,15 @@ const TuvTable = ({
   //   );
   // }
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div className={className}>
       <ControlledTable
+        scroll={{ x: columnMinWidth }}
         isLoading={isLoading || isDataLoading}
         data={tableData}
         // @ts-ignore

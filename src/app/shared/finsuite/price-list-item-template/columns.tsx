@@ -47,7 +47,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -63,7 +64,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('entry_type'),
     dataIndex: 'entry_type',
     key: 'id',
-    width: 150,
+    width: 230,
     render: (_: string, row: TPriceListItem) => (
       <div className="flex items-center gap-3">
         <MdOutlinePriceChange className="h-8 w-8 flex-shrink-0 overflow-hidden object-contain" />
@@ -86,7 +87,7 @@ export const getColumns = ({
     ),
     dataIndex: 'class',
     key: 'id',
-    width: 100,
+    width: 120,
     render: (_: any, row: TPriceListItem) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -105,7 +106,7 @@ export const getColumns = ({
     ),
     dataIndex: 'main_class_price',
     key: 'id',
-    width: 100,
+    width: 120,
     render: (main_class_price: number, row: TPriceListItem) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -124,7 +125,7 @@ export const getColumns = ({
     ),
     dataIndex: 'additional_class_price',
     key: 'id',
-    width: 100,
+    width: 120,
     render: (additional_class_price: number, row: TPriceListItem) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -144,7 +145,7 @@ export const getColumns = ({
     ),
     dataIndex: 'upgrade_price',
     key: 'id',
-    width: 100,
+    width: 120,
     render: (_: any, row: TPriceListItem) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -162,7 +163,7 @@ export const getColumns = ({
     ),
     dataIndex: 'tax_rate',
     key: 'id',
-    width: 100,
+    width: 120,
     render: (_: any, row: TPriceListItem) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -219,6 +220,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 120,
+    fixed: 'right',
     render: (_: string, row: TPriceListItem) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip

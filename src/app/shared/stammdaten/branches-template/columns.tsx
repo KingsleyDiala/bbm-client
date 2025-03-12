@@ -50,7 +50,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -94,7 +95,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('status'),
     dataIndex: 'is_active',
     key: 'id',
-    width: 200,
+    width: 150,
     render: (is_active: any) => {
       return (
         <div className={`${!is_active && 'opacity-40'}`}>
@@ -123,7 +124,7 @@ export const getColumns = ({
     ),
     dataIndex: 'address',
     key: 'id',
-    width: 400,
+    width: 230,
     render: (address: string, row: TBranch) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -142,7 +143,7 @@ export const getColumns = ({
     ),
     dataIndex: 'postcode',
     key: 'id',
-    width: 400,
+    width: 150,
     render: (postcode: string, row: TBranch) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -159,7 +160,7 @@ export const getColumns = ({
     ),
     dataIndex: 'city',
     key: 'id',
-    width: 400,
+    width: 200,
     render: (city: string, row: TBranch) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -174,9 +175,10 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Aktionen</span>}
+        title={<span className="whitespace-nowrap"></span>}
       />
     ),
+    fixed: 'right',
     dataIndex: 'action',
     key: 'action',
     width: 120,

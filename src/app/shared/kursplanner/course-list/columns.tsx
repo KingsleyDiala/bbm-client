@@ -86,7 +86,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: TTrainingCourse) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -213,7 +214,9 @@ export const getColumns = ({
           onChange={() => null}
           value={options[0]?.value}
           aria-label="Ausb. Klassen"
-          className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[150px]`}
+          className={`dark:opacity-80 ${
+            row.archived_at && 'opacity-40'
+          } w-[150px]`}
           placeholder={
             !options.length ? 'Noch nicht zugeordnet' : options[0].label
           }
@@ -227,7 +230,7 @@ export const getColumns = ({
     title: <HeaderCell title="Fahrschüler" />,
     dataIndex: 'students',
     key: 'students',
-    width: 250,
+    width: 280,
     render: (_: Date, row: TTrainingCourse) => {
       const options = row.students.map((x) => ({
         name: `${x.first_name} ${x.last_name}`,
@@ -243,7 +246,9 @@ export const getColumns = ({
           onChange={() => null}
           value={options[0]?.value}
           aria-label="Fahrschüler"
-          className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[250px]`}
+          className={`dark:opacity-80 ${
+            row.archived_at && 'opacity-40'
+          } w-[250px]`}
           placeholder={
             !options.length ? 'Noch nicht zugeordnet' : options[0].label
           }
@@ -257,14 +262,15 @@ export const getColumns = ({
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 120,
+    width: 150,
     render: (value: string) => getStatusBadge(value),
   },
   {
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 140,
+    width: 190,
+    fixed: 'right',
     render: (_: string, row: TTrainingCourse) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (

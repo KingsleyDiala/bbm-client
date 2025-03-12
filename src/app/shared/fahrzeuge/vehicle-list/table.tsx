@@ -235,10 +235,16 @@ export default function VehiclesTable() {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       <ControlledTable
         variant="modern"
+        scroll={{ x: columnMinWidth }}
         data={tableData}
         isLoading={isLoading}
         showLoadingText={true}

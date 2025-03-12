@@ -91,7 +91,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -212,7 +213,7 @@ export const getColumns = ({
     dataIndex: 'status',
     onHeaderCell: () => onHeaderCellClick('status'),
     key: 'status',
-    width: 100,
+    width: 150,
     render: (value: string, row: TTestPlan) => (
       <div className={`${row.archived_at && 'opacity-50'}`}>
         {getStatusBadge(
@@ -225,7 +226,8 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 100,
+    width: 140,
+    fixed: 'right',
     render: (_: string, row: TTestPlan) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {!row.archived_at && (

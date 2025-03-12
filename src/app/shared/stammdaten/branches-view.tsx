@@ -80,8 +80,8 @@ export default function BranchesView() {
     <div className="@container">
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Branches"
-        description="Manage your business branches"
+        title="Niederlassungen"
+        description="Geschäftsstellen verwalten"
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">

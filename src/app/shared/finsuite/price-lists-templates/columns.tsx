@@ -52,7 +52,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -68,7 +69,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('name'),
     dataIndex: 'name',
     key: 'id',
-    width: 150,
+    width: 220,
     render: (_: string, row: TPriceList) => (
       <div className="flex items-center gap-3">
         <MdPriceChange
@@ -94,7 +95,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('date'),
     dataIndex: 'created_at',
     key: 'created_at',
-    width: 120,
+    width: 150,
     hidden: 'date',
 
     render: (_: string, row: TPriceList) => (
@@ -126,7 +127,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('status'),
     dataIndex: 'archived_at',
     key: 'id',
-    width: 100,
+    width: 120,
     render: (archived_at: string) => {
       return (
         <>
@@ -155,7 +156,7 @@ export const getColumns = ({
     ),
     dataIndex: '_count',
     key: 'items',
-    width: 70,
+    width: 90,
     render: (_: any, row: TPriceList) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -172,7 +173,7 @@ export const getColumns = ({
     ),
     dataIndex: '_count',
     key: 'student',
-    width: 70,
+    width: 90,
     render: (_: any, row: TPriceList) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -187,7 +188,7 @@ export const getColumns = ({
     title: <HeaderCell title={<span className="whitespace-nowrap"></span>} />,
     dataIndex: '_count',
     key: 'id',
-    width: 20,
+    width: 50,
     render: (_: any, row: TPriceList) => {
       return row.is_standard ? (
         <span
@@ -213,7 +214,8 @@ export const getColumns = ({
     ),
     dataIndex: 'action',
     key: 'action',
-    width: 100,
+    width: 150,
+    fixed: 'right',
     render: (_: string, row: TPriceList) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip

@@ -14,7 +14,7 @@ import { routes } from '@/config/routes';
 
 const menuItems = [
   {
-    label: 'Branches',
+    label: 'Niederlassungen',
     value: routes.fsManager.stammdaten.branches.index,
   },
   {
@@ -22,7 +22,7 @@ const menuItems = [
     value: routes.fsManager.stammdaten.classes.index,
   },
   {
-    label: 'Payment Methods',
+    label: 'Zahlungsarten',
     value: routes.fsManager.stammdaten.paymentMethods.index,
   },
   {
