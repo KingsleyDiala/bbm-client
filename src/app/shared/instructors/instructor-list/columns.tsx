@@ -117,6 +117,7 @@ export const getColumns = ({
   ...props
 }: Columns) => [
   {
+    fixed: 'left',
     title: (
       <div className="ps-2">
         <Checkbox
@@ -129,7 +130,7 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
     render: (_: any, row: any) => {
       return (
         <div className="inline-flex ps-2">
@@ -314,10 +315,11 @@ export const getColumns = ({
     render: (value: string) => getStatusBadge(value),
   },
   {
+    fixed: 'right',
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 70,
+    width: 80,
     render: (_: string, row: TInstructor) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         <DropdownMenuComponent

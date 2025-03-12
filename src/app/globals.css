@@ -753,6 +753,36 @@ td.rc-table-cell-fix-right {
   @apply text-gray-700;
 }
 
+/* Style for left-pinned columns */
+.rc-table-cell-fix-left {
+  @apply !bg-transparent;
+}
+
+/* Style for right-pinned columns */
+.rc-table-cell-fix-right {
+  @apply !bg-transparent;
+}
+
+/* Target cells in left-pinned columns */
+td.rc-table-cell-fix-left {
+  @apply !bg-gray-0 dark:!bg-gray-50;
+}
+
+/* Target cells in right-pinned columns */
+td.rc-table-cell-fix-right {
+  @apply !bg-gray-0 dark:!bg-gray-50;
+}
+
+/* Target header cells in left-pinned columns */
+th.rc-table-cell-fix-left {
+  @apply !bg-gray-100;
+}
+
+/* Target header cells in right-pinned columns */
+th.rc-table-cell-fix-right {
+  @apply !bg-gray-100;
+}
+
 /*
 * All form inputs common css
 */

@@ -226,13 +226,18 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     );
   }
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div className={className}>
       <ControlledTable
         showSearch
         isLoading={isLoading}
         data={tableData}
-        scroll={{ x: 500, y: 600 }}
+        scroll={{ x: columnMinWidth, y: 600 }}
         // @ts-ignore
         columns={visibleColumns}
         showLoadingText

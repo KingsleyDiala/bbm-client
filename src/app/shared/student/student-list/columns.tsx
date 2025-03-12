@@ -152,7 +152,7 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
     render: (_: any, row: any) => {
       return (
         <div className="inline-flex ps-2">
@@ -164,6 +164,7 @@ export const getColumns = ({
         </div>
       );
     },
+    fixed: 'left',
   },
   {
     title: <HeaderCell title="Schüler ID" />,
@@ -340,7 +341,7 @@ export const getColumns = ({
     title: <HeaderCell title="Sehhilfe" />,
     dataIndex: 'visual_aid',
     key: 'visual_aid',
-    width: 50,
+    width: 80,
     hidden: true,
     render: (value: any) => {
       return (
@@ -351,10 +352,11 @@ export const getColumns = ({
     },
   },
   {
+    fixed: 'right',
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 70,
+    width: 80,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         <DropdownMenuComponent

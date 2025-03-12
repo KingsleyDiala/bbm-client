@@ -75,7 +75,7 @@ export default function ClassesView() {
         openModal({ view: <CreateUpdateClassModalView class={classData} /> });
       }
     }
-  }, [shouldOpenCreateModal, shouldOpenEditModal, id, openModal, store]); // Added id, openModal, and store
+  }, [shouldOpenCreateModal, shouldOpenEditModal, id, store]); // Added id, openModal, and store
 
   return (
     <div className="@container">

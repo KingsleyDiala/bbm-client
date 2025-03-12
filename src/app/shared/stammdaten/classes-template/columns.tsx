@@ -115,7 +115,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 50,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -200,12 +201,13 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Aktionen</span>}
+        title={<span className="whitespace-nowrap"></span>}
       />
     ),
     dataIndex: 'action',
     key: 'action',
-    width: 120,
+    width: 110,
+    fixed: 'right',
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip

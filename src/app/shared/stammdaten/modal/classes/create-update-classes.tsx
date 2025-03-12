@@ -18,6 +18,7 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 import SwitchComponent from '@/components/ui/switch-component';
 import Select from '@/components/ui/select-dropdown';
+import { useSafeBack } from '@/hooks/use-safe-back';
 
 interface AddClassModalViewProps {
   class?: TClass;
@@ -29,6 +30,7 @@ export default function CreateUpdateClassModalView(
   const [reset, setReset] = useState({});
   const store = useClassStore();
   const router = useRouter();
+  const safeBack = useSafeBack();
 
   const defaultValues = {
     name: props.class?.name ?? '',
@@ -113,13 +115,7 @@ export default function CreateUpdateClassModalView(
                 errors={errors}
               />
               <div className="mt-8 flex justify-end gap-3">
-                <Button
-                  className="w-auto"
-                  variant="outline"
-                  onClick={() =>
-                    router.push(routes.fsManager.stammdaten.classes.index)
-                  }
-                >
+                <Button className="w-auto" variant="outline" onClick={safeBack}>
                   Abbrechen
                 </Button>
                 <Button
