@@ -29,7 +29,7 @@ const MODAL_SIZES: Record<
   'sm' | 'DEFAULT' | 'lg' | 'xl' | 'full' | any
 > = {
   newStudentEntry: 'lg',
-  newTestEntry: 'lg',
+  newTestEntry: '800px',
   newDriveEntry: '1000px',
 };
 

@@ -4,11 +4,14 @@ import TimeSelector from './time-selector';
 import SimpleBar from 'simplebar-react';
 import { FieldError } from 'rizzui';
 import { useFormContext } from 'react-hook-form';
-import { TTestPlan } from 'store/fs-manager/test-store';
+import useTestPlanStore, { TTestPlan } from 'store/fs-manager/test-store';
 import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import { useParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
+import { useQuery } from 'react-query';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import cn from '@/utils/class-names';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
@@ -19,17 +22,39 @@ interface DateTimeFieldsProps {
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   const params = useParams();
   const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
+  const store = useTestPlanStore();
 
   const {
     formState: { errors },
     watch,
   } = useFormContext();
 
-  async function fetchAvailableTests(params?: any) {
-    try {
-      const plans = await testsPlanApi.getAvailablePlans(params);
-      return setTestPlans(plans.data);
-    } catch (error) {
+  async function fetchAvailableTests() {
+    return await testsPlanApi.getAvailablePlans({
+      student_id: params.id?.[0],
+    });
+  }
+
+  const queryExams = useQuery('available-exams', fetchAvailableTests, {
+    enabled: !!params.id?.[0],
+    refetchInterval: 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    onSuccess: (data) => {
+      // Update test at the store if tests exist
+      // Else add new test to store
+      data.data.forEach((test) => {
+        const storedTest = store.getTest(test.id);
+        if (!storedTest) {
+          store.addTest(test);
+        } else {
+          store.updateTest(test);
+        }
+      });
+      // Set test to be displayed
+      setTestPlans(data.data);
+    },
+    onError: (error) => {
       if (isAxiosError(error)) {
         toast.error(
           error.response?.data.message ??
@@ -39,12 +64,8 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
       } else {
         toast.error('Fehler beim Abrufen verfügbarer Termine.');
       }
-    }
-  }
-
-  React.useEffect(() => {
-    if (params.id?.[0]) fetchAvailableTests({ student_id: params.id?.[0] });
-  }, []);
+    },
+  });
 
   // Available dates for booking
   const availableDates: Date[] = React.useMemo(() => {
@@ -63,6 +84,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   return (
     <>
       <TestBookingCalendar
+        isLoading={queryExams.isLoading}
         value={props.selectedDate}
         onChange={props.setSelectedDate}
         availableDates={availableDates}
@@ -71,13 +93,23 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
         <h4 className="px-5 text-start text-base font-semibold text-gray-700 md:pt-5">
           Uhrzeit
         </h4>
-        <SimpleBar className="mb-5 h-[280px] w-full px-3">
-          <TimeSelector
-            availableTimes={availableDates}
-            selectedTime={props.selectedTime}
-            onSelect={props.setSelectedTime}
-            selectedDate={props.selectedDate}
-          />
+        <SimpleBar className={cn('mb-5 h-[280px] w-full px-3')}>
+          {queryExams.isLoading ? (
+            <div
+              className={cn(
+                'm-0 flex min-h-[240px] w-full items-center justify-center bg-transparent shadow-none dark:bg-gray-100'
+              )}
+            >
+              <LoadingSpinner />
+            </div>
+          ) : (
+            <TimeSelector
+              availableTimes={availableDates}
+              selectedTime={props.selectedTime}
+              onSelect={props.setSelectedTime}
+              selectedDate={props.selectedDate}
+            />
+          )}
         </SimpleBar>
         {errors.time && (
           <FieldError

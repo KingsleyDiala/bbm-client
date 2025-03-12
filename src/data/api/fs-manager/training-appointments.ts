@@ -9,7 +9,6 @@ import {
 
 export type TrainingAppointmentApiBody = {
   type: DrivingAppointmentTypes | TrainingTestType; // Appointment type (e.g., DrivingAppointmentType enum)
-  minutes?: string; // Optional: Duration in minutes as a string
   status?: TrainingTestAppointmentStatus; // Status of the appointment, defaulting to "ausstehend" ("pending")
   price?: number; // Optional: Price in decimal format
   test_info?: string; // Optional: Related test info ID (if any)

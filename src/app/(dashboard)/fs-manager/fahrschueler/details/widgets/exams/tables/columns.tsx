@@ -3,10 +3,10 @@
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
-import { formatDate } from '@/utils/format-date';
 import cn from '@/utils/class-names';
 import { TTrainingAppointment } from 'store/fs-manager/types';
-import { formatTime } from '@/utils/format-time';
+import { format, parseISO } from 'date-fns';
+import { de } from 'date-fns/locale';
 
 interface DateCellProps {
   date: Date;
@@ -21,15 +21,15 @@ function DateCell({
   date,
   className,
   dateClassName,
-  dateFormat = 'MMMM D, YYYY',
+  dateFormat = 'd. MMMM yyyy',
 }: DateCellProps) {
   return (
     <div className={cn(className, 'grid gap-1')}>
       <time
-        dateTime={formatDate(date, 'YYYY-MM-DD')}
+        dateTime={format(date, dateFormat, { locale: de })}
         className={cn('font-medium text-gray-700', dateClassName)}
       >
-        {formatDate(date, dateFormat)}
+        {format(date, dateFormat, { locale: de })}
       </time>
     </div>
   );
@@ -145,9 +145,9 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     dataIndex: 'start',
     key: 'start',
     width: 70,
-    render: (value: Date) => (
+    render: (value: string) => (
       <Text className="font-medium text-gray-700">
-        {formatTime(new Date(value)).timeString} Uhr
+        {format(parseISO(value), 'HH:mm')} Uhr
       </Text>
     ),
   },
@@ -163,10 +163,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     dataIndex: 'end',
     key: 'end',
     width: 70,
-    render: (value: Date) => {
+    render: (value: string) => {
       return (
         <Text className="font-medium text-gray-700">
-          {formatTime(new Date(value)).timeString} Uhr
+          {format(parseISO(value), 'HH:mm')} Uhr
         </Text>
       );
     },

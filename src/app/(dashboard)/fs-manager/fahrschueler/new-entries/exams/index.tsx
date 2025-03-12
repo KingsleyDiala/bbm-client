@@ -23,8 +23,8 @@ import { isAxiosError } from 'axios';
 import useInvalidateQuery from '@/hooks/use-invalidate-query';
 import { routes } from '@/config/routes';
 import { cleanObject } from '@/utils/clean-object';
-import toISODateFormat from '@/utils/to-iso-date-format';
 import combineDateAndTime from '@/utils/combine-date-time';
+import { toast as sonner } from 'sonner';
 
 export const appointmentDataSchema = z.object({
   date: z.date().refine((value) => value !== null, 'Please select a date'),
@@ -116,17 +116,18 @@ const ExamView: React.FC<ViewProps> = () => {
   }, [selectedTime]);
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
-    const dateTime = combineDateAndTime(
-      new Date(data.start_date),
-      new Date(data.time)
-    );
-
-    const selectedPlan = testPlanStore.tests.filter(
-      (t) => new Date(t.date).toString() === dateTime.toString()
-    );
     try {
+      const dateTime = combineDateAndTime(
+        new Date(data.start_date),
+        new Date(data.time)
+      );
+
+      const selectedPlan = testPlanStore.tests.filter(
+        (t) => t.date === data.time.toISOString()
+      );
+
       const payload: TrainingAppointmentApiBody = {
-        start: toISODateFormat(data.start_date),
+        start: dateTime.toISOString(),
         type: data.type,
         vehicle: data.vehicle,
         instructor: data.instructor,
@@ -135,16 +136,20 @@ const ExamView: React.FC<ViewProps> = () => {
         email_invoice: true, // TODO add a checkbox
         units: 1,
       };
+
       await trainingAppointmentsApi.create(cleanObject(payload));
       // Refetch appointments
       refetchAppointments();
       // Display success message
-      toast.success('Erfolgreich');
+      toast.success('Erfolgreich gebucht');
       // Push to details view
       navigate.push(routes.fsManager.fahrschueler.details(params.id[0]));
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
-        toast.error(error.response?.data.msg ?? error.message);
+        sonner.warning('Terminkonflikt', {
+          description: error.response?.data.message ?? error.message,
+          closeButton: true,
+        });
       } else {
         toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
         console.log(error);
