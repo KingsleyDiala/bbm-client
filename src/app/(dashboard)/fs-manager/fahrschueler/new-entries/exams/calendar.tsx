@@ -1,14 +1,16 @@
 import React from 'react';
-import { Calendar, DateValue } from "@heroui/react";
+import { Calendar, DateValue } from '@heroui/react';
 import { getLocalTimeZone, fromDate } from '@internationalized/date';
 import cn from '@/utils/class-names';
 import { I18nProvider } from '@react-aria/i18n';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 interface TestBookingCalendarProps {
   availableDates: Date[];
   value?: Date | null;
   onChange?: (value: Date | null) => void | null;
   errorMessage?: string;
+  isLoading?: boolean;
 }
 
 const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
@@ -52,6 +54,18 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
       props.onChange?.(null);
     }
   }, [value]);
+
+  if (props.isLoading) {
+    return (
+      <div
+        className={cn(
+          'relative m-0 flex h-[calc(100%)] w-[calc(100%)] !max-w-[calc(100%)] items-center justify-center overflow-y-hidden rounded-sm bg-transparent shadow-none dark:bg-gray-100'
+        )}
+      >
+        <LoadingSpinner />
+      </div>
+    );
+  }
 
   return (
     <I18nProvider locale="DE-de">

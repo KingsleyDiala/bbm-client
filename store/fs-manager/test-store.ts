@@ -30,7 +30,7 @@ export interface TestStateType {
   addTest: (test: TTestPlan) => void;
   removeTest: (id: string) => void;
   updateTest: (test: TTestPlan) => void;
-  getTest: (id: string) => TTestPlan | undefined | null;
+  getTest: (id: string) => TTestPlan | undefined;
 }
 
 const useTestPlanStore = create<TestStateType>((set) => ({
