@@ -763,6 +763,16 @@ td.rc-table-cell-fix-right {
   @apply !bg-transparent;
 }
 
+/* Disable drop shadow on the last left-pinned column */
+td.rc-table-cell-fix-left-last {
+  @apply !shadow-none;
+}
+
+/* Disable drop shadow on the first right-pinned column */
+td.rc-table-cell-fix-right-first {
+  @apply !shadow-none;
+}
+
 /* Target cells in left-pinned columns */
 td.rc-table-cell-fix-left {
   @apply !bg-gray-0 dark:!bg-gray-50;
@@ -775,12 +785,12 @@ td.rc-table-cell-fix-right {
 
 /* Target header cells in left-pinned columns */
 th.rc-table-cell-fix-left {
-  @apply !bg-gray-100;
+  @apply !bg-gray-100 !shadow-none;
 }
 
 /* Target header cells in right-pinned columns */
 th.rc-table-cell-fix-right {
-  @apply !bg-gray-100;
+  @apply !bg-gray-100 !shadow-none;
 }
 
 /*

@@ -116,7 +116,9 @@ export default function FSCalendar() {
             participants: [
               `${appointment.student.first_name} ${appointment.student.last_name}`,
             ],
-            vehicles: [`${appointment.vehicle?.name}`],
+            ...(appointment.vehicle && {
+              vehicles: [`${appointment.vehicle?.name}`],
+            }),
             isDraggable:
               isFuture(parseISO(appointment.start)) &&
               isFuture(parseISO(appointment.end)),

@@ -17,6 +17,10 @@ const menuItems = [
     label: 'Preisliste',
     value: routes.fsManager.finSuite.priceList.index,
   },
+  {
+    label: 'Ausbildungsdetails',
+    value: routes.fsManager.finSuite.trainingDetails.index,
+  },
 ];
 
 export default function FinSuitePageNavigation() {
