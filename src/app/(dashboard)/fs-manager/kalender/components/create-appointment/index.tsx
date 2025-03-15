@@ -107,6 +107,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         const payload = {
           start: data.start,
           end: data.end,
+
           type: data.type as DrivingAppointmentTypes,
           vehicle: data.vehicle,
           instructor: data.instructor,
@@ -155,7 +156,9 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           participants: [
             `${appointment.student.first_name} ${appointment.student.last_name}`,
           ],
-          vehicles: [`${appointment.vehicle?.name}`],
+          ...(appointment.vehicle && {
+            vehicles: [`${appointment.vehicle?.name}`],
+          }),
           isDraggable:
             isFuture(parseISO(appointment.start)) &&
             isFuture(parseISO(appointment.end)),
@@ -257,7 +260,9 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           participants: [
             `${appointment.student.first_name} ${appointment.student.last_name}`,
           ],
-          vehicles: [`${appointment.vehicle?.name}`],
+          ...(appointment.vehicle && {
+            vehicles: [`${appointment.vehicle?.name}`],
+          }),
           isDraggable:
             isFuture(parseISO(appointment.start)) &&
             isFuture(parseISO(appointment.end)),

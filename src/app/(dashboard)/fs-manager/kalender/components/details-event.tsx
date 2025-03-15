@@ -14,6 +14,7 @@ import NewAppointmentView from './create-appointment';
 import { useMutation } from 'react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import toast from 'react-hot-toast';
+import { TrainingTestAppointmentTypes } from 'store/fs-manager/types';
 
 function DetailsEvents({
   event,
@@ -195,21 +196,23 @@ function DetailsEvents({
             onClick={() => handleDelete(event.id as string)}
             className={cn(
               ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white',
-              !isInFuture &&
-                'bg-danger text-white hover:!bg-danger-600 sm:col-start-2'
+              !isInFuture ||
+                (event.type === TrainingTestAppointmentTypes.Practical &&
+                  'bg-danger text-white hover:!bg-danger-600 sm:col-start-2')
             )}
           >
             Löschen
           </Button>
-          {isInFuture && (
-            <Button
-              disabled={!isInFuture}
-              className="bg-primary text-white hover:bg-primary-dark "
-              onClick={handleEditModal}
-            >
-              Bearbeiten
-            </Button>
-          )}
+          {isInFuture &&
+            event.type !== TrainingTestAppointmentTypes.Practical && (
+              <Button
+                disabled={!isInFuture}
+                className="bg-primary text-white hover:bg-primary-dark "
+                onClick={handleEditModal}
+              >
+                Bearbeiten
+              </Button>
+            )}
         </div>
       </div>
     </div>
