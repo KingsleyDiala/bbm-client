@@ -45,6 +45,7 @@ export const eventColors: Record<
   [DrivingAppointmentTypes.MissedLesson]: 'bg-rose-600',
   [DrivingAppointmentTypes.Instruction]: 'bg-sky-600',
   [DrivingAppointmentTypes.SimulatorSession]: 'bg-lime-600',
+  [DrivingAppointmentTypes.ManualTraining]: 'bg-secondary-600',
 
   // TEST TYPES
   [TrainingTestType.Practical]: 'bg-violet-600',

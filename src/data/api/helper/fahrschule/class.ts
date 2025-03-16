@@ -8,6 +8,7 @@ import {
 } from 'store/fs-manager/types';
 import { TTrainingCourse } from './course';
 import { TVehicle } from './vehicle';
+import { TTrainingDetail } from './finSuite/training-details';
 
 const api = new ApiCore();
 
@@ -64,4 +65,5 @@ export type TClass = {
   courses: TTrainingCourse[];
   vehicles: TVehicle[];
   appointments: TTrainingAppointment[];
+  training_details: TTrainingDetail[];
 };

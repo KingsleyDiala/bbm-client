@@ -5,7 +5,7 @@ import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import TrainingDetailsTable from './training-details/table';
@@ -14,12 +14,8 @@ import trainingDetailApi from '@/data/api/fs-manager/finSuite/training-details';
 import useTrainingDetailsStore from 'store/fs-manager/finsuite/training-details-stroe';
 import toast from 'react-hot-toast';
 
-const PriceListFormModalView = dynamic(
-  () => import('./modal/price-lists/create-edit-price-list')
-);
-
-const PriceListItemFormModalView = dynamic(
-  () => import('./modal/price-lists/create-edit-price-list-item')
+const TrainingDetailsModalView = dynamic(
+  () => import('./modal/create-edit-training-details')
 );
 
 export default function TrainingDetailsView() {
@@ -29,11 +25,9 @@ export default function TrainingDetailsView() {
   const [shouldOpenEditModal, setShouldOpenEditModal] =
     useState<boolean>(false);
   const [id, setId] = useState<string>('');
-  const [openEditItemModal, setOpenEditItemModal] = useState<boolean>(false);
   const store = useTrainingDetailsStore();
   const params = useParams();
   const pathname = usePathname();
-  const router = useRouter();
 
   const trainingQuery = useQuery({
     queryKey: 'training-details',
@@ -72,22 +66,22 @@ export default function TrainingDetailsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <PriceListFormModalView /> });
+      openModal({ view: <TrainingDetailsModalView /> });
     }
     if (shouldOpenEditModal) {
-      // openModal({
-      //   view: <PriceListFormModalView priceList={priceList} />,
-      // });
+      const record = store.getTrainingDetail(id);
+      openModal({
+        view: <TrainingDetailsModalView trainingDetail={record} />,
+      });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
-  useEffect(() => {
-    if (openEditItemModal) {
-      openModal({
-        view: <PriceListItemFormModalView onClose={setOpenEditItemModal} />,
-      });
-    } else closeModal();
-  }, [openEditItemModal]);
+  const onCreateTrainingDetail = () => {
+    openModal({
+      view: <TrainingDetailsModalView onClose={closeModal} />,
+      size: 'xl',
+    });
+  };
 
   return (
     <div className="@container">
@@ -95,9 +89,7 @@ export default function TrainingDetailsView() {
         <Button
           type="button"
           className="bg-primary hover:bg-primary-dark dark:text-white"
-          onClick={() =>
-            router.push(routes.fsManager.finSuite.trainingDetails.create)
-          }
+          onClick={onCreateTrainingDetail}
         >
           <PiPlusBold className="me-1.5 h-4 w-4" />
           Detail anlegen
@@ -107,12 +99,12 @@ export default function TrainingDetailsView() {
         childrenWrapperClassName="gap-0 @lg:gap-0"
         title="Ausbildungsdetails"
         description="Übersicht über die Ausbildungsdetails, wobei jede Klasse als eigene Kategorie organisiert ist, die sowohl obligatorische als auch nicht obligatorische Stunden enthält. Schulungskategorien (Klassen) können kopiert und geändert werden, um die Dateneingabe zu rationalisieren, sodass nicht jedes Detail manuell neu erstellt werden muss."
-        descriptionClassName="max-w-[352px]"
+        descriptionClassName="max-w-[500px]"
         className="border-0 pb-20"
       >
         <TrainingDetailsTable
           className="mt-9 w-full @xs:col-span-full"
-          data={trainingQuery.data?.data ?? []}
+          data={store.trainingDetails}
           isLoading={trainingQuery.isLoading}
         />
       </HorizontalFormBlockWrapper>

@@ -8,25 +8,28 @@ import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-
-import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { useQueryClient } from 'react-query';
 import useTrainingDetailsStore from 'store/fs-manager/finsuite/training-details-stroe';
 import { TTrainingDetail } from '@/data/api/helper/fahrschule/finSuite/training-details';
+import trainingDetailApi from '@/data/api/fs-manager/finSuite/training-details';
+import { IFilterState } from '../../instructors/instructor-list/instructor-table';
+import FilterElement from './filter-element';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import TrainingDetailsFormModalView from '../modal/create-edit-training-details';
+import { useAlertDialog } from '@/hooks/use-alert-dialog';
 
 const TrainingDetailsTable = (props: {
   className?: string;
   data: TTrainingDetail[];
   isLoading?: boolean;
 }) => {
-  const router = useRouter();
   const store = useTrainingDetailsStore();
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(10);
   const priceLists = store.trainingDetails;
   const queryClient = useQueryClient();
+  const { openModal, closeModal } = useCustomModal();
+  const { showDialog } = useAlertDialog();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -34,36 +37,87 @@ const TrainingDetailsTable = (props: {
     },
   });
 
-  const onArchive = useCallback(async (id: number) => {
+  const filterState: IFilterState = {
+    status: {
+      type: 'array',
+      value: [],
+    },
+    class: { type: 'array', value: [] },
+    type: { type: 'array', value: [] },
+    instructor: { type: 'array', value: [] },
+  };
+
+  // Handles archiving record
+  const onArchive = useCallback(async (id: string) => {
     try {
-      const response = await priceListApi.update(id, {
-        archived_at: new Date(),
+      const response = await trainingDetailApi.update(id, {
+        archived_at: new Date().toISOString(),
       });
       queryClient.invalidateQueries(['training-details']);
       // @ts-ignore
       store.updateTrainingDetail(response.data);
-      toast.success('Preislist archiviert');
+      toast.success('Eintrag archiviert');
     } catch (error) {
-      toast.error('Fehler beim Löschen der Prüfung');
-      console.error(error);
+      toast.error('Fehler bei der Archivierung');
     }
   }, []);
-  const onEditItem = (id: number) => {
-    router.push(routes.fsManager.finSuite.priceList.update(id.toString()));
+
+  // Handle delete
+  const onDelete = useCallback(async (id: string) => {
+    showDialog({
+      title: 'Bist du dir sicher?',
+      description:
+        'Dieser Eintrag wird endgültig gelöscht. Bist du sicher, dass du fortfahren möchtest?',
+      action: {
+        text: 'Löschen',
+        onClick: () => onDeleteCallback(id),
+        variant: 'destructive',
+      },
+      cancel: { text: 'Abbrechen' },
+      type: 'warning',
+    });
+  }, []);
+
+  // Handle delete callback
+  const onDeleteCallback = useCallback(async (id: string) => {
+    try {
+      await trainingDetailApi.update(id, {
+        deleted_at: new Date().toISOString(),
+      });
+      store.removeTrainingDetail(id);
+      toast.success('Eintrag wurde erfolgreich gelöscht');
+    } catch (error) {
+      toast.error('Fehler beim Löschen');
+    }
+  }, []);
+
+  const onEditItem = (id: string) => {
+    // Get record from store
+    const record = store.getTrainingDetail(id);
+
+    // Only render if record is found
+    if (record) {
+      openModal({
+        view: (
+          <TrainingDetailsFormModalView
+            trainingDetail={record}
+            onClose={closeModal}
+          />
+        ),
+      });
+    }
   };
 
-  const onRestore = useCallback(async (id: number) => {
+  const onRestore = useCallback(async (id: string) => {
     try {
-      const response = await priceListApi.update(id, {
+      const response = await trainingDetailApi.update(id, {
         archived_at: null,
       });
       queryClient.invalidateQueries(['training-details']);
-      // @ts-ignore
       store.updateTrainingDetail(response.data);
-      toast.success('Preislist wiederhergestellt');
+      toast.success('Eintrag wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Löschen der Prüfung');
-      console.error(error);
+      toast.error('Fehler bei der Wiederherstellung');
     }
   }, []);
 
@@ -73,13 +127,6 @@ const TrainingDetailsTable = (props: {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      if (filters.showArchived?.value) {
-        if (!item.archived_at) return false;
-      } else if (item.archived_at) {
-        return false;
-      }
-
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -88,6 +135,32 @@ const TrainingDetailsTable = (props: {
             value && String(value).toLowerCase().includes(searchTermLower)
         );
         if (!itemMatchesSearch) return false;
+      }
+
+      // Filter by class
+      if (
+        filters?.class?.value?.length &&
+        filters.class.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.class?.value?.includes(item.class.id)) return false;
+      }
+
+      // Filter by type
+      if (
+        filters.type?.value?.length &&
+        filters.type.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.type.value.includes(item.type)) return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        const status = item.archived_at ? 'Archiviert' : 'Aktiv';
+
+        if (!filters.status.value?.includes(status)) return false;
       }
 
       // Add other filter conditions as needed
@@ -107,7 +180,13 @@ const TrainingDetailsTable = (props: {
     setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(props.data, pageSize, applyFilters);
+    searchTerm,
+    handleSearch,
+    filters,
+    updateFilter,
+    handleReset,
+    isFiltered,
+  } = useTable(props.data, pageSize, applyFilters, filterState);
 
   const columns = useMemo(
     () =>
@@ -121,6 +200,7 @@ const TrainingDetailsTable = (props: {
         onArchive,
         onEditItem,
         onRestore,
+        onDelete,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -133,7 +213,10 @@ const TrainingDetailsTable = (props: {
       handleSelectAll,
     ]
   );
-  const { visibleColumns } = useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'training-details-table-data'
+  );
 
   const selectedData = priceLists.filter((item) =>
     selectedRowKeys.includes(item.id.toString())
@@ -153,11 +236,14 @@ const TrainingDetailsTable = (props: {
       <ControlledTable
         isLoading={isLoading || props.isLoading}
         data={tableData}
-        scroll={{ x: minWidth, y: 600 }}
+        scroll={{ x: minWidth }}
         // @ts-ignore
         columns={visibleColumns}
         variant="modern"
         rowKey={(record) => record.id}
+        showLoadingText
+        showSearch
+        showHeader
         className="w-full text-sm"
         paginatorOptions={{
           pageSize,
@@ -166,12 +252,33 @@ const TrainingDetailsTable = (props: {
           current: currentPage,
           onChange: (page: number) => handlePaginate(page),
         }}
+        filterOptions={{
+          searchTerm,
+          onSearchClear: () => {
+            handleSearch('');
+          },
+          onSearchChange: (event) => {
+            handleSearch(event.target.value);
+          },
+          hasSearched: isFiltered,
+          columns,
+          checkedColumns,
+          setCheckedColumns,
+        }}
+        filterElement={
+          <FilterElement
+            isFiltered={isFiltered}
+            filters={filters}
+            updateFilter={updateFilter}
+            handleReset={handleReset}
+          />
+        }
         tableFooter={
           <TableFooter
             checkedItems={selectedRowKeys}
             handleDelete={(ids: string[]) => {
               setSelectedRowKeys([]);
-              ids.forEach((id) => onArchive(Number.parseInt(id)));
+              ids.forEach((id) => onArchive(id));
             }}
           >
             <Button
