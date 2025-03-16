@@ -1,6 +1,7 @@
 import { AxiosResponse } from 'axios';
 import {
   TTrainingDetail,
+  createTrainingDetailData,
   trainingDetailHelper,
 } from '../../helper/fahrschule/finSuite/training-details';
 
@@ -13,7 +14,9 @@ const getOne = (id: string): Promise<AxiosResponse<TTrainingDetail>> => {
   return trainingDetailHelper.getOne(id);
 };
 
-const create = (data: any): Promise<AxiosResponse<TTrainingDetail>> => {
+const create = (
+  data: createTrainingDetailData
+): Promise<AxiosResponse<TTrainingDetail | TTrainingDetail[]>> => {
   return trainingDetailHelper.create(data);
 };
 

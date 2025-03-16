@@ -146,4 +146,6 @@ export const messages = {
   invalidValue: 'Ungültiger Wert',
   required: 'Erforderlich',
   vehicleNotAvailable: 'Das Fahrzeug ist zu diesem Zeitpunkt nicht verfügbar.',
+  mandatoryHoursIsRequired: 'Pflichtstunden ist erforderlich',
+  minutesIsRequired: 'Minuten ist erforderlich',
 };

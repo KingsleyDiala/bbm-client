@@ -8,12 +8,12 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
-import { MdPriceChange } from 'react-icons/md';
-import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import AvatarCard from '@/components/ui/avatar-card';
 import { TTrainingDetail } from '@/data/api/helper/fahrschule/finSuite/training-details';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
+import { TbRoad } from 'react-icons/tb';
+import { PiTrash } from 'react-icons/pi';
 
 type Columns = {
   data: any[];
@@ -22,9 +22,10 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onArchive: (id: number) => void;
-  onEditItem: (id: number) => void;
-  onRestore: (id: number) => void;
+  onArchive: (id: string) => void;
+  onEditItem: (id: string) => void;
+  onRestore: (id: string) => void;
+  onDelete: (id: string) => void;
 };
 
 export const getColumns = ({
@@ -36,6 +37,7 @@ export const getColumns = ({
   onArchive,
   onEditItem,
   onRestore,
+  onDelete,
 }: Columns) => [
   {
     title: (
@@ -50,7 +52,7 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 60,
+    width: 40,
     fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
@@ -67,10 +69,10 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('type'),
     dataIndex: 'type',
     key: 'id',
-    width: 180,
+    width: 200,
     render: (_: string, row: TTrainingDetail) => (
       <div className="flex items-center gap-3">
-        <MdPriceChange
+        <TbRoad
           className={`h-8 w-8 flex-shrink-0 overflow-hidden object-contain ${
             row.archived_at && 'text-gray-400'
           }`}
@@ -89,14 +91,29 @@ export const getColumns = ({
     ),
   },
   {
-    title: (
-      <HeaderCell
-        title={<span className="whitespace-nowrap">Pflichtstunden</span>}
-      />
+    title: <HeaderCell title="Klasse" />,
+    onHeaderCell: () => onHeaderCellClick('class'),
+    dataIndex: 'class',
+    key: 'id',
+    width: 110,
+    render: (_: string, row: TTrainingDetail) => (
+      <div className="rtl:ml-0 rtl:mr-3">
+        <Title
+          as="h6"
+          className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        >
+          {row?.class.name}
+        </Title>
+      </div>
     ),
+  },
+  {
+    title: <HeaderCell title={'Pflichtstd.'} />,
     dataIndex: 'mandatory_hours',
-    key: 'mandatory_hours',
-    width: 90,
+    key: 'id',
+    width: 110,
     render: (_: any, row: TTrainingDetail) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
@@ -108,19 +125,35 @@ export const getColumns = ({
     ),
   },
   {
+    title: <HeaderCell title={'Min. pro Std.'} />,
+    dataIndex: 'mins_per_hour',
+    key: 'id',
+    width: 110,
+    render: (_: any, row: TTrainingDetail) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.mins_per_hour}
+      </span>
+    ),
+  },
+  {
     title: <HeaderCell title="Erstellt am" sortable />,
     onHeaderCell: () => onHeaderCellClick('created_at'),
     dataIndex: 'created_at',
     key: 'created_at',
-    width: 150,
+    width: 200,
     hidden: true,
-
     render: (_: string, row: TTrainingDetail) => (
       <AvatarCard
         className={`${row.archived_at && 'opacity-[0.6]'}`}
         src={<></>}
-        name={format(row.created_at, 'd.MM.yyyy', { locale: de })}
-        description={format(row.created_at, "HH:mm 'Uhr'", { locale: de })}
+        name={format(parseISO(row.created_at), 'd.MM.yyyy', { locale: de })}
+        description={format(parseISO(row.created_at), "HH:mm 'Uhr'", {
+          locale: de,
+        })}
       />
     ),
   },
@@ -153,33 +186,31 @@ export const getColumns = ({
   },
 
   {
-    title: (
-      <HeaderCell
-        className="ps-3"
-        title={<span className="whitespace-nowrap"></span>}
-      />
-    ),
+    title: <HeaderCell className="ps-3" title={''} />,
     dataIndex: 'action',
     key: 'action',
     width: 150,
     fixed: 'right',
-    render: (_: string, row: TPriceList) => (
+    render: (_: string, row: TTrainingDetail) => (
       <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => 'Bearbeiten'}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onEditItem(row.id)}
-            disabled={!!row.archived_at}
+        {!row.archived_at && (
+          <Tooltip
             size="sm"
-            variant="outline"
+            content={() => 'Bearbeiten'}
+            placement="top"
+            color="invert"
           >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              onClick={() => onEditItem(row.id)}
+              disabled={!!row.archived_at}
+              size="sm"
+              variant="outline"
+              className="hover:!border-primary hover:!text-primary"
+            >
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        )}
         <ActionPopover
           title={row.archived_at ? `wiederherstellen` : `archivieren`}
           description={
@@ -192,6 +223,21 @@ export const getColumns = ({
           }
           variant={row.archived_at ? 'restore' : 'archive'}
         />
+        <Tooltip
+          size="sm"
+          content={() => 'Löschen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDelete(row.id)}
+            size="sm"
+            variant="outline"
+            className="hover:!border-danger hover:!text-danger"
+          >
+            <PiTrash className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

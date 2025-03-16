@@ -5,20 +5,20 @@ export interface TrainingDetailStateType {
   trainingDetails: TTrainingDetail[];
   isLoading: boolean;
   error: string | null;
-  setTrainingDetailError: (error: string | null) => void;
+  setError: (error: string | null) => void;
   setIsLoading: (isLoading: boolean) => void;
   setTrainingDetails: (trainingDetails: TTrainingDetail[]) => void;
   addTrainingDetail: (trainingDetail: TTrainingDetail) => void;
   removeTrainingDetail: (id: string) => void;
   updateTrainingDetail: (trainingDetail: TTrainingDetail) => void;
-  getTrainingDetail: (id: string) => TTrainingDetail | undefined | null;
+  getTrainingDetail: (id: string) => TTrainingDetail | undefined;
 }
 
 const useTrainingDetailsStore = create<TrainingDetailStateType>((set) => ({
   trainingDetails: [],
   isLoading: false,
   error: null,
-  setTrainingDetailError: (error) => set({ error: error }),
+  setError: (error) => set({ error: error }),
   setIsLoading: (isLoading) => set({ isLoading: isLoading }),
   setTrainingDetails: (trainingDetails) => set({ trainingDetails }),
   addTrainingDetail: (trainingDetail) =>

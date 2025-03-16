@@ -4,6 +4,14 @@ import { TClass } from '../class';
 
 const api = new ApiCore();
 
+export interface createTrainingDetailData {
+  class_id: string;
+  mandatory_hours?: number;
+  type?: string;
+  duplicate_class_details?: boolean;
+  duplicate_class_id?: string;
+}
+
 export const trainingDetailHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TTrainingDetail[]>> => {
     const response = await api.get(
@@ -22,7 +30,9 @@ export const trainingDetailHelper = {
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TTrainingDetail>> => {
+  create: async (
+    data: createTrainingDetailData
+  ): Promise<AxiosResponse<TTrainingDetail>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
       data
@@ -54,8 +64,9 @@ export interface TTrainingDetail {
   class: TClass;
   type: string;
   mandatory_hours: number;
-  created_at: Date;
-  deleted_at: Date | null;
-  updated_at: Date;
-  archived_at: Date | null;
+  created_at: string;
+  deleted_at: string | null;
+  updated_at: string;
+  archived_at: string | null;
+  mins_per_hour: number;
 }
