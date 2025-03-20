@@ -97,8 +97,8 @@ export default function TrainingDetailsView() {
       </div>
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Ausbildungsdetails"
-        description="Übersicht über die Ausbildungsdetails, wobei jede Klasse als eigene Kategorie organisiert ist, die sowohl obligatorische als auch nicht obligatorische Stunden enthält. Schulungskategorien (Klassen) können kopiert und geändert werden, um die Dateneingabe zu rationalisieren, sodass nicht jedes Detail manuell neu erstellt werden muss."
+        title="Ausbildungsstunden"
+        description="Übersicht über die Ausbildungsstunden, wobei jede Klasse als eigene Kategorie organisiert ist, die sowohl obligatorische als auch nicht obligatorische Stunden enthält. Schulungskategorien (Klassen) können kopiert und geändert werden, um die Dateneingabe zu rationalisieren, sodass nicht jedes Detail manuell neu erstellt werden muss."
         descriptionClassName="max-w-[500px]"
         className="border-0 pb-20"
       >

@@ -18,7 +18,7 @@ const menuItems = [
     value: routes.fsManager.finSuite.priceList.index,
   },
   {
-    label: 'Ausbildungsdetails',
+    label: 'Ausbildungsstunden',
     value: routes.fsManager.finSuite.trainingDetails.index,
   },
 ];

@@ -40,7 +40,7 @@ export const routes = {
     erfassung: '/fs-manager/erfassung',
     dataSuite: '/fs-manager/datasuite',
     finSuite: {
-      index: '/fs-manager/finsuite/preisliste',
+      index: '/fs-manager/finsuite',
       priceList: {
         index: '/fs-manager/finsuite/preisliste',
         create: '/fs-manager/finsuite/preisliste/anlegen',
