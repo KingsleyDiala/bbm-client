@@ -43,6 +43,7 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { StudentDetailsView } from '../../details';
 import { cleanObject } from '@/utils/clean-object';
 import { isAxiosError } from 'axios';
+import { useAlertDialog } from '@/hooks/use-alert-dialog';
 
 // View component Props
 interface IView {
@@ -57,6 +58,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const [isLoading, setLoading] = useState(false);
   const { openModal, closeModal } = useCustomModal();
   const pathname = usePathname();
+  const { showDialog } = useAlertDialog();
 
   // Instantiate sores
   const studentStore = useStudentStore();
@@ -130,10 +132,22 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         }
       } catch (error) {
         if (isAxiosError(error)) {
-          sonner.error('Datenkonflikt', {
-            description: error.response?.data.message,
-            closeButton: true,
-          });
+          if (error.status === 404) {
+            showDialog({
+              title: 'Nicht gefunden!',
+              action: {
+                text: 'Schließen',
+                onClick: () => null,
+              },
+              type: 'warning',
+              description: error.response?.data.message,
+            });
+          } else {
+            sonner.error('Konflikt in der Datenbank', {
+              description: error.response?.data.message,
+              closeButton: true,
+            });
+          }
         } else {
           toast.error(
             'Fehler beim Aktualisieren der Schülerinformationen. Versuch es noch einmal.'

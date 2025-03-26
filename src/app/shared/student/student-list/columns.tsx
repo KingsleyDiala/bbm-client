@@ -238,11 +238,13 @@ export const getColumns = ({
     title: <HeaderCell title="Klasse" />,
     dataIndex: 'class',
     key: 'class',
-    width: 150,
+    width: 170,
     render: (_: string, row: TStudent) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         Klasse{' '}
-        {row?.classes?.length ? row?.classes.map((x) => x.name) : row.class}
+        {row?.classes?.length
+          ? row?.classes.map((x) => x.name).join(', ')
+          : row.class}
       </Text>
     ),
   },
@@ -370,7 +372,7 @@ export const getColumns = ({
             tag="span"
             size="sm"
             variant="outline"
-            className="cursor-pointer hover:!border-primary hover:text-primary"
+            className=" hover:!border-primary hover:text-primary"
             onClick={() => props.onViewStudent(row)}
           >
             <HiOutlineEye className="h-4 w-4 opacity-60" />

@@ -31,7 +31,8 @@ interface TrainingProps {
 }
 
 const Training: React.FC<TrainingProps> = (props) => {
-  let [categories, setCategories] = useState({
+  const [disabledKeys, setDisabledKeys] = useState<string[]>([]);
+  const [categories, setCategories] = useState({
     A: 'Klasse A',
     B: 'Klasse B',
     C: 'Klasse C',
@@ -40,15 +41,28 @@ const Training: React.FC<TrainingProps> = (props) => {
 
   const trainings = React.useMemo(() => {
     // Loop through props.student.classes and create { id: name } object
-    const updatedCategories = props.student.classes.reduce(
-      (acc: any, classItem) => {
+    const updatedCategories = props.student.classes
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .reduce((acc: any, classItem) => {
         acc[classItem.id] = classItem.name;
         return acc;
-      },
-      {}
-    );
+      }, {});
     // set the category
     setCategories(updatedCategories);
+
+    const disabledKeys = (
+      props.student.trainings_progress as TrainingProgressType[]
+    )
+      .filter((x) => x.archived_at)
+      .map((x) => x.class_id)
+      .reduce((unique: string[], classId) => {
+        if (!unique.includes(classId)) {
+          unique.push(classId);
+        }
+        return unique;
+      }, []);
+
+    setDisabledKeys(disabledKeys);
 
     // Return the data categorically
     return groupByClassId(
@@ -96,6 +110,7 @@ const Training: React.FC<TrainingProps> = (props) => {
                       <Tab.List className="flex space-x-1 rounded-lg bg-gray-300 p-1">
                         {Object.values(categories).map((category) => (
                           <Tab
+                            disabled={disabledKeys.includes(category)}
                             key={category}
                             className={({ selected }) =>
                               classNames(
