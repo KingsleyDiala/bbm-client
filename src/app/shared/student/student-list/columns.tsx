@@ -128,6 +128,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy?: (value: string) => void;
+  onViewStudent: (student: TStudent) => void;
 };
 
 export const getColumns = ({
@@ -356,9 +357,25 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 80,
-    render: (_: string, row: any) => (
+    width: 120,
+    render: (_: string, row: TStudent) => (
       <div className="flex items-center justify-end gap-3 pe-3">
+        <Tooltip
+          size="sm"
+          content={() => 'Ansehen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer hover:!border-primary hover:text-primary"
+            onClick={() => props.onViewStudent(row)}
+          >
+            <HiOutlineEye className="h-4 w-4 opacity-60" />
+          </ActionIcon>
+        </Tooltip>
         <DropdownMenuComponent
           button={
             <Tooltip
@@ -371,7 +388,7 @@ export const getColumns = ({
                 tag="span"
                 size="sm"
                 variant="outline"
-                className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+                className="cursor-pointer hover:!border-primary hover:text-primary"
               >
                 <HiDotsVertical className="h-4 w-4 opacity-60" />
               </ActionIcon>
@@ -381,15 +398,6 @@ export const getColumns = ({
             {
               title: 'Aktionen',
               dropdownItems: [
-                {
-                  title: 'Ansehen',
-                  description: 'Details zu diesem Schüler anzeigen',
-                  startContent: (
-                    <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
-                  ),
-                  path: routes.fsManager.fahrschueler.details(row.id),
-                  color: 'primary',
-                },
                 {
                   title: 'Neuer Eintrag',
                   description: 'Einen neuen Eintrag erstellen',

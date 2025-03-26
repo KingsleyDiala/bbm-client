@@ -1,46 +1,46 @@
 import { AxiosResponse } from 'axios';
 import {
-  TTrainingDetail,
-  createTrainingDetailData,
-  trainingDetailHelper,
-} from '../../helper/fahrschule/finSuite/training-details';
+  TTrainingHour,
+  createTrainingHourData,
+  trainingHourHelper,
+} from '../../helper/fahrschule/finSuite/training-hours';
 
 // functions fetches specific data from the server
-const getAll = (): Promise<AxiosResponse<TTrainingDetail[]>> => {
-  return trainingDetailHelper.getAll();
+const getAll = (): Promise<AxiosResponse<TTrainingHour[]>> => {
+  return trainingHourHelper.getAll();
 };
 
-const getOne = (id: string): Promise<AxiosResponse<TTrainingDetail>> => {
-  return trainingDetailHelper.getOne(id);
+const getOne = (id: string): Promise<AxiosResponse<TTrainingHour>> => {
+  return trainingHourHelper.getOne(id);
 };
 
 const create = (
-  data: createTrainingDetailData
-): Promise<AxiosResponse<TTrainingDetail | TTrainingDetail[]>> => {
-  return trainingDetailHelper.create(data);
+  data: createTrainingHourData
+): Promise<AxiosResponse<TTrainingHour | TTrainingHour[]>> => {
+  return trainingHourHelper.create(data);
 };
 
 const update = (
   id: string,
-  data: Partial<TTrainingDetail>
-): Promise<AxiosResponse<TTrainingDetail>> => {
-  return trainingDetailHelper.update(id, data);
+  data: Partial<TTrainingHour>
+): Promise<AxiosResponse<TTrainingHour>> => {
+  return trainingHourHelper.update(id, data);
 };
-trainingDetailHelper;
+trainingHourHelper;
 
-const deleteTrainingDetail = (
+const deleteTrainingHour = (
   id: string | string[]
 ): Promise<AxiosResponse<any>> => {
-  return trainingDetailHelper.delete(id);
+  return trainingHourHelper.delete(id);
 };
 
 // Object of functions to communicate with the server
-const trainingDetailApi = {
+const trainingHoursApi = {
   getAll,
   getOne,
   create,
   update,
-  deleteTrainingDetail,
+  deleteTrainingHour,
 };
 
-export default trainingDetailApi;
+export default trainingHoursApi;

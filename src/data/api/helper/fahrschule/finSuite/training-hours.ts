@@ -4,7 +4,7 @@ import { TClass } from '../class';
 
 const api = new ApiCore();
 
-export interface createTrainingDetailData {
+export interface createTrainingHourData {
   class_id: string;
   mandatory_hours?: number;
   type?: string;
@@ -12,8 +12,8 @@ export interface createTrainingDetailData {
   duplicate_class_id?: string;
 }
 
-export const trainingDetailHelper = {
-  getAll: async (params?: any): Promise<AxiosResponse<TTrainingDetail[]>> => {
+export const trainingHourHelper = {
+  getAll: async (params?: any): Promise<AxiosResponse<TTrainingHour[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
       params
@@ -23,7 +23,7 @@ export const trainingDetailHelper = {
   getOne: async (
     id: string,
     params?: any
-  ): Promise<AxiosResponse<TTrainingDetail>> => {
+  ): Promise<AxiosResponse<TTrainingHour>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details/${id}`,
       params
@@ -31,8 +31,8 @@ export const trainingDetailHelper = {
     return response;
   },
   create: async (
-    data: createTrainingDetailData
-  ): Promise<AxiosResponse<TTrainingDetail>> => {
+    data: createTrainingHourData
+  ): Promise<AxiosResponse<TTrainingHour>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
       data
@@ -41,8 +41,8 @@ export const trainingDetailHelper = {
   },
   update: async (
     id: string,
-    data: Partial<TTrainingDetail>
-  ): Promise<AxiosResponse<TTrainingDetail>> => {
+    data: Partial<TTrainingHour>
+  ): Promise<AxiosResponse<TTrainingHour>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details/${id}`,
       data
@@ -58,7 +58,7 @@ export const trainingDetailHelper = {
   },
 };
 
-export interface TTrainingDetail {
+export interface TTrainingHour {
   id: string;
   class_id: string;
   class: TClass;

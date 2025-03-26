@@ -44,7 +44,7 @@ const update = (
       vehicles: string[];
       classes: string[];
       availability: {
-        id: number;
+        id: string;
         from_time: string;
         till_time: string;
         is_available: boolean;

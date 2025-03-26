@@ -4,6 +4,8 @@ import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
 import { Progress } from '@heroui/react';
+import { TrainingProgressType } from 'store/fs-manager/stammdaten/types';
+import { number, min, multiply, divide, max } from 'mathjs';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -14,7 +16,7 @@ function getStatusBadge(status: string) {
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
       );
-    case 'abgeschlossen':
+    case 'vollständig':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
@@ -38,6 +40,22 @@ function getStatusBadge(status: string) {
   }
 }
 
+// Calculate progress percentage safely with Math.js
+const calculateProgress = (completed: number, mandatory: number) => {
+  const completedNum = number(completed || 0); // Convert to number, default to 0
+  const mandatoryNum = number(mandatory || 0); // Convert to number, default to 0
+
+  // Return 100% if completed >= mandatory (including mandatory = 0 cases)
+  if (completedNum >= mandatoryNum) return 100;
+
+  // Return 0% if both are 0 or completed < mandatory and mandatory = 0
+  if (mandatoryNum === 0) return 0;
+
+  // Calculate and clamp percentage
+  const percentage = multiply(divide(completedNum, mandatoryNum), 100);
+  return min(max(percentage, 0), 100);
+};
+
 type Columns = {
   sortConfig?: any;
   onDeleteItem: (id: string) => void;
@@ -57,7 +75,7 @@ export const getColumns = ({}: Columns) => [
   },
   {
     title: <HeaderCell title="Obligatorisch" />,
-    dataIndex: 'mandatory',
+    dataIndex: 'mandatory_hours',
     key: 'id',
     width: 50,
     render: (value: string) => (
@@ -66,7 +84,7 @@ export const getColumns = ({}: Columns) => [
   },
   {
     title: <HeaderCell title="Gefahren" />,
-    dataIndex: 'completed',
+    dataIndex: 'completed_hours',
     key: 'id',
     width: 50,
     render: (value: string) => (
@@ -75,10 +93,13 @@ export const getColumns = ({}: Columns) => [
   },
   {
     title: <HeaderCell title="Status" />,
-    dataIndex: 'status',
+    dataIndex: 'class_id',
     key: 'id',
     width: 80,
-    render: (value: string) => getStatusBadge(value),
+    render: (_: string, row: TrainingProgressType) =>
+      row.mandatory_hours > row.completed_hours
+        ? getStatusBadge('Unvollständig')
+        : getStatusBadge('Vollständig'),
   },
 
   {
@@ -86,14 +107,14 @@ export const getColumns = ({}: Columns) => [
     dataIndex: 'action',
     key: 'action',
     width: 100,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TrainingProgressType) => (
       <Progress
         aria-label="Progress..."
         className="w-full max-w-md"
         color="primary"
         showValueLabel={true}
         size="sm"
-        value={(row.completed / row.mandatory) * 100}
+        value={calculateProgress(row.completed_hours, row.mandatory_hours)}
       />
     ),
   },

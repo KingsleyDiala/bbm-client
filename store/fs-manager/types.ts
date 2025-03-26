@@ -92,10 +92,10 @@ export type TStudent = {
   payment_methods?: StudentPaymentMethodType[];
   benefactors?: BenefactorType[];
   driving_instructors?: TInstructor[];
-  trainings?: TrainingProgressType[];
+  trainings_progress?: TrainingProgressType[];
   appointments?: TTrainingAppointment[];
   payments?: TrainingPaymentType[];
-  classes?: TClass[];
+  classes: TClass[];
   created_at: Date;
   archived_at?: Date;
   image?: TImage;
@@ -105,7 +105,7 @@ export type TStudent = {
 };
 
 export type TAvailability = {
-  id: number; // Matches Int in Prisma
+  id: string; // Matches Int in Prisma
   day: Day; // Assuming Day is an enum or type defined elsewhere
   is_available: boolean; // Adjusted to camelCase for TypeScript conventions
   from_time: string; // Matches String in Prisma
@@ -216,7 +216,7 @@ export enum EntryTypes {
 }
 
 export type TTaxRate = {
-  id: number;
+  id: string;
   rate: number;
   description: string;
   applicable_rules: string;
@@ -228,7 +228,7 @@ export type TTaxRate = {
 };
 
 export type TPriceListEntryType = {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   created_at: Date;

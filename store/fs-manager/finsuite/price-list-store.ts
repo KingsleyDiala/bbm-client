@@ -13,12 +13,12 @@ interface PriceListStoreState {
   setPriceListItems: (priceListItems: TPriceListItem[]) => void;
   addPriceList: (priceList: TPriceList) => void;
   addPriceListItem: (priceListItem: TPriceListItem) => void;
-  removePriceLists: (ids: number[]) => void;
-  removePriceListItems: (ids: number[]) => void;
+  removePriceLists: (ids: string[]) => void;
+  removePriceListItems: (ids: string[]) => void;
   updatePriceList: (priceList: TPriceList) => void;
   updatePriceListItem: (priceListItem: TPriceListItem) => void;
-  getPriceListById: (id: number) => TPriceList | undefined;
-  getPriceListItemById: (id: number) => TPriceListItem | undefined;
+  getPriceListById: (id: string) => TPriceList | undefined;
+  getPriceListItemById: (id: string) => TPriceListItem | undefined;
 }
 
 const usePriceListStore = create<PriceListStoreState>((set, get) => ({
@@ -78,7 +78,7 @@ const usePriceListStore = create<PriceListStoreState>((set, get) => ({
 export default usePriceListStore;
 
 export type TPriceList = {
-  id: number;
+  id: string;
   name: string;
   is_standard?: boolean;
   items: TPriceListItem[];
@@ -90,7 +90,7 @@ export type TPriceList = {
 };
 
 export type TPriceListItem = {
-  id: number;
+  id: string;
   class: TClass;
   entry_type: TPriceListEntryType;
   description: string;
@@ -102,6 +102,6 @@ export type TPriceListItem = {
   archived_at?: Date | null;
   deleted_at?: Date | null;
   created_at: Date;
-  price_list_id: number; // Foreign key linking to PriceList model
+  price_list_id: string; // Foreign key linking to PriceList model
   print_contract: boolean;
 };

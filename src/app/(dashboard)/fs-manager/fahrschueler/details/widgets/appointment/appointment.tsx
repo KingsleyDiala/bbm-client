@@ -4,15 +4,11 @@ import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useParams } from 'next/navigation';
-import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 
-const Appointment: React.FC = () => {
-  const store = useStudentStore();
-  const params = useParams()['id']?.[0];
-  const student = store.getStudent(params) as TStudent;
+const Appointment: React.FC<{ student?: TStudent }> = (props) => {
+  const student = props.student;
 
   const disclosureName = 'appointment';
   const localStorageKey = 'student-detail-view';

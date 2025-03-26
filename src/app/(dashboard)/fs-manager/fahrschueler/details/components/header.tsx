@@ -3,8 +3,9 @@ import NewRecord from '../new-entry/button';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TStudent } from 'store/fs-manager/types';
 
-const StudentDetailHeader = () => {
+const StudentDetailHeader = (props: { student?: TStudent }) => {
   const param = useParams();
   const store = useStudentStore();
   const [id, setId] = useState('');
@@ -16,7 +17,9 @@ const StudentDetailHeader = () => {
     }
   }, [param]);
 
-  const student = store?.students?.find((student) => student.id === id);
+  const student = props.student
+    ? props.student
+    : store?.students?.find((student) => student.id === id);
 
   if (!student) {
     return (

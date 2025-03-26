@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import CreateStudentBody from './body';
 import StudentCreateFooter from './footer';
@@ -18,6 +18,7 @@ import studentsApi from '@/data/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import { toast as sonner } from 'sonner';
 
 // Stores
 import useStudentStore from 'store/fs-manager/students';
@@ -37,17 +38,25 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import { isEmpty } from 'lodash';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { TStudent } from 'store/fs-manager/types';
+import { StudentCreateInput } from '@/data/api/helper/fahrschule/students-data';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { StudentDetailsView } from '../../details';
+import { cleanObject } from '@/utils/clean-object';
+import { isAxiosError } from 'axios';
 
 // View component Props
 interface IView {
   className?: string;
   student?: TStudent;
+  onClose?: VoidFunction;
 }
 
 // Modal View Component
-const View = ({ student, className }: IView) => {
+const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
+  const { openModal, closeModal } = useCustomModal();
+  const pathname = usePathname();
 
   // Instantiate sores
   const studentStore = useStudentStore();
@@ -65,87 +74,124 @@ const View = ({ student, className }: IView) => {
   const methods = useForm<CreateStudentInput>({
     resolver: zodResolver(studentFormSchema),
     defaultValues: defaultValue,
+    mode: 'all',
   });
 
   // Submit form data to create a new student
   const onSubmit: SubmitHandler<CreateStudentInput> = async (data) => {
-    setLoading(true);
-    try {
-      if (student) {
+    if (student) {
+      try {
         // Update student
 
         // Changed input data
-        let updates: Partial<CreateStudentInput> = compareObjects(
+        let comparedObject: Partial<CreateStudentInput> = compareObjects(
           defaultValue,
           data
         );
 
-        // check if gender, branch and registration date exists in the updates object
-        if (updates.salutation) {
-          // add gender to the updates object
-          updates = {
-            ...updates,
-            // @ts-ignore
-            gender: updates.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
-          };
-        }
-        if (updates.branch) {
-          // add branch to the updates object
-          // @ts-ignore
-          updates = { ...updates, branch_id: updates.branch };
-          delete updates.branch;
-        }
-        if (updates.registration_date) {
-          // add registration date to the updates object
-          // @ts-ignore
-          updates = {
-            ...updates,
-            registration_date: new Date(
-              updates.registration_date
-            ).toISOString(),
-          };
-        }
+        const updates: Partial<StudentCreateInput> = {
+          ...comparedObject,
+          ...(comparedObject.salutation && {
+            gender:
+              comparedObject.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
+          }),
+          registration_date: comparedObject.registration_date?.toISOString(),
+          birthday: comparedObject.birthday?.toISOString(),
+          application_date: comparedObject.application_date?.toISOString(),
+        };
 
-        // @ts-ignore
-        updates = { ...updates, id: student.id };
-
-        // Update student in the database
-        // @ts-ignore
-        const response = await studentsApi.update(updates);
+        // Make api request and await response
+        const response = await studentsApi.update(
+          student.id,
+          cleanObject(updates)
+        );
 
         // Update student in the store
         studentStore.updateStudent(response.data);
 
-        router.push(routes.fsManager.fahrschueler.index);
+        // Notify user
         toast.success('Schüler erfolgreich aktualisiert');
-      } else {
-        // Create student
-        const payload = {
+
+        // Send user to student details page accordingly
+        if (pathname === routes.fsManager.fahrschueler.create) {
+          router.push(routes.fsManager.fahrschueler.details(response.data.id));
+        } else {
+          openModal({
+            view: (
+              <StudentDetailsView
+                student={response.data}
+                onClose={closeModal}
+              />
+            ),
+            size: '5xl',
+            className: 'max-w-[1710px]',
+            isDismissible: false,
+          });
+        }
+      } catch (error) {
+        if (isAxiosError(error)) {
+          sonner.error('Datenkonflikt', {
+            description: error.response?.data.message,
+            closeButton: true,
+          });
+        } else {
+          toast.error(
+            'Fehler beim Aktualisieren der Schülerinformationen. Versuch es noch einmal.'
+          );
+        }
+      }
+    } else {
+      try {
+        // Prepare student object
+        const payload: StudentCreateInput = {
           ...data,
           gender: data.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
-          branch_id: data?.branch,
-          registration_date: new Date(data?.registration_date).toISOString(),
+          registration_date: data.registration_date?.toISOString(),
+          application_date: data.application_date?.toISOString(),
+          birthday: data.birthday.toISOString(),
         };
 
-        // @ts-ignore
-        payload.branch && delete payload.branch;
+        // Make api request and await response
+        const response = await studentsApi.create(cleanObject(payload));
 
-        const response = await studentsApi.create(payload);
-
+        // Add the new student to store
         studentStore.addStudent(response.data);
 
-        router.push(routes.fsManager.fahrschueler.details(response.data.id));
+        // Notify user
         toast.success('Schüler erfolgreich angelegt');
+
+        // Send user to student details page accordingly
+        if (pathname === routes.fsManager.fahrschueler.create) {
+          router.push(routes.fsManager.fahrschueler.details(response.data.id));
+        } else {
+          openModal({
+            view: (
+              <StudentDetailsView
+                student={response.data}
+                onClose={closeModal}
+              />
+            ),
+            size: '5xl',
+            className: 'max-w-[1710px]',
+            isDismissible: false,
+          });
+        }
+      } catch (error) {
+        if (isAxiosError(error)) {
+          sonner.error('Datenkonflikt', {
+            description: error.response?.data.message,
+            closeButton: true,
+          });
+        } else {
+          toast.error(
+            'Fehler beim Speichern von Schülerinformationen. Versuch es noch einmal.'
+          );
+        }
       }
-    } catch (error) {
-      toast.error('Fehler beim Erstellen des Schülers');
-      console.error('Error creating student', error);
-    } finally {
-      setLoading(false);
     }
   };
 
-  // ======================== FETCH DEPENDENT DATA ========================
+  // ======================== FETCH DATA DEPENDENCIES ========================
   // Fetch branches
   const { refetch: refreshBranches } = useQuery('branches', branchApi.getAll, {
     onSuccess: (data) => branchStore.setBranches(data.data),
@@ -246,7 +292,7 @@ const View = ({ student, className }: IView) => {
               }
             />
             <CreateStudentBody />
-            <StudentCreateFooter isLoading={isLoading} />
+            <StudentCreateFooter onClose={onClose} isLoading={isLoading} />
           </form>
         </FormProvider>
       </div>
@@ -254,4 +300,4 @@ const View = ({ student, className }: IView) => {
   );
 };
 
-export default View;
+export default CreateStudentFormView;

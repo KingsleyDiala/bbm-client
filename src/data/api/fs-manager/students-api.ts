@@ -1,4 +1,6 @@
-import studentApiHelper from '../helper/fahrschule/students-data';
+import studentApiHelper, {
+  StudentCreateInput,
+} from '../helper/fahrschule/students-data';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
 
@@ -11,12 +13,15 @@ const getOne = (id: string): Promise<AxiosResponse<TStudent>> => {
   return studentApiHelper.getOne(id);
 };
 
-const create = (data: any): Promise<AxiosResponse<TStudent>> => {
+const create = (data: StudentCreateInput): Promise<AxiosResponse<TStudent>> => {
   return studentApiHelper.create(data);
 };
 
-const update = (data: Partial<TStudent>): Promise<AxiosResponse<TStudent>> => {
-  return studentApiHelper.update(data);
+const update = (
+  id: string,
+  data: Partial<StudentCreateInput>
+): Promise<AxiosResponse<TStudent>> => {
+  return studentApiHelper.update(id, data);
 };
 
 const deleteStudent = (id: string | string[]): Promise<AxiosResponse<any>> => {

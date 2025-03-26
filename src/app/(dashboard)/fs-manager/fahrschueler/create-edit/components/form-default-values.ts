@@ -1,6 +1,7 @@
 // This file contains the default values for the student form.
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import type { CreateStudentInput } from '@/utils/validators/create-student.schema';
+import { parseISO } from 'date-fns';
 import type { TStudent } from 'store/fs-manager/types';
 
 export function defaultValues(
@@ -19,13 +20,14 @@ export function defaultValues(
     postcode: student?.postcode ?? '',
     city: student?.city ?? '',
     country: student?.country ?? '',
-    birthday: student?.birthday ? new Date(student.birthday) : '',
+    // @ts-ignore
+    birthday: student?.birthday ? parseISO(student.birthday) : null,
     place_of_birth: student?.place_of_birth ?? '',
     language: student?.language ?? '',
     extra_personal_info: student?.extra_personal_info ?? '',
     citizenship: student?.citizenship ?? '',
     // Training Info
-    branch: student?.branch_id ?? '',
+    branch_id: student?.branch_id ?? '',
     registration_date: student?.registration_date
       ? new Date(student.registration_date)
       : new Date(),
@@ -36,8 +38,7 @@ export function defaultValues(
     price_list_id: student?.price_list_id ?? null,
     payment_methods: student?.payment_methods.map((item) => item.id) ?? [],
     benefactors: student?.benefactors?.map((item) => item?.id) ?? [],
-    driving_instructors:
-      student?.driving_instructors?.map((item) => item.id) ?? [],
+    instructors: student?.driving_instructors?.map((item) => item.id) ?? [],
     application_date: student?.application_date
       ? new Date(student.application_date)
       : undefined,

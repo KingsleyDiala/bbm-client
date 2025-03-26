@@ -8,34 +8,34 @@ import { PiPlusBold } from 'react-icons/pi';
 import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import TrainingDetailsTable from './training-details/table';
+import TrainingHoursTable from './training-hours/table';
 import { useQuery } from 'react-query';
-import trainingDetailApi from '@/data/api/fs-manager/finSuite/training-details';
-import useTrainingDetailsStore from 'store/fs-manager/finsuite/training-details-stroe';
+import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
+import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import toast from 'react-hot-toast';
 
-const TrainingDetailsModalView = dynamic(
-  () => import('./modal/create-edit-training-details')
+const TrainingHoursModalView = dynamic(
+  () => import('./modal/create-edit-training-hours')
 );
 
-export default function TrainingDetailsView() {
+export default function TrainingHoursView() {
   const { openModal, closeModal } = useModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
     useState<boolean>(false);
   const [id, setId] = useState<string>('');
-  const store = useTrainingDetailsStore();
+  const store = useTrainingHoursStore();
   const params = useParams();
   const pathname = usePathname();
 
   const trainingQuery = useQuery({
     queryKey: 'training-details',
-    queryFn: trainingDetailApi.getAll,
+    queryFn: trainingHourApi.getAll,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     onSuccess: (data) => {
-      store.setTrainingDetails(data.data);
+      store.setTrainingHours(data.data);
     },
     onError: () => {
       toast.error(
@@ -51,13 +51,13 @@ export default function TrainingDetailsView() {
   }, [params, pathname]);
 
   useEffect(() => {
-    if (pathname === routes.fsManager.finSuite.trainingDetails.create) {
+    if (pathname === routes.fsManager.finSuite.trainingHours.create) {
       setShouldOpenCreateModal(true);
     } else {
       setShouldOpenCreateModal(false);
     }
 
-    if (pathname === routes.fsManager.finSuite.trainingDetails.update(id)) {
+    if (pathname === routes.fsManager.finSuite.trainingHours.update(id)) {
       setShouldOpenEditModal(true);
     } else {
       setShouldOpenEditModal(false);
@@ -66,19 +66,19 @@ export default function TrainingDetailsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <TrainingDetailsModalView /> });
+      openModal({ view: <TrainingHoursModalView /> });
     }
     if (shouldOpenEditModal) {
-      const record = store.getTrainingDetail(id);
+      const record = store.getTrainingHour(id);
       openModal({
-        view: <TrainingDetailsModalView trainingDetail={record} />,
+        view: <TrainingHoursModalView trainingHour={record} />,
       });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
-  const onCreateTrainingDetail = () => {
+  const onCreateTrainingHour = () => {
     openModal({
-      view: <TrainingDetailsModalView onClose={closeModal} />,
+      view: <TrainingHoursModalView onClose={closeModal} />,
       size: 'xl',
     });
   };
@@ -89,7 +89,7 @@ export default function TrainingDetailsView() {
         <Button
           type="button"
           className="bg-primary hover:bg-primary-dark dark:text-white"
-          onClick={onCreateTrainingDetail}
+          onClick={onCreateTrainingHour}
         >
           <PiPlusBold className="me-1.5 h-4 w-4" />
           Detail anlegen
@@ -102,9 +102,9 @@ export default function TrainingDetailsView() {
         descriptionClassName="max-w-[500px]"
         className="border-0 pb-20"
       >
-        <TrainingDetailsTable
+        <TrainingHoursTable
           className="mt-9 w-full @xs:col-span-full"
-          data={store.trainingDetails}
+          data={store.trainingHours}
           isLoading={trainingQuery.isLoading}
         />
       </HorizontalFormBlockWrapper>

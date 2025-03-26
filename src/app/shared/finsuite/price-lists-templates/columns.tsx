@@ -21,10 +21,10 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onArchive: (id: number) => void;
-  onAddItem: (id: number) => void;
-  onEditItem: (id: number) => void;
-  onRestore: (id: number) => void;
+  onArchive: (id: string) => void;
+  onAddItem: (id: string) => void;
+  onEditItem: (id: string) => void;
+  onRestore: (id: string) => void;
 };
 
 export const getColumns = ({

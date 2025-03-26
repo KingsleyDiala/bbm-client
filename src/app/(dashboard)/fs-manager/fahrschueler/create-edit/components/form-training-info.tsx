@@ -124,17 +124,18 @@ export default function TrainingInfoSection({
       className={cn(className)}
     >
       <Controller
-        name="branch"
+        name="branch_id"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
+            onBlur={onBlur}
             options={branchOption}
             label="Filiale *"
             name="branch"
             value={value}
             onChange={onChange}
             selectedKeys={[value]}
-            errorMessage={errors?.branch?.message as string}
+            errorMessage={errors?.branch_id?.message as string}
             returnType="string"
           />
         )}
@@ -166,11 +167,12 @@ export default function TrainingInfoSection({
       <Controller
         name="classes"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={classOption}
             label="Klasse *"
             name="classes"
+            onBlur={onBlur}
             value={value}
             withCheckBox
             withChips
@@ -189,11 +191,12 @@ export default function TrainingInfoSection({
       <Controller
         name="issue_type"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={issueTypeOption}
             label="Erteilung *"
             name="issue_type"
+            onBlur={onBlur}
             value={value}
             onChange={onChange}
             selectedKeys={[value]}
@@ -206,10 +209,11 @@ export default function TrainingInfoSection({
       <Controller
         name="courses"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={courseOption}
             label="Kurs"
+            onBlur={onBlur}
             name="courses"
             value={value}
             onChange={onChange}
@@ -222,17 +226,18 @@ export default function TrainingInfoSection({
       <Controller
         name="price_list_id"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
               options={priceListOption}
               label="Preisliste *"
               name="price_list_id"
+              onBlur={onBlur}
               value={value}
               onChange={onChange}
-              selectedKeys={value}
+              selectedKeys={value?.toString()}
               errorMessage={errors?.price_list_id?.message as string}
-              returnType="number"
+              returnType="string"
             />
           );
         }}
@@ -241,13 +246,14 @@ export default function TrainingInfoSection({
       <Controller
         name="payment_methods"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
               options={paymentOption}
               label="Zahlungsmethode *"
               name="payment_methods"
               value={value}
+              onBlur={onBlur}
               onChange={onChange}
               selectedKeys={value}
               //@ts-ignore
@@ -264,12 +270,13 @@ export default function TrainingInfoSection({
       <Controller
         name="benefactors"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
               options={benefactorOption}
               label="Kostenträger *"
               name="benefactors"
+              onBlur={onBlur}
               value={value}
               onChange={onChange}
               selectedKeys={value}
@@ -280,23 +287,26 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="driving_instructors"
+        name="instructors"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={instructorOption}
-            label="Fahrlehrer"
-            name="driving_instructors"
-            value={value}
-            withCheckBox
-            withChips
-            returnType="array"
-            selectionMode="multiple"
-            onChange={onChange}
-            selectedKeys={value}
-            errorMessage={errors?.driving_instructors?.message as string}
-          />
-        )}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              options={instructorOption}
+              label="Fahrlehrer"
+              name="instructors"
+              value={value}
+              withCheckBox
+              onBlur={onBlur}
+              withChips
+              returnType="array"
+              selectionMode="multiple"
+              onChange={onChange}
+              selectedKeys={value}
+              errorMessage={errors?.instructors?.message as string}
+            />
+          );
+        }}
       />
 
       <Controller
@@ -346,14 +356,18 @@ export default function TrainingInfoSection({
       <Controller
         name="tuvs"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
               options={tuvOption}
               label="TÜV"
               name="tuvs"
+              onBlur={onBlur}
               value={value}
               onChange={onChange}
+              selectionMode="multiple"
+              withChips
+              withCheckBox
               selectedKeys={value}
               errorMessage={errors?.tuvs?.message as string}
             />
@@ -364,10 +378,11 @@ export default function TrainingInfoSection({
       <Controller
         name="visual_aid"
         control={control}
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value, onChange, onBlur } }) => (
           <Switch
             label="Sehhilfe?"
             value={value}
+            onBlur={onBlur}
             checked={value}
             onChange={onChange}
             switchClassName="dark:border-gray-400"
@@ -380,9 +395,10 @@ export default function TrainingInfoSection({
       <Controller
         control={control}
         name="extra_training_info"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <QuillEditor
             value={value}
+            onBlur={onBlur}
             onChange={onChange}
             label="Zusätzliche Informationen (optional)"
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
