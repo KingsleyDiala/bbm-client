@@ -10,23 +10,23 @@ import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
 import toast from 'react-hot-toast';
 import { useQueryClient } from 'react-query';
-import useTrainingDetailsStore from 'store/fs-manager/finsuite/training-details-stroe';
-import { TTrainingDetail } from '@/data/api/helper/fahrschule/finSuite/training-details';
-import trainingDetailApi from '@/data/api/fs-manager/finSuite/training-details';
+import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
+import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-hours';
+import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import { IFilterState } from '../../instructors/instructor-list/instructor-table';
 import FilterElement from './filter-element';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
-import TrainingDetailsFormModalView from '../modal/create-edit-training-details';
+import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useAlertDialog } from '@/hooks/use-alert-dialog';
 
-const TrainingDetailsTable = (props: {
+const TrainingHoursTable = (props: {
   className?: string;
-  data: TTrainingDetail[];
+  data: TTrainingHour[];
   isLoading?: boolean;
 }) => {
-  const store = useTrainingDetailsStore();
+  const store = useTrainingHoursStore();
   const [pageSize, setPageSize] = useState(10);
-  const priceLists = store.trainingDetails;
+  const priceLists = store.trainingHours;
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useCustomModal();
   const { showDialog } = useAlertDialog();
@@ -50,12 +50,12 @@ const TrainingDetailsTable = (props: {
   // Handles archiving record
   const onArchive = useCallback(async (id: string) => {
     try {
-      const response = await trainingDetailApi.update(id, {
+      const response = await trainingHourApi.update(id, {
         archived_at: new Date().toISOString(),
       });
       queryClient.invalidateQueries(['training-details']);
       // @ts-ignore
-      store.updateTrainingDetail(response.data);
+      store.updateTrainingHour(response.data);
       toast.success('Eintrag archiviert');
     } catch (error) {
       toast.error('Fehler bei der Archivierung');
@@ -81,10 +81,10 @@ const TrainingDetailsTable = (props: {
   // Handle delete callback
   const onDeleteCallback = useCallback(async (id: string) => {
     try {
-      await trainingDetailApi.update(id, {
+      await trainingHourApi.update(id, {
         deleted_at: new Date().toISOString(),
       });
-      store.removeTrainingDetail(id);
+      store.removeTrainingHour(id);
       toast.success('Eintrag wurde erfolgreich gelöscht');
     } catch (error) {
       toast.error('Fehler beim Löschen');
@@ -93,14 +93,14 @@ const TrainingDetailsTable = (props: {
 
   const onEditItem = (id: string) => {
     // Get record from store
-    const record = store.getTrainingDetail(id);
+    const record = store.getTrainingHour(id);
 
     // Only render if record is found
     if (record) {
       openModal({
         view: (
-          <TrainingDetailsFormModalView
-            trainingDetail={record}
+          <TrainingHoursFormModalView
+            trainingHour={record}
             onClose={closeModal}
           />
         ),
@@ -110,11 +110,11 @@ const TrainingDetailsTable = (props: {
 
   const onRestore = useCallback(async (id: string) => {
     try {
-      const response = await trainingDetailApi.update(id, {
+      const response = await trainingHourApi.update(id, {
         archived_at: null,
       });
       queryClient.invalidateQueries(['training-details']);
-      store.updateTrainingDetail(response.data);
+      store.updateTrainingHour(response.data);
       toast.success('Eintrag wiederhergestellt');
     } catch (error) {
       toast.error('Fehler bei der Wiederherstellung');
@@ -122,7 +122,7 @@ const TrainingDetailsTable = (props: {
   }, []);
 
   const applyFilters = (
-    data: TTrainingDetail[],
+    data: TTrainingHour[],
     filters: FilterState,
     searchTerm: string
   ) => {
@@ -215,7 +215,7 @@ const TrainingDetailsTable = (props: {
   );
   const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
     columns,
-    'training-details-table-data'
+    'training-hours-table-data'
   );
 
   const selectedData = priceLists.filter((item) =>
@@ -296,4 +296,4 @@ const TrainingDetailsTable = (props: {
   );
 };
 
-export default TrainingDetailsTable;
+export default TrainingHoursTable;

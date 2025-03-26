@@ -19,7 +19,7 @@ const menuItems = [
   },
   {
     label: 'Ausbildungsstunden',
-    value: routes.fsManager.finSuite.trainingDetails.index,
+    value: routes.fsManager.finSuite.trainingHours.index,
   },
 ];
 

@@ -56,7 +56,7 @@ export default function PriceListsView() {
     }
 
     if (pathname === routes.fsManager.finSuite.priceList.update(id)) {
-      setPriceList(store.getPriceListById(Number.parseInt(id)));
+      setPriceList(store.getPriceListById(id));
       setShouldOpenEditModal(true);
     } else {
       setShouldOpenEditModal(false);

@@ -40,7 +40,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
 
   const { openModal, closeModal } = useCustomModal();
 
-  const onArchiveItem = async (id: number) => {
+  const onArchiveItem = async (id: string) => {
     try {
       const response = await priceListItemApi.update(id, {
         archived_at: new Date(),
@@ -61,7 +61,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     }
   };
 
-  const onRestoreItem = async (id: number) => {
+  const onRestoreItem = async (id: string) => {
     try {
       const response = await priceListItemApi.update(id, {
         archived_at: null,
@@ -82,7 +82,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     }
   };
 
-  const onDeleteItem = async (id: number) => {
+  const onDeleteItem = async (id: string) => {
     try {
       await priceListItemApi.update(id, {
         deleted_at: new Date(),
@@ -103,7 +103,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     }
   };
 
-  const onEditItem = (id: number) => {
+  const onEditItem = (id: string) => {
     const selectedItem = store.getPriceListItemById(id);
     openModal({
       view: (
@@ -277,7 +277,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
             checkedItems={selectedRowKeys}
             handleDelete={(ids: string[]) => {
               setSelectedRowKeys([]);
-              ids.forEach((id) => onDeleteItem(Number.parseInt(id)));
+              ids.forEach((id) => onDeleteItem(id));
             }}
           >
             <Button

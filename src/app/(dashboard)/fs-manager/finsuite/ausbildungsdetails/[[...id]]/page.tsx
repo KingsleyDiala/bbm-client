@@ -1,10 +1,10 @@
-import TrainingDetailsView from '@/app/shared/finsuite/training-details';
+import TrainingHoursView from '@/app/shared/finsuite/training-hours';
 import { metaObject } from '@/config/site.config';
 
 export const metadata = {
-  ...metaObject('Ausbildungsdetails'),
+  ...metaObject('Ausbildungsstunden'),
 };
 
-export default function TrainingDetailsPage() {
-  return <TrainingDetailsView />;
+export default function TrainingHoursPage() {
+  return <TrainingHoursView />;
 }

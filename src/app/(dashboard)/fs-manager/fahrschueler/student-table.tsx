@@ -20,6 +20,7 @@ import { BsTrash3 } from 'react-icons/bs';
 import ActionConfirmationBody from '@/app/shared/action-confirmation-body';
 import ActionConfirmationFooter from '@/app/shared/action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
+import { StudentDetailsView } from './details';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -110,13 +111,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     searchTerm: string
   ) => {
     return data.filter((item) => {
-      // Filter by archived status
-      // if (filters.showArchived?.value) {
-      //   if (!item.archived_at) return false;
-      // } else if (item.archived_at) {
-      //   return false;
-      // }
-
       // Filter by branch
       if (
         filters?.branch?.value?.length &&
@@ -300,9 +294,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      const response = await studentApi.update({
-        id,
-        archived_at: new Date().toISOString() as unknown as Date,
+      const response = await studentApi.update(id, {
+        archived_at: new Date().toISOString(),
         status: 'Archiviert',
       });
       store.updateStudent(response.data);
@@ -317,9 +310,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await studentApi.update({
-        id,
-        archived_at: null as unknown as Date,
+      const response = await studentApi.update(id, {
+        archived_at: null,
         status: 'Aktiv',
       });
       store.updateStudent(response.data);
@@ -334,9 +326,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await studentApi.update({
-        id,
-        deleted_at: new Date().toISOString() as unknown as Date,
+      await studentApi.update(id, {
+        deleted_at: new Date().toISOString(),
       });
       store.removeStudent(id);
       handleDelete(id);
@@ -446,6 +437,15 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     }
   };
 
+  const onViewStudent = (student: TStudent) => {
+    openModal({
+      view: <StudentDetailsView onClose={closeModal} student={student} />,
+      size: '5xl',
+      className: 'max-w-[1710px]',
+      isDismissible: false,
+    });
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -459,6 +459,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
         onCopy: handleCopyToClipboard,
+        onViewStudent,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

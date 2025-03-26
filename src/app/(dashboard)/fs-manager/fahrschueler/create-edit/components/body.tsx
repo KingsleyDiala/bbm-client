@@ -91,8 +91,7 @@ const CreateStudentBody = () => {
 
   // Error handling
   if (error) {
-    toast.error('Error loading form data dependencies');
-    console.log('error', error);
+    toast.error('Fehler beim Laden von Formulardaten-Abhängigkeiten');
   }
 
   // Loading handling
@@ -125,8 +124,8 @@ const CreateStudentBody = () => {
                 priceList={data.priceLists}
                 courses={data.courses}
                 className="pt-9"
-                classes={data.classes}
-                branches={data.branches}
+                classes={data.classes.filter((x) => x.is_active)}
+                branches={data.branches.filter((x) => x.is_active)}
                 instructors={data.instructors}
                 paymentMethods={data.paymentMethods}
                 tuvs={data.tuvs}

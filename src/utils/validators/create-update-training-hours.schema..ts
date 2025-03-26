@@ -37,11 +37,11 @@ const falseSchema = z.object({
   mins_per_hour: z.number({ message: messages.minutesIsRequired }),
 });
 
-export const addUpdateTrainingDetailSchema = z.discriminatedUnion(
+export const addUpdateTrainingHourSchema = z.discriminatedUnion(
   'duplicate_class_details',
   [trueSchema, falseSchema]
 );
 
-export type AddUpdateTrainingDetailInput = z.infer<
-  typeof addUpdateTrainingDetailSchema
+export type AddUpdateTrainingHourInput = z.infer<
+  typeof addUpdateTrainingHourSchema
 >;

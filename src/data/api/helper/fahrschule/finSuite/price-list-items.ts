@@ -22,7 +22,7 @@ export const priceListItemData = {
 
   // Fetch a single price list item by ID
   getOne: async (
-    id: number,
+    id: string,
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceListItem>> => {
     try {
@@ -53,7 +53,7 @@ export const priceListItemData = {
 
   // Update an existing price list item
   update: async (
-    id: number,
+    id: string,
     data: Partial<TPriceListItem>
   ): Promise<AxiosResponse<TPriceListItem>> => {
     try {
@@ -68,7 +68,7 @@ export const priceListItemData = {
   },
 
   // Delete one or more price list items by IDs
-  delete: async (ids: number | number[]): Promise<AxiosResponse<void>> => {
+  delete: async (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
       return await api.update(

@@ -22,16 +22,21 @@ const studentApiHelper = {
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TStudent>> => {
+  create: async (
+    data: StudentCreateInput
+  ): Promise<AxiosResponse<TStudent>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TStudent>> => {
+  update: async (
+    id: string,
+    data: Partial<StudentCreateInput>
+  ): Promise<AxiosResponse<TStudent>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${data.id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}`,
       data
     );
     return response;
@@ -56,3 +61,54 @@ const studentApiHelper = {
 };
 
 export default studentApiHelper;
+
+export type StudentCreateInput = {
+  first_name: string;
+  last_name: string;
+  middle_name?: string;
+  gender: string;
+  birthday: string;
+  email: string;
+  telephone: string;
+  address: string;
+  city: string;
+  postcode: string;
+  registered_at?: string | null;
+  salutation?: string;
+  issue_type?: string;
+  language?: string;
+  citizenship?: string;
+  visual_aid?: boolean;
+  deleted_at?: string | null;
+  application_date?: string | null;
+  archived_at?: string | null;
+  extra_personal_info?: string | null;
+  extra_training_info?: string | null;
+  place_of_birth?: string;
+  return_number?: string | null;
+  test_center?: string;
+  title?: string | null;
+  balance?: number | string | null;
+  paid?: number | string | null;
+  country?: string;
+  expiration_date?: string | null;
+  total?: number | string | null;
+  registration_date?: string | null;
+  status?: string | null;
+  invoices?: string[];
+  orders?: string[];
+  branch_id?: string;
+  image_id?: string;
+  price_list_id?: string;
+  tickets?: string[];
+  appointments?: string[];
+  payments?: string[];
+  trainings_progress?: string[];
+  benefactors?: string[];
+  classes?: string[];
+  instructors?: string[];
+  payment_methods?: string[];
+  tests?: string[];
+  courses?: string[];
+  tuvs?: string[];
+};

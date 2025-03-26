@@ -37,15 +37,15 @@ export interface TrainingAppointmentType {
 export interface TrainingProgressType {
   id: string;
   name: string;
-  mandatoryHours: number;
-  completedHours: number;
-  createdAt: string;
-  deletedAt?: string;
+  mandatory_hours: number;
+  completed_hours: number;
+  created_at: string;
+  deleted_at?: string;
   class: ClassType;
   student: TStudent;
-  studentId: string;
-  classId: string;
-  archivedAt?: string;
+  student_id: string;
+  class_id: string;
+  archived_at?: string;
 }
 
 export interface TuvType {

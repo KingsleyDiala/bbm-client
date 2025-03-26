@@ -4,15 +4,11 @@ import { PiCaretUpBold } from 'react-icons/pi';
 import ExamsTable from './tables/exam-table';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
-import useStudentStore from 'store/fs-manager/students';
-import { useParams } from 'next/navigation';
 import { TrainingTestAppointmentTypes, TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 
-const Exams: React.FC = () => {
-  const store = useStudentStore();
-  const params = useParams()['id']?.[0];
-  const student = store.getStudent(params) as TStudent;
+const Exams: React.FC<{ student?: TStudent }> = (props) => {
+  const student = props.student;
   const tests = React.useMemo(() => {
     return student?.appointments?.filter(
       (x) =>

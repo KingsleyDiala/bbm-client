@@ -33,7 +33,7 @@ export default function PriceListItemFormModalView({
 }: {
   item?: TPriceListItem;
   onClose: (value: boolean) => void;
-  priceListId?: number;
+  priceListId?: string;
 }) {
   // @ts-ignore
   const [reset, setReset] = useState({});

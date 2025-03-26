@@ -2,16 +2,20 @@
 
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/class-names';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import { useFormContext } from 'react-hook-form';
+import { useSafeBack } from '@/hooks/use-safe-back';
 
 interface FooterProps {
   isLoading: boolean;
+  onClose?: VoidFunction;
 }
 
-export default function StudentCreateFooter({ isLoading }: FooterProps) {
-  const router = useRouter();
+export default function StudentCreateFooter({
+  isLoading,
+  ...props
+}: FooterProps) {
+  const safeBack = useSafeBack();
+
   const {
     formState: { isSubmitting, isDirty, isValid },
   } = useFormContext();
@@ -21,7 +25,7 @@ export default function StudentCreateFooter({ isLoading }: FooterProps) {
       <div className="flex items-center gap-3 @lg:mt-0">
         <Button
           variant="flat"
-          onClick={() => router.push(routes.fsManager.fahrschueler.index)}
+          onClick={() => (props.onClose ? props.onClose() : safeBack())}
         >
           Abbrechen
         </Button>

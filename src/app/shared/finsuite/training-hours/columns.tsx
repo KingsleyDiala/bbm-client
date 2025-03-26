@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
 import AvatarCard from '@/components/ui/avatar-card';
-import { TTrainingDetail } from '@/data/api/helper/fahrschule/finSuite/training-details';
+import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-hours';
 import { format, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { TbRoad } from 'react-icons/tb';
@@ -70,7 +70,7 @@ export const getColumns = ({
     dataIndex: 'type',
     key: 'id',
     width: 200,
-    render: (_: string, row: TTrainingDetail) => (
+    render: (_: string, row: TTrainingHour) => (
       <div className="flex items-center gap-3">
         <TbRoad
           className={`h-8 w-8 flex-shrink-0 overflow-hidden object-contain ${
@@ -96,7 +96,7 @@ export const getColumns = ({
     dataIndex: 'class',
     key: 'id',
     width: 110,
-    render: (_: string, row: TTrainingDetail) => (
+    render: (_: string, row: TTrainingHour) => (
       <div className="rtl:ml-0 rtl:mr-3">
         <Title
           as="h6"
@@ -114,7 +114,7 @@ export const getColumns = ({
     dataIndex: 'mandatory_hours',
     key: 'id',
     width: 110,
-    render: (_: any, row: TTrainingDetail) => (
+    render: (_: any, row: TTrainingHour) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
           row.archived_at && 'text-gray-400'
@@ -129,7 +129,7 @@ export const getColumns = ({
     dataIndex: 'mins_per_hour',
     key: 'id',
     width: 110,
-    render: (_: any, row: TTrainingDetail) => (
+    render: (_: any, row: TTrainingHour) => (
       <span
         className={`mr-6 block whitespace-nowrap ${
           row.archived_at && 'text-gray-400'
@@ -146,7 +146,7 @@ export const getColumns = ({
     key: 'created_at',
     width: 200,
     hidden: true,
-    render: (_: string, row: TTrainingDetail) => (
+    render: (_: string, row: TTrainingHour) => (
       <AvatarCard
         className={`${row.archived_at && 'opacity-[0.6]'}`}
         src={<></>}
@@ -191,7 +191,7 @@ export const getColumns = ({
     key: 'action',
     width: 150,
     fixed: 'right',
-    render: (_: string, row: TTrainingDetail) => (
+    render: (_: string, row: TTrainingHour) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         {!row.archived_at && (
           <Tooltip

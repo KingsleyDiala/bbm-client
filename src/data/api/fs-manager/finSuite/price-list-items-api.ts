@@ -26,7 +26,7 @@ const getAll = async (
 };
 
 // Function to fetch a single price list item by ID
-const getOne = async (id: number): Promise<AxiosResponse<TPriceListItem>> => {
+const getOne = async (id: string): Promise<AxiosResponse<TPriceListItem>> => {
   try {
     return await priceListItemData.getOne(id);
   } catch (error) {
@@ -47,7 +47,7 @@ const create = async (
 
 // Function to update an existing price list item
 const update = async (
-  id: number,
+  id: string,
   data: UpdatePriceListItemData
 ): Promise<AxiosResponse<TPriceListItem>> => {
   try {
@@ -59,7 +59,7 @@ const update = async (
 
 // Function to delete one or more price list items by IDs
 const deleteByIds = async (
-  ids: number | number[]
+  ids: string | string[]
 ): Promise<AxiosResponse<void>> => {
   try {
     return await priceListItemData.delete(ids);

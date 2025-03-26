@@ -8,6 +8,7 @@ import StudentDetailsBody from './components/body';
 import StudentDetailsHeader from './components/header';
 import StudentEntries from '../new-entries/new-entries';
 import useStudentStore from 'store/fs-manager/students';
+import { TStudent } from 'store/fs-manager/types';
 
 const StudentDetailView = () => {
   const { openModal } = useCustomModal();
@@ -31,7 +32,7 @@ const StudentDetailView = () => {
   useEffect(() => {
     if (shouldOpenModal) {
       openModal({
-        view: <View />,
+        view: <StudentDetailsView />,
         size: '5xl',
         className: 'max-w-[1710px]',
         isDismissible: false,
@@ -44,13 +45,16 @@ const StudentDetailView = () => {
 
 export default StudentDetailView;
 
-function View() {
+export function StudentDetailsView(props: {
+  student?: TStudent;
+  onClose?: VoidFunction;
+}) {
   return (
     <StudentEntries>
       <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-        <StudentDetailsHeader />
-        <StudentDetailsBody />
-        <Footer />
+        <StudentDetailsHeader student={props.student} />
+        <StudentDetailsBody student={props.student} />
+        <Footer student={props.student} onClose={props.onClose} />
       </div>
     </StudentEntries>
   );

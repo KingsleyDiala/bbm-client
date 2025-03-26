@@ -47,11 +47,11 @@ export const routes = {
         update: (id: string) =>
           `/fs-manager/finsuite/preisliste/${id}/bearbeiten`,
       },
-      trainingDetails: {
-        index: '/fs-manager/finsuite/ausbildungsdetails',
-        create: '/fs-manager/finsuite/ausbildungsdetails/anlegen',
+      trainingHours: {
+        index: '/fs-manager/finsuite/ausbildungsstunden',
+        create: '/fs-manager/finsuite/ausbildungsstunden/anlegen',
         update: (id: string) =>
-          `/fs-manager/finsuite/ausbildungsdetails/${id}/bearbeiten`,
+          `/fs-manager/finsuite/ausbildungsstunden/${id}/bearbeiten`,
       },
     },
     stammdaten: {

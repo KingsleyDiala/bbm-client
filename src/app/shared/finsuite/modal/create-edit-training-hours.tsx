@@ -10,80 +10,76 @@ import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import SwitchComponent from '@/components/ui/switch-component';
 import cn from '@/utils/class-names';
-import { TTrainingDetail } from '@/data/api/helper/fahrschule/finSuite/training-details';
-import useTrainingDetailsStore from 'store/fs-manager/finsuite/training-details-stroe';
+import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-hours';
+import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import useClassStore from 'store/fs-manager/class-store';
-import trainingDetailApi from '@/data/api/fs-manager/finSuite/training-details';
+import trainingHoursApi from '@/data/api/fs-manager/finSuite/training-details';
 import {
   DrivingAppointmentTypes,
   TrainingTestAppointmentTypes,
 } from 'store/fs-manager/types';
 import QuantityInput from '@/components/ui/quantity-input';
 import {
-  addUpdateTrainingDetailSchema,
-  AddUpdateTrainingDetailInput,
-} from '@/utils/validators/create-update-training-details.schema.';
+  addUpdateTrainingHourSchema,
+  AddUpdateTrainingHourInput,
+} from '@/utils/validators/create-update-training-hours.schema.';
 import toast from 'react-hot-toast';
 import compareObjects from '@/utils/compare-objects';
 import { isAxiosError } from 'axios';
 
-export default function TrainingDetailsFormModalView(props: {
-  trainingDetail?: TTrainingDetail;
+export default function TrainingHoursFormModalView(props: {
+  trainingHour?: TTrainingHour;
   onClose?: () => void;
 }) {
-  const store = useTrainingDetailsStore();
+  const store = useTrainingHoursStore();
   const router = useRouter();
   const pathname = usePathname();
 
   const defaultValues = {
     duplicate_class_details: false,
-    type: props.trainingDetail?.type ?? undefined,
-    class_id: props.trainingDetail?.class_id ?? undefined,
-    mandatory_hours: props.trainingDetail?.mandatory_hours ?? 0,
+    type: props.trainingHour?.type ?? undefined,
+    class_id: props.trainingHour?.class_id ?? undefined,
+    mandatory_hours: props.trainingHour?.mandatory_hours ?? 0,
     duplicate_class_id: undefined,
-    mins_per_hour: props.trainingDetail?.mins_per_hour ?? 45,
+    mins_per_hour: props.trainingHour?.mins_per_hour ?? 45,
   };
 
-  const onSubmit: SubmitHandler<AddUpdateTrainingDetailInput> = async (
-    data
-  ) => {
+  const onSubmit: SubmitHandler<AddUpdateTrainingHourInput> = async (data) => {
     try {
-      if (props.trainingDetail) {
+      if (props.trainingHour) {
         // Update training data
         //@ts-ignore
         const payload = compareObjects(defaultValues, data);
 
-        const response = await trainingDetailApi.update(
-          props.trainingDetail.id,
+        const response = await trainingHoursApi.update(
+          props.trainingHour.id,
           payload
         );
 
-        store.updateTrainingDetail(response.data);
+        store.updateTrainingHour(response.data);
         toast.success('Eintrag erfolgreich bearbeitet!');
 
         // Close modal
         pathname ===
-        routes.fsManager.finSuite.trainingDetails.update(
-          props.trainingDetail.id
-        )
-          ? router.push(routes.fsManager.finSuite.trainingDetails.index)
+        routes.fsManager.finSuite.trainingHours.update(props.trainingHour.id)
+          ? router.push(routes.fsManager.finSuite.trainingHours.index)
           : props.onClose && props.onClose();
       } else {
         // Create new training detail record
-        const response = await trainingDetailApi.create(data);
+        const response = await trainingHoursApi.create(data);
 
         // Handle response
         if (Array.isArray(response.data)) {
-          const data = [...store.trainingDetails, ...response.data];
-          store.setTrainingDetails(data);
+          const data = [...store.trainingHours, ...response.data];
+          store.setTrainingHours(data);
         } else {
-          store.addTrainingDetail(response.data);
+          store.addTrainingHour(response.data);
         }
         toast.success('Eintrag erfolgreich angelegt!');
 
         // Close modal
-        pathname === routes.fsManager.finSuite.trainingDetails.create
-          ? router.push(routes.fsManager.finSuite.trainingDetails.index)
+        pathname === routes.fsManager.finSuite.trainingHours.create
+          ? router.push(routes.fsManager.finSuite.trainingHours.index)
           : props.onClose && props.onClose();
       }
     } catch (error: any) {
@@ -105,12 +101,12 @@ export default function TrainingDetailsFormModalView(props: {
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-5 py-3 text-lg">
-        {props.trainingDetail
-          ? `${props.trainingDetail.type} bearbeiten`
+        {props.trainingHour
+          ? `${props.trainingHour.type} bearbeiten`
           : 'Neuer Eintrag'}
       </Title>
-      <Form<AddUpdateTrainingDetailInput>
-        validationSchema={addUpdateTrainingDetailSchema}
+      <Form<AddUpdateTrainingHourInput>
+        validationSchema={addUpdateTrainingHourSchema}
         resetValues={{}}
         onSubmit={onSubmit}
         defaultValues={defaultValues}
@@ -126,11 +122,11 @@ export default function TrainingDetailsFormModalView(props: {
 
           return (
             <>
-              <TrainingDetailsForm
+              <TrainingHoursForm
                 control={control}
                 register={register}
                 errors={errors}
-                trainingDetail={props.trainingDetail}
+                trainingHour={props.trainingHour}
                 watch={watch}
               />
               <div className="mt-8 flex justify-end gap-3">
@@ -139,14 +135,14 @@ export default function TrainingDetailsFormModalView(props: {
                   variant="flat"
                   onClick={() =>
                     pathname ===
-                      routes.fsManager.finSuite.trainingDetails.create ||
-                    (props.trainingDetail &&
+                      routes.fsManager.finSuite.trainingHours.create ||
+                    (props.trainingHour &&
                       pathname ===
-                        routes.fsManager.finSuite.trainingDetails.update(
-                          props.trainingDetail.id
+                        routes.fsManager.finSuite.trainingHours.update(
+                          props.trainingHour.id
                         ))
                       ? router.push(
-                          routes.fsManager.finSuite.trainingDetails.index
+                          routes.fsManager.finSuite.trainingHours.index
                         )
                       : props.onClose && props.onClose()
                   }
@@ -178,10 +174,10 @@ export default function TrainingDetailsFormModalView(props: {
   );
 }
 
-export function TrainingDetailsForm({
+export function TrainingHoursForm({
   control,
   errors,
-  trainingDetail,
+  trainingHour,
   watch,
 }: any) {
   const store = useClassStore();
@@ -225,13 +221,13 @@ export function TrainingDetailsForm({
             onChange={onChange}
             onBlur={onBlur}
             className="ml-1 mt-1"
-            isDisabled={Boolean(!!trainingDetail)}
+            isDisabled={Boolean(!!trainingHour)}
           >
             <p className="text-[0.9rem]">Daten übertragen</p>
           </SwitchComponent>
         )}
       />
-      {watch('duplicate_class_details') && !trainingDetail && (
+      {watch('duplicate_class_details') && !trainingHour && (
         <Controller
           control={control}
           name="duplicate_class_id"

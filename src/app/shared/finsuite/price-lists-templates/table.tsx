@@ -33,7 +33,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
     },
   });
 
-  const onArchive = useCallback(async (id: number) => {
+  const onArchive = useCallback(async (id: string) => {
     try {
       const response = await priceListApi.update(id, {
         archived_at: new Date(),
@@ -46,11 +46,11 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
       console.error(error);
     }
   }, []);
-  const onEditItem = (id: number) => {
+  const onEditItem = (id: string) => {
     router.push(routes.fsManager.finSuite.priceList.update(id.toString()));
   };
 
-  const onRestore = useCallback(async (id: number) => {
+  const onRestore = useCallback(async (id: string) => {
     try {
       const response = await priceListApi.update(id, {
         archived_at: null,
@@ -64,7 +64,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
     }
   }, []);
 
-  const onAddItem = (id: number) => {
+  const onAddItem = (id: string) => {
     openModal({
       view: (
         <PriceListItemFormModalView
@@ -181,7 +181,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
             checkedItems={selectedRowKeys}
             handleDelete={(ids: string[]) => {
               setSelectedRowKeys([]);
-              ids.forEach((id) => onArchive(Number.parseInt(id)));
+              ids.forEach((id) => onArchive(id));
             }}
           >
             <Button

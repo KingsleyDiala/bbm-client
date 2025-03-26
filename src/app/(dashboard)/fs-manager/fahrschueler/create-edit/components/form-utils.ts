@@ -20,7 +20,7 @@ export function defaultValues(student?: CreateStudentInput) {
     extraPersonalInfo: student?.extra_personal_info ?? '',
 
     // Training Info
-    branch: student?.branch ?? '',
+    branch: student?.branch_id ?? '',
     registrationDate: student?.registration_date
       ? new Date(student.registration_date)
       : Date.now(),
@@ -30,7 +30,7 @@ export function defaultValues(student?: CreateStudentInput) {
     priceList: student?.price_list_id ?? '',
     paymentMethod: student?.payment_methods ?? '',
     costBearer: student?.benefactors ?? '',
-    drivingInstructor: student?.driving_instructors ?? '',
+    drivingInstructor: student?.instructors ?? '',
     applicationDate: student?.application_date
       ? new Date(student.application_date)
       : undefined,
