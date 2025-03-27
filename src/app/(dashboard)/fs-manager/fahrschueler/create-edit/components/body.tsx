@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
@@ -8,7 +8,6 @@ import TrainingInfoSection from './form-training-info';
 import { useQuery } from 'react-query';
 import { externalAPI } from '@/utils/api';
 import toast from 'react-hot-toast';
-import { InstructorData } from '@/utils/api/fs-manager/instructor-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 // Stores
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
@@ -16,7 +15,17 @@ import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-
+import useInstructorStore from 'store/fs-manager/instructors';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
+import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
+import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
+import useBenefactorStore from 'store/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
+import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 
 const CreateStudentBody = () => {
   const branchStore = useBranchStore();
@@ -24,8 +33,9 @@ const CreateStudentBody = () => {
   const paymentMethodStore = usePaymentMethodStore();
   const tuvStore = useTuvStore();
   const trainingCourseStore = useTrainingCourseStore();
-  // @ts-ignore
-  const [benefactor, setBenefactor] = useState('');
+  const instructorStore = useInstructorStore();
+  const benefactorStore = useBenefactorStore();
+  const priceListStore = usePriceListStore();
 
   // Fetch data
   const { data, isLoading, error, refetch } = useQuery(
@@ -33,12 +43,30 @@ const CreateStudentBody = () => {
     {
       queryFn: async () => {
         const countries = await externalAPI.getCountries();
-        const instructors = await InstructorData.getAll();
-        const branches = branchStore.branches;
-        const classes = classStore.classes;
-        const paymentMethods = paymentMethodStore.paymentMethods;
-        const tuvs = tuvStore.tuvs;
-        const courses = trainingCourseStore.courses;
+        const instructors = instructorStore.instructors.length
+          ? instructorStore.instructors
+          : (await instructorApi.getAll()).data;
+        const branches = branchStore.branches.length
+          ? branchStore.branches
+          : (await branchApi.getAll()).data;
+        const classes = classStore.classes.length
+          ? classStore.classes
+          : (await classApi.getAll()).data;
+        const paymentMethods = paymentMethodStore.paymentMethods.length
+          ? paymentMethodStore.paymentMethods
+          : (await paymentMethodApi.getAll()).data;
+        const tuvs = tuvStore.tuvs.length
+          ? tuvStore.tuvs
+          : (await tuvApi.getAll()).data;
+        const courses = trainingCourseStore.courses.length
+          ? trainingCourseStore.courses
+          : (await trainingCourseApi.getAll()).data;
+        const benefactors = benefactorStore.benefactors.length
+          ? benefactorStore.benefactors
+          : (await benefactorApi.getAll()).data;
+        const priceLists = priceListStore.priceLists.length
+          ? priceListStore.priceLists
+          : (await priceListApi.getAll()).data;
         return {
           countries,
           instructors,
@@ -47,28 +75,23 @@ const CreateStudentBody = () => {
           paymentMethods,
           tuvs,
           courses,
+          benefactors,
+          priceLists,
         };
       },
       retry: 3,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
     }
   );
 
-  // Refetch data when dependencies change
+  // Refetch data on mount
   useEffect(() => {
     refetch();
-  }, [
-    branchStore.branches,
-    classStore.classes,
-    paymentMethodStore.paymentMethods,
-    tuvStore.tuvs,
-    trainingCourseStore.courses,
-  ]);
+  }, []);
 
   // Error handling
   if (error) {
-    toast.error('Error loading form data dependencies');
-    console.log('error', error);
+    toast.error('Fehler beim Laden von Formulardaten-Abhängigkeiten');
   }
 
   // Loading handling
@@ -89,12 +112,26 @@ const CreateStudentBody = () => {
             className="pt-9"
             countries={data?.countries?.data}
           />
-          <TrainingInfoSection
-            setBenefactor={setBenefactor}
-            instructors={data?.instructors?.data}
-            courses={data?.courses}
-            className="pt-9"
-          />
+          {data?.branches &&
+            data.classes &&
+            data.courses &&
+            data.instructors &&
+            data.paymentMethods &&
+            data.benefactors &&
+            data.priceLists &&
+            data.tuvs && (
+              <TrainingInfoSection
+                priceList={data.priceLists}
+                courses={data.courses}
+                className="pt-9"
+                classes={data.classes.filter((x) => x.is_active)}
+                branches={data.branches.filter((x) => x.is_active)}
+                instructors={data.instructors}
+                paymentMethods={data.paymentMethods}
+                tuvs={data.tuvs}
+                benefactors={data.benefactors}
+              />
+            )}
         </div>
       </div>
     </SimpleBar>

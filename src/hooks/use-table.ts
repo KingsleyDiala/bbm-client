@@ -1,6 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
-import isString from 'lodash/isString';
+import { useState, useEffect, useMemo, useRef } from 'react';
 
+export interface IFilterCriteria {
+  type: 'range' | 'date' | 'array' | 'string' | 'boolean' | 'benefactors';
+  value: any;
+}
+export type FilterState = Partial<Record<string, IFilterCriteria>>;
 
 interface AnyObject {
   [key: string]: any;
@@ -9,271 +13,172 @@ interface AnyObject {
 export function useTable<T extends AnyObject>(
   initialData: T[],
   countPerPage: number = 10,
-  initialFilterState?: Partial<Record<string, any>>
+  applyFilters: (data: T[], filters: FilterState, searchTerm: string) => T[],
+  initialFilterState?: FilterState
 ) {
   const [data, setData] = useState(initialData);
-
-  /*
-   * Dummy loading state.
-   */
   const [isLoading, setLoading] = useState(true);
-  useEffect(() => {
-    setLoading(false);
-  }, []);
-
-  /*
-   * Handle row selection
-   */
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const handleRowSelect = (recordKey: string) => {
-    const selectedKeys = [...selectedRowKeys];
-    if (selectedKeys.includes(recordKey)) {
-      setSelectedRowKeys(selectedKeys.filter((key) => key !== recordKey));
-    } else {
-      setSelectedRowKeys([...selectedKeys, recordKey]);
-    }
-  };
-  const handleSelectAll = () => {
-    if (selectedRowKeys.length === data.length) {
-      setSelectedRowKeys([]);
-    } else {
-      setSelectedRowKeys(data.map((record) => record.id));
-    }
-  };
-
-  /*
-   * Handle sorting
-   */
   const [sortConfig, setSortConfig] = useState<AnyObject>({
     key: null,
     direction: null,
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState<FilterState>(initialFilterState ?? {});
+
+  useEffect(() => {
+    setLoading(false);
+  }, []);
+
+  const handleRowSelect = (recordKey: string) => {
+    setSelectedRowKeys((prev) =>
+      prev.includes(recordKey)
+        ? prev.filter((key) => key !== recordKey)
+        : [...prev, recordKey]
+    );
+  };
+
+  const handleSelectAll = () => {
+    setSelectedRowKeys(
+      selectedRowKeys.length === data.length
+        ? []
+        : data.map((record) => record.id)
+    );
+  };
 
   function sortData(data: T[], sortKey: string, sortDirection: string) {
     return [...data].sort((a, b) => {
       const aValue = a[sortKey];
       const bValue = b[sortKey];
-
-      if (aValue < bValue) {
-        return sortDirection === 'asc' ? -1 : 1;
-      } else if (aValue > bValue) {
-        return sortDirection === 'asc' ? 1 : -1;
-      }
+      if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
       return 0;
     });
   }
 
   const sortedData = useMemo(() => {
-    let newData = data;
-    if (!sortConfig.key) {
-      return newData;
-    }
-    return sortData(newData, sortConfig.key, sortConfig.direction);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return sortConfig.key
+      ? sortData(data, sortConfig.key, sortConfig.direction)
+      : data;
   }, [sortConfig, data]);
 
   function handleSort(key: string) {
-    let direction = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
-    setSortConfig({ key, direction });
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
+    }));
   }
 
-  /*
-   * Handle pagination
-   */
-  const [currentPage, setCurrentPage] = useState(1);
-  function paginatedData(data: T[] = sortedData) {
+  function paginatedData(data: T[]) {
     const start = (currentPage - 1) * countPerPage;
-    const end = start + countPerPage;
-
-    if (data?.length > start) return data.slice(start, end);
-    return data;
+    return data.slice(start, start + countPerPage);
   }
 
   function handlePaginate(pageNumber: number) {
     setCurrentPage(pageNumber);
   }
 
-  /*
-   * Handle delete
-   */
   function handleDelete(id: string | string[]) {
-    const updatedData = Array.isArray(id)
-      ? data.filter((item) => !id.includes(item.id))
-      : data.filter((item) => item.id !== id);
-
-    setData(updatedData);
-  }
-
-  /*
-   * Handle Filters and searching
-   */
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<Partial<Record<string, any>>>(
-    initialFilterState ?? {}
-  );
-
-  function updateFilter(columnId: string, filterValue: string | any[]) {
-    if (!Array.isArray(filterValue) && !isString(filterValue)) {
-      throw new Error('filterValue data type should be string or array of any');
-    }
-
-    if (Array.isArray(filterValue) && filterValue.length !== 2) {
-      throw new Error('filterValue data must be an array of length 2');
-    }
-    setFilters((prevFilters) => ({
-      ...prevFilters,
-      [columnId]: filterValue,
-    }));
-  }
-
-  function applyFilters() {
-    const searchTermLower = searchTerm.toLowerCase();
-    return (
-      sortedData
-        ?.filter((item) => {
-          const isMatchingItem = Object.entries(filters).some(
-            ([columnId, filterValue]) => {
-              if (
-                Array.isArray(filterValue) &&
-                typeof filterValue[1] === 'object'
-              ) {
-                const itemValue = new Date(item[columnId]);
-                return (
-                  // @ts-ignore
-                  itemValue >= filterValue[0] && itemValue <= filterValue[1]
-                );
-              }
-              if (
-                Array.isArray(filterValue) &&
-                typeof filterValue[1] === 'string'
-              ) {
-                const itemPrice = Math.ceil(Number(item[columnId]));
-                return (
-                  itemPrice >= Number(filterValue[0]) &&
-                  itemPrice <= Number(filterValue[1])
-                );
-              }
-              if (isString(filterValue) && !Array.isArray(filterValue)) {
-                const itemValue =
-                  typeof item[columnId] === 'object'
-                    ? item[columnId].name?.toLowerCase()
-                    : item[columnId]?.toString().toLowerCase();
-                if (itemValue !== filterValue.toString().toLowerCase()) {
-                  return false;
-                }
-                return true;
-              }
-            }
-          );
-          return isMatchingItem;
-        })
-        // global search after running filters
-        .filter((item) =>
-          Object.values(item).some((value) =>
-            typeof value === 'object'
-              ? value &&
-                Object.values(value).some(
-                  (nestedItem) =>
-                    nestedItem &&
-                    String(nestedItem).toLowerCase().includes(searchTermLower)
-                )
-              : value && String(value).toLowerCase().includes(searchTermLower)
-          )
-        )
-    );
-  }
-
-  /*
-   * Handle searching
-   */
-  function handleSearch(searchValue: string) {
-    setSearchTerm(searchValue);
-  }
-
-  function searchedData() {
-    if (!searchTerm) return sortedData;
-
-    const searchTermLower = searchTerm.toLowerCase();
-
-    return sortedData.filter((item) =>
-      Object.values(item).some((value) =>
-        typeof value === 'object'
-          ? value &&
-            Object.values(value).some(
-              (nestedItem) =>
-                nestedItem &&
-                String(nestedItem).toLowerCase().includes(searchTermLower)
-            )
-          : value && String(value).toLowerCase().includes(searchTermLower)
+    setData((prev) =>
+      prev.filter((item) =>
+        Array.isArray(id) ? !id.includes(item.id) : item.id !== id
       )
     );
   }
 
-  /*
-   * Reset search and filters
-   */
-  function handleReset() {
-    setData(() => initialData);
-    handleSearch('');
-    if (initialFilterState) return setFilters(initialFilterState);
+  function updateFilter(
+    columnId: string,
+    filterValue: string | boolean | Date | any[],
+    filterType: IFilterCriteria['type']
+  ) {
+    setFilters((prev) => ({
+      ...prev,
+      [columnId]: { type: filterType, value: filterValue },
+    }));
   }
 
-  /*
-   * Set isFiltered and final filtered data
-   */
-  const isFiltered = applyFilters()?.length > 0;
-  function calculateTotalItems() {
-    if (isFiltered) {
-      return applyFilters().length;
-    }
-    if (searchTerm) {
-      return searchedData().length;
-    }
-    return sortedData?.length;
-  }
-  const filteredAndSearchedData = isFiltered ? applyFilters() : searchedData();
-  let tableData = paginatedData(filteredAndSearchedData);
+  const filteredAndSearchedData = useMemo(() => {
+    return applyFilters(sortedData, filters, searchTerm);
+  }, [sortedData, filters, searchTerm, applyFilters]);
 
-  /*
-   * Go to first page when data is filtered and searched
-   */
+  const isFiltered = useMemo(() => {
+    // Check if there are any active filters by comparing with the default filter state
+    return Object.keys(filters).some((key) => {
+      const currentFilter = filters[key]?.value;
+      const defaultFilter =
+        initialFilterState && initialFilterState[key]?.value;
+
+      // Function to check if array contains only empty strings or other falsy values
+      const isArrayEmptyOrBlank = (arr: any) =>
+        Array.isArray(arr) && arr.every((item) => !item);
+
+      // Handle different types based on filter type
+      if (Array.isArray(defaultFilter)) {
+        return (
+          Array.isArray(currentFilter) &&
+          !isArrayEmptyOrBlank(currentFilter) && // Ensure array is not just empty strings or nulls
+          currentFilter.some((item, index) => item !== defaultFilter[index])
+        );
+      } else if (typeof defaultFilter === 'object' && defaultFilter !== null) {
+        return (
+          Array.isArray(currentFilter) &&
+          !isArrayEmptyOrBlank(currentFilter) && // Check for empty strings in date arrays
+          currentFilter.some((item, index) => item !== defaultFilter[index])
+        );
+      } else {
+        // For other types like boolean or single values
+        return currentFilter !== defaultFilter;
+      }
+    });
+  }, [filters]);
+
+  const totalItems = filteredAndSearchedData.length;
+
+  const tableData = paginatedData(filteredAndSearchedData);
+
+  const prevSearchTermRef = useRef(searchTerm);
+  const prevFiltersRef = useRef(filters);
+
   useEffect(() => {
-    handlePaginate(1);
-  }, [isFiltered, searchTerm]);
+    const filtersChanged =
+      JSON.stringify(prevFiltersRef.current) !== JSON.stringify(filters);
+    const searchChanged = prevSearchTermRef.current !== searchTerm;
 
-  // Set Data state when initialData changes
+    if (filtersChanged || searchChanged) {
+      handlePaginate(1); // Reset only if filters or search term changed
+    }
+
+    prevFiltersRef.current = filters;
+    prevSearchTermRef.current = searchTerm;
+  }, [filters, searchTerm]);
+
   useEffect(() => {
     setData(initialData);
   }, [initialData]);
 
-  // useTable returns
   return {
     isLoading,
-    isFiltered,
     tableData,
-    // pagination
     currentPage,
     handlePaginate,
-    totalItems: calculateTotalItems(),
-    // sorting
+    totalItems,
+    isFiltered,
     sortConfig,
     handleSort,
-    // row selection
     selectedRowKeys,
     setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-    // searching
     searchTerm,
-    handleSearch,
-    // filters
+    handleSearch: setSearchTerm,
     filters,
     updateFilter,
-    applyFilters,
     handleDelete,
-    handleReset,
+    handleReset: () => {
+      setData(initialData);
+      setSearchTerm('');
+      setFilters(initialFilterState ?? {});
+    },
   };
 }

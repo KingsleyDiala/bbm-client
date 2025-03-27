@@ -1,0 +1,105 @@
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { ApiCore } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
+import {
+  DrivingAppointmentTypes,
+  TrainingTestAppointmentStatus,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
+
+export type TrainingAppointmentApiBody = {
+  type: DrivingAppointmentTypes | TrainingTestType; // Appointment type (e.g., DrivingAppointmentType enum)
+  status?: TrainingTestAppointmentStatus; // Status of the appointment, defaulting to "ausstehend" ("pending")
+  price?: number; // Optional: Price in decimal format
+  test_info?: string; // Optional: Related test info ID (if any)
+  instructor?: string; // Optional: Instructor ID
+  vehicle?: string; // Optional: Vehicle ID
+  student: string; // Required: Student ID
+  notes?: string; // Optional: Notes about the appointment
+  start: string;
+  units?: number;
+  end?: string;
+  payments?: string[];
+  email_invoice: boolean;
+};
+
+export type CreateDriveAppointment = {
+  type: DrivingAppointmentTypes; // Appointment type (e.g., DrivingAppointmentType enum)
+  start: string; // Date format
+  price?: number; // Optional: Price in decimal format
+  instructor: string; // Optional: Instructor ID
+  vehicle: string; // Optional: Vehicle ID
+  student: string; // Required: Student ID
+  notes?: string; // Optional: Notes about the appointment
+  payments?: string[];
+  class?: string;
+  units?: number;
+  email_invoice: boolean;
+  end: string;
+};
+
+const api = new ApiCore();
+
+export const trainingAppointmentsApi = {
+  // Fetch all training appointments with optional query parameters
+  fetch: (
+    id?: number,
+    params?: Record<string, any>
+  ): Promise<AxiosResponse<TTrainingAppointment | TTrainingAppointment[]>> =>
+    id
+      ? api.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments${id}`,
+          params
+        )
+      : api.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
+          params
+        ),
+
+  // Create a new training appointment
+  create: (
+    data: TrainingAppointmentApiBody
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/tests`,
+      data
+    ),
+
+  // Create a new training appointment
+  createNewDriveAppointment: (
+    data: CreateDriveAppointment
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical`,
+      data
+    ),
+
+  // Create a new training appointment
+  updateDriveAppointment: (
+    id: string,
+    data: Partial<CreateDriveAppointment>
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
+      data
+    ),
+
+  // Update an existing training appointment
+  update: (
+    id: number,
+    data: Partial<TrainingAppointmentApiBody>
+  ): Promise<AxiosResponse<TTrainingAppointment>> =>
+    api.updatePatch(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/${id}`,
+      data
+    ),
+
+  // Delete one or more training appointments by IDs
+  delete: (ids: number | number[]): Promise<AxiosResponse<void>> => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    return api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
+      payload
+    );
+  },
+};

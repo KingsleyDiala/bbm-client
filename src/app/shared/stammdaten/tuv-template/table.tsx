@@ -2,27 +2,28 @@
 
 import { useMemo, useState } from 'react';
 import { getColumns } from './columns';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import { Button } from '@/components/ui/button';
+// import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+// import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
-import { tuvsData } from '@/data/api/helper/fahrschule/tuv';
+import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 const TuvTable = ({
   className,
   data = [],
+  isDataLoading,
 }: {
   className?: string;
   data: any[];
+  isDataLoading: boolean;
 }) => {
   const router = useRouter();
   const store = useTuvStore();
@@ -56,10 +57,31 @@ const TuvTable = ({
   });
 
   const onDeleteItem = (id: string | string[]) => {
-    mutate.mutateAsync(id);
+    if (typeof id === 'string') {
+      mutate.mutateAsync([id]);
+    } else {
+      mutate.mutateAsync(id);
+    }
   };
   const onEditItem = (id: string) => {
     router.push(routes.fsManager.stammdaten.tuv.update(id));
+  };
+
+  // Filter function
+  const applyFilters = (data: TTuv[], _: FilterState, searchTerm: string) => {
+    return data.filter((item) => {
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
   };
 
   const {
@@ -75,7 +97,7 @@ const TuvTable = ({
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize, data);
+  } = useTable(data, pageSize, applyFilters);
 
   const columns = useMemo(
     () =>
@@ -102,27 +124,25 @@ const TuvTable = ({
   );
   const { visibleColumns } = useColumn(columns);
 
-  const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name,Address,IsActive,Postcode, City, Country',
-      `Tuv_${selectedData.length}`
-    );
-  }
+  // const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
+  // function handleExportData() {
+  //   exportToCSV(
+  //     selectedData,
+  //     'Id,Name,Address,IsActive,Postcode, City, Country',
+  //     `Tuv_${selectedData.length}`
+  //   );
+  // }
 
-  if (store.isTuvLoading) {
-    return (
-      <div className="flex h-[400px] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
 
   return (
     <div className={className}>
       <ControlledTable
-        isLoading={isLoading}
+        scroll={{ x: columnMinWidth }}
+        isLoading={isLoading || isDataLoading}
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
@@ -144,14 +164,14 @@ const TuvTable = ({
               onDeleteItem(ids);
             }}
           >
-            <Button
+            {/* <Button
               size="sm"
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
               Download {selectedRowKeys.length}{' '}
               {selectedRowKeys.length > 1 ? 'Files' : 'File'}
-            </Button>
+            </Button> */}
           </TableFooter>
         }
       />

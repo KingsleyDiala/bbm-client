@@ -2,7 +2,7 @@ import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Controller } from 'react-hook-form';
+import { Controller, UseFormTrigger } from 'react-hook-form';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
@@ -11,26 +11,46 @@ import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 import { PhoneNumber } from '@/components/ui/phone-input';
 
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 interface BodyProps {
   register: any;
   control: any;
   errors: any;
-  utils: {
-    branchOption: SelectOption[]
-    paymentOption: SelectOption[]
-  } | undefined | null;
+  trigger: UseFormTrigger<{
+    name: string;
+    address: string;
+    additional_address: string | null;
+    city: string;
+    postcode: string;
+    telephone: string;
+    email: string;
+    info: string | null;
+    branch_id: string | null;
+    payment_method_id: string;
+    telephone_office?: string | undefined;
+  }>;
+  utils:
+    | {
+        branchOption: SelectOption[];
+        paymentOption: SelectOption[];
+      }
+    | undefined
+    | null;
 }
 
 const Body: React.FC<BodyProps> = ({
   register,
   control,
   errors,
-  utils
+  utils,
+  trigger,
 }) => {
   // Instantiate store
   const classStore = useClassStore();
@@ -64,11 +84,11 @@ const Body: React.FC<BodyProps> = ({
           <InputSkeleton numberOfItems={8} />
         </div>
       </SimpleBar>
-    )
+    );
   }
 
   return (
-    <SimpleBar className="relative h-[550px] w-full pb-8 pt-7">
+    <SimpleBar className="relative h-[650px] w-full pb-8 pt-7">
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
         <Controller
           control={control}
@@ -80,7 +100,7 @@ const Body: React.FC<BodyProps> = ({
               label="Filiale"
               placeholder="Auswählen"
               options={utils.branchOption}
-              defaultSelectedKeys={[value]}
+              selectedKeys={value}
               value={value}
               onChange={onChange}
               errorMessage={errors?.branch_id?.message}
@@ -98,7 +118,7 @@ const Body: React.FC<BodyProps> = ({
               label="Zahlungsmethode"
               placeholder="Auswählen"
               options={utils.paymentOption}
-              defaultSelectedKeys={[value]}
+              selectedKeys={value}
               value={value}
               onChange={onChange}
               errorMessage={errors?.payment_method_id?.message}
@@ -116,6 +136,7 @@ const Body: React.FC<BodyProps> = ({
           placeholder="Vollständiger Name"
           {...register('name')}
           error={errors?.name?.message}
+          onBlur={() => trigger('name')}
         />
 
         <Input
@@ -124,6 +145,7 @@ const Body: React.FC<BodyProps> = ({
           label="E-Mail Adresse"
           placeholder="Email eingeben"
           {...register('email')}
+          onBlur={() => trigger('email')}
           error={errors.email?.message as string}
           className="col-span-full"
         />
@@ -139,6 +161,7 @@ const Body: React.FC<BodyProps> = ({
               onChange={onChange}
               // @ts-ignore
               error={errors?.telephone?.message as string}
+              onBlur={() => trigger('telephone')}
             />
           )}
         />
@@ -152,6 +175,7 @@ const Body: React.FC<BodyProps> = ({
               country="de"
               value={value}
               onChange={onChange}
+              onBlur={() => trigger('telephone_office')}
               // @ts-ignore
               error={errors?.telephone_office?.message as string}
             />
@@ -164,6 +188,7 @@ const Body: React.FC<BodyProps> = ({
           label="Straße, Nr."
           placeholder="Straße und Hausnummer eingeben"
           {...register('address')}
+          onBlur={() => trigger('address')}
           error={errors.address?.message as string}
         />
 
@@ -173,14 +198,16 @@ const Body: React.FC<BodyProps> = ({
           label="Adresszusatz (optional)"
           placeholder="Adresszusatz eingeben"
           {...register('additional_address')}
+          onBlur={() => trigger('additional_address')}
           error={errors.additional_address?.message as string}
         />
 
         <Input
-          maxLength={10}
           label="Postleitzahl"
           placeholder="Postleitzahl"
           {...register('postcode')}
+          maxLength={5}
+          onBlur={() => trigger('postcode')}
           type="number"
           error={errors.postcode?.message as string}
         />
@@ -191,6 +218,7 @@ const Body: React.FC<BodyProps> = ({
           label="Stadt"
           placeholder="Stadt"
           {...register('city')}
+          onBlur={() => trigger('city')}
           error={errors.city?.message as string}
         />
 
@@ -199,10 +227,11 @@ const Body: React.FC<BodyProps> = ({
           name="info"
           render={({ field: { onChange, value } }) => (
             <Textarea
-              name='info'
+              name="info"
               value={value}
               onChange={onChange}
               label="Info"
+              onBlur={() => trigger('info')}
               placeholder="Zusätzliche Informationen"
               className="col-span-full [&>.ql-container_.ql-editor]:min-h-[100px]"
               labelClassName="font-medium text-gray-700 dark:text-gray-700 mb-1.5"
@@ -221,8 +250,8 @@ interface SelectLoaderProps {
   numberOfItems?: number;
 }
 
-// Render Skeleton Loader 
-const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
+// Render Skeleton Loader
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
   return (
     <>
       {[...Array(numberOfItems)].map((_, index) => (
@@ -230,4 +259,4 @@ const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
       ))}
     </>
   );
-}
+};

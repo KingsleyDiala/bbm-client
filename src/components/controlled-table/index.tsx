@@ -27,6 +27,8 @@ type ControlledTableProps = {
   tableFooter?: React.ReactNode;
   className?: string;
   paginatorClassName?: string;
+  showSearch?: boolean;
+  mediumScreen?: string;
 } & TableProps;
 
 export default function ControlledTable({
@@ -35,17 +37,19 @@ export default function ControlledTable({
   filterOptions,
   paginatorOptions,
   tableFooter,
-  showLoadingText,
+  showLoadingText = true,
   paginatorClassName,
   className,
+  showSearch,
+  mediumScreen,
   ...tableProps
 }: ControlledTableProps) {
   if (isLoading) {
     return (
-      <div className="grid h-full min-h-[128px] flex-grow place-content-center items-center justify-center">
+      <div className="flex h-full min-h-[400px] flex-col items-center justify-center">
         <Spinner size="xl" />
         {showLoadingText ? (
-          <Title as="h6" className="-me-2 mt-4 font-medium text-gray-500">
+          <Title as="h6" className="me-2 mt-4 font-medium text-gray-500">
             Lädt...
           </Title>
         ) : null}
@@ -56,7 +60,13 @@ export default function ControlledTable({
   return (
     <>
       {!isEmpty(filterOptions) && (
-        <TableFilter {...filterOptions}>{filterElement}</TableFilter>
+        <TableFilter
+          mediumScreen={mediumScreen}
+          showSearch={showSearch}
+          {...filterOptions}
+        >
+          {filterElement}
+        </TableFilter>
       )}
 
       <div className="relative">

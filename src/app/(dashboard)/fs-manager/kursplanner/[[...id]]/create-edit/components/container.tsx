@@ -15,14 +15,15 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import { fetchClasses } from '@/data/api/fs-manager/master-page';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { getSelectOptions } from '@/utils/format-select-options';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
+import compareObjects from '@/utils/compare-objects';
 
 interface ContainerProps {
-  course?: TrainingCourseModel | undefined | null;
+  course?: TTrainingCourse | undefined | null;
 }
 
 export type SelectOption = {
@@ -52,10 +53,11 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         toast.success('Kurs erfolgreich angelegt');
         router.push(routes.fsManager.kursplanner.index);
       } else {
-        const response = await trainingCourse.update({
-          ...data,
-          id: course.id,
-        });
+        const updatedFields = compareObjects(
+          CoursePlannerDefaultValues(selectedCourse),
+          data as any
+        );
+        const response = await trainingCourse.update(course.id, updatedFields);
         store.updateCourse(response.data);
         toast.success('Kurs erfolgreich bearbeitet');
         router.push(routes.fsManager.kursplanner.index);
@@ -71,7 +73,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
   async function getData() {
     classStore.setIsClassLoading(true);
     try {
-      const response = await fetchClasses();
+      const response = await classApi.getAll();
       setClassesOptions(
         getSelectOptions(response.data, 'name', 'id', 'category')
       );
@@ -106,19 +108,38 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={CoursePlannerDefaultValues(selectedCourse)}
+      useFormProps={{ mode: 'all' }}
     >
-      {({ register, control, formState: { errors } }) => (
-        <>
-          <ModalHeader heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'} />
-          <Body
-            classOptions={classesOptions}
-            register={register}
-            control={control}
-            errors={errors}
-          />
-          <ModalFooter isLoading={isLoading} />
-        </>
-      )}
+      {({
+        register,
+        control,
+        setError,
+        clearErrors,
+        watch,
+        formState: { errors, isSubmitting, isDirty, isValid },
+      }) => {
+        const isDisabled = Boolean(isDirty && isValid);
+        return (
+          <>
+            <ModalHeader
+              heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'}
+            />
+            <Body
+              classOptions={classesOptions}
+              register={register}
+              control={control}
+              errors={errors}
+              setError={setError}
+              clearErrors={clearErrors}
+              watch={watch}
+            />
+            <ModalFooter
+              isLoading={isLoading || isSubmitting}
+              isDisabled={isDisabled}
+            />
+          </>
+        );
+      }}
     </Form>
   );
 };

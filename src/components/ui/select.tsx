@@ -176,6 +176,8 @@ export type SelectOption = {
   disabled?: boolean;
   /** Any other dynamic key with unknown value */
   [key: string]: unknown;
+  email?: string;
+  url?: string;
 };
 
 // @ts-ignore

@@ -1,0 +1,246 @@
+import React from 'react';
+import SimpleBar from '@/components/ui/simplebar';
+import { Input } from '@/components/ui/input';
+import { Controller } from 'react-hook-form';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import FetchingError from '@/components/errors/content-fetching';
+import type { SelectOption } from './container';
+import SelectLoader from '@/components/loader/select-loader';
+import dynamic from 'next/dynamic';
+import { DatePicker } from '@/components/ui/datepicker';
+import QuillLoader from '@/components/loader/quill-loader';
+import { registerLocale } from 'react-datepicker';
+import de from 'date-fns/locale/de';
+import en from 'date-fns/locale/en-US';
+
+registerLocale('de', de);
+registerLocale('en', en);
+
+// Dynamic imports
+const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
+  ssr: false,
+  loading: () => <QuillLoader className="col-span-full h-[143px]" />,
+});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
+
+interface BodyProps {
+  register: any;
+  control: any;
+  errors: any;
+  utils:
+    | {
+        typeOptions: SelectOption[];
+        statusOptions: SelectOption[];
+        tuvOptions: SelectOption[];
+        classOptions: SelectOption[];
+      }
+    | undefined;
+}
+
+const Body: React.FC<BodyProps> = ({
+  register,
+  control,
+  errors,
+  utils: formUtilities,
+}) => {
+  // Instantiate store
+  const classStore = useClassStore();
+
+  const utils = React.useMemo(() => {
+    return formUtilities;
+  }, [formUtilities]);
+
+  const isDataLoading = classStore.isClassLoading;
+  const isLoadingError = classStore.classError;
+
+  // Render loading spinner if data is still loading
+  if (isDataLoading) {
+    return (
+      <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  // Render error message if data fetching fails
+  if (isLoadingError) {
+    return (
+      <div className=" flex h-[500px] w-full items-center justify-center">
+        <FetchingError />
+      </div>
+    );
+  }
+
+  // Render Skeleton Loader if no data is available
+  if (!utils) {
+    return (
+      <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
+        <div className="flex flex-col gap-6 text-gray-700">
+          <InputSkeleton numberOfItems={6} />
+        </div>
+      </SimpleBar>
+    );
+  }
+
+  return (
+    <SimpleBar className="relative h-[600px] w-full pb-8 pt-7">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
+        <Controller
+          name="date"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => {
+            return (
+              <DatePicker
+                locale={'de'}
+                selected={value}
+                inputProps={{
+                  label: 'Prüfungsdatum *',
+                }}
+                placeholderText="Datum & Uhrzeit auswählen"
+                dateFormat="dd.MM.yyyy, HH:mm aa"
+                onChange={onChange}
+                onBlur={onBlur}
+                showYearDropdown
+                showTimeSelect
+                scrollableYearDropdown
+                showMonthDropdown
+                scrollableMonthYearDropdown
+                yearDropdownItemNumber={40}
+                error={errors.date?.message as string}
+                className="col-span-full w-full"
+              />
+            );
+          }}
+        />
+        <Input
+          maxLength={100}
+          autoComplete="off"
+          type="number"
+          label="Anzahl eingeben *"
+          labelClassName="text-sm font-medium"
+          placeholder="Plätze"
+          {...register('seats_available')}
+          error={errors?.seats_available?.message}
+        />
+
+        <Controller
+          control={control}
+          name="type"
+          render={({ field: { onChange, value, onBlur } }) => (
+            <SelectDropdown
+              returnType="string"
+              name="type"
+              label="Prüfungsart *"
+              options={utils.typeOptions}
+              selectedKeys={[value]}
+              value={value}
+              onBlur={onBlur}
+              onChange={onChange}
+              errorMessage={errors?.type?.message}
+              className="col-span-full w-full"
+            />
+          )}
+        />
+
+        <div className="col-span-full">
+          <Controller
+            control={control}
+            name="class"
+            render={({ field: { onChange, value, onBlur } }) => (
+              <SelectDropdown
+                returnType="string"
+                name="status"
+                label="Klasse *"
+                options={utils.classOptions}
+                value={value}
+                onChange={onChange}
+                onBlur={onBlur}
+                selectedKeys={[value]}
+                withSection
+                errorMessage={errors?.class?.message}
+                className="col-span-full !w-full "
+              />
+            )}
+          />
+        </div>
+
+        <Controller
+          control={control}
+          name="status"
+          render={({ field: { onChange, value, onBlur } }) => (
+            <SelectDropdown
+              returnType="string"
+              name="status"
+              label="Status"
+              options={utils.statusOptions}
+              selectedKeys={[value]}
+              value={value}
+              onChange={onChange}
+              onBlur={onBlur}
+              errorMessage={errors?.status?.message}
+              className="col-span-full w-full"
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="test_center"
+          render={({ field: { onChange, value, onBlur } }) => (
+            <SelectDropdown
+              returnType="string"
+              name="test_center"
+              label="TÜV *"
+              options={utils.tuvOptions}
+              selectedKeys={[value]}
+              value={value}
+              onChange={onChange}
+              onBlur={onBlur}
+              errorMessage={errors?.test_center?.message}
+              className="col-span-full"
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="notes (optional)"
+          render={({ field: { onChange, value, onBlur } }) => (
+            <QuillEditor
+              value={value}
+              onChange={onChange}
+              onBlur={onBlur}
+              label="Zusätzliche Informationen (optional)"
+              className="col-span-full [&_.ql-editor]:min-h-[100px]"
+              labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+            />
+          )}
+        />
+      </div>
+    </SimpleBar>
+  );
+};
+
+export default Body;
+
+interface SelectLoaderProps {
+  numberOfItems?: number;
+}
+
+// Render Skeleton Loader
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
+  return (
+    <>
+      {[...Array(numberOfItems)].map((_, index) => (
+        <SelectLoader key={index} />
+      ))}
+    </>
+  );
+};

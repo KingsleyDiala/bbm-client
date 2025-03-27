@@ -6,11 +6,7 @@ import { DatePicker } from '@/components/ui/datepicker';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
-import {
-  priceListOption,
-  issueTypeOption,
-  costBearersOption,
-} from './form-select-data';
+import { issueTypeOption } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
 
 // Translations
@@ -22,15 +18,16 @@ registerLocale('de', de);
 registerLocale('en', en);
 
 // Types
-import type { InstructorModel } from '@/utils/api/fs-manager/instructor-api';
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Stores
-import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
-import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { TInstructor } from 'store/fs-manager/types';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
+import { TTuv } from '@/data/api/helper/fahrschule/tuv';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
@@ -49,29 +46,34 @@ const SelectDropdown = dynamic(
 // Types
 interface Props {
   className?: string;
-  instructors?: InstructorModel[];
-  instructorOption?: SelectOption[];
-  courses?: TrainingCourseModel[];
-  setBenefactor?: (value: string) => void;
+  instructors: TInstructor[];
+  courses: TTrainingCourse[];
+  branches: TBranch[];
+  paymentMethods: TPaymentMethod[];
+  tuvs: TTuv[];
+  classes: TClass[];
+  benefactors: TBenefactor[];
+  priceList: TPriceList[];
 }
 
 type SelectOption = {
-  value: string;
+  value: string | number;
   name: string;
+  label?: string;
+  key?: string | number;
 };
 
 export default function TrainingInfoSection({
   className,
-  instructorOption = [],
-  setBenefactor,
+  branches,
+  classes,
+  paymentMethods,
+  courses,
+  tuvs,
+  instructors,
+  benefactors,
+  priceList,
 }: Props) {
-  // Initialize module
-  const branches = useBranchStore((state) => state.branches);
-  const classes = useClassStore((state) => state.classes);
-  const paymentMethods = usePaymentMethodStore((state) => state.paymentMethods);
-  const tuvs = useTuvStore((state) => state.tuvs);
-  const courses = useTrainingCourseStore((state) => state.courses);
-
   // Form context
   const {
     register,
@@ -84,22 +86,26 @@ export default function TrainingInfoSection({
     return data?.map((item: any) => ({
       value: item.id,
       name: item.name,
-      category: item.category,
+      label: item.name,
+      key: item.id,
+      ...{ ...(item.category && { category: item.category }) },
     }));
   }
 
   // Convert data with firstName and lastName to select options
-  // function getUserOptions(data: any): SelectOption[] {
-  //   return data.map((instructor: any) => ({
-  //     value: instructor.id,
-  //     name: instructor.firstName + ' ' + instructor.lastName,
-  //   })).sort((a: any, b: any) => {
-  //     if (a.name < b.name) {
-  //       return -1;
-  //     }
-  //     return 1;
-  //   });
-  // }
+  function getUserOptions(data: any): SelectOption[] {
+    return data
+      .map((instructor: any) => ({
+        value: instructor.id,
+        name: instructor.first_name + ' ' + instructor.last_name,
+      }))
+      .sort((a: any, b: any) => {
+        if (a.name < b.name) {
+          return -1;
+        }
+        return 1;
+      });
+  }
 
   // Convert data to select options
   const branchOption = getOptions(branches);
@@ -107,6 +113,9 @@ export default function TrainingInfoSection({
   const paymentOption = getOptions(paymentMethods);
   const tuvOption = getOptions(tuvs);
   const courseOption = getOptions(courses);
+  const instructorOption = getUserOptions(instructors);
+  const benefactorOption = getOptions(benefactors);
+  const priceListOption = getOptions(priceList);
 
   return (
     <FormGroup
@@ -115,17 +124,18 @@ export default function TrainingInfoSection({
       className={cn(className)}
     >
       <Controller
-        name="branch"
+        name="branch_id"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
+            onBlur={onBlur}
             options={branchOption}
-            label="Filiale"
+            label="Filiale *"
             name="branch"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={[value]}
-            errorMessage={errors?.branch?.message as string}
+            selectedKeys={[value]}
+            errorMessage={errors?.branch_id?.message as string}
             returnType="string"
           />
         )}
@@ -137,7 +147,7 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: 'Anmeldedatum' }}
+              inputProps={{ label: 'Anmeldedatum *' }}
               placeholderText="Datum auswählen"
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -157,15 +167,18 @@ export default function TrainingInfoSection({
       <Controller
         name="classes"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={classOption}
-            label="Klasse"
+            label="Klasse *"
             name="classes"
+            onBlur={onBlur}
             value={value}
+            withCheckBox
+            withChips
+            selectionMode="multiple"
             onChange={onChange}
-            defaultSelectedKeys={value}
-            // @ts-ignore
+            selectedKeys={value}
             errorMessage={
               errors?.classes && (errors?.classes?.message as string)
             }
@@ -178,14 +191,15 @@ export default function TrainingInfoSection({
       <Controller
         name="issue_type"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={issueTypeOption}
-            label="Erteilung"
+            label="Erteilung *"
             name="issue_type"
+            onBlur={onBlur}
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={[value]}
+            selectedKeys={[value]}
             errorMessage={errors?.issue_type?.message as string}
             returnType="string"
           />
@@ -195,90 +209,104 @@ export default function TrainingInfoSection({
       <Controller
         name="courses"
         control={control}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={courseOption}
             label="Kurs"
+            onBlur={onBlur}
             name="courses"
             value={value}
             onChange={onChange}
-            defaultSelectedKeys={value}
+            selectedKeys={value}
             errorMessage={errors?.courses?.message as string}
           />
         )}
       />
 
       <Controller
-        name="price_list"
+        name="price_list_id"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={priceListOption}
-            label="Preisliste"
-            name="price_list"
-            value={value}
-            onChange={onChange}
-            defaultSelectedKeys={[value]}
-            errorMessage={errors?.price_list?.message as string}
-            returnType="string"
-          />
-        )}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              options={priceListOption}
+              label="Preisliste *"
+              name="price_list_id"
+              onBlur={onBlur}
+              value={value}
+              onChange={onChange}
+              selectedKeys={value?.toString()}
+              errorMessage={errors?.price_list_id?.message as string}
+              returnType="string"
+            />
+          );
+        }}
       />
 
       <Controller
         name="payment_methods"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={paymentOption}
-            label="Zahlungsmethode"
-            name="payment_methods"
-            value={value}
-            onChange={onChange}
-            defaultSelectedKeys={value}
-            //@ts-ignore
-            errorMessage={
-              errors.payment_methods &&
-              (errors?.payment_methods?.message as string)
-            }
-            multiple
-          />
-        )}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              options={paymentOption}
+              label="Zahlungsmethode *"
+              name="payment_methods"
+              value={value}
+              onBlur={onBlur}
+              onChange={onChange}
+              selectedKeys={value}
+              //@ts-ignore
+              errorMessage={
+                errors.payment_methods &&
+                (errors?.payment_methods?.message as string)
+              }
+              multiple
+            />
+          );
+        }}
       />
 
       <Controller
         name="benefactors"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={costBearersOption}
-            label="Kostenträger"
-            name="benefactors"
-            value={value}
-            onChange={(e) => {
-              onChange(e);
-              setBenefactor && setBenefactor(e[0]);
-            }}
-            defaultSelectedKeys={value}
-            errorMessage={errors?.benefactors?.message as string}
-          />
-        )}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              options={benefactorOption}
+              label="Kostenträger *"
+              name="benefactors"
+              onBlur={onBlur}
+              value={value}
+              onChange={onChange}
+              selectedKeys={value}
+              errorMessage={errors?.benefactors?.message as string}
+            />
+          );
+        }}
       />
 
       <Controller
-        name="driving_instructors"
+        name="instructors"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={instructorOption}
-            label="Fahrlehrer"
-            name="driving_instructors"
-            value={value}
-            onChange={onChange}
-            defaultSelectedKeys={value.map((item: any) => item.id)}
-            errorMessage={errors?.driving_instructors?.message as string}
-          />
-        )}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              options={instructorOption}
+              label="Fahrlehrer"
+              name="instructors"
+              value={value}
+              withCheckBox
+              onBlur={onBlur}
+              withChips
+              returnType="array"
+              selectionMode="multiple"
+              onChange={onChange}
+              selectedKeys={value}
+              errorMessage={errors?.instructors?.message as string}
+            />
+          );
+        }}
       />
 
       <Controller
@@ -328,15 +356,19 @@ export default function TrainingInfoSection({
       <Controller
         name="tuvs"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
               options={tuvOption}
               label="TÜV"
               name="tuvs"
+              onBlur={onBlur}
               value={value}
               onChange={onChange}
-              defaultSelectedKeys={value}
+              selectionMode="multiple"
+              withChips
+              withCheckBox
+              selectedKeys={value}
               errorMessage={errors?.tuvs?.message as string}
             />
           );
@@ -346,10 +378,11 @@ export default function TrainingInfoSection({
       <Controller
         name="visual_aid"
         control={control}
-        render={({ field: { value, onChange } }) => (
+        render={({ field: { value, onChange, onBlur } }) => (
           <Switch
             label="Sehhilfe?"
             value={value}
+            onBlur={onBlur}
             checked={value}
             onChange={onChange}
             switchClassName="dark:border-gray-400"
@@ -362,9 +395,10 @@ export default function TrainingInfoSection({
       <Controller
         control={control}
         name="extra_training_info"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <QuillEditor
             value={value}
+            onBlur={onBlur}
             onChange={onChange}
             label="Zusätzliche Informationen (optional)"
             className="col-span-full [&_.ql-editor]:min-h-[100px]"

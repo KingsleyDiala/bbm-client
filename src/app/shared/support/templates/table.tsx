@@ -37,7 +37,7 @@ export default function SnippetsTable() {
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(snippetsAndTemplates, 10);
+  } = useTable(snippetsAndTemplates, 10, () => []);
 
   const columns = useMemo(
     () =>

@@ -1,32 +1,36 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './class';
+import type { TClass } from './class';
+import { TInstructor } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
 export const vehicleApiHelper = {
-  getAll: async (params?: any): Promise<AxiosResponse<Vehicle[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TVehicle[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
       params
     );
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<Vehicle>> => {
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<TVehicle>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/vehicle/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<Vehicle>> => {
+  create: async (data: any): Promise<AxiosResponse<TVehicle>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<Vehicle>> => {
+  update: async (data: any): Promise<AxiosResponse<TVehicle>> => {
     const response = await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/vehicle`,
       data
@@ -40,23 +44,31 @@ export const vehicleApiHelper = {
     );
     return response;
   },
+  checkAvailability: async (
+    id: string,
+    params: Record<string, any>
+  ): Promise<AxiosResponse<{ isAvailable: boolean }>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/availability/${id}`,
+      params
+    );
+    return response;
+  },
 };
 
-export type Vehicle = {
+export type TVehicle = {
   id: string;
   name: string;
   license_plate: string;
   chassis_no: string;
   transmission: string;
-  driving_instructors: DrivingInstructor[];
+  driving_instructors: TInstructor[];
   appointments: TrainingAppointment[];
-  classes: ClassModel[];
+  classes: TClass[];
   status: string;
   created_at: Date;
   deleted_at?: Date;
   archived_at?: Date;
 };
-
-type DrivingInstructor = {};
 
 type TrainingAppointment = {};

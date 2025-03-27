@@ -1,18 +1,18 @@
 import { create } from 'zustand';
-import type { Student } from './types';
+import type { TStudent } from './types';
 
 export interface StudentStateType {
-  students: Student[];
+  students: TStudent[];
   isStudentLoading: boolean;
   studentError: string | null;
   setStudentError: (error: string | null) => void;
   setIsStudentLoading: (isLoading: boolean) => void;
-  setStudents: (students: Student[]) => void;
-  addStudent: (student: Student) => void;
+  setStudents: (students: TStudent[]) => void;
+  addStudent: (student: TStudent) => void;
   removeStudent: (id: string) => void;
-  updateStudent: (student: Student) => void;
-  getStudent: (id: string) => Student | undefined | [];
-};
+  updateStudent: (student: TStudent) => void;
+  getStudent: (id: string) => TStudent | undefined;
+}
 
 const useStudentStore = create<StudentStateType>((set) => ({
   students: [],

@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
+import { TTrainingAppointment } from 'store/fs-manager/types';
 
 type ColumnTypes = {
   data?: any[];
@@ -30,7 +31,7 @@ type BasicTableWidgetProps = {
     onHeaderCellClick,
     onChecked,
   }: ColumnTypes) => any;
-  data: any[];
+  data: TTrainingAppointment[];
   enablePagination?: boolean;
   variant?: 'modern' | 'minimal' | 'classic' | 'elegant' | 'retro';
   enableSearch?: boolean;
@@ -66,6 +67,27 @@ export default function AppointmentsTable({
     handleDelete(id);
   };
 
+  // Filter function
+  const applyFilters = (
+    data: TTrainingAppointment[],
+    _: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
+
   const {
     isLoading,
     sortConfig,
@@ -78,7 +100,7 @@ export default function AppointmentsTable({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, applyFilters);
 
   const columns = React.useMemo(
     () =>
@@ -106,31 +128,34 @@ export default function AppointmentsTable({
   const { visibleColumns } = useColumn(columns);
 
   return (
-      <div
-        className={cn('table-wrapper flex-grow max-w-[1240px]', noGutter && 'w-[1000px]')}
-      >
+    <div
+      className={cn(
+        'table-wrapper max-w-[1240px] flex-grow',
+        noGutter && 'w-[1000px]'
+      )}
+    >
       <ControlledTable
-          isLoading={isLoading}
-          data={tableData}
-          columns={visibleColumns}
-          scroll={scroll}
-          sticky={sticky}
-          variant={variant}
-          {...(enablePagination && {
-            paginatorOptions: {
-              pageSize,
-              ...(setPageSize && { setPageSize }),
-              total: totalItems,
-              current: currentPage,
-              onChange: (page: number) => handlePaginate(page),
-            },
-            paginatorClassName: cn(
-              'mt-4 lg:mt-5',
-              noGutter && 'px-5 lg:px-7',
-              paginatorClassName
-            ),
-          })}
-        />
-      </div>
+        isLoading={isLoading}
+        data={tableData}
+        columns={visibleColumns}
+        scroll={scroll}
+        sticky={sticky}
+        variant={variant}
+        {...(enablePagination && {
+          paginatorOptions: {
+            pageSize,
+            ...(setPageSize && { setPageSize }),
+            total: totalItems,
+            current: currentPage,
+            onChange: (page: number) => handlePaginate(page),
+          },
+          paginatorClassName: cn(
+            'mt-4 lg:mt-5',
+            noGutter && 'px-5 lg:px-7',
+            paginatorClassName
+          ),
+        })}
+      />
+    </div>
   );
 }

@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import { TuvModel } from '@/data/api/helper/fahrschule/tuv';
+import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 
 interface TuvStoreState {
-  tuvs: TuvModel[];
+  tuvs: TTuv[];
   isTuvLoading: boolean;
   tuvError: string | null | unknown;
   setTuvError: (error: string | null | unknown) => void;
   setIsTuvLoading: (isLoading: boolean) => void;
-  setTuvs: (tuvs: TuvModel[]) => void;
-  addTuv: (tuv: TuvModel) => void;
+  setTuvs: (tuvs: TTuv[]) => void;
+  addTuv: (tuv: TTuv) => void;
   removeTuv: (ids: string[]) => void;
-  updateTuv: (tuv: TuvModel) => void;
-  getTuv: (id: string) => TuvModel | undefined | [];
+  updateTuv: (tuv: TTuv) => void;
+  getTuv: (id: string) => TTuv | undefined;
 }
 
 const useTuvStore = create<TuvStoreState>((set) => ({

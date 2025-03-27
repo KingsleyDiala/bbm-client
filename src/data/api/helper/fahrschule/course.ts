@@ -1,13 +1,12 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { ClassModel } from './class';
+import type { TClass } from './class';
+import { TStudent } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
 export const trainingCourse = {
-  getAll: async (
-    params?: any
-  ): Promise<AxiosResponse<TrainingCourseModel[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TTrainingCourse[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       params
@@ -17,23 +16,26 @@ export const trainingCourse = {
   getOne: async (
     id: string,
     params?: any
-  ): Promise<AxiosResponse<TrainingCourseModel>> => {
+  ): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       params
     );
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  create: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       data
     );
     return response;
   },
-  update: async (data: any): Promise<AxiosResponse<TrainingCourseModel>> => {
+  update: async (
+    id: string,
+    data: any
+  ): Promise<AxiosResponse<TTrainingCourse>> => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${data.id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       data
     );
     return response;
@@ -47,17 +49,19 @@ export const trainingCourse = {
   },
 };
 
-export type TrainingCourseModel = {
+export type TTrainingCourse = {
   id: string;
   name: string;
   description?: string;
-  start_date: Date; // Assuming the date is stored as a string, adjust if it's stored differently
-  end_date: Date; // Assuming the date is stored as a string, adjust if it's stored differently
+  start_date: Date;
+  end_date: Date;
   max_participants: string;
   overbooking: boolean;
+  status: string;
   bookable_online: boolean;
-  created_at: string; // Assuming the date is stored as a string, adjust if it's stored differently
-  deleted_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
-  classes: ClassModel[];
-  archived_at?: string | null; // Assuming the date is stored as a string, adjust if it's stored differently
+  created_at: string;
+  deleted_at?: string | null;
+  classes: TClass[];
+  archived_at?: string | null;
+  students: TStudent[];
 };

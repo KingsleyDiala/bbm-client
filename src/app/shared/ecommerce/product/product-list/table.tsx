@@ -7,6 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/ecommerce/product/product-list/columns';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 const FilterElement = dynamic(
   () => import('@/app/shared/ecommerce/product/product-list/filter-element'),
   { ssr: false }
@@ -15,10 +16,10 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  price: ['', ''],
-  createdAt: [null, null],
-  status: '',
+const filterState: IFilterState = {
+  price: { type: 'range', value: ['', ''] },
+  createdAt: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
 };
 
 export default function ProductsTable({ data = [] }: { data: any[] }) {
@@ -54,7 +55,7 @@ export default function ProductsTable({ data = [] }: { data: any[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () =>

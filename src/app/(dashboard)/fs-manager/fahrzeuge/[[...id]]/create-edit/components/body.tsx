@@ -1,7 +1,7 @@
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
-import { Controller } from 'react-hook-form';
+import { Controller, UseFormTrigger } from 'react-hook-form';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
@@ -9,28 +9,44 @@ import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 interface BodyProps {
   register: any;
   control: any;
+  trigger: UseFormTrigger<{
+    name: string;
+    license_plate: string;
+    chassis_no: string;
+    transmission: string;
+    status: string;
+    classes: string[];
+    driving_instructors?: string[] | undefined;
+  }>;
   errors: any;
-  utils: {
-    classOption: SelectOption[]
-    instructorOption: SelectOption[]
-    statusOption: SelectOption[]
-    transmissionOption: SelectOption[]
-  } | undefined | null;
+  utils:
+    | {
+        classOptions: SelectOption[];
+        instructorOptions: SelectOption[];
+        statusOptions: SelectOption[];
+        transmissionOptions: SelectOption[];
+      }
+    | undefined
+    | null;
 }
 
 const Body: React.FC<BodyProps> = ({
   register,
   control,
   errors,
-  utils
+  utils,
+  trigger,
 }) => {
   // Instantiate store
   const classStore = useClassStore();
@@ -64,22 +80,30 @@ const Body: React.FC<BodyProps> = ({
           <InputSkeleton numberOfItems={6} />
         </div>
       </SimpleBar>
-    )
+    );
   }
 
   return (
     <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
-        <Input
-          maxLength={100}
-          autoComplete="off"
-          type="text"
-          label="Name"
-          labelClassName="text-sm font-medium"
-          placeholder="Fahrzeug Name"
-          className="col-span-full"
-          {...register('name')}
-          error={errors?.name?.message}
+        <Controller
+          control={control}
+          name="name"
+          render={({ field: { onChange, value } }) => (
+            <Input
+              maxLength={100}
+              autoComplete="off"
+              type="text"
+              label="Name"
+              labelClassName="text-sm font-medium"
+              placeholder="Fahrzeug Name"
+              className="col-span-full"
+              onChange={onChange}
+              value={value}
+              onBlur={() => trigger('name')}
+              error={errors?.name?.message}
+            />
+          )}
         />
 
         <Input
@@ -91,6 +115,7 @@ const Body: React.FC<BodyProps> = ({
           placeholder="Fahrzeug Kennzeichnen"
           className="col-span-full"
           {...register('license_plate')}
+          onBlur={() => trigger('license_plate')}
           error={errors?.license_plate?.message}
         />
 
@@ -99,6 +124,7 @@ const Body: React.FC<BodyProps> = ({
           label="Fahrgestell Nr."
           placeholder="Fahrgestell Nr"
           {...register('chassis_no')}
+          onBlur={() => trigger('chassis_no')}
           type="number"
           autoComplete="off"
           error={errors.chassis_no?.message as string}
@@ -112,8 +138,8 @@ const Body: React.FC<BodyProps> = ({
               returnType="string"
               name="status"
               label="Status"
-              options={utils.statusOption}
-              defaultSelectedKeys={[value]}
+              options={utils.statusOptions}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.status?.message}
@@ -129,8 +155,8 @@ const Body: React.FC<BodyProps> = ({
               returnType="string"
               name="transmission"
               label="Getriebe"
-              options={utils.transmissionOption}
-              defaultSelectedKeys={[value]}
+              options={utils.transmissionOptions}
+              selectedKeys={[value]}
               value={value}
               onChange={onChange}
               errorMessage={errors?.transmission?.message}
@@ -141,33 +167,41 @@ const Body: React.FC<BodyProps> = ({
         <Controller
           control={control}
           name="classes"
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              name="classes"
-              label="Klassen"
-              returnType='array'
-              options={utils.classOption}
-              defaultSelectedKeys={value}
-              value={value}
-              onChange={onChange}
-              errorMessage={errors?.classes?.message}
-              selectionMode="multiple"
-            />
-          )}
+          render={({ field: { onChange, value } }) => {
+            return (
+              <SelectDropdown
+                name="classes"
+                label="Klassen"
+                returnType="array"
+                options={utils.classOptions}
+                selectedKeys={value}
+                value={value}
+                withChips
+                withCheckBox
+                withSection
+                onChange={onChange}
+                errorMessage={errors?.classes?.message}
+                selectionMode="multiple"
+              />
+            );
+          }}
         />
 
         <Controller
           control={control}
-          name="driving_instructor"
+          name="driving_instructors"
           render={({ field: { onChange, value } }) => (
             <SelectDropdown
-              name="driving_instructor"
+              name="driving_instructors"
               label="Fahrlehrer"
-              options={utils.instructorOption}
-              defaultSelectedKeys={value}
+              returnType="array"
+              options={utils.instructorOptions}
+              selectedKeys={value}
               value={value}
+              withChips
+              withCheckBox
               onChange={onChange}
-              errorMessage={errors?.driving_instructor?.message}
+              errorMessage={errors?.driving_instructors?.message}
               selectionMode="multiple"
               className="col-span-full"
             />
@@ -184,8 +218,8 @@ interface SelectLoaderProps {
   numberOfItems?: number;
 }
 
-// Render Skeleton Loader 
-const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
+// Render Skeleton Loader
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
   return (
     <>
       {[...Array(numberOfItems)].map((_, index) => (
@@ -193,4 +227,4 @@ const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
       ))}
     </>
   );
-}
+};

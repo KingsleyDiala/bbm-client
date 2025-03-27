@@ -1,4 +1,6 @@
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import { CouponType } from '@/config/enums';
+import { DrivingAppointmentTypes } from 'store/fs-manager/types';
 
 export interface Coupon {
   id: string;
@@ -77,6 +79,14 @@ export type PosProduct = {
   discount?: number;
   base64?: string;
 };
+
+export enum TEventType {
+  Meeting = 'Meeting',
+  Holiday = 'Holiday',
+  Task = 'Task',
+  Appointment = 'Appointment',
+  Reminder = 'Reminder',
+}
 export interface CalendarEvent {
   id?: string;
   start: Date;
@@ -85,4 +95,19 @@ export interface CalendarEvent {
   title: string;
   description?: string;
   location?: string;
+  type?: DrivingAppointmentTypes & TEventType & TrainingTestType;
+  participants?: string[];
+  vehicles?: string[];
+  isDraggable?: boolean;
+  isResizable?: boolean;
+  instructorId?: string;
+  instructor?: string;
+  student?: string;
+  student_id?: string;
+  vehicle_id?: string;
+  email_invoice?: boolean;
+  units?: number;
+  created_at?: Date;
+  updated_at?: Date;
+  status?: string;
 }

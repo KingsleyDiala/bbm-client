@@ -49,7 +49,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
           value={searchText}
           ref={inputRef}
           onChange={(e) => setSearchText(() => e.target.value)}
-          placeholder="Search here"
+          placeholder="Suche hier"
           className="flex-1"
           prefix={
             <PiMagnifyingGlassBold className="h-[18px] w-[18px] text-gray-600" />
@@ -65,7 +65,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                   setSearchText(() => '');
                 }}
               >
-                Clear
+                Löschen
               </Button>
             )
           }
@@ -94,7 +94,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
               as="h6"
               className="mb-5 px-3 font-semibold dark:text-gray-700"
             >
-              Quick Page Links
+              Schnellsuche Links
             </Title>
           )}
         </>

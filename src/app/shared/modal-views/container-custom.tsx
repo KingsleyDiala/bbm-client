@@ -3,8 +3,13 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCustomModal } from './use-custom-modal';
-import { Modal, ModalContent } from "@nextui-org/react";
-
+import {
+  Modal,
+  ModalContent,
+  ModalBody,
+  ModalHeader,
+  ModalFooter,
+} from '@heroui/react';
 
 export default function CustomGlobalModal() {
   const {
@@ -20,7 +25,9 @@ export default function CustomGlobalModal() {
     isKeyboardDismissDisabled,
     placement,
     shadow,
-    className
+    className,
+    header,
+    footer,
   } = useCustomModal();
   const pathname = usePathname();
   useEffect(() => {
@@ -67,7 +74,17 @@ export default function CustomGlobalModal() {
         },
       }}
     >
-      <ModalContent className="p-6">{view}</ModalContent>
+      {header && footer ? (
+        <>
+          <ModalContent>
+            <ModalHeader>{header}</ModalHeader>
+            <ModalBody>{view}</ModalBody>
+            <ModalFooter>{footer}</ModalFooter>
+          </ModalContent>
+        </>
+      ) : (
+        <ModalContent className="p-6">{view}</ModalContent>
+      )}
     </Modal>
   );
 }

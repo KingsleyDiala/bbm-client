@@ -4,8 +4,8 @@ import {
   AutocompleteItem,
   Avatar,
   AutocompleteSection,
-} from '@nextui-org/react';
-import type { AutocompleteProps } from '@nextui-org/react';
+} from '@heroui/react';
+import type { AutocompleteProps } from '@heroui/react';
 import SelectLoader from '../loader/select-loader';
 
 interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
@@ -16,7 +16,6 @@ interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
   onInputChange: (value: string | string[]) => void; // Specify return type here;
   selectedKey?: string;
 }
-
 
 export default function AutocompleteInput({
   returnType = 'array',
@@ -31,29 +30,36 @@ export default function AutocompleteInput({
   selectedKey,
   ...Props
 }: AutocompleteInputProps) {
-
   const headingClasses =
     'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
-  
+
   if (!options) {
     return <SelectLoader />;
   }
 
   return (
     <Autocomplete
-      {...Props}
       scrollShadowProps={{
         isEnabled: scrollShadow,
       }}
-      onSelectionChange={(value: any) => {
-        if (returnType === 'array') {
-          onInputChange([value]);
+      onSelectionChange={(value) => {
+        const index = value ? Number.parseInt(value as string) : null;
+        if (index) {
+          if (returnType === 'array') {
+            onInputChange([options[index].value]);
+          } else {
+            onInputChange(options[index].value);
+          }
         } else {
-          onInputChange(value);
+          if (returnType === 'array') {
+            onInputChange([]);
+          } else {
+            onInputChange('');
+          }
         }
       }}
-      selectedKey={!selectedKey || selectedKey === '' ? null : selectedKey}
       errorMessage={errorMessage}
+      isInvalid={!!errorMessage}
       autoComplete="off"
       labelPlacement={labelPlacement}
       placeholder={placeholder}
@@ -61,18 +67,19 @@ export default function AutocompleteInput({
       className="m-0 border-none bg-opacity-0 p-0 outline-none dark:bg-opacity-0 "
       variant="bordered"
       classNames={{
-        base: '',
+        base: 'text-gray-600',
         listboxWrapper: 'max-h-[320px]',
         selectorButton: 'text-default-500',
-        popoverContent: 'rounded-md bg-white dark:bg-gray-100',
+        popoverContent: 'rounded-md bg-white dark:bg-gray-100 drop-shadow-xl',
       }}
       inputProps={{
+        autoComplete: 'off',
         classNames: {
-          label: 'opacity-80 dark:opacity-60 z-0',
-          input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full`,
-          inputWrapper: `h-9 rounded-md ${
+          label: '!text-gray-600 dark:opacity-60',
+          input: `ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000`,
+          inputWrapper: `h-10 rounded-md ${
             errorMessage
-              ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
+              ? 'dark:!border-red-600 !border-red-600 !border-1 dark:hover:border-red-600 hover:border-red-600'
               : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
           }`,
           errorMessage: 'text-red-600 dark:text-red-600',
@@ -82,8 +89,8 @@ export default function AutocompleteInput({
         hideSelectedIcon: false,
         itemClasses: {
           base: [
-            'rounded-small h-10 px-3',
-            'text-default-500',
+            'rounded-md h-10',
+            'px-3',
             'transition-opacity',
             'data-[hover=true]:text-foreground',
             'dark:data-[hover=true]:bg-default-300',
@@ -93,10 +100,15 @@ export default function AutocompleteInput({
             'data-[focus-visible=true]:ring-default-500',
             'data-[selected=true]:bg-default-100',
             'dark:data-[selected=true]:bg-default-50',
+            'dark:data-[hover=true]:bg-default-50',
+            'data-[selected=true]:bg-default-300',
+            'dark:data-[selected=true]:bg-default-50',
           ],
+          title: 'dark:text-gray-650',
         },
       }}
       disabledKeys={['not-found']}
+      {...Props}
     >
       {!options.length ? (
         <AutocompleteItem className="h-16" key="not-found">
@@ -117,17 +129,17 @@ export default function AutocompleteInput({
           )
         )
           .sort(([a], [b]) => a.localeCompare(b)) // Sort categories alphabetically
-          .map(([category, options]) => (
+          .map(([category, options], index) => (
             <AutocompleteSection
               classNames={{
                 heading: headingClasses,
               }}
               showDivider
-              key={category}
+              key={index}
               title={category}
             >
-              {options.map((option) => (
-                <AutocompleteItem key={option?.value} value={option?.value}>
+              {options.map((option, index) => (
+                <AutocompleteItem key={index} value={option?.value}>
                   {option?.name}
                 </AutocompleteItem>
               ))}
@@ -136,10 +148,10 @@ export default function AutocompleteInput({
       ) : (
         options
           .sort((a, b) => a.name.localeCompare(b.name)) // Sort options alphabetically
-          .map((option: any) => (
+          .map((option: any, index) => (
             <AutocompleteItem
               value={option.value}
-              key={option.value}
+              key={index}
               startContent={
                 option?.flag && (
                   <Avatar

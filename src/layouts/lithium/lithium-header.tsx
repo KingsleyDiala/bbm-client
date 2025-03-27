@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { ActionIcon } from '@/components/ui/action-icon';
 import SearchWidget from '@/components/search/search';
-import MessagesDropdown from '@/layouts/messages-dropdown';
+// import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';
 import ProfileMenu from '@/layouts/profile-menu';
 import SettingsButton from '@/components/settings/settings-button';
@@ -12,7 +12,7 @@ import HamburgerButton from '@/layouts/hamburger-button';
 import Logo from '@/components/logo';
 import {
   PiBellSimpleRingingDuotone,
-  PiChatsCircleDuotone,
+  // PiChatsCircleDuotone,
   PiGearDuotone,
   PiMagnifyingGlassDuotone,
 } from 'react-icons/pi';
@@ -24,6 +24,7 @@ import { usePathname } from 'next/navigation';
 import Sidebar from '@/layouts/hydrogen/sidebar';
 import { useIsMounted } from '@/hooks/use-is-mounted';
 import { useWindowScroll } from '@/hooks/use-window-scroll';
+import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 
 function HeaderMenusLeft() {
   const pathname = usePathname();
@@ -51,7 +52,7 @@ function HeaderMenusLeft() {
 function HeaderMenuRight() {
   return (
     <div className="ms-auto flex shrink-0 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
-      <MessagesDropdown>
+      {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
           variant="text"
@@ -67,7 +68,7 @@ function HeaderMenuRight() {
             className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
           />
         </ActionIcon>
-      </MessagesDropdown>
+      </MessagesDropdown> */}
       <NotificationDropdown>
         <ActionIcon
           aria-label="Notification"
@@ -79,12 +80,13 @@ function HeaderMenuRight() {
           <PiBellSimpleRingingDuotone className="h-6 w-auto" />
           <Badge
             renderAsDot
-            color="warning"
+            color="DEFAULT"
             enableOutlineRing
-            className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
+            className="absolute right-1 top-2.5 hidden -translate-x-1 -translate-y-1/4"
           />
         </ActionIcon>
       </NotificationDropdown>
+      <ThemeButtonSwitcher />
       <SettingsButton className="rounded-full text-gray-700 shadow-none backdrop-blur-none hover:text-gray-1000 dark:bg-gray-100/0 3xl:h-10 3xl:w-10">
         <PiGearDuotone className="h-[22px] w-auto animate-spin-slow" />
       </SettingsButton>

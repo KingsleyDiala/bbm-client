@@ -13,12 +13,12 @@ import cn from '@/utils/class-names';
 import { setAuthorization } from '@/utils/api-core';
 import AppProviders from './shared/app-providers';
 
-
 const NextProgress = dynamic(() => import('@/components/next-progress'), {
   ssr: false,
 });
 // styles
 import '@/app/globals.css';
+import { SonnerToaster } from '@/components/ui/sonner';
 
 export const metadata = {
   title: siteConfig.title,
@@ -49,6 +49,7 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <AppProviders>
             <ThemeProvider>
+              <SonnerToaster richColors={true} />
               <NextProgress />
               {children}
               <Toaster />

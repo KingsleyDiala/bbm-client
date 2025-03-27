@@ -1,0 +1,168 @@
+'use client';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
+import CreateInstructorBody from './body';
+import InstructorCreateFooter from './footer';
+import StudentCreateHeader from './header';
+import {
+  InstructorFormSchema,
+  CreateInstructorInput,
+} from '@/utils/validators/create-instructor.schema';
+import { useForm, FormProvider, SubmitHandler } from 'react-hook-form';
+import { defaultValues } from './form-default-values';
+import { zodResolver } from '@hookform/resolvers/zod';
+import toast from 'react-hot-toast';
+import cn from '@/utils/class-names';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { useQuery } from 'react-query';
+import compareObjects from '@/utils/compare-objects';
+
+// Stores
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import useInstructorStore from 'store/fs-manager/instructors';
+
+// for fetching data
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
+import useVehicleStore from 'store/fs-manager/vehicle-store';
+import axios from 'axios';
+import { TInstructor } from 'store/fs-manager/types';
+import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+
+// View component Props
+interface IView {
+  className?: string;
+  instructor?: Omit<TInstructor, 'vehicles'> & { vehicles: TVehicle[] };
+}
+
+// Modal View Component
+const View = ({ instructor, className }: IView) => {
+  const router = useRouter();
+  const [isLoading, setLoading] = useState(false);
+
+  // Instantiate sores
+  const instructorStore = useInstructorStore();
+  const classStore = useClassStore();
+  const vehicleStore = useVehicleStore();
+
+  const methods = useForm<CreateInstructorInput>({
+    resolver: zodResolver(InstructorFormSchema),
+    defaultValues: defaultValues(instructor),
+  });
+  // Submit form data to create a new instructor
+
+  const onSubmit: SubmitHandler<CreateInstructorInput> = async (data) => {
+    try {
+      if (instructor) {
+        // Update instructor
+        const defaultValue = defaultValues(instructor);
+
+        // Changed input data
+        let updates: Partial<CreateInstructorInput> = compareObjects(
+          defaultValue,
+          data
+        );
+
+        // Update instructor in the database
+        // @ts-ignore
+        const response = await instructorApi.update(instructor.id, updates);
+
+        // Update instructor in the store
+        instructorStore.updateInstructor(response.data);
+
+        router.push(routes.fsManager.fahrlehrer.index);
+        toast.success('Fahrlehrer erfolgreich aktualisiert');
+      } else {
+        // Create instructor record
+        const payload: Partial<CreateInstructorInput> = {
+          ...data,
+          image_id: data.image_id === '' ? undefined : data.image_id,
+        };
+        // @ts-ignore
+        const response = await instructorApi.create(payload);
+
+        instructorStore.addInstructor(response.data);
+
+        router.push(routes.fsManager.fahrlehrer.details(response.data.id));
+        toast.success('Erfolgreich erstellt');
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.status === 409) {
+        if (error.response?.data.message.toLowerCase() === 'email') {
+          toast.error(
+            'Diese E-Mail-Adresse ist bereits in der Datenbank vorhanden.'
+          );
+          methods.setError(
+            'email',
+            {
+              type: 'manual',
+              message: 'E-Mail existiert bereits.',
+            },
+            { shouldFocus: true }
+          );
+        } else
+          toast.error(
+            'Es gibt einen Konflikt mit den Daten. Prüfst du, ob die E-Mail-Adresse oder Telefonnummer schon in der Datenbank ist.'
+          );
+      } else {
+        toast.error('Fehler aufgetreten');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ======================== FETCH DEPENDENT DATA ========================
+
+  // Fetch classes
+  const { refetch: refreshClasses } = useQuery('classes', classApi.getAll, {
+    onSuccess: (data) => classStore.setClasses(data.data),
+    // Prevent refetching data if data is already in the store and the user navigates back to the page
+    enabled: false,
+  });
+
+  // Fetch vehicles
+  const { refetch: refreshVehicles } = useQuery('vehicles', vehicleApi.getAll, {
+    onSuccess: (data) => vehicleStore.setVehicles(data.data),
+    // Prevent refetching data if data is already in the store and the user navigates back to the page
+    enabled: false,
+  });
+
+  // Check if the data is already in the store and fetch it if it's not
+  useEffect(() => {
+    // Fetch data from the server on component mount if the data is not already in the store
+    !classStore.classes.length && refreshClasses();
+    !vehicleStore.vehicles.length && refreshVehicles();
+  }, []);
+
+  return (
+    <>
+      <div>
+        <FormProvider {...methods}>
+          <form
+            onSubmit={methods.handleSubmit(onSubmit)}
+            autoComplete="off"
+            autoSave="off"
+            className={cn(
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',
+              className
+            )}
+          >
+            <StudentCreateHeader
+              title={
+                instructor
+                  ? `${instructor?.first_name} ${instructor?.middle_name} ${instructor?.last_name}`
+                  : 'Fahrlehrer anlegen'
+              }
+            />
+            <CreateInstructorBody />
+            <InstructorCreateFooter isLoading={isLoading} />
+          </form>
+        </FormProvider>
+      </div>
+    </>
+  );
+};
+
+export default View;

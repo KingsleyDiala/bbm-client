@@ -37,6 +37,7 @@ export const getColumns = ({
   onEditItem,
 }: Columns) => [
   {
+    fixed: 'left',
     title: (
       <div className="ps-2">
         <Checkbox
@@ -49,7 +50,7 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -86,29 +87,29 @@ export const getColumns = ({
         title="Status"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'status'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'is_active'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('status'),
-    dataIndex: 'isActive',
+    onHeaderCell: () => onHeaderCellClick('is_active'),
+    dataIndex: 'is_active',
     key: 'id',
-    width: 200,
-    render: (isActive: any) => {
+    width: 150,
+    render: (is_active: any) => {
       return (
         <>
-          {isActive === false ? (
+          {is_active === false ? (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Inactive
+                Inaktiv
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
-              <Badge renderAsDot color={statusColors[isActive] as any} />
+              <Badge renderAsDot color={statusColors[is_active] as any} />
               <span className="text-xs font-semibold text-green-dark">
-                Active
+                Aktiv
               </span>
             </div>
           )}
@@ -118,33 +119,35 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Address</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">Adresse</span>} />
     ),
     dataIndex: 'address',
     key: 'id',
-    width: 400,
+    width: 200,
     render: (address: string) => (
       <span className="mr-6 block whitespace-nowrap">{address}</span>
     ),
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Postcode</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Postleitzahl</span>}
+      />
     ),
     dataIndex: 'postcode',
     key: 'id',
-    width: 400,
+    width: 150,
     render: (postcode: string) => (
       <span className="mr-6 block whitespace-nowrap">{postcode}</span>
     ),
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">City</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">Stadt</span>} />
     ),
     dataIndex: 'city',
     key: 'id',
-    width: 400,
+    width: 150,
     render: (city: string) => (
       <span className="mr-6 block whitespace-nowrap">{city}</span>
     ),
@@ -153,12 +156,13 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Actions</span>}
+        title={<span className="whitespace-nowrap"></span>}
       />
     ),
     dataIndex: 'action',
     key: 'action',
     width: 120,
+    fixed: 'right',
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
@@ -178,8 +182,7 @@ export const getColumns = ({
         <ActionPopover
           title={`Delete Branch`}
           description={`Are you sure you want to delete this branch?`}
-          // @ts-ignore
-          onDelete={() => onDeleteItem([row.id])}
+          onClick={() => onDeleteItem(row.id)}
         />
       </div>
     ),

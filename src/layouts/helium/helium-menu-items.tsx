@@ -1,407 +1,191 @@
 import { routes } from '@/config/routes';
-import { DUMMY_ID } from '@/config/constants';
 import {
-  PiShoppingCart,
-  PiHeadset,
-  PiPackage,
-  PiChartBar,
-  PiCurrencyDollar,
-  PiSquaresFour,
-  PiGridFour,
-  PiFeather,
-  PiChartLineUp,
-  PiMapPinLine,
   PiUserGear,
-  PiBellSimpleRinging,
   PiUser,
-  PiEnvelopeSimpleOpen,
-  PiSteps,
-  PiCreditCard,
-  PiTable,
-  PiBrowser,
-  PiHourglassSimple,
-  PiUserCircle,
-  PiShootingStar,
-  PiRocketLaunch,
   PiFolderLock,
-  PiBinoculars,
-  PiHammer,
-  PiNoteBlank,
   PiCalendarPlus,
-  PiHouseLine,
-  PiAirplaneTilt,
-  PiPokerChip,
-  PiFolderNotch,
-  PiListNumbers,
-  PiCaretCircleUpDown,
-  PiBriefcase,
+  PiMagnifyingGlass,
+  PiLayout,
 } from 'react-icons/pi';
+import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
+import { IoColorPaletteOutline } from 'react-icons/io5';
+import { MdOutlineLightMode } from 'react-icons/md';
 
 // Note: do not add href in the label object, it is rendering as label
 export const menuItems = [
   // label start
   {
-    name: 'Overview',
+    name: 'Übersicht',
   },
   // label end
   {
-    name: 'File Manager',
-    href: '/',
-    icon: <PiFolderNotch />,
-  },
-  {
-    name: 'Executive',
+    name: 'Fahrschule',
     href: routes.executive.dashboard,
-    icon: <PiBriefcase />,
-    badge: 'New',
-  },
-  {
-    name: 'Logistics',
-    href: routes.logistics.dashboard,
-    icon: <PiPackage />,
-  },
-  {
-    name: 'E-Commerce',
-    href: routes.eCommerce.dashboard,
-    icon: <PiShoppingCart />,
-  },
-  {
-    name: 'Analytics',
-    href: routes.analytics,
-    icon: <PiChartBar />,
+    icon: <GiOverdrive />,
     badge: '',
   },
-  {
-    name: 'Support',
-    href: routes.support.dashboard,
-    icon: <PiHeadset />,
-  },
+
   // label start
   {
     name: 'Apps Kit',
   },
   // label end
+
+  // {
+  //   name: 'Invoice',
+  //   href: '#',
+  //   icon: <PiCurrencyDollarDuotone />,
+  //   dropdownItems: [
+  //     {
+  //       name: 'List',
+  //       href: routes.invoice.home,
+  //     },
+  //     {
+  //       name: 'Details',
+  //       href: routes.invoice.details(DUMMY_ID),
+  //     },
+  //     {
+  //       name: 'Create',
+  //       href: routes.invoice.create,
+  //     },
+  //     {
+  //       name: 'Edit',
+  //       href: routes.invoice.edit(DUMMY_ID),
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: 'File Manager',
+  //   href: routes.file.manager,
+  //   icon: <PiFolderNotchDuotone />,
+  // },
   {
-    name: 'E-Commerce',
+    name: 'FS Manager',
     href: '#',
-    icon: <PiShoppingCart />,
+    icon: <GiSteeringWheel />,
     dropdownItems: [
       {
-        name: 'Products',
-        href: routes.eCommerce.products,
+        name: 'Fahrschüler',
+        href: routes.fsManager.fahrschueler.index,
         badge: '',
       },
       {
-        name: 'Product Details',
-        href: routes.eCommerce.productDetails(DUMMY_ID),
+        name: 'Fahrlehrer',
+        href: routes.fsManager.fahrlehrer.index,
+        badge: '',
       },
       {
-        name: 'Create Product',
-        href: routes.eCommerce.createProduct,
+        name: 'Fahrzeuge',
+        href: routes.fsManager.fahrzeuge.index,
+        badge: '',
       },
       {
-        name: 'Edit Product',
-        href: routes.eCommerce.ediProduct(DUMMY_ID),
+        name: 'Weiterbildung',
+        href: routes.fsManager.weiterbildung,
+        badge: '',
       },
       {
-        name: 'Categories',
-        href: routes.eCommerce.categories,
+        name: 'Kostenträger',
+        href: routes.fsManager.kostentraeger.index,
+        badge: '',
       },
       {
-        name: 'Create Category',
-        href: routes.eCommerce.createCategory,
+        name: 'Prüfungsplaner',
+        href: routes.fsManager.pruefungsplaner.index,
+        badge: '',
       },
       {
-        name: 'Edit Category',
-        href: routes.eCommerce.editCategory(DUMMY_ID),
+        name: 'Kursplanner',
+        href: routes.fsManager.kursplanner.index,
+        badge: '',
       },
       {
-        name: 'Orders',
-        href: routes.eCommerce.orders,
+        name: 'Kontrolle',
+        href: routes.fsManager.kontrolle,
+        badge: '',
       },
       {
-        name: 'Order Details',
-        href: routes.eCommerce.orderDetails(DUMMY_ID),
+        name: 'Erfassung',
+        href: routes.fsManager.erfassung,
+        badge: '',
       },
       {
-        name: 'Create Order',
-        href: routes.eCommerce.createOrder,
+        name: 'DataSuite',
+        href: routes.fsManager.dataSuite,
+        badge: '',
       },
       {
-        name: 'Edit Order',
-        href: routes.eCommerce.editOrder(DUMMY_ID),
+        name: 'FinSuite',
+        href: routes.fsManager.finSuite.index,
+        badge: '',
       },
       {
-        name: 'Reviews',
-        href: routes.eCommerce.reviews,
-      },
-      {
-        name: 'Shop',
-        href: routes.eCommerce.shop,
-      },
-      {
-        name: 'Cart',
-        href: routes.eCommerce.cart,
-      },
-      {
-        name: 'Checkout & Payment',
-        href: routes.eCommerce.checkout,
+        name: 'Stammdaten',
+        href: routes.fsManager.stammdaten.index,
+        badge: '',
       },
     ],
   },
   {
-    name: 'Support',
-    href: '#',
-    icon: <PiHeadset />,
-    dropdownItems: [
-      {
-        name: 'Inbox',
-        href: routes.support.inbox,
-      },
-      {
-        name: 'Snippets',
-        href: routes.support.snippets,
-      },
-      {
-        name: 'Templates',
-        href: routes.support.templates,
-      },
-    ],
-  },
-  {
-    name: 'Invoice',
-    href: '#',
-    icon: <PiCurrencyDollar />,
-    dropdownItems: [
-      {
-        name: 'List',
-        href: routes.invoice.home,
-      },
-      {
-        name: 'Details',
-        href: routes.invoice.details(DUMMY_ID),
-      },
-      {
-        name: 'Create',
-        href: routes.invoice.create,
-      },
-      {
-        name: 'Edit',
-        href: routes.invoice.edit(DUMMY_ID),
-      },
-    ],
-  },
-  {
-    name: 'Logistics',
-    href: '#',
-    icon: <PiPackage />,
-    dropdownItems: [
-      {
-        name: 'Shipment List',
-        href: routes.logistics.shipmentList,
-      },
-      {
-        name: 'Shipment Details',
-        href: routes.logistics.shipmentDetails(DUMMY_ID),
-      },
-      {
-        name: 'Create Shipment',
-        href: routes.logistics.createShipment,
-      },
-      {
-        name: 'Edit Shipment',
-        href: routes.logistics.editShipment(DUMMY_ID),
-      },
-      {
-        name: 'Customer Profile',
-        href: routes.logistics.customerProfile,
-      },
-      {
-        name: 'Tracking',
-        href: routes.logistics.tracking(DUMMY_ID),
-      },
-    ],
-  },
-  {
-    name: 'File Manager',
-    href: routes.file.manager,
-    icon: <PiFolderNotch />,
-  },
-  {
-    name: 'Event Calendar',
+    name: 'Kalendar',
     href: routes.eventCalendar,
     icon: <PiCalendarPlus />,
   },
-  {
-    name: 'Roles & Permissions',
-    href: routes.rolesPermissions,
-    icon: <PiFolderLock />,
-  },
-  {
-    name: 'Point of Sale',
-    href: routes.pos.index,
-    icon: <PiCreditCard />,
-    badge: 'Update',
-  },
-  // label start
-  {
-    name: 'Search & Filters',
-  },
-  {
-    name: 'Real Estate',
-    href: routes.searchAndFilter.realEstate,
-    icon: <PiHouseLine />,
-  },
-  {
-    name: 'Flight Booking',
-    href: routes.searchAndFilter.flight,
-    icon: <PiAirplaneTilt />,
-    badge: 'Update',
-  },
-  {
-    name: 'NFT',
-    href: routes.searchAndFilter.nft,
-    icon: <PiPokerChip />,
-  },
-  // label end
-  // label start
-  {
-    name: 'Widgets',
-  },
-  // label end
-  {
-    name: 'Cards',
-    href: routes.widgets.cards,
-    icon: <PiSquaresFour />,
-  },
-  {
-    name: 'Icons',
-    href: routes.widgets.icons,
-    icon: <PiFeather />,
-  },
-  {
-    name: 'Charts',
-    href: routes.widgets.charts,
-    icon: <PiChartLineUp />,
-  },
   // {
-  //   name: 'Banners',
-  //   href: routes.widgets.banners,
-  //   icon: <PiImage />,
+  //   name: 'Roles & Permissions',
+  //   href: routes.rolesPermissions,
+  //   icon: <PiFolderLockDuotone />,
   // },
-  {
-    name: 'Maps',
-    href: routes.widgets.maps,
-    icon: <PiMapPinLine />,
-  },
+
   // label start
   {
-    name: 'Forms',
+    name: 'Suchen & Filtern',
+  },
+  {
+    name: 'Suche',
+    href: routes.searchAndFilter.realEstate,
+    icon: <PiMagnifyingGlass />,
+    index: 'search',
   },
   // label end
+  // label start
   {
-    name: 'Account Settings',
-    href: routes.forms.profileSettings,
-    icon: <PiUserGear />,
+    name: 'Konto',
   },
   {
-    name: 'Notification Preference',
-    href: routes.forms.notificationPreference,
-    icon: <PiBellSimpleRinging />,
-  },
-  {
-    name: 'Personal Information',
-    href: routes.forms.personalInformation,
+    name: 'Persönliche Informationen',
+    href: routes.searchAndFilter.realEstate,
     icon: <PiUser />,
   },
   {
-    name: 'Newsletter',
-    href: routes.forms.newsletter,
-    icon: <PiEnvelopeSimpleOpen />,
+    name: 'Kontoeinstellungen',
+    href: routes.searchAndFilter.realEstate,
+    icon: <PiUserGear />,
   },
   {
-    name: 'Multi Step',
-    href: routes.multiStep,
-    icon: <PiSteps />,
-  },
-  {
-    name: 'Payment Checkout',
-    href: routes.eCommerce.checkout,
-    icon: <PiCreditCard />,
-  },
-  // label start
-  {
-    name: 'Tables',
-  },
-  // label end
-  {
-    name: 'Basic',
-    href: routes.tables.basic,
-    icon: <PiGridFour />,
-  },
-  {
-    name: 'Collapsible',
-    href: routes.tables.collapsible,
-    icon: <PiCaretCircleUpDown />,
-  },
-  {
-    name: 'Enhanced',
-    href: routes.tables.enhanced,
-    icon: <PiTable />,
-  },
-  {
-    name: 'Sticky Header',
-    href: routes.tables.stickyHeader,
-    icon: <PiBrowser />,
-  },
-  {
-    name: 'Pagination',
-    href: routes.tables.pagination,
-    icon: <PiListNumbers />,
-  },
-  {
-    name: 'Search',
-    href: routes.tables.search,
-    icon: <PiHourglassSimple />,
-  },
-  // label start
-  {
-    name: 'Pages',
-  },
-  {
-    name: 'Profile',
-    href: routes.profile,
-    icon: <PiUserCircle />,
-  },
-  {
-    name: 'Welcome',
-    href: routes.welcome,
-    icon: <PiShootingStar />,
-  },
-  {
-    name: 'Coming soon',
-    href: routes.comingSoon,
-    icon: <PiRocketLaunch />,
-  },
-  {
-    name: 'Access Denied',
-    href: routes.accessDenied,
+    name: 'Rollen und Berechtigungen',
+    href: routes.rolesPermissions,
     icon: <PiFolderLock />,
   },
+  // label end
+  // label start
   {
-    name: 'Not Found',
-    href: routes.notFound,
-    icon: <PiBinoculars />,
+    name: 'Einstellungen',
   },
   {
-    name: 'Maintenance',
-    href: routes.maintenance,
-    icon: <PiHammer />,
+    name: 'Layout',
+    href: routes.searchAndFilter.realEstate,
+    icon: <PiLayout />,
   },
   {
-    name: 'Blank',
-    href: routes.blank,
-    icon: <PiNoteBlank />,
+    name: 'Farben',
+    href: routes.searchAndFilter.realEstate,
+    icon: <IoColorPaletteOutline />,
   },
-
+  {
+    name: 'Erscheinungsbild',
+    href: routes.searchAndFilter.realEstate,
+    icon: <MdOutlineLightMode />,
+  },
+  // label end
 ];

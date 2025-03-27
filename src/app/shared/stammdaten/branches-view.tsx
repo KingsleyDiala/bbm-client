@@ -6,16 +6,16 @@ import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
+import { useQuery } from 'react-query';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import toast from 'react-hot-toast';
 
-const AddBranchModalView = dynamic(() => import('./modal/branches/add-branch'));
-const EditBranchModalView = dynamic(
-  () => import('./modal/branches/edit-branch')
+const CreateUpdateBranchModal = dynamic(
+  () => import('./modal/branches/create-update-branch')
 );
 
 export default function BranchesView() {
@@ -30,9 +30,19 @@ export default function BranchesView() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isLoading = store.isBranchLoading;
-  const error = store.branchError;
-  const data = store.branches;
+  // Fetch branches
+  const branches = useQuery('branches', branchApi.getAll, {
+    onSuccess: (data) => {
+      store.setBranches(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Laden von Filialen!');
+    },
+    refetchOnWindowFocus: true,
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+  });
 
   useEffect(() => {
     if (params['id']) {
@@ -56,56 +66,43 @@ export default function BranchesView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <AddBranchModalView /> });
+      openModal({ view: <CreateUpdateBranchModal /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <EditBranchModalView /> });
+      const branch = store.getBranch(id);
+      if (branch) {
+        openModal({ view: <CreateUpdateBranchModal branch={branch} /> });
+      }
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
-
-  if (isLoading) {
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
-  if (error) {
-    console.log(error);
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <Empty
-          image={<EmptyProductBoxIcon />}
-          text="Something went wrong. Please try again later."
-        />
-      </div>
-    );
-  }
 
   return (
     <div className="@container">
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Branches"
-        description="Manage your business branches"
+        title="Niederlassungen"
+        description="Geschäftsstellen verwalten"
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
           <Button
             type="button"
-            className="dark:bg-primary dark:text-white"
+            className="bg-primary hover:bg-primary-dark dark:bg-primary dark:text-white"
             onClick={() =>
               router.push(routes.fsManager.stammdaten.branches.create)
             }
           >
             <PiPlusBold className="me-1.5 h-4 w-4" />
-            Add Branch
+            Filiale anlegen
           </Button>
         </div>
       </HorizontalFormBlockWrapper>
 
-      <BranchTable data={data} className="mt-9 @xs:col-span-full" />
+      <BranchTable
+        isDataLoading={branches.isLoading}
+        data={branches.isError ? [] : store.branches}
+        className="mt-9 @xs:col-span-full"
+      />
     </div>
   );
 }

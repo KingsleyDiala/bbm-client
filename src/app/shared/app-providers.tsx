@@ -1,23 +1,21 @@
-'use client'
+'use client';
 
 import React from 'react';
-import {
-  QueryClient,
-  QueryClientProvider,
-} from 'react-query';
+import { QueryClient, QueryClientProvider } from 'react-query';
 import { ReactQueryDevtools } from 'react-query/devtools';
-import { NextUIProvider } from '@nextui-org/react';
+import { HeroUIProvider } from '@heroui/react';
+import { AlertDialogProvider } from './alert-dialog-provider';
 
 const AppProviders = ({ children }: { children: React.ReactNode }) => {
   const queryClient = new QueryClient();
   return (
     <QueryClientProvider client={queryClient}>
-      <NextUIProvider>
-        {children}
-      </NextUIProvider>
+      <HeroUIProvider>
+        <AlertDialogProvider>{children}</AlertDialogProvider>
+      </HeroUIProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );
-}
+};
 
 export default AppProviders;

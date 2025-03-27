@@ -1,0 +1,125 @@
+import React from 'react';
+import TestBookingCalendar from './calendar';
+import TimeSelector from './time-selector';
+import SimpleBar from 'simplebar-react';
+import { FieldError } from 'rizzui';
+import { useFormContext } from 'react-hook-form';
+import useTestPlanStore, { TTestPlan } from 'store/fs-manager/test-store';
+import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
+import { useParams } from 'next/navigation';
+import { isAxiosError } from 'axios';
+import toast from 'react-hot-toast';
+import { useQuery } from 'react-query';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import cn from '@/utils/class-names';
+
+interface DateTimeFieldsProps {
+  selectedDate: Date | null;
+  setSelectedDate: (value: Date | null) => void;
+  setSelectedTime: (value: Date | null) => void;
+  selectedTime: Date | null;
+}
+const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
+  const params = useParams();
+  const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
+  const store = useTestPlanStore();
+
+  const {
+    formState: { errors },
+    watch,
+  } = useFormContext();
+
+  async function fetchAvailableTests() {
+    return await testsPlanApi.getAvailablePlans({
+      student_id: params.id?.[0],
+    });
+  }
+
+  const queryExams = useQuery('available-exams', fetchAvailableTests, {
+    enabled: !!params.id?.[0],
+    refetchInterval: 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    onSuccess: (data) => {
+      // Update test at the store if tests exist
+      // Else add new test to store
+      data.data.forEach((test) => {
+        const storedTest = store.getTest(test.id);
+        if (!storedTest) {
+          store.addTest(test);
+        } else {
+          store.updateTest(test);
+        }
+      });
+      // Set test to be displayed
+      setTestPlans(data.data);
+    },
+    onError: (error) => {
+      if (isAxiosError(error)) {
+        toast.error(
+          error.response?.data.message ??
+            error.response?.data.msg ??
+            'Fehler beim Abrufen verfügbarer Termine.'
+        );
+      } else {
+        toast.error('Fehler beim Abrufen verfügbarer Termine.');
+      }
+    },
+  });
+
+  // Available dates for booking
+  const availableDates: Date[] = React.useMemo(() => {
+    const filterAvailableSeats = testPlans?.filter(
+      (test) =>
+        test.seats_available > test.seats_booked &&
+        new Date(test.date) > new Date()
+    );
+    return filterAvailableSeats
+      ?.filter(
+        (test) => test.type?.toLowerCase() === watch('type').toLowerCase()
+      )
+      .map((test) => new Date(test.date));
+  }, [testPlans]);
+
+  return (
+    <>
+      <TestBookingCalendar
+        isLoading={queryExams.isLoading}
+        value={props.selectedDate}
+        onChange={props.setSelectedDate}
+        availableDates={availableDates}
+      />
+      <div className="flex !w-[300px] shrink-0 flex-col gap-3 md:w-72 md:border-s">
+        <h4 className="px-5 text-start text-base font-semibold text-gray-700 md:pt-5">
+          Uhrzeit
+        </h4>
+        <SimpleBar className={cn('mb-5 h-[280px] w-full px-3')}>
+          {queryExams.isLoading ? (
+            <div
+              className={cn(
+                'm-0 flex min-h-[240px] w-full items-center justify-center bg-transparent shadow-none dark:bg-gray-100'
+              )}
+            >
+              <LoadingSpinner />
+            </div>
+          ) : (
+            <TimeSelector
+              availableTimes={availableDates}
+              selectedTime={props.selectedTime}
+              onSelect={props.setSelectedTime}
+              selectedDate={props.selectedDate}
+            />
+          )}
+        </SimpleBar>
+        {errors.time && (
+          <FieldError
+            error={errors.time?.message as string}
+            className="px-5 pb-5"
+          />
+        )}
+      </div>
+    </>
+  );
+};
+
+export default DateTimeFields;

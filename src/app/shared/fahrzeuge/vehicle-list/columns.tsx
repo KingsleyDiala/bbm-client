@@ -116,7 +116,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -132,7 +133,6 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'name',
     width: 330,
-    hidden: 'name',
 
     render: (_: string, row: any) => (
       <AvatarCard
@@ -185,7 +185,7 @@ export const getColumns = ({
     dataIndex: 'transmission',
     onHeaderCell: () => onHeaderCellClick('transmission'),
     key: 'transmission',
-    width: 100,
+    width: 130,
     render: (value: string) => (
       <Text className="font-medium text-gray-700 dark:text-gray-600">
         {value}
@@ -197,7 +197,7 @@ export const getColumns = ({
     dataIndex: 'status',
     onHeaderCell: () => onHeaderCellClick('status'),
     key: 'status',
-    width: 150,
+    width: 140,
     render: (value: string) => getStatusBadge(value),
   },
   {
@@ -205,6 +205,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 140,
+    fixed: 'right',
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (

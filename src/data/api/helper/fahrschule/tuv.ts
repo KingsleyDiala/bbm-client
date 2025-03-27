@@ -1,5 +1,4 @@
 import { ApiCore } from '@/utils/api-core';
-import type { Student } from 'store/fs-manager/types';
 
 const api = new ApiCore();
 
@@ -41,15 +40,16 @@ export const tuvsData = {
   },
 };
 
-export type TuvModel = {
+export type TTuv = {
   id: string;
   name: string;
-  street: string;
+  address: string;
   city: string;
   postcode: string;
   description?: string | null;
-  createdAt: string; // Assuming DateTime is represented as a string
-  deletedAt?: string | null; // Assuming DateTime is represented as a string
-  students: Student[];
-  archivedAt?: string | null; // Assuming DateTime is represented as a string
+  created_at: string; // Assuming DateTime is represented as a string
+  deleted_at?: string | null; // Assuming DateTime is represented as a string
+  archived_at?: string | null; // Assuming DateTime is represented as a string
+  is_active: boolean;
+  country: string;
 };

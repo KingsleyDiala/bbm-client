@@ -1,23 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import DateFiled from '@/components/controlled-table/date-field';
-import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getDateRangeStateValues } from '@/utils/get-formatted-date';
+import { DateValue } from '@internationalized/date';
 import { useMedia } from '@/hooks/use-media';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
-import { Switch } from '@/components/ui/switch';
+import { IFilterCriteria } from '@/hooks/use-table';
+import Select from '@/components/ui/select-dropdown';
+import DateRangePicker from '@/components/ui/date-range-picker';
+import { RangeValue } from '@heroui/react';
 
 registerLocale('de', de);
 registerLocale('en', en);
 
-const statusOptions = [
+export const statusOptions = [
   {
     value: 'Abgeschlossen',
     name: 'Abgeschlossen',
@@ -38,12 +39,36 @@ const statusOptions = [
       </div>
     ),
   },
+  {
+    value: 'Abgesagt',
+    name: 'Abgesagt',
+    label: (
+      <div className="flex items-center">
+        <Badge color="danger" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Abgesagt</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'Archiviert',
+    name: 'Archiviert',
+    label: (
+      <div className="flex items-center">
+        <Badge color="danger" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">Archiviert</Text>
+      </div>
+    ),
+  },
 ];
 
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[] | Date,
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
 };
 
@@ -53,66 +78,48 @@ export default function FilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
-
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+
+  // Set the date value
+  const defaultDate: RangeValue<DateValue> = useMemo(() => {
+    return {
+      start: filters['date'].value[0] as DateValue,
+      end: filters['date'].value[1] as DateValue,
+    };
+  }, [filters]);
+
   return (
     <>
-      <DateFiled
-        selected={getDateRangeStateValues(filters['startDate'][0])}
-        startDate={getDateRangeStateValues(filters['startDate'][0])}
-        endDate={getDateRangeStateValues(filters['startDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('startDate', date);
+      <DateRangePicker
+        aria-label="Kursdatum"
+        onChange={(date) => {
+          updateFilter('date', [date?.start, date?.end], 'date');
         }}
-        placeholderText="Startdatum auswählen"
+        value={defaultDate}
+        visibleMonths={2}
         {...(isMediumScreen && {
-          inputProps: {
-            label: 'Startdatum',
-            labelClassName: 'font-medium text-gray-700',
-          },
+          label: 'Kursdatum',
         })}
-        locale={'de'}
       />
-      <DateFiled
-        selected={getDateRangeStateValues(filters['endDate'][0])}
-        startDate={getDateRangeStateValues(filters['endDate'][0])}
-        endDate={getDateRangeStateValues(filters['endDate'][1])}
-        onChange={(date: any) => {
-          updateFilter('endDate', date);
-        }}
-        placeholderText="Enddatum auswählen"
-        {...(isMediumScreen && {
-          inputProps: {
-            label: 'Enddatum',
-            labelClassName: 'font-medium text-gray-700',
-          },
-        })}
-        locale={'de'}
-      />
-      <StatusField
+      <Select
+        name="status-filter"
+        aria-label="status-filter"
         options={statusOptions}
-        value={filters['status']}
-        onChange={(value: string) => {
-          updateFilter('status', value);
+        withCheckBox
+        withChips
+        value={filters['status'].value}
+        selectedKeys={filters['status'].value}
+        returnType="array"
+        selectionMode="multiple"
+        className=" min-w-[200px] max-w-[400px]"
+        onChange={(value) => {
+          updateFilter('status', value as any[], 'string');
         }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          statusOptions.find((option) => option?.value === selected)?.label ??
-          selected
-        }
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
         })}
         placeholder="Status auswählen"
-      />
-      <Switch
-        label="Archiviert anzeigen"
-        className="col-span-full"
-        checked={filters['showArchived'] === 'true'}
-        onChange={(value) => updateFilter('showArchived', `${value.target.checked}`)}
-        switchClassName="dark:border-gray-400 "
-        handlerClassName="dark:bg-gray-400"
       />
       {isFiltered ? (
         <Button

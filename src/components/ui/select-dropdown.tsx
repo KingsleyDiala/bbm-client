@@ -1,57 +1,90 @@
 import type { SelectOption } from './select';
-import { Select as NextUiSelect, SelectItem, SelectSection } from '@nextui-org/react';
-import type { SelectProps as NextUiSelectProps } from '@nextui-org/react';
+import {
+  Select as NextUiSelect,
+  SelectItem,
+  SelectSection,
+  Chip,
+  Avatar,
+  SelectedItems,
+} from '@heroui/react';
+import type { SelectProps as NextUiSelectProps } from '@heroui/react';
 import cn from 'classnames';
+import { useMemo, useCallback, ChangeEvent, useState } from 'react';
+import { isEmpty } from 'lodash';
+import { cleanArray } from '@/utils/clean-array';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
+import { Checkbox } from 'rizzui';
 
-export interface SelectProps extends Omit<NextUiSelectProps, 'onChange' | 'children'> {
+type ReturnType = 'string' | 'array' | 'number' | 'arrayOfNumbers';
+
+export interface SelectProps
+  extends Omit<NextUiSelectProps, 'onChange' | 'children' | 'value'> {
   options: SelectOption[];
   label?: string;
   name: string;
-  errorMessage?: any;
-  value: string;
-  onChange: (value: string[]) => void;
+  errorMessage?: string;
+  value?: string | string[] | number | number[];
+  onChange: (value: string | string[] | number | number[] | null) => void;
+  onBlur?: () => void; // Added for RHF compatibility
   placeholder?: string;
-  variant?: 'bordered' | 'flat' | 'faded' | 'underlined' | undefined;
-  radius?: 'none' | 'sm' | 'md' | 'lg' | 'full' | undefined;
-  labelPlacement?: 'outside' | 'outside-left' | 'inside' | undefined;
+  variant?: 'bordered' | 'flat' | 'faded' | 'underlined';
+  radius?: 'none' | 'sm' | 'md' | 'lg' | 'full';
+  labelPlacement?: 'outside' | 'outside-left' | 'inside';
   className?: string;
-  returnType?: 'string' | 'array';
+  returnType?: ReturnType;
   scrollShadow?: boolean;
   withSection?: boolean;
-  defaultSelectedKeys?: string[];
+  defaultSelectedKeys?: string[] | number[];
+  withChips?: boolean;
+  wrap?: boolean;
+  withCheckBox?: boolean;
+  emptyMessage?: string;
+  isReadOnly?: boolean;
+  userSelect?: boolean;
 }
+
+// Utility to normalize value to string array
+const normalizeKeys = (
+  value: SelectProps['value'],
+  options: SelectOption[],
+  returnType: ReturnType
+): string[] => {
+  if (!value || isEmpty(value)) return [];
+
+  const isOptionValid = (val: string | number) =>
+    options.some((opt) => opt.value.toString() === val.toString());
+
+  if (typeof value === 'string') return isOptionValid(value) ? [value] : [];
+  if (typeof value === 'number') {
+    const strValue = value.toString();
+    return returnType === 'number' && isOptionValid(value) ? [strValue] : [];
+  }
+  if (Array.isArray(value)) {
+    const validKeys = value
+      // @ts-ignore
+      .filter((v) => isOptionValid(v))
+      .map((v) => v.toString());
+    return returnType === 'arrayOfNumbers' || returnType === 'array'
+      ? validKeys
+      : [];
+  }
+  return [];
+};
 
 const optionClasses = {
   base: 'text-gray-900 relative cursor-pointer select-none text-sm dark:hover:bg-gray-50',
   notFound:
     'relative cursor-default select-none text-center text-gray-500 whitespace-nowrap',
-  color: {
-    DEFAULT: 'text-gray-900 bg-gray-100',
-    primary: 'text-primary-dark bg-primary-lighter',
-    secondary: 'text-secondary-dark bg-secondary-lighter',
-    danger: 'text-red-dark bg-red-lighter',
-    info: 'text-blue-dark bg-blue-lighter',
-    success: 'text-green-dark bg-green-lighter',
-    warning: 'text-orange-dark bg-orange-lighter',
-  },
-  size: {
-    sm: 'px-2 py-1 text-xs h-8 leading-[32px]',
-    DEFAULT: 'px-3 py-2 text-sm h-10 leading-[40px]',
-    lg: 'px-4 py-2 text-base h-12 leading-[48px]',
-    xl: 'px-5 py-2.5 text-base h-14 leading-[56px]',
-  },
+  size: { DEFAULT: 'px-3 py-2 text-sm h-10 leading-[40px]' },
 };
 
 export default function Select({
   options,
-  label,
-  name,
   errorMessage,
-  value,
   onChange,
-  placeholder = 'Auswählen',
+  onBlur,
+  placeholder = 'auswählen',
   variant = 'bordered',
   labelPlacement = 'outside',
   className,
@@ -60,116 +93,326 @@ export default function Select({
   scrollShadow = false,
   withSection = false,
   defaultSelectedKeys,
+  withChips = false,
+  wrap = false,
+  withCheckBox = false,
+  value,
+  label,
+  name,
+  emptyMessage = 'Nichts gefunden.',
+  isReadOnly = false,
+  userSelect = false,
   ...props
 }: SelectProps) {
+  const [isOpen, setIsOpen] = useState(false);
 
-  const headingClasses =
-    'flex w-full top-1 z-20 py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small';
-  
-  if (defaultSelectedKeys?.length && !options.length) {
-    return <SelectLoader />;
+  // Memoize sorted options
+  const sortedOptions = useMemo(() => {
+    return withSection
+      ? options
+      : [...options].sort((a, b) =>
+          (a.name ?? a.label).localeCompare(b.name ?? b.label)
+        );
+  }, [options, withSection]);
+
+  // Memoize grouped options for sections
+  const groupedOptions = useMemo(() => {
+    if (!withSection) return null;
+    const groups = sortedOptions.reduce(
+      (acc, option) => {
+        const category = option.category || '';
+        // @ts-ignore
+        acc[category] = acc[category] || [];
+        // @ts-ignore
+        acc[category].push(option);
+        return acc;
+      },
+      {} as Record<string, SelectOption[]>
+    );
+    return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+  }, [sortedOptions, withSection]);
+
+  // Normalize selected keys
+  const selectedKeys = useMemo(
+    () =>
+      normalizeKeys(value ?? defaultSelectedKeys, sortedOptions, returnType),
+    [value, defaultSelectedKeys, sortedOptions, returnType]
+  );
+
+  // Memoize onChange handler
+  const handleOnChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => {
+      const rawValue = e.target.value;
+      let parsedValue: string | string[] | number | number[] | null;
+
+      switch (returnType) {
+        case 'string':
+          parsedValue = rawValue;
+          break;
+        case 'number':
+          parsedValue = rawValue ? parseInt(rawValue, 10) : null;
+          break;
+        case 'array':
+          parsedValue = rawValue ? rawValue.split(',') : [];
+          break;
+        case 'arrayOfNumbers':
+          parsedValue = rawValue
+            ? rawValue
+                .split(',')
+                .map(Number)
+                .filter((num) => !isNaN(num))
+            : [];
+          break;
+        default:
+          parsedValue = rawValue;
+      }
+      onChange(parsedValue);
+    },
+    [onChange, returnType]
+  );
+
+  // Memoize renderValue for chips
+  const renderValue = useMemo(
+    () =>
+      withChips
+        ? (items: SelectedItems<any>) => (
+            <div
+              className={cn('flex items-center gap-2', { 'flex-wrap': wrap })}
+            >
+              {items.map((item) => (
+                <Chip key={item.key}>{item.textValue}</Chip>
+              ))}
+            </div>
+          )
+        : undefined,
+    [withChips, wrap]
+  );
+
+  // Custom onBlur handler to prevent premature validation
+  const handleBlur = useCallback(() => {
+    if (!isOpen) {
+      onBlur?.(); // Only trigger onBlur when dropdown is closed
+    }
+  }, [isOpen, onBlur]);
+
+  // Validate inputs early
+  if (defaultSelectedKeys && !Array.isArray(defaultSelectedKeys)) {
+    console.warn(`${label ?? name}: defaultSelectedKeys must be an array`);
+    return <SelectLoader label={label} />;
   }
-  
+
+  if (
+    (isEmpty(options) && !isEmpty(selectedKeys)) ||
+    (defaultSelectedKeys && defaultSelectedKeys.length > options.length)
+  ) {
+    return <SelectLoader label={label} />;
+  }
+
+  // Memoize classNames
+  const classNames = {
+    label: cn('!text-gray-500 z-auto', {
+      'mt-[10px]': labelPlacement === 'outside-left',
+    }),
+    base: cn('h-fit-content text-gray-600'),
+    selectorIcon: cn(
+      'dark:text-gray-600 text-black',
+      errorMessage && '!text-red-600'
+    ),
+    popoverContent: cn('rounded-md bg-white dark:bg-gray-200 drop-shadow-sm'),
+    value: cn('!text-gray-700', errorMessage && '!text-red-600'),
+    innerWrapper: cn('h-10'),
+    trigger: cn(
+      'focus:!border-primary',
+      errorMessage
+        ? 'dark:!border-red-600 dark:border-1 !border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
+        : `hover:border-[1.5px] hover:!border-primary border-1 dark:border-1 dark:border-gray-300 ${
+            isOpen && '!border-primary !border-2'
+          }`
+    ),
+    errorMessage: cn('text-red-600 dark:text-red-600 absolute p-0 m-0'),
+    helperWrapper: cn('py-0'),
+  };
+
   return (
     <NextUiSelect
       {...props}
-      // @ts-ignore
-      defaultSelectedKeys={defaultSelectedKeys && defaultSelectedKeys[0] ? defaultSelectedKeys : []}
-      scrollShadowProps={{
-        isEnabled: scrollShadow,
-      }}
-      name={name}
+      label={label}
+      aria-label={name || label || placeholder}
+      scrollShadowProps={{ isEnabled: scrollShadow }}
       selectorIcon={<HiOutlineSelector />}
-      className={`w-full ${className} h-11 text-gray-50`}
-      classNames={{
-        label: 'opacity-90 dark:opacity-60 z-0',
-        base: 'h-fit-content',
-        selectorIcon: 'dark:text-gray-600 text-black',
-        popoverContent: 'rounded-md bg-white dark:bg-gray-100',
-        trigger: ` ${
-          errorMessage
-            ? 'dark:border-red-600 border-red-600 border-1 dark:hover:border-red-600 hover:border-red-600'
-            : 'hover:border-[1.5px] hover:border-gray-900 border-1 dark:border-1 dark:border-gray-300'
-        }`,
-        errorMessage: 'text-red-600 dark:text-red-600',
-      }}
+      className={cn(className)}
+      classNames={classNames}
       listboxProps={{
         itemClasses: {
           base: [
-            'rounded-md h-10',
-            'dark:data-[hover=true]:bg-default-50',
-            'data-[selected=true]:bg-default-100',
-            'dark:data-[selected=true]:bg-default-50',
+            userSelect ? 'min-h-10' : 'h-10',
+            'rounded-md',
+            'dark:data-[hover=true]:bg-default-200',
+            'data-[selected=true]:bg-default-300',
+            'dark:data-[selected=true]:bg-default-100',
+            'dark:data-[selected=true]:text-default-800',
           ],
           title: 'dark:text-gray-650',
         },
       }}
-      value={value}
       labelPlacement={labelPlacement}
-      label={label}
-      onChange={(e) =>
-        returnType === 'array'
-          ? onChange(e.target.value.split(','))
-          : // @ts-ignore
-            onChange(e.target.value)
-      }
-      aria-label={label}
+      onChange={handleOnChange}
+      onBlur={handleBlur} // Custom blur handler
+      onOpenChange={setIsOpen} // Track dropdown state
+      defaultSelectedKeys={defaultSelectedKeys?.map(String)}
       placeholder={placeholder}
       errorMessage={errorMessage}
+      isInvalid={!!errorMessage}
       variant={variant}
       radius={radius}
-      disabledKeys={['not-found']}
+      selectedKeys={selectedKeys}
+      renderValue={renderValue}
+      isMultiline={withChips && wrap}
     >
-      {!options.length ? (
+      {sortedOptions.length === 0 ? (
         <SelectItem
-          key={'not-found'}
+          isReadOnly
+          key="not-found"
           className={cn(
             optionClasses.notFound,
             optionClasses.size.DEFAULT,
             'h-16'
           )}
         >
-          Nichts gefunden.
+          {emptyMessage}
         </SelectItem>
-      ) : withSection ? (
-        Object.entries(
-          options.reduce(
-            (groups, option) => {
-              const category: any = option?.category || '';
-              if (!groups[category]) {
-                groups[category] = [];
-              }
-              groups[category].push(option);
-              return groups;
-            },
-            {} as Record<string, typeof options>
-          )
-        )
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([category, options]) => (
-            <SelectSection
-              classNames={{
-                heading: headingClasses,
-              }}
-              key={category}
-              title={category}
-            >
-              {options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.name}
-                </SelectItem>
-              ))}
-            </SelectSection>
-          ))
+      ) : withSection && groupedOptions ? (
+        groupedOptions.map(([category, opts]) => (
+          <SelectSection
+            classNames={{
+              heading:
+                'flex w-full py-2 px-2 bg-default-100 dark:bg-default-50 rounded-small',
+            }}
+            key={category}
+            title={category}
+          >
+            {renderOptions(
+              opts,
+              withCheckBox,
+              returnType,
+              selectedKeys,
+              onChange,
+              userSelect,
+              isReadOnly
+            )}
+          </SelectSection>
+        ))
       ) : (
-        options
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.name}
-            </SelectItem>
-          ))
+        renderOptions(
+          sortedOptions,
+          withCheckBox,
+          returnType,
+          selectedKeys,
+          onChange,
+          userSelect,
+          isReadOnly
+        )
       )}
     </NextUiSelect>
   );
 }
+
+// Extracted renderOptions function
+const renderOptions = (
+  options: SelectOption[],
+  withCheckBox: boolean,
+  returnType: ReturnType,
+  selectedKeys: string[],
+  onChange: SelectProps['onChange'],
+  userSelect: boolean,
+  isReadOnly: boolean
+) =>
+  options.map((option) => (
+    <SelectItem
+      isReadOnly={isReadOnly}
+      key={option.value}
+      textValue={option.name ?? option.label}
+      value={option.value}
+      {...(withCheckBox && {
+        startContent: (
+          <Checkbox
+            name={option.name}
+            checked={selectedKeys.includes(option.value.toString())}
+            onChange={(e) => {
+              const isChecked = !e.target.checked;
+              let newValue: string | string[] | number | number[] | null;
+              let newKeys: string[];
+
+              if (isChecked) {
+                switch (returnType) {
+                  case 'array':
+                    newKeys = [...selectedKeys, option.value.toString()];
+                    newValue = cleanArray(newKeys);
+                    break;
+                  case 'string':
+                    newKeys = [option.value.toString()];
+                    newValue = option.value.toString();
+                    break;
+                  case 'number':
+                    newKeys = [option.value.toString()];
+                    newValue = parseInt(option.value.toString(), 10);
+                    break;
+                  case 'arrayOfNumbers':
+                    newKeys = [...selectedKeys, option.value.toString()];
+                    newValue = newKeys.map(Number);
+                    break;
+                  default:
+                    newKeys = [option.value.toString()];
+                    newValue = option.value.toString();
+                }
+              } else {
+                switch (returnType) {
+                  case 'array':
+                    newKeys = selectedKeys.filter(
+                      (k) => k !== option.value.toString()
+                    );
+                    newValue = cleanArray(newKeys);
+                    break;
+                  case 'string':
+                    newKeys = [];
+                    newValue = '';
+                    break;
+                  case 'number':
+                    newKeys = [];
+                    newValue = null;
+                    break;
+                  case 'arrayOfNumbers':
+                    newKeys = selectedKeys.filter(
+                      (k) => k !== option.value.toString()
+                    );
+                    newValue = newKeys.map(Number);
+                    break;
+                  default:
+                    newKeys = [];
+                    newValue = null;
+                }
+              }
+              onChange(newValue);
+            }}
+          />
+        ),
+      })}
+    >
+      {userSelect ? (
+        <div className="flex items-center gap-2">
+          <Avatar
+            alt={option.name}
+            className="flex-shrink-0"
+            size="sm"
+            src={option?.url}
+          />
+          <div className="flex flex-col">
+            <span className="text-small">{option.name}</span>
+            <span className="text-tiny text-default-400">{option?.email}</span>
+          </div>
+        </div>
+      ) : (
+        option.name ?? option.label
+      )}
+    </SelectItem>
+  ));

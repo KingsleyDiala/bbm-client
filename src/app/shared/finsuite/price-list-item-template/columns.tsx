@@ -1,0 +1,249 @@
+'use client';
+
+import { Title } from '@/components/ui/text';
+import { HeaderCell } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip } from '@/components/ui/tooltip';
+import { ActionIcon } from '@/components/ui/action-icon';
+import { Badge } from '@/components/ui/badge';
+import PencilIcon from '@/components/icons/pencil';
+import ActionPopover from '@/app/shared/delete-popover';
+import { MdOutlinePriceChange } from 'react-icons/md';
+import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
+
+type Columns = {
+  data: any[];
+  sortConfig?: any;
+  handleSelectAll: any;
+  checkedItems: string[];
+  onHeaderCellClick: (value: string) => void;
+  onChecked?: (id: string) => void;
+  onArchiveItem: (id: string) => void;
+  onEditItem: (id: string) => void;
+  onDeleteItem: (id: string) => void;
+  onRestoreItem: (id: string) => void;
+};
+
+export const getColumns = ({
+  data,
+  sortConfig,
+  checkedItems,
+  onHeaderCellClick,
+  handleSelectAll,
+  onChecked,
+  onEditItem,
+  onDeleteItem,
+}: Columns) => [
+  {
+    title: (
+      <div className="ps-2">
+        <Checkbox
+          title={'Select All'}
+          onChange={handleSelectAll}
+          checked={checkedItems.length === data.length}
+          className="cursor-pointer"
+        />
+      </div>
+    ),
+    dataIndex: 'checked',
+    key: 'checked',
+    width: 60,
+    fixed: 'left',
+    render: (_: any, row: any) => (
+      <div className="inline-flex ps-2">
+        <Checkbox
+          className="cursor-pointer"
+          checked={checkedItems.includes(row.id)}
+          {...(onChecked && { onChange: () => onChecked(row.id) })}
+        />
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title="Eintragart" />,
+    onHeaderCell: () => onHeaderCellClick('entry_type'),
+    dataIndex: 'entry_type',
+    key: 'id',
+    width: 230,
+    render: (_: string, row: TPriceListItem) => (
+      <div className="flex items-center gap-3">
+        <MdOutlinePriceChange className="h-8 w-8 flex-shrink-0 overflow-hidden object-contain" />
+        <div className="ml-3 rtl:ml-0 rtl:mr-3">
+          <Title
+            as="h6"
+            className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+              row.archived_at && 'text-gray-400'
+            }`}
+          >
+            {row?.entry_type.name}
+          </Title>
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">Klasse</span>} />
+    ),
+    dataIndex: 'class',
+    key: 'id',
+    width: 120,
+    render: (_: any, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.class?.name}
+      </span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Hauptklasse</span>}
+      />
+    ),
+    dataIndex: 'main_class_price',
+    key: 'id',
+    width: 120,
+    render: (main_class_price: number, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        €{main_class_price?.toFixed(2)}
+      </span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Weitere Klasse</span>}
+      />
+    ),
+    dataIndex: 'additional_class_price',
+    key: 'id',
+    width: 120,
+    render: (additional_class_price: number, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        €{additional_class_price?.toFixed(2)}
+      </span>
+    ),
+  },
+
+  {
+    title: (
+      <HeaderCell
+        title={<span className="whitespace-nowrap">Aufstiegspreis</span>}
+      />
+    ),
+    dataIndex: 'upgrade_price',
+    key: 'id',
+    width: 120,
+    render: (_: any, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        €{row.upgrade_price?.toFixed(2)}
+      </span>
+    ),
+  },
+
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">USt.</span>} />
+    ),
+    dataIndex: 'tax_rate',
+    key: 'id',
+    width: 120,
+    render: (_: any, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.tax_rate?.rate?.toFixed(2)}%
+      </span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Status"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'isActive'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('archived_at'),
+    dataIndex: 'archived_at',
+    key: 'id',
+    width: 100,
+    render: (archived_at: string | null) => {
+      return (
+        <>
+          {archived_at ? (
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
+              <Badge renderAsDot />
+              <span className="text-xs font-semibold text-gray-900">
+                Archiviert
+              </span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
+              <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
+              <span className="text-xs font-semibold text-green-dark">
+                Aktiv
+              </span>
+            </div>
+          )}
+        </>
+      );
+    },
+  },
+  {
+    title: (
+      <HeaderCell
+        className="ps-3"
+        title={<span className="whitespace-nowrap">Actions</span>}
+      />
+    ),
+    dataIndex: 'action',
+    key: 'action',
+    width: 120,
+    fixed: 'right',
+    render: (_: string, row: TPriceListItem) => (
+      <div className="flex items-center justify-end gap-3 pe-4">
+        <Tooltip
+          size="sm"
+          content={() => 'Bearbeiten'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            disabled={!!row.archived_at}
+            onClick={() => onEditItem(row.id)}
+            size="sm"
+            variant="outline"
+          >
+            <PencilIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+        <ActionPopover
+          title={`Löschen`}
+          description={`Bist du sicher, dass du diesen Artikel löschen möchtest?`}
+          onClick={() => onDeleteItem(row.id)}
+        />
+      </div>
+    ),
+  },
+];

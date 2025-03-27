@@ -1,11 +1,12 @@
-
 'use client';
 
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
-import { formatDate } from '@/utils/format-date';
 import cn from '@/utils/class-names';
+import { TTrainingAppointment } from 'store/fs-manager/types';
+import { format, parseISO } from 'date-fns';
+import { de } from 'date-fns/locale';
 
 interface DateCellProps {
   date: Date;
@@ -20,50 +21,48 @@ function DateCell({
   date,
   className,
   dateClassName,
-  dateFormat = 'MMMM D, YYYY',
+  dateFormat = 'd. MMMM yyyy',
 }: DateCellProps) {
   return (
     <div className={cn(className, 'grid gap-1')}>
       <time
-        dateTime={formatDate(date, 'YYYY-MM-DD')}
+        dateTime={format(date, dateFormat, { locale: de })}
         className={cn('font-medium text-gray-700', dateClassName)}
       >
-        {formatDate(date, dateFormat)}
+        {format(date, dateFormat, { locale: de })}
       </time>
     </div>
   );
 }
 
-interface TimeCellProps {
-  date: Date;
-  className?: string;
-  dateFormat?: string;
-  dateClassName?: string;
-  timeFormat?: string;
-  timeClassName?: string;
-}
+// interface TimeCellProps {
+//   date: Date;
+//   className?: string;
+//   dateFormat?: string;
+//   dateClassName?: string;
+//   timeFormat?: string;
+//   timeClassName?: string;
+// }
 
 // Time cell
 
-function TimeCell({
-  date,
-  className,
-  timeClassName,
-  timeFormat = 'h:mm A',
-}: TimeCellProps) {
-  return (
-    <div className={cn(className, 'grid gap-1')}>
-      <time
-        dateTime={formatDate(date, 'HH:mm:ss')}
-        className={cn('text-[13px] text-gray-500', timeClassName)}
-      >
-        {formatDate(date, timeFormat)}
-      </time>
-    </div>
-  );
-}
-
-
+// function TimeCell({
+//   date,
+//   className,
+//   timeClassName,
+//   timeFormat = 'h:mm A',
+// }: TimeCellProps) {
+//   return (
+//     <div className={cn(className, 'grid gap-1')}>
+//       <time
+//         dateTime={formatDate(date, 'HH:mm:ss')}
+//         className={cn('text-[13px] text-gray-500', timeClassName)}
+//       >
+//         {formatDate(date, timeFormat)}
+//       </time>
+//     </div>
+//   );
+// }
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -110,16 +109,16 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: (
       <HeaderCell
         title="Datum"
-        key="date"
+        key="start"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'date'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
         }
       />
     ),
     onHeaderCell: () => onHeaderCellClick('date'),
-    dataIndex: 'date',
-    key: 'date',
+    dataIndex: 'start',
+    key: 'start',
     width: 100,
     render: (value: Date) => <DateCell date={value} />,
   },
@@ -135,26 +134,50 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Zeit"
+        title="Start"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'time'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('time'),
-    dataIndex: 'time',
-    key: 'time',
+    onHeaderCell: () => onHeaderCellClick('start'),
+    dataIndex: 'start',
+    key: 'start',
     width: 70,
-    render: (value: Date) => <TimeCell date={value} />,
+    render: (value: string) => (
+      <Text className="font-medium text-gray-700">
+        {format(parseISO(value), 'HH:mm')} Uhr
+      </Text>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Ende"
+        sortable
+        ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('end'),
+    dataIndex: 'end',
+    key: 'end',
+    width: 70,
+    render: (value: string) => {
+      return (
+        <Text className="font-medium text-gray-700">
+          {format(parseISO(value), 'HH:mm')} Uhr
+        </Text>
+      );
+    },
   },
   {
     title: <HeaderCell title="Klasse" />,
     dataIndex: 'class',
     key: 'id',
     width: 60,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+    render: (_: string, row: TTrainingAppointment) => (
+      <Text className="font-medium text-gray-700">{row.class?.name}</Text>
     ),
   },
   {

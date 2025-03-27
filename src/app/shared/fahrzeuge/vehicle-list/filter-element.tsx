@@ -1,42 +1,38 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import StatusField from '@/components/controlled-table/status-field';
-import { Text } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
-import { Switch } from '@/components/ui/switch';
-
-const statusOptions = [
-  {
-    value: 'Aktiv',
-    name: 'Aktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Archiviert',
-    name: 'Archiviert',
-    label: (
-      <div className="flex items-center">
-        <Badge color="DEFAULT" renderAsDot />
-        <Text className="ms-2 font-medium ">Archiviert</Text>
-      </div>
-    ),
-  },
-];
+import { IFilterCriteria } from '@/hooks/use-table';
+import Select from '@/components/ui/select-dropdown';
+import { vehicleStatus } from '@/app/(dashboard)/fs-manager/fahrzeuge/[[...id]]/create-edit/components/container';
+import { SelectOption } from '@/components/ui/select';
+import useClassStore from 'store/fs-manager/class-store';
+import { AxiosResponse } from 'axios';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import toast from 'react-hot-toast';
+import { useQuery } from 'react-query';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { TInstructor } from 'store/fs-manager/types';
+import useInstructorStore from 'store/fs-manager/instructors';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
 
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[] | boolean,
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
+};
+
+// FilterElement utility data types
+type TData = {
+  classes: AxiosResponse<TClass[], any>;
+  instructors: AxiosResponse<TInstructor[], any>;
 };
 
 export default function FilterElement({
@@ -45,34 +41,162 @@ export default function FilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
-
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const classStore = useClassStore();
+  const instructorStore = useInstructorStore();
+
+  // Runs when the api call is successful
+  const onSuccessfulApiCall = (data: TData) => {
+    classStore.setClasses(data.classes.data ?? []);
+    instructorStore.setInstructor(data.instructors.data ?? []);
+  };
+
+  // Runs when the api call fails
+  const onErrorApiCall = () => {
+    toast.error('Fehler beim Laden der Daten');
+  };
+
+  // Use Query to await al api branches and classes
+  const { refetch } = useQuery(
+    'filter-data',
+    async () => {
+      const classes = await classApi.getAll();
+      const instructors = await instructorApi.getAll();
+      return {
+        classes,
+        instructors,
+      };
+    },
+    {
+      refetchOnWindowFocus: true,
+      onError: onErrorApiCall,
+      onSuccess: onSuccessfulApiCall,
+      retry: 2,
+      enabled: false,
+    }
+  );
+
+  const statusOptions: SelectOption[] = vehicleStatus.map((status) => ({
+    name: status.name,
+    value: status.value,
+    label: status.name,
+  }));
+
+  // Get the classes from the class store and map them to the class options
+  const classOptions: SelectOption[] = classStore.classes.map((item) => ({
+    value: item.id,
+    name: item.name,
+    label: item.name,
+  }));
+
+  // Get the classes from the class store and map them to the class options
+  const instructorOptions: SelectOption[] = instructorStore.instructors.map(
+    (item) => ({
+      value: item.id,
+      name: `${item.first_name} ${item.last_name}`,
+      label: `${item.first_name} ${item.last_name}`,
+    })
+  );
+
+  // Car transmission options
+  const transmissionOptions: SelectOption[] = [
+    {
+      name: 'Schaltung',
+      value: 'Schaltung',
+      label: 'Schaltung',
+    },
+    {
+      name: 'Automatik',
+      value: 'Automatik',
+      label: 'Automatik',
+    },
+  ];
+
+  useEffect(() => {
+    if (!classStore.classes.length) {
+      refetch();
+    }
+  }, []);
+
   return (
     <>
-      <StatusField
+      {/* CLASS FILTER */}
+      <Select
+        withChips
+        withCheckBox
+        name="classes"
+        placeholder="Klasse auswählen"
+        aria-label="class-select-filter"
+        options={classOptions}
+        selectionMode="multiple"
+        value={filters['class']?.value}
+        selectedKeys={filters['class']?.value}
+        onChange={(e) => updateFilter('class', e as any[], 'array')}
+        className="w-fit min-w-[200px]"
+        {...(isMediumScreen && {
+          label: 'Klasse',
+          labelClassName: 'font-medium text-gray-700',
+          className: 'w-ful',
+        })}
+      />
+      {/* Transmission FILTER */}
+      <Select
+        withChips
+        withCheckBox
+        name="transmission"
+        placeholder="Getriebe auswählen"
+        aria-label="class-select-filter"
+        options={transmissionOptions}
+        selectionMode="multiple"
+        value={filters['transmission']?.value}
+        selectedKeys={filters['transmission']?.value}
+        onChange={(e) => updateFilter('transmission', e as any[], 'array')}
+        className="w-fit min-w-[200px]"
+        {...(isMediumScreen && {
+          label: 'Getriebe',
+          labelClassName: 'font-medium text-gray-700',
+          className: 'w-ful',
+        })}
+      />
+
+      {/* FILTER DATA BY INSTRUCTOR */}
+      <Select
+        withChips
+        withCheckBox
+        name="instructor"
+        placeholder="Fahrlehrer auswählen"
+        aria-label="class-select-filter"
+        options={instructorOptions}
+        selectionMode="multiple"
+        value={filters['instructor']?.value}
+        selectedKeys={filters['instructor']?.value}
+        onChange={(e) => updateFilter('instructor', e as any[], 'array')}
+        className="w-fit min-w-[200px]"
+        {...(isMediumScreen && {
+          label: 'Fahrlehrer',
+          labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
+        })}
+      />
+
+      {/* FILTER DATA BY STATUS */}
+      <Select
+        withChips
+        withCheckBox
+        name="status"
+        placeholder="Status auswählen"
+        aria-label="class-select-filter"
         options={statusOptions}
-        value={filters['status']}
-        onChange={(value: string) => {
-          updateFilter('status', value);
-        }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          statusOptions.find((option) => option?.value === selected)?.label ??
-          selected
-        }
+        selectionMode="multiple"
+        value={filters['status']?.value}
+        selectedKeys={filters['status']?.value}
+        onChange={(e) => updateFilter('status', e as any[], 'array')}
+        className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
           label: 'Status',
           labelClassName: 'font-medium text-gray-700',
+          className: 'w-full',
         })}
-        placeholder="Status auswählen"
-      />
-      <Switch
-        label="Archiviert anzeigen"
-        className="col-span-full"
-        checked={filters['showArchived'] === 'true'}
-        onChange={(value) => updateFilter('showArchived', `${value.target.checked}`)}
-        switchClassName="dark:border-gray-400 "
-        handlerClassName="dark:bg-gray-400"
       />
       {isFiltered ? (
         <Button

@@ -1,10 +1,10 @@
-import { Student, InstructorType } from "../types";
+import { TStudent, TInstructor } from '../types';
 
 export interface TrainingPaymentType {
   id: string;
   subject: string;
   price: number;
-  student: Student;
+  student: TStudent;
   class?: ClassType;
   classId?: string;
   studentId: string;
@@ -25,11 +25,11 @@ export interface TrainingAppointmentType {
   status: string;
   price: number;
   payments: TrainingPaymentType[];
-  instructor?: InstructorType;
+  instructor?: TInstructor;
   instructorId?: string;
   createdAt: string;
   deletedAt?: string;
-  student: Student;
+  student: TStudent;
   studentId: string;
   archivedAt?: string;
 }
@@ -37,15 +37,15 @@ export interface TrainingAppointmentType {
 export interface TrainingProgressType {
   id: string;
   name: string;
-  mandatoryHours: number;
-  completedHours: number;
-  createdAt: string;
-  deletedAt?: string;
+  mandatory_hours: number;
+  completed_hours: number;
+  created_at: string;
+  deleted_at?: string;
   class: ClassType;
-  student: Student;
-  studentId: string;
-  classId: string;
-  archivedAt?: string;
+  student: TStudent;
+  student_id: string;
+  class_id: string;
+  archived_at?: string;
 }
 
 export interface TuvType {
@@ -57,11 +57,11 @@ export interface TuvType {
   description?: string;
   createdAt: string;
   deletedAt?: string;
-  students: Student[];
+  students: TStudent[];
   archivedAt?: string;
 }
 
-export interface ClassType  {
+export interface ClassType {
   id: string;
   name: string;
   description?: string;
@@ -71,7 +71,7 @@ export interface ClassType  {
   trainings: TrainingProgressType[];
   archivedAt?: string;
   trainingPayments: TrainingPaymentType[];
-};
+}
 
 export interface PriceListType {
   id: string;
@@ -83,7 +83,7 @@ export interface PriceListType {
   class: ClassType;
   classId: string;
   archivedAt?: string;
-};
+}
 
 export interface StudentPaymentMethodType {
   id: string;
@@ -91,11 +91,11 @@ export interface StudentPaymentMethodType {
   description?: string;
   createdAt: string;
   deletedAt?: string;
-  students: Student[];
+  students: TStudent[];
   archivedAt?: string;
   isActive: boolean;
   paymentMethod: TrainingPayment;
-};
+}
 
 type TrainingPayment = {
   /* Type for TrainingPayment model */
@@ -103,18 +103,22 @@ type TrainingPayment = {
 
 export interface BenefactorType {
   id: string;
-  firstName: string;
-  lastName: string;
-  companyName?: string;
+  name: string;
   address: string;
+  additional_address: string | null;
   city: string;
   postcode: string;
   telephone: string;
+  telephone_office: string;
   email: string;
-  info?: string;
-  createdAt: string;
-  deletedAt?: string;
-  student: Student;
-  studentId: string;
-  archivedAt?: string;
-};
+  info: string;
+  branch_id: string;
+  balance: string;
+  total: string;
+  paid: string;
+  payment_method_id: string;
+  created_at: string;
+  deleted_at: string | null;
+  status: string;
+  archived_at: string | null;
+}

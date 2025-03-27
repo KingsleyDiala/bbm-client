@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
-import type { Student } from 'store/fs-manager/types';
-import type { Benefactor } from './benefactor';
+import type { TStudent } from 'store/fs-manager/types';
+import type { TBenefactor } from './benefactor';
 
 const api = new ApiCore();
 
@@ -26,9 +26,9 @@ export const paymentMethodApiHelper = {
     );
     return response;
   },
-  update: async (data: any) => {
+  update: async (id: string, data: any) => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/method`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/${id}`,
       data
     );
     return response;
@@ -42,16 +42,16 @@ export const paymentMethodApiHelper = {
   },
 };
 
-export type PaymentMethod = {
+export type TPaymentMethod = {
   id: string;
   name: string;
   description?: string | null;
   is_active: boolean;
   created_at: Date;
   deleted_at?: Date | null;
-  students: Student[];
+  students: TStudent[];
   payment_methods: TrainingPayment[];
-  benefactors: Benefactor[];
+  benefactors: TBenefactor[];
   archived_at?: Date | null;
 };
 

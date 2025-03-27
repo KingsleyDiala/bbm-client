@@ -2,27 +2,30 @@
 
 import { useMemo, useState } from 'react';
 import { getColumns } from './columns';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import { Button } from '@/components/ui/button';
+// import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+// import { exportToCSV } from '@/utils/export-to-csv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
-import { classesData } from '@/data/api/helper/fahrschule/class';
+import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 
 const ClassTable = ({
   className,
   data = [],
+  loading,
 }: {
   className?: string;
   data: any[];
+  loading?: boolean;
 }) => {
   const router = useRouter();
   const store = useClassStore();
@@ -34,32 +37,47 @@ const ClassTable = ({
   });
 
   // Use to make api post request to delete class
-  const mutate = useMutation(classesData.delete, {
-    onSuccess: (data) => {
-      store.removeClass(data?.data?.records);
+  const mutate = useMutation(classApi.deleteClass);
+
+  const onDeleteItem = async (id: string | string[]) => {
+    try {
+      if (typeof id === 'string') {
+        await mutate.mutateAsync([id]);
+        store.removeClass([id]);
+      } else {
+        await mutate.mutateAsync(id);
+        store.removeClass(id);
+      }
       // call handleDelete function to remove deleted class from table
-      handleDelete(data?.data?.records);
-      toast.success(
-        <div>
-          <b>Class deleted successfully</b>
-        </div>
-      );
-    },
-    onError: (error: any) => {
-      console.log('error:', error);
+      handleDelete(id);
+      toast.success(<b>Klasse erfolgreich gelöscht</b>);
+    } catch (error) {
       toast.error(
         <Text as="b" className="font-semibold">
-          {error?.message}
+          Fehler beim Löschen der Klasse! Versuch es noch einmal.
         </Text>
       );
-    },
-  });
-
-  const onDeleteItem = (id: string | string[]) => {
-    mutate.mutateAsync(id);
+    }
   };
   const onEditItem = (id: string) => {
     router.push(routes.fsManager.stammdaten.classes.update(id));
+  };
+
+  // Filter function
+  const applyFilters = (data: TClass[], _: FilterState, searchTerm: string) => {
+    return data.filter((item) => {
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
   };
 
   const {
@@ -75,7 +93,7 @@ const ClassTable = ({
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize, data);
+  } = useTable(data, pageSize, applyFilters);
 
   const columns = useMemo(
     () =>
@@ -102,14 +120,14 @@ const ClassTable = ({
   );
   const { visibleColumns } = useColumn(columns);
 
-  const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name, Category,Description,IsActive',
-      `Filialen_${selectedData.length}`
-    );
-  }
+  // const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
+  // function handleExportData() {
+  //   exportToCSV(
+  //     selectedData,
+  //     'Id,Name, Category,Description,IsActive',
+  //     `Filialen_${selectedData.length}`
+  //   );
+  // }
 
   if (store.isClassLoading) {
     return (
@@ -122,7 +140,7 @@ const ClassTable = ({
   return (
     <div className={className}>
       <ControlledTable
-        isLoading={isLoading}
+        isLoading={isLoading || loading}
         data={tableData}
         scroll={{ x: 500, y: 600 }}
         // @ts-ignore
@@ -145,14 +163,14 @@ const ClassTable = ({
               onDeleteItem(ids);
             }}
           >
-            <Button
+            {/* <Button
               size="sm"
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
               Download {selectedRowKeys.length}{' '}
               {selectedRowKeys.length > 1 ? 'Files' : 'File'}
-            </Button>
+            </Button> */}
           </TableFooter>
         }
       />

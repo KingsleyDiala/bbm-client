@@ -1,13 +1,13 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import type { Branch } from './branch';
-import type { Student } from 'store/fs-manager/types';
+import type { TBranch } from './branch';
+import type { TStudent } from 'store/fs-manager/types';
 import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-manager/stammdaten/types';
 
 const api = new ApiCore();
 
 export const benefactorApi = {
-  getAll: async (params?: any): Promise<AxiosResponse<Benefactor[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<TBenefactor[]>> => {
     const response = await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors`,
       params
@@ -28,9 +28,9 @@ export const benefactorApi = {
     );
     return response;
   },
-  update: async (data: any) => {
+  update: async (data: any, id: string) => {
     const response = await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/benefactor`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/${id}`,
       data
     );
     return response;
@@ -44,7 +44,7 @@ export const benefactorApi = {
   },
 };
 
-export type Benefactor = {
+export type TBenefactor = {
   id: string;
   name: string;
   address: string;
@@ -55,13 +55,16 @@ export type Benefactor = {
   telephone_office?: string | null;
   email: string;
   info?: string | null;
-  branch?: Branch | null;
+  branch?: TBranch | null;
   branch_id: string;
   balance: number;
+  paid: number;
+  total: number;
   payment_method: StudentPaymentMethod;
   payment_method_id: string;
   created_at: Date;
   deleted_at?: Date | null;
-  students: Student[];
+  status: string;
+  students: TStudent[];
   archived_at?: Date | null;
 };

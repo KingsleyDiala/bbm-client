@@ -8,7 +8,12 @@ export const routes = {
       details: (id: string) => `/fs-manager/fahrschueler/${id}`,
       update: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
     },
-    fahrlehrer: '/fs-manager/fahrlehrer',
+    fahrlehrer: {
+      index: '/fs-manager/fahrlehrer',
+      create: '/fs-manager/fahrlehrer/anlegen',
+      details: (id: string) => `/fs-manager/fahrlehrer/${id}`,
+      update: (id: string) => `/fs-manager/fahrlehrer/${id}/bearbeiten`,
+    },
     weiterbildung: '/fs-manager/weiterbildung',
     kostentraeger: {
       index: '/fs-manager/kostentraeger',
@@ -20,16 +25,35 @@ export const routes = {
       create: '/fs-manager/fahrzeuge/anlegen',
       update: (id: string) => `/fs-manager/fahrzeuge/${id}/bearbeiten`,
     },
-    pruefungsplaner: '/fs-manager/pruefungsplaner',
+    calendar: '/fs-manager/kalender',
     kursplanner: {
       index: '/fs-manager/kursplanner',
       create: '/fs-manager/kursplanner/anlegen',
       update: (id: string) => `/fs-manager/kursplanner/${id}/bearbeiten`,
     },
+    pruefungsplaner: {
+      index: '/fs-manager/pruefungsplaner',
+      create: '/fs-manager/pruefungsplaner/anlegen',
+      update: (id: string) => `/fs-manager/pruefungsplaner/${id}/bearbeiten`,
+    },
     kontrolle: '/fs-manager/kontrolle',
     erfassung: '/fs-manager/erfassung',
     dataSuite: '/fs-manager/datasuite',
-    finSuite: '/fs-manager/finsuite',
+    finSuite: {
+      index: '/fs-manager/finsuite',
+      priceList: {
+        index: '/fs-manager/finsuite/preisliste',
+        create: '/fs-manager/finsuite/preisliste/anlegen',
+        update: (id: string) =>
+          `/fs-manager/finsuite/preisliste/${id}/bearbeiten`,
+      },
+      trainingHours: {
+        index: '/fs-manager/finsuite/ausbildungsstunden',
+        create: '/fs-manager/finsuite/ausbildungsstunden/anlegen',
+        update: (id: string) =>
+          `/fs-manager/finsuite/ausbildungsstunden/${id}/bearbeiten`,
+      },
+    },
     stammdaten: {
       index: '/fs-manager/stammdaten',
       branches: {
@@ -146,6 +170,17 @@ export const routes = {
     notificationPreference: '/forms/profile-settings/notification',
     personalInformation: '/forms/profile-settings/profile',
     newsletter: '/forms/newsletter',
+  },
+  account: {
+    profileSettings: '/account/profile-settings',
+    notificationPreference: '/account/notification',
+    personalInformation: '/account/personal-information',
+    usersPermissions: '/account/permissions',
+  },
+  settings: {
+    layout: '/settings/layout',
+    colors: '/settings/colors',
+    appearance: '/settings/appearance',
   },
   emailTemplates: '/email-templates',
   profile: '/profile',

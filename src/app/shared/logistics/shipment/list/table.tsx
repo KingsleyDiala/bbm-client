@@ -20,6 +20,7 @@ import {
   shippingStatuses,
   StatusType,
 } from '@/data/shipment-data';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
@@ -42,10 +43,10 @@ const paymentMethodOptions = Object.entries(paymentMethods).map(
   ([value, name]) => ({ name, value })
 );
 
-const filterState = {
-  date: [null, null],
-  status: '',
-  paymentMethod: '',
+const filterState: IFilterState = {
+  date: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
+  paymentMethod: { type: 'string', value: '' },
 };
 
 export default function ShipmentListTable() {
@@ -97,8 +98,8 @@ export default function ShipmentListTable() {
     handleRowSelect,
     setSelectedRowKeys,
     selectedRowKeys,
-    // } = useTable(data, pageSize, filterState);
-  } = useTable(shipmentData, pageSize, filterState);
+    // } = useTable(data, pageSize, () => [],  filterState);
+  } = useTable(shipmentData, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () =>
@@ -160,12 +161,12 @@ export default function ShipmentListTable() {
         filterElement={
           <>
             <DateFiled
-              selected={getDateRangeStateValues(filters['date'][0])}
-              startDate={getDateRangeStateValues(filters['date'][0])}
-              endDate={getDateRangeStateValues(filters['date'][1])}
+              selected={getDateRangeStateValues(filters['date']?.value?.[0])}
+              startDate={getDateRangeStateValues(filters['date']?.value?.[0])}
+              endDate={getDateRangeStateValues(filters['date']?.value?.[1])}
               dateFormat="dd MMM yyyy"
               onChange={(date: any) => {
-                updateFilter('date', date);
+                updateFilter('date', date, 'date');
               }}
               placeholderText="Select created date"
               {...(isMediumScreen && {
@@ -180,8 +181,7 @@ export default function ShipmentListTable() {
               options={paymentStatusOptions}
               value={filters['status']}
               onChange={(value: string) => {
-                console.log('value', value);
-                updateFilter('status', value);
+                updateFilter('status', value, 'string');
               }}
               getOptionValue={(option) => option.name}
               displayValue={(selected: string) =>
@@ -202,7 +202,7 @@ export default function ShipmentListTable() {
               options={paymentMethodOptions}
               value={filters['paymentMethod']}
               onChange={(value: string) => {
-                updateFilter('paymentMethod', value);
+                updateFilter('paymentMethod', value, 'string');
               }}
               getOptionValue={(option) => option.name}
               displayValue={(selected: string) =>

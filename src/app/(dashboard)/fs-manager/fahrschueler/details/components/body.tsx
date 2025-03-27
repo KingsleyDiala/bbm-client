@@ -9,14 +9,17 @@ import Exams from '../widgets/exams/exams';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
+import { TStudent } from 'store/fs-manager/types';
 
-const StudentDetailsBody = () => {
+const StudentDetailsBody = (props: { student?: TStudent }) => {
   const store = useStudentStore();
   const isLoading = store.isStudentLoading;
   const param = useParams();
   const [id, setId] = React.useState('');
 
-  const student = store?.students?.find((student) => student.id === id);
+  const student = props.student
+    ? props.student
+    : (store?.getStudent(id) as TStudent);
 
   useEffect(() => {
     // Check that id is not undefined
@@ -41,15 +44,15 @@ const StudentDetailsBody = () => {
         <Payments student={student} />
       </div>
       <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
-        <div className="xl:hidden h-fit w-full flex md:flex-row flex-col items-start gap-5 xl:visible mb-5 mt-5 xl:mb-0">
+        <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:visible xl:mb-0 xl:hidden">
           <ProfileCard student={student} />
-          <Payments className='w-full min-w-5' student={student} />
+          <Payments className="w-full min-w-5" student={student} />
         </div>
-        <div className="flex h-fit w-full flex-col items-center gap-5 transition-all ease-in-out duration-200">
+        <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation student={student} />
-          <Training />
-          <Appointment />
-          <Exams />
+          <Training student={student} />
+          <Appointment student={student} />
+          <Exams student={student} />
         </div>
       </SimpleBar>
     </div>

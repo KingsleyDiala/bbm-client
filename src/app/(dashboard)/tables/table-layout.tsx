@@ -4,9 +4,15 @@ import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
 import ImportButton from '@/app/shared/import-button';
 import ExportButton from '@/app/shared/export-button';
 import { Button } from '@/components/ui/button';
-import { PiPlusBold } from 'react-icons/pi'
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
+import { PiPlusBold } from 'react-icons/pi';
+import React from 'react';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import dynamic from 'next/dynamic';
+
+const CreateStudentFormView = dynamic(
+  () => import('../fs-manager/fahrschueler/create-edit/components/container'),
+  { ssr: false }
+);
 
 type TableLayoutProps = {
   data: unknown[];
@@ -21,7 +27,17 @@ export default function TableLayout({
   children,
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
-  const router = useRouter();
+  const { openModal, closeModal } = useCustomModal();
+
+  // Handle opening form
+  const handleCreateStudent = () => {
+    openModal({
+      view: <CreateStudentFormView onClose={closeModal} />,
+      size: '5xl',
+      className: 'max-w-[1600px]',
+      isDismissible: false,
+    });
+  };
   return (
     <>
       <PageHeader {...props}>
@@ -30,11 +46,11 @@ export default function TableLayout({
           <ImportButton title={'Import File'} />
           <Button
             title="New Student"
-            className="dark:bg-primary dark:text-gray-800 active:dark:bg-primary"
-            onClick={() => router.push(routes.fsManager.fahrschueler.create)}
+            className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
+            onClick={handleCreateStudent}
           >
             <PiPlusBold className="me-1.5 " />
-            New Student
+            Schüler anlegen
           </Button>
         </div>
       </PageHeader>

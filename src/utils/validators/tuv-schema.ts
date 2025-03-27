@@ -3,12 +3,27 @@ import { messages } from '@/config/messages';
 
 // form zod validation schema
 export const addTuvSchema = z.object({
-  name: z.string().min(1, { message: messages.tuvNameIsRequired }).max(100, { message: messages.maxLength }),
-  address: z.string().min(1, { message: messages.tuvAddressIsRequired }).max(80, { message: messages.maxLength }),
-  postcode: z.string().min(1, { message: messages.tuvPostCodeIsRequired }).max(5, { message: messages.maxLength }),
-  city: z.string().min(1, { message: messages.tuvCityIsRequired }).max(30, { message: messages.maxLength }),
-  is_active: z.boolean().optional(),
-  country: z.string().min(1, { message: messages.tuvCountryIsRequired }).max(30, { message: messages.maxLength })
+  name: z
+    .string()
+    .min(1, { message: messages.tuvNameIsRequired })
+    .max(100, { message: messages.maxLengthExceeded }),
+  address: z
+    .string()
+    .min(1, { message: messages.tuvAddressIsRequired })
+    .max(80, { message: messages.maxLengthExceeded }),
+  postcode: z
+    .string()
+    .min(1, { message: messages.tuvPostCodeIsRequired })
+    .max(6, { message: messages.maxLengthExceeded }),
+  city: z
+    .string()
+    .min(1, { message: messages.tuvCityIsRequired })
+    .max(30, { message: messages.maxLengthExceeded }),
+  is_active: z.boolean(),
+  country: z
+    .string()
+    .min(1, { message: messages.tuvCountryIsRequired })
+    .max(50, { message: messages.maxLengthExceeded }),
 });
 
 // generate form types from zod validation schema

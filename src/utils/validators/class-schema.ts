@@ -3,9 +3,19 @@ import { messages } from '@/config/messages';
 
 // form zod validation schema
 export const addClassSchema = z.object({
-  name: z.string().min(1, { message: messages.classNameIsRequired }).max(25, { message: messages.maxLength }).toUpperCase(),
-  category: z.string().min(1, { message: messages.classCategoryIsRequired }).max(25, { message: messages.maxLength }),
-  description: z.string().max(100,{ message: messages.maxLength}).optional(),
+  name: z
+    .string()
+    .min(1, { message: messages.classNameIsRequired })
+    .max(25, { message: messages.maxLengthExceeded })
+    .toUpperCase(),
+  category: z
+    .string()
+    .min(1, { message: messages.classCategoryIsRequired })
+    .max(25, { message: messages.maxLengthExceeded }),
+  description: z
+    .string()
+    .max(100, { message: messages.maxLengthExceeded })
+    .optional(),
   is_active: z.boolean(),
 });
 

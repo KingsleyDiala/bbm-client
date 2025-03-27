@@ -7,10 +7,11 @@ import { getColumns } from './shipment-table-columns';
 import ShipmentTableFilters from './shipment-table-filters';
 import ControlledTable from '@/components/controlled-table';
 import { pendingShipments } from '@/data/pending-shipments';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 
-const filterState = {
-  date: [null, null],
-  status: '',
+const filterState: IFilterState = {
+  date: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
 };
 
 export default function ShipmentTable() {
@@ -42,7 +43,7 @@ export default function ShipmentTable() {
     handleSort,
     handleDelete,
     handleReset,
-  } = useTable(pendingShipments, pageSize, filterState);
+  } = useTable(pendingShipments, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick, onDeleteItem }),

@@ -15,6 +15,7 @@ import {
 import { MdRestorePage } from 'react-icons/md';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 import { Tooltip } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 type DeletePopoverProps = {
   title: string;
@@ -73,7 +74,12 @@ export default function ActionPopover({
         size="sm"
         variant="outline"
         aria-label={'Delete Item'}
-        className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+        className={cn(
+          variant === 'restore' && 'hover:!border-success hover:text-success',
+          variant === 'delete' && 'hover:!border-danger hover:text-danger',
+          variant === 'archive' && 'hover:!border-warning hover:text-warning',
+          variant === 'info' && 'hover:!border-info hover:text-info'
+        )}
       >
         <Tooltip size="sm" content={() => title} placement="top" color="invert">
           <div>

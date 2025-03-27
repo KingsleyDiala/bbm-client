@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import { useMedia } from '@/hooks/use-media';
+import { ScrollShadow } from '@heroui/react';
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
   { ssr: false }
@@ -28,7 +29,6 @@ function FilterDrawerView({
 }>) {
   return (
     <Drawer
-      size="sm"
       isOpen={isOpen ?? false}
       onClose={() => setOpenDrawer(false)}
       overlayClassName="dark:bg-opacity-20 backdrop-blur-md"
@@ -55,7 +55,7 @@ function FilterDrawerView({
         <Button
           size="lg"
           onClick={() => setOpenDrawer(false)}
-          className="mt-5 h-11 w-full text-sm"
+          className="mt-5 h-11 w-full bg-primary text-sm hover:bg-primary-dark dark:text-gray-900"
         >
           Ergebnisse zeigen
         </Button>
@@ -78,6 +78,8 @@ export type TableFilterProps = {
   showSearchOnTheRight?: boolean;
   enableDrawerFilter?: boolean;
   menu?: React.ReactNode;
+  showSearch?: boolean;
+  mediumScreen?: string;
 };
 
 export default function TableFilter({
@@ -93,16 +95,18 @@ export default function TableFilter({
   enableDrawerFilter = false,
   showSearchOnTheRight = false,
   menu,
+  showSearch = true,
   children,
+  mediumScreen = '1860px',
 }: TableFilterProps) {
-  const isMediumScreen = useMedia('(max-width: 1860px)', false);
-  const [showFilters, setShowFilters] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(false);
+  const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
+  const [showFilters, setShowFilters] = useState(true);
 
   return (
     <div className="table-filter mb-4 flex items-center justify-between">
-      <div className="flex flex-wrap items-center gap-4">
-        {!showSearchOnTheRight ? (
+      <div className="flex items-center gap-4 overflow-hidden">
+        {showSearch && !showSearchOnTheRight ? (
           <Input
             type="search"
             placeholder="Nach etwas suchen..."
@@ -112,6 +116,7 @@ export default function TableFilter({
             inputClassName="h-9"
             clearable={true}
             prefix={<PiMagnifyingGlassBold className="h-4 w-4" />}
+            className="min-w-[300px]"
           />
         ) : null}
 
@@ -131,14 +136,28 @@ export default function TableFilter({
                 {children}
               </FilterDrawerView>
             ) : (
-              <>{showFilters ? children : null}</>
+              <div
+                className={cn(
+                  'relative flex w-auto items-center overflow-hidden'
+                )}
+              >
+                <ScrollShadow
+                  size={50}
+                  orientation="horizontal"
+                  className="px-5"
+                >
+                  <div className=" flex w-fit items-center gap-5">
+                    {showFilters ? children : null}
+                  </div>
+                </ScrollShadow>
+              </div>
             )}
           </>
         )}
       </div>
 
       <div className="ms-4 flex flex-shrink-0 items-center">
-        {showSearchOnTheRight ? (
+        {showSearch && showSearchOnTheRight ? (
           <Input
             type="search"
             placeholder="Nach etwas suchen..."
@@ -171,7 +190,7 @@ export default function TableFilter({
           >
             <PiFunnel className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.7} />
             {!(isMediumScreen || enableDrawerFilter) && showFilters
-              ? 'Hide Filters'
+              ? 'Filter ausblenden'
               : 'Filters'}
           </Button>
         ) : null}

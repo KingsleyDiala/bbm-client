@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import { ClassModel } from '@/data/api/helper/fahrschule/class';
+import { TClass } from '@/data/api/helper/fahrschule/class';
 
 interface ClassStoreState {
-  classes: ClassModel[];
+  classes: TClass[];
   isClassLoading: boolean;
   classError: string | null | unknown;
   setClassError: (error: string | null | unknown) => void;
   setIsClassLoading: (isLoading: boolean) => void;
-  setClasses: (classes: ClassModel[]) => void;
-  addClass: (classModel: ClassModel) => void;
+  setClasses: (classes: TClass[]) => void;
+  addClass: (classModel: TClass) => void;
   removeClass: (ids: string[]) => void;
-  updateClass: (classModel: ClassModel) => void;
-  getClass: (id: string) => ClassModel | undefined | [];
+  updateClass: (classModel: TClass) => void;
+  getClass: (id: string) => TClass | undefined | [];
 }
 
 const useClassStore = create<ClassStoreState>((set) => ({

@@ -10,6 +10,7 @@ import { getColumns } from '@/app/shared/ecommerce/order/order-list/columns';
 import { ActionIcon } from '@/components/ui/action-icon';
 import ExpandedOrderRow from '@/app/shared/ecommerce/order/order-list/expanded-row';
 import cn from '@/utils/class-names';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 // dynamic import
 const FilterElement = dynamic(
   () => import('@/app/shared/ecommerce/order/order-list/filter-element'),
@@ -36,11 +37,11 @@ function CustomExpandIcon(props: any) {
   );
 }
 
-const filterState = {
-  price: ['', ''],
-  createdAt: [null, null],
-  updatedAt: [null, null],
-  status: '',
+const filterState: IFilterState = {
+  price: { type: 'range', value: ['', ''] },
+  createdAt: { type: 'date', value: [null, null] },
+  updatedAt: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
 };
 
 export default function OrderTable({
@@ -80,7 +81,7 @@ export default function OrderTable({
     handleSort,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick, onDeleteItem }),

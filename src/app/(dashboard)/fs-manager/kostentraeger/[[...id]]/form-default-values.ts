@@ -1,7 +1,7 @@
-import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 
 export function BenefactorDefaultValues(
-  benefactor?: Benefactor | null | undefined
+  benefactor?: TBenefactor | null | undefined
 ) {
   return {
     name: benefactor?.name || '',

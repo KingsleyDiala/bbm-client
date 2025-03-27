@@ -36,7 +36,7 @@ export default function FileListTable({
     sortConfig,
     handleSort,
     handleDelete,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, () => []);
 
   const columns = useMemo(
     () => getColumns({ sortConfig, onHeaderCellClick, onDeleteItem }),

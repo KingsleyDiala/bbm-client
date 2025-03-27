@@ -8,7 +8,6 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 import StudentDetailView from '../details';
 import CreateEditStudentModal from '../create-edit';
 
-
 export const metadata = {
   ...metaObject('Students Table'),
 };

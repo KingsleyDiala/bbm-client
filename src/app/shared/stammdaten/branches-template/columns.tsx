@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
 import { PiBuildingsLight } from 'react-icons/pi';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 
 const statusColors = {
   false: '',
@@ -22,7 +23,7 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string) => void;
+  onDeleteItem: (id: string | string[]) => void;
   onEditItem: (id: string) => void;
 };
 
@@ -49,7 +50,8 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
+    width: 60,
+    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -66,8 +68,8 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'id',
     width: 400,
-    render: (_: string, row: any) => (
-      <div className="flex items-center">
+    render: (_: string, row: TBranch) => (
+      <div className={`flex items-center ${!row.is_active && 'opacity-40'}`}>
         <PiBuildingsLight className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full  object-contain shadow-xl" />
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title
@@ -91,13 +93,13 @@ export const getColumns = ({
       />
     ),
     onHeaderCell: () => onHeaderCellClick('status'),
-    dataIndex: 'isActive',
+    dataIndex: 'is_active',
     key: 'id',
-    width: 200,
-    render: (isActive: any) => {
+    width: 150,
+    render: (is_active: any) => {
       return (
-        <>
-          {isActive === false ? (
+        <div className={`${!is_active && 'opacity-40'}`}>
+          {is_active === false ? (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
@@ -106,13 +108,13 @@ export const getColumns = ({
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
-              <Badge renderAsDot color={statusColors[isActive] as any} />
+              <Badge renderAsDot color={statusColors[is_active] as any} />
               <span className="text-xs font-semibold text-green-dark">
                 Aktiv
               </span>
             </div>
           )}
-        </>
+        </div>
       );
     },
   },
@@ -122,9 +124,15 @@ export const getColumns = ({
     ),
     dataIndex: 'address',
     key: 'id',
-    width: 400,
-    render: (address: string) => (
-      <span className="mr-6 block whitespace-nowrap">{address}</span>
+    width: 230,
+    render: (address: string, row: TBranch) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          !row.is_active && 'opacity-40'
+        }`}
+      >
+        {address}
+      </span>
     ),
   },
   {
@@ -135,9 +143,15 @@ export const getColumns = ({
     ),
     dataIndex: 'postcode',
     key: 'id',
-    width: 400,
-    render: (postcode: string) => (
-      <span className="mr-6 block whitespace-nowrap">{postcode}</span>
+    width: 150,
+    render: (postcode: string, row: TBranch) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          !row.is_active && 'opacity-40'
+        }`}
+      >
+        {postcode}
+      </span>
     ),
   },
   {
@@ -146,18 +160,25 @@ export const getColumns = ({
     ),
     dataIndex: 'city',
     key: 'id',
-    width: 400,
-    render: (city: string) => (
-      <span className="mr-6 block whitespace-nowrap">{city}</span>
+    width: 200,
+    render: (city: string, row: TBranch) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          !row.is_active && 'opacity-40'
+        }`}
+      >
+        {city}
+      </span>
     ),
   },
   {
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Aktionen</span>}
+        title={<span className="whitespace-nowrap"></span>}
       />
     ),
+    fixed: 'right',
     dataIndex: 'action',
     key: 'action',
     width: 120,
@@ -180,8 +201,7 @@ export const getColumns = ({
         <ActionPopover
           title={`Filiale löschen`}
           description={`Möchten Sie die Filiale ${row.name} wirklich löschen?`}
-          // @ts-ignore
-          onDelete={() => onDeleteItem([row.id])}
+          onClick={() => onDeleteItem([row.id])}
         />
       </div>
     ),

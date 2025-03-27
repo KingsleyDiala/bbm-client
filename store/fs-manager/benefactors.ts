@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 
 export interface BenefactorStateType {
-  benefactors: Benefactor[];
+  benefactors: TBenefactor[];
   isBenefactorLoading: boolean;
   benefactorError: string | null;
   setBenefactorError: (error: string | null) => void;
   setIsBenefactorLoading: (isLoading: boolean) => void;
-  setBenefactors: (benefactors: Benefactor[]) => void;
-  addBenefactor: (benefactor: Benefactor) => void;
+  setBenefactors: (benefactors: TBenefactor[]) => void;
+  addBenefactor: (benefactor: TBenefactor) => void;
   removeBenefactor: (id: string) => void;
-  updateBenefactor: (benefactor: Benefactor) => void;
-  getBenefactor: (id: string) => Benefactor | undefined | null;
+  updateBenefactor: (benefactor: TBenefactor) => void;
+  getBenefactor: (id: string) => TBenefactor | undefined | null;
 }
 
 const useBenefactorStore = create<BenefactorStateType>((set) => ({

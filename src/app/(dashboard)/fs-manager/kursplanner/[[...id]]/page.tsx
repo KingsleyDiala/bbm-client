@@ -33,7 +33,6 @@ const pageHeader = {
 };
 
 export default function CoursePlannerPage() {
-
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -49,7 +48,7 @@ export default function CoursePlannerPage() {
           >
             <Button
               tag="span"
-              className="w-full @lg:w-auto dark:bg-gray-100 dark:text-white dark:active:bg-gray-100"
+              className="w-full bg-primary hover:bg-primary-dark @lg:w-auto dark:text-white dark:active:bg-gray-100"
             >
               <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
               Kurs anlegen

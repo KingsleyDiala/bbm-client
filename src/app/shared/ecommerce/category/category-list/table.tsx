@@ -51,7 +51,7 @@ export default function CategoryTable() {
     sortConfig,
     handleSort,
     handleDelete,
-  } = useTable(categories, pageSize);
+  } = useTable(categories, pageSize, () => []);
 
   const columns = useMemo(
     () =>

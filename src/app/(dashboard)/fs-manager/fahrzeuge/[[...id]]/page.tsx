@@ -10,6 +10,7 @@ import { metaObject } from '@/config/site.config';
 
 // Modal components
 import CreateEditVehicleModal from './create-edit';
+import React from 'react';
 
 export const metadata = {
   ...metaObject('Fahrzeuge'),
@@ -33,7 +34,6 @@ const pageHeader = {
 };
 
 export default function VehiclesPage() {
-
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -49,7 +49,7 @@ export default function VehiclesPage() {
           >
             <Button
               tag="span"
-              className="w-full @lg:w-auto bg-primary dark:text-white dark:active:bg-gray-100"
+              className="w-full bg-primary @lg:w-auto dark:text-white dark:active:bg-gray-100"
             >
               <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
               Fahrzeuge anlegen

@@ -1,0 +1,218 @@
+'use client';
+
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { Controller, SubmitHandler } from 'react-hook-form';
+import { Text, Title } from '@/components/ui/text';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
+import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
+import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import { useMutation } from 'react-query';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
+import cn from '@/utils/class-names';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import compareObjects from '@/utils/compare-objects';
+import SwitchComponent from '@/components/ui/switch-component';
+import Select from '@/components/ui/select-dropdown';
+import { useSafeBack } from '@/hooks/use-safe-back';
+
+interface AddClassModalViewProps {
+  class?: TClass;
+}
+export default function CreateUpdateClassModalView(
+  props: AddClassModalViewProps
+) {
+  // @ts-ignore
+  const [reset, setReset] = useState({});
+  const store = useClassStore();
+  const router = useRouter();
+  const safeBack = useSafeBack();
+
+  const defaultValues = {
+    name: props.class?.name ?? '',
+    category: props.class?.category ?? '',
+    description: props.class?.description ?? '',
+    is_active:
+      props.class?.is_active === undefined ? true : props.class?.is_active,
+  };
+
+  // Use to make api post request to crate or update class
+  const createMutation = useMutation(classApi.create);
+  const updateMutation = useMutation(
+    ({ id, data }: { id: string; data: Partial<TClass> }) =>
+      classApi.update(id, data)
+  );
+
+  const onSubmit: SubmitHandler<addClassInput> = async (data) => {
+    if (!props.class) {
+      try {
+        const res = await createMutation.mutateAsync(data);
+        store.addClass(res.data);
+        router.push(routes.fsManager.stammdaten.classes.index);
+        toast.success(
+          <Text as="b" className="font-semibold">
+            Klasse erfolgreich angelegt!
+          </Text>
+        );
+      } catch (error) {
+        toast.error(
+          <Text as="b" className="font-semibold">
+            Fehler beim Erstellen der Klasse! Versuch es noch einmal.
+          </Text>
+        );
+      }
+    } else {
+      try {
+        const compare = compareObjects(defaultValues, data);
+        const res = await updateMutation.mutateAsync({
+          id: props.class.id,
+          data: compare,
+        });
+        store.updateClass(res.data);
+        router.push(routes.fsManager.stammdaten.classes.index);
+        toast.success(
+          <Text as="b" className="font-semibold">
+            Klasse erfolgreich aktualisiert!
+          </Text>
+        );
+      } catch (error) {
+        toast.error(
+          <Text as="b" className="font-semibold">
+            Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.
+          </Text>
+        );
+      }
+    }
+  };
+
+  return (
+    <div className="m-auto w-full">
+      <Title as="h3" className="mb-6 text-lg">
+        Klasse anlegen
+      </Title>
+      <Form<addClassInput>
+        validationSchema={addClassSchema}
+        resetValues={reset}
+        onSubmit={onSubmit}
+        defaultValues={defaultValues}
+        useFormProps={{ mode: 'all' }}
+      >
+        {({
+          register,
+          control,
+          formState: { errors, isSubmitting, isValid, isDirty },
+        }) => {
+          const isDisabled = Boolean(isDirty && isValid);
+          return (
+            <>
+              <ClassForm
+                control={control}
+                register={register}
+                errors={errors}
+              />
+              <div className="mt-8 flex justify-end gap-3">
+                <Button className="w-auto" variant="outline" onClick={safeBack}>
+                  Abbrechen
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isSubmitting}
+                  disabled={!isDisabled}
+                  className={cn(
+                    `w-auto ${
+                      !isDisabled
+                        ? 'bg-primary-lighter dark:bg-primary-light'
+                        : 'bg-primary'
+                    } ${
+                      isDisabled && 'hover:bg-primary-dark'
+                    } dark:text-gray-1000`
+                  )}
+                >
+                  Speichern
+                </Button>
+              </div>
+            </>
+          );
+        }}
+      </Form>
+    </div>
+  );
+}
+
+export function ClassForm({ register, control, errors }: any) {
+  // Class categories
+  const categories: any = [
+    { value: 'Motorrad', label: 'Motorrad' },
+    { value: 'PKW', label: 'PKW' },
+    { value: 'LKW', label: 'LKW' },
+    { value: 'Bus', label: 'Bus' },
+    { value: 'Traktor', label: 'Traktor' },
+    { value: 'Seminar', label: 'Seminar' },
+    { value: 'Qualifikation', label: 'Qualifikation' },
+    { value: 'Boot', label: 'Boot' },
+    { value: 'Drohne', label: 'Drohne' },
+    { value: 'Sonstiges', label: 'Sonstiges' },
+  ];
+
+  return (
+    <div className="flex flex-col gap-5 text-gray-700">
+      <Input
+        autoComplete="off"
+        type="text"
+        label="Name *"
+        labelClassName="text-sm font-medium text-gray-900"
+        placeholder="Name der Klasse"
+        {...register('name')}
+        error={errors?.name?.message}
+      />
+      <Input
+        autoComplete="off"
+        type="text"
+        label="Beschreibung (optional)"
+        labelClassName="text-sm font-medium text-gray-900"
+        placeholder="Klassenbeschreibung"
+        {...register('description')}
+        maxLength={100}
+        error={errors?.description?.message}
+      />
+      <Controller
+        control={control}
+        name="category"
+        render={({ field: { onChange, value, onBlur } }) => (
+          <Select
+            name="category"
+            label="Kategorie *"
+            placeholder="Kategorie auswählen"
+            options={categories}
+            selectedKeys={value}
+            onBlur={onBlur}
+            onChange={onChange}
+            value={value}
+            returnType="string"
+            errorMessage={errors?.category?.message as string}
+          />
+        )}
+      />
+
+      <Controller
+        name="is_active"
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <SwitchComponent
+            name="is_active"
+            value={value}
+            checked={value}
+            onChange={onChange}
+            defaultSelected={value}
+          >
+            Active status
+          </SwitchComponent>
+        )}
+      />
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
-import { CountryInfo } from '@/utils/api/types';
+import { AddressData, CountryInfo } from '@/utils/api/types';
 import {
   germanLanguageOption,
   salutationOption,
@@ -16,7 +16,8 @@ import {
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
-
+import { useEffect, useState } from 'react';
+import { AddressAutofill } from '@mapbox/search-js-react';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -29,10 +30,13 @@ const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
   ssr: false,
   loading: () => <SelectLoader />,
 });
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 export default function PersonalInfoSection({
   className,
@@ -45,7 +49,20 @@ export default function PersonalInfoSection({
     register,
     control,
     formState: { errors },
+    setValue,
   } = useFormContext();
+
+  const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
+
+  const [selectedStreet, setSelectedStreet] = useState<AddressData>();
+
+  useEffect(() => {
+    if (selectedStreet) {
+      setValue('postcode', selectedStreet.postcode);
+      setValue('city', selectedStreet.place);
+      setValue('country', selectedStreet.country);
+    }
+  }, [selectedStreet]);
 
   const countriesOptions: any = countries.length
     ? countries.map((country) => ({
@@ -72,19 +89,21 @@ export default function PersonalInfoSection({
       <Controller
         name="salutation"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            returnType="string"
-            name="salutation"
-            options={salutationOption}
-            value={value}
-            onChange={onChange}
-            label="Anrede"
-            defaultSelectedKeys={[value]}
-            errorMessage={errors?.salutation?.message as string}
-            className='col-span-[1/2]'
-          />
-        )}
+        render={({ field: { onChange, value } }) => {
+          return (
+            <SelectDropdown
+              returnType="string"
+              name="salutation"
+              options={salutationOption}
+              value={value}
+              onChange={onChange}
+              label="Anrede *"
+              selectedKeys={value}
+              errorMessage={errors?.salutation?.message as string}
+              className="col-span-[1/2]"
+            />
+          );
+        }}
       />
 
       <Controller
@@ -98,31 +117,30 @@ export default function PersonalInfoSection({
             value={value}
             onChange={onChange}
             label="Titel"
-            defaultSelectedKeys={[value]}
+            selectedKeys={[value]}
             errorMessage={errors?.title?.message as string}
           />
         )}
       />
 
       <Input
-        label="Vorname"
+        label="Vorname *"
         placeholder="Vorname"
         {...register('first_name')}
         error={errors.first_name?.message as string}
-        autoFocus
-        autoComplete="off"
+        autoComplete="none"
       />
 
       <Input
-        autoComplete="off"
-        label="Nachname"
+        autoComplete="none"
+        label="Nachname *"
         placeholder="Nachname"
         {...register('last_name')}
         error={errors.last_name?.message as string}
       />
 
       <Input
-        autoComplete="off"
+        autoComplete="none"
         label="Mittlerer Name"
         placeholder="Mittlerer Name"
         {...register('middle_name')}
@@ -131,7 +149,8 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="E-Mail"
+        autoComplete="none"
+        label="E-Mail *"
         placeholder="E-Mail"
         {...register('email')}
         error={errors.email?.message as string}
@@ -142,7 +161,7 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { value, onChange } }) => (
           <PhoneNumber
-            label="Telefonnummer"
+            label="Telefonnummer *"
             country="de"
             value={value}
             onChange={onChange}
@@ -152,16 +171,30 @@ export default function PersonalInfoSection({
         )}
       />
 
-      <Input
-        autoComplete="off"
-        label="Straße"
-        placeholder="Straße"
-        {...register('address')}
-        error={errors.address?.message as string}
-      />
+      {/* @ts-ignore */}
+      <AddressAutofill
+        options={{
+          language: 'de',
+          country: 'DE',
+        }}
+        onRetrieve={(d) => {
+          setSelectedStreet(d.features[0].properties as AddressData);
+        }}
+        accessToken={accessToken}
+      >
+        <Input
+          autoComplete="street-address"
+          label="Straße *"
+          placeholder="Suchen..."
+          {...register('address')}
+          error={errors.address?.message as string}
+        />
+      </AddressAutofill>
 
       <Input
-        label="Postleitzahl"
+        autoComplete="none"
+        label="Postleitzahl *"
+        readOnly
         placeholder="Postleitzahl"
         {...register('postcode')}
         type="number"
@@ -169,12 +202,21 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        autoComplete="off"
-        label="Stadt"
+        autoComplete="none"
+        label="Stadt *"
+        readOnly
         placeholder="Stadt"
         {...register('city')}
         error={errors.city?.message as string}
-        className="col-span-full"
+      />
+
+      <Input
+        autoComplete="none"
+        label="Land *"
+        readOnly
+        placeholder="Land"
+        {...register('country')}
+        error={errors.country?.message as string}
       />
 
       <Controller
@@ -185,7 +227,7 @@ export default function PersonalInfoSection({
             <DatePicker
               locale={'de'}
               selected={value}
-              inputProps={{ label: 'Geburtsdatum' }}
+              inputProps={{ label: 'Geburtsdatum *' }}
               placeholderText="Datum auswählen"
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -206,8 +248,8 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="Geburtsort"
-        autoComplete="off"
+        label="Geburtsort *"
+        autoComplete="none"
         placeholder="Geburtsort eingegeben"
         {...register('place_of_birth')}
         error={errors.place_of_birth?.message as string}
@@ -223,8 +265,8 @@ export default function PersonalInfoSection({
               options={germanLanguageOption}
               value={value}
               onInputChange={onChange}
-              label="Sprache"
-              selectedKey={value}
+              label="Sprache *"
+              defaultInputValue={value}
               errorMessage={errors?.language?.message as string}
               returnType="string"
             />
@@ -233,17 +275,17 @@ export default function PersonalInfoSection({
       />
 
       <Controller
-        name="country"
+        name="citizenship"
         control={control}
         render={({ field: { onChange, value } }) => (
           <AutoComplete
-            name="country"
+            name="citizenship"
             options={countriesOptions}
             value={value}
             onInputChange={onChange}
-            label="Staatsbürgerschaft"
-            selectedKey={value}
-            errorMessage={errors?.country?.message as string}
+            label="Staatsbürgerschaft *"
+            defaultInputValue={value}
+            errorMessage={errors?.citizenship?.message as string}
             returnType="string"
           />
         )}

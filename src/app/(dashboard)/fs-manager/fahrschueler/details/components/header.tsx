@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import NewRecord from '../new-record-button';
+import NewRecord from '../new-entry/button';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TStudent } from 'store/fs-manager/types';
 
-const StudentDetailHeader = () => {
+const StudentDetailHeader = (props: { student?: TStudent }) => {
   const param = useParams();
   const store = useStudentStore();
   const [id, setId] = useState('');
@@ -16,7 +17,9 @@ const StudentDetailHeader = () => {
     }
   }, [param]);
 
-  const student = store?.students?.find((student) => student.id === id);
+  const student = props.student
+    ? props.student
+    : store?.students?.find((student) => student.id === id);
 
   if (!student) {
     return (
@@ -31,7 +34,7 @@ const StudentDetailHeader = () => {
 
   return (
     <div className="flex h-[70px] items-center justify-between">
-      <div className="sm:flex sm:visible flex-col justify-center gap-1 hidden">
+      <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
         <h1>
           {student.first_name +
             ' ' +

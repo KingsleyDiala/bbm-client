@@ -6,6 +6,7 @@ import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/roles-permissions/users-table/columns';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 const FilterElement = dynamic(
   () => import('@/app/shared/roles-permissions/users-table/filter-element'),
   { ssr: false }
@@ -14,9 +15,9 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  role: '',
-  status: '',
+const filterState: IFilterState = {
+  role: { type: 'string', value: '' },
+  status: { type: 'string', value: '' },
 };
 
 export default function UsersTable({ data = [] }: { data: any[] }) {
@@ -52,7 +53,7 @@ export default function UsersTable({ data = [] }: { data: any[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = useMemo(
     () =>
@@ -77,8 +78,7 @@ export default function UsersTable({ data = [] }: { data: any[] }) {
     ]
   );
 
-  const { visibleColumns } =
-    useColumn(columns);
+  const { visibleColumns } = useColumn(columns);
 
   return (
     <div className="mt-14">

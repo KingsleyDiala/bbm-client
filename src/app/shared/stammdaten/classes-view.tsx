@@ -6,39 +6,50 @@ import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import SelectsSection from './components/selects-section';
+import { useQuery } from 'react-query';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import toast from 'react-hot-toast';
 
-const AddClassModalView = dynamic(() => import('./modal/classes/add-class'));
-const EditClassModalView = dynamic(() => import('./modal/classes/edit-class'));
+const CreateUpdateClassModalView = dynamic(
+  () => import('./modal/classes/create-update-classes')
+);
 
 export default function ClassesView() {
   const { openModal } = useModal();
-  const [shouldOpenCreateModal, setShouldOpenCreateModal] =
-    useState<boolean>(false);
-  const [shouldOpenEditModal, setShouldOpenEditModal] =
-    useState<boolean>(false);
-  const [id, setId] = useState<string>('');
+  const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
+  const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
+  const [id, setId] = useState('');
   const store = useClassStore();
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
 
-  const isLoading = store.isClassLoading;
-  const error = store.classError;
-  const data = store.classes;
+  // Fetch classes
+  const classes = useQuery('classes', classApi.getAll, {
+    onSuccess: (data) => {
+      store.setClasses(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Laden der Klassendaten!');
+    },
+    refetchOnWindowFocus: true,
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
+  });
 
+  // Update id when params change
   useEffect(() => {
     if (params['id']) {
       setId(params['id'][0]);
     }
-  }, [params, pathname]);
+  }, [params, pathname]); // Added pathname as a dependency
 
+  // Check route and set modal states
   useEffect(() => {
     if (pathname === routes.fsManager.stammdaten.classes.create) {
       setShouldOpenCreateModal(true);
@@ -51,55 +62,39 @@ export default function ClassesView() {
     } else {
       setShouldOpenEditModal(false);
     }
-  }, [id]);
+  }, [id, pathname]); // Added id and pathname as dependencies
 
+  // Open modals based on state
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <AddClassModalView /> });
+      openModal({ view: <CreateUpdateClassModalView /> });
     }
     if (shouldOpenEditModal) {
-      openModal({ view: <EditClassModalView /> });
+      const classData = store.getClass(id);
+      if (classData) {
+        openModal({ view: <CreateUpdateClassModalView class={classData} /> });
+      }
     }
-  }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
-
-  if (isLoading) {
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
-  if (error) {
-    console.log(error);
-    return (
-      <div className="flex h-[80vh] w-full items-center justify-center">
-        <Empty
-          image={<EmptyProductBoxIcon />}
-          text="Something went wrong. Please try again later."
-        />
-      </div>
-    );
-  }
+  }, [shouldOpenCreateModal, shouldOpenEditModal, id, store]); // Added id, openModal, and store
 
   return (
     <div className="@container">
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Classes"
-        description="Manage driving license classes"
+        title="Klassen"
+        description="Alle Führerscheinklassen verwalten"
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
           <Button
             type="button"
-            className="dark:bg-primary dark:text-white"
+            className="bg-primary hover:bg-primary-dark dark:bg-primary dark:text-white"
             onClick={() =>
               router.push(routes.fsManager.stammdaten.classes.create)
             }
           >
             <PiPlusBold className="me-1.5 h-4 w-4" />
-            Add Class
+            Klasse anlegen
           </Button>
         </div>
       </HorizontalFormBlockWrapper>
@@ -110,12 +105,16 @@ export default function ClassesView() {
 
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="All Classes"
-        description="Overview of all classes. Edit, update and delete classes here."
+        title="Alle Klassen"
+        description="Übersicht über alle Klassen. Hier kannst du Klassen bearbeiten, aktualisieren und löschen."
         descriptionClassName="max-w-[352px]"
         className="border-0 pb-0"
       >
-        <ClassTable data={data} className="mt-9 @xs:col-span-full" />
+        <ClassTable
+          loading={classes.isLoading}
+          data={classes.isError ? [] : store.classes}
+          className="mt-9 @xs:col-span-full"
+        />
       </HorizontalFormBlockWrapper>
     </div>
   );

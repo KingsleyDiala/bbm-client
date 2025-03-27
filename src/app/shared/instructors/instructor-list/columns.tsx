@@ -1,0 +1,417 @@
+'use client';
+
+import { routes } from '@/config/routes';
+import { Text } from '@/components/ui/text';
+import { Badge } from '@/components/ui/badge';
+import { Tooltip } from '@/components/ui/tooltip';
+import { HeaderCell } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ActionIcon } from '@/components/ui/action-icon';
+import AvatarCard from '@/components/ui/avatar-card';
+import DateCell from '@/components/ui/date-cell';
+import cn from '@/utils/class-names';
+import { TInstructor } from 'store/fs-manager/types';
+import React from 'react';
+import Select from '@/components/ui/select-dropdown';
+import { getSelectOptions } from '@/utils/format-select-options';
+import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
+import { LuPencil } from 'react-icons/lu';
+import { IoArchiveOutline } from 'react-icons/io5';
+import {
+  MdOutlineEventAvailable,
+  MdSettingsBackupRestore,
+} from 'react-icons/md';
+import DeleteIcon from '@/components/icons/delete';
+
+function getStatusBadge(status: string) {
+  switch (status?.toLowerCase()) {
+    case 'pending':
+      return (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+        </div>
+      );
+    case 'aktiv':
+      return (
+        <div className="flex items-center">
+          <Badge color="success" renderAsDot />
+          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+        </div>
+      );
+    case 'overdue':
+      return (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+        </div>
+      );
+  }
+}
+
+const iconClasses =
+  'text-xl text-default-500 pointer-events-none flex-shrink-0';
+
+function GetStatusBadge(status: string) {
+  switch (status.toLowerCase()) {
+    case 'neu':
+      return (
+        <Badge
+          color="success"
+          variant="flat"
+          size="sm"
+          className={cn(
+            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+          )}
+        >
+          {status}
+        </Badge>
+      );
+    default:
+      return (
+        <Badge
+          color="danger"
+          variant="flat"
+          size="sm"
+          className={cn(
+            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
+            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
+            'bg-opacity-50'
+          )}
+        >
+          {status}
+        </Badge>
+      );
+  }
+}
+
+type Columns = {
+  instructors: TInstructor[];
+  sortConfig?: any;
+  handleSelectAll: any;
+  checkedItems: string[];
+  onDeleteItem: (id: string) => void;
+  onArchiveItem: (id: string) => void;
+  onRestoreItem: (id: string) => void;
+  onHeaderCellClick: (value: string) => void;
+  onChecked?: (id: string) => void;
+  onOpenAvailability: (instructor: TInstructor) => void;
+};
+
+export const getColumns = ({
+  instructors,
+  sortConfig,
+  checkedItems,
+  onHeaderCellClick,
+  handleSelectAll,
+  onChecked,
+  ...props
+}: Columns) => [
+  {
+    fixed: 'left',
+    title: (
+      <div className="ps-2">
+        <Checkbox
+          title={'Alle auswählen'}
+          onChange={handleSelectAll}
+          checked={checkedItems.length === instructors.length}
+          className="cursor-pointer"
+        />
+      </div>
+    ),
+    dataIndex: 'checked',
+    key: 'checked',
+    width: 60,
+    render: (_: any, row: any) => {
+      return (
+        <div className="inline-flex ps-2">
+          <Checkbox
+            className="cursor-pointer"
+            checked={checkedItems.includes(row.id)}
+            {...(onChecked && { onChange: () => onChecked(row.id) })}
+          />
+        </div>
+      );
+    },
+  },
+  {
+    title: <HeaderCell title="ID" />,
+    dataIndex: 'id',
+    key: 'id',
+    width: 120,
+    render: (id: string) => `#${id}`,
+  },
+  {
+    title: (
+      <HeaderCell
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'first_name'
+        }
+        title="Fahrlehrer"
+      />
+    ),
+    dataIndex: 'instructor',
+    key: 'instructor',
+    width: 350,
+    onHeaderCell: () => onHeaderCellClick('first_name'),
+    render: (_: string, row: TInstructor) => {
+      return (
+        <AvatarCard
+          className={`${row.archived_at && 'opacity-40'}`}
+          src={row.image?.url ?? ''}
+          name={row.first_name + ' ' + row.last_name}
+          description={`${row.email}`}
+          // Render badge if created within the last 5 days
+          badge={
+            new Date(row.created_at) >
+              new Date(Date.now() - 120 * 60 * 60 * 1000) &&
+            GetStatusBadge('Neu')
+          }
+        />
+      );
+    },
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Erstellungsdatum"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('created_at'),
+    dataIndex: 'created_at',
+    key: 'created_at',
+    width: 200,
+    render: (value: Date, row: TInstructor) => (
+      <DateCell className={`${row.archived_at && 'opacity-40'}`} date={value} />
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Geburtsdatum"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'birthday'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('birthday'),
+    dataIndex: 'birthday',
+    key: 'birthday',
+    width: 200,
+    render: (value: Date, row: TInstructor) => (
+      <DateCell
+        className={`${row.archived_at && 'opacity-40'}`}
+        hideTime
+        date={value}
+      />
+    ),
+    hidden: true,
+  },
+  {
+    title: <HeaderCell title="Ausb. Klassen" />,
+    dataIndex: 'class',
+    key: 'class',
+    width: 200,
+    render: (_: string[], row: TInstructor) => {
+      const options = getSelectOptions(row.classes, 'name', 'id');
+      return (
+        <>
+          <Select
+            options={options}
+            name="Ausb. Klassen"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Ausb. Klassen"
+            className={`opacity-80 ${
+              row.archived_at && 'opacity-40'
+            } w-[150px]`}
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            }
+            isReadOnly
+          />
+        </>
+      );
+    },
+  },
+  {
+    title: <HeaderCell title="Fahrzeuge" />,
+    dataIndex: 'vehicles',
+    key: 'vehicles',
+    width: 250,
+    hidden: true,
+    render: (_: string[], row: TInstructor) => {
+      const options = getSelectOptions(row.vehicles, 'name', 'id');
+      return (
+        <>
+          <Select
+            options={options}
+            name="Fahrzeuge"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Ausb. Klassen"
+            className={`opacity-80 ${row.archived_at && 'opacity-40'}`}
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            }
+            isReadOnly
+          />
+        </>
+      );
+    },
+  },
+  {
+    title: <HeaderCell title="Telefon" />,
+    dataIndex: 'telephone',
+    key: 'telephone',
+    width: 150,
+    hidden: true,
+    render: (value: string, row: TInstructor) => (
+      <Text
+        className={`font-medium text-gray-700 dark:text-gray-600 ${
+          row.archived_at && 'opacity-40'
+        }`}
+      >
+        +{value}
+      </Text>
+    ),
+  },
+  {
+    title: <HeaderCell title="Gender" />,
+    dataIndex: 'gender',
+    key: 'gender',
+    hidden: true,
+    width: 150,
+    render: (value: string, row: TInstructor) => (
+      <Text
+        className={`font-medium text-gray-700 dark:text-gray-600 ${
+          row.archived_at && 'opacity-40'
+        }`}
+      >
+        {value}
+      </Text>
+    ),
+  },
+  {
+    title: <HeaderCell title="Status" />,
+    dataIndex: 'status',
+    key: 'status',
+    width: 120,
+    render: (value: string) => getStatusBadge(value),
+  },
+  {
+    fixed: 'right',
+    title: <></>,
+    dataIndex: 'action',
+    key: 'action',
+    width: 80,
+    render: (_: string, row: TInstructor) => (
+      <div className="flex items-center justify-end gap-3 pe-3">
+        <DropdownMenuComponent
+          button={
+            <Tooltip
+              size="sm"
+              content={() => 'Aktionen'}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+              >
+                <HiDotsVertical className="h-4 w-4 opacity-60" />
+              </ActionIcon>
+            </Tooltip>
+          }
+          section={[
+            {
+              title: 'Aktionen',
+              dropdownItems: [
+                {
+                  title: 'Ansehen',
+                  description: 'Details zu diesem Fahrlehrer anzeigen',
+                  startContent: (
+                    <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                  ),
+                  path: routes.fsManager.fahrlehrer.details(row.id),
+                  color: 'primary',
+                },
+                {
+                  title: 'Bearbeiten',
+                  description: 'Schülerinformationen aktualisieren',
+                  startContent: <LuPencil className={cn(iconClasses)} />,
+                  path: routes.fsManager.fahrlehrer.update(row.id),
+                  color: 'primary',
+                },
+                {
+                  title: 'Verfügbarkeit',
+                  description: 'Verfügbarkeit anzeigen und bearbeiten',
+                  startContent: (
+                    <MdOutlineEventAvailable className={cn(iconClasses)} />
+                  ),
+                  onClick: () => props.onOpenAvailability(row),
+                  color: 'primary',
+                },
+              ],
+            },
+            {
+              title: 'Gefahrenzone',
+              dropdownItems: [
+                {
+                  onClick: () =>
+                    row.status !== 'Archiviert'
+                      ? props.onArchiveItem(row.id)
+                      : props.onRestoreItem(row.id),
+                  color: 'warning',
+                  title:
+                    row.status !== 'Archiviert'
+                      ? 'Archivieren'
+                      : 'Wiederherstellen',
+                  description:
+                    row.status !== 'Archiviert'
+                      ? 'Diesen Fahrlehrer archivieren'
+                      : 'Diesen Fahrlehrer wiederherstellen',
+                  startContent:
+                    row.status !== 'Archiviert' ? (
+                      <IoArchiveOutline
+                        className={cn(iconClasses, 'text-warning')}
+                      />
+                    ) : (
+                      <MdSettingsBackupRestore className={iconClasses} />
+                    ),
+                },
+                {
+                  title: 'Löschen',
+                  description: 'Diesen Fahrlehrer dauerhaft löschen.',
+                  startContent: (
+                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+                  ),
+                  onClick: () => props.onDeleteItem(row.id),
+                  className: 'text-danger',
+                  color: 'danger',
+                },
+              ],
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+];

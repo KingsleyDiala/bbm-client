@@ -1,0 +1,270 @@
+'use client';
+
+import { Title } from '@/components/ui/text';
+import { HeaderCell } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip } from '@/components/ui/tooltip';
+import { ActionIcon } from '@/components/ui/action-icon';
+import { Badge } from '@/components/ui/badge';
+import PencilIcon from '@/components/icons/pencil';
+import ActionPopover from '@/app/shared/delete-popover';
+import { MdPriceChange } from 'react-icons/md';
+import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
+import AvatarCard from '@/components/ui/avatar-card';
+import { LiaStarSolid } from 'react-icons/lia';
+import { PiPlus } from 'react-icons/pi';
+
+type Columns = {
+  data: any[];
+  sortConfig?: any;
+  handleSelectAll: any;
+  checkedItems: string[];
+  onHeaderCellClick: (value: string) => void;
+  onChecked?: (id: string) => void;
+  onArchive: (id: string) => void;
+  onAddItem: (id: string) => void;
+  onEditItem: (id: string) => void;
+  onRestore: (id: string) => void;
+};
+
+export const getColumns = ({
+  data,
+  sortConfig,
+  checkedItems,
+  onHeaderCellClick,
+  handleSelectAll,
+  onChecked,
+  onArchive,
+  onEditItem,
+  onRestore,
+  onAddItem,
+}: Columns) => [
+  {
+    title: (
+      <div className="ps-2">
+        <Checkbox
+          title={'Alle auswählen'}
+          onChange={handleSelectAll}
+          checked={checkedItems.length === data.length}
+          className="cursor-pointer"
+        />
+      </div>
+    ),
+    dataIndex: 'checked',
+    key: 'checked',
+    width: 60,
+    fixed: 'left',
+    render: (_: any, row: any) => (
+      <div className="inline-flex ps-2">
+        <Checkbox
+          className="cursor-pointer"
+          checked={checkedItems.includes(row.id)}
+          {...(onChecked && { onChange: () => onChecked(row.id) })}
+        />
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title="Name" />,
+    onHeaderCell: () => onHeaderCellClick('name'),
+    dataIndex: 'name',
+    key: 'id',
+    width: 220,
+    render: (_: string, row: TPriceList) => (
+      <div className="flex items-center gap-3">
+        <MdPriceChange
+          className={`h-8 w-8 flex-shrink-0 overflow-hidden object-contain ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        />
+        <div className="ml-3 rtl:ml-0 rtl:mr-3">
+          <Title
+            as="h6"
+            className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+              row.archived_at && 'text-gray-400'
+            }`}
+          >
+            {row?.name}
+          </Title>
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title="Erstellt am" sortable />,
+    onHeaderCell: () => onHeaderCellClick('date'),
+    dataIndex: 'created_at',
+    key: 'created_at',
+    width: 150,
+    hidden: 'date',
+
+    render: (_: string, row: TPriceList) => (
+      <AvatarCard
+        className={`${row.archived_at && 'opacity-[0.6]'}`}
+        src={<></>}
+        name={new Date(row.created_at).toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        })}
+        description={new Date(row.created_at).toLocaleTimeString(undefined, {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}
+      />
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Status"
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'isActive'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('status'),
+    dataIndex: 'archived_at',
+    key: 'id',
+    width: 120,
+    render: (archived_at: string) => {
+      return (
+        <>
+          {archived_at ? (
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1 opacity-[0.7]">
+              <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
+              <span className="text-xs font-semibold text-gray-900">
+                Archiviert
+              </span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
+              <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
+              <span className="text-xs font-semibold text-green-dark">
+                Aktiv
+              </span>
+            </div>
+          )}
+        </>
+      );
+    },
+  },
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">Artikel</span>} />
+    ),
+    dataIndex: '_count',
+    key: 'items',
+    width: 90,
+    render: (_: any, row: TPriceList) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row._count?.items}
+      </span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">Schüler</span>} />
+    ),
+    dataIndex: '_count',
+    key: 'student',
+    width: 90,
+    render: (_: any, row: TPriceList) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row._count?.students}
+      </span>
+    ),
+  },
+  {
+    title: <HeaderCell title={<span className="whitespace-nowrap"></span>} />,
+    dataIndex: '_count',
+    key: 'id',
+    width: 50,
+    render: (_: any, row: TPriceList) => {
+      return row.is_standard ? (
+        <span
+          className={`mr-6 block whitespace-nowrap ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        >
+          <LiaStarSolid
+            className={`text-[1.2rem] text-primary ${
+              row.archived_at && '!text-gray-400'
+            }`}
+          />
+        </span>
+      ) : null;
+    },
+  },
+  {
+    title: (
+      <HeaderCell
+        className="ps-3"
+        title={<span className="whitespace-nowrap">Aktionen</span>}
+      />
+    ),
+    dataIndex: 'action',
+    key: 'action',
+    width: 150,
+    fixed: 'right',
+    render: (_: string, row: TPriceList) => (
+      <div className="flex items-center justify-end gap-3 pe-4">
+        <Tooltip
+          size="sm"
+          content={() => 'Neuer Artikel'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onAddItem(row.id)}
+            size="sm"
+            disabled={!!row.archived_at}
+            variant="outline"
+          >
+            <PiPlus className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+        <Tooltip
+          size="sm"
+          content={() => 'Bearbeiten'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onEditItem(row.id)}
+            disabled={!!row.archived_at}
+            size="sm"
+            variant="outline"
+          >
+            <PencilIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+        <ActionPopover
+          title={
+            row.archived_at
+              ? `Preisliste wiederherstellen`
+              : `Preisliste archivieren`
+          }
+          description={
+            row.archived_at
+              ? 'Diese Preisliste wird zusammen mit allen zugehörigen Artikeln wiederhergestellt.'
+              : 'Diese Preisliste wird zusammen mit allen zugehörigen Artikeln archiviert. Möchtest du trotzdem fortfahren?'
+          }
+          onClick={() =>
+            row.archived_at ? onRestore(row.id) : onArchive(row.id)
+          }
+          variant={row.archived_at ? 'restore' : 'archive'}
+        />
+      </div>
+    ),
+  },
+];

@@ -87,7 +87,7 @@ export default function BasicTableWidget({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(data, pageSize);
+  } = useTable(data, pageSize, () => []);
 
   const columns = React.useMemo(
     () =>

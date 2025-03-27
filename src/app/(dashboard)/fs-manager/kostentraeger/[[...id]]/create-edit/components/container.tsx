@@ -10,24 +10,22 @@ import {
 } from '@/utils/validators/kostentraeger-schema';
 import { SubmitHandler } from 'react-hook-form';
 import { BenefactorDefaultValues } from '../../form-default-values';
-import {
-  createBenefactor,
-  updateBenefactor,
-} from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
-import { fetchBranches } from '@/data/api/fs-manager/master-page';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
-import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import useBranchStore from 'store/fs-manager/branch-store';
-import { fetchPaymentMethods } from '@/data/api/fs-manager/master-page';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
+import { cleanObject } from '@/utils/clean-object';
 
 interface ContainerProps {
-  benefactor?: Benefactor | undefined | null;
+  benefactor?: TBenefactor | undefined | null;
 }
 
 export type SelectOption = {
@@ -55,19 +53,21 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
   const benefactorStore = useBenefactorStore();
   const paymentMethodStore = usePaymentMethodStore();
   const branchStore = useBranchStore();
-
   // Onsubmit function
   const onSubmit: SubmitHandler<addBenefactorInput> = async (data) => {
     setIsLoading(true);
     try {
       // Check if benefactor exists and create or update accordingly
       if (!benefactor) {
-        const response = await createBenefactor(data);
+        const response = await benefactorApi.create(cleanObject(data));
         benefactorStore.addBenefactor(response.data);
         router.push(routes.fsManager.kostentraeger.index);
         toast.success('Kostenträger erfolgreich angelegt');
       } else {
-        const response = await updateBenefactor({ ...data, id: benefactor.id });
+        const response = await benefactorApi.update(
+          cleanObject(data),
+          benefactor.id
+        );
         benefactorStore.updateBenefactor(response.data);
         toast.success('Kostenträger erfolgreich bearbeitet');
         router.push(routes.fsManager.kostentraeger.index);
@@ -85,8 +85,8 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
     benefactorStore.setIsBenefactorLoading(true);
     try {
       // API call
-      const branchResponse = await fetchBranches();
-      const paymentMethodResponse = await fetchPaymentMethods();
+      const branchResponse = await branchApi.getAll();
+      const paymentMethodResponse = await paymentMethodApi.getAll();
 
       // Convert response to option structure
       setFormUtils({
@@ -137,22 +137,34 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
       onSubmit={onSubmit}
       defaultValues={BenefactorDefaultValues(EditBenefactor)}
     >
-      {({ register, control, formState: { errors } }) => (
-        <>
-          <ModalHeader
-            heading={
-              !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
-            }
-          />
-          <Body
-            utils={formUtils}
-            register={register}
-            control={control}
-            errors={errors}
-          />
-          <ModalFooter isLoading={isLoading} />
-        </>
-      )}
+      {({
+        register,
+        control,
+        trigger,
+        formState: { errors, isSubmitting, isDirty, isValid },
+      }) => {
+        const isDisabled = Boolean(isDirty && isValid);
+        return (
+          <>
+            <ModalHeader
+              heading={
+                !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
+              }
+            />
+            <Body
+              utils={formUtils}
+              register={register}
+              control={control}
+              errors={errors}
+              trigger={trigger}
+            />
+            <ModalFooter
+              isLoading={isLoading || isSubmitting}
+              isDisabled={isDisabled}
+            />
+          </>
+        );
+      }}
     </Form>
   );
 };

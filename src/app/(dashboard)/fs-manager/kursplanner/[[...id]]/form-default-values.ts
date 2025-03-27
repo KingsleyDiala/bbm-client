@@ -1,8 +1,8 @@
-import type { TrainingCourseModel } from '@/data/api/helper/fahrschule/course';
+import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { parseISO } from 'date-fns';
 
 export function CoursePlannerDefaultValues(
-  course?: TrainingCourseModel | null | undefined
+  course?: TTrainingCourse | null | undefined
 ) {
   return {
     name: course?.name || '',
@@ -12,7 +12,7 @@ export function CoursePlannerDefaultValues(
     // @ts-ignore
     end_date: (course?.end_date && parseISO(course?.end_date)) || '',
     max_participants: course?.max_participants || '',
-    overbooking: course?.overbooking || true,
+    overbooking: course?.overbooking || false,
     bookable_online: course?.bookable_online || true,
     classes: course?.classes || '',
   };

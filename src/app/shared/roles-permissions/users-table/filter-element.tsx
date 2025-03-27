@@ -10,6 +10,7 @@ import { rolesList } from '@/data/roles-permissions';
 import { Input } from '@/components/ui/input';
 import ModalButton from '@/app/shared/modal-button';
 import CreateUser from '@/app/shared/roles-permissions/create-user';
+import { IFilterCriteria } from '@/hooks/use-table';
 
 const statusOptions = [
   {
@@ -53,7 +54,11 @@ const statusOptions = [
 type FilterElementProps = {
   isFiltered: boolean;
   filters: { [key: string]: any };
-  updateFilter: (columnId: string, filterValue: string | any[]) => void;
+  updateFilter: (
+    columnId: string,
+    filterValue: string | any[],
+    filterType: IFilterCriteria['type']
+  ) => void;
   handleReset: () => void;
   onSearch: (searchTerm: string) => void;
   searchTerm: string;
@@ -72,7 +77,6 @@ export default function FilterElement({
   onSearch,
   searchTerm,
 }: FilterElementProps) {
-
   return (
     <>
       <div className="relative z-50 mb-4 flex flex-wrap items-center justify-between gap-2.5 @container ">
@@ -84,7 +88,7 @@ export default function FilterElement({
           options={statusOptions}
           value={filters['status']}
           onChange={(value: string) => {
-            updateFilter('status', value);
+            updateFilter('status', value, 'string');
           }}
           placeholder="Filter by Status"
           getOptionValue={(option) => option.value}
@@ -102,7 +106,7 @@ export default function FilterElement({
           useContainerWidth={false}
           getOptionValue={(option) => option.value}
           onChange={(value: string) => {
-            updateFilter('role', value);
+            updateFilter('role', value, 'string');
           }}
           displayValue={(selected: string) =>
             roles.find((option) => option.value === selected)?.name ?? selected

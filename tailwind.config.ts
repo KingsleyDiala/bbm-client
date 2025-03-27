@@ -1,12 +1,12 @@
 import type { Config } from 'tailwindcss';
-import { nextui } from '@nextui-org/react';
+import { heroui } from '@heroui/react';
 import plugin from 'tailwindcss/plugin';
 
 export default {
   content: [
     './src/**/*.{js,ts,jsx,tsx}',
     './node_modules/rizzui/dist/*.{js,ts,jsx,tsx}', // must use this line to compile and generate our RizzUI components style
-    './node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}', // must use this line to compile and generate our NextUI components style
+    './node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}', // must use this line to compile and generate our NextUI components style
   ],
   darkMode: ['class', '[data-theme="dark"]'],
   theme: {
@@ -86,6 +86,10 @@ export default {
         skeleton: 'skeletonWave 1.6s linear 0.5s infinite',
         'spinner-ease-spin': 'spinnerSpin 0.8s ease infinite',
         'spinner-linear-spin': 'spinnerSpin 0.8s linear infinite',
+        'fade-in': 'fade-in 200ms ease-out',
+        'fade-out': 'fade-out 150ms ease-in',
+        'zoom-in': 'zoom-in 200ms ease-out',
+        'zoom-out': 'zoom-out 150ms ease-in',
       },
       backgroundImage: {
         skeleton: `linear-gradient(90deg,transparent,#ecebeb,transparent)`,
@@ -126,6 +130,22 @@ export default {
             transform: 'rotate(360deg)',
           },
         },
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'fade-out': {
+          from: { opacity: '1' },
+          to: { opacity: '0' },
+        },
+        'zoom-in': {
+          from: { transform: 'scale(0.95)', opacity: '0' },
+          to: { transform: 'scale(1)', opacity: '1' },
+        },
+        'zoom-out': {
+          from: { transform: 'scale(1)', opacity: '1' },
+          to: { transform: 'scale(0.95)', opacity: '0' },
+        },
       },
       content: {
         underline: 'url("/public/underline.svg")',
@@ -137,12 +157,27 @@ export default {
     },
   },
   plugins: [
-    nextui(),
+    heroui(),
     require('@tailwindcss/forms'),
     require('@tailwindcss/container-queries'),
-    plugin(function ({ addVariant }) {
+    plugin(function ({ addVariant, addUtilities }) {
       // required this to prevent any style on readOnly input elements
       addVariant('not-read-only', '&:not(:read-only)');
+      // Custom scrollbar utilities
+
+      addUtilities({
+        '.thin-scrollbar::-webkit-scrollbar': {
+          width: '6px',
+          height: '4px',
+        },
+        '.thin-scrollbar::-webkit-scrollbar-thumb': {
+          backgroundColor: 'rgba(0,0,0,0.3)',
+          borderRadius: '4px',
+        },
+        '.thin-scrollbar::-webkit-scrollbar-thumb:hover': {
+          backgroundColor: 'rgba(0,0,0,0.3)',
+        },
+      });
     }),
   ],
 } satisfies Config;

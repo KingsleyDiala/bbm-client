@@ -1,17 +1,17 @@
 import { create } from 'zustand';
-import type { Vehicle } from '@/data/api/helper/fahrschule/vehicle';
+import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 export interface VehicleStateType {
-  vehicles: Vehicle[];
+  vehicles: TVehicle[];
   isVehicleLoading: boolean;
   vehicleError: string | null;
   setVehicleError: (error: string | null) => void;
   setIsVehicleLoading: (isLoading: boolean) => void;
-  setVehicles: (vehicles: Vehicle[]) => void;
-  addVehicle: (vehicle: Vehicle) => void;
+  setVehicles: (vehicles: TVehicle[]) => void;
+  addVehicle: (vehicle: TVehicle) => void;
   removeVehicle: (id: string) => void;
-  updateVehicle: (vehicle: Vehicle) => void;
-  getVehicle: (id: string) => Vehicle | undefined | null;
+  updateVehicle: (vehicle: TVehicle) => void;
+  getVehicle: (id: string) => TVehicle | undefined | null;
 }
 
 const useVehicleStore = create<VehicleStateType>((set) => ({

@@ -1,0 +1,349 @@
+import { Controller, useFormContext } from 'react-hook-form';
+import dynamic from 'next/dynamic';
+import SelectLoader from '@/components/loader/select-loader';
+import React from 'react';
+import { useParams } from 'next/navigation';
+import useStudentStore from 'store/fs-manager/students';
+import {
+  DrivingAppointmentTypes,
+  TInstructor,
+  TStudent,
+} from 'store/fs-manager/types';
+import { useFetchInstructors } from '@/hooks/api/use-fetch-instructors';
+import { Input } from '@/components/ui/input';
+import { PiEnvelopeSimple } from 'react-icons/pi';
+import { Checkbox } from '@/components/ui/checkbox';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { DatePicker } from '@/components/ui/datepicker';
+import UserSelectorComponent from '@/components/ui/user-selector-component';
+import { useQuery } from 'react-query';
+import studentApi from '@/data/api/fs-manager/students-api';
+import { toast as sonner } from 'sonner';
+import { addMinutes, differenceInMilliseconds } from 'date-fns';
+
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
+
+const QuantityInput = dynamic(() => import('@/components/ui/quantity-input'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
+
+export default function SelectFields() {
+  const { fetchInstructors } = useFetchInstructors();
+  const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
+    []
+  );
+  const [unavailableInstructors, setUnavailableInstructors] = React.useState<
+    string[]
+  >([]);
+
+  const {
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext();
+  const params = useParams();
+  const store = useStudentStore();
+
+  const selectedInstructor: string = watch('instructor');
+  const selectedStart: Date = watch('start');
+  const selectedEnd: Date = watch('end');
+  const selectedUnits: number = watch('units');
+
+  const { data: instructor } = fetchInstructors(selectedInstructor);
+
+  const studentId = React.useMemo(() => {
+    return params?.id?.[0];
+  }, [params]);
+
+  // Query function to fetch instructors for given time range
+  useQuery({
+    queryKey: ['available-instructors', selectedStart, selectedEnd],
+    queryFn: () =>
+      studentApi.getInstructors(studentId, {
+        start: selectedStart.toISOString(),
+        end: selectedEnd.toISOString(),
+      }),
+    enabled: !!selectedStart && !!selectedEnd, // Only run if selectedStart and selectedEnd is provided
+    onSuccess: (response) => {
+      const instructors = store
+        .getStudent(studentId)
+        ?.driving_instructors?.map((x) => x.id);
+      const availableInstructors = response.data.map((x) => x.id);
+
+      if (!response.data.length) {
+        setUnavailableInstructors(instructors ?? []);
+      } else {
+        const unavailableIds = instructors
+          ? instructors.filter((x) => !availableInstructors.includes(x))
+          : [];
+        setUnavailableInstructors(unavailableIds);
+      }
+    },
+    onError: () => {
+      sonner.error('Api Fehler', {
+        description: 'Fehler beim Abrufen von verfügbaren Fahrlehrern!',
+      });
+    },
+  });
+
+  // Make api call to get available vehicles
+  useQuery({
+    queryKey: [
+      'available-vehicles',
+      selectedEnd,
+      selectedStart,
+      selectedInstructor,
+    ],
+    queryFn: () =>
+      instructorApi.getAvailableVehicles(selectedInstructor, {
+        start: selectedStart.toISOString(),
+        end: selectedEnd.toISOString(),
+      }),
+    enabled: !!selectedEnd && !!selectedStart && !!selectedInstructor,
+    onSuccess: (response) => {
+      const available = response.data?.map((vehicle) => vehicle.id);
+      const selectOptions = (instructor as TInstructor)?.vehicles
+        ?.filter((vehicle) => !available.includes(vehicle.id))
+        .map((vehicle) => vehicle.id);
+
+      setUnavailableVehicle(selectOptions);
+    },
+    onError: () => {
+      sonner.error('Api Fehler', {
+        description: 'Fehler beim Abrufen von verfügbaren Fahrzeugen!',
+      });
+    },
+  });
+
+  // Vehicles options
+  const availableVehicles = React.useMemo(() => {
+    if (selectedStart && selectedEnd && selectedInstructor) {
+      const options = instructor
+        ? (instructor as TInstructor)?.vehicles?.map((vehicle) => ({
+            name: vehicle.name,
+            label: vehicle.name,
+            value: vehicle.id,
+            key: vehicle.id,
+          }))
+        : [];
+      return options;
+    }
+  }, [instructor]);
+
+  // Instructor options
+  const instructorOptions = React.useMemo(() => {
+    const student = store.getStudent(studentId) as TStudent;
+    // Return all instructors as options
+    return student?.driving_instructors?.map((instructor) => ({
+      name: `${instructor.first_name} ${instructor.last_name}`,
+      label: `${instructor.first_name} ${instructor.last_name}`,
+      value: instructor.id,
+      id: instructor.id,
+      key: instructor.id,
+      avatar: instructor.image?.url ?? '',
+      email: instructor.email,
+    }));
+  }, [store.students, selectedEnd, selectedStart]);
+
+  // Training type options
+  const trainingTypeOptions = React.useMemo(() => {
+    return Object.values(DrivingAppointmentTypes).map((type) => ({
+      name: type,
+      value: type,
+    }));
+  }, []);
+
+  // Update date accordingly when unit count changes.
+  React.useEffect(() => {
+    if (selectedUnits && selectedStart) {
+      const newEnd = addMinutes(selectedStart, selectedUnits * 45);
+      setValue('end', newEnd, { shouldValidate: true });
+    }
+  }, [selectedUnits]);
+
+  // Update units
+  React.useEffect(() => {
+    if (selectedEnd && selectedStart) {
+      const milliseconds = differenceInMilliseconds(selectedEnd, selectedStart);
+      const minutes = Math.round(milliseconds / (1000 * 60));
+      const isDivisible = minutes % 45 === 0;
+      if (isDivisible) {
+        setValue('units', minutes / 45, { shouldValidate: true });
+      }
+    }
+  }, [selectedStart, selectedEnd]);
+
+  const areOtherFieldsDisabled = !selectedStart || !selectedEnd;
+
+  return (
+    <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
+      <Controller
+        name="start"
+        control={control}
+        render={({ field: { value, onChange, onBlur } }) => (
+          <DatePicker
+            selected={value}
+            label="Startdatum & Uhrzeit"
+            onChange={onChange}
+            selectsStart
+            startDate={value}
+            minDate={new Date()}
+            placeholderText="Startdatum und Uhrzeit auswählen"
+            showTimeSelect
+            timeIntervals={15}
+            onBlur={onBlur}
+            dateFormat="d MMMM, yyyy HH:mm a"
+            error={errors?.start?.message as string}
+          />
+        )}
+      />
+      <Controller
+        name="end"
+        control={control}
+        render={({ field: { value, onChange, onBlur } }) => (
+          <DatePicker
+            selected={value}
+            onChange={(date) => {
+              onChange(date);
+            }}
+            selectsEnd
+            timeIntervals={15}
+            onBlur={onBlur}
+            minDate={selectedStart}
+            startDate={selectedStart}
+            placeholderText="Enddatum und Uhrzeit auswählen"
+            endDate={value}
+            label="Enddatum & Uhrzeit"
+            showTimeSelect
+            dateFormat="d MMMM, yyyy HH:mm a"
+            error={errors?.end?.message as string}
+          />
+        )}
+      />
+
+      <div className="col-span-full grid gap-5 text-start sm:grid-cols-2">
+        <Controller
+          name="units"
+          control={control}
+          render={({ field: { onChange, value } }) => {
+            return (
+              <QuantityInput
+                onChange={onChange}
+                isDisabled={areOtherFieldsDisabled}
+                defaultValue={value}
+                name="units"
+                label="Fahrstunden"
+                error={errors?.units?.message as string}
+              />
+            );
+          }}
+        />
+        <Input
+          type="text"
+          disabled={areOtherFieldsDisabled}
+          label="Minuten"
+          value={`${watch('units') * 45}`}
+          readOnly
+        />
+      </div>
+
+      {/* Instructor */}
+      <div className="col-span-full">
+        <Controller
+          name="instructor"
+          control={control}
+          render={({ field: { onChange, value, onBlur } }) => {
+            return (
+              <UserSelectorComponent
+                onBlur={onBlur}
+                options={instructorOptions}
+                disabledKeys={unavailableInstructors}
+                value={value}
+                isDisabled={areOtherFieldsDisabled}
+                onChange={(e) => {
+                  onChange(e);
+                  setValue('vehicle', undefined);
+                }}
+                label="Fahrlehrer *"
+                defaultSelectedKey={value}
+                errorMessage={errors.instructor?.message as string}
+              />
+            );
+          }}
+        />
+      </div>
+
+      {/* Vehicle */}
+      <Controller
+        name="vehicle"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              emptyMessage="Wähl einen Fahrlehrer aus"
+              returnType="string"
+              name="vehicle"
+              onBlur={onBlur}
+              isDisabled={areOtherFieldsDisabled}
+              options={availableVehicles ?? []}
+              disabledKeys={unavailableVehicle}
+              value={value}
+              onChange={onChange}
+              label="Fahrzeug *"
+              errorMessage={errors?.vehicle?.message as string}
+            />
+          );
+        }}
+      />
+
+      <Controller
+        name="type"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              returnType="string"
+              onBlur={onBlur}
+              isDisabled={areOtherFieldsDisabled}
+              name="type"
+              options={trainingTypeOptions}
+              value={value}
+              onChange={onChange}
+              label="Fahrt *"
+              selectedKeys={value}
+              errorMessage={errors?.type?.message as string}
+            />
+          );
+        }}
+      />
+
+      <div className="sm-grid-col-2 w-full">
+        <Controller
+          name="email_invoice"
+          render={({ field: { value, onChange } }) => (
+            <div className="flex items-center gap-3">
+              <Checkbox
+                checked={value}
+                value={value}
+                disabled={areOtherFieldsDisabled}
+                onChange={onChange}
+              />
+              <span className=" flex items-center gap-1">
+                Rechnung per E-Mail senden
+                <PiEnvelopeSimple className="h-4 w-4" />
+              </span>
+            </div>
+          )}
+        />
+      </div>
+    </div>
+  );
+}

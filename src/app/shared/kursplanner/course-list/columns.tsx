@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { type Invoice } from '@/data/invoice-data';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +12,10 @@ import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
-import { MdClass } from 'react-icons/md';
+import { MdOutlineClass } from 'react-icons/md';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import Select from '@/components/ui/select-dropdown';
+import { getSelectOptions } from '@/utils/format-select-options';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -31,7 +33,7 @@ function getStatusBadge(status: string) {
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'abgebrochen':
+    case 'abgesagt':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
@@ -84,8 +86,9 @@ export const getColumns = ({
     ),
     dataIndex: 'checked',
     key: 'checked',
-    width: 30,
-    render: (_: any, row: any) => (
+    width: 60,
+    fixed: 'left',
+    render: (_: any, row: TTrainingCourse) => (
       <div className="inline-flex ps-2">
         <Checkbox
           className="cursor-pointer"
@@ -100,11 +103,11 @@ export const getColumns = ({
     dataIndex: 'name',
     key: 'name',
     width: 400,
-    hidden: 'name',
 
-    render: (_: string, row: Invoice) => (
+    render: (_: string, row: TTrainingCourse) => (
       <AvatarCard
-        src={<MdClass className="h-8 w-8" />}
+        className={`${row.archived_at && 'opacity-40'}`}
+        src={<MdOutlineClass className="h-8 w-8" />}
         name={row.name}
         description={`ID: ${row.id}`}
       />
@@ -116,15 +119,19 @@ export const getColumns = ({
         title="Beginn"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'startDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'start_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('startDate'),
-    dataIndex: 'startDate',
-    key: 'startDate',
+    onHeaderCell: () => onHeaderCellClick('start_date'),
+    dataIndex: 'start_date',
+    key: 'start_date',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date, row: TTrainingCourse) => (
+      <div className={`${row.archived_at && 'opacity-40'}`}>
+        <DateCell date={value} />
+      </div>
+    ),
   },
   {
     title: (
@@ -132,15 +139,19 @@ export const getColumns = ({
         title="Ende"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'endDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'end_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('endDate'),
-    dataIndex: 'endDate',
-    key: 'endDate',
+    onHeaderCell: () => onHeaderCellClick('end_date'),
+    dataIndex: 'end_date',
+    key: 'end_date',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date, row: TTrainingCourse) => (
+      <div className={`${row.archived_at && 'opacity-40'}`}>
+        <DateCell date={value} />
+      </div>
+    ),
   },
   {
     title: (
@@ -149,15 +160,19 @@ export const getColumns = ({
         sortable={false}
         ascending={
           sortConfig?.direction === 'asc' &&
-          sortConfig?.key === 'maxParticipants'
+          sortConfig?.key === 'max_participants'
         }
       />
     ),
-    dataIndex: 'maxParticipants',
-    key: 'maxParticipants',
+    dataIndex: 'max_participants',
+    key: 'max_participants',
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TTrainingCourse) => (
+      <Text
+        className={`${
+          row.archived_at && 'opacity-40'
+        } font-medium text-gray-700 dark:text-gray-600`}
+      >
         {value}
       </Text>
     ),
@@ -172,28 +187,91 @@ export const getColumns = ({
         }
       />
     ),
-    dataIndex: 'students',
-    key: 'students',
+    dataIndex: 'participants',
+    key: 'participants',
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
-        {value?.length}
+    render: (_: string, row: TTrainingCourse) => (
+      <Text
+        className={`${
+          row.archived_at && 'opacity-40'
+        } font-medium text-gray-700 dark:text-gray-600`}
+      >
+        {row.students?.length}
       </Text>
     ),
+  },
+  {
+    title: <HeaderCell title="Klassen" />,
+    dataIndex: 'classes',
+    key: 'classes',
+    width: 200,
+    render: (_: Date, row: TTrainingCourse) => {
+      const options = getSelectOptions(row.classes, 'name', 'id');
+      return (
+        <Select
+          options={options}
+          name="Ausb. Klassen"
+          onChange={() => null}
+          value={options[0]?.value}
+          aria-label="Ausb. Klassen"
+          className={`dark:opacity-80 ${
+            row.archived_at && 'opacity-40'
+          } w-[150px]`}
+          placeholder={
+            !options.length ? 'Noch nicht zugeordnet' : options[0].label
+          }
+          isReadOnly
+        />
+      );
+    },
+  },
+
+  {
+    title: <HeaderCell title="Fahrschüler" />,
+    dataIndex: 'students',
+    key: 'students',
+    width: 280,
+    render: (_: Date, row: TTrainingCourse) => {
+      const options = row.students.map((x) => ({
+        name: `${x.first_name} ${x.last_name}`,
+        label: `${x.first_name} ${x.last_name}`,
+        value: x.id,
+        email: x.email,
+        url: x.image?.url,
+      }));
+      return (
+        <Select
+          options={options}
+          name="Fahrschüler"
+          onChange={() => null}
+          value={options[0]?.value}
+          aria-label="Fahrschüler"
+          className={`dark:opacity-80 ${
+            row.archived_at && 'opacity-40'
+          } w-[250px]`}
+          placeholder={
+            !options.length ? 'Noch nicht zugeordnet' : options[0].label
+          }
+          userSelect
+          isReadOnly
+        />
+      );
+    },
   },
   {
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 120,
+    width: 150,
     render: (value: string) => getStatusBadge(value),
   },
   {
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 140,
-    render: (_: string, row: any) => (
+    width: 190,
+    fixed: 'right',
+    render: (_: string, row: TTrainingCourse) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (
           <Tooltip

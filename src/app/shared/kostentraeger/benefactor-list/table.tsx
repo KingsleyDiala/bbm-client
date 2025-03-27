@@ -1,15 +1,18 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kostentraeger/benefactor-list/columns';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import { updateBenefactor } from '@/data/api/fs-manager/benefactors';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import toast from 'react-hot-toast';
-import type { Benefactor } from '@/data/api/helper/fahrschule/benefactor';
+import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { getLocalTimeZone } from '@internationalized/date';
+import toISODateFormat from '@/utils/to-iso-date-format';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -19,20 +22,121 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  startDate: [null, null],
-  endDate: [null, null],
-  status: '',
-  showArchived: false,
+const filterState: IFilterState = {
+  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
+  branch: { type: 'array', value: [] },
+  balance: { type: 'range', value: ['', ''] },
+  paid: { type: 'range', value: ['', ''] },
+  total: { type: 'range', value: ['', ''] },
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useBenefactorStore();
-  const [benefactorList, setBenefactorList] = useState<Benefactor[]>(
-    store.benefactors.filter((benefactor) => benefactor.archived_at !== null) ||
-      []
-  );
+
+  // Filter function
+  const applyFilters = (
+    data: TBenefactor[],
+    filters: FilterState,
+    searchTerm: string
+  ) => {
+    return data.filter((item) => {
+      // Filter by branch
+      if (
+        filters?.branch?.value?.length &&
+        filters.branch.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+      }
+
+      // Filter by status
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
+
+      // Filter by date range
+      if (filters?.createdAt?.value?.length === 2 && item.created_at) {
+        const [startDate, endDate] = filters.createdAt.value;
+        if (startDate && endDate) {
+          const studentDate = new Date(item.created_at).toLocaleDateString();
+          const start = new Date(
+            startDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+          const end = new Date(
+            endDate?.toDate(getLocalTimeZone())
+          ).toLocaleDateString();
+
+          if (studentDate < start || studentDate > end) {
+            // Exclude dates before start or after end
+            return false;
+          }
+        }
+      }
+
+      // Filter by balance, including negative numbers and ranges spanning negative to positive
+      if (filters.balance?.value.length === 2 && item.balance) {
+        const [start, end] = filters.balance.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.balance.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.balance.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
+      // Filter by paid, including negative numbers and ranges spanning negative to positive
+      if (filters.paid?.value.length === 2 && item.paid) {
+        const [start, end] = filters.paid.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.paid.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.paid.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
+      // Filter by total, including negative numbers and ranges spanning negative to positive
+      if (filters.total?.value.length === 2 && item.total) {
+        const [start, end] = filters.total.value;
+        if (start && end) {
+          // Ensure both start and end are defined
+          if (
+            Number.parseFloat(item.total.toString()) <
+              Number.parseFloat(start.toString()) ||
+            Number.parseFloat(item.total.toString()) >
+              Number.parseFloat(end.toString())
+          ) {
+            return false; // Exclude items outside the specified range
+          }
+        }
+      }
+
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
+  };
 
   const {
     isLoading,
@@ -53,7 +157,7 @@ export default function CourseTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(benefactorList, pageSize, filterState);
+  } = useTable(store.benefactors, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -63,7 +167,12 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({ id, deleted_at: new Date().toISOString() });
+      await benefactorApi.update(
+        {
+          deleted_at: toISODateFormat(new Date().toISOString()),
+        },
+        id
+      );
       store.removeBenefactor(id);
       handleDelete(id);
       toast.success('kostenträger gelöscht');
@@ -76,14 +185,15 @@ export default function CourseTable() {
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
-      await updateBenefactor({
-        id,
-        archived_at: new Date().toISOString(),
-        status: 'Archiviert',
-      });
-      setBenefactorList((prev) =>
-        prev.filter((benefactor) => benefactor.id !== id)
+      const benefactor = await benefactorApi.update(
+        {
+          archived_at: toISODateFormat(new Date().toISOString()),
+          status: 'Archiviert',
+        },
+        id
       );
+      store.updateBenefactor(benefactor.data);
+      !filters?.status?.value?.includes('Archiviert') && handleDelete(id);
       toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des kostenträgers');
@@ -92,11 +202,13 @@ export default function CourseTable() {
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
-      const response = await updateBenefactor({
-        id,
-        archived_at: null,
-        status: 'Aktiv',
-      });
+      const response = await benefactorApi.update(
+        {
+          archived_at: null,
+          status: 'Aktiv',
+        },
+        id
+      );
       store.updateBenefactor(response.data);
       toast.success('kostenträger erfolgreich wiederhergestellt');
     } catch (error) {
@@ -132,34 +244,16 @@ export default function CourseTable() {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  // Show only active benefactorList when filter is not active
-  useEffect(() => {
-    // @ts-ignore
-    setBenefactorList(
-      store.benefactors.filter((benefactor) => !benefactor.archived_at) || []
-    );
-  }, [store.benefactors]);
-
-  // Show only archived benefactorList when filter is active
-  useEffect(() => {
-    if (filters.showArchived === 'true') {
-      // @ts-ignore
-      setBenefactorList(
-        store.benefactors.filter((benefactor) => benefactor.archived_at)
-      );
-      setSelectedRowKeys([]);
-    } else {
-      // @ts-ignore
-      setBenefactorList(
-        store.benefactors.filter((benefactor) => !benefactor.archived_at)
-      );
-      setSelectedRowKeys([]);
-    }
-  }, [filters.showArchived]);
+  // Combine all column width
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, column) => acc + (column.width || 0),
+    200
+  );
 
   return (
     <>
       <ControlledTable
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         isLoading={isLoading}

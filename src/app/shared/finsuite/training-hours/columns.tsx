@@ -1,0 +1,244 @@
+'use client';
+
+import { Title } from '@/components/ui/text';
+import { HeaderCell } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip } from '@/components/ui/tooltip';
+import { ActionIcon } from '@/components/ui/action-icon';
+import { Badge } from '@/components/ui/badge';
+import PencilIcon from '@/components/icons/pencil';
+import ActionPopover from '@/app/shared/delete-popover';
+import AvatarCard from '@/components/ui/avatar-card';
+import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-hours';
+import { format, parseISO } from 'date-fns';
+import { de } from 'date-fns/locale';
+import { TbRoad } from 'react-icons/tb';
+import { PiTrash } from 'react-icons/pi';
+
+type Columns = {
+  data: any[];
+  sortConfig?: any;
+  handleSelectAll: any;
+  checkedItems: string[];
+  onHeaderCellClick: (value: string) => void;
+  onChecked?: (id: string) => void;
+  onArchive: (id: string) => void;
+  onEditItem: (id: string) => void;
+  onRestore: (id: string) => void;
+  onDelete: (id: string) => void;
+};
+
+export const getColumns = ({
+  data,
+  checkedItems,
+  onHeaderCellClick,
+  handleSelectAll,
+  onChecked,
+  onArchive,
+  onEditItem,
+  onRestore,
+  onDelete,
+}: Columns) => [
+  {
+    title: (
+      <div className="ps-2">
+        <Checkbox
+          title={'Alle auswählen'}
+          onChange={handleSelectAll}
+          checked={checkedItems.length === data.length}
+          className="cursor-pointer"
+        />
+      </div>
+    ),
+    dataIndex: 'checked',
+    key: 'checked',
+    width: 40,
+    fixed: 'left',
+    render: (_: any, row: any) => (
+      <div className="inline-flex ps-2">
+        <Checkbox
+          className="cursor-pointer"
+          checked={checkedItems.includes(row.id)}
+          {...(onChecked && { onChange: () => onChecked(row.id) })}
+        />
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title="Ausbildungsart" />,
+    onHeaderCell: () => onHeaderCellClick('type'),
+    dataIndex: 'type',
+    key: 'id',
+    width: 200,
+    render: (_: string, row: TTrainingHour) => (
+      <div className="flex items-center gap-3">
+        <TbRoad
+          className={`h-8 w-8 flex-shrink-0 overflow-hidden object-contain ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        />
+        <div className="ml-3 rtl:ml-0 rtl:mr-3">
+          <Title
+            as="h6"
+            className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+              row.archived_at && 'text-gray-400'
+            }`}
+          >
+            {row?.type}
+          </Title>
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title="Klasse" />,
+    onHeaderCell: () => onHeaderCellClick('class'),
+    dataIndex: 'class',
+    key: 'id',
+    width: 110,
+    render: (_: string, row: TTrainingHour) => (
+      <div className="rtl:ml-0 rtl:mr-3">
+        <Title
+          as="h6"
+          className={`mb-0.5 line-clamp-1 whitespace-nowrap !text-sm font-medium ${
+            row.archived_at && 'text-gray-400'
+          }`}
+        >
+          {row?.class.name}
+        </Title>
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title={'Pflichtstd.'} />,
+    dataIndex: 'mandatory_hours',
+    key: 'id',
+    width: 110,
+    render: (_: any, row: TTrainingHour) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.mandatory_hours}
+      </span>
+    ),
+  },
+  {
+    title: <HeaderCell title={'Min. pro Std.'} />,
+    dataIndex: 'mins_per_hour',
+    key: 'id',
+    width: 110,
+    render: (_: any, row: TTrainingHour) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.mins_per_hour}
+      </span>
+    ),
+  },
+  {
+    title: <HeaderCell title="Erstellt am" sortable />,
+    onHeaderCell: () => onHeaderCellClick('created_at'),
+    dataIndex: 'created_at',
+    key: 'created_at',
+    width: 200,
+    hidden: true,
+    render: (_: string, row: TTrainingHour) => (
+      <AvatarCard
+        className={`${row.archived_at && 'opacity-[0.6]'}`}
+        src={<></>}
+        name={format(parseISO(row.created_at), 'd.MM.yyyy', { locale: de })}
+        description={format(parseISO(row.created_at), "HH:mm 'Uhr'", {
+          locale: de,
+        })}
+      />
+    ),
+  },
+  {
+    title: <HeaderCell title="Status" sortable />,
+    dataIndex: 'archived_at',
+    key: 'id',
+    width: 120,
+    render: (archived_at: string) => {
+      return (
+        <>
+          {archived_at ? (
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1 opacity-[0.7]">
+              <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
+              <span className="text-xs font-semibold text-gray-900">
+                Archiviert
+              </span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
+              <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
+              <span className="text-xs font-semibold text-green-dark">
+                Aktiv
+              </span>
+            </div>
+          )}
+        </>
+      );
+    },
+  },
+
+  {
+    title: <HeaderCell className="ps-3" title={''} />,
+    dataIndex: 'action',
+    key: 'action',
+    width: 150,
+    fixed: 'right',
+    render: (_: string, row: TTrainingHour) => (
+      <div className="flex items-center justify-end gap-3 pe-4">
+        {!row.archived_at && (
+          <Tooltip
+            size="sm"
+            content={() => 'Bearbeiten'}
+            placement="top"
+            color="invert"
+          >
+            <ActionIcon
+              onClick={() => onEditItem(row.id)}
+              disabled={!!row.archived_at}
+              size="sm"
+              variant="outline"
+              className="hover:!border-primary hover:!text-primary"
+            >
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        )}
+        <ActionPopover
+          title={row.archived_at ? `wiederherstellen` : `archivieren`}
+          description={
+            row.archived_at
+              ? 'Dieser Eintrag wird zusammen mit allen zugehörigen Artikeln wiederhergestellt.'
+              : 'Dieser Eintrag wird zusammen mit allen zugehörigen Artikeln archiviert. Möchtest du trotzdem fortfahren?'
+          }
+          onClick={() =>
+            row.archived_at ? onRestore(row.id) : onArchive(row.id)
+          }
+          variant={row.archived_at ? 'restore' : 'archive'}
+        />
+        <Tooltip
+          size="sm"
+          content={() => 'Löschen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDelete(row.id)}
+            size="sm"
+            variant="outline"
+            className="hover:!border-danger hover:!text-danger"
+          >
+            <PiTrash className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+      </div>
+    ),
+  },
+];

@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
-import { Controller } from 'react-hook-form';
+import {
+  Controller,
+  UseFormClearErrors,
+  UseFormSetError,
+  UseFormWatch,
+} from 'react-hook-form';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
@@ -12,15 +17,19 @@ import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 
-const SelectDropdown = dynamic(() => import('@/components/ui/select-dropdown'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
 
 // Internationalization
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
+import { addCourseInput } from '@/utils/validators/kursplanner-schema';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -29,7 +38,19 @@ interface BodyProps {
   register: any;
   control: any;
   errors: any;
+  watch: UseFormWatch<{
+    classes: string[];
+    name: string;
+    start_date: string | Date;
+    end_date: string | Date;
+    max_participants: string;
+    description?: string | undefined;
+    overbooking?: boolean | undefined;
+    bookable_online?: boolean | undefined;
+  }>;
   classOptions: SelectOption[];
+  setError: UseFormSetError<addCourseInput>;
+  clearErrors: UseFormClearErrors<addCourseInput>;
 }
 
 const Body: React.FC<BodyProps> = ({
@@ -37,6 +58,9 @@ const Body: React.FC<BodyProps> = ({
   control,
   errors,
   classOptions,
+  setError,
+  clearErrors,
+  watch,
 }) => {
   // Instantiate store
   const classStore = useClassStore();
@@ -47,6 +71,21 @@ const Body: React.FC<BodyProps> = ({
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
+
+  useEffect(() => {
+    if (endDate && startDate && startDate > endDate) {
+      setError(
+        'end_date',
+        {
+          message: 'Enddatum muss nach dem Startdatum liegen',
+          type: 'validate',
+        },
+        { shouldFocus: true }
+      );
+    } else {
+      clearErrors('end_date');
+    }
+  }, [endDate]);
 
   // Render loading spinner if data is still loading
   if (isDataLoading) {
@@ -74,7 +113,7 @@ const Body: React.FC<BodyProps> = ({
           <InputSkeleton numberOfItems={8} />
         </div>
       </SimpleBar>
-    )
+    );
   }
 
   return (
@@ -84,7 +123,7 @@ const Body: React.FC<BodyProps> = ({
           maxLength={50}
           autoComplete="off"
           type="text"
-          label="Bezeichnung"
+          label="Bezeichnung *"
           labelClassName="text-sm font-medium text-gray-900"
           placeholder="Kursbezeichnung"
           {...register('name')}
@@ -116,14 +155,13 @@ const Body: React.FC<BodyProps> = ({
               placeholderText="Datum und Uhrzeit wählen"
               showTimeSelect
               inputProps={{
-                label: 'Startdatum',
+                label: 'Startdatum *',
                 error: errors?.start_date?.message,
               }}
               locale={'de'}
               maxDate={endDate}
-              minDate={new Date()}
-              // @ts-ignore
               error={errors?.start_date?.message}
+              value={value}
             />
           )}
         />
@@ -141,14 +179,16 @@ const Body: React.FC<BodyProps> = ({
                 setEndDate(date);
                 onChange(date);
               }}
+              disabled={!watch('start_date')}
               dateFormat="d MMMM yyyy, h:mm aa"
               placeholderText="Datum und Uhrzeit wählen"
               showTimeSelect
               inputProps={{
-                label: 'Enddatum',
+                label: 'Enddatum *',
                 error: errors?.end_date?.message,
               }}
               minDate={startDate}
+              value={value}
             />
           )}
         />
@@ -166,59 +206,62 @@ const Body: React.FC<BodyProps> = ({
               type="number"
               name="max_participants"
               // @ts-ignore
-              label="Max Teilnehmer"
+              label="Max Teilnehmer *"
               placeholder="Max Teilnehmer eingeben"
               error={errors?.max_participants?.message}
             />
           )}
         />
-        <Controller
-          name="overbooking"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <Checkbox
-              name="overbooking"
-              value={value}
-              checked={value}
-              onChange={onChange}
-              label="Überbuchung zulassen"
-              className="col-span-full ml-2"
-              onBlur={onBlur}
-            />
-          )}
-        />
+        <div className="grid grid-cols-2">
+          <Controller
+            name="overbooking"
+            control={control}
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Checkbox
+                name="overbooking"
+                value={value}
+                checked={value}
+                onChange={onChange}
+                label="Überbuchung zulassen"
+                onBlur={onBlur}
+              />
+            )}
+          />
 
-        <Controller
-          name="bookable_online"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <Checkbox
-              name="bookable_online"
-              value={value}
-              checked={value}
-              onChange={onChange}
-              label="Buchbar bei der Online-Anmeldung"
-              className="col-span-full ml-2"
-              onBlur={onBlur}
-            />
-          )}
-        />
+          <Controller
+            name="bookable_online"
+            control={control}
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Checkbox
+                name="bookable_online"
+                value={value}
+                checked={value}
+                onChange={onChange}
+                label="Buchbar bei der Online-Anmeldung"
+                onBlur={onBlur}
+              />
+            )}
+          />
+        </div>
 
         {classOptions.length > 0 ? (
           <Controller
             control={control}
             name="classes"
-            render={({ field: { onChange, value } }) => (
+            render={({ field: { onChange, value, onBlur } }) => (
               <SelectDropdown
                 name="classes"
-                label="Klassen"
-                placeholder='Klassen auswählen'
+                label="Klassen *"
+                placeholder="Klassen auswählen"
                 options={classOptions}
-                defaultSelectedKeys={value}
+                selectedKeys={value}
+                withCheckBox
+                withChips
                 value={value}
+                onBlur={onBlur}
                 onChange={onChange}
                 errorMessage={errors?.classes?.message}
-                selectionMode='multiple'
+                selectionMode="multiple"
                 withSection
               />
             )}
@@ -237,8 +280,8 @@ interface SelectLoaderProps {
   numberOfItems?: number;
 }
 
-// Render Skeleton Loader 
-const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
+// Render Skeleton Loader
+const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
   return (
     <>
       {[...Array(numberOfItems)].map((_, index) => (
@@ -246,4 +289,4 @@ const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1}) => {
       ))}
     </>
   );
-}
+};

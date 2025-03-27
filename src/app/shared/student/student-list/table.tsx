@@ -7,6 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/invoice/invoice-list/columns';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
   { ssr: false }
@@ -15,11 +16,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
-const filterState = {
-  amount: ['', ''],
-  createdAt: [null, null],
-  dueDate: [null, null],
-  status: '',
+const filterState: IFilterState = {
+  amount: { type: 'range', value: ['', ''] },
+  createdAt: { type: 'date', value: [null, null] },
+  dueDate: { type: 'date', value: [null, null] },
+  status: { type: 'string', value: '' },
 };
 
 export default function InvoiceTable({ data = [] }: { data: any[] }) {
@@ -55,7 +56,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, filterState);
+  } = useTable(data, pageSize, () => [], filterState);
 
   const columns = React.useMemo(
     () =>
@@ -129,8 +130,8 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
             }}
           >
             <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Re-send {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Invoices' : 'Invoice'}{' '}
+              Neu senden {selectedRowKeys.length}
+              {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
             </Button>
           </TableFooter>
         }
