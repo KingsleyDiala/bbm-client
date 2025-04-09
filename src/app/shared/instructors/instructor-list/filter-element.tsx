@@ -5,7 +5,6 @@ import { PiTrashDuotone } from 'react-icons/pi';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useMedia } from '@/hooks/use-media';
 
 import { IFilterCriteria } from '@/hooks/use-table';
 import DateRangePicker from '@/components/ui/date-range-picker';
@@ -70,12 +69,7 @@ interface FilterElementProps {
     type: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
-  showArchive?: boolean;
-  onShowArchive?: () => void;
-  onHideArchive?: () => void;
-  onBlendInArchive?: () => void;
-  onBlendOutArchive?: () => void;
-  isArchived?: string;
+  limitFilters?: boolean;
 }
 
 // FilterElement utility data types
@@ -88,10 +82,8 @@ export default function FilterElement({
   filters,
   updateFilter,
   handleReset,
+  ...props
 }: FilterElementProps) {
-  const isMediumScreen = useMedia('(max-width: 1860px)', false);
-  // const isSmallScreen = useMedia('max-width: 1440px', false);
-
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
     return {
@@ -143,73 +135,126 @@ export default function FilterElement({
     }
   }, []);
 
-  return (
-    <>
-      {/* REGISTRATION DATE */}
-      <DateRangePicker
-        aria-label="Anmeldedatum"
-        onChange={(date) => {
-          updateFilter('createdAt', [date?.start, date?.end], 'date');
-        }}
-        value={defaultDate}
-        visibleMonths={2}
-        {...(isMediumScreen && {
-          label: 'Anmeldedatum',
-        })}
-      />
-      {/* FILTER DATA BY STATUS */}
-      <Select
-        withCheckBox
-        name="status"
-        placeholder="Status auswählen"
-        aria-label="class-select-filter"
-        options={statusOptions}
-        selectionMode="multiple"
-        value={filters['status']?.value}
-        selectedKeys={filters['status']?.value}
-        onChange={(e) => {
-          updateFilter('status', e as any[], 'array');
-        }}
-        className="w-fit min-w-[200px]"
-        withChips
-        {...(isMediumScreen && {
-          label: 'Status',
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-full',
-        })}
-      />
+  const renderFilters = () => {
+    if (props.limitFilters) {
+      return (
+        <>
+          {/* REGISTRATION DATE */}
+          <DateRangePicker
+            aria-label="Anmeldedatum"
+            onChange={(date) => {
+              updateFilter('createdAt', [date?.start, date?.end], 'date');
+            }}
+            value={defaultDate}
+            visibleMonths={2}
+          />
+          {/* FILTER DATA BY STATUS */}
+          <Select
+            withCheckBox
+            name="status"
+            placeholder="Status auswählen"
+            aria-label="class-select-filter"
+            options={statusOptions}
+            selectionMode="multiple"
+            value={filters['status']?.value}
+            selectedKeys={filters['status']?.value}
+            onChange={(e) => {
+              updateFilter('status', e as any[], 'array');
+            }}
+            className="w-full min-w-[200px]"
+            withChips
+          />
 
-      {/* CLASS FILTER */}
-      <Select
-        withCheckBox
-        name="classes"
-        placeholder="Klasse auswählen"
-        aria-label="class-select-filter"
-        options={classOptions}
-        selectionMode="multiple"
-        value={filters['class']?.value}
-        selectedKeys={filters['class']?.value}
-        withChips
-        onChange={(e) => updateFilter('class', e as any[], 'array')}
-        className="w-fit min-w-[200px]"
-        {...(isMediumScreen && {
-          label: 'Klasse',
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-ful',
-        })}
-      />
+          {/* CLASS FILTER */}
+          <Select
+            withCheckBox
+            name="classes"
+            placeholder="Klasse auswählen"
+            aria-label="class-select-filter"
+            options={classOptions}
+            selectionMode="multiple"
+            value={filters['class']?.value}
+            selectedKeys={filters['class']?.value}
+            withChips
+            onChange={(e) => updateFilter('class', e as any[], 'array')}
+            className=" w-full min-w-[200px]"
+          />
 
-      {/* RESET BUTTON */}
-      {isFiltered ? (
-        <Button
-          size="sm"
-          onClick={handleReset}
-          className="h-8 bg-gray-200/70"
-          variant="flat"
-        >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
-        </Button>
-      ) : null}
-    </>
-  );
+          {/* RESET BUTTON */}
+          {isFiltered ? (
+            <Button
+              size="sm"
+              onClick={handleReset}
+              className="h-8 bg-gray-200/70"
+              variant="flat"
+            >
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+              Zurücksetzen
+            </Button>
+          ) : null}
+        </>
+      );
+    }
+
+    return (
+      <>
+        {/* REGISTRATION DATE */}
+        <DateRangePicker
+          aria-label="Anmeldedatum"
+          label="Anmeldedatum"
+          onChange={(date) => {
+            updateFilter('createdAt', [date?.start, date?.end], 'date');
+          }}
+          value={defaultDate}
+          visibleMonths={2}
+        />
+        {/* FILTER DATA BY STATUS */}
+        <Select
+          withCheckBox
+          name="status"
+          placeholder="Status auswählen"
+          aria-label="class-select-filter"
+          options={statusOptions}
+          selectionMode="multiple"
+          value={filters['status']?.value}
+          selectedKeys={filters['status']?.value}
+          onChange={(e) => {
+            updateFilter('status', e as any[], 'array');
+          }}
+          className="w-full min-w-[200px]"
+          withChips
+          label="Status"
+        />
+
+        {/* CLASS FILTER */}
+        <Select
+          withCheckBox
+          name="classes"
+          placeholder="Klasse auswählen"
+          aria-label="class-select-filter"
+          options={classOptions}
+          selectionMode="multiple"
+          value={filters['class']?.value}
+          selectedKeys={filters['class']?.value}
+          withChips
+          onChange={(e) => updateFilter('class', e as any[], 'array')}
+          className=" w-full min-w-[200px]"
+          label="Klasse"
+        />
+
+        {/* RESET BUTTON */}
+        {isFiltered ? (
+          <Button
+            size="sm"
+            onClick={handleReset}
+            className="h-8 bg-gray-200/70"
+            variant="flat"
+          >
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+          </Button>
+        ) : null}
+      </>
+    );
+  };
+  return <>{renderFilters()}</>;
 }

@@ -8,7 +8,6 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
 import type { TStudent } from 'store/fs-manager/types';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
@@ -21,6 +20,7 @@ import ActionConfirmationBody from '@/app/shared/action-confirmation-body';
 import ActionConfirmationFooter from '@/app/shared/action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { StudentDetailsView } from './details';
+import { useQuery } from 'react-query';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -35,31 +35,57 @@ export default function StudentsTable() {
   // Initialize the get values from store
   const store = useStudentStore();
   const students = store.students;
-  const loading = store.isStudentLoading;
-  const error = store.studentError;
 
-  if (loading) {
-    return (
-      <div className="flex h-[80%] w-full items-center justify-center gap-5">
-        <LoadingSpinner />
-        <p>Lädt...</p>
-      </div>
-    );
-  }
+  const apiRequest = useQuery('students', studentApi.getAll, {
+    // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 30 * 60 * 1000, // 30 minutes
 
-  if (error) {
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 60 * 1000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+
+    // Callbacks for success, error, and settled states
+    onSuccess: (data) => {
+      store.setStudents(data.data);
+    },
+    onError: (error: unknown) => {
+      const errorMessage =
+        (error as Error).message ||
+        'Beim Laden der Schüler ist ein Fehler aufgetreten.';
+      store.setStudentError((error as Error).message);
+      toast.error(`Schüler konnten nicht geladen werden: ${errorMessage}`);
+    },
+    onSettled: () => {
+      store.setIsStudentLoading(false);
+    },
+  });
+
+  if (apiRequest.error) {
     return (
       <div className="flex h-[80%] w-full items-center justify-center gap-5">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text="Error fetching students."
+          text="Fehler beim Abrufen von Schülern."
         />
         ;
       </div>
     );
   }
 
-  return <>{students && <StudentsList students={students} />}</>;
+  return (
+    <>
+      {students && (
+        <StudentsList isLoading={apiRequest.isLoading} students={students} />
+      )}
+    </>
+  );
 }
 
 interface IFilterCriteriaBase<T> {
@@ -92,14 +118,13 @@ const filterState: IFilterState = {
 
 interface IStudentList {
   students: TStudent[];
+  isLoading: boolean;
 }
 
-const StudentsList: React.FC<IStudentList> = ({ students }) => {
+const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
 
-  const [pageSize, setPageSize] = useState<number>(25);
-  const [showArchive, setShowArchive] = useState<boolean>(true);
-  const [isArchived, setIsArchived] = useState<string>('Ausblenden');
+  const [pageSize, setPageSize] = useState<number>(15);
 
   const [_, copyToClipboard] = useCopyToClipboard();
   const { openModal, closeModal } = useCustomModal();
@@ -271,26 +296,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
       handleSort(value);
     },
   });
-
-  // Hides archived students
-  const onBlendOutArchive = useCallback(() => {
-    localStorage.setItem(
-      'student-table-filter',
-      JSON.stringify({ isArchived: 'Ausblenden' })
-    );
-    setIsArchived('Ausblenden');
-    setShowArchive(false);
-  }, []);
-
-  // Shows archived students
-  const onBlendInArchive = useCallback(() => {
-    localStorage.setItem(
-      'student-table-filter',
-      JSON.stringify({ isArchived: 'Einblenden' })
-    );
-    setIsArchived('Einblenden');
-    setShowArchive(true);
-  }, []);
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
@@ -491,7 +496,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
@@ -521,10 +526,6 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
-            showArchive={showArchive}
-            onBlendInArchive={onBlendInArchive}
-            onBlendOutArchive={onBlendOutArchive}
-            isArchived={isArchived}
           />
         }
         tableFooter={

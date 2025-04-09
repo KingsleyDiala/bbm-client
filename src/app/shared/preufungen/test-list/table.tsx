@@ -46,7 +46,7 @@ const filterState: IFilterState = {
 };
 
 export default function TestsPlansTable() {
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
   const route = useRouter();
 
