@@ -107,8 +107,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
 
   const [pageSize, setPageSize] = useState<number>(25);
-  const [showArchive, setShowArchive] = useState<boolean>(true);
-  const [isArchived, setIsArchived] = useState<string>('Ausblenden');
   const [instructor, setInstructor] = useState<TInstructor>();
   // @ts-ignore
   const [studentList, setStudentList] = useState<TInstructor[]>(
@@ -209,19 +207,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       handleSort(value);
     },
   });
-
-  // Hides archived instructors
-  const onBlendOutArchive = useCallback(() => {
-    localStorage.setItem(
-      'instructor-table-filter',
-      JSON.stringify({ isArchived: 'Ausblenden' })
-    );
-    setIsArchived('Ausblenden');
-    setStudentList(
-      instructors.filter((instructor) => instructor?.archived_at === null)
-    );
-    setShowArchive(false);
-  }, []);
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
@@ -448,9 +433,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
-            showArchive={showArchive}
-            onBlendOutArchive={onBlendOutArchive}
-            isArchived={isArchived}
           />
         }
         tableFooter={

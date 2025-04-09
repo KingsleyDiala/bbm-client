@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import { useMedia } from '@/hooks/use-media';
-import { ScrollShadow } from '@heroui/react';
+
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
   { ssr: false }
@@ -101,7 +101,6 @@ export default function TableFilter({
 }: TableFilterProps) {
   const [openDrawer, setOpenDrawer] = useState(false);
   const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
-  const [showFilters, setShowFilters] = useState(true);
 
   return (
     <div className="table-filter mb-4 flex items-center justify-between">
@@ -126,30 +125,28 @@ export default function TableFilter({
 
         {children && (
           <>
-            {isMediumScreen || enableDrawerFilter ? (
-              <FilterDrawerView
-                isOpen={openDrawer}
-                setOpenDrawer={setOpenDrawer}
-                drawerTitle={drawerTitle}
-                hasSearched={hasSearched}
-              >
-                {children}
-              </FilterDrawerView>
-            ) : (
+            {/* Always include the drawer, toggled by the button */}
+            <FilterDrawerView
+              isOpen={openDrawer}
+              setOpenDrawer={setOpenDrawer}
+              drawerTitle={drawerTitle}
+              hasSearched={hasSearched}
+            >
+              {children} {/* Full FilterElement */}
+            </FilterDrawerView>
+
+            {/* Show limited filters inline on larger screens if desired */}
+            {!isMediumScreen && (
               <div
                 className={cn(
                   'relative flex w-auto items-center overflow-hidden'
                 )}
               >
-                <ScrollShadow
-                  size={50}
-                  orientation="horizontal"
-                  className="px-5"
-                >
-                  <div className=" flex w-fit items-center gap-5">
-                    {showFilters ? children : null}
-                  </div>
-                </ScrollShadow>
+                <div className="flex w-fit items-center gap-5 px-5">
+                  {React.cloneElement(children as React.ReactElement, {
+                    limitFilters: true,
+                  })}
+                </div>
               </div>
             )}
           </>
@@ -171,29 +168,15 @@ export default function TableFilter({
           />
         ) : null}
 
-        {children ? (
-          <Button
-            {...(isMediumScreen || enableDrawerFilter
-              ? {
-                  onClick: () => {
-                    setOpenDrawer(() => !openDrawer);
-                  },
-                }
-              : { onClick: () => setShowFilters(() => !showFilters) })}
-            variant={'outline'}
-            className={cn(
-              'me-2.5 h-9 pe-3 ps-2.5',
-              !(isMediumScreen || enableDrawerFilter) &&
-                showFilters &&
-                'border-dashed border-gray-700'
-            )}
-          >
-            <PiFunnel className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.7} />
-            {!(isMediumScreen || enableDrawerFilter) && showFilters
-              ? 'Filter ausblenden'
-              : 'Filters'}
-          </Button>
-        ) : null}
+        {/* Always show the Filters button, always toggles drawer */}
+        <Button
+          onClick={() => setOpenDrawer((prev) => !prev)}
+          variant={'outline'}
+          className={cn('me-2.5 h-9 pe-3 ps-2.5')}
+        >
+          <PiFunnel className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.7} />
+          Filters
+        </Button>
 
         <ToggleColumns
           columns={columns}

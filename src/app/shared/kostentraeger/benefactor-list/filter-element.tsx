@@ -3,7 +3,6 @@
 import React, { useEffect } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
-import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
@@ -72,6 +71,7 @@ type FilterElementProps = {
     filterType: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
+  limitFilters?: boolean;
 };
 
 // FilterElement utility data types
@@ -84,8 +84,8 @@ export default function FilterElement({
   filters,
   updateFilter,
   handleReset,
+  ...props
 }: FilterElementProps) {
-  const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const branchStore = useBranchStore();
 
   // Runs when the api call is successful
@@ -128,77 +128,111 @@ export default function FilterElement({
     }
   }, []);
 
-  return (
-    <>
-      {/* PRICE BALANCE  */}
-      <PriceField
-        label="Saldo"
-        value={filters['balance']}
-        onChange={(data) => updateFilter('balance', data, 'range')}
-      />
+  const renderFilters = () => {
+    if (props.limitFilters) {
+      return (
+        <>
+          {/* PRICE BALANCE  */}
+          <PriceField
+            label="Saldo"
+            value={filters['balance']}
+            onChange={(data) => updateFilter('balance', data, 'range')}
+          />
 
-      {/* PRICE PAID  */}
-      <PriceField
-        label="Gezahlt"
-        value={filters['paid']}
-        onChange={(data) => updateFilter('paid', data, 'range')}
-      />
+          {/* PRICE PAID  */}
+          <PriceField
+            label="Gezahlt"
+            value={filters['paid']}
+            onChange={(data) => updateFilter('paid', data, 'range')}
+          />
 
-      {/* PRICE TOTAL  */}
-      <PriceField
-        label="Zu zahlen"
-        value={filters['total']}
-        onChange={(data) => updateFilter('total', data, 'range')}
-      />
-      {/* FILTER DATA BY BRANCH */}
-      <Select
-        withCheckBox
-        withChips
-        name="branch"
-        placeholder="Filiale auswählen"
-        aria-label="branch-select-filter"
-        options={branchOptions}
-        selectionMode="multiple"
-        value={filters['branch']?.value}
-        selectedKeys={filters['branch']?.value}
-        onChange={(e) => updateFilter('branch', e as any[], 'array')}
-        className="w-fit min-w-[300px] max-w-[400px]"
-        {...(isMediumScreen && {
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-full',
-          label: 'Filiale',
-        })}
-      />
+          {/* PRICE TOTAL  */}
+          <PriceField
+            label="Zu zahlen"
+            value={filters['total']}
+            onChange={(data) => updateFilter('total', data, 'range')}
+          />
+          {/* FILTER DATA BY BRANCH */}
 
-      {/* FILTER DATA BY STATUS */}
-      <Select
-        withCheckBox
-        withChips
-        name="status"
-        placeholder="Status auswählen"
-        aria-label="status-select-filter"
-        options={statusOptions}
-        selectionMode="multiple"
-        value={filters['status']?.value}
-        selectedKeys={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e as any[], 'array')}
-        className="w-fit min-w-[300px] max-w-[400px]"
-        {...(isMediumScreen && {
-          lable: 'Status',
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-full',
-        })}
-      />
-      {isFiltered ? (
-        <Button
-          size="sm"
-          onClick={handleReset}
-          className="h-8 bg-gray-200/70"
-          variant="flat"
-        >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
-        </Button>
-      ) : null}
-    </>
-  );
+          {isFiltered ? (
+            <Button
+              size="sm"
+              onClick={handleReset}
+              className="h-8 bg-gray-200/70"
+              variant="flat"
+            >
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+              Zurücksetzen
+            </Button>
+          ) : null}
+        </>
+      );
+    }
+    return (
+      <>
+        {/* PRICE BALANCE  */}
+        <PriceField
+          label="Saldo"
+          value={filters['balance']}
+          onChange={(data) => updateFilter('balance', data, 'range')}
+        />
+
+        {/* PRICE PAID  */}
+        <PriceField
+          label="Gezahlt"
+          value={filters['paid']}
+          onChange={(data) => updateFilter('paid', data, 'range')}
+        />
+
+        {/* PRICE TOTAL  */}
+        <PriceField
+          label="Zu zahlen"
+          value={filters['total']}
+          onChange={(data) => updateFilter('total', data, 'range')}
+        />
+        {/* FILTER DATA BY BRANCH */}
+        <Select
+          withCheckBox
+          withChips
+          name="branch"
+          placeholder="Filiale auswählen"
+          aria-label="branch-select-filter"
+          options={branchOptions}
+          selectionMode="multiple"
+          value={filters['branch']?.value}
+          selectedKeys={filters['branch']?.value}
+          onChange={(e) => updateFilter('branch', e as any[], 'array')}
+          className="w-full min-w-[300px] max-w-[400px]"
+          label="Filiale"
+        />
+
+        {/* FILTER DATA BY STATUS */}
+        <Select
+          withCheckBox
+          withChips
+          name="status"
+          placeholder="Status auswählen"
+          aria-label="status-select-filter"
+          options={statusOptions}
+          selectionMode="multiple"
+          value={filters['status']?.value}
+          selectedKeys={filters['status']?.value}
+          onChange={(e) => updateFilter('status', e as any[], 'array')}
+          className="w-full min-w-[300px] max-w-[400px]"
+          label="Status"
+        />
+        {isFiltered ? (
+          <Button
+            size="sm"
+            onClick={handleReset}
+            className="h-8 bg-gray-200/70"
+            variant="flat"
+          >
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+          </Button>
+        ) : null}
+      </>
+    );
+  };
+  return <>{renderFilters()}</>;
 }
