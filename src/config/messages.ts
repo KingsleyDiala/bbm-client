@@ -126,7 +126,7 @@ export const messages = {
   tuvCountryIsRequired: 'Land ist erforderlich',
   tuvStatusIsRequired: 'Status ist erforderlich',
   // Kursplanner Form
-  kursplannerNameIsRequired: 'Kursplanner name ist erforderlich',
+  kursplannerNameIsRequired: 'Bezeichnung ist erforderlich',
   maxParticipantsIsRequired: 'Maximale Teilnehmerzahl ist erforderlich',
   // Fahrzeug Form
   licensePlateIsRequired: 'Kennzeichen ist erforderlich',

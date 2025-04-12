@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import ModalHeader from '@/components/modal/header';
 import ModalFooter from '@/components/modal/footer';
 import Body from './body';
@@ -15,9 +15,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { getSelectOptions } from '@/utils/format-select-options';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import compareObjects from '@/utils/compare-objects';
@@ -35,12 +33,10 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [classesOptions, setClassesOptions] = useState<SelectOption[]>([]);
 
   // Instantiate functions
   const router = useRouter();
   const store = useTrainingCourseStore();
-  const classStore = useClassStore();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addCourseInput> = async (data) => {
@@ -68,33 +64,6 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
       setIsLoading(false);
     }
   };
-
-  // Fetch classes
-  async function getData() {
-    classStore.setIsClassLoading(true);
-    try {
-      const response = await classApi.getAll();
-      setClassesOptions(
-        getSelectOptions(response.data, 'name', 'id', 'category')
-      );
-    } catch (error) {
-      classStore.setClassError(error);
-    } finally {
-      classStore.setIsClassLoading(false);
-    }
-  }
-
-  // Fetch classes if not available in store
-  useEffect(() => {
-    if (!classStore.classes.length) {
-      getData();
-    } else {
-      setClassesOptions(
-        getSelectOptions(classStore.classes, 'name', 'id', 'category')
-      );
-      classStore.setIsClassLoading(false);
-    }
-  }, [classStore.classes]);
 
   // Create array of selected classes for select options
   const classes = getSelectOptions(course?.classes || [], 'name', 'id').map(
@@ -125,7 +94,6 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
               heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'}
             />
             <Body
-              classOptions={classesOptions}
               register={register}
               control={control}
               errors={errors}

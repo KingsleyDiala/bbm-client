@@ -18,6 +18,7 @@ import { isArray } from 'lodash';
 import { getLocalTimeZone } from '@internationalized/date';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import toISODateFormat from '@/utils/to-iso-date-format';
+import { useQuery } from 'react-query';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -49,6 +50,19 @@ export default function TestsPlansTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
   const route = useRouter();
+
+  // Fetch testPlans
+  const apiRequest = useQuery('testPlans', testsPlanApi.getAll, {
+    onSuccess: (data) => {
+      store.setTests(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Abrufen von Daten.');
+    },
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 60 * 1000,
+  });
 
   // Filter function
   const applyFilters = (
@@ -252,7 +266,7 @@ export default function TestsPlansTable() {
         scroll={{ x: minColumnWidth }}
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || apiRequest.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}

@@ -9,7 +9,6 @@ import {
 } from 'react-hook-form';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import { Textarea } from 'rizzui';
@@ -30,6 +29,14 @@ import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
 import { addCourseInput } from '@/utils/validators/kursplanner-schema';
+import { useQuery } from 'react-query';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import toast from 'react-hot-toast';
+import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { getSelectOptions } from '@/utils/format-select-options';
+import QuantityInput from '@/components/ui/quantity-input';
+import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
+import useClassStore from 'store/fs-manager/class-store';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -43,12 +50,12 @@ interface BodyProps {
     name: string;
     start_date: string | Date;
     end_date: string | Date;
-    max_participants: string;
+    max_participants?: number;
     description?: string | undefined;
     overbooking?: boolean | undefined;
     bookable_online?: boolean | undefined;
+    branch_id: string;
   }>;
-  classOptions: SelectOption[];
   setError: UseFormSetError<addCourseInput>;
   clearErrors: UseFormClearErrors<addCourseInput>;
 }
@@ -57,20 +64,59 @@ const Body: React.FC<BodyProps> = ({
   register,
   control,
   errors,
-  classOptions,
   setError,
   clearErrors,
   watch,
 }) => {
-  // Instantiate store
-  const classStore = useClassStore();
-
-  const isDataLoading = classStore.isClassLoading;
-  const isLoadingError = classStore.classError;
-
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
+  const [classOptions, setClassOptions] = React.useState<SelectOption[]>([]);
+  const [branchOptions, setBranchOptions] = React.useState<SelectOption[]>([]);
+  const branchStore = useBranchStore();
+  const classStore = useClassStore();
+
+  const apiRequest = useQuery(['branch', 'classes'], {
+    queryFn: async () => {
+      return {
+        branches: branchStore.branches.length
+          ? branchStore.branches
+          : (await branchApi.getAll()).data,
+        classes: classStore.classes.length
+          ? classStore.classes
+          : (await classApi.getAll()).data,
+      };
+    },
+    onSuccess: (data) => {
+      branchStore.setBranches(data.branches);
+      classStore.setClasses(data.classes);
+
+      // Set class options
+      setClassOptions(
+        getSelectOptions(
+          data.classes.filter((x) => x.is_active),
+          'name',
+          'id',
+          'category'
+        )
+      );
+
+      // Set branch option
+      setBranchOptions(
+        getSelectOptions(
+          data.branches.filter((x) => x.is_active),
+          'name',
+          'id'
+        )
+      );
+    },
+    onError: () => {
+      toast.error(
+        'Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal.'
+      );
+    },
+    refetchOnWindowFocus: true,
+  });
 
   useEffect(() => {
     if (endDate && startDate && startDate > endDate) {
@@ -88,7 +134,7 @@ const Body: React.FC<BodyProps> = ({
   }, [endDate]);
 
   // Render loading spinner if data is still loading
-  if (isDataLoading) {
+  if (apiRequest.isLoading) {
     return (
       <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
         <LoadingSpinner />
@@ -97,7 +143,7 @@ const Body: React.FC<BodyProps> = ({
   }
 
   // Render error message if data fetching fails
-  if (isLoadingError) {
+  if (apiRequest.isError) {
     return (
       <div className=" flex h-[500px] w-full items-center justify-center">
         <FetchingError />
@@ -105,20 +151,9 @@ const Body: React.FC<BodyProps> = ({
     );
   }
 
-  // Render Skeleton Loader if no data is available
-  if (!classOptions.length) {
-    return (
-      <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
-        <div className="flex flex-col gap-6 text-gray-700">
-          <InputSkeleton numberOfItems={8} />
-        </div>
-      </SimpleBar>
-    );
-  }
-
   return (
-    <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
-      <div className="flex flex-col gap-6 text-gray-700">
+    <SimpleBar className="relative h-[600px] w-full pb-8 pt-7">
+      <div className="grid grid-cols-2 gap-6 text-gray-700">
         <Input
           maxLength={50}
           autoComplete="off"
@@ -128,16 +163,58 @@ const Body: React.FC<BodyProps> = ({
           placeholder="Kursbezeichnung"
           {...register('name')}
           error={errors?.name?.message}
+          className="col-span-full"
         />
-        <Textarea
-          maxLength={500}
-          autoComplete="off"
-          label="Beschreibung"
-          labelClassName="text-sm font-medium text-gray-900"
-          placeholder="Kursbeschreibung"
-          {...register('description')}
-          error={errors?.description?.message}
-        />
+        {branchOptions.length > 0 ? (
+          <Controller
+            control={control}
+            name="branch_id"
+            render={({ field: { onChange, value, onBlur } }) => (
+              <SelectDropdown
+                name="branch_id"
+                label="Filiale *"
+                placeholder="Filiale auswählen"
+                returnType="string"
+                options={branchOptions}
+                selectedKeys={value}
+                value={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                errorMessage={errors?.branch_id?.message}
+                withSection
+              />
+            )}
+          />
+        ) : (
+          <SelectLoader label="Filiale" />
+        )}
+
+        {classOptions.length > 0 ? (
+          <Controller
+            control={control}
+            name="classes"
+            render={({ field: { onChange, value, onBlur } }) => (
+              <SelectDropdown
+                name="classes"
+                label="Klassen *"
+                placeholder="Klassen auswählen"
+                options={classOptions}
+                selectedKeys={value}
+                withCheckBox
+                withChips
+                value={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                errorMessage={errors?.classes?.message}
+                selectionMode="multiple"
+                withSection
+              />
+            )}
+          />
+        ) : (
+          <SelectLoader label="Klassen" />
+        )}
+
         <Controller
           name="start_date"
           control={control}
@@ -195,98 +272,62 @@ const Body: React.FC<BodyProps> = ({
         <Controller
           name="max_participants"
           control={control}
-          render={({ field: { value, onBlur, onChange } }) => (
-            <Input
-              min={1}
-              max={999}
-              autoComplete="off"
-              onBlur={onBlur}
-              onChange={onChange}
+          render={({ field: { value, onBlur, onChange } }) => {
+            return (
+              <QuantityInput
+                defaultValue={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                name="max_participants"
+                label="Max Teilnehmer *"
+                error={errors?.max_participants?.message}
+              />
+            );
+          }}
+        />
+        <Textarea
+          maxLength={500}
+          autoComplete="off"
+          label="Beschreibung"
+          labelClassName="text-sm font-medium text-gray-900"
+          placeholder="Kursbeschreibung"
+          {...register('description')}
+          error={errors?.description?.message}
+          className="col-span-full"
+        />
+
+        <Controller
+          name="overbooking"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <Checkbox
+              name="overbooking"
               value={value}
-              type="number"
-              name="max_participants"
-              // @ts-ignore
-              label="Max Teilnehmer *"
-              placeholder="Max Teilnehmer eingeben"
-              error={errors?.max_participants?.message}
+              checked={value}
+              onChange={onChange}
+              label="Überbuchung zulassen"
+              onBlur={onBlur}
             />
           )}
         />
-        <div className="grid grid-cols-2">
-          <Controller
-            name="overbooking"
-            control={control}
-            render={({ field: { value, onChange, onBlur } }) => (
-              <Checkbox
-                name="overbooking"
-                value={value}
-                checked={value}
-                onChange={onChange}
-                label="Überbuchung zulassen"
-                onBlur={onBlur}
-              />
-            )}
-          />
 
-          <Controller
-            name="bookable_online"
-            control={control}
-            render={({ field: { value, onChange, onBlur } }) => (
-              <Checkbox
-                name="bookable_online"
-                value={value}
-                checked={value}
-                onChange={onChange}
-                label="Buchbar bei der Online-Anmeldung"
-                onBlur={onBlur}
-              />
-            )}
-          />
-        </div>
-
-        {classOptions.length > 0 ? (
-          <Controller
-            control={control}
-            name="classes"
-            render={({ field: { onChange, value, onBlur } }) => (
-              <SelectDropdown
-                name="classes"
-                label="Klassen *"
-                placeholder="Klassen auswählen"
-                options={classOptions}
-                selectedKeys={value}
-                withCheckBox
-                withChips
-                value={value}
-                onBlur={onBlur}
-                onChange={onChange}
-                errorMessage={errors?.classes?.message}
-                selectionMode="multiple"
-                withSection
-              />
-            )}
-          />
-        ) : (
-          <SelectLoader />
-        )}
+        <Controller
+          name="bookable_online"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <Checkbox
+              name="bookable_online"
+              value={value}
+              checked={value}
+              onChange={onChange}
+              label="Buchbar bei der Online-Anmeldung"
+              onBlur={onBlur}
+            />
+          )}
+        />
       </div>
     </SimpleBar>
   );
 };
 
 export default Body;
-
-interface SelectLoaderProps {
-  numberOfItems?: number;
-}
-
-// Render Skeleton Loader
-const InputSkeleton: React.FC<SelectLoaderProps> = ({ numberOfItems = 1 }) => {
-  return (
-    <>
-      {[...Array(numberOfItems)].map((_, index) => (
-        <SelectLoader key={index} />
-      ))}
-    </>
-  );
-};

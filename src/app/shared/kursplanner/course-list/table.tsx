@@ -13,6 +13,7 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
+import { useQuery } from 'react-query';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -26,11 +27,24 @@ const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
   status: { type: 'array', value: ['Abgeschlossen', 'Demnächst', 'Abgesagt'] },
+  branch: { type: 'array', value: [] },
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
+
+  // Fetch courses
+  const apiRequest = useQuery('courses', courseApi.getAll, {
+    onSuccess: (data) => {
+      store.setCourses(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Laden von Daten! Versuch es noch einmal.');
+    },
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
 
   // Filter function
   const applyFilters = (
@@ -44,7 +58,7 @@ export default function CourseTable() {
         filters?.branch?.value?.length &&
         filters.branch.value.some((value: string) => value !== '')
       ) {
-        if (!filters.branch.value?.includes(item.status)) return false;
+        if (!filters.branch.value?.includes(item.branch?.id)) return false;
       }
 
       // Filter by status
@@ -189,7 +203,7 @@ export default function CourseTable() {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || apiRequest.isLoading}
         showLoadingText={true}
         scroll={{ x: minColumnWidth }}
         // @ts-ignore

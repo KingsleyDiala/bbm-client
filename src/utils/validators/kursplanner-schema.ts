@@ -7,6 +7,10 @@ export const addCourseSchema = z.object({
     .string()
     .min(1, { message: messages.kursplannerNameIsRequired })
     .max(100, { message: messages.maxLength }),
+  branch_id: z
+    .string()
+    .min(1, { message: messages.branchIsRequired })
+    .max(100, { message: messages.maxLength }),
   description: z.string().max(1000, { message: messages.maxLength }).optional(),
   start_date: z
     .date()
@@ -15,8 +19,9 @@ export const addCourseSchema = z.object({
     .date()
     .or(z.string().min(1, { message: messages.endDateIsRequired })),
   max_participants: z
-    .string()
-    .min(1, { message: messages.maxParticipantsIsRequired }),
+    .number()
+    .min(1, { message: messages.maxParticipantsIsRequired })
+    .optional(),
   overbooking: z.boolean().optional(),
   bookable_online: z.boolean().optional(),
   classes: z.array(z.string()).min(1, { message: messages.classIsRequired }),
