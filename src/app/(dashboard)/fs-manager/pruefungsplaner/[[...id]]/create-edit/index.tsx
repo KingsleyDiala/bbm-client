@@ -4,10 +4,7 @@ import { useCustomModal as useModal } from '@/app/shared/modal-views/use-custom-
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
-import { useQuery } from 'react-query';
-import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import useTestPlanStore from 'store/fs-manager/test-store';
-import toast from 'react-hot-toast';
 
 const CreateEditTestPlanModal: React.FC = () => {
   const { openModal } = useModal();
@@ -19,18 +16,6 @@ const CreateEditTestPlanModal: React.FC = () => {
   const store = useTestPlanStore();
   const createUrl = routes.fsManager.pruefungsplaner.create;
   const editUrl = routes.fsManager.pruefungsplaner.update(id);
-
-  // Fetch testPlans
-  useQuery('testPlans', testsPlanApi.getAll, {
-    onSuccess: (data) => {
-      store.setTests(data.data);
-    },
-    onError: () => {
-      toast.error('Fehler beim Abrufen von Daten.');
-    },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-  });
 
   useEffect(() => {
     if (pathname === createUrl) {

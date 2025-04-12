@@ -1,7 +1,8 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
-import { TStudent } from 'store/fs-manager/types';
+import { TInstructor, TStudent } from 'store/fs-manager/types';
+import { TBranch } from './branch';
 
 const api = new ApiCore();
 
@@ -54,9 +55,13 @@ export type TTrainingCourse = {
   name: string;
   description?: string;
   start_date: Date;
+  branch?: TBranch;
+  branch_id: string;
   end_date: Date;
-  max_participants: string;
+  max_participants: number;
   overbooking: boolean;
+  instructor?: TInstructor;
+  instructor_id: string;
   status: string;
   bookable_online: boolean;
   created_at: string;

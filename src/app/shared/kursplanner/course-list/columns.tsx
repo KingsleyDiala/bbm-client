@@ -87,7 +87,6 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 60,
-    fixed: 'left',
     render: (_: any, row: TTrainingCourse) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -151,6 +150,29 @@ export const getColumns = ({
       <div className={`${row.archived_at && 'opacity-40'}`}>
         <DateCell date={value} />
       </div>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Filiale"
+        sortable={false}
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'branch'
+        }
+      />
+    ),
+    dataIndex: 'branch',
+    key: 'branch',
+    width: 250,
+    render: (_: string, row: TTrainingCourse) => (
+      <Text
+        className={`${
+          row.archived_at && 'opacity-40'
+        } font-medium text-gray-700 dark:text-gray-600`}
+      >
+        {row.branch?.name}
+      </Text>
     ),
   },
   {
