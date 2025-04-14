@@ -13,9 +13,10 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import { MdOutlineClass } from 'react-icons/md';
-import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
+import { PiInfo } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -60,6 +61,7 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onCourseInfo: (lessons: TLesson[]) => void;
 };
 
 export const getColumns = ({
@@ -72,6 +74,7 @@ export const getColumns = ({
   onChecked,
   onArchiveItem,
   onRestoreItem,
+  onCourseInfo,
 }: Columns) => [
   {
     title: (
@@ -314,12 +317,22 @@ export const getColumns = ({
             </Link>
           </Tooltip>
         )}
-        <ActionPopover
-          variant="info"
-          title={`Kurs Info`}
-          description={`${row.description || 'Keine Kursbeschreibung.'}.`}
-          onClick={() => null}
-        />
+        <Tooltip
+          size="sm"
+          content={() => 'Kurs Info'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="hover:!border-gray-900 hover:text-gray-700"
+            onClick={() => onCourseInfo(row.lessons)}
+          >
+            <PiInfo className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
         <ActionPopover
           variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
           title={

@@ -78,6 +78,7 @@ export type TableFilterProps = {
   showSearchOnTheRight?: boolean;
   enableDrawerFilter?: boolean;
   menu?: React.ReactNode;
+  hideColumToggle?: boolean;
   showSearch?: boolean;
   mediumScreen?: string;
 };
@@ -98,6 +99,7 @@ export default function TableFilter({
   showSearch = true,
   children,
   mediumScreen = '1860px',
+  hideColumToggle,
 }: TableFilterProps) {
   const [openDrawer, setOpenDrawer] = useState(false);
   const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
@@ -178,12 +180,14 @@ export default function TableFilter({
           Filters
         </Button>
 
-        <ToggleColumns
-          columns={columns}
-          checkedColumns={checkedColumns}
-          setCheckedColumns={setCheckedColumns}
-          hideIndex={hideIndex}
-        />
+        {!hideColumToggle && (
+          <ToggleColumns
+            columns={columns}
+            checkedColumns={checkedColumns}
+            setCheckedColumns={setCheckedColumns}
+            hideIndex={hideIndex}
+          />
+        )}
       </div>
     </div>
   );

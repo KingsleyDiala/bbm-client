@@ -10,10 +10,12 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
-import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -33,6 +35,7 @@ const filterState: IFilterState = {
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
+  const { openModal, closeModal } = useCustomModal();
 
   // Fetch courses
   const apiRequest = useQuery('courses', courseApi.getAll, {
@@ -165,6 +168,15 @@ export default function CourseTable() {
     }
   }, []);
 
+  const onCourseInfo = (lessons: TLesson[]) => {
+    openModal({
+      view: <CourseLessonView lessons={lessons} closeModal={closeModal} />,
+      size: '5xl',
+      isDismissible: false,
+      isKeyboardDismissDisabled: true,
+    });
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -177,6 +189,7 @@ export default function CourseTable() {
         handleSelectAll,
         onArchiveItem,
         onRestoreItem,
+        onCourseInfo,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
