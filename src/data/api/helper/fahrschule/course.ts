@@ -69,4 +69,57 @@ export type TTrainingCourse = {
   classes: TClass[];
   archived_at?: string | null;
   students: TStudent[];
+  lessons: TLesson[];
 };
+
+export interface TLesson {
+  id: string;
+  training_course_id: string;
+  description?: string | null;
+  start: Date;
+  end: Date;
+  instructor_id: string;
+  chapter_id: string;
+  chapter: TChapter;
+  status: string;
+  instructor: TInstructor;
+  training_course: TTrainingCourse;
+  attendances: TLessonAttendance[];
+  created_at: Date;
+  deleted_at?: Date | null;
+  archived_at?: Date | null;
+  updated_at: Date;
+}
+
+export interface TChapter {
+  id: string;
+  name: string;
+  description?: string | null;
+  class_id: string;
+  created_at: Date;
+  updated_at: Date;
+  deleted_at?: Date | null;
+  class: TClass;
+  lessons: TLesson[];
+}
+
+export enum LessonStatus {
+  GEPLANT = 'GEPLANT',
+  ABGESCHLOSSEN = 'ABGESCHLOSSEN',
+  VERPASST = 'VERPASST',
+  ABGESAGT = 'ABGESAGT',
+}
+
+export interface TLessonAttendance {
+  id: string;
+  lesson_id: string;
+  student_id: string;
+  status: LessonStatus;
+  signature?: string | null;
+  signed_at?: Date | null;
+  created_at: Date;
+  updated_at: Date;
+  deleted_at?: Date | null;
+  lesson: TLesson;
+  student: TStudent;
+}
