@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -9,30 +7,35 @@ import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
-import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import ActionPopover from '@/app/shared/delete-popover';
-import { MdOutlineClass } from 'react-icons/md';
-import { TLesson } from '@/data/api/helper/fahrschule/course';
+import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
+import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+import { HiDotsVertical } from 'react-icons/hi';
+import { LuPencil } from 'react-icons/lu';
+import { IoArchiveOutline } from 'react-icons/io5';
+import { MdSettingsBackupRestore } from 'react-icons/md';
+import DeleteIcon from '@/components/icons/delete';
+import { cn } from '@/lib/utils';
+import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
 
 function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'demnächst':
+  switch (status) {
+    case LessonStatus.GEPLANT || LessonStatus.VERSCHOBEN:
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
         </div>
       );
-    case 'abgeschlossen':
+    case LessonStatus.ABGESCHLOSSEN:
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{status}</Text>
         </div>
       );
-    case 'abgesagt':
+    case LessonStatus.ABGESAGT:
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
@@ -48,6 +51,9 @@ function getStatusBadge(status: string) {
       );
   }
 }
+
+const iconClasses =
+  'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
 type Columns = {
   data: any[];
@@ -96,21 +102,41 @@ export const getColumns = ({
       </div>
     ),
   },
+
   {
     title: <HeaderCell title="Lektion" />,
-    dataIndex: 'chapter',
-    key: 'chapter',
-    width: 400,
+    dataIndex: 'chapters',
+    key: 'chapters',
+    width: 350,
 
-    render: (_: string, row: TLesson) => (
-      <AvatarCard
-        className={`${row.archived_at && 'opacity-40'}`}
-        src={<MdOutlineClass className="h-8 w-8" />}
-        name={row.chapter.name}
-        description={row.chapter.description ?? ''}
-      />
-    ),
+    render: (_: string, row: TLesson) => {
+      const options = row.chapters.map((chapter) => ({
+        name: `${chapter.name}`,
+        id: chapter.id,
+        description: `${chapter.description}`,
+        avatar: '',
+        key: chapter.id,
+        value: chapter.id,
+      }));
+      return (
+        <Select
+          options={options}
+          name="Ausb. Klassen"
+          onChange={() => null}
+          value={options[0]?.value}
+          aria-label="Ausb. Klassen"
+          className={`dark:opacity-80 ${
+            row.archived_at && 'opacity-40'
+          } w-full`}
+          placeholder={
+            !options.length ? 'Noch nicht zugeordnet' : options[0].name
+          }
+          isReadOnly
+        />
+      );
+    },
   },
+
   {
     title: (
       <HeaderCell
@@ -124,7 +150,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('start'),
     dataIndex: 'start',
     key: 'start',
-    width: 200,
+    width: 150,
     render: (value: Date, row: TLesson) => (
       <div className={`${row.archived_at && 'opacity-40'}`}>
         <DateCell date={value} />
@@ -142,7 +168,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('end'),
     dataIndex: 'end',
     key: 'end',
-    width: 200,
+    width: 150,
     render: (value: Date, row: TLesson) => (
       <div className={`${row.archived_at && 'opacity-40'}`}>
         <DateCell date={value} />
@@ -154,14 +180,14 @@ export const getColumns = ({
     title: <HeaderCell title="Fahrschüler" />,
     dataIndex: 'students',
     key: 'students',
-    width: 280,
+    width: 350,
     render: (_: Date, row: TLesson) => {
-      const options = row.attendances.map((x) => ({
-        name: `${x.student.first_name} ${x.student.last_name}`,
-        label: `${x.student.first_name} ${x.student.last_name}`,
+      const options = row.students.map((x) => ({
+        name: `${x.first_name} ${x.last_name}`,
+        label: `${x.first_name} ${x.last_name}`,
         value: x.id,
-        email: x.student.email,
-        url: x.student.image?.url,
+        email: x.email,
+        url: x.image?.url,
       }));
       return (
         <Select
@@ -172,7 +198,7 @@ export const getColumns = ({
           aria-label="Fahrschüler"
           className={`dark:opacity-80 ${
             row.archived_at && 'opacity-40'
-          } w-[250px]`}
+          } w-[90%]`}
           placeholder={
             !options.length ? 'Noch nicht zugeordnet' : options[0].label
           }
@@ -193,58 +219,98 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 190,
-    render: (_: string, row: TLesson) => (
-      <div className="flex items-center justify-end gap-3 pe-3">
-        {row.status !== 'Archiviert' && (
-          <Tooltip
-            size="sm"
-            content={() => 'Kurs bearbeiten'}
-            placement="top"
-            color="invert"
-          >
-            <Link href={routes.fsManager.kursplanner.update(row.id)}>
-              <ActionIcon
-                tag="span"
+    fixed: 'right',
+    width: 120,
+    render: (_: string, row: TLesson) => {
+      return (
+        <div className="flex items-center justify-end pe-3">
+          {!row.archived_at && (
+            <CreateUpdateLessonDrawer
+              course={row.training_course}
+              lesson={row}
+              buttonIcon={
+                <ActionIcon
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className="hover:!border-gray-900 hover:text-gray-700"
+                >
+                  <PencilIcon className="h-4 w-4" />
+                </ActionIcon>
+              }
+            />
+          )}
+
+          <DropdownMenuComponent
+            button={
+              <Tooltip
                 size="sm"
-                variant="outline"
-                className="hover:!border-gray-900 hover:text-gray-700"
+                content={() => 'Aktionen'}
+                placement="top"
+                color="invert"
               >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </Link>
-          </Tooltip>
-        )}
-        <ActionPopover
-          variant="info"
-          title={`Kurs Info`}
-          description={`${row.description || 'Keine Kursbeschreibung.'}.`}
-          onClick={() => null}
-        />
-        <ActionPopover
-          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={
-            row.status === 'Archiviert'
-              ? `Kurs wiederherstellen`
-              : `Kurs archivieren`
-          }
-          description={
-            row.status === 'Archiviert'
-              ? `Dieser Kurs ${row.id} wird wiederhergestellt.`
-              : `Dieser Kurs ${row.id} wird archiviert.`
-          }
-          onClick={
-            row.status === 'Archiviert'
-              ? () => onRestoreItem(row.id)
-              : () => onArchiveItem(row.id)
-          }
-        />
-        <ActionPopover
-          title={`Kurs löschen`}
-          description={`Dieser Kurs ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
-          onClick={() => onDeleteItem(row.id)}
-        />
-      </div>
-    ),
+                <ActionIcon
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className=" hover:!border-primary hover:text-primary"
+                >
+                  <HiDotsVertical className="h-4 w-4 opacity-60" />
+                </ActionIcon>
+              </Tooltip>
+            }
+            section={[
+              {
+                title: 'Aktionen',
+                dropdownItems: [
+                  {
+                    title: 'Bearbeiten',
+                    description: 'Schülerinformationen aktualisieren',
+                    startContent: <LuPencil className={cn(iconClasses)} />,
+                    color: 'primary',
+                  },
+                ],
+              },
+              {
+                title: 'Gefahrenzone',
+                dropdownItems: [
+                  {
+                    onClick: () =>
+                      !row.archived_at
+                        ? onArchiveItem(row.id)
+                        : onRestoreItem(row.id),
+                    color: 'warning',
+                    title: !row.archived_at
+                      ? 'Archivieren'
+                      : 'Wiederherstellen',
+                    description: !row.archived_at
+                      ? 'Diesen Schüler archivieren'
+                      : 'Diesen Schüler wiederherstellen',
+                    startContent: !row.archived_at ? (
+                      <IoArchiveOutline
+                        className={cn(iconClasses, 'text-warning')}
+                      />
+                    ) : (
+                      <MdSettingsBackupRestore className={cn(iconClasses)} />
+                    ),
+                    className: 'text-warning',
+                  },
+                  {
+                    title: 'Löschen',
+                    description: 'Diesen Schüler dauerhaft löschen.',
+                    startContent: (
+                      <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+                    ),
+                    onClick: () => onDeleteItem(row.id),
+                    className: 'text-danger',
+                    color: 'danger',
+                  },
+                ],
+              },
+            ]}
+          />
+        </div>
+      );
+    },
   },
 ];

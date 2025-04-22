@@ -133,11 +133,17 @@ export default function Select({
   }, [sortedOptions, withSection]);
 
   // Normalize selected keys
-  const selectedKeys = useMemo(
-    () =>
-      normalizeKeys(value ?? defaultSelectedKeys, sortedOptions, returnType),
-    [value, defaultSelectedKeys, sortedOptions, returnType]
-  );
+  const selectedKeys = useMemo(() => {
+    if (defaultSelectedKeys && defaultSelectedKeys.length > options.length) {
+      return [];
+    } else {
+      return normalizeKeys(
+        value ?? defaultSelectedKeys,
+        sortedOptions,
+        returnType
+      );
+    }
+  }, [value, defaultSelectedKeys, sortedOptions, returnType]);
 
   // Memoize onChange handler
   const handleOnChange = useCallback(
@@ -201,24 +207,17 @@ export default function Select({
     return <SelectLoader label={label} />;
   }
 
-  if (
-    (isEmpty(options) && !isEmpty(selectedKeys)) ||
-    (defaultSelectedKeys && defaultSelectedKeys.length > options.length)
-  ) {
-    return <SelectLoader label={label} />;
-  }
-
   // Memoize classNames
   const classNames = {
     label: cn('!text-gray-500 z-auto', {
       'mt-[10px]': labelPlacement === 'outside-left',
     }),
-    base: cn('h-fit-content text-gray-600'),
+    base: cn('h-fit text-gray-600'),
     selectorIcon: cn(
       'dark:text-gray-600 text-black',
       errorMessage && '!text-red-600'
     ),
-    popoverContent: cn('rounded-md bg-white dark:bg-gray-200 drop-shadow-sm'),
+    popoverContent: cn('rounded-md bg-white  dark:bg-gray-0 drop-shadow-xl'),
     value: cn('!text-gray-700', errorMessage && '!text-red-600'),
     innerWrapper: cn('h-10'),
     trigger: cn(
@@ -247,10 +246,10 @@ export default function Select({
           base: [
             userSelect ? 'min-h-10' : 'h-10',
             'rounded-md',
-            'dark:data-[hover=true]:bg-default-200',
             'data-[selected=true]:bg-default-300',
-            'dark:data-[selected=true]:bg-default-100',
             'dark:data-[selected=true]:text-default-800',
+            'dark:data-[hover=true]:bg-default-50',
+            'dark:data-[selected=true]:bg-default-50',
           ],
           title: 'dark:text-gray-650',
         },
@@ -329,10 +328,10 @@ const renderOptions = (
 ) =>
   options.map((option) => (
     <SelectItem
+      {...(option.description && { className: cn('h-12') })}
       isReadOnly={isReadOnly}
       key={option.value}
       textValue={option.name ?? option.label}
-      value={option.value}
       {...(withCheckBox && {
         startContent: (
           <Checkbox
@@ -399,12 +398,12 @@ const renderOptions = (
       })}
     >
       {userSelect ? (
-        <div className="flex items-center gap-2">
+        <div className="ml-1 flex items-center gap-2">
           <Avatar
             alt={option.name}
             className="flex-shrink-0"
-            size="sm"
             src={option?.url}
+            size="sm"
           />
           <div className="flex flex-col">
             <span className="text-small">{option.name}</span>
@@ -412,7 +411,18 @@ const renderOptions = (
           </div>
         </div>
       ) : (
-        option.name ?? option.label
+        <div
+          className={cn('ml-2 flex flex-col items-start justify-center gap-0')}
+        >
+          <p className={cn(option.description && 'm-0 p-0')}>
+            {option.name ?? option.label}
+          </p>
+          {option.description && (
+            <p className="m-0 p-0 text-[12px] opacity-70">
+              {option.description}
+            </p>
+          )}
+        </div>
       )}
     </SelectItem>
   ));

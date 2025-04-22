@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { PiPlus, PiTrashDuotone } from 'react-icons/pi';
+import { PiTrashDuotone } from 'react-icons/pi';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,53 +13,62 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { RangeValue } from '@heroui/react';
-import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
-import { getSelectOptions } from '@/utils/format-select-options';
-import { useQuery } from 'react-query';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
-import toast from 'react-hot-toast';
+import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
+import {
+  LessonStatus,
+  TTrainingCourse,
+} from '@/data/api/helper/fahrschule/course';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 registerLocale('de', de);
 registerLocale('en', en);
 
 export const statusOptions = [
   {
-    value: 'Abgeschlossen',
-    name: 'Abgeschlossen',
+    value: LessonStatus.ABGESCHLOSSEN,
+    name: LessonStatus.ABGESCHLOSSEN,
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Abgeschlossen</Text>
+        <Text className="ms-2 font-medium text-green-dark">
+          {LessonStatus.ABGESCHLOSSEN}
+        </Text>
       </div>
     ),
   },
   {
-    value: 'Demnächst',
-    name: 'Demnächst',
+    value: LessonStatus.GEPLANT,
+    name: LessonStatus.GEPLANT,
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
+        <Text className="ms-2 font-medium text-orange-dark">
+          {LessonStatus.GEPLANT}
+        </Text>
       </div>
     ),
   },
   {
-    value: 'Abgesagt',
-    name: 'Abgesagt',
+    value: LessonStatus.ABGESAGT,
+    name: LessonStatus.ABGESAGT,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Abgesagt</Text>
+        <Text className="ms-2 font-medium text-green-dark">
+          {LessonStatus.ABGESAGT}
+        </Text>
       </div>
     ),
   },
   {
-    value: 'Archiviert',
-    name: 'Archiviert',
+    value: LessonStatus.VERSCHOBEN,
+    name: LessonStatus.VERSCHOBEN,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Archiviert</Text>
+        <Text className="ms-2 font-medium text-green-dark">
+          {LessonStatus.VERSCHOBEN}
+        </Text>
       </div>
     ),
   },
@@ -75,6 +84,7 @@ type FilterElementProps = {
   ) => void;
   handleReset: () => void;
   limitFilters?: boolean;
+  course: TTrainingCourse;
 };
 
 export default function FilterElement({
@@ -84,15 +94,9 @@ export default function FilterElement({
   handleReset,
   ...props
 }: FilterElementProps) {
-  const branchStore = useBranchStore();
+  const courseStore = useTrainingCourseStore();
 
-  const apiRequest = useQuery('branches', {
-    queryFn: () => branchApi.getAll(),
-    onSuccess: (data) => branchStore.setBranches(data.data),
-    onError: () =>
-      toast.error('Fehler beim Laden von Filialen! Versuch es noch einmal.'),
-    refetchOnWindowFocus: true,
-  });
+  const course = courseStore.getCourse(props.course.id) as TTrainingCourse;
 
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
@@ -102,22 +106,24 @@ export default function FilterElement({
     };
   }, [filters]);
 
-  const branchOptions = React.useMemo(() => {
-    return getSelectOptions(
-      branchStore.branches.filter((x) => x.is_active),
-      'name',
-      'id'
-    );
-  }, [branchStore.branches]);
+  const studentOptions = React.useMemo(() => {
+    return props.course?.students
+      ? props.course.students.map((student) => ({
+          name: `${student.first_name} ${student.last_name}`,
+          id: student.id,
+          value: student.id,
+          email: student.email,
+          url: student.image?.url as string,
+          key: student.id,
+        }))
+      : [];
+  }, [props.course.students]);
 
   const renderFilters = () => {
     if (props.limitFilters) {
       return (
         <>
-          <Button size="sm" variant="flat">
-            <PiPlus size={20} />
-          </Button>
-
+          <CreateUpdateLessonDrawer course={course} />
           {isFiltered ? (
             <Button
               size="sm"
@@ -125,8 +131,8 @@ export default function FilterElement({
               className="h-8 bg-gray-200/70"
               variant="flat"
             >
-              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-              Zurücksetzen
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Filter
+              zurücksetzen
             </Button>
           ) : null}
         </>
@@ -139,10 +145,10 @@ export default function FilterElement({
           onChange={(date) => {
             updateFilter('date', [date?.start, date?.end], 'date');
           }}
-          value={defaultDate}
+          value={defaultDate as any}
           visibleMonths={2}
           className="w-full"
-          label="Kursdatum"
+          label="Unterrichtsdatum"
         />
         <Select
           name="status-filter"
@@ -155,29 +161,29 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Status"
+          label="Statusfilter"
           onChange={(value) => {
             updateFilter('status', value as any[], 'string');
           }}
           placeholder="Status auswählen"
         />
         <Select
-          isLoading={apiRequest.isLoading}
-          name="branch-filter"
-          aria-label="branch-filter"
-          options={branchOptions}
+          name="student-filter"
+          aria-label="student-filter"
+          options={studentOptions}
           withCheckBox
           withChips
-          value={filters['branch'].value}
-          selectedKeys={filters['branch'].value}
+          userSelect
+          value={filters['students'].value}
+          selectedKeys={filters['students'].value}
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Filiale"
+          label="Schülerfilter"
           onChange={(value) => {
-            updateFilter('branch', value as any[], 'string');
+            updateFilter('students', value as any[], 'string');
           }}
-          placeholder="Filiale auswählen"
+          placeholder="Schüler auswählen"
         />
         {isFiltered ? (
           <Button

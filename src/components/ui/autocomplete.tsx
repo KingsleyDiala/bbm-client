@@ -13,7 +13,7 @@ interface AutocompleteInputProps extends Omit<AutocompleteProps, 'children'> {
   returnType?: 'string' | 'array';
   withSection?: boolean;
   scrollShadow?: boolean;
-  onInputChange: (value: string | string[]) => void; // Specify return type here;
+  onInputChange: (value: string | string[]) => void;
   selectedKey?: string;
 }
 
@@ -44,7 +44,7 @@ export default function AutocompleteInput({
       }}
       onSelectionChange={(value) => {
         const index = value ? Number.parseInt(value as string) : null;
-        if (index) {
+        if (index !== null) {
           if (returnType === 'array') {
             onInputChange([options[index].value]);
           } else {
@@ -64,7 +64,7 @@ export default function AutocompleteInput({
       labelPlacement={labelPlacement}
       placeholder={placeholder}
       radius={radius}
-      className="m-0 border-none bg-opacity-0 p-0 outline-none dark:bg-opacity-0 "
+      className="m-0 border-none bg-opacity-0 p-0 outline-none dark:bg-opacity-0"
       variant="bordered"
       classNames={{
         base: 'text-gray-600',
@@ -111,46 +111,45 @@ export default function AutocompleteInput({
       {...Props}
     >
       {!options.length ? (
-        <AutocompleteItem className="h-16" key="not-found">
+        <AutocompleteItem key="not-found" className="h-16">
           Nicht gefunden
         </AutocompleteItem>
       ) : withSection ? (
         Object.entries(
           options.reduce(
-            (groups, option) => {
+            (groups, option, index) => {
               const category = option?.category || 'Other';
               if (!groups[category]) {
                 groups[category] = [];
               }
-              groups[category].push(option);
+              groups[category].push({ ...option, index });
               return groups;
             },
-            {} as Record<string, typeof options>
+            {} as Record<string, Array<(typeof options)[0] & { index: number }>>
           )
         )
-          .sort(([a], [b]) => a.localeCompare(b)) // Sort categories alphabetically
-          .map(([category, options], index) => (
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([category, groupedOptions], sectionIndex) => (
             <AutocompleteSection
               classNames={{
                 heading: headingClasses,
               }}
               showDivider
-              key={index}
+              key={sectionIndex}
               title={category}
             >
-              {options.map((option, index) => (
-                <AutocompleteItem key={index} value={option?.value}>
-                  {option?.name}
+              {groupedOptions.map((option) => (
+                <AutocompleteItem key={option.index}>
+                  {option.name}
                 </AutocompleteItem>
               ))}
             </AutocompleteSection>
           ))
       ) : (
         options
-          .sort((a, b) => a.name.localeCompare(b.name)) // Sort options alphabetically
-          .map((option: any, index) => (
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((option, index) => (
             <AutocompleteItem
-              value={option.value}
               key={index}
               startContent={
                 option?.flag && (
@@ -162,7 +161,7 @@ export default function AutocompleteInput({
                 )
               }
             >
-              {option?.name}
+              {option.name}
             </AutocompleteItem>
           ))
       )}

@@ -1,4 +1,5 @@
 import {
+  TChapter,
   trainingCourse,
   TTrainingCourse,
 } from '@/data/api/helper/fahrschule/course';
@@ -28,12 +29,20 @@ const deleteCourse = (id: string | string[]): Promise<AxiosResponse<any>> => {
   return trainingCourse.delete(id);
 };
 
+// functions fetches lesson chapter from the server
+const getLessonChapters = (
+  params?: any
+): Promise<AxiosResponse<TChapter[]>> => {
+  return trainingCourse.getLessonChapters(params);
+};
+
 const courseApi = {
   getAll,
   getOne,
   create,
   update,
   deleteCourse,
+  getLessonChapters,
 };
 
 export default courseApi;

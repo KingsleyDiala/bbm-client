@@ -9,7 +9,7 @@ import { getColumns } from '@/app/shared/kursplanner/lesson-list/columns';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
-import { TLesson } from '@/data/api/helper/fahrschule/course';
+import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 
@@ -24,11 +24,12 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['Abgeschlossen', 'Demnächst', 'Abgesagt'] },
-  branch: { type: 'array', value: [] },
+  status: { type: 'array', value: [] },
+  students: { type: 'array', value: [] },
 };
 interface LessonTableProps {
   lessons: TLesson[];
+  course: TTrainingCourse;
 }
 export default function LessonTable(props: LessonTableProps) {
   const [pageSize, setPageSize] = useState(10);
@@ -41,12 +42,12 @@ export default function LessonTable(props: LessonTableProps) {
   ) => {
     return data.filter((item) => {
       // Filter by status
-      // if (
-      //   filters?.status?.value?.length &&
-      //   filters.status.value.some((value: string) => value !== '')
-      // ) {
-      //   if (!filters.status.value?.includes(item.status)) return false;
-      // }
+      if (
+        filters?.status?.value?.length &&
+        filters.status.value.some((value: string) => value !== '')
+      ) {
+        if (!filters.status.value?.includes(item.status)) return false;
+      }
 
       // Filter by date range
       if (filters?.date?.value?.length === 2) {
@@ -60,6 +61,15 @@ export default function LessonTable(props: LessonTableProps) {
             return false;
           }
         }
+      }
+
+      // Filter by Students
+      if (
+        filters?.students?.value?.length &&
+        filters.students.value.some((value: string) => value !== '')
+      ) {
+        if (!item.students.some((x) => filters.students?.value.includes(x.id)))
+          return false;
       }
 
       // Filter by search term
@@ -169,10 +179,9 @@ export default function LessonTable(props: LessonTableProps) {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  const minColumnWidth = visibleColumns.reduce(
-    (acc, col) => acc + col.width || 0,
-    0
-  );
+  const minColumnWidth = !tableData.length
+    ? 0
+    : visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
   return (
     <>
@@ -205,9 +214,11 @@ export default function LessonTable(props: LessonTableProps) {
           checkedColumns,
           setCheckedColumns,
           hideColumToggle: true,
+          mediumScreen: '200px',
         }}
         filterElement={
           <FilterElement
+            course={props.course}
             isFiltered={isFiltered}
             filters={filters}
             updateFilter={updateFilter}

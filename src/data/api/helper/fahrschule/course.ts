@@ -48,6 +48,15 @@ export const trainingCourse = {
     );
     return response;
   },
+  getLessonChapters: async (
+    params?: any
+  ): Promise<AxiosResponse<TChapter[]>> => {
+    const response = await api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/chapters`,
+      params
+    );
+    return response;
+  },
 };
 
 export type TTrainingCourse = {
@@ -79,12 +88,12 @@ export interface TLesson {
   start: Date;
   end: Date;
   instructor_id: string;
-  chapter_id: string;
-  chapter: TChapter;
-  status: string;
+  chapters: TChapter[];
+  status: LessonStatus;
   instructor: TInstructor;
   training_course: TTrainingCourse;
   attendances: TLessonAttendance[];
+  students: TStudent[];
   created_at: Date;
   deleted_at?: Date | null;
   archived_at?: Date | null;
@@ -100,6 +109,7 @@ export interface TChapter {
   updated_at: Date;
   deleted_at?: Date | null;
   class: TClass;
+  classes?: string;
   lessons: TLesson[];
 }
 
@@ -108,6 +118,7 @@ export enum LessonStatus {
   ABGESCHLOSSEN = 'ABGESCHLOSSEN',
   VERPASST = 'VERPASST',
   ABGESAGT = 'ABGESAGT',
+  VERSCHOBEN = 'VERSCHOBEN',
 }
 
 export interface TLessonAttendance {

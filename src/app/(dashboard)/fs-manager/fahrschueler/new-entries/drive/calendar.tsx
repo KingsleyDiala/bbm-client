@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, DateValue } from "@heroui/react";
+import { Calendar, DateValue } from '@heroui/react';
 import { getLocalTimeZone, fromDate, isWeekend } from '@internationalized/date';
 import cn from '@/utils/class-names';
 import { I18nProvider } from '@react-aria/i18n';
@@ -17,7 +17,7 @@ interface DriveBookingCalendarProps {
 }
 
 const DriveBookingCalendar: React.FC<DriveBookingCalendarProps> = (props) => {
-  const [value, setValue] = React.useState<DateValue | null>(
+  const [value, setValue] = React.useState<any | null>(
     props.value ? fromDate(props.value, getLocalTimeZone()) : null
   );
   const { locale } = useLocale();
@@ -40,7 +40,7 @@ const DriveBookingCalendar: React.FC<DriveBookingCalendarProps> = (props) => {
             slot.day.toString().toLowerCase() ===
               slotDay.toString().toLowerCase() && !slot.is_available
         );
-      } else return isWeekend(date, locale); // Defaults to standard if no days available
+      } else return isWeekend(date as any, locale); // Defaults to standard if no days available
     },
     [props.availableDays]
   );

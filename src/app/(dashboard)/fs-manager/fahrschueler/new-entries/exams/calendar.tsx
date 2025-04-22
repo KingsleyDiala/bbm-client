@@ -14,7 +14,7 @@ interface TestBookingCalendarProps {
 }
 
 const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
-  const [value, setValue] = React.useState<DateValue | null>(
+  const [value, setValue] = React.useState(
     props.value ? fromDate(props.value, getLocalTimeZone()) : null
   );
 
@@ -27,7 +27,7 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
   const isDateUnavailable = React.useCallback(
     (date: DateValue) => {
       return !calendarAvailableDates?.some(
-        (availableDate) => date.compare(availableDate) === 0
+        (availableDate) => date.compare(availableDate as any) === 0
       );
     },
     [calendarAvailableDates]
@@ -46,7 +46,7 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
 
   React.useEffect(() => {
     if (value) {
-      const newDate = value?.toDate(getLocalTimeZone());
+      const newDate = value?.toDate();
       if (props.value?.getTime() !== newDate.getTime()) {
         props.onChange?.(newDate);
       }
