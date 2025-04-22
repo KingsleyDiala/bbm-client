@@ -178,6 +178,7 @@ export type SelectOption = {
   [key: string]: unknown;
   email?: string;
   url?: string;
+  description?: string;
 };
 
 // @ts-ignore

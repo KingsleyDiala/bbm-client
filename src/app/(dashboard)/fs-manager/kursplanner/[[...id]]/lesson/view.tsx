@@ -1,33 +1,28 @@
 import LessonTable from '@/app/shared/kursplanner/lesson-list/table';
-import { Button } from '@/components/ui/button';
-import { TLesson } from '@/data/api/helper/fahrschule/course';
+import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import React from 'react';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 interface CourseLessonViewProps {
   closeModal: VoidFunction;
   lessons: TLesson[];
+  course: TTrainingCourse;
 }
 const CourseLessonView: React.FC<CourseLessonViewProps> = (props) => {
+  const store = useTrainingCourseStore();
+  const lessons = React.useMemo(() => {
+    const course = store.getCourse(props.course.id) as TTrainingCourse;
+    return course.lessons;
+  }, [store.courses]);
+
   return (
     <div>
-      <LessonTable lessons={props.lessons ?? []} />
-      <CourseLessonFooter closeModal={props.closeModal} />
+      <div className="min-h-[500px] w-[100%]">
+        <LessonTable course={props.course} lessons={lessons} />
+      </div>
+      {/* <CourseLessonFooter closeModal={props.closeModal} /> */}
     </div>
   );
 };
 
 export default CourseLessonView;
-
-const CourseLessonFooter: React.FC<{ closeModal: VoidFunction }> = (props) => {
-  return (
-    <div className="h-200px mt-4 flex items-center justify-end">
-      <Button
-        onClick={props.closeModal}
-        className="border-1 border-gray-500"
-        variant="flat"
-      >
-        schließen
-      </Button>
-    </div>
-  );
-};

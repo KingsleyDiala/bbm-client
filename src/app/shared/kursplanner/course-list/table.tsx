@@ -168,9 +168,19 @@ export default function CourseTable() {
     }
   }, []);
 
-  const onCourseInfo = (lessons: TLesson[]) => {
+  const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
     openModal({
-      view: <CourseLessonView lessons={lessons} closeModal={closeModal} />,
+      view: (
+        <CourseLessonView
+          course={course}
+          lessons={lessons}
+          closeModal={closeModal}
+        />
+      ),
+      hideCloseButton: false,
+      header: <div></div>,
+      footer: <div></div>,
+      className: 'dark:bg-gray-50 max-w-[1400px]',
       size: '5xl',
       isDismissible: false,
       isKeyboardDismissDisabled: true,
@@ -258,7 +268,7 @@ export default function CourseTable() {
             }}
           ></TableFooter>
         }
-        className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
+        className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0 "
       />
     </>
   );

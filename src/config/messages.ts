@@ -78,7 +78,7 @@ export const messages = {
   maxLength: 'Maximaler Input erreicht',
   invalidNumber: 'Ungültige Nummer',
   mustBePositive: 'Die Zahl muss positiv sein',
-  maxLengthExceeded: 'Maximale Länge überschritten',
+  maxLengthExceeded: 'Maximale Länge überschritten.',
   // Student Form
   salutationIsRequired: 'Anrede ist erforderlich',
   titleIsRequired: 'Titel ist erforderlich',
@@ -95,6 +95,7 @@ export const messages = {
   branchIsRequired: 'Filiale ist erforderlich',
   registrationDateIsRequired: 'Registrierungsdatum ist erforderlich',
   classIsRequired: 'Klasse ist erforderlich',
+  chapterIsRequired: 'Lektion ist erforderlich',
   issueTypeIsRequired: 'Erteilung ist erforderlich',
   courseIsRequired: 'Kurs ist erforderlich',
   priceListIsRequired: 'Preisliste ist erforderlich',

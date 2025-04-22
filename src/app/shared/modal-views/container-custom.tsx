@@ -18,7 +18,7 @@ export default function CustomGlobalModal() {
     closeModal,
     size,
     isDismissible,
-    backdrop,
+    backdrop = 'opaque',
     hideCloseButton,
     radius,
     shouldBlockScroll,
@@ -49,10 +49,12 @@ export default function CustomGlobalModal() {
       placement={placement}
       shadow={shadow}
       classNames={{
-        backdrop:
-          'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
+        ...(backdrop === 'opaque' && {
+          backdrop:
+            'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
+        }),
       }}
-      className={`${className} dark:bg-gray-100`}
+      className={`dark:bg-gray-100 ${className}`}
       motionProps={{
         variants: {
           enter: {

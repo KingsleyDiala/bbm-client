@@ -61,7 +61,7 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onCourseInfo: (lessons: TLesson[]) => void;
+  onCourseInfo: (lessons: TLesson[], course: TTrainingCourse) => void;
 };
 
 export const getColumns = ({
@@ -328,7 +328,7 @@ export const getColumns = ({
             size="sm"
             variant="outline"
             className="hover:!border-gray-900 hover:text-gray-700"
-            onClick={() => onCourseInfo(row.lessons)}
+            onClick={() => onCourseInfo(row.lessons, row)}
           >
             <PiInfo className="h-4 w-4" />
           </ActionIcon>
