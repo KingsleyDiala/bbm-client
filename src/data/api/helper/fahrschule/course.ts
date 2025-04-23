@@ -87,6 +87,8 @@ export interface TLesson {
   description?: string | null;
   start: Date;
   end: Date;
+  prev_start?: string;
+  prev_end?: string;
   instructor_id: string;
   chapters: TChapter[];
   status: LessonStatus;
@@ -97,7 +99,7 @@ export interface TLesson {
   created_at: Date;
   deleted_at?: Date | null;
   archived_at?: Date | null;
-  updated_at: Date;
+  updated_at: string;
 }
 
 export interface TChapter {
@@ -119,6 +121,7 @@ export enum LessonStatus {
   VERPASST = 'VERPASST',
   ABGESAGT = 'ABGESAGT',
   VERSCHOBEN = 'VERSCHOBEN',
+  ARCHIVIERT = 'ARCHIVIERT',
 }
 
 export interface TLessonAttendance {

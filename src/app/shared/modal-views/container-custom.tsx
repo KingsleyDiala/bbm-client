@@ -28,6 +28,7 @@ export default function CustomGlobalModal() {
     className,
     header,
     footer,
+    scrollBehavior,
   } = useCustomModal();
   const pathname = usePathname();
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function CustomGlobalModal() {
       isOpen={isOpen}
       onClose={closeModal}
       size={size}
+      scrollBehavior={scrollBehavior}
       radius={radius}
       isDismissable={isDismissible}
       hideCloseButton={hideCloseButton}

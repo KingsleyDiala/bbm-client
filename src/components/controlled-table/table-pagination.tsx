@@ -53,7 +53,7 @@ export default function TablePagination({
             getOptionValue={({ value }) => value}
             suffix={<PiCaretDownBold />}
             useContainerWidth={false}
-            dropdownClassName="p-1 border w-15 border-gray-100 shadow-lg"
+            dropdownClassName="p-1 border w-16 h-fit border-gray-100 shadow-lg"
             className="ms-1 [&_button]:font-medium"
           />
         </div>
