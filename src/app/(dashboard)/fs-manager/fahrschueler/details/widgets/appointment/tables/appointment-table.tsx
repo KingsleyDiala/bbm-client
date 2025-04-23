@@ -43,6 +43,7 @@ type BasicTableWidgetProps = {
     y?: number;
   };
   sticky?: boolean;
+  isLoading?: boolean;
 };
 
 export default function AppointmentsTable({
@@ -56,6 +57,7 @@ export default function AppointmentsTable({
   noGutter,
   sticky,
   scroll = { x: 520, y: 400 },
+  ...props
 }: BasicTableWidgetProps) {
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -135,7 +137,7 @@ export default function AppointmentsTable({
       )}
     >
       <ControlledTable
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         data={tableData}
         columns={visibleColumns}
         scroll={scroll}

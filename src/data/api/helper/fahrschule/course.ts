@@ -85,8 +85,8 @@ export interface TLesson {
   id: string;
   training_course_id: string;
   description?: string | null;
-  start: Date;
-  end: Date;
+  start: string;
+  end: string;
   prev_start?: string;
   prev_end?: string;
   instructor_id: string;
@@ -96,9 +96,9 @@ export interface TLesson {
   training_course: TTrainingCourse;
   attendances: TLessonAttendance[];
   students: TStudent[];
-  created_at: Date;
-  deleted_at?: Date | null;
-  archived_at?: Date | null;
+  created_at: string;
+  deleted_at?: string | null;
+  archived_at?: string | null;
   updated_at: string;
 }
 

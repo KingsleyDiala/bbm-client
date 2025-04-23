@@ -20,28 +20,36 @@ function getStatusBadge(status: string) {
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {status.toUpperCase()}
+          </Text>
         </div>
       );
     case 'abgeschlossen':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {status.toUpperCase()}
+          </Text>
         </div>
       );
     case 'abgesagt':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">
+            {status.toUpperCase()}
+          </Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">
+            {status.toUpperCase()}
+          </Text>
         </div>
       );
   }
@@ -91,7 +99,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: (
       <HeaderCell
         sortable
-        title="Fahrt"
+        title="Terminart"
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'type'
         }
@@ -140,8 +148,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     key: 'price',
     width: 150,
     render: (value: string) => {
-      return (
+      return value !== undefined ? (
         <Text className="font-medium text-gray-700">€ {value ?? '0,00'}</Text>
+      ) : (
+        <Text className="font-medium text-gray-700">--</Text>
       );
     },
   },
@@ -165,7 +175,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     width: 150,
     render: (_: string, row: TTrainingAppointment) => (
       <Text className="font-medium text-gray-700">
-        Klasse {row.class?.name ?? 'unbekannt'}
+        Klasse{' '}
+        {typeof row.class === 'string'
+          ? row.class
+          : row.class?.name || 'unbekannt'}
       </Text>
     ),
   },
