@@ -12,16 +12,23 @@ import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import DropdownMenuComponent from '@/components/ui/dropdown-menu';
 import { HiDotsVertical } from 'react-icons/hi';
-import { LuPencil } from 'react-icons/lu';
 import { IoArchiveOutline } from 'react-icons/io5';
-import { MdSettingsBackupRestore } from 'react-icons/md';
+import { MdOutlineCancel, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { cn } from '@/lib/utils';
 import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
+import { PiInfo } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {
   switch (status) {
-    case LessonStatus.GEPLANT || LessonStatus.VERSCHOBEN:
+    case LessonStatus.GEPLANT:
+      return (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+        </div>
+      );
+    case LessonStatus.VERSCHOBEN:
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
@@ -60,9 +67,10 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
+  onDeleteItem: (props: { course_id: string; lesson_id: string }) => void;
+  onArchiveItem: (props: { course_id: string; lesson_id: string }) => void;
+  onRestoreItem: (props: { course_id: string; lesson_id: string }) => void;
+  onCancelItem: (props: { course_id: string; lesson_id: string }) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
 };
@@ -77,6 +85,7 @@ export const getColumns = ({
   onChecked,
   onArchiveItem,
   onRestoreItem,
+  onCancelItem,
 }: Columns) => [
   {
     title: (
@@ -119,20 +128,21 @@ export const getColumns = ({
         value: chapter.id,
       }));
       return (
-        <Select
-          options={options}
-          name="Ausb. Klassen"
-          onChange={() => null}
-          value={options[0]?.value}
-          aria-label="Ausb. Klassen"
-          className={`dark:opacity-80 ${
-            row.archived_at && 'opacity-40'
-          } w-full`}
-          placeholder={
-            !options.length ? 'Noch nicht zugeordnet' : options[0].name
-          }
-          isReadOnly
-        />
+        <div className={cn(row.archived_at && 'opacity-40')}>
+          <Select
+            options={options}
+            name="Ausb. Klassen"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Ausb. Klassen"
+            className={`w-full dark:opacity-80`}
+            isDisabled={!!row.archived_at}
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].name
+            }
+            isReadOnly
+          />
+        </div>
       );
     },
   },
@@ -177,7 +187,7 @@ export const getColumns = ({
   },
 
   {
-    title: <HeaderCell title="Fahrschüler" />,
+    title: <HeaderCell title="Teilnehmer" />,
     dataIndex: 'students',
     key: 'students',
     width: 350,
@@ -190,21 +200,24 @@ export const getColumns = ({
         url: x.image?.url,
       }));
       return (
-        <Select
-          options={options}
-          name="Fahrschüler"
-          onChange={() => null}
-          value={options[0]?.value}
-          aria-label="Fahrschüler"
-          className={`dark:opacity-80 ${
-            row.archived_at && 'opacity-40'
-          } w-[90%]`}
-          placeholder={
-            !options.length ? 'Noch nicht zugeordnet' : options[0].label
-          }
-          userSelect
-          isReadOnly
-        />
+        <div
+          className={cn('dark:opacity-80', row.archived_at && '!opacity-40')}
+        >
+          <Select
+            options={options}
+            name="Teilnehmer"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Teilnehmer"
+            className={`w-[90%]`}
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            }
+            isDisabled={!!row.archived_at}
+            userSelect
+            isReadOnly
+          />
+        </div>
       );
     },
   },
@@ -213,7 +226,8 @@ export const getColumns = ({
     dataIndex: 'status',
     key: 'status',
     width: 150,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string, row: TLesson) =>
+      getStatusBadge(row.archived_at ? 'ARCHIVIERT' : value),
   },
   {
     title: <></>,
@@ -224,7 +238,7 @@ export const getColumns = ({
     render: (_: string, row: TLesson) => {
       return (
         <div className="flex items-center justify-end pe-3">
-          {!row.archived_at && (
+          {!row.archived_at ? (
             <CreateUpdateLessonDrawer
               course={row.training_course}
               lesson={row}
@@ -235,13 +249,26 @@ export const getColumns = ({
                   variant="outline"
                   className="hover:!border-gray-900 hover:text-gray-700"
                 >
-                  <PencilIcon className="h-4 w-4" />
+                  <PiInfo className="h-4 w-4" />
                 </ActionIcon>
               }
             />
+          ) : (
+            <ActionIcon
+              tag="span"
+              size="sm"
+              disabled
+              variant="outline"
+              className="mr-4 hover:!border-gray-900 hover:text-gray-700"
+            >
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
           )}
 
           <DropdownMenuComponent
+            disabledKeys={
+              row.status === 'ABGESAGT' ? ['Unterricht Absagen'] : []
+            }
             button={
               <Tooltip
                 size="sm"
@@ -264,9 +291,16 @@ export const getColumns = ({
                 title: 'Aktionen',
                 dropdownItems: [
                   {
-                    title: 'Bearbeiten',
-                    description: 'Schülerinformationen aktualisieren',
-                    startContent: <LuPencil className={cn(iconClasses)} />,
+                    onClick: () =>
+                      onCancelItem({
+                        course_id: row.training_course_id,
+                        lesson_id: row.id,
+                      }),
+                    title: 'Unterricht Absagen',
+                    description: 'Unterricht findet nicht mehr statt.',
+                    startContent: (
+                      <MdOutlineCancel className={cn(iconClasses)} />
+                    ),
                     color: 'primary',
                   },
                 ],
@@ -277,15 +311,21 @@ export const getColumns = ({
                   {
                     onClick: () =>
                       !row.archived_at
-                        ? onArchiveItem(row.id)
-                        : onRestoreItem(row.id),
+                        ? onArchiveItem({
+                            course_id: row.training_course_id,
+                            lesson_id: row.id,
+                          })
+                        : onRestoreItem({
+                            course_id: row.training_course_id,
+                            lesson_id: row.id,
+                          }),
                     color: 'warning',
                     title: !row.archived_at
                       ? 'Archivieren'
                       : 'Wiederherstellen',
                     description: !row.archived_at
-                      ? 'Diesen Schüler archivieren'
-                      : 'Diesen Schüler wiederherstellen',
+                      ? 'Diesen Eintrag archivieren'
+                      : 'Diesen Eintrag wiederherstellen',
                     startContent: !row.archived_at ? (
                       <IoArchiveOutline
                         className={cn(iconClasses, 'text-warning')}
@@ -297,11 +337,15 @@ export const getColumns = ({
                   },
                   {
                     title: 'Löschen',
-                    description: 'Diesen Schüler dauerhaft löschen.',
+                    description: 'Diesen Eintrag dauerhaft löschen.',
                     startContent: (
                       <DeleteIcon className={cn(iconClasses, 'text-danger')} />
                     ),
-                    onClick: () => onDeleteItem(row.id),
+                    onClick: () =>
+                      onDeleteItem({
+                        course_id: row.training_course_id,
+                        lesson_id: row.id,
+                      }),
                     className: 'text-danger',
                     color: 'danger',
                   },

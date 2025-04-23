@@ -13,6 +13,7 @@ type ModalTypes = {
   isKeyboardDismissDisabled?: boolean;
   shadow?: 'lg' | 'sm' | 'md' | undefined;
   className?: string;
+  scrollBehavior?: 'normal' | 'inside' | 'outside' | undefined;
   header?: JSX.Element;
   footer?: JSX.Element;
   size?:
@@ -50,6 +51,7 @@ const modalAtom = atom<ModalTypes>({
   placement: 'auto',
   shadow: 'lg',
   className: '',
+  scrollBehavior: 'normal',
 });
 
 export function useCustomModal() {
@@ -70,6 +72,7 @@ export function useCustomModal() {
     className,
     header,
     footer,
+    scrollBehavior = 'normal',
   }: ModalTypes) => {
     setState({
       ...state,
@@ -87,6 +90,7 @@ export function useCustomModal() {
       className,
       header,
       footer,
+      scrollBehavior,
     });
   };
 

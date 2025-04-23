@@ -39,8 +39,10 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import useStudentStore from 'store/fs-manager/students';
 import useInvalidateQuery from '@/hooks/use-invalidate-query';
-import { parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import compareObjects from '@/utils/compare-objects';
+import { HiMiniInformationCircle } from 'react-icons/hi2';
+import { de } from 'date-fns/locale';
 
 interface CreateUpdateLessonDrawerProps {
   course: TTrainingCourse;
@@ -205,7 +207,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
         key: chapter.id,
         value: chapter.id,
       }));
-  }, [chaptersQuery.data]);
+  }, [chaptersQuery.data, courseStore.courses]);
 
   const studentOptions = React.useMemo(() => {
     return props.course?.students
@@ -226,7 +228,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
         {props.buttonIcon ? (
           props.buttonIcon
         ) : (
-          <div className="z-20000 flex h-[38px] w-fit items-center justify-center gap-3 rounded-md border-1 px-5 py-0 hover:border-primary hover:!text-primary">
+          <div className="z-20000 flex h-[38px] w-fit items-center justify-center gap-3 rounded-md border-1 px-5 py-0 text-gray-600 hover:border-primary hover:!text-primary">
             <PiPlus size={20} />
             Unterricht anlegen
           </div>
@@ -239,6 +241,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
           base: 'data-[placement=right]:sm:m-2 data-[placement=left]:sm:m-2  rounded-medium',
         }}
         isOpen={isOpen}
+        scrollBehavior="inside"
         isKeyboardDismissDisabled
         onOpenChange={(e) => {
           onOpenChange();
@@ -255,31 +258,45 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                     ? 'Theorieunterricht bearbeiten'
                     : 'Theorieunterricht erfassen'}
                 </h4>
-                <Tooltip content="Schließen">
-                  <Button
-                    variant="flat"
-                    className="text-default-400"
-                    size="sm"
-                    onClick={() => {
-                      onClose();
-                      methods.reset();
-                    }}
-                  >
-                    <svg
-                      fill="none"
-                      height="20"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                      width="20"
-                      xmlns="http://www.w3.org/2000/svg"
+                <div className="flex items-center gap-3">
+                  {props.lesson?.updated_at && (
+                    <p className="text-[0.7rem]">
+                      Aktualisiert am:{' '}
+                      {format(
+                        parseISO(
+                          (props.lesson?.updated_at as any) || props.lesson?.end
+                        ),
+                        "dd.MMM yyyy 'um' HH:mm 'Uhr'",
+                        { locale: de }
+                      )}
+                    </p>
+                  )}
+                  <Tooltip content="Schließen">
+                    <Button
+                      variant="flat"
+                      className="text-default-400"
+                      size="sm"
+                      onClick={() => {
+                        onClose();
+                        methods.reset();
+                      }}
                     >
-                      <path d="m13 17 5-5-5-5M6 17l5-5-5-5" />
-                    </svg>
-                  </Button>
-                </Tooltip>
+                      <svg
+                        fill="none"
+                        height="20"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path d="m13 17 5-5-5-5M6 17l5-5-5-5" />
+                      </svg>
+                    </Button>
+                  </Tooltip>
+                </div>
               </DrawerHeader>
               <DrawerBody className="pt-16">
                 <FormProvider {...methods}>
@@ -288,6 +305,52 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                     autoSave="off"
                     className="grid grid-cols-2 gap-6"
                   >
+                    {props.lesson?.status === 'ABGESAGT' ? (
+                      <div className="col-span-full flex items-center gap-3">
+                        <HiMiniInformationCircle
+                          className="text-warning"
+                          size={30}
+                        />
+                        <p className="text-orange-dark dark:text-warning">
+                          Hinweis: Dieser Unterricht wurde abgesagt.
+                        </p>
+                      </div>
+                    ) : (
+                      props.lesson?.prev_start &&
+                      props.lesson?.prev_end && (
+                        <div className="col-span-full flex items-center gap-3">
+                          <HiMiniInformationCircle
+                            className="text-warning"
+                            size={40}
+                          />
+                          <p className="text-orange-dark dark:text-warning">
+                            Hinweis: Dieser Unterrichtsplan wurde geändert. Der
+                            ursprüngliche Termin war der{' '}
+                            <span>
+                              {format(
+                                parseISO(
+                                  (props.lesson?.prev_start as any) ||
+                                    props.lesson?.start
+                                ),
+                                "dd.MMM yyyy 'um' HH:mm 'Uhr'",
+                                { locale: de }
+                              )}
+                            </span>{' '}
+                            bis zum{' '}
+                            <span>
+                              {format(
+                                parseISO(
+                                  (props.lesson?.prev_end as any) ||
+                                    props.lesson?.end
+                                ),
+                                "dd.MMM yyyy 'um' HH:mm 'Uhr'",
+                                { locale: de }
+                              )}
+                            </span>
+                          </p>
+                        </div>
+                      )
+                    )}
                     <Controller
                       name="start"
                       control={methods.control}
@@ -372,8 +435,8 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                           <Select
                             className="col-span-full"
                             name="students_id"
-                            description="Hinweis: Die ausgewählten Schüler werden benachrichtigt."
-                            placeholder="Fahrschüler auswählen"
+                            description="Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt."
+                            placeholder="Teilnehmer auswählen"
                             emptyMessage="Kein geeigneter Schüler gefunden."
                             onChange={onChange}
                             defaultSelectedKeys={value}
@@ -385,7 +448,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                             value={value}
                             isLoading={studentQuery.isLoading}
                             onBlur={onBlur}
-                            label="Fahrschüler (optional)"
+                            label="Teilnehmer (optional)"
                             errorMessage={
                               methods.formState.errors.students_id?.message
                             }

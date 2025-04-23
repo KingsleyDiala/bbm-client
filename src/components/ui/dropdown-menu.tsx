@@ -37,6 +37,7 @@ interface IDropdownMenuComponent extends Omit<DropdownProps, 'children'> {
   section: IDropdownSection[];
   selectedKeys?: string[];
   selectionMode?: 'single' | 'multiple';
+  disabledKeys?: string[];
 }
 
 const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
@@ -63,6 +64,7 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
         </Button>
       </DropdownTrigger>
       <DropdownMenu
+        disabledKeys={props.disabledKeys}
         selectedKeys={new Set(props.selectedKeys)}
         selectionMode={props.selectionMode}
         className={`min-w-[300px] ${props.className}`}

@@ -9,22 +9,37 @@ import { getColumns } from '@/app/shared/kursplanner/lesson-list/columns';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
-import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import {
+  LessonStatus,
+  TLesson,
+  TTrainingCourse,
+} from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
-import toISODateFormat from '@/utils/to-iso-date-format';
+import { useModal } from '../../modal-views/use-modal';
+import AlertComponent from '@/components/alert';
+import { useMutation } from 'react-query';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/lesson-list/filter-element'),
   { ssr: false }
 );
-const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-  ssr: false,
-});
+// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+//   ssr: false,
+// });
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: [] },
+  status: {
+    type: 'array',
+    value: [
+      LessonStatus.ABGESAGT,
+      LessonStatus.ABGESCHLOSSEN,
+      LessonStatus.GEPLANT,
+      LessonStatus.VERSCHOBEN,
+    ],
+  },
   students: { type: 'array', value: [] },
 };
 interface LessonTableProps {
@@ -33,6 +48,8 @@ interface LessonTableProps {
 }
 export default function LessonTable(props: LessonTableProps) {
   const [pageSize, setPageSize] = useState(10);
+  const { openModal, closeModal } = useModal();
+  const store = useTrainingCourseStore();
 
   // Filter function
   const applyFilters = (
@@ -100,7 +117,7 @@ export default function LessonTable(props: LessonTableProps) {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
+    // setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -113,43 +130,234 @@ export default function LessonTable(props: LessonTableProps) {
     },
   });
 
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await courseApi.update(id, {
-        deleted_at: toISODateFormat(new Date().toISOString()),
-      });
-      handleDelete(id);
-      toast.success('Kurs gelöscht');
-    } catch (error) {
-      toast.error('Fehler beim Löschen des Kurses');
-      console.error(error);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onDeleteItem = useCallback(
+    async (props: { course_id: string; lesson_id: string }) => {
+      try {
+        const response = await courseApi.update(props.course_id, {
+          lesson: {
+            deleted_at: new Date().toISOString(),
+            id: props.lesson_id,
+          },
+        });
 
-  const onArchiveItem = useCallback(async (id: string) => {
-    try {
-      await courseApi.update(id, {
-        archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'Archiviert',
-      });
-      toast.success('Kurs erfolgreich archiviert');
-    } catch (error) {
-      toast.error('Fehler beim Archivieren des Kurses');
-    }
-  }, []);
+        // Remove from table
+        handleDelete(props.lesson_id);
 
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      await courseApi.update(id, {
-        archived_at: null,
-        status: 'Demnächst',
+        // Update store
+        store.updateCourse(response.data);
+
+        // close prompt
+        closeModal();
+        toast.success('Gelöscht');
+      } catch (error) {
+        toast.error('Fehler beim Löschen');
+        console.error(error);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    []
+  );
+
+  const deleteMutation = useMutation({ mutationFn: onDeleteItem });
+
+  const deletePrompt = useCallback(
+    (props: { course_id: string; lesson_id: string }) => {
+      openModal({
+        view: (
+          <AlertComponent
+            title="Bist du dir absolut sicher?"
+            description={
+              'Dieser Eintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
+            }
+            actionButton={{
+              isLoading: deleteMutation.isLoading,
+              isDisabled: deleteMutation.isLoading,
+              label: 'Fortsetzen',
+              color: 'danger',
+              onClick: () =>
+                deleteMutation.mutateAsync({
+                  course_id: props.course_id,
+                  lesson_id: props.lesson_id,
+                }),
+            }}
+            cancelButton={{
+              label: 'Abbrechen',
+              onClick: () => closeModal(),
+            }}
+          />
+        ),
       });
-      toast.success('Kurs erfolgreich wiederhergestellt');
+    },
+    [deleteMutation.isLoading]
+  );
+
+  const onArchiveItem = async (props: {
+    course_id: string;
+    lesson_id: string;
+  }) => {
+    try {
+      const response = await courseApi.update(props.course_id, {
+        lesson: {
+          id: props.lesson_id,
+          archived_at: new Date().toISOString(),
+          status: LessonStatus.ARCHIVIERT,
+        },
+      });
+
+      // Update record in the store
+      store.updateCourse(response.data);
+
+      // Close dialog modal
+      closeModal();
+
+      toast.success('Erfolgreich archiviert');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Kurses');
+      toast.error('Fehler beim Archivieren');
     }
-  }, []);
+  };
+
+  const archiveMutation = useMutation({ mutationFn: onArchiveItem });
+
+  const archivePrompt = useCallback(
+    (props: { course_id: string; lesson_id: string }) => {
+      openModal({
+        view: (
+          <AlertComponent
+            title="Bist du dir absolut sicher?"
+            description={
+              'Dieser Eintrag wird archiviert und die damit verbundenen Schüler werden benachrichtigt, wenn der Unterricht noch nicht stattgefunden hat. Möchtest du den Vorgang fortsetzen?'
+            }
+            actionButton={{
+              isLoading: archiveMutation.isLoading,
+              isDisabled: archiveMutation.isLoading,
+              label: 'Fortsetzen',
+              onClick: () =>
+                archiveMutation.mutateAsync({
+                  course_id: props.course_id,
+                  lesson_id: props.lesson_id,
+                }),
+            }}
+            cancelButton={{
+              label: 'Abbrechen',
+              onClick: () => closeModal(),
+            }}
+          />
+        ),
+      });
+    },
+    [archiveMutation.isLoading]
+  );
+
+  const onRestoreItem = useCallback(
+    async (props: { course_id: string; lesson_id: string }) => {
+      try {
+        const response = await courseApi.update(props.course_id, {
+          lesson: {
+            archived_at: null,
+            status: LessonStatus.GEPLANT,
+            id: props.lesson_id,
+          },
+        });
+
+        // Update record in the store
+        store.updateCourse(response.data);
+
+        // Close dialog modal
+        closeModal();
+        toast.success('Erfolgreich wiederhergestellt');
+      } catch (error) {
+        toast.error('Fehler beim Wiederherstellen');
+      }
+    },
+    []
+  );
+
+  const restoreMutation = useMutation({ mutationFn: onRestoreItem });
+
+  const restorePrompt = useCallback(
+    (props: { course_id: string; lesson_id: string }) => {
+      openModal({
+        view: (
+          <AlertComponent
+            title="Bist du dir absolut sicher?"
+            description={
+              'Dieser Eintrag wird wiederhergestellt. Möchtest du den Vorgang fortsetzen?'
+            }
+            actionButton={{
+              isLoading: restoreMutation.isLoading,
+              isDisabled: restoreMutation.isLoading,
+              label: 'Fortsetzen',
+              onClick: () =>
+                restoreMutation.mutateAsync({
+                  course_id: props.course_id,
+                  lesson_id: props.lesson_id,
+                }),
+            }}
+            cancelButton={{
+              label: 'Abbrechen',
+              onClick: () => closeModal(),
+            }}
+          />
+        ),
+      });
+    },
+    []
+  );
+
+  const onCancelItem = useCallback(
+    async (props: { course_id: string; lesson_id: string }) => {
+      try {
+        const response = await courseApi.update(props.course_id, {
+          lesson: {
+            status: LessonStatus.ABGESAGT,
+            id: props.lesson_id,
+          },
+        });
+
+        // Update record in the store
+        store.updateCourse(response.data);
+
+        // Close dialog modal
+        closeModal();
+        toast.success('Erfolgreich aktualisiert');
+      } catch (error) {
+        toast.error('Fehler beim Aktualisieren');
+      }
+    },
+    []
+  );
+
+  const cancelMutation = useMutation({ mutationFn: onCancelItem });
+
+  const cancelPrompt = useCallback(
+    (props: { course_id: string; lesson_id: string }) => {
+      openModal({
+        view: (
+          <AlertComponent
+            title="Bist du dir sicher?"
+            description={
+              'Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?'
+            }
+            actionButton={{
+              isLoading: cancelMutation.isLoading,
+              isDisabled: cancelMutation.isLoading,
+              label: 'Fortsetzen',
+              onClick: () =>
+                cancelMutation.mutateAsync({
+                  course_id: props.course_id,
+                  lesson_id: props.lesson_id,
+                }),
+            }}
+            cancelButton={{
+              label: 'Abbrechen',
+              onClick: () => closeModal(),
+            }}
+          />
+        ),
+      });
+    },
+    []
+  );
 
   const columns = React.useMemo(
     () =>
@@ -158,11 +366,12 @@ export default function LessonTable(props: LessonTableProps) {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: deletePrompt,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onRestoreItem,
+        onArchiveItem: archivePrompt,
+        onRestoreItem: restorePrompt,
+        onCancelItem: cancelPrompt,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -190,7 +399,7 @@ export default function LessonTable(props: LessonTableProps) {
         data={tableData}
         isLoading={isLoading}
         showLoadingText={true}
-        scroll={{ x: minColumnWidth }}
+        scroll={{ x: minColumnWidth, y: 600 }}
         // @ts-ignore
         columns={visibleColumns}
         paginatorOptions={{
@@ -208,13 +417,12 @@ export default function LessonTable(props: LessonTableProps) {
           onSearchChange: (event) => {
             handleSearch(event.target.value);
           },
-          showSearchOnTheRight: true,
           hasSearched: isFiltered,
           columns,
           checkedColumns,
           setCheckedColumns,
           hideColumToggle: true,
-          mediumScreen: '200px',
+          mediumScreen: '100px',
         }}
         filterElement={
           <FilterElement
@@ -225,15 +433,15 @@ export default function LessonTable(props: LessonTableProps) {
             handleReset={handleReset}
           />
         }
-        tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              handleDelete(ids);
-            }}
-          ></TableFooter>
-        }
+        // tableFooter={
+        //   <TableFooter
+        //     checkedItems={selectedRowKeys}
+        //     handleDelete={(ids: string[]) => {
+        //       setSelectedRowKeys([]);
+        //       handleDelete(ids);
+        //     }}
+        //   ></TableFooter>
+        // }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />
     </>

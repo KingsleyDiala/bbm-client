@@ -21,9 +21,9 @@ const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
   { ssr: false }
 );
-const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-  ssr: false,
-});
+// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+//   ssr: false,
+// });
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
@@ -114,7 +114,7 @@ export default function CourseTable() {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
+    // setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -177,6 +177,7 @@ export default function CourseTable() {
           closeModal={closeModal}
         />
       ),
+      scrollBehavior: 'inside',
       hideCloseButton: false,
       header: <div></div>,
       footer: <div></div>,
@@ -259,15 +260,15 @@ export default function CourseTable() {
             handleReset={handleReset}
           />
         }
-        tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              handleDelete(ids);
-            }}
-          ></TableFooter>
-        }
+        // tableFooter={
+        //   <TableFooter
+        //     checkedItems={selectedRowKeys}
+        //     handleDelete={(ids: string[]) => {
+        //       setSelectedRowKeys([]);
+        //       handleDelete(ids);
+        //     }}
+        //   ></TableFooter>
+        // }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0 "
       />
     </>

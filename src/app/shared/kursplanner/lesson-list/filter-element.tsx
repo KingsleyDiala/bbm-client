@@ -72,6 +72,18 @@ export const statusOptions = [
       </div>
     ),
   },
+  {
+    value: LessonStatus.ARCHIVIERT,
+    name: LessonStatus.ARCHIVIERT,
+    label: (
+      <div className="flex items-center">
+        <Badge color="DEFAULT" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">
+          {LessonStatus.ARCHIVIERT}
+        </Text>
+      </div>
+    ),
+  },
 ];
 
 type FilterElementProps = {
