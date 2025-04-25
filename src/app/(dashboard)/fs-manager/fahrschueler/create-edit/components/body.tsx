@@ -26,8 +26,9 @@ import useBenefactorStore from 'store/fs-manager/benefactors';
 import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
+import { TStudent } from 'store/fs-manager/types';
 
-const CreateStudentBody = () => {
+const CreateStudentBody = (props: { student?: TStudent }) => {
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const paymentMethodStore = usePaymentMethodStore();
@@ -97,8 +98,12 @@ const CreateStudentBody = () => {
   // Loading handling
   if (isLoading) {
     return (
-      <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center">
-        <LoadingSpinner />
+      <div className="relative flex h-[calc(100%-160px)] w-full flex-col items-center justify-center gap-4">
+        <LoadingSpinner
+          height={50}
+          width={50}
+          label="Daten werden geladen..."
+        />
       </div>
     );
   }
@@ -121,10 +126,11 @@ const CreateStudentBody = () => {
             data.priceLists &&
             data.tuvs && (
               <TrainingInfoSection
+                student={props.student}
                 priceList={data.priceLists}
                 courses={data.courses}
                 className="pt-9"
-                classes={data.classes.filter((x) => x.is_active)}
+                classes={data.classes}
                 branches={data.branches.filter((x) => x.is_active)}
                 instructors={data.instructors}
                 paymentMethods={data.paymentMethods}

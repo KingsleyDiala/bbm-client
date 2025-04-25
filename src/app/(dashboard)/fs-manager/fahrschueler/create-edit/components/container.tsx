@@ -43,7 +43,8 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { StudentDetailsView } from '../../details';
 import { cleanObject } from '@/utils/clean-object';
 import { isAxiosError } from 'axios';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import AlertComponent from '@/components/alert';
 
 // View component Props
 interface IView {
@@ -57,8 +58,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
   const { openModal, closeModal } = useCustomModal();
+  const { openModal: dialogModal, closeModal: closeDialogModal } = useModal();
   const pathname = usePathname();
-  const { showDialog } = useAlertDialog();
 
   // Instantiate sores
   const studentStore = useStudentStore();
@@ -133,14 +134,18 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
       } catch (error) {
         if (isAxiosError(error)) {
           if (error.status === 404) {
-            showDialog({
-              title: 'Nicht gefunden!',
-              action: {
-                text: 'Schließen',
-                onClick: () => null,
-              },
-              type: 'warning',
-              description: error.response?.data.message,
+            dialogModal({
+              view: (
+                <AlertComponent
+                  title="Nicht gefunden!"
+                  description={error.response?.data.message ?? ''}
+                  cancelButton={{
+                    label: 'Schließen',
+                    onClick: () => closeDialogModal(),
+                    variant: 'solid',
+                  }}
+                />
+              ),
             });
           } else {
             sonner.error('Konflikt in der Datenbank', {
@@ -305,7 +310,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
                   : 'Schüler anmelden'
               }
             />
-            <CreateStudentBody />
+            <CreateStudentBody student={student} />
             <StudentCreateFooter onClose={onClose} isLoading={isLoading} />
           </form>
         </FormProvider>

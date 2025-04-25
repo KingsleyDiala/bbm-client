@@ -16,6 +16,7 @@ import UploadIcon from '@/components/shape/upload';
 import { FieldError } from '@/components/ui/field-error';
 import { endsWith } from 'lodash';
 import imageApi from '@/data/api/fs-manager/upload-api';
+import { Spinner } from '@heroui/react';
 
 interface UploadZoneProps {
   label?: string;
@@ -363,51 +364,13 @@ function MediaCaption({ name, size }: { name: string; size: number }) {
 interface LoadingSpinnerProps {
   width?: number;
   height?: number;
+  label?: string;
 }
 export function LoadingSpinner(props: LoadingSpinnerProps) {
   return (
-    <svg
-      width={props.width ?? '38'}
-      height={props.height ?? '38'}
-      viewBox="0 0 38 38"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <linearGradient x1="8.042%" y1="0%" x2="65.682%" y2="23.865%" id="a">
-          <stop stopColor="#fff" stopOpacity="0" offset="0%" />
-          <stop stopColor="#fff" stopOpacity=".631" offset="63.146%" />
-          <stop stopColor="#fff" offset="100%" />
-        </linearGradient>
-      </defs>
-      <g fill="none" fillRule="evenodd">
-        <g transform="translate(1 1)">
-          <path
-            d="M36 18c0-9.94-8.06-18-18-18"
-            id="Oval-2"
-            stroke="url(#a)"
-            strokeWidth="2"
-          >
-            <animateTransform
-              attributeName="transform"
-              type="rotate"
-              from="0 18 18"
-              to="360 18 18"
-              dur="0.9s"
-              repeatCount="indefinite"
-            />
-          </path>
-          <circle fill="#fff" cx="36" cy="18" r="1">
-            <animateTransform
-              attributeName="transform"
-              type="rotate"
-              from="0 18 18"
-              to="360 18 18"
-              dur="0.9s"
-              repeatCount="indefinite"
-            />
-          </circle>
-        </g>
-      </g>
-    </svg>
+    <div className="flex flex-col items-center justify-center gap-4">
+      <Spinner classNames={{ label: 'text-foreground mt-4' }} size="lg" />
+      {props.label && <p>{props.label}</p>}
+    </div>
   );
 }
