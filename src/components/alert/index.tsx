@@ -48,7 +48,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
     }
   }, [isLoading]);
   return (
-    <div className="p-7">
+    <div className="rounded-xl p-7 dark:bg-gray-0">
       {/* HEADER */}
       {props.title && (
         <div className="w-full pb-3 pt-2">
