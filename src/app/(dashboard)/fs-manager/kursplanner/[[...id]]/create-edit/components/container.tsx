@@ -19,6 +19,9 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import compareObjects from '@/utils/compare-objects';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import { isAxiosError } from 'axios';
+import AlertComponent from '@/components/alert';
 
 interface ContainerProps {
   course?: TTrainingCourse | undefined | null;
@@ -33,6 +36,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const { openModal, closeModal } = useModal();
 
   // Instantiate functions
   const router = useRouter();
@@ -59,7 +63,25 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         router.push(routes.fsManager.kursplanner.index);
       }
     } catch (error) {
-      console.error(error);
+      if (isAxiosError(error)) {
+        if (error.status === 409) {
+          openModal({
+            view: (
+              <AlertComponent
+                cancelButton={{
+                  onClick: () => closeModal(),
+                  label: 'schließen',
+                  variant: 'solid',
+                }}
+                description={error.response?.data.message ?? ''}
+                title={error.response?.data.title ?? 'Datenbankkonflikt.'}
+              />
+            ),
+          });
+        }
+      } else {
+        toast.error('Fehler beim Speichern von Änderungen');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -85,6 +107,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         setError,
         clearErrors,
         watch,
+        getValues,
         formState: { errors, isSubmitting, isDirty, isValid },
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
@@ -100,10 +123,11 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
               setError={setError}
               clearErrors={clearErrors}
               watch={watch}
+              getValues={getValues}
             />
             <ModalFooter
               isLoading={isLoading || isSubmitting}
-              isDisabled={isDisabled}
+              isDisabled={!isDisabled}
             />
           </>
         );

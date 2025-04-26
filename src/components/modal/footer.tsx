@@ -28,13 +28,13 @@ const ModalFooter: React.FC<FooterProps> = ({
         <Button
           className={cn(
             `w-auto ${
-              !isDisabled
+              isDisabled
                 ? 'bg-primary-lighter dark:bg-primary-light'
                 : 'bg-primary'
-            } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
+            } ${!isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
           )}
           isLoading={isLoading}
-          disabled={!isDisabled}
+          disabled={isDisabled}
           type="submit"
         >
           {props.actionBtnLabel ? props.actionBtnLabel : 'Speichern'}

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import {
   Controller,
   UseFormClearErrors,
+  UseFormGetValues,
   UseFormSetError,
   UseFormWatch,
 } from 'react-hook-form';
@@ -11,8 +12,6 @@ import { DatePicker } from '@/components/ui/datepicker';
 import { Checkbox } from '@/components/ui/checkbox';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
-import { Textarea } from 'rizzui';
-import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 
@@ -23,6 +22,11 @@ const SelectDropdown = dynamic(
     loading: () => <SelectLoader />,
   }
 );
+
+const TextEditor = dynamic(() => import('@/components/ui/quill-editor'), {
+  ssr: false,
+  loading: () => <QuillLoader />,
+});
 
 // Internationalization
 import de from 'date-fns/locale/de';
@@ -37,6 +41,10 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import QuantityInput from '@/components/ui/quantity-input';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassStore from 'store/fs-manager/class-store';
+import Select from '@/components/ui/select-dropdown';
+import useStudentStore from 'store/fs-manager/students';
+import studentApi from '@/data/api/fs-manager/students-api';
+import QuillLoader from '@/components/loader/quill-loader';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -47,6 +55,7 @@ interface BodyProps {
   errors: any;
   watch: UseFormWatch<{
     classes: string[];
+    students?: string[];
     name: string;
     start_date: string | Date;
     end_date: string | Date;
@@ -55,6 +64,18 @@ interface BodyProps {
     overbooking?: boolean | undefined;
     bookable_online?: boolean | undefined;
     branch_id: string;
+  }>;
+  getValues: UseFormGetValues<{
+    name: string;
+    branch_id: string;
+    start_date: string | Date;
+    end_date: string | Date;
+    classes: string[];
+    description?: string | undefined;
+    max_participants?: number | undefined;
+    overbooking?: boolean | undefined;
+    bookable_online?: boolean | undefined;
+    students?: string[];
   }>;
   setError: UseFormSetError<addCourseInput>;
   clearErrors: UseFormClearErrors<addCourseInput>;
@@ -67,48 +88,35 @@ const Body: React.FC<BodyProps> = ({
   setError,
   clearErrors,
   watch,
+  getValues,
 }) => {
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
-  const [classOptions, setClassOptions] = React.useState<SelectOption[]>([]);
-  const [branchOptions, setBranchOptions] = React.useState<SelectOption[]>([]);
+
+  // Instantiate store
   const branchStore = useBranchStore();
   const classStore = useClassStore();
+  const studentsStore = useStudentStore();
 
-  const apiRequest = useQuery(['branch', 'classes'], {
+  const selectedClasses: string[] = getValues('classes');
+
+  const apiRequest = useQuery(['branch', 'classes', 'students'], {
     queryFn: async () => {
       return {
-        branches: branchStore.branches.length
-          ? branchStore.branches
-          : (await branchApi.getAll()).data,
-        classes: classStore.classes.length
-          ? classStore.classes
-          : (await classApi.getAll()).data,
+        branches: (await branchApi.getAll()).data,
+        classes: (await classApi.getAll()).data,
+        students: (await studentApi.getAll()).data,
       };
     },
+    enabled:
+      !studentsStore.students.length ||
+      !branchStore.branches.length ||
+      !classStore.classes.length,
     onSuccess: (data) => {
       branchStore.setBranches(data.branches);
       classStore.setClasses(data.classes);
-
-      // Set class options
-      setClassOptions(
-        getSelectOptions(
-          data.classes.filter((x) => x.is_active),
-          'name',
-          'id',
-          'category'
-        )
-      );
-
-      // Set branch option
-      setBranchOptions(
-        getSelectOptions(
-          data.branches.filter((x) => x.is_active),
-          'name',
-          'id'
-        )
-      );
+      studentsStore.setStudents(data.students);
     },
     onError: () => {
       toast.error(
@@ -133,11 +141,55 @@ const Body: React.FC<BodyProps> = ({
     }
   }, [endDate]);
 
+  const studentOptions = React.useMemo(() => {
+    if (selectedClasses && selectedClasses.length) {
+      const filteredStudents = studentsStore.students.filter((student) =>
+        student.classes.some((x) => selectedClasses.includes(x.id))
+      );
+      return filteredStudents.map((student) => ({
+        name: `${student.first_name} ${student.last_name}`,
+        id: student.id,
+        value: student.id,
+        email: student.email,
+        url: student.image?.url as string,
+        key: student.id,
+      }));
+    } else {
+      return studentsStore.students
+        ? studentsStore.students.map((student) => ({
+            name: `${student.first_name} ${student.last_name}`,
+            id: student.id,
+            value: student.id,
+            email: student.email,
+            url: student.image?.url as string,
+            key: student.id,
+          }))
+        : [];
+    }
+  }, [studentsStore.students, selectedClasses]);
+
+  const classOptions = React.useMemo(() => {
+    return getSelectOptions(
+      classStore.classes.filter((x) => x.is_active),
+      'name',
+      'id',
+      'category'
+    );
+  }, [classStore.classes]);
+
+  const branchOptions = React.useMemo(() => {
+    return getSelectOptions(
+      branchStore.branches.filter((x) => x.is_active),
+      'name',
+      'id'
+    );
+  }, [branchStore.branches]);
+
   // Render loading spinner if data is still loading
   if (apiRequest.isLoading) {
     return (
       <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
-        <LoadingSpinner />
+        <LoadingSpinner label="Daten werden geladen..." />
       </div>
     );
   }
@@ -165,7 +217,7 @@ const Body: React.FC<BodyProps> = ({
           error={errors?.name?.message}
           className="col-span-full"
         />
-        {branchOptions.length > 0 ? (
+        {
           <Controller
             control={control}
             name="branch_id"
@@ -177,6 +229,7 @@ const Body: React.FC<BodyProps> = ({
                 returnType="string"
                 options={branchOptions}
                 selectedKeys={value}
+                isLoading={apiRequest.isLoading || apiRequest.isFetching}
                 value={value}
                 onBlur={onBlur}
                 onChange={onChange}
@@ -185,11 +238,9 @@ const Body: React.FC<BodyProps> = ({
               />
             )}
           />
-        ) : (
-          <SelectLoader label="Filiale" />
-        )}
+        }
 
-        {classOptions.length > 0 ? (
+        {
           <Controller
             control={control}
             name="classes"
@@ -200,6 +251,7 @@ const Body: React.FC<BodyProps> = ({
                 placeholder="Klassen auswählen"
                 options={classOptions}
                 selectedKeys={value}
+                isLoading={apiRequest.isLoading || apiRequest.isFetching}
                 withCheckBox
                 withChips
                 value={value}
@@ -211,9 +263,7 @@ const Body: React.FC<BodyProps> = ({
               />
             )}
           />
-        ) : (
-          <SelectLoader label="Klassen" />
-        )}
+        }
 
         <Controller
           name="start_date"
@@ -228,9 +278,8 @@ const Body: React.FC<BodyProps> = ({
                 onChange(date);
               }}
               onBlur={onBlur}
-              dateFormat="d MMMM yyyy, h:mm aa"
+              dateFormat="d MMMM yyyy"
               placeholderText="Datum und Uhrzeit wählen"
-              showTimeSelect
               inputProps={{
                 label: 'Startdatum *',
                 error: errors?.start_date?.message,
@@ -257,9 +306,8 @@ const Body: React.FC<BodyProps> = ({
                 onChange(date);
               }}
               disabled={!watch('start_date')}
-              dateFormat="d MMMM yyyy, h:mm aa"
+              dateFormat="d MMMM yyyy"
               placeholderText="Datum und Uhrzeit wählen"
-              showTimeSelect
               inputProps={{
                 label: 'Enddatum *',
                 error: errors?.end_date?.message,
@@ -285,15 +333,50 @@ const Body: React.FC<BodyProps> = ({
             );
           }}
         />
-        <Textarea
-          maxLength={500}
-          autoComplete="off"
-          label="Beschreibung"
-          labelClassName="text-sm font-medium text-gray-900"
-          placeholder="Kursbeschreibung"
-          {...register('description')}
-          error={errors?.description?.message}
-          className="col-span-full"
+
+        <Controller
+          name="students"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => {
+            return (
+              <Select
+                name="students"
+                description="Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt."
+                placeholder="Teilnehmer auswählen"
+                emptyMessage="Kein geeigneter Schüler gefunden."
+                onChange={onChange}
+                defaultSelectedKeys={value}
+                options={studentOptions}
+                userSelect
+                withCheckBox
+                selectionMode="multiple"
+                withChips
+                value={value}
+                isLoading={apiRequest.isLoading || apiRequest.isFetching}
+                onBlur={onBlur}
+                label="Teilnehmer (optional)"
+                errorMessage={errors.students?.message}
+              />
+            );
+          }}
+        />
+
+        <Controller
+          name="description"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => {
+            return (
+              <TextEditor
+                label="Notiz (optional)"
+                onChange={onChange}
+                value={value}
+                onBlur={onBlur}
+                error={errors?.description?.message}
+                className="col-span-full [&_.ql-editor]:min-h-[100px]"
+                labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+              />
+            );
+          }}
         />
 
         <Controller

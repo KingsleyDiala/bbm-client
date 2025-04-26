@@ -131,7 +131,7 @@ export const getColumns = ({
     width: 200,
     render: (value: Date, row: TTrainingCourse) => (
       <div className={`${row.archived_at && 'opacity-40'}`}>
-        <DateCell date={value} />
+        <DateCell hideTime date={value} />
       </div>
     ),
   },
@@ -151,7 +151,7 @@ export const getColumns = ({
     width: 200,
     render: (value: Date, row: TTrainingCourse) => (
       <div className={`${row.archived_at && 'opacity-40'}`}>
-        <DateCell date={value} />
+        <DateCell hideTime date={value} />
       </div>
     ),
   },

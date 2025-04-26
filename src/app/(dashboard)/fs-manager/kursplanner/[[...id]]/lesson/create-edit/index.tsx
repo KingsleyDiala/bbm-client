@@ -43,6 +43,9 @@ import { format, parseISO } from 'date-fns';
 import compareObjects from '@/utils/compare-objects';
 import { HiMiniInformationCircle } from 'react-icons/hi2';
 import { de } from 'date-fns/locale';
+import { isAxiosError } from 'axios';
+import AlertComponent from '@/components/alert';
+import { useModal } from '@/app/shared/modal-views/use-modal';
 
 interface CreateUpdateLessonDrawerProps {
   course: TTrainingCourse;
@@ -56,6 +59,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure({
     isOpen: props.isOpen,
   });
+  const { openModal, closeModal } = useModal();
   const instructorStore = useInstructorStore();
   const courseStore = useTrainingCourseStore();
   const studentsStore = useStudentStore();
@@ -110,9 +114,29 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
 
         onClose();
       } catch (error) {
-        toast.error(
-          'Fehler beim Aktualisieren der Unterrichtsstunde. Versuch es noch einmal.'
-        );
+        if (isAxiosError(error)) {
+          if (error.status === 409) {
+            openModal({
+              view: (
+                <AlertComponent
+                  cancelButton={{
+                    onClick: () => closeModal(),
+                    label: 'schließen',
+                    variant: 'solid',
+                    color: 'primary',
+                  }}
+                  description={error.response?.data.message ?? ''}
+                  title={
+                    error.response?.data.details.title || 'Datenbankkonflikt.'
+                  }
+                />
+              ),
+            });
+          }
+        } else
+          toast.error(
+            'Fehler beim Aktualisieren der Unterrichtsstunde. Versuch es noch einmal.'
+          );
       }
     } else {
       try {
@@ -137,9 +161,29 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
 
         onClose();
       } catch (error) {
-        toast.error(
-          'Fehler beim Erstellen der Unterrichtsstunde. Versuch es noch einmal.'
-        );
+        if (isAxiosError(error)) {
+          if (error.status === 409) {
+            openModal({
+              view: (
+                <AlertComponent
+                  cancelButton={{
+                    onClick: () => closeModal(),
+                    label: 'schließen',
+                    variant: 'solid',
+                    color: 'primary',
+                  }}
+                  description={error.response?.data.message ?? ''}
+                  title={
+                    error.response?.data.details.title || 'Datenbankkonflikt.'
+                  }
+                />
+              ),
+            });
+          }
+        } else
+          toast.error(
+            'Fehler beim Erstellen der Unterrichtsstunde. Versuch es noch einmal.'
+          );
       }
     }
   };
@@ -243,6 +287,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
         isOpen={isOpen}
         scrollBehavior="inside"
         isKeyboardDismissDisabled
+        isDismissable={false}
         onOpenChange={(e) => {
           onOpenChange();
           if (!e) methods.reset();
@@ -373,7 +418,12 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                             scrollableMonthYearDropdown
                             yearDropdownItemNumber={40}
                             error={methods.formState.errors.start?.message}
-                            maxDate={methods.getValues('end')}
+                            {...(props.course.start_date && {
+                              minDate: parseISO(props.course.start_date),
+                            })}
+                            {...(methods.getValues('end') && {
+                              maxDate: methods.getValues('end'),
+                            })}
                           />
                         );
                       }}
@@ -398,7 +448,12 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                             scrollableMonthYearDropdown
                             yearDropdownItemNumber={40}
                             error={methods.formState.errors.end?.message}
-                            minDate={methods.getValues('start')}
+                            {...(props.course.end_date && {
+                              maxDate: parseISO(props.course.end_date),
+                            })}
+                            {...(methods.getValues('start') && {
+                              minDate: methods.getValues('start'),
+                            })}
                           />
                         );
                       }}
@@ -503,6 +558,13 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                 </FormProvider>
               </DrawerBody>
               <DrawerFooter className="flex w-full items-center gap-3">
+                <Button
+                  className="w-full"
+                  onClick={() => onClose()}
+                  variant="outline"
+                >
+                  Abbrechen
+                </Button>
                 <Button
                   disabled={
                     !methods.formState.isValid || !methods.formState.isDirty
