@@ -74,7 +74,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
                   variant: 'solid',
                 }}
                 description={error.response?.data.message ?? ''}
-                title="Datenbankkonflikt."
+                title={error.response?.data.title ?? 'Datenbankkonflikt.'}
               />
             ),
           });
