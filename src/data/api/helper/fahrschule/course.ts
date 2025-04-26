@@ -63,10 +63,10 @@ export type TTrainingCourse = {
   id: string;
   name: string;
   description?: string;
-  start_date: Date;
+  start_date: string;
   branch?: TBranch;
   branch_id: string;
-  end_date: Date;
+  end_date: string;
   max_participants: number;
   overbooking: boolean;
   instructor?: TInstructor;
