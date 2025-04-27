@@ -14,6 +14,7 @@ import SelectsSection from './components/selects-section';
 import { useQuery } from 'react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import toast from 'react-hot-toast';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 const CreateUpdateClassModalView = dynamic(
   () => import('./modal/classes/create-update-classes')
@@ -100,7 +101,11 @@ export default function ClassesView() {
       </HorizontalFormBlockWrapper>
 
       <div className={'border-b border-dashed border-gray-300 py-10 '}>
-        <SelectsSection />
+        {classes.isLoading ? (
+          <LoadingSpinner label="Daten laden..." />
+        ) : (
+          <SelectsSection />
+        )}
       </div>
 
       <HorizontalFormBlockWrapper

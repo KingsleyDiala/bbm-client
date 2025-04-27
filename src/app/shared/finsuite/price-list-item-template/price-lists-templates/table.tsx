@@ -15,17 +15,33 @@ import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
-import { useCustomModal as useModal } from '../../modal-views/use-custom-modal';
-import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
-import { useQueryClient } from 'react-query';
+import { useCustomModal as useModal } from '../../../modal-views/use-custom-modal';
+import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
+import { useQuery, useQueryClient } from 'react-query';
 
-const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
+const PriceListTable = ({ className }: { className?: string }) => {
   const router = useRouter();
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
   const { openModal, closeModal } = useModal();
   const queryClient = useQueryClient();
+
+  // Fetch priceList
+  const priceListsQuery = useQuery('price-lists', priceListApi.getAll, {
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 2 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+
+    // Callbacks for success, error, and settled states
+    onSuccess: (data) => store.setPriceLists(data.data),
+    onError: () => toast.error(`Daten konnten nicht geladen werden`),
+  });
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -161,7 +177,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   return (
     <div className={className}>
       <ControlledTable
-        isLoading={isLoading || store.isLoading}
+        isLoading={isLoading || priceListsQuery.isLoading}
         data={tableData}
         scroll={{ x: minWidth, y: 400 }}
         // @ts-ignore

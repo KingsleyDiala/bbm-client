@@ -34,7 +34,7 @@ const QuantityInput = dynamic(() => import('@/components/ui/quantity-input'), {
   loading: () => <SelectLoader />,
 });
 
-export default function SelectFields() {
+export default function SelectFields(props: { student?: TStudent }) {
   const { fetchInstructors } = useFetchInstructors();
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
     []
@@ -60,8 +60,8 @@ export default function SelectFields() {
   const { data: instructor } = fetchInstructors(selectedInstructor);
 
   const studentId = React.useMemo(() => {
-    return params?.id?.[0];
-  }, [params]);
+    return props.student?.id ?? params?.id?.[0];
+  }, [params, props.student]);
 
   // Query function to fetch instructors for given time range
   useQuery({
@@ -142,16 +142,18 @@ export default function SelectFields() {
   const instructorOptions = React.useMemo(() => {
     const student = store.getStudent(studentId) as TStudent;
     // Return all instructors as options
-    return student?.driving_instructors?.map((instructor) => ({
-      name: `${instructor.first_name} ${instructor.last_name}`,
-      label: `${instructor.first_name} ${instructor.last_name}`,
-      value: instructor.id,
-      id: instructor.id,
-      key: instructor.id,
-      avatar: instructor.image?.url ?? '',
-      email: instructor.email,
-    }));
-  }, [store.students, selectedEnd, selectedStart]);
+    return student?.driving_instructors
+      ? student?.driving_instructors?.map((instructor) => ({
+          name: `${instructor.first_name} ${instructor.last_name}`,
+          label: `${instructor.first_name} ${instructor.last_name}`,
+          value: instructor.id,
+          id: instructor.id,
+          key: instructor.id,
+          avatar: instructor.image?.url ?? '',
+          email: instructor.email,
+        }))
+      : [];
+  }, [store.students, selectedEnd, selectedStart, studentId]);
 
   // Training type options
   const trainingTypeOptions = React.useMemo(() => {

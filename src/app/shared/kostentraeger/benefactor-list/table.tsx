@@ -13,6 +13,7 @@ import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
+import { useQuery } from 'react-query';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -31,8 +32,15 @@ const filterState: IFilterState = {
 };
 
 export default function CourseTable() {
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
   const store = useBenefactorStore();
+
+  const benefactorQuery = useQuery('benefactors', benefactorApi.getAll, {
+    onSuccess: (data) => store.setBenefactors(data.data),
+    onError: () => toast.error('Fehler beim Abrufen von Daten.'),
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
 
   // Filter function
   const applyFilters = (
@@ -256,7 +264,7 @@ export default function CourseTable() {
         scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || benefactorQuery.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}

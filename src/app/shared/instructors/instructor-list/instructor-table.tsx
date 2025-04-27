@@ -9,7 +9,6 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/instructors/instructor-list/columns';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { type TInstructor } from 'store/fs-manager/types';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
@@ -22,6 +21,7 @@ import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
+import { useQuery } from 'react-query';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -36,17 +36,16 @@ export default function InstructorTable() {
   // Initialize the get values from store
   const store = useInstructorStore();
   const instructors = store.instructors;
-  const loading = store.isInstructorLoading;
   const error = store.instructorError;
 
-  if (loading) {
-    return (
-      <div className="flex h-[80%] w-full items-center justify-center gap-5">
-        <LoadingSpinner />
-        <p>Lädt...</p>
-      </div>
-    );
-  }
+  const instructorQuery = useQuery('instructors', {
+    queryFn: () => instructorApi.getAll(),
+    onSuccess: (data) => store.setInstructor(data.data),
+    retry: 3,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+  });
 
   if (error) {
     return (
@@ -55,12 +54,20 @@ export default function InstructorTable() {
           image={<EmptyProductBoxIcon />}
           text="Error fetching instructors."
         />
-        ;
       </div>
     );
   }
 
-  return <>{instructors && <InstructorsList instructors={instructors} />}</>;
+  return (
+    <>
+      {instructors && (
+        <InstructorsList
+          isLoading={instructorQuery.isLoading}
+          instructors={instructors}
+        />
+      )}
+    </>
+  );
 }
 
 type DateRange = [Date | null, Date | null];
@@ -99,9 +106,13 @@ const filterState: IFilterState = {
 
 interface IInstructorsList {
   instructors: TInstructor[];
+  isLoading: boolean;
 }
 
-const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
+const InstructorsList: React.FC<IInstructorsList> = ({
+  instructors,
+  ...props
+}) => {
   const store = useInstructorStore();
   const { openModal, closeModal } = useCustomModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
@@ -402,7 +413,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}

@@ -22,20 +22,24 @@ import SimpleBar from 'simplebar-react';
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import cn from '@/utils/class-names';
-import { TTrainingAppointment } from 'store/fs-manager/types';
+import { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
 import { format, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { toast as sonner } from 'sonner';
 
-interface ViewProps {}
-const DriveView: React.FC<ViewProps> = () => {
+interface ViewProps {
+  closeModal?: VoidFunction;
+  student?: TStudent;
+}
+const DriveView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const params = useParams();
   const navigate = useRouter();
   const refetchAppointments = useInvalidateQuery(['students']);
   const studentStore = useStudentStore();
+  const id = props.student?.id ?? params?.id?.[0];
 
-  const student = useStudentStore().getStudent(params?.id?.[0]);
+  const student = useStudentStore().getStudent(id);
 
   const methods = useForm<addTestInput>({
     mode: 'all',
@@ -60,7 +64,7 @@ const DriveView: React.FC<ViewProps> = () => {
         units: data.units,
         vehicle: data.vehicle,
         instructor: data.instructor,
-        student: params.id[0],
+        student: id,
         email_invoice: data.email_invoice,
         class: student?.classes?.[0].id as string, // TODO: Fix this in the instance where student has multiple class
       };
@@ -75,7 +79,7 @@ const DriveView: React.FC<ViewProps> = () => {
       // Display success message
       toast.success('Erfolgreich gebucht');
       // Push to details view
-      navigate.push(routes.fsManager.fahrschueler.details(params.id[0]));
+      navigate.push(routes.fsManager.fahrschueler.details(id));
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
         const appointment: TTrainingAppointment = error.response?.data;
@@ -110,14 +114,16 @@ const DriveView: React.FC<ViewProps> = () => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 bg-gray-50 dark:bg-gray-100">
+        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-50">
           {/* Header */}
           <div className="flex w-full items-center justify-end p-6 pb-0">
             <Button
               className="dark:text-primary-900"
               title="Abbrechen"
               variant="text"
-              onClick={safeBack}
+              onClick={() =>
+                props.closeModal ? props.closeModal() : safeBack()
+              }
             >
               <LiaTimesSolid className="cursor-pointer text-[1.6rem] text-gray-900" />
             </Button>
@@ -132,13 +138,19 @@ const DriveView: React.FC<ViewProps> = () => {
                 Tage werden durchgestrichen.
               </p>
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
-                <SelectFields />
+                <SelectFields student={props.student} />
               </div>
             </div>
           </SimpleBar>
           {/* Footer */}
           <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6">
-            <Button title="Abbrechen" variant="flat" onClick={safeBack}>
+            <Button
+              title="Abbrechen"
+              variant="flat"
+              onClick={() =>
+                props.closeModal ? props.closeModal() : safeBack()
+              }
+            >
               Abbrechen
             </Button>
             <Button

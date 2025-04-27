@@ -13,20 +13,18 @@ import toast from 'react-hot-toast';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import SwitchComponent from '@/components/ui/switch-component';
 import { EmptyProductBoxIcon } from 'rizzui';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
   const data = store.paymentMethods;
 
   // Fetch payment methods
-  const paymentMethods = useQuery('paymentMethods', paymentMethodApi.getAll, {
-    onSuccess: (data) => {
-      store.setPaymentMethods(data.data);
-    },
-    onError: (error) => {
-      store.setPaymentMethodError(error);
-    },
+  const paymentMethods = useQuery('payment-methods', paymentMethodApi.getAll, {
+    onSuccess: (data) => store.setPaymentMethods(data.data),
+    onError: () => toast.error('Fehler beim Laden von Daten.'),
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     // Retry failed requests up to 3 times with exponential delay
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
@@ -62,7 +60,16 @@ export default function PaymentMethodView() {
         description="Wähl bitte die Zahlungsmethoden aus, die unterstützt werden sollen."
       />
       <div className="flex flex-col">
-        {!paymentMethods.isError ? (
+        {paymentMethods.isLoading ? (
+          <LoadingSpinner label="Loading data..." />
+        ) : paymentMethods.isError ? (
+          <div className="flex min-h-full flex-col items-center justify-center gap-5">
+            <EmptyProductBoxIcon />
+            <Text className=" text-sm text-gray-500 transition-colors">
+              Fehler beim Laden von Zahlungsmitteln! Erneut versuchen
+            </Text>
+          </div>
+        ) : (
           data.map((method) => (
             <div
               key={`payment_method-${method.id}`}
@@ -89,13 +96,6 @@ export default function PaymentMethodView() {
               />
             </div>
           ))
-        ) : (
-          <div className="flex min-h-full flex-col items-center justify-center gap-5">
-            <EmptyProductBoxIcon />
-            <Text className=" text-sm text-gray-500 transition-colors">
-              Fehler beim Laden von Zahlungsmitteln! Erneut versuchen
-            </Text>
-          </div>
         )}
       </div>
     </div>

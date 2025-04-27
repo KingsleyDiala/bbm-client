@@ -19,11 +19,30 @@ import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-ap
 import axios from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import FilterElement from './filter-element';
+import { useQuery } from 'react-query';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(15);
   const listItems = store.priceListItems;
+
+  const priceListItems = useQuery('price-list-items', {
+    queryFn: () => priceListItemApi.getAll(),
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 2 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+
+    // Callbacks for success, error, and settled states
+    onSuccess: (data) => store.setPriceListItems(data.data),
+    onError: () => {
+      toast.error(`Daten konnten nicht geladen werden.`);
+    },
+  });
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -235,7 +254,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     <div className={className}>
       <ControlledTable
         showSearch
-        isLoading={isLoading}
+        isLoading={isLoading || priceListItems.isLoading}
         data={tableData}
         scroll={{ x: columnMinWidth, y: 600 }}
         // @ts-ignore
