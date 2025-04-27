@@ -45,7 +45,7 @@ const StudentDetailHeader = (props: { student?: TStudent }) => {
         <p>ID: {student.id}</p>
       </div>
       <div>
-        <NewRecord />
+        <NewRecord student={student} />
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ const handleError = (message: string, error: unknown): never => {
 
 // Function to fetch all price list items
 const getAll = async (
-  params: any
+  params?: any
 ): Promise<AxiosResponse<TPriceListItem[]>> => {
   try {
     return await priceListItemData.getAll(params);

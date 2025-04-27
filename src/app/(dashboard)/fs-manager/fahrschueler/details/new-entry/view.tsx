@@ -4,13 +4,27 @@ import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useAddQuery } from '@/hooks/use-add-query';
 import React from 'react';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import DriveView from '../../new-entries/drive';
+import { TStudent } from 'store/fs-manager/types';
 
-interface ViewProps {}
+interface ViewProps {
+  student?: TStudent;
+  closeModal?: VoidFunction;
+}
 
-const NewStudentEntryView: React.FC<ViewProps> = () => {
+const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   React.useEffect(() => {}, []);
   const safeBack = useSafeBack();
   const { addQuery } = useAddQuery();
+  const { openModal, closeModal } = useModal();
+
+  const openDrive = () => {
+    openModal({
+      view: <DriveView student={props.student} closeModal={closeModal} />,
+      customSize: '1000px',
+    });
+  };
 
   const buttons: { name: string; callback: () => void }[] = [
     {
@@ -23,7 +37,10 @@ const NewStudentEntryView: React.FC<ViewProps> = () => {
     },
     {
       name: 'Fahrtermin',
-      callback: () => addQuery('newDriveEntry', 'true', { replaceAll: true }),
+      callback: () =>
+        props.student
+          ? openDrive()
+          : addQuery('newDriveEntry', 'true', { replaceAll: true }),
     },
     {
       name: 'Theorieunterricht',
@@ -32,14 +49,14 @@ const NewStudentEntryView: React.FC<ViewProps> = () => {
   ];
 
   return (
-    <div className="flex h-fit min-h-[400px] flex-col items-center justify-start gap-2 !bg-gray-100">
+    <div className="flex h-fit min-h-[400px] flex-col items-center justify-start gap-2 rounded-2xl !bg-gray-50">
       {/* Header */}
       <div className="flex w-full items-center justify-end p-6 pb-0">
         <Button
           className="dark:text-primary-900"
           title="Abbrechen"
           variant="text"
-          onClick={safeBack}
+          onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
         >
           <LiaTimesSolid className="cursor-pointer text-[1.6rem] text-gray-900" />
         </Button>
@@ -57,7 +74,7 @@ const NewStudentEntryView: React.FC<ViewProps> = () => {
           {buttons.map((item, index) => (
             <Button
               key={index}
-              className="w-full border border-solid border-gray-300  hover:border-primary dark:bg-gray-100 dark:text-primary-900 dark:hover:border-primary dark:hover:bg-gray-50"
+              className="w-full border border-solid border-gray-300  hover:border-primary dark:bg-gray-50 dark:text-primary-900 dark:hover:border-primary dark:hover:bg-gray-0"
               title={item.name}
               variant="flat"
               onClick={item.callback}
@@ -74,7 +91,7 @@ const NewStudentEntryView: React.FC<ViewProps> = () => {
           className="bg-primary hover:bg-primary-dark active:bg-primary-dark dark:text-primary-900"
           title="Abbrechen"
           variant="solid"
-          onClick={safeBack}
+          onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
         >
           Abbrechen
         </Button>

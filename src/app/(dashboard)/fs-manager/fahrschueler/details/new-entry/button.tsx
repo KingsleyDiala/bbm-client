@@ -3,20 +3,44 @@
 import { PiPlusBold } from 'react-icons/pi';
 import { useAddQuery } from '@/hooks/use-add-query';
 import ButtonGroupComponent from '@/components/ui/button-group';
+import { TStudent } from 'store/fs-manager/types';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import NewStudentEntryView from './view';
+import DriveView from '../../new-entries/drive';
 
 interface RoleCardProps {
   className?: string;
+  student?: TStudent;
 }
 
-export default function NewRecord({}: RoleCardProps) {
+export default function NewRecord(props: RoleCardProps) {
   const { addQuery } = useAddQuery();
+  const { openModal, closeModal } = useModal();
+
+  const openNewStudentEntryView = () => {
+    openModal({
+      view: (
+        <NewStudentEntryView closeModal={closeModal} student={props.student} />
+      ),
+      customSize: '700px',
+    });
+  };
+
+  const openDrive = () => {
+    openModal({
+      view: <DriveView student={props.student} closeModal={closeModal} />,
+      customSize: '1000px',
+    });
+  };
 
   return (
     <>
       <ButtonGroupComponent
         mainButton={{
           onClick: () =>
-            addQuery('newStudentEntry', 'true', { replaceAll: true }),
+            props.student
+              ? openNewStudentEntryView()
+              : addQuery('newStudentEntry', 'true', { replaceAll: true }),
           label: 'Neuer Eintrag',
           startContent: <PiPlusBold />,
         }}
@@ -35,7 +59,9 @@ export default function NewRecord({}: RoleCardProps) {
           },
           {
             onClick: () =>
-              addQuery('newDriveEntry', 'true', { replaceAll: true }),
+              props.student
+                ? openDrive()
+                : addQuery('newDriveEntry', 'true', { replaceAll: true }),
             label: 'Fahrtermin',
             description: 'Fahrtermin buchen oder protokollieren ',
           },

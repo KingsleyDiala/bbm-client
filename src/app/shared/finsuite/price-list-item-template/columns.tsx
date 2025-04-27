@@ -82,9 +82,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Klasse</span>} />
-    ),
+    title: <HeaderCell title="Klasse" />,
     dataIndex: 'class',
     key: 'id',
     width: 120,
@@ -99,11 +97,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: (
-      <HeaderCell
-        title={<span className="whitespace-nowrap">Hauptklasse</span>}
-      />
-    ),
+    title: <HeaderCell title="Hauptklasse" />,
     dataIndex: 'main_class_price',
     key: 'id',
     width: 120,
@@ -118,11 +112,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: (
-      <HeaderCell
-        title={<span className="whitespace-nowrap">Weitere Klasse</span>}
-      />
-    ),
+    title: <HeaderCell title="Weitere Klasse" />,
     dataIndex: 'additional_class_price',
     key: 'id',
     width: 120,
@@ -138,11 +128,7 @@ export const getColumns = ({
   },
 
   {
-    title: (
-      <HeaderCell
-        title={<span className="whitespace-nowrap">Aufstiegspreis</span>}
-      />
-    ),
+    title: <HeaderCell title="Aufstiegspreis" />,
     dataIndex: 'upgrade_price',
     key: 'id',
     width: 120,
@@ -158,9 +144,7 @@ export const getColumns = ({
   },
 
   {
-    title: (
-      <HeaderCell title={<span className="whitespace-nowrap">USt.</span>} />
-    ),
+    title: <HeaderCell title="USt." />,
     dataIndex: 'tax_rate',
     key: 'id',
     width: 120,
@@ -211,12 +195,7 @@ export const getColumns = ({
     },
   },
   {
-    title: (
-      <HeaderCell
-        className="ps-3"
-        title={<span className="whitespace-nowrap">Actions</span>}
-      />
-    ),
+    title: <HeaderCell className="ps-3" title="Actions" />,
     dataIndex: 'action',
     key: 'action',
     width: 120,

@@ -14,7 +14,7 @@ import usePriceListStore, {
 import { usePathname, useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import PriceListTable from './price-lists-templates/table';
+import PriceListTable from './price-list-item-template/price-lists-templates/table';
 import ExportButton from '../export-button';
 
 const PriceListFormModalView = dynamic(
@@ -123,7 +123,7 @@ export default function PriceListsView() {
         descriptionClassName="max-w-[352px]"
         className="border-0 pb-20"
       >
-        <PriceListTable className="mt-9 w-full @xs:col-span-full" data={[]} />
+        <PriceListTable className="mt-9 w-full @xs:col-span-full" />
       </HorizontalFormBlockWrapper>
 
       <HorizontalFormBlockWrapper

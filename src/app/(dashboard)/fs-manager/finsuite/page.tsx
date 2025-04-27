@@ -8,6 +8,6 @@ export const metadata = {
 };
 
 export default function FinSuitePage() {
-  redirect(routes.fsManager.finSuite.index);
+  redirect(routes.fsManager.finSuite.priceList.index);
   return <FinSuiteView />;
 }
