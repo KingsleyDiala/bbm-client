@@ -7,6 +7,7 @@ import React from 'react';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import DriveView from '../../new-entries/drive';
 import { TStudent } from 'store/fs-manager/types';
+import ExamView from '../../new-entries/exams';
 
 interface ViewProps {
   student?: TStudent;
@@ -26,10 +27,20 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     });
   };
 
+  const openExam = () => {
+    openModal({
+      view: <ExamView student={props.student} closeModal={closeModal} />,
+      customSize: '900px',
+    });
+  };
+
   const buttons: { name: string; callback: () => void }[] = [
     {
       name: 'Prüfung',
-      callback: () => addQuery('newTestEntry', 'true', { replaceAll: true }),
+      callback: () =>
+        props.student
+          ? openExam()
+          : addQuery('newTestEntry', 'true', { replaceAll: true }),
     },
     {
       name: 'Zahlung',

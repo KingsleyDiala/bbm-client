@@ -7,6 +7,7 @@ import { TStudent } from 'store/fs-manager/types';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import NewStudentEntryView from './view';
 import DriveView from '../../new-entries/drive';
+import ExamView from '../../new-entries/exams';
 
 interface RoleCardProps {
   className?: string;
@@ -33,6 +34,13 @@ export default function NewRecord(props: RoleCardProps) {
     });
   };
 
+  const openExam = () => {
+    openModal({
+      view: <ExamView student={props.student} closeModal={closeModal} />,
+      customSize: '900px',
+    });
+  };
+
   return (
     <>
       <ButtonGroupComponent
@@ -47,7 +55,9 @@ export default function NewRecord(props: RoleCardProps) {
         dropdownButtons={[
           {
             onClick: () =>
-              addQuery('newTestEntry', 'true', { replaceAll: true }),
+              props.student
+                ? openExam()
+                : addQuery('newTestEntry', 'true', { replaceAll: true }),
             label: 'Prüfung',
             description: 'Einen Prüfungstermin buchen oder protokollieren',
           },

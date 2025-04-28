@@ -21,6 +21,9 @@ import ActionConfirmationFooter from '@/app/shared/action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { StudentDetailsView } from './details';
 import { useQuery } from 'react-query';
+import CreateStudentFormView from './create-edit/components/container';
+import NewStudentEntryView from './details/new-entry/view';
+import { useModal } from '@/app/shared/modal-views/use-modal';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -129,6 +132,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
 
   const [_, copyToClipboard] = useCopyToClipboard();
   const { openModal, closeModal } = useCustomModal();
+  const { openModal: openRizzModal, closeModal: closeRzzModal } = useModal();
 
   // Filter function
   const applyFilters = (
@@ -465,6 +469,24 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     });
   };
 
+  const onUpdateStudent = (student: TStudent) => {
+    openModal({
+      view: <CreateStudentFormView onClose={closeModal} student={student} />,
+      size: '5xl',
+      className: 'max-w-[1710px]',
+      isDismissible: false,
+    });
+  };
+
+  const onNewEntry = (student: TStudent) => {
+    openRizzModal({
+      view: (
+        <NewStudentEntryView closeModal={closeRzzModal} student={student} />
+      ),
+      customSize: '700px',
+    });
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -479,6 +501,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         onRestoreItem: handleConfirmRestore,
         onCopy: handleCopyToClipboard,
         onViewStudent,
+        onUpdateStudent,
+        onNewEntry,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

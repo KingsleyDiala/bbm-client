@@ -41,17 +41,21 @@ const Training: React.FC<TrainingProps> = (props) => {
 
   const trainings = React.useMemo(() => {
     // Loop through props.student.classes and create { id: name } object
-    const updatedCategories = props.student.classes
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .reduce((acc: any, classItem) => {
-        acc[classItem.id] = classItem.name;
-        return acc;
-      }, {});
+    const updatedCategories = props.student
+      ? props.student.classes
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .reduce((acc: any, classItem) => {
+            acc[classItem.id] = classItem.name;
+            return acc;
+          }, {})
+      : [];
     // set the category
     setCategories(updatedCategories);
 
     const disabledKeys = (
-      props.student.trainings_progress as TrainingProgressType[]
+      props.student
+        ? (props.student.trainings_progress as TrainingProgressType[])
+        : []
     )
       .filter((x) => x.archived_at)
       .map((x) => x.class_id)
@@ -66,7 +70,9 @@ const Training: React.FC<TrainingProps> = (props) => {
 
     // Return the data categorically
     return groupByClassId(
-      props.student.trainings_progress as TrainingProgressType[]
+      props.student
+        ? (props.student.trainings_progress as TrainingProgressType[])
+        : []
     );
   }, [props.student]);
 

@@ -4,7 +4,6 @@ import { useSafeBack } from '@/hooks/use-safe-back';
 import React from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 
 import { BsCalendar2Date } from 'react-icons/bs';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -25,40 +24,46 @@ import { routes } from '@/config/routes';
 import { cleanObject } from '@/utils/clean-object';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { toast as sonner } from 'sonner';
+import { TStudent } from 'store/fs-manager/types';
 
-export const appointmentDataSchema = z.object({
-  date: z.date().refine((value) => value !== null, 'Please select a date'),
-  time: z.string().min(1, 'Time is required'),
-});
+// Form schema (assumed from validatorSchema.ts)
+export const appointmentDataSchema = SelectFieldsSchema;
 
-interface ViewProps {}
-const ExamView: React.FC<ViewProps> = () => {
+interface ExamViewProps {
+  student?: TStudent;
+  closeModal?: () => void;
+}
+
+// Animation variants
+const variants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 300 : -300,
+    opacity: 0.7,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? -300 : 300,
+    opacity: 0,
+  }),
+};
+
+const ExamView: React.FC<ExamViewProps> = (props) => {
   const safeBack = useSafeBack();
-  const [index, setIndex] = React.useState<number>(0);
-  const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
+  const router = useRouter();
   const params = useParams();
   const testPlanStore = useTestPlanStore();
-  const navigate = useRouter();
   const refetchAppointments = useInvalidateQuery(['students']);
+  const studentId = params.id?.[0];
 
+  const [stepIndex, setStepIndex] = React.useState(0);
+  const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
   const [selectedDate, setSelectedDate] = React.useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = React.useState<Date | null>(null);
 
-  const variants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 300 : -300,
-      opacity: 0.7,
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-    },
-    exit: (direction: number) => ({
-      x: direction > 0 ? -300 : 300,
-      opacity: 0,
-    }),
-  };
-
+  // Form setup
   const methods = useForm<addTestInput>({
     resolver: zodResolver(SelectFieldsSchema),
     defaultValues: {
@@ -70,61 +75,67 @@ const ExamView: React.FC<ViewProps> = () => {
     },
   });
 
-  const type = methods.watch('type');
-  const vehicle = methods.watch('vehicle');
-  const instructor = methods.watch('instructor');
-  const studentId = params.id?.[0];
+  const {
+    watch,
+    setValue,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = methods;
+  const type = watch('type');
+  const vehicle = watch('vehicle');
+  const instructor = watch('instructor');
 
-  const disable: boolean = React.useMemo(() => {
-    if (
-      (type === TrainingTestType.Practical && instructor && vehicle) ||
-      type === TrainingTestType.Theory
-    ) {
-      return false;
-    } else return true;
+  // Memoized disable state for next/submit button
+  const isNextDisabled = React.useMemo(() => {
+    if (type === TrainingTestType.Theory) return false;
+    if (type === TrainingTestType.Practical) return !(instructor && vehicle);
+    return true;
   }, [type, instructor, vehicle]);
 
-  // Set form date value when values changes
+  const isSubmitDisabled = React.useMemo(
+    () => !selectedDate || !selectedTime,
+    [selectedDate, selectedTime]
+  );
+
+  // Update form values on date/time change
   React.useEffect(() => {
     if (selectedDate) {
-      methods.setValue('start_date', selectedDate, {
-        shouldValidate: true,
-      });
+      setValue('start_date', selectedDate, { shouldValidate: true });
       setSelectedTime(null);
       // @ts-ignore
-      methods.setValue('time', undefined, {
-        shouldValidate: true,
-      });
+      setValue('time', undefined, { shouldValidate: true });
     }
-  }, [selectedDate]);
+  }, [selectedDate, setValue]);
 
-  // Reset form values when appointment type has been changed
+  // Reset vehicle/instructor for Theory type
   React.useEffect(() => {
     if (type === TrainingTestType.Theory) {
-      methods.setValue('vehicle', undefined, { shouldValidate: true });
-      methods.setValue('instructor', undefined, { shouldValidate: true });
+      setValue('vehicle', undefined, { shouldValidate: true });
+      setValue('instructor', undefined, { shouldValidate: true });
     }
-  }, [type]);
+  }, [type, setValue]);
 
-  // Set form time value when values changes
+  // Update form time value
   React.useEffect(() => {
     if (selectedTime) {
-      methods.setValue('time', selectedTime, {
-        shouldValidate: true,
-      });
+      setValue('time', selectedTime, { shouldValidate: true });
     }
-  }, [selectedTime]);
+  }, [selectedTime, setValue]);
 
-  const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
+  // Form submission
+  const onSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
       const dateTime = combineDateAndTime(
         new Date(data.start_date),
         new Date(data.time)
       );
-
-      const selectedPlan = testPlanStore.tests.filter(
+      const selectedPlan = testPlanStore.tests.find(
         (t) => t.date === data.time.toISOString()
       );
+
+      if (!selectedPlan) {
+        throw new Error('No matching test plan found');
+      }
 
       const payload: TrainingAppointmentApiBody = {
         start: dateTime.toISOString(),
@@ -132,131 +143,141 @@ const ExamView: React.FC<ViewProps> = () => {
         vehicle: data.vehicle,
         instructor: data.instructor,
         student: studentId,
-        test_info: selectedPlan[0].id,
-        email_invoice: true, // TODO add a checkbox
+        test_info: selectedPlan.id,
+        email_invoice: true, // TODO: Add checkbox for user control
         units: 1,
       };
 
       await trainingAppointmentsApi.create(cleanObject(payload));
-      // Refetch appointments
-      refetchAppointments();
-      // Display success message
+      await refetchAppointments();
       toast.success('Erfolgreich gebucht');
-      // Push to details view
-      navigate.push(routes.fsManager.fahrschueler.details(params.id[0]));
+
+      if (props.closeModal) {
+        props.closeModal();
+      } else {
+        router.push(routes.fsManager.fahrschueler.details(studentId));
+      }
     } catch (error) {
-      if (isAxiosError(error) && error.status === 409) {
+      if (isAxiosError(error) && error.response?.status === 409) {
         sonner.warning('Terminkonflikt', {
-          description: error.response?.data.message ?? error.message,
+          description:
+            error.response?.data.message ?? 'Konflikt bei der Terminbuchung',
           closeButton: true,
         });
       } else {
-        toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
-        console.log(error);
+        toast.error('Fehler bei der Terminbuchung. Bitte erneut versuchen.');
+        console.error('Booking error:', error);
       }
     }
   };
 
+  // Navigation handlers
   const handleBackOrCancel = () => {
-    if (index === 0) {
-      safeBack(); // Navigate back to a safe location
+    if (stepIndex === 0) {
+      props.closeModal ? props.closeModal() : safeBack();
     } else {
-      setIndex(0);
+      setStepIndex(0);
       setDirection(-1);
     }
   };
 
   const handleNext = () => {
-    setIndex(1);
+    setStepIndex(1);
     setDirection(1);
   };
+
+  // Render header
+  const renderHeader = () => (
+    <div className="flex w-full items-center justify-end p-6 pb-0">
+      <Button
+        className="text-gray-900"
+        title="Abbrechen"
+        variant="text"
+        onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
+        aria-label="Close modal"
+      >
+        <LiaTimesSolid className="h-6 w-6 cursor-pointer" />
+      </Button>
+    </div>
+  );
+
+  // Render body
+  const renderBody = () => (
+    <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
+      <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
+      <h3 className="text-lg font-semibold">Prüfungstermin buchen</h3>
+      <p className="text-sm text-gray-600">
+        Nur verfügbare Termine können gebucht werden. Nicht verfügbare Termine
+        werden durchgestrichen.
+      </p>
+      <AnimatePresence mode="wait" custom={direction}>
+        <motion.div
+          key={stepIndex}
+          custom={direction}
+          variants={variants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.1, ease: 'easeInOut' }}
+          className="w-full overflow-hidden"
+        >
+          {stepIndex === 0 ? (
+            <div className="mt-6 flex h-fit w-full flex-col overflow-hidden rounded-lg p-5 md:flex-row">
+              <SelectFields student={props.student} />
+            </div>
+          ) : (
+            <div className="mt-6 flex h-[350px] w-full flex-col overflow-hidden rounded-lg border border-gray-300 md:flex-row">
+              <DateTimeFields
+                selectedDate={selectedDate}
+                setSelectedDate={setSelectedDate}
+                selectedTime={selectedTime}
+                setSelectedTime={setSelectedTime}
+              />
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+
+  // Render footer
+  const renderFooter = () => (
+    <div className="flex w-full items-center justify-end gap-4 border-t border-gray-300 p-6">
+      <Button
+        title={stepIndex === 0 ? 'Abbrechen' : 'Zurück'}
+        variant="outline"
+        onClick={handleBackOrCancel}
+        aria-label={stepIndex === 0 ? 'Cancel' : 'Go back'}
+      >
+        {stepIndex === 0 ? 'Abbrechen' : 'Zurück'}
+      </Button>
+      <Button
+        className=" text-white"
+        title={stepIndex === 0 ? 'Weiter' : 'Buchen'}
+        variant="solid"
+        color="primary"
+        type={stepIndex === 0 ? 'button' : 'submit'}
+        disabled={stepIndex === 0 ? isNextDisabled : isSubmitDisabled}
+        isLoading={stepIndex === 1 && isSubmitting}
+        onClick={stepIndex === 0 ? handleNext : undefined}
+        aria-label={stepIndex === 0 ? 'Next step' : 'Book appointment'}
+      >
+        {stepIndex === 0 ? 'Weiter' : 'Buchen'}
+      </Button>
+    </div>
+  );
 
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={methods.handleSubmit(handleSubmit)}
-        autoComplete="none"
+        onSubmit={handleSubmit(onSubmit)}
+        autoComplete="off"
         autoSave="off"
+        className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 bg-gray-50 dark:bg-gray-100">
-          {/* Header */}
-          <div className="flex w-full items-center justify-end p-6 pb-0">
-            <Button
-              className="dark:text-primary-900"
-              title="Abbrechen"
-              variant="text"
-              onClick={safeBack}
-            >
-              <LiaTimesSolid className="cursor-pointer text-[1.6rem] text-gray-900" />
-            </Button>
-          </div>
-          {/* Body */}
-          <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
-            <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
-            <h3>Prüfungstermin buchen.</h3>
-            <p>
-              Nur verfügbare Termine können gebucht werden. Nicht verfügbare
-              Termine werden durchgestrichen.
-            </p>
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={index}
-                custom={direction}
-                variants={variants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.1, ease: 'easeInOut' }}
-                className=" w-full overflow-hidden"
-              >
-                {index === 0 ? (
-                  <div className="mt-6 flex h-fit w-full flex-col overflow-hidden rounded-lg p-5 md:flex-row">
-                    <SelectFields />
-                  </div>
-                ) : (
-                  <div className="mt-6 flex h-[350px] w-full flex-col overflow-hidden rounded-lg border border-gray-300 md:flex-row">
-                    <DateTimeFields
-                      selectedDate={selectedDate}
-                      setSelectedDate={setSelectedDate}
-                      selectedTime={selectedTime}
-                      setSelectedTime={setSelectedTime}
-                    />
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          {/* Footer */}
-          <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6">
-            <Button
-              title="Abbrechen"
-              variant="flat"
-              onClick={handleBackOrCancel}
-            >
-              {index === 0 ? 'Abbrechen' : 'Zurück'}
-            </Button>
-            <Button
-              className="bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-primary-900"
-              title={index === 0 ? 'Weiter' : 'Buchen'}
-              variant="solid"
-              type={index === 0 ? 'button' : 'submit'} // Automatically set the type based on index
-              disabled={
-                index === 0 ? disable : !Boolean(selectedDate && selectedTime)
-              }
-              isLoading={index === 1 && methods.formState.isSubmitting}
-              onClick={(e) => {
-                if (index === 0) {
-                  e.preventDefault(); // Ensure the button on step 0 doesn't submit the form
-                  setIndex(1);
-                  setDirection(1);
-                  handleNext();
-                }
-              }}
-            >
-              {index === 0 ? 'Weiter' : 'Buchen'}
-            </Button>
-          </div>
-        </div>
+        {renderHeader()}
+        {renderBody()}
+        {renderFooter()}
       </form>
     </FormProvider>
   );

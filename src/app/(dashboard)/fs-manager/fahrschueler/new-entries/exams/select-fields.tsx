@@ -5,8 +5,11 @@ import { TrainingTestType } from '../../../pruefungsplaner/[[...id]]/form-defaul
 import React from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
-import { TInstructor, TStudent } from 'store/fs-manager/types';
-import { useFetchInstructors } from '@/hooks/api/use-fetch-instructors';
+import { TStudent } from 'store/fs-manager/types';
+import { useQuery } from 'react-query';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import useInstructorStore from 'store/fs-manager/instructors';
+import toast from 'react-hot-toast';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -16,9 +19,7 @@ const SelectDropdown = dynamic(
   }
 );
 
-export default function SelectFields() {
-  const { fetchInstructors } = useFetchInstructors();
-
+export default function SelectFields(props: { student?: TStudent }) {
   const {
     control,
     watch,
@@ -26,31 +27,41 @@ export default function SelectFields() {
   } = useFormContext();
   const params = useParams();
   const store = useStudentStore();
+  const instructorStore = useInstructorStore();
 
-  const { data: instructor } = fetchInstructors(watch('instructor'));
+  const instructorQuery = useQuery('instructors', {
+    queryFn: () => instructorApi.getAll(),
+    onSuccess: (data) => instructorStore.setInstructor(data.data),
+    onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
+    retry: 2,
+    enabled: !!watch('instructor'),
+  });
 
   const availableVehicles = React.useMemo(() => {
+    const instructor = instructorStore.getInstructor(watch('instructor'));
     return instructor
-      ? (instructor as TInstructor)?.vehicles?.map((vehicle) => ({
+      ? instructor?.vehicles?.map((vehicle) => ({
           name: vehicle.name,
           label: vehicle.name,
           value: vehicle.id,
         }))
       : [];
-  }, [instructor]);
+  }, [instructorStore.instructors]);
 
   const studentId = React.useMemo(() => {
     return params?.id?.[0];
   }, [params]);
 
   const instructorOptions = React.useMemo(() => {
-    const student = store.getStudent(studentId) as TStudent;
+    const student = props.student
+      ? props.student
+      : (store.getStudent(studentId) as TStudent);
     return student?.driving_instructors?.map((instructor) => ({
       name: `${instructor.first_name} ${instructor.last_name}`,
       label: `${instructor.first_name} ${instructor.last_name}`,
       value: instructor.id,
     }));
-  }, [studentId, watch('type') === TrainingTestType.Practical]);
+  }, [studentId, watch('type') === TrainingTestType.Practical, props.student]);
 
   const trainingTypeOptions = React.useMemo(() => {
     return Object.values(TrainingTestType).map((type) => ({
@@ -95,6 +106,7 @@ export default function SelectFields() {
                   options={instructorOptions ?? []}
                   value={value}
                   onChange={onChange}
+                  isLoading={instructorQuery.isLoading}
                   label="Fahrlehrer *"
                   selectedKeys={value}
                   errorMessage={errors?.instructor?.message as string}

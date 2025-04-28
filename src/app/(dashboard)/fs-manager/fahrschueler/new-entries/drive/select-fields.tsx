@@ -252,7 +252,7 @@ export default function SelectFields(props: { student?: TStudent }) {
           type="text"
           disabled={areOtherFieldsDisabled}
           label="Minuten"
-          value={`${watch('units') * 45}`}
+          value={`${watch('units') ?? 1 * 45}`}
           readOnly
         />
       </div>
