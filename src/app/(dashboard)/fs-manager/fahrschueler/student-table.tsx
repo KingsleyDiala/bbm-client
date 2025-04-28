@@ -114,6 +114,7 @@ const filterState: IFilterState = {
   instructor: { type: 'array', value: [] },
   priceList: { type: 'array', value: [] },
   course: { type: 'array', value: [] },
+  paymentMethod: { type: 'array', value: [] },
 };
 
 interface IStudentList {
@@ -201,6 +202,19 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         filters.priceList.value.some((value: string) => value !== '')
       ) {
         if (!filters.priceList.value?.includes(item.price_list_id.toString()))
+          return false;
+      }
+
+      // Filter by payment method
+      if (
+        filters?.paymentMethod?.value?.length &&
+        filters.paymentMethod.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.payment_methods?.some(
+            (method) => filters.paymentMethod?.value?.includes(method.id)
+          )
+        )
           return false;
       }
 
