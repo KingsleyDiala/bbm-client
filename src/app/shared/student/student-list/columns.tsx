@@ -1,6 +1,5 @@
 'use client';
 
-import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -129,6 +128,8 @@ type Columns = {
   onChecked?: (id: string) => void;
   onCopy?: (value: string) => void;
   onViewStudent: (student: TStudent) => void;
+  onUpdateStudent: (student: TStudent) => void;
+  onNewEntry: (student: TStudent) => void;
 };
 
 export const getColumns = ({
@@ -406,16 +407,14 @@ export const getColumns = ({
                   startContent: (
                     <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
                   ),
-                  path: `${routes.fsManager.fahrschueler.details(
-                    row.id
-                  )}?newStudentEntry=true`,
+                  onClick: () => props.onNewEntry(row),
                   color: 'primary',
                 },
                 {
                   title: 'Bearbeiten',
                   description: 'Schülerinformationen aktualisieren',
                   startContent: <LuPencil className={cn(iconClasses)} />,
-                  path: routes.fsManager.fahrschueler.update(row.id),
+                  onClick: () => props.onUpdateStudent(row),
                   color: 'primary',
                 },
                 {
