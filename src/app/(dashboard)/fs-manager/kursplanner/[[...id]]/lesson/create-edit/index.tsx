@@ -34,11 +34,10 @@ import {
 } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import useInstructorStore from 'store/fs-manager/instructors';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import useStudentStore from 'store/fs-manager/students';
-import useInvalidateQuery from '@/hooks/use-invalidate-query';
 import { format, parseISO } from 'date-fns';
 import compareObjects from '@/utils/compare-objects';
 import { HiMiniInformationCircle } from 'react-icons/hi2';
@@ -64,7 +63,8 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
   const courseStore = useTrainingCourseStore();
   const studentsStore = useStudentStore();
   const [chapters, setChapters] = React.useState<TChapter[]>([]);
-  const invalidateCourses = useInvalidateQuery('courses');
+
+  const queryClient = useQueryClient();
 
   const defaultValues = props.lesson
     ? {
@@ -108,7 +108,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
 
         courseStore.updateCourse(apiRequest.data);
 
-        invalidateCourses();
+        await queryClient.invalidateQueries();
 
         toast.success('Die Unterrichtsstunde wurde erfolgreich aktualisiert.');
 
@@ -153,7 +153,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
 
         courseStore.updateCourse(apiRequest.data);
 
-        invalidateCourses();
+        await queryClient.invalidateQueries();
 
         toast.success('Unterricht erfolgreich angelegt.');
 

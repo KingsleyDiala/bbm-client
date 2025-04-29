@@ -8,6 +8,8 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import DriveView from '../../new-entries/drive';
 import { TStudent } from 'store/fs-manager/types';
 import ExamView from '../../new-entries/exams';
+import AddToTheoryClassView from '../../new-entries/theory-class';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 
 interface ViewProps {
   student?: TStudent;
@@ -19,6 +21,8 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const { addQuery } = useAddQuery();
   const { openModal, closeModal } = useModal();
+  const { openModal: openCustomModal, closeModal: closeCustomModal } =
+    useCustomModal();
 
   const openDrive = () => {
     openModal({
@@ -31,6 +35,19 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     openModal({
       view: <ExamView student={props.student} closeModal={closeModal} />,
       customSize: '900px',
+    });
+  };
+
+  const openTheoryClasses = () => {
+    props.closeModal ? props.closeModal() : safeBack();
+    openCustomModal({
+      view: (
+        <AddToTheoryClassView
+          student={props.student}
+          closeModal={closeCustomModal}
+        />
+      ),
+      className: 'max-w-[1300px]',
     });
   };
 
@@ -55,7 +72,10 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     },
     {
       name: 'Theorieunterricht',
-      callback: () => addQuery('newTheoryEntry', 'true', { replaceAll: true }),
+      callback: () =>
+        props.student
+          ? openTheoryClasses()
+          : addQuery('newTheoryEntry', 'true', { replaceAll: true }),
     },
   ];
 

@@ -44,7 +44,10 @@ const filterState: IFilterState = {
 };
 interface LessonTableProps {
   lessons: TLesson[];
-  course: TTrainingCourse;
+  course?: TTrainingCourse;
+  hideFilterElement?: boolean;
+  hideFilterOptions?: boolean;
+  isLoading?: boolean;
 }
 export default function LessonTable(props: LessonTableProps) {
   const [pageSize, setPageSize] = useState(10);
@@ -397,7 +400,7 @@ export default function LessonTable(props: LessonTableProps) {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         scroll={{ x: minColumnWidth, y: 600 }}
         // @ts-ignore
@@ -409,30 +412,35 @@ export default function LessonTable(props: LessonTableProps) {
           current: currentPage,
           onChange: (page: number) => handlePaginate(page),
         }}
-        filterOptions={{
-          searchTerm,
-          onSearchClear: () => {
-            handleSearch('');
+        {...(!props.hideFilterOptions && {
+          filterOptions: {
+            searchTerm,
+            onSearchClear: () => {
+              handleSearch('');
+            },
+            onSearchChange: (event) => {
+              handleSearch(event.target.value);
+            },
+            hasSearched: isFiltered,
+            columns,
+            checkedColumns,
+            setCheckedColumns,
+            hideColumToggle: true,
+            mediumScreen: '100px',
           },
-          onSearchChange: (event) => {
-            handleSearch(event.target.value);
-          },
-          hasSearched: isFiltered,
-          columns,
-          checkedColumns,
-          setCheckedColumns,
-          hideColumToggle: true,
-          mediumScreen: '100px',
-        }}
-        filterElement={
-          <FilterElement
-            course={props.course}
-            isFiltered={isFiltered}
-            filters={filters}
-            updateFilter={updateFilter}
-            handleReset={handleReset}
-          />
-        }
+        })}
+        {...(!props.hideFilterElement &&
+          props.course && {
+            filterElement: (
+              <FilterElement
+                course={props.course}
+                isFiltered={isFiltered}
+                filters={filters}
+                updateFilter={updateFilter}
+                handleReset={handleReset}
+              />
+            ),
+          })}
         // tableFooter={
         //   <TableFooter
         //     checkedItems={selectedRowKeys}

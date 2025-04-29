@@ -1,0 +1,99 @@
+import LessonTable from '@/app/shared/kursplanner/lesson-list/table';
+import SelectLoader from '@/components/loader/select-loader';
+import { Button } from '@/components/ui/button';
+import { SelectOption } from '@/components/ui/select';
+import courseApi from '@/data/api/fs-manager/kursplanner-api';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { format, parseISO } from 'date-fns';
+import { de } from 'date-fns/locale';
+import dynamic from 'next/dynamic';
+import React from 'react';
+import toast from 'react-hot-toast';
+import { IoMdClose } from 'react-icons/io';
+import { useQuery } from 'react-query';
+import { TStudent } from 'store/fs-manager/types';
+
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <SelectLoader />,
+  }
+);
+
+interface AddToTheoryClassViewProps {
+  student?: TStudent;
+  closeModal?: VoidFunction;
+}
+
+const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
+  const [selectedCourse, setSelectedCourse] = React.useState<
+    TTrainingCourse | undefined
+  >(
+    props.student?.courses
+      ?.slice()
+      .sort((a, b) => a.name.localeCompare(b.name))[0]
+  );
+
+  // Fetch course and it's lessons
+  const CourseQuery = useQuery(selectedCourse?.id ?? '', {
+    queryFn: () => courseApi.getOne(selectedCourse?.id ?? ''),
+    onError: () => toast.error('Fehler beim Laden des Kurses'),
+    retry: 2,
+    enabled: !!selectedCourse?.id,
+  });
+
+  // Course options
+  const CourseOption: SelectOption[] = React.useMemo(() => {
+    return props.student?.courses
+      ? props.student.courses?.map((course) => ({
+          name: course.name,
+          value: course.id,
+          key: course.id,
+          description: `${format(parseISO(course.start_date), 'dd. MMM yyyy', {
+            locale: de,
+          })} - ${format(parseISO(course.end_date), 'dd. MMM yyyy', {
+            locale: de,
+          })}`,
+        }))
+      : [];
+  }, [props.student]);
+
+  return (
+    <div className=" flex min-h-[500px] w-[100%] flex-col gap-5">
+      <div className="relative flex w-full items-center justify-between gap-4">
+        <SelectDropdown
+          options={CourseOption}
+          name="courses"
+          placeholder="Kurs auswählen"
+          value={selectedCourse?.id}
+          className="max-w-[400px]"
+          description={`Nur der ${props.student?.first_name} ${props.student?.middle_name} ${props.student?.last_name} zugewiesene Kurse werden angezeigt`}
+          returnType="string"
+          onChange={(v) => {
+            const course = props.student
+              ? props.student.courses?.find((course) => course.id === v)
+              : undefined;
+            setSelectedCourse(course);
+          }}
+        />
+        <Button
+          className="border-1 hover:border-primary hover:text-primary"
+          variant="text"
+          onClick={props.closeModal && props.closeModal}
+        >
+          <IoMdClose size={20} />
+        </Button>
+      </div>
+      <LessonTable
+        isLoading={CourseQuery.isLoading}
+        course={selectedCourse}
+        lessons={CourseQuery.data?.data.lessons ?? []}
+        hideFilterOptions
+        hideFilterElement
+      />
+    </div>
+  );
+};
+
+export default AddToTheoryClassView;
