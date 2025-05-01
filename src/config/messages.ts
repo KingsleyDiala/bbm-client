@@ -149,4 +149,8 @@ export const messages = {
   vehicleNotAvailable: 'Das Fahrzeug ist zu diesem Zeitpunkt nicht verfügbar.',
   mandatoryHoursIsRequired: 'Pflichtstunden ist erforderlich',
   minutesIsRequired: 'Minuten ist erforderlich',
+  amountIsRequired: 'Betrag ist erforderlich',
+  subjectIsRequired: 'Betreff ist erforderlich',
+  invalidDecimal:
+    'Betrag muss eine Dezimalzahl mit bis zu zwei Dezimalstellen sein',
 };

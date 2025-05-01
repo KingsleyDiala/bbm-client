@@ -10,6 +10,7 @@ import { TStudent } from 'store/fs-manager/types';
 import ExamView from '../../new-entries/exams';
 import AddToTheoryClassView from '../../new-entries/theory-class';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import PaymentView from '../../new-entries/payment';
 
 interface ViewProps {
   student?: TStudent;
@@ -25,6 +26,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     useCustomModal();
 
   const openDrive = () => {
+    closeModal();
     openModal({
       view: <DriveView student={props.student} closeModal={closeModal} />,
       customSize: '1000px',
@@ -32,6 +34,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   };
 
   const openExam = () => {
+    closeModal();
     openModal({
       view: <ExamView student={props.student} closeModal={closeModal} />,
       customSize: '900px',
@@ -39,6 +42,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   };
 
   const openTheoryClasses = () => {
+    closeModal();
     props.closeModal ? props.closeModal() : safeBack();
     openCustomModal({
       view: (
@@ -48,6 +52,17 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
         />
       ),
       className: 'max-w-[1300px]',
+    });
+  };
+
+  const openPayment = () => {
+    closeModal();
+    openCustomModal({
+      view: (
+        <PaymentView student={props.student} closeModal={closeCustomModal} />
+      ),
+      backdrop: 'blur',
+      className: 'max-w-[800px] dark:bg-gray-50',
     });
   };
 
@@ -61,7 +76,10 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     },
     {
       name: 'Zahlung',
-      callback: () => addQuery('newPaymentEntry', 'true', { replaceAll: true }),
+      callback: () =>
+        props.student
+          ? openPayment()
+          : addQuery('newPaymentEntry', 'true', { replaceAll: true }),
     },
     {
       name: 'Fahrtermin',

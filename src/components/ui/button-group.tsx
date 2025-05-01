@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownItem,
 } from '@heroui/react';
+import cn from '@/utils/class-names';
 
 export const ChevronDownIcon = () => {
   return (
@@ -25,6 +26,7 @@ export const ChevronDownIcon = () => {
   );
 };
 interface IButtonGroupComponent {
+  menuClassName?: string;
   mainButton: {
     label: string;
     onClick: () => void;
@@ -34,6 +36,7 @@ interface IButtonGroupComponent {
     label: string;
     description: string;
     onClick: () => void;
+    startContent?: React.ReactNode;
   }[];
 }
 export default function ButtonGroupComponent(props: IButtonGroupComponent) {
@@ -69,7 +72,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
         <DropdownMenu
           disallowEmptySelection
           aria-label={props.mainButton.label}
-          className="max-w-[300px]"
+          className={cn('max-w-[300px]', props.menuClassName)}
           selectionMode="single"
         >
           {props.dropdownButtons?.length ? (
@@ -80,6 +83,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
                   key={button.label}
                   description={button.description}
                   className="rounded-md py-2"
+                  startContent={button.startContent}
                 >
                   {button.label}
                 </DropdownItem>
