@@ -8,6 +8,12 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import NewStudentEntryView from './view';
 import DriveView from '../../new-entries/drive';
 import ExamView from '../../new-entries/exams';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import PaymentView from '../../new-entries/payment';
+import AddToTheoryClassView from '../../new-entries/theory-class';
+import { IoCalendarNumberOutline, IoCalendarOutline } from 'react-icons/io5';
+import { MdOutlinePlayLesson } from 'react-icons/md';
+import { RiMoneyEuroCircleLine } from 'react-icons/ri';
 
 interface RoleCardProps {
   className?: string;
@@ -17,6 +23,8 @@ interface RoleCardProps {
 export default function NewRecord(props: RoleCardProps) {
   const { addQuery } = useAddQuery();
   const { openModal, closeModal } = useModal();
+  const { openModal: openCustomModal, closeModal: closeCustomModal } =
+    useCustomModal();
 
   const openNewStudentEntryView = () => {
     openModal({
@@ -28,6 +36,7 @@ export default function NewRecord(props: RoleCardProps) {
   };
 
   const openDrive = () => {
+    closeModal();
     openModal({
       view: <DriveView student={props.student} closeModal={closeModal} />,
       customSize: '1000px',
@@ -35,15 +44,41 @@ export default function NewRecord(props: RoleCardProps) {
   };
 
   const openExam = () => {
+    closeModal();
     openModal({
       view: <ExamView student={props.student} closeModal={closeModal} />,
       customSize: '900px',
     });
   };
 
+  const openPayment = () => {
+    closeModal();
+    openCustomModal({
+      view: (
+        <PaymentView student={props.student} closeModal={closeCustomModal} />
+      ),
+      backdrop: 'blur',
+      className: 'max-w-[800px] dark:bg-gray-50',
+    });
+  };
+
+  const openTheoryClasses = () => {
+    closeModal();
+    openCustomModal({
+      view: (
+        <AddToTheoryClassView
+          student={props.student}
+          closeModal={closeCustomModal}
+        />
+      ),
+      className: 'max-w-[1300px]',
+    });
+  };
+
   return (
     <>
       <ButtonGroupComponent
+        menuClassName="max-w-[400px]"
         mainButton={{
           onClick: () =>
             props.student
@@ -60,12 +95,16 @@ export default function NewRecord(props: RoleCardProps) {
                 : addQuery('newTestEntry', 'true', { replaceAll: true }),
             label: 'Prüfung',
             description: 'Einen Prüfungstermin buchen oder protokollieren',
+            startContent: <IoCalendarOutline size={30} />,
           },
           {
             onClick: () =>
-              addQuery('newPaymentEntry', 'true', { replaceAll: true }),
-            label: 'Zahlung',
-            description: 'Zahlung verbuchen oder erfassen',
+              props.student
+                ? openPayment()
+                : addQuery('newPaymentEntry', 'true', { replaceAll: true }),
+            label: 'Gutschrift',
+            description: 'Schüler Konto mit Gutschrift aufladen',
+            startContent: <RiMoneyEuroCircleLine size={30} />,
           },
           {
             onClick: () =>
@@ -74,12 +113,16 @@ export default function NewRecord(props: RoleCardProps) {
                 : addQuery('newDriveEntry', 'true', { replaceAll: true }),
             label: 'Fahrtermin',
             description: 'Fahrtermin buchen oder protokollieren ',
+            startContent: <IoCalendarNumberOutline size={30} />,
           },
           {
             onClick: () =>
-              addQuery('newTheoryEntry', 'true', { replaceAll: true }),
+              props.student
+                ? openTheoryClasses()
+                : addQuery('newTheoryEntry', 'true', { replaceAll: true }),
             label: 'Theorieunterricht',
             description: 'Themen für den Theorieunterricht eintragen',
+            startContent: <MdOutlinePlayLesson size={30} />,
           },
         ]}
       />
