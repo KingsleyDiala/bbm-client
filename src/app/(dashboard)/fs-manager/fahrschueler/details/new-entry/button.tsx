@@ -94,6 +94,7 @@ export default function NewRecord(props: RoleCardProps) {
                 ? openExam()
                 : addQuery('newTestEntry', 'true', { replaceAll: true }),
             label: 'Prüfung',
+            color: 'primary',
             description: 'Einen Prüfungstermin buchen oder protokollieren',
             startContent: <IoCalendarOutline size={30} />,
           },
@@ -103,6 +104,7 @@ export default function NewRecord(props: RoleCardProps) {
                 ? openPayment()
                 : addQuery('newPaymentEntry', 'true', { replaceAll: true }),
             label: 'Gutschrift',
+            color: 'primary',
             description: 'Schüler Konto mit Gutschrift aufladen',
             startContent: <RiMoneyEuroCircleLine size={30} />,
           },
@@ -112,6 +114,7 @@ export default function NewRecord(props: RoleCardProps) {
                 ? openDrive()
                 : addQuery('newDriveEntry', 'true', { replaceAll: true }),
             label: 'Fahrtermin',
+            color: 'primary',
             description: 'Fahrtermin buchen oder protokollieren ',
             startContent: <IoCalendarNumberOutline size={30} />,
           },
@@ -121,6 +124,7 @@ export default function NewRecord(props: RoleCardProps) {
                 ? openTheoryClasses()
                 : addQuery('newTheoryEntry', 'true', { replaceAll: true }),
             label: 'Theorieunterricht',
+            color: 'primary',
             description: 'Themen für den Theorieunterricht eintragen',
             startContent: <MdOutlinePlayLesson size={30} />,
           },

@@ -21,6 +21,7 @@ import {
   CreditTransactionType,
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { GiTakeMyMoney } from 'react-icons/gi';
+import { useTheme } from 'next-themes';
 
 interface ViewProps {
   closeModal?: VoidFunction;
@@ -30,6 +31,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const { openModal, closeModal } = useCustomModal();
   const studentStore = useStudentStore();
+  const theme = useTheme();
 
   const methods = useForm<AddCreditInput>({
     mode: 'all',
@@ -68,8 +70,8 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         view: (
           <StudentDetailsView student={students.data} onClose={closeModal} />
         ),
-        backdrop: 'blur',
-        className: 'max-w-[1710px] dark:bg-gray-50',
+        backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+        className: 'max-w-[1900px] dark:bg-gray-0',
       });
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
@@ -86,7 +88,8 @@ const PaymentView: React.FC<ViewProps> = (props) => {
     closeModal();
     openModal({
       view: <StudentDetailsView student={props.student} onClose={closeModal} />,
-      className: 'max-w-[1710px] dark:bg-gray-100',
+      backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+      className: 'max-w-[1900px] dark:bg-gray-0',
     });
   };
 

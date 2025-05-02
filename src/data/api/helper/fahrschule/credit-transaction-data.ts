@@ -62,11 +62,11 @@ export type TCreditTransaction = {
   student_id: string;
   amount: number;
   type: CreditTransactionType;
-  date?: Date;
+  date: string;
   description?: string;
-  created_at: Date;
-  deleted_at?: Date;
-  archived_at?: Date;
+  created_at: string;
+  deleted_at?: string;
+  archived_at?: string;
   appointment_id?: string;
   payment_method_id?: string;
   invoice_id?: string;

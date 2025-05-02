@@ -24,6 +24,7 @@ import { useQuery } from 'react-query';
 import CreateStudentFormView from './create-edit/components/container';
 import NewStudentEntryView from './details/new-entry/view';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import { useTheme } from 'next-themes';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -133,6 +134,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const [_, copyToClipboard] = useCopyToClipboard();
   const { openModal, closeModal } = useCustomModal();
   const { openModal: openRizzModal, closeModal: closeRzzModal } = useModal();
+  const theme = useTheme();
 
   // Filter function
   const applyFilters = (
@@ -464,7 +466,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     openModal({
       view: <StudentDetailsView onClose={closeModal} student={student} />,
       size: '5xl',
-      className: 'max-w-[1710px]',
+      backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+      className: 'max-w-[1900px] dark:bg-gray-0',
       isDismissible: false,
     });
   };
