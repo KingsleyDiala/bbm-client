@@ -4,7 +4,8 @@ import PersonalInformation from '../widgets/personal-information/personal-inform
 import Training from '../widgets/training/training';
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
-import Payments from '../widgets/payments/payments';
+import Balance from '../widgets/balance/balance';
+import Payments from '../widgets/payment/index';
 import Exams from '../widgets/exams/exams';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
@@ -41,17 +42,18 @@ const StudentDetailsBody = (props: { student?: TStudent }) => {
     <div className="mb-5 flex h-[calc(100%-140px)] w-full flex-col justify-center gap-5 xl:flex-row">
       <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
         <ProfileCard student={student} />
-        <Payments student={student} />
+        <Balance student={student} />
       </div>
       <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
         <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:visible xl:mb-0 xl:hidden">
           <ProfileCard student={student} />
-          <Payments className="w-full min-w-5" student={student} />
+          <Balance className="w-full min-w-5" student={student} />
         </div>
         <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation student={student} />
           <Training student={student} />
           <Appointment student={student} />
+          <Payments student={student} />
           <Exams student={student} />
         </div>
       </SimpleBar>

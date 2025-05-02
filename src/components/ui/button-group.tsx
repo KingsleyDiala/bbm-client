@@ -36,6 +36,13 @@ interface IButtonGroupComponent {
     label: string;
     description: string;
     onClick: () => void;
+    color?:
+      | 'primary'
+      | 'default'
+      | 'secondary'
+      | 'success'
+      | 'warning'
+      | 'danger';
     startContent?: React.ReactNode;
   }[];
 }
@@ -84,6 +91,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
                   description={button.description}
                   className="rounded-md py-2"
                   startContent={button.startContent}
+                  color={button.color}
                 >
                   {button.label}
                 </DropdownItem>

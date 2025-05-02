@@ -85,13 +85,13 @@ const Training: React.FC<TrainingProps> = (props) => {
     true
   );
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-200 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800"
+              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800"
             >
               <h2>Ausbildung</h2>
               <PiCaretUpBold
@@ -113,7 +113,7 @@ const Training: React.FC<TrainingProps> = (props) => {
                     static
                   >
                     <Tab.Group defaultIndex={0}>
-                      <Tab.List className="flex space-x-1 rounded-lg bg-gray-300 p-1">
+                      <Tab.List className="dark:gray-200 flex space-x-1 rounded-lg bg-gray-300 p-1">
                         {Object.values(categories).map((category) => (
                           <Tab
                             disabled={disabledKeys.includes(category)}

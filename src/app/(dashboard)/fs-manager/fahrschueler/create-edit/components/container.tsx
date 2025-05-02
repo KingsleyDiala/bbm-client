@@ -45,6 +45,7 @@ import { cleanObject } from '@/utils/clean-object';
 import { isAxiosError } from 'axios';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { useTheme } from 'next-themes';
 
 // View component Props
 interface IView {
@@ -60,6 +61,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const { openModal, closeModal } = useCustomModal();
   const { openModal: dialogModal, closeModal: closeDialogModal } = useModal();
   const pathname = usePathname();
+  const theme = useTheme();
 
   // Instantiate sores
   const studentStore = useStudentStore();
@@ -127,7 +129,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            className: 'max-w-[1710px]',
+            backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+            className: 'max-w-[1900px] dark:bg-gray-0',
             isDismissible: false,
           });
         }
@@ -191,7 +194,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            className: 'max-w-[1710px]',
+            backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+            className: 'max-w-[1900px] dark:bg-gray-0',
             isDismissible: false,
           });
         }

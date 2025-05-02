@@ -9,6 +9,7 @@ import StudentDetailsHeader from './components/header';
 import StudentEntries from '../new-entries/new-entries';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
+import { useTheme } from 'next-themes';
 
 const StudentDetailView = () => {
   const { openModal } = useCustomModal();
@@ -16,6 +17,7 @@ const StudentDetailView = () => {
   const pathname = usePathname();
   const params = useParams();
   const store = useStudentStore();
+  const theme = useTheme();
 
   useEffect(() => {
     const student = store.getStudent(params?.id?.[0]);
@@ -34,7 +36,8 @@ const StudentDetailView = () => {
       openModal({
         view: <StudentDetailsView />,
         size: '5xl',
-        className: 'max-w-[1710px]',
+        backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+        className: 'max-w-[1900px] dark:bg-gray-0',
         isDismissible: false,
       });
     }
