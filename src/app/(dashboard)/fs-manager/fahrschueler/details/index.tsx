@@ -10,6 +10,9 @@ import StudentEntries from '../new-entries/new-entries';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
 import { useTheme } from 'next-themes';
+import { useQuery } from 'react-query';
+import studentApi from '@/data/api/fs-manager/students-api';
+import toast from 'react-hot-toast';
 
 const StudentDetailView = () => {
   const { openModal } = useCustomModal();
@@ -52,12 +55,31 @@ export function StudentDetailsView(props: {
   student?: TStudent;
   onClose?: VoidFunction;
 }) {
+  // Fetch the student from database
+  const studentQuery = useQuery(props.student?.id ?? '', {
+    queryFn: () => studentApi.getOne(props.student?.id ?? ''),
+    onError: () => toast.error('Fehler beim Laden des Schülers.'),
+    enabled: !!props.student?.id,
+    retry: 3,
+    refetchInterval: 60 * 1000,
+    refetchOnReconnect: true,
+  });
+
   return (
     <StudentEntries>
       <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-        <StudentDetailsHeader student={props.student} />
-        <StudentDetailsBody student={props.student} />
-        <Footer student={props.student} onClose={props.onClose} />
+        <StudentDetailsHeader
+          isLoading={studentQuery.isLoading}
+          student={studentQuery.data?.data}
+        />
+        <StudentDetailsBody
+          error={studentQuery.error}
+          refetch={studentQuery.refetch}
+          student={studentQuery.data?.data}
+          isLoading={studentQuery.isLoading}
+          isError={studentQuery.isError}
+        />
+        <Footer student={studentQuery.data?.data} onClose={props.onClose} />
       </div>
     </StudentEntries>
   );

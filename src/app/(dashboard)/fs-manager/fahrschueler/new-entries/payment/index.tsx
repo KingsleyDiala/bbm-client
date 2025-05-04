@@ -19,64 +19,116 @@ import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import {
   CreateCreditTransactionType,
   CreditTransactionType,
+  TCreditTransaction,
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { GiTakeMyMoney } from 'react-icons/gi';
 import { useTheme } from 'next-themes';
+import { parseISO } from 'date-fns';
 
 interface ViewProps {
   closeModal?: VoidFunction;
   student?: TStudent;
+  credit_transaction?: TCreditTransaction;
 }
 const PaymentView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const { openModal, closeModal } = useCustomModal();
   const studentStore = useStudentStore();
   const theme = useTheme();
+  const transaction = props.credit_transaction;
+
+  const defaultValues = {
+    date: transaction?.date ? parseISO(transaction.date) : new Date(),
+    payment_method_id: transaction?.payment_method_id ?? '',
+    student_id: transaction?.student_id ?? props.student?.id ?? '',
+    amount: transaction?.amount ? JSON.parse(transaction.amount) : null,
+    email_invoice: true,
+    description: transaction?.description ?? '',
+  };
 
   const methods = useForm<AddCreditInput>({
     mode: 'all',
     reValidateMode: 'onSubmit',
     resolver: zodResolver(SelectFieldsSchema),
-    defaultValues: {
-      date: new Date(),
-      payment_method_id: '',
-      student_id: props.student?.id ?? '',
-      // @ts-ignore
-      amount: null,
-      email_invoice: true,
-      description: '',
-    },
+    // @ts-ignore
+    defaultValues: defaultValues,
   });
 
   const handleSubmit: SubmitHandler<AddCreditInput> = async (data) => {
-    try {
-      const payload: CreateCreditTransactionType = {
-        ...data,
-        date: data.date.toISOString(),
-        type: CreditTransactionType.TOP_UP,
-      };
+    // UPDATE DATA
+    if (!!props.credit_transaction) {
+      try {
+        const changedFields: Partial<AddCreditInput> = Object.keys(
+          methods.formState.dirtyFields
+        ).reduce((acc: any, key) => {
+          if ((methods.formState.dirtyFields as any)[key]) {
+            acc[key] =
+              key === 'date' && data[key]
+                ? (data[key] as Date).toISOString()
+                : (data as any)[key];
+          }
+          return acc;
+        }, {} as Partial<AddCreditInput>);
 
-      await creditTransactionApi.create(payload);
+        await creditTransactionApi.update(
+          props.credit_transaction.id,
+          changedFields
+        );
 
-      const students = await studentApi.getOne(props.student?.id ?? '');
+        const students = await studentApi.getOne(props.student?.id ?? '');
 
-      studentStore.updateStudent(students.data);
+        studentStore.updateStudent(students.data);
 
-      // Display success message
-      toast.success('Konto wurde erfolgreich gutgeschrieben');
-      // Push to details view
-      closeModal();
-      openModal({
-        view: (
-          <StudentDetailsView student={students.data} onClose={closeModal} />
-        ),
-        backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-        className: 'max-w-[1900px] dark:bg-gray-0',
-      });
-    } catch (error) {
-      if (isAxiosError(error) && error.status === 409) {
-      } else {
-        toast.error('Fehler bei der Datenspeicherung.');
+        // Display success message
+        toast.success('Gutschrift wurde erfolgreich bearbeitet');
+        // Push to details view
+        closeModal();
+        openModal({
+          view: (
+            <StudentDetailsView student={students.data} onClose={closeModal} />
+          ),
+          backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+          className: 'max-w-[1900px] dark:bg-gray-0',
+        });
+      } catch (error) {
+        if (isAxiosError(error) && error.status === 409) {
+        } else {
+          toast.error('Fehler bei der Datenspeicherung.');
+        }
+      }
+    }
+
+    // CREATE NEW DATA
+    else {
+      try {
+        const payload: CreateCreditTransactionType = {
+          ...data,
+          date: data.date.toISOString(),
+          type: CreditTransactionType.TOP_UP,
+        };
+
+        await creditTransactionApi.create(payload);
+
+        const students = await studentApi.getOne(props.student?.id ?? '');
+
+        studentStore.updateStudent(students.data);
+
+        // Display success message
+        toast.success('Konto wurde erfolgreich gutgeschrieben');
+        // Push to details view
+        closeModal();
+        openModal({
+          view: (
+            <StudentDetailsView student={students.data} onClose={closeModal} />
+          ),
+          backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
+          className: 'max-w-[1900px] dark:bg-gray-0',
+        });
+      } catch (error) {
+        if (isAxiosError(error) && error.status === 409) {
+        } else {
+          toast.error('Fehler bei der Datenspeicherung.');
+        }
       }
     }
   };
@@ -102,7 +154,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
       >
         <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl dark:bg-gray-50">
           {/* Header */}
-          <div className="flex w-full items-center justify-end px-6 pb-0">
+          <div className="flex w-full items-center justify-end pb-0">
             <Button
               className="dark:text-primary-900"
               title="Abbrechen"
@@ -118,19 +170,26 @@ const PaymentView: React.FC<ViewProps> = (props) => {
           <SimpleBar className="max-h-[700px] w-full">
             <div className="flex min-h-[400px] w-full  flex-col items-center justify-center gap-4 px-2 text-center">
               <GiTakeMyMoney size={70} className=" text-gray-400" />
-              <h3>Guthaben aufladen.</h3>
+              {props.credit_transaction ? (
+                <h3>Guthaben bearbeiten.</h3>
+              ) : (
+                <h3>Guthaben aufladen.</h3>
+              )}
               <p className="w-[100%] md:w-[90%]">
                 Füg Guthaben hinzu, um zukünftige Fahrstunden oder Prüfungen zu
                 bezahlen. Der Betrag wird das Konto von dem Schüler
                 gutgeschrieben und kann bei Buchungen verwendet werden.
               </p>
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
-                <InputFields student={props.student} />
+                <InputFields
+                  student={props.student}
+                  isEdit={!!props.credit_transaction}
+                />
               </div>
             </div>
           </SimpleBar>
           {/* Footer */}
-          <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 px-6 pt-5">
+          <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 pt-5">
             <Button
               title="Abbrechen"
               variant="flat"
@@ -142,7 +201,9 @@ const PaymentView: React.FC<ViewProps> = (props) => {
               title={'Buchen'}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
-              disabled={!methods.formState.isValid}
+              disabled={
+                !methods.formState.isValid || !methods.formState.isDirty
+              }
               isLoading={
                 methods.formState.isSubmitting || methods.formState.isValidating
               }
@@ -154,7 +215,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
                 } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
               )}
             >
-              Buchen
+              Speichern
             </Button>
           </div>
         </div>

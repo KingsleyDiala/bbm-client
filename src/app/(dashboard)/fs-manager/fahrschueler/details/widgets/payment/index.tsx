@@ -2,7 +2,6 @@ import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import PaymentTable from './tables/payments-table';
-import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
@@ -61,8 +60,6 @@ const Payments: React.FC<{ student?: TStudent }> = (props) => {
                       variant="classic"
                       title="Zahlungsliste"
                       data={transactions}
-                      // @ts-ignore
-                      getColumns={getColumns}
                     />
                   </Disclosure.Panel>
                 </motion.div>

@@ -60,7 +60,7 @@ export type CreateCreditTransactionType = {
 export type TCreditTransaction = {
   id: string;
   student_id: string;
-  amount: number;
+  amount: string;
   type: CreditTransactionType;
   date: string;
   description?: string;
