@@ -6,31 +6,17 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
-
-type ColumnTypes = {
-  data?: any[];
-  sortConfig?: any;
-  checkedItems?: string[];
-  handleSelectAll?: any;
-  onDeleteItem: (id: string) => void;
-  onHeaderCellClick: (value: string) => void;
-  onChecked?: (id: string) => void;
-};
+import { getColumns } from './columns';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import PaymentView from '../../../../new-entries/payment';
+import useStudentStore from 'store/fs-manager/students';
+import { useTheme } from 'next-themes';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
   className?: string;
   pageSize?: number;
   setPageSize?: React.Dispatch<React.SetStateAction<number>>;
-  getColumns: ({
-    data,
-    sortConfig,
-    checkedItems,
-    handleSelectAll,
-    onDeleteItem,
-    onHeaderCellClick,
-    onChecked,
-  }: ColumnTypes) => any;
   data: TCreditTransaction[];
   enablePagination?: boolean;
   variant?: 'modern' | 'minimal' | 'classic' | 'elegant' | 'retro';
@@ -48,7 +34,6 @@ type BasicTableWidgetProps = {
 
 export default function PaymentTable({
   data = [],
-  getColumns,
   pageSize = 100,
   setPageSize,
   enablePagination,
@@ -59,6 +44,10 @@ export default function PaymentTable({
   scroll = { x: 520, y: 400 },
   ...props
 }: BasicTableWidgetProps) {
+  const { openModal, closeModal } = useCustomModal();
+  const studentStore = useStudentStore();
+  const theme = useTheme();
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -104,16 +93,37 @@ export default function PaymentTable({
     handleSelectAll,
   } = useTable(data, pageSize, applyFilters);
 
+  const onEdit = (data: TCreditTransaction) => {
+    const student = studentStore.getStudent(data.student_id);
+    if (student) {
+      closeModal();
+      openModal({
+        view: (
+          <PaymentView
+            student={student}
+            credit_transaction={data}
+            closeModal={closeModal}
+          />
+        ),
+        className: 'max-w-[800px] dark:bg-gray-50',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
+    }
+  };
+
+  const onCopy = React.useCallback((id: string) => {
+    console.log(id);
+  }, []);
+
   const columns = React.useMemo(
     () =>
       getColumns({
-        data,
         sortConfig,
         onHeaderCellClick,
         onDeleteItem,
-        checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
-        handleSelectAll,
+        onEdit: onEdit,
+        onCopy,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -139,6 +149,7 @@ export default function PaymentTable({
       <ControlledTable
         isLoading={isLoading || props.isLoading}
         data={tableData}
+        // @ts-ignore
         columns={visibleColumns}
         scroll={scroll}
         sticky={sticky}

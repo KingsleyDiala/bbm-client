@@ -11,8 +11,15 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
+import ApiError from '@/components/ui/api-error';
 
-const StudentDetailsBody = (props: { student?: TStudent }) => {
+const StudentDetailsBody = (props: {
+  student?: TStudent;
+  isLoading: boolean;
+  isError: boolean;
+  error: any;
+  refetch: VoidFunction;
+}) => {
   const store = useStudentStore();
   const isLoading = store.isStudentLoading;
   const param = useParams();
@@ -29,11 +36,18 @@ const StudentDetailsBody = (props: { student?: TStudent }) => {
     }
   }, [param]);
 
-  if (isLoading) {
+  if (isLoading || props.isLoading) {
     return (
       <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center gap-5">
-        <LoadingSpinner />
-        <h5 className="mt-3 text-center text-sm">Loading...</h5>
+        <LoadingSpinner label="Daten werden geladen..." />
+      </div>
+    );
+  }
+
+  if (props.isError) {
+    return (
+      <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center gap-5">
+        <ApiError retry={props.refetch} error={props.error} />
       </div>
     );
   }

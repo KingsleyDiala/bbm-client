@@ -24,7 +24,10 @@ const SelectDropdown = dynamic(
   }
 );
 
-export default function InputFields(props: { student?: TStudent }) {
+export default function InputFields(props: {
+  student?: TStudent;
+  isEdit: boolean;
+}) {
   const {
     control,
     formState: { errors },
@@ -177,20 +180,22 @@ export default function InputFields(props: { student?: TStudent }) {
         }}
       />
 
-      <div className="sm-grid-col-2 w-full">
-        <Controller
-          name="email_invoice"
-          render={({ field: { value, onChange } }) => (
-            <div className="flex items-center gap-3">
-              <Checkbox checked={value} value={value} onChange={onChange} />
-              <span className=" flex items-center gap-1">
-                Rechnung per E-Mail senden
-                <PiEnvelopeSimple className="h-4 w-4" />
-              </span>
-            </div>
-          )}
-        />
-      </div>
+      {!props.isEdit && (
+        <div className="sm-grid-col-2 w-full">
+          <Controller
+            name="email_invoice"
+            render={({ field: { value, onChange } }) => (
+              <div className="flex items-center gap-3">
+                <Checkbox checked={value} value={value} onChange={onChange} />
+                <span className=" flex items-center gap-1">
+                  Rechnung per E-Mail senden
+                  <PiEnvelopeSimple className="h-4 w-4" />
+                </span>
+              </div>
+            )}
+          />
+        </div>
+      )}
     </div>
   );
 }

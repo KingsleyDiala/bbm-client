@@ -20,8 +20,9 @@ type Columns = {
   sortConfig?: any;
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
-  onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
-  onCopy?: (id: string) => null;
+  onChecked?: (id: string) => void;
+  onCopy: (id: string) => void;
+  onEdit: (data: TCreditTransaction) => void;
 };
 
 function getPaymentType(type: CreditTransactionType): string {
@@ -49,6 +50,15 @@ export const getColumns = ({
   ...props
 }: Columns) => [
   {
+    title: <HeaderCell title="Betreff" />,
+    dataIndex: 'description',
+    key: 'description',
+    width: 150,
+    render: (value: string) => (
+      <Text className="font-medium text-gray-700">{value}</Text>
+    ),
+  },
+  {
     title: (
       <HeaderCell
         title="Datum"
@@ -65,15 +75,6 @@ export const getColumns = ({
     render: (_: Date, row: TCreditTransaction) => {
       return <DateCell hideTime date={parseISO(row.date)} />;
     },
-  },
-  {
-    title: <HeaderCell title="Betreff" />,
-    dataIndex: 'description',
-    key: 'description',
-    width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
-    ),
   },
   {
     title: (
@@ -153,6 +154,7 @@ export const getColumns = ({
                   description: 'Zahlungsdetails aktualisieren',
                   startContent: <LuPencil size={20} />,
                   color: 'primary',
+                  onClick: () => props.onEdit(row),
                 },
                 {
                   title: 'Rechnung',
@@ -164,7 +166,7 @@ export const getColumns = ({
                   title: 'ID kopieren',
                   description: 'Zahlungs-ID kopieren',
                   startContent: <PiCopySimpleLight size={25} />,
-                  onClick: () => props.onCopy && props.onCopy(row.id),
+                  onClick: () => props.onCopy(row.id),
                   color: 'primary',
                 },
               ],
