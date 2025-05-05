@@ -26,9 +26,7 @@ const update = (
   return creditTransactionApiHelper.update(id, data);
 };
 
-const deleteTransaction = (
-  ids: string | string[]
-): Promise<AxiosResponse<any>> => {
+const deleteTransaction = (ids: string[]): Promise<AxiosResponse<any>> => {
   return creditTransactionApiHelper.delete(ids);
 };
 

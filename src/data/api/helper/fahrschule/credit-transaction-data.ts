@@ -33,8 +33,8 @@ export const creditTransactionApiHelper = {
     return response;
   },
   delete: async (ids: string | string[]) => {
-    const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions/delete`,
+    const response = await api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions`,
       { ids }
     );
     return response;

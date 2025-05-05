@@ -81,7 +81,7 @@ export type TStudent = {
   extra_training_info?: string;
   visual_aid?: boolean;
   total?: number;
-  paid?: number;
+  to_pay?: number;
   balance?: number;
   status?: string;
   deleted_at?: Date;

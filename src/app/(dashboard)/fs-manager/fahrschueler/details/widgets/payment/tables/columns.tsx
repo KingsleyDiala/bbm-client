@@ -18,7 +18,7 @@ import { PiCopySimpleLight } from 'react-icons/pi';
 
 type Columns = {
   sortConfig?: any;
-  onDeleteItem: (id: string) => void;
+  onDeleteItem: (transaction_id: string, student_id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy: (id: string) => void;
@@ -178,7 +178,7 @@ export const getColumns = ({
                   title: 'Löschen',
                   description: 'Diesen Schüler dauerhaft löschen.',
                   startContent: <IoTrashOutline size={25} />,
-                  onClick: () => props.onDeleteItem(row.id),
+                  onClick: () => props.onDeleteItem(row.id, row.student_id),
                   className: 'text-danger',
                   color: 'danger',
                 },

@@ -65,17 +65,27 @@ const Balance = ({ student, className }: Props): JSX.Element => {
                     <div className="relative flex w-full flex-col justify-center gap-3">
                       <div className="flex w-full items-center justify-between">
                         <h3 className="text-sm font-bold">Zu Zahlen:</h3>
-                        <h3 className="text-sm font-bold ">
-                          {student?.total &&
-                            convertToDecimalPlaces(student?.total)}{' '}
+                        <h3
+                          className={`text-sm font-bold ${
+                            student?.to_pay &&
+                            parseFloat(student?.to_pay.toString()) > 0
+                              ? 'text-green dark:text-green'
+                              : student?.to_pay &&
+                                parseFloat(student?.to_pay.toString()) === 0
+                              ? 'text-gray-700'
+                              : 'text-red dark:text-red'
+                          }`}
+                        >
+                          {student?.to_pay &&
+                            convertToDecimalPlaces(student?.to_pay)}{' '}
                           €
                         </h3>
                       </div>
                       <div className="flex w-full items-center justify-between">
                         <h3 className="text-sm font-bold">Bezahlt:</h3>
                         <h3 className="text-sm font-bold ">
-                          {student?.paid &&
-                            convertToDecimalPlaces(student?.paid)}{' '}
+                          {student?.total &&
+                            convertToDecimalPlaces(student?.total)}{' '}
                           €
                         </h3>
                       </div>

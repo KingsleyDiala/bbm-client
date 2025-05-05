@@ -154,7 +154,6 @@ export default function LessonTable(props: LessonTableProps) {
         toast.success('Gelöscht');
       } catch (error) {
         toast.error('Fehler beim Löschen');
-        console.error(error);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
