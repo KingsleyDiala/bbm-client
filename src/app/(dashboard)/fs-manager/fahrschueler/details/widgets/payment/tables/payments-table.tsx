@@ -11,6 +11,12 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import PaymentView from '../../../../new-entries/payment';
 import useStudentStore from 'store/fs-manager/students';
 import { useTheme } from 'next-themes';
+import toast from 'react-hot-toast';
+import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
+import { useMutation, useQueryClient } from 'react-query';
+import AlertComponent from '@/components/alert';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -45,8 +51,11 @@ export default function PaymentTable({
   ...props
 }: BasicTableWidgetProps) {
   const { openModal, closeModal } = useCustomModal();
+  const { openModal: openRizzModal, closeModal: closeRizzModal } = useModal();
   const studentStore = useStudentStore();
   const theme = useTheme();
+  const invalidateQuery = useQueryClient();
+  const [_, copyToClipboard] = useCopyToClipboard();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -54,9 +63,59 @@ export default function PaymentTable({
     },
   });
 
-  const onDeleteItem = (id: string) => {
-    handleDelete(id);
-  };
+  const onDeleteItem = React.useCallback(
+    async (props: { transaction_id: string; student_id: string }) => {
+      try {
+        await creditTransactionApi.deleteTransaction([props.transaction_id]);
+
+        // Remove from table
+        handleDelete(props.transaction_id);
+
+        invalidateQuery.invalidateQueries(props.student_id);
+
+        // close prompt
+        closeRizzModal();
+        toast.success('Gelöscht');
+      } catch (error) {
+        toast.error('Fehler beim Löschen');
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    []
+  );
+
+  const deleteMutation = useMutation({ mutationFn: onDeleteItem });
+
+  const deletePrompt = React.useCallback(
+    (transaction_id: string, student_id: string) => {
+      openRizzModal({
+        view: (
+          <AlertComponent
+            title="Bist du dir absolut sicher?"
+            description={
+              'Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
+            }
+            actionButton={{
+              isLoading: deleteMutation.isLoading,
+              isDisabled: deleteMutation.isLoading,
+              label: 'Fortsetzen',
+              color: 'danger',
+              onClick: () =>
+                deleteMutation.mutateAsync({
+                  transaction_id: transaction_id,
+                  student_id: student_id,
+                }),
+            }}
+            cancelButton={{
+              label: 'Abbrechen',
+              onClick: () => closeRizzModal(),
+            }}
+          />
+        ),
+      });
+    },
+    [deleteMutation.isLoading]
+  );
 
   // Filter function
   const applyFilters = (
@@ -111,16 +170,17 @@ export default function PaymentTable({
     }
   };
 
-  const onCopy = React.useCallback((id: string) => {
-    console.log(id);
-  }, []);
+  const onCopy = (value: string) => {
+    copyToClipboard(value);
+    toast.success('ID kopiert');
+  };
 
   const columns = React.useMemo(
     () =>
       getColumns({
         sortConfig,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: deletePrompt,
         onChecked: handleRowSelect,
         onEdit: onEdit,
         onCopy,
