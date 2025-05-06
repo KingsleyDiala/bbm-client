@@ -11,6 +11,7 @@ import ExamView from '../../new-entries/exams';
 import AddToTheoryClassView from '../../new-entries/theory-class';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import PaymentView from '../../new-entries/payment';
+import { useTheme } from 'next-themes';
 
 interface ViewProps {
   student?: TStudent;
@@ -24,6 +25,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const { openModal, closeModal } = useModal();
   const { openModal: openCustomModal, closeModal: closeCustomModal } =
     useCustomModal();
+  const theme = useTheme();
 
   const openDrive = () => {
     closeModal();
@@ -51,7 +53,8 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
           closeModal={closeCustomModal}
         />
       ),
-      className: 'max-w-[1300px]',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      className: 'max-w-[1300px] dark:bg-gray-50',
     });
   };
 
@@ -61,7 +64,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       view: (
         <PaymentView student={props.student} closeModal={closeCustomModal} />
       ),
-      backdrop: 'blur',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       className: 'max-w-[800px] dark:bg-gray-50',
     });
   };

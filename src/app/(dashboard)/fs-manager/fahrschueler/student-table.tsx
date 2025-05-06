@@ -304,12 +304,19 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
     handleReset,
   } = useTable(students, pageSize, applyFilters, filterState);
+
+  // Handle selected students (Export function)
+  React.useEffect(() => {
+    const students = store.students.filter((student) =>
+      selectedRowKeys.includes(student.id)
+    );
+    store.setSelectedStudents(students);
+  }, [selectedRowKeys]);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -570,13 +577,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />
         }
         tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              handleDelete(ids);
-            }}
-          >
+          <TableFooter checkedItems={selectedRowKeys}>
             {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
               Erneut senden {selectedRowKeys.length}{' '}
               {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}

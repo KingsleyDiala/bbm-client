@@ -38,7 +38,7 @@ const StudentDetailsBody = (props: {
 
   if (isLoading || props.isLoading) {
     return (
-      <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center gap-5">
+      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
         <LoadingSpinner label="Daten werden geladen..." />
       </div>
     );
@@ -46,14 +46,14 @@ const StudentDetailsBody = (props: {
 
   if (props.isError) {
     return (
-      <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center gap-5">
+      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
         <ApiError retry={props.refetch} error={props.error} />
       </div>
     );
   }
 
   return (
-    <div className="mb-5 flex h-[calc(100%-140px)] w-full flex-col justify-center gap-5 xl:flex-row">
+    <div className="mb-5 flex h-[calc(100%-150px)] w-full flex-col justify-center gap-5 xl:flex-row">
       <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
         <ProfileCard student={student} />
         <Balance student={student} />
