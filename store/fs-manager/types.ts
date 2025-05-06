@@ -68,7 +68,7 @@ export type TStudent = {
   title?: string;
   issue_type: string;
   price_list?: TPriceList;
-  price_list_id: number;
+  price_list_id: string;
   language?: string;
   citizenship?: string;
   country?: string;
@@ -84,7 +84,7 @@ export type TStudent = {
   to_pay?: number;
   balance?: number;
   status?: string;
-  deleted_at?: Date;
+  deleted_at?: string;
   eye_aid?: boolean;
   tuvs?: TuvType[];
   tickets?: Ticket[];
@@ -98,10 +98,10 @@ export type TStudent = {
   payments?: TrainingPaymentType[];
   classes: TClass[];
   credit_transactions: TCreditTransaction[];
-  created_at: Date;
-  archived_at?: Date;
+  created_at: string;
+  archived_at?: string;
   image?: TImage;
-  image_id?: number;
+  image_id?: string;
   courses?: TTrainingCourse[];
   class: string;
 };

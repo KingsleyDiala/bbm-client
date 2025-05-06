@@ -71,7 +71,7 @@ export default function NewRecord(props: RoleCardProps) {
           closeModal={closeCustomModal}
         />
       ),
-      className: 'max-w-[1300px]',
+      className: 'max-w-[1300px] dark:bg-gray-50',
     });
   };
 
