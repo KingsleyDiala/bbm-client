@@ -46,7 +46,7 @@ function DropdownMenu() {
           <Link
             key={item.name}
             href={item.href}
-            className="group my-0.5 flex items-center rounded-md px-2.5 py-2 hover:bg-gray-100 focus:outline-none hover:dark:bg-gray-50/50"
+            className="group my-0.5 flex items-center rounded-md px-2.5 py-2 hover:bg-gray-100 focus:outline-none hover:dark:bg-gray-0"
           >
             {item.name}
           </Link>
@@ -80,7 +80,7 @@ export default function ProfileMenu({
       content={() => <DropdownMenu />}
       shadow="sm"
       placement="bottom-end"
-      className="z-50 p-0 dark:bg-gray-100 [&>svg]:dark:fill-gray-100"
+      className="z-50 p-0 dark:bg-gray-50 [&>svg]:dark:fill-gray-50"
     >
       <button
         className={cn(

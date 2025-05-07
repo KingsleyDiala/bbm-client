@@ -168,7 +168,7 @@ export default function NotificationDropdown({
       content={() => <NotificationsList setIsOpen={setIsOpen} />}
       shadow="sm"
       placement={isMobile ? 'bottom' : 'bottom-end'}
-      className="z-50 px-0 pb-4 pe-6 pt-5 dark:bg-gray-100 [&>svg]:hidden [&>svg]:dark:fill-gray-100 sm:[&>svg]:inline-flex"
+      className="z-50 px-0 pb-4 pe-6 pt-5 dark:bg-gray-50 [&>svg]:hidden [&>svg]:dark:fill-gray-100 sm:[&>svg]:inline-flex"
     >
       {children}
     </Popover>

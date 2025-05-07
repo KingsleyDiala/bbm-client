@@ -41,8 +41,8 @@ export default function SearchWidget({
       <Modal
         isOpen={open}
         onClose={() => setOpen(false)}
-        overlayClassName="dark:bg-opacity-20 dark:bg-gray-50 dark:backdrop-blur-sm"
-        containerClassName="dark:bg-gray-100/90 overflow-hidden"
+        overlayClassName="dark:bg-opacity-20 dark:bg-gray-0 dark:backdrop-blur-sm"
+        containerClassName="dark:bg-gray-50/90 overflow-hidden"
       >
         <SearchList onClose={() => setOpen(false)} />
       </Modal>

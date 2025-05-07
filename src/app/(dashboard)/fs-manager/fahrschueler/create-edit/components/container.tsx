@@ -129,8 +129,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-            className: 'max-w-[1900px] dark:bg-gray-0',
+            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+            className: 'max-w-[1900px] dark:bg-gray-30',
             isDismissible: false,
           });
         }
@@ -194,8 +194,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-            className: 'max-w-[1900px] dark:bg-gray-0',
+            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+            className: 'max-w-[1900px] dark:bg-gray-30',
             isDismissible: false,
           });
         }
@@ -303,7 +303,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
             autoComplete="none"
             autoSave="off"
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-50 [&_label.block>span]:font-medium',
               className
             )}
           >

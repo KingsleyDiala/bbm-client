@@ -138,7 +138,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
         statusOptions: vehicleStatus,
         transmissionOptions: vehicleTransmission,
         classOptions: getSelectOptions(
-          classResponse.data,
+          classResponse.data.filter((x) => x.is_active),
           'name',
           'id',
           'category'
@@ -217,7 +217,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
             />
             <ModalFooter
               isLoading={isLoading || isSubmitting}
-              isDisabled={isDisabled}
+              isDisabled={!isDisabled}
             />
           </>
         );

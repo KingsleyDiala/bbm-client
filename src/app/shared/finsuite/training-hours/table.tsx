@@ -18,6 +18,7 @@ import FilterElement from './filter-element';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useAlertDialog } from '@/hooks/use-alert-dialog';
+import { useTheme } from 'next-themes';
 
 const TrainingHoursTable = (props: {
   className?: string;
@@ -30,6 +31,7 @@ const TrainingHoursTable = (props: {
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useCustomModal();
   const { showDialog } = useAlertDialog();
+  const theme = useTheme();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -104,6 +106,7 @@ const TrainingHoursTable = (props: {
             onClose={closeModal}
           />
         ),
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   };

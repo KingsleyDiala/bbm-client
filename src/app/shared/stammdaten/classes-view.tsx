@@ -15,6 +15,7 @@ import { useQuery } from 'react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { useTheme } from 'next-themes';
 
 const CreateUpdateClassModalView = dynamic(
   () => import('./modal/classes/create-update-classes')
@@ -29,6 +30,7 @@ export default function ClassesView() {
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const theme = useTheme();
 
   // Fetch classes
   const classes = useQuery('classes', classApi.getAll, {
@@ -68,12 +70,18 @@ export default function ClassesView() {
   // Open modals based on state
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <CreateUpdateClassModalView /> });
+      openModal({
+        view: <CreateUpdateClassModalView />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
     if (shouldOpenEditModal) {
       const classData = store.getClass(id);
       if (classData) {
-        openModal({ view: <CreateUpdateClassModalView class={classData} /> });
+        openModal({
+          view: <CreateUpdateClassModalView class={classData} />,
+          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        });
       }
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, id, store]); // Added id, openModal, and store

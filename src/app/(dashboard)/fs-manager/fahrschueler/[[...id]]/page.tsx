@@ -8,7 +8,7 @@ import StudentDetailView from '../details';
 import CreateEditStudentModal from '../create-edit';
 
 export const metadata = {
-  ...metaObject('Students Table'),
+  ...metaObject('Daten der Schüler'),
 };
 
 const pageHeader = {

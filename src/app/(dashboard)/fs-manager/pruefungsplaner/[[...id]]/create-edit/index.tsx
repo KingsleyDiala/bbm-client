@@ -5,6 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useTestPlanStore from 'store/fs-manager/test-store';
+import { useTheme } from 'next-themes';
 
 const CreateEditTestPlanModal: React.FC = () => {
   const { openModal } = useModal();
@@ -16,6 +17,7 @@ const CreateEditTestPlanModal: React.FC = () => {
   const store = useTestPlanStore();
   const createUrl = routes.fsManager.pruefungsplaner.create;
   const editUrl = routes.fsManager.pruefungsplaner.update(id);
+  const theme = useTheme();
 
   useEffect(() => {
     if (pathname === createUrl) {
@@ -37,9 +39,17 @@ const CreateEditTestPlanModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({ view: <View />, size: '2xl' });
+      openModal({
+        view: <View />,
+        size: '3xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     } else if (shouldOpenEditModal && testPlan) {
-      openModal({ view: <View testPlan={testPlan as any} />, size: '2xl' });
+      openModal({
+        view: <View testPlan={testPlan as any} />,
+        size: '3xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.tests]);
 

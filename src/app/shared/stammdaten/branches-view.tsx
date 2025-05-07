@@ -13,6 +13,7 @@ import { routes } from '@/config/routes';
 import { useQuery } from 'react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
+import { useTheme } from 'next-themes';
 
 const CreateUpdateBranchModal = dynamic(
   () => import('./modal/branches/create-update-branch')
@@ -29,6 +30,7 @@ export default function BranchesView() {
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const theme = useTheme();
 
   // Fetch branches
   const branches = useQuery('branches', branchApi.getAll, {
@@ -66,12 +68,20 @@ export default function BranchesView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <CreateUpdateBranchModal /> });
+      openModal({
+        view: <CreateUpdateBranchModal />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        size: '3xl',
+      });
     }
     if (shouldOpenEditModal) {
       const branch = store.getBranch(id);
       if (branch) {
-        openModal({ view: <CreateUpdateBranchModal branch={branch} /> });
+        openModal({
+          view: <CreateUpdateBranchModal branch={branch} />,
+          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+          size: '3xl',
+        });
       }
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);

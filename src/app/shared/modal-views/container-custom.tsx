@@ -10,6 +10,7 @@ import {
   ModalHeader,
   ModalFooter,
 } from '@heroui/react';
+import cn from '@/utils/class-names';
 
 export default function CustomGlobalModal() {
   const {
@@ -55,8 +56,11 @@ export default function CustomGlobalModal() {
           backdrop:
             'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
         }),
+        ...(backdrop === 'blur' && {
+          backdrop: ' dark:bg-[#292f46]/50 dark:backdrop-opacity-40',
+        }),
       }}
-      className={`dark:bg-gray-100 ${className}`}
+      className={cn('border-1 dark:border-gray-200 dark:bg-gray-50', className)}
       motionProps={{
         variants: {
           enter: {

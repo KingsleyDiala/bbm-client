@@ -222,7 +222,7 @@ export function ToggleColumns<T>({
         )}
         shadow="sm"
         placement="bottom-end"
-        className="dark:bg-gray-100 [&>svg]:dark:fill-gray-100"
+        className="dark:bg-gray-50 [&>svg]:dark:fill-gray-100"
       >
         <ActionIcon variant="outline" title={'Spalten umschalten'}>
           <PiTextColumns strokeWidth={3} className=" h-6 w-6" />

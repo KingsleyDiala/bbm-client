@@ -8,6 +8,7 @@ import { useQuery } from 'react-query';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import toast from 'react-hot-toast';
+import { useTheme } from 'next-themes';
 
 const CreateEditVehicleModal: React.FC = () => {
   const { openModal } = useModal();
@@ -19,6 +20,7 @@ const CreateEditVehicleModal: React.FC = () => {
   const store = useVehicleStore();
   const createUrl = routes.fsManager.fahrzeuge.create;
   const editUrl = routes.fsManager.fahrzeuge.update(id);
+  const theme = useTheme();
 
   // Fetch vehicles
   useQuery('vehicles', vehicleApi.getAll, {
@@ -52,9 +54,17 @@ const CreateEditVehicleModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({ view: <View />, size: '2xl' });
+      openModal({
+        view: <View />,
+        size: '4xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     } else if (shouldOpenEditModal && vehicle) {
-      openModal({ view: <View vehicle={vehicle} />, size: '2xl' });
+      openModal({
+        view: <View vehicle={vehicle} />,
+        size: '4xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.vehicles]);
 

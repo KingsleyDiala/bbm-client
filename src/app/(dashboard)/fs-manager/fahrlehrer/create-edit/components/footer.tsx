@@ -27,13 +27,10 @@ export default function InstructorCreateEditFooter({ isLoading }: FooterProps) {
         </Button>
         <Button
           variant="solid"
+          color="primary"
           isLoading={isLoading || isSubmitting}
           disabled={!isDisabled}
-          className={cn(
-            `w-auto ${!isDisabled ? 'bg-primary-lighter' : 'bg-primary'} ${
-              isDisabled && 'hover:bg-primary-dark'
-            } dark:text-gray-1000`
-          )}
+          className={cn(`w-auto`)}
           type="submit"
         >
           Speichern

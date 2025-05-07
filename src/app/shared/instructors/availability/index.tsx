@@ -104,7 +104,7 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
         backdrop="blur"
         hideCloseButton
         classNames={{
-          base: 'data-[placement=right]:sm:m-2 data-[placement=left]:sm:m-2 bg-gray-100 rounded-medium',
+          base: 'data-[placement=right]:sm:m-2 data-[placement=left]:sm:m-2 bg-gray-100 dark:bg-gray-50 rounded-medium',
         }}
         header={
           <>

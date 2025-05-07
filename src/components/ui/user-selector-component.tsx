@@ -109,7 +109,7 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
         label: cn('!text-gray-500 z-auto'),
         base: 'text-gray-600',
         selectorIcon: `dark:text-gray-600 text-black`,
-        popoverContent: 'rounded-md bg-white  dark:bg-gray-100 drop-shadow-xl',
+        popoverContent: 'rounded-md bg-white  dark:bg-gray-50 drop-shadow-xl',
         value: `!text-gray-700`,
         errorMessage: 'text-red-600 dark:text-red-600',
         trigger: ` ${cn(
@@ -118,15 +118,15 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
         )}`,
       }}
       items={props.options}
-      aria-label={props.label}
+      aria-label={props.label ?? props.placeholder ?? 'auswählen'}
       placeholder={props.placeholder || 'auswählen'}
       listboxProps={{
         itemClasses: {
           base: [
             'rounded-md',
-            'dark:data-[hover=true]:bg-default-50',
+            'dark:data-[hover=true]:bg-gray-200',
             'data-[selected=true]:bg-default-300',
-            'dark:data-[selected=true]:bg-default-50',
+            'dark:data-[selected=true]:bg-default-100',
           ],
         },
       }}

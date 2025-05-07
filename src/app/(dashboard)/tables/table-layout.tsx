@@ -12,6 +12,7 @@ import useStudentStore from 'store/fs-manager/students';
 import { parseISO } from 'date-fns';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
+import { useTheme } from 'next-themes';
 
 const CreateStudentFormView = dynamic(
   () => import('../fs-manager/fahrschueler/create-edit/components/container'),
@@ -30,6 +31,7 @@ export default function TableLayout({
 }: React.PropsWithChildren<TableLayoutProps>) {
   const { openModal, closeModal } = useCustomModal();
   const studentStore = useStudentStore();
+  const theme = useTheme();
 
   const data: any[] = React.useMemo(() => {
     return props.data
@@ -146,6 +148,7 @@ export default function TableLayout({
       size: '5xl',
       className: 'max-w-[1600px]',
       isDismissible: false,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
   return (

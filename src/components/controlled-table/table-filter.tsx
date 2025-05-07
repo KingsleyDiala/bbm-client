@@ -31,8 +31,8 @@ function FilterDrawerView({
     <Drawer
       isOpen={isOpen ?? false}
       onClose={() => setOpenDrawer(false)}
-      overlayClassName="dark:bg-opacity-20 backdrop-blur-md"
-      containerClassName="dark:bg-gray-100"
+      overlayClassName="dark:bg-opacity-20 dark:bg-gray-0 backdrop-blur-md"
+      containerClassName="dark:bg-gray-50"
     >
       <div className="flex h-full flex-col p-5">
         <div className="-mx-5 mb-6 flex items-center justify-between border-b border-gray-200 px-5 pb-4">

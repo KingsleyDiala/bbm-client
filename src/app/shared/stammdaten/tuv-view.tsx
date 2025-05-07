@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import { useQuery } from 'react-query';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
+import { useTheme } from 'next-themes';
 
 const CreateUpdateTuvModalView = dynamic(
   () => import('./modal/tuvs/create-update-tuv')
@@ -28,6 +29,7 @@ export default function TuvView() {
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const theme = useTheme();
 
   // Fetch TUV branches
   const tuvs = useQuery('tuvBranches', tuvApi.getAll, {
@@ -65,12 +67,20 @@ export default function TuvView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <CreateUpdateTuvModalView /> });
+      openModal({
+        view: <CreateUpdateTuvModalView />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        size: '2xl',
+      });
     }
     if (shouldOpenEditModal) {
       const tuv = store.getTuv(id);
       if (tuv) {
-        openModal({ view: <CreateUpdateTuvModalView tuv={tuv} /> });
+        openModal({
+          view: <CreateUpdateTuvModalView tuv={tuv} />,
+          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+          size: '2xl',
+        });
       }
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params, store.tuvs]);

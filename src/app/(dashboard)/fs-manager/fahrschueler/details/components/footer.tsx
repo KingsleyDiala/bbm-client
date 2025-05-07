@@ -8,6 +8,7 @@ import { useSafeBack } from '@/hooks/use-safe-back';
 import { TStudent } from 'store/fs-manager/types';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import CreateStudentFormView from '../../create-edit/components/container';
+import { useTheme } from 'next-themes';
 
 export default function Footer(props: {
   student?: TStudent;
@@ -17,6 +18,7 @@ export default function Footer(props: {
   const router = useRouter();
   const safeBack = useSafeBack();
   const { openModal, closeModal } = useCustomModal();
+  const theme = useTheme();
 
   const handleUpdate = () => {
     openModal({
@@ -26,6 +28,7 @@ export default function Footer(props: {
       size: '5xl',
       className: 'max-w-[1710px]',
       isDismissible: false,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
 

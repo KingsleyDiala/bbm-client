@@ -44,7 +44,11 @@ export default async function RootLayout({
       <body
         // to prevent any warning that is caused by third party extensions like Grammarly
         suppressHydrationWarning
-        className={cn(inter.variable, lexendDeca.variable, 'font-inter')}
+        className={cn(
+          inter.variable,
+          lexendDeca.variable,
+          'font-inter dark:bg-gray-0'
+        )}
       >
         <AuthProvider session={session}>
           <AppProviders>

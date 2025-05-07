@@ -217,7 +217,9 @@ export default function Select({
       'dark:text-gray-600 text-black',
       errorMessage && '!text-red-600'
     ),
-    popoverContent: cn('rounded-md bg-white  dark:bg-gray-0 drop-shadow-xl'),
+    popoverContent: cn(
+      'rounded-xl bg-white dark:border-1 dark:border-gray-200 dark:bg-gray-0 drop-shadow-xl'
+    ),
     value: cn('!text-gray-700', errorMessage && '!text-red-600'),
     innerWrapper: cn('h-10'),
     trigger: cn(

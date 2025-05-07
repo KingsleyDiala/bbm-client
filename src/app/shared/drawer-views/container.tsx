@@ -19,8 +19,8 @@ export default function GlobalDrawer() {
       onClose={closeDrawer}
       placement={placement}
       customSize={customSize}
-      overlayClassName="dark:bg-opacity-40 dark:backdrop-blur-md"
-      containerClassName="dark:bg-gray-100"
+      overlayClassName="dark:bg-opacity-40 dark:backdrop-blur-md dark:bg-gray-0"
+      containerClassName="dark:bg-gray-50"
     >
       {view}
     </Drawer>

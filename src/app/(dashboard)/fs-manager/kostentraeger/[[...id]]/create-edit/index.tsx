@@ -5,6 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useBenefactorStore from 'store/fs-manager/benefactors';
+import { useTheme } from 'next-themes';
 
 const CreateEditBenefactorModal: React.FC = () => {
   const { openModal } = useModal();
@@ -16,6 +17,7 @@ const CreateEditBenefactorModal: React.FC = () => {
   const store = useBenefactorStore();
   const createUrl = routes.fsManager.kostentraeger.create;
   const editUrl = routes.fsManager.kostentraeger.update(id);
+  const theme = useTheme();
 
   useEffect(() => {
     const benefactor = store.getBenefactor(id);
@@ -38,9 +40,17 @@ const CreateEditBenefactorModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({ view: <View />, size: '3xl' });
+      openModal({
+        view: <View />,
+        size: '5xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     } else if (shouldOpenEditModal && benefactor) {
-      openModal({ view: <View benefactor={benefactor} />, size: '3xl' });
+      openModal({
+        view: <View benefactor={benefactor} />,
+        size: '5xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.benefactors]);
 

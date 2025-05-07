@@ -43,16 +43,16 @@ export default function SettingsButton({
       aria-label="Settings"
       variant="text"
       className={cn(
-        'relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9',
+        'relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9',
         className
       )}
       onClick={() =>
         openDrawer({
           view: (
-            <>
+            <div className="dark:bg-gray-50">
               <DrawerHeader onClose={closeDrawer} />
               <SettingsDrawer />
-            </>
+            </div>
           ),
           placement: 'right',
           customSize: '420px',
