@@ -16,6 +16,7 @@ import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
+import { useTheme } from 'next-themes';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -36,6 +37,7 @@ export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
   const { openModal, closeModal } = useCustomModal();
+  const theme = useTheme();
 
   // Fetch courses
   const apiRequest = useQuery('courses', courseApi.getAll, {
@@ -178,11 +180,11 @@ export default function CourseTable() {
         />
       ),
       scrollBehavior: 'inside',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       hideCloseButton: false,
       header: <div></div>,
       footer: <div></div>,
-      className: 'dark:bg-gray-50 max-w-[1400px]',
-      size: '5xl',
+      className: ' max-w-[1400px]',
       isDismissible: false,
       isKeyboardDismissDisabled: true,
     });

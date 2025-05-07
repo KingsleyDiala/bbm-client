@@ -15,7 +15,7 @@ const ProfileCard = ({
 }) => {
   const router = useRouter();
   return (
-    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-200 dark:text-gray-800">
+    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       <Avatar
         // @ts-ignore
         src={instructor?.image?.url}

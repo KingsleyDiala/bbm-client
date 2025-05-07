@@ -22,6 +22,7 @@ import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
 import { useQuery } from 'react-query';
+import { useTheme } from 'next-themes';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -116,6 +117,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const store = useInstructorStore();
   const { openModal, closeModal } = useCustomModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
+  const theme = useTheme();
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
@@ -271,7 +273,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
-        backdrop: 'opaque',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
             heading="Fahrlehrer archiveiern"
@@ -301,7 +303,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
-        backdrop: 'opaque',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
             heading="Fahrlehrer wiederherstellen"
@@ -331,7 +333,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
-        backdrop: 'opaque',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
             heading="Fahrlehrer löschen"

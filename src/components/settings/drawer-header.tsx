@@ -9,7 +9,7 @@ export default function DrawerHeader({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
       <Title as="h5" className={cn('font-semibold')}>
-        Settings
+        Einstellungen
       </Title>
       <ActionIcon
         variant="text"

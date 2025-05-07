@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import PriceListTable from './price-list-item-template/price-lists-templates/table';
 import ExportButton from '../export-button';
+import { useTheme } from 'next-themes';
 
 const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/create-edit-price-list')
@@ -38,6 +39,7 @@ export default function PriceListsView() {
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const theme = useTheme();
 
   const isLoading = store.isLoading;
   const error = store.error;
@@ -65,11 +67,15 @@ export default function PriceListsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <PriceListFormModalView /> });
+      openModal({
+        view: <PriceListFormModalView />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
     if (shouldOpenEditModal) {
       openModal({
         view: <PriceListFormModalView priceList={priceList} />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
@@ -78,6 +84,7 @@ export default function PriceListsView() {
     if (openEditItemModal) {
       openModal({
         view: <PriceListItemFormModalView onClose={setOpenEditItemModal} />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     } else closeModal();
   }, [openEditItemModal]);

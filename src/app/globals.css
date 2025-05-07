@@ -777,12 +777,12 @@ td.rc-table-cell-fix-right-first {
 
 /* Target cells in left-pinned columns */
 td.rc-table-cell-fix-left {
-  @apply !bg-gray-0 dark:!bg-gray-50;
+  @apply border-b-1 border-gray-200 !bg-gray-0 dark:!bg-gray-0;
 }
 
 /* Target cells in right-pinned columns */
 td.rc-table-cell-fix-right {
-  @apply !bg-gray-0 dark:!bg-gray-50;
+  @apply !bg-gray-0 dark:!bg-gray-0;
 }
 
 /* Target header cells in left-pinned columns */
@@ -1148,6 +1148,10 @@ div[style='z-index: 1000001;'],
 .rbc-time-content,
 .rbc-time-header-content {
   @apply border-t border-gray-200;
+}
+
+.rbc-slot-selection {
+  @apply bg-primary-lighter/60 dark:bg-primary-dark/40 !important;
 }
 
 .rbc-today {

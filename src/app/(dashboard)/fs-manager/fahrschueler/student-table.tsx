@@ -473,8 +473,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     openModal({
       view: <StudentDetailsView onClose={closeModal} student={student} />,
       size: '5xl',
-      backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-      className: 'max-w-[1900px] dark:bg-gray-0',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      className: 'max-w-[1900px] dark:bg-gray-30',
       isDismissible: false,
     });
   };
@@ -484,6 +484,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       view: <CreateStudentFormView onClose={closeModal} student={student} />,
       size: '5xl',
       className: 'max-w-[1710px]',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       isDismissible: false,
     });
   };

@@ -87,8 +87,8 @@ const PaymentView: React.FC<ViewProps> = (props) => {
           view: (
             <StudentDetailsView student={students.data} onClose={closeModal} />
           ),
-          backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-          className: 'max-w-[1900px] dark:bg-gray-0',
+          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+          className: 'max-w-[1900px] dark:bg-gray-30',
         });
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
@@ -121,8 +121,8 @@ const PaymentView: React.FC<ViewProps> = (props) => {
           view: (
             <StudentDetailsView student={students.data} onClose={closeModal} />
           ),
-          backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-          className: 'max-w-[1900px] dark:bg-gray-0',
+          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+          className: 'max-w-[1900px] dark:bg-gray-30',
         });
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
@@ -140,8 +140,8 @@ const PaymentView: React.FC<ViewProps> = (props) => {
     closeModal();
     openModal({
       view: <StudentDetailsView student={props.student} onClose={closeModal} />,
-      backdrop: theme.resolvedTheme === 'dark' ? 'transparent' : 'opaque',
-      className: 'max-w-[1900px] dark:bg-gray-0',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      className: 'max-w-[1900px] dark:bg-gray-30',
     });
   };
 

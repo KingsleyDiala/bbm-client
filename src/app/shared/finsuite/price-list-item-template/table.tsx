@@ -20,11 +20,13 @@ import axios from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import FilterElement from './filter-element';
 import { useQuery } from 'react-query';
+import { useTheme } from 'next-themes';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(15);
   const listItems = store.priceListItems;
+  const theme = useTheme();
 
   const priceListItems = useQuery('price-list-items', {
     queryFn: () => priceListItemApi.getAll(),
@@ -132,6 +134,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
           onClose={() => closeModal()}
         />
       ),
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       size: '3xl',
     });
   };

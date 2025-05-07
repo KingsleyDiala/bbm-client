@@ -8,9 +8,11 @@ import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import CreateStudentFormView from '../../../create-edit/components/container';
+import { useTheme } from 'next-themes';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   const { openModal, closeModal } = useCustomModal();
+  const theme = useTheme();
 
   const handleUpdateStudent = () => {
     openModal({
@@ -18,6 +20,7 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
       size: '5xl',
       className: 'max-w-[1710px]',
       isDismissible: false,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
   return (

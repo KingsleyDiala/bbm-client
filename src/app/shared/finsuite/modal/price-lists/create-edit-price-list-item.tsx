@@ -132,15 +132,8 @@ export default function PriceListItemFormModalView({
                   type="submit"
                   disabled={!isDisabled}
                   isLoading={isSubmitting}
-                  className={cn(
-                    `w-auto ${
-                      !isDisabled
-                        ? 'bg-primary-lighter dark:bg-primary-light'
-                        : 'bg-primary'
-                    } ${
-                      isDisabled && 'hover:bg-primary-dark'
-                    } dark:text-gray-1000`
-                  )}
+                  className={cn(`w-auto`)}
+                  color="primary"
                 >
                   Speichern
                 </Button>

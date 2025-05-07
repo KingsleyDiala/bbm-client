@@ -7,6 +7,7 @@ import Footer from './components/footer';
 import InstructorDetailsBody from './components/body';
 import InstructorDetailsHeader from './components/header';
 import useInstructorStore from 'store/fs-manager/instructors';
+import { useTheme } from 'next-themes';
 
 const InstructorDetailView = () => {
   const { openModal } = useCustomModal();
@@ -14,6 +15,7 @@ const InstructorDetailView = () => {
   const pathname = usePathname();
   const params = useParams();
   const store = useInstructorStore();
+  const theme = useTheme();
 
   useEffect(() => {
     const instructor = store.getInstructor(params?.id?.[0]);
@@ -33,8 +35,9 @@ const InstructorDetailView = () => {
       openModal({
         view: <View />,
         size: '5xl',
-        className: 'max-w-[1710px]',
+        className: 'max-w-[1710px] dark:bg-gray-30',
         isDismissible: false,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [shouldOpenModal]);

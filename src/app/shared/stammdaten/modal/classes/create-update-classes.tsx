@@ -122,15 +122,8 @@ export default function CreateUpdateClassModalView(
                   type="submit"
                   isLoading={isSubmitting}
                   disabled={!isDisabled}
-                  className={cn(
-                    `w-auto ${
-                      !isDisabled
-                        ? 'bg-primary-lighter dark:bg-primary-light'
-                        : 'bg-primary'
-                    } ${
-                      isDisabled && 'hover:bg-primary-dark'
-                    } dark:text-gray-1000`
-                  )}
+                  color="primary"
+                  className={cn(`w-auto`)}
                 >
                   Speichern
                 </Button>

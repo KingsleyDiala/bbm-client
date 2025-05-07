@@ -18,6 +18,7 @@ import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { useCustomModal as useModal } from '../../../modal-views/use-custom-modal';
 import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
 import { useQuery, useQueryClient } from 'react-query';
+import { useTheme } from 'next-themes';
 
 const PriceListTable = ({ className }: { className?: string }) => {
   const router = useRouter();
@@ -26,6 +27,7 @@ const PriceListTable = ({ className }: { className?: string }) => {
   const priceLists = store.priceLists;
   const { openModal, closeModal } = useModal();
   const queryClient = useQueryClient();
+  const theme = useTheme();
 
   // Fetch priceList
   const priceListsQuery = useQuery('price-lists', priceListApi.getAll, {
@@ -89,6 +91,7 @@ const PriceListTable = ({ className }: { className?: string }) => {
         />
       ),
       size: '3xl',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
 
