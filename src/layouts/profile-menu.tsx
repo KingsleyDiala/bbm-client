@@ -9,36 +9,55 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import SignOut from '@/app/api/auth/[...nextauth]/sign-out';
+import { useQuery } from 'react-query';
+import { useSession } from 'next-auth/react';
+import userApi from '@/data/api/general/user-api';
+import toast from 'react-hot-toast';
+import { TUser } from '@/data/api/helper/user';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const menuItems = [
   {
-    name: 'My Profile',
-    href: routes.profile,
+    name: 'Mein Profil',
+    href: routes.account.personalInformation,
   },
   {
-    name: 'Account Settings',
-    href: routes.forms.profileSettings,
+    name: 'Kontoeinstellungen',
+    href: routes.account.profileSettings,
   },
   {
-    name: 'Activity Log',
+    name: 'Aktivitätsprotokoll',
     href: '#',
   },
 ];
 
-function DropdownMenu() {
+function DropdownMenu(props: { user?: TUser; isLoading: boolean }) {
   return (
-    <div className="w-64 text-left rtl:text-right">
+    <div className="w-full text-left rtl:text-right">
       <div className="flex items-center border-b border-gray-300 px-6 pb-5 pt-6">
-        <Avatar
-          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp"
-          name="Albert Flores"
-          color="invert"
-        />
+        {props.isLoading ? (
+          <Skeleton className={cn('!h-9 w-9 rounded-full sm:!h-10 sm:w-10')} />
+        ) : (
+          <Avatar
+            src={props.user?.image?.url ?? ''}
+            name={`${props.user?.first_name} ${props.user?.last_name}`}
+            color="invert"
+          />
+        )}
         <div className="ms-3">
-          <Title as="h6" className="font-semibold">
-            Albert Flores
-          </Title>
-          <Text className="text-gray-600">flores@doe.io</Text>
+          {props.isLoading ? (
+            <>
+              <Skeleton className="mb-2 h-3 w-48" />
+              <Skeleton className="h-3 w-32" />
+            </>
+          ) : (
+            <>
+              <Title as="h6" className="font-semibold">
+                {`${props.user?.first_name} ${props.user?.last_name}`}
+              </Title>
+              <Text className="text-gray-600">{props.user?.email}</Text>
+            </>
+          )}
         </div>
       </div>
       <div className="grid px-3.5 py-3.5 font-medium text-gray-700">
@@ -68,6 +87,14 @@ export default function ProfileMenu({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const session = useSession();
+
+  const user = useQuery({
+    queryKey: session.data?.user.id,
+    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
+    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    enabled: !!session.data?.user.id,
+  });
 
   useEffect(() => {
     setIsOpen(false);
@@ -77,10 +104,12 @@ export default function ProfileMenu({
     <Popover
       isOpen={isOpen}
       setIsOpen={setIsOpen}
-      content={() => <DropdownMenu />}
+      content={() => (
+        <DropdownMenu isLoading={user.isLoading} user={user.data?.data} />
+      )}
       shadow="sm"
       placement="bottom-end"
-      className="z-50 p-0 dark:bg-gray-50 [&>svg]:dark:fill-gray-50"
+      className="z-50 w-[300px] p-0 dark:bg-gray-50 [&>svg]:dark:fill-gray-50"
     >
       <button
         className={cn(
@@ -88,12 +117,21 @@ export default function ProfileMenu({
           buttonClassName
         )}
       >
-        <Avatar
-          src="https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-11.webp"
-          name="John Doe"
-          color="invert"
-          className={cn('!h-9 w-9 sm:!h-10 sm:w-10', avatarClassName)}
-        />
+        {user.isLoading ? (
+          <Skeleton
+            className={cn(
+              '!h-9 w-9 rounded-full sm:!h-10 sm:w-10',
+              avatarClassName
+            )}
+          />
+        ) : (
+          <Avatar
+            src={user.data?.data.image?.url ?? ''}
+            name={`${user.data?.data.first_name} ${user.data?.data.last_name}`}
+            color="invert"
+            className={cn('!h-9 w-9 sm:!h-10 sm:w-10', avatarClassName)}
+          />
+        )}
       </button>
     </Popover>
   );

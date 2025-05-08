@@ -21,7 +21,7 @@ export const authOptions: NextAuthOptions = {
         ...session,
         user: {
           ...token.user,
-          id: token.idToken as string,
+          // id: token.idToken as string,
         },
       };
     },
