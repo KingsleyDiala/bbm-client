@@ -1,0 +1,54 @@
+import { AxiosResponse } from 'axios';
+
+import userApiHelper, { TUser, UserCreateInput } from '../helper/user';
+
+// Functions to fetch data from the server
+const getAll = (): Promise<AxiosResponse<TUser[]>> => {
+  return userApiHelper.getAll();
+};
+
+const getOne = (id: string): Promise<AxiosResponse<TUser>> => {
+  return userApiHelper.getOne(id);
+};
+
+const create = (data: UserCreateInput): Promise<AxiosResponse<TUser>> => {
+  return userApiHelper.create(data);
+};
+
+const update = (
+  id: string,
+  data: Partial<UserCreateInput>
+): Promise<AxiosResponse<TUser>> => {
+  return userApiHelper.update(id, data);
+};
+
+const deleteUser = (id: string | string[]): Promise<AxiosResponse> => {
+  return userApiHelper.delete(id);
+};
+
+const getStudents = (
+  id: string,
+  params?: Record<string, any>
+): Promise<AxiosResponse<TUser[]>> => {
+  return userApiHelper.getStudents(id, params);
+};
+
+const getInstructors = (
+  id: string,
+  params?: Record<string, any>
+): Promise<AxiosResponse<TUser[]>> => {
+  return userApiHelper.getInstructors(id, params);
+};
+
+// Object of functions to communicate with the server
+const userApi = {
+  getAll,
+  getOne,
+  create,
+  update,
+  deleteUser,
+  getStudents,
+  getInstructors,
+};
+
+export default userApi;
