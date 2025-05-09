@@ -24,40 +24,47 @@ export default function QuillEditor({
 }: QuillEditorProps) {
   const quillModules = {
     toolbar: [
-      // [{ header: [1, 2, 3, 4, 5, 6, false] }],
-
-      ['bold', 'italic', 'underline', 'strike'], // toggled buttons
+      [{ header: [1, 2, 3, 4, 5, 6, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
       ['blockquote', 'code-block'],
-
       [{ list: 'ordered' }, { list: 'bullet' }],
-      [{ script: 'sub' }, { script: 'super' }], // superscript/subscript
-      [{ indent: '-1' }, { indent: '+1' }], // outdent/indent
-
-      [{ color: [] }, { background: [] }], // dropdown with defaults from theme
+      [{ script: 'sub' }, { script: 'super' }],
+      [{ indent: '-1' }, { indent: '+1' }],
+      [{ color: [] }, { background: [] }],
       [{ font: [] }],
       [{ align: [] }],
-
+      ['link', 'image'], // Added link and image
       ['clean'],
     ],
+    clipboard: {
+      matchVisual: true, // Clean pasted content
+    },
+    history: {
+      delay: 1000,
+      maxStack: 100,
+      userOnly: true, // Undo/redo for user actions
+    },
   };
 
-  // const quillFormats = [
-  //   'header',
-  //   'bold',
-  //   'italic',
-  //   'underline',
-  //   'strike',
-  //   'list',
-  //   'bullet',
-  //   'blockquote',
-  //   'code-block',
-  //   'script',
-  //   'indent',
-  //   'color',
-  //   'background',
-  //   'font',
-  //   'align',
-  // ];
+  const quillFormats = [
+    'header',
+    'bold',
+    'italic',
+    'underline',
+    'strike',
+    'list',
+    'bullet',
+    'blockquote',
+    'code-block',
+    'script',
+    'indent',
+    'color',
+    'background',
+    'font',
+    'align',
+    'link',
+    'image', // Added formats
+  ];
 
   return (
     <div className={cn(className)}>
@@ -66,7 +73,7 @@ export default function QuillEditor({
       )}
       <ReactQuill
         modules={quillModules}
-        // formats={quillFormats}
+        formats={quillFormats}
         className={cn(
           'react-quill',
           toolbarPosition === 'bottom' && 'react-quill-toolbar-bottom relative',

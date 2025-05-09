@@ -182,7 +182,7 @@ export const menuItems: MenuItemsType[] = [
       },
       {
         name: 'Users & Berechtigungen',
-        href: routes.account.usersPermissions,
+        href: routes.account.rolePermission,
         icon: (
           <span>
             <PiFolderLockDuotone className="h-5 w-5" />

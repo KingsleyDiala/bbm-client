@@ -3,7 +3,6 @@ import {
   PiCalendarPlusDuotone,
   PiMagnifyingGlassDuotone,
   PiUserDuotone,
-  PiUserGearDuotone,
   PiLayoutDuotone,
   PiFolderLockDuotone,
 } from 'react-icons/pi';
@@ -158,18 +157,13 @@ export const menuItems = [
     name: 'Konto',
   },
   {
-    name: 'Persönliche Informationen',
-    href: routes.account.personalInformation,
+    name: 'Kontoeinstellungen',
+    href: routes.account.profileSettings,
     icon: <PiUserDuotone />,
   },
   {
-    name: 'Kontoeinstellungen',
-    href: routes.account.profileSettings,
-    icon: <PiUserGearDuotone />,
-  },
-  {
-    name: 'Benutzer & Berechtigungen',
-    href: routes.account.usersPermissions,
+    name: 'Rollen & Berechtigungen',
+    href: routes.account.rolePermission,
     icon: <PiFolderLockDuotone />,
   },
   // label end
