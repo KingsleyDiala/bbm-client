@@ -7,11 +7,10 @@ const api = new ApiCore();
 const SignOut = () => {
   const handleSignOut = async () => {
     try {
-      await signOut({ redirect: true });
+      await signOut({ redirect: true, callbackUrl: '/auth/signin' });
       await api.create('/auth/logout', {});
     } catch (error: any) {
       // Handle sign-out error
-      console.error('Error signing out:', error);
       // toast.error(error?.response?.data?.message || error.message);
     }
   };

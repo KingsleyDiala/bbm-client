@@ -40,6 +40,13 @@ const getInstructors = (
   return userApiHelper.getInstructors(id, params);
 };
 
+const resetPassword = (data: {
+  current_password: string;
+  new_password: string;
+}): Promise<AxiosResponse<TUser>> => {
+  return userApiHelper.resetPassword(data);
+};
+
 // Object of functions to communicate with the server
 const userApi = {
   getAll,
@@ -49,6 +56,7 @@ const userApi = {
   deleteUser,
   getStudents,
   getInstructors,
+  resetPassword,
 };
 
 export default userApi;

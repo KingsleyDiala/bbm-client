@@ -5,4 +5,5 @@ export const pagesOptions: Partial<PagesOptions> = {
   signIn: routes.auth.signIn,
   error: routes.auth.signIn,
   verifyRequest: routes.auth.otp,
+  signOut: routes.auth.signIn,
 };

@@ -45,6 +45,15 @@ const userApiHelper = {
       params
     );
   },
+  resetPassword: async (data: {
+    current_password: string;
+    new_password: string;
+  }): Promise<AxiosResponse<TUser>> => {
+    return api.create(
+      `${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password`,
+      data
+    );
+  },
 };
 
 export default userApiHelper;
