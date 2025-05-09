@@ -14,15 +14,32 @@ import {
   passwordFormSchema,
   PasswordFormTypes,
 } from '@/utils/validators/password-settings.schema';
+import { useQuery } from 'react-query';
+import userApi from '@/data/api/general/user-api';
+import toast from 'react-hot-toast';
+import { useSession } from 'next-auth/react';
 
 export default function PasswordSettingsView({
   settings,
 }: {
   settings?: PasswordFormTypes;
-  }) {
+}) {
   // @ts-ignore
   const [isLoading, setLoading] = useState(false);
   const [reset, setReset] = useState({});
+  const session = useSession();
+
+  const user = useQuery({
+    queryKey: session.data?.user.id,
+    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
+    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    // onSuccess: (data) => methods.reset(defaultValues(data.data)),
+    enabled: !!session.data?.user.id,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    staleTime: Infinity,
+    cacheTime: Infinity,
+  });
 
   const onSubmit: SubmitHandler<PasswordFormTypes> = (data) => {
     setLoading(true);
@@ -43,7 +60,7 @@ export default function PasswordSettingsView({
         validationSchema={passwordFormSchema}
         resetValues={reset}
         onSubmit={onSubmit}
-        className='@container'
+        className="@container"
         useFormProps={{
           mode: 'onChange',
           defaultValues: {
@@ -55,8 +72,11 @@ export default function PasswordSettingsView({
           return (
             <>
               <ProfileHeader
-                title="Olivia Rhye"
-                description="olivia@example.com"
+                isVerified={!!user.data?.data.email_verified}
+                url={user.data?.data.image?.url ?? ''}
+                title={`${user.data?.data.first_name} ${
+                  user.data?.data.middle_name ?? ''
+                } ${user.data?.data.last_name}`}
               />
 
               <div className="mx-auto w-full max-w-screen-2xl">
@@ -82,7 +102,8 @@ export default function PasswordSettingsView({
                       <Password
                         placeholder="Enter your password"
                         helperText={
-                          getValues().newPassword.length < 8 &&
+                          getValues('newPassword') &&
+                          getValues('newPassword')?.length < 8 &&
                           'Your current password must be more than 8 characters'
                         }
                         onChange={onChange}
@@ -113,11 +134,7 @@ export default function PasswordSettingsView({
                   <Button type="button" variant="outline">
                     Cancel
                   </Button>
-                  <Button
-                    type="submit"
-                    variant="solid"
-                    className="dark:bg-gray-100 dark:text-white"
-                  >
+                  <Button color="primary" type="submit" variant="solid">
                     Update Password
                   </Button>
                 </div>
@@ -156,7 +173,7 @@ function LoggedDevices({ className }: { className?: string }) {
             </Title>
             <Text
               as="span"
-              className="relative hidden rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green before:start-2.5 sm:block"
+              className="relative hidden rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:start-2.5 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green sm:block"
             >
               Active Now
             </Text>
@@ -168,7 +185,7 @@ function LoggedDevices({ className }: { className?: string }) {
           </div>
           <Text
             as="span"
-            className="relative mt-2 inline-block rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green before:start-2.5 sm:hidden"
+            className="relative mt-2 inline-block rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:start-2.5 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green sm:hidden"
           >
             Active Now
           </Text>

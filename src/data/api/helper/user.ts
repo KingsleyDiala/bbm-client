@@ -50,16 +50,25 @@ const userApiHelper = {
 export default userApiHelper;
 
 export type TUser = {
-  id: string;
   first_name: string;
   last_name: string;
   middle_name: string | null;
   email: string | null;
-  emailVerified: Date | null;
-  password: string | null;
-  created_at: Date;
-  deleted_at: Date | null;
-  archived_at: Date | null;
+  alt_email: string | null;
+  email_verified: string | null;
+  phone: string | null;
+  alt_phone: string | null;
+  birthday: string | null;
+  country: string | null;
+  salutation: string | null;
+  bio: string | null;
+  postcode: string | null;
+  city: string | null;
+  address: string | null;
+  id: string;
+  created_at: string;
+  deleted_at: string | null;
+  archived_at: string | null;
   accounts: Account[];
   sessions: Session[];
   audit_logs: [];
@@ -79,7 +88,7 @@ export type UserCreateInput = {
   email: string;
   password?: string;
   image?: string;
-  emailVerified?: string | null;
+  email_verified?: string | null;
   created_at?: string | null;
   deleted_at?: string | null;
   archived_at?: string | null;
@@ -88,18 +97,22 @@ export type UserCreateInput = {
   instructors?: string[];
   accounts?: {
     provider: string;
-    providerAccountId: string;
+    provider_account_id: string;
     access_token?: string;
   }[];
-  verificationTokens?: { identifier: string; token: string; expires: string }[];
+  verification_tokens?: {
+    identifier: string;
+    token: string;
+    expires: string;
+  }[];
 };
 
 export type Account = {
   id: string;
-  userId: string;
+  user_id: string;
   type: string;
   provider: string;
-  providerAccountId: string;
+  provider_account_id: string;
   refresh_token: string | null;
   access_token: string | null;
   expires_at: number | null;
@@ -116,7 +129,7 @@ export type Account = {
 export type Session = {
   id: string;
   sessionToken: string;
-  userId: string;
+  user_id: string;
   expires: Date;
   created_at: Date;
   deleted_at: Date | null;

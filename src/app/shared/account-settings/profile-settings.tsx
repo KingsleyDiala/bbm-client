@@ -2,212 +2,242 @@
 
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { SubmitHandler, Controller } from 'react-hook-form';
+import {
+  SubmitHandler,
+  Controller,
+  useForm,
+  FormProvider,
+} from 'react-hook-form';
 import { PiEnvelopeSimple, PiSealCheckFill } from 'react-icons/pi';
-import { Form } from '@/components/ui/form';
 import { Title, Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
 import SelectBox from '@/components/ui/select';
-import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import AvatarUpload from '@/components/ui/file-upload/avatar-upload';
 import {
-  defaultValues,
-  profileFormSchema,
   ProfileFormTypes,
+  defaultValues,
 } from '@/utils/validators/profile-settings.schema';
-import { roles } from '@/data/forms/my-details';
 import FormGroup from '@/app/shared/form-group';
-import Link from 'next/link';
 import FormFooter from '@/components/form-footer';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
+import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 import { useLayout } from '@/hooks/use-layout';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { LAYOUT_OPTIONS } from '@/config/enums';
+import { useSession } from 'next-auth/react';
+import { useQuery } from 'react-query';
+import userApi from '@/data/api/general/user-api';
+import ApiError from '@/components/ui/api-error';
+import { NumberInput } from 'rizzui';
+import compareObjects from '@/utils/compare-objects';
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
 });
 
 export default function ProfileSettingsView() {
-  const onSubmit: SubmitHandler<ProfileFormTypes> = (data) => {
-    toast.success(<Text as="b">Profile successfully updated!</Text>);
-    console.log('Profile settings data ->', data);
+  const session = useSession();
+
+  const user: any = useQuery({
+    queryKey: session.data?.user.id,
+    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
+    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    onSuccess: (data) => methods.reset(defaultValues(data.data)),
+    enabled: !!session.data?.user.id,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    staleTime: Infinity,
+    cacheTime: Infinity,
+  });
+
+  const methods = useForm<ProfileFormTypes>({
+    defaultValues: defaultValues(user.data?.data),
+    mode: 'onChange',
+  });
+
+  const onSubmit: SubmitHandler<ProfileFormTypes> = async (data) => {
+    try {
+      const userId = user.data?.data.id as string;
+
+      let comparedObj: any = compareObjects(
+        defaultValues(user?.data?.data),
+        data
+      );
+
+      const response = await userApi.update(userId, comparedObj);
+
+      await session.update({
+        user: {
+          ...session.data?.user,
+          ...response.data,
+        },
+      });
+
+      methods.reset(defaultValues(response.data));
+
+      toast.success(<Text as="b">Profil erfolgreich aktualisiert!</Text>);
+    } catch (error) {
+      toast.error('Fehler beim Speichern von Daten');
+    }
   };
 
+  if (user.isLoading) {
+    return (
+      <LoadingSpinner
+        className="h-full w-full"
+        label="Daten werden geladen..."
+      />
+    );
+  }
+
+  if (user.isError) {
+    return <ApiError error={user.error as any} retry={user.refetch} />;
+  }
+
   return (
-    <>
-      <Form<ProfileFormTypes>
-        validationSchema={profileFormSchema}
-        onSubmit={onSubmit}
-        className="@container"
-        useFormProps={{
-          mode: 'onChange',
-          defaultValues,
-        }}
-      >
-        {({
-          register,
-          control,
-          getValues,
-          setValue,
-          formState: { errors },
-        }) => {
-          return (
-            <>
-              <ProfileHeader
-                title="Olivia Rhye"
-                description="Update your photo and personal details."
-              >
-                <div className="w-full sm:w-auto md:ms-auto">
-                  <Link href={routes.profile}>
-                    <Button
-                      tag="span"
-                      className="dark:bg-gray-100 dark:text-white dark:focus:bg-gray-100"
-                    >
-                      View Profile
-                    </Button>
-                  </Link>
-                </div>
-              </ProfileHeader>
+    <FormProvider {...methods}>
+      <form className="@container" onSubmit={methods.handleSubmit(onSubmit)}>
+        <ProfileHeader
+          isVerified={!!user.data?.data.email_verified}
+          url={user.data?.data.image?.url ?? ''}
+          title={`${user.data?.data.first_name} ${
+            user.data?.data.middle_name ?? ''
+          } ${user.data?.data.last_name}`}
+          description="Aktualisieren Sie Ihr Foto und Ihre persönlichen Daten."
+        >
+          <div className="w-full sm:w-auto md:ms-auto">
+            <Button
+              tag="span"
+              className="dark:bg-gray-100 dark:text-white dark:focus:bg-gray-100"
+              {...(user.data?.data.email_verified && { color: 'success' })}
+            >
+              {user.data?.data.email_verified
+                ? 'E-Mail verifiziert'
+                : 'E-Mail verifizieren'}
+            </Button>
+          </div>
+        </ProfileHeader>
 
-              <div className="mx-auto mb-10 grid w-full max-w-screen-2xl gap-7 divide-y divide-dashed divide-gray-200 @2xl:gap-9 @3xl:gap-11">
-                <FormGroup
-                  title="Username"
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                >
-                  <Input
-                    className="col-span-full"
-                    prefix="https://redq.io/"
-                    placeholder="First Name"
-                    prefixClassName="relative pe-2.5 before:w-[1px] before:h-[38px] before:absolute before:bg-gray-300 before:-top-[9px] before:right-0"
-                    {...register('username')}
-                    error={errors.username?.message}
-                  />
-                </FormGroup>
+        <div className="mx-auto mb-10 grid w-full max-w-screen-2xl gap-7 divide-y divide-dashed divide-gray-200 @2xl:gap-9 @3xl:gap-11">
+          <FormGroup
+            title="Benutzername/E-Mail Adresse"
+            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+          >
+            <Input
+              className="col-span-full"
+              prefix={<PiEnvelopeSimple className="h-6 w-6 text-gray-500" />}
+              placeholder="Email"
+              prefixClassName="relative pe-2.5 before:w-[1px] before:h-[38px] before:absolute before:bg-gray-300 before:-top-[9px] before:right-0"
+              {...methods.register('email')}
+              error={methods.formState.errors.email?.message}
+            />
+          </FormGroup>
 
-                <FormGroup
-                  title="Website"
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                >
-                  <Input
-                    type="url"
-                    className="col-span-full"
-                    prefix="https://"
-                    prefixClassName="relative pe-2.5 before:w-[1px] before:h-[38px] before:absolute before:bg-gray-300 before:-top-[9px] before:right-0"
-                    placeholder="Enter your website url"
-                    {...register('website')}
-                    error={errors.website?.message}
-                  />
-                </FormGroup>
-
-                <FormGroup
-                  title="Your Photo"
-                  description="This will be displayed on your profile."
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                >
-                  <div className="col-span-2 flex flex-col items-center gap-4 @xl:flex-row">
-                    <AvatarUpload
-                      name="avatar"
-                      setValue={setValue}
-                      getValues={getValues}
-                      error={errors?.avatar?.message as string}
-                    />
-                  </div>
-                </FormGroup>
-
-                <FormGroup
-                  title="Your Bio"
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                >
-                  <div className="@3xl:col-span-2">
-                    <Controller
-                      control={control}
-                      name="description"
-                      render={({ field: { onChange, value } }) => (
-                        <QuillEditor
-                          value={value}
-                          onChange={onChange}
-                          className="[&>.ql-container_.ql-editor]:min-h-[100px]"
-                        />
-                      )}
-                    />
-                  </div>
-                </FormGroup>
-
-                <FormGroup
-                  title="Job Title"
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                >
-                  <div className="col-span-full">
-                    <Controller
-                      control={control}
-                      name="role"
-                      render={({ field: { value, onChange } }) => (
-                        <SelectBox
-                          placeholder="Select Role"
-                          options={roles}
-                          onChange={onChange}
-                          value={value}
-                          getOptionValue={(option) => option.value}
-                          displayValue={(selected) =>
-                            roles?.find((r) => r.value === selected)?.name ?? ''
-                          }
-                          error={errors?.role?.message as string}
-                        />
-                      )}
-                    />
-                    <Checkbox
-                      label="Show my job title in my profile"
-                      className="mt-3"
-                    />
-                  </div>
-                </FormGroup>
-
-                <FormGroup
-                  title="Alternative contact email"
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                  description="Enter an alternative email if you’d like to be contacted via a different email."
-                >
-                  <Input
-                    prefix={
-                      <PiEnvelopeSimple className="h-6 w-6 text-gray-500" />
-                    }
-                    type="email"
-                    className="col-span-full"
-                    placeholder="georgia.young@example.com"
-                    {...register('email')}
-                    error={errors.email?.message}
-                  />
-                </FormGroup>
-
-                <FormGroup
-                  title="Portfolio Projects"
-                  description="Share a few snippets of your work"
-                  className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-                >
-                  <div className="@3xl:col-span-2">
-                    <UploadZone
-                      name="portfolios"
-                      getValues={getValues}
-                      setValue={setValue}
-                      error={errors?.portfolios?.message as string}
-                    />
-                  </div>
-                </FormGroup>
-              </div>
-              <FormFooter
-                // isLoading={isLoading}
-                altBtnText="Cancel"
-                submitBtnText="Save"
+          <FormGroup
+            title="Dein Foto"
+            description="Dies wird in deinem Profil angezeigt."
+            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+          >
+            <div className="col-span-2 flex flex-col items-center gap-4 @xl:flex-row">
+              <AvatarUpload
+                name="image"
+                setValue={methods.setValue}
+                getValues={methods.getValues}
+                error={methods.formState.errors?.image?.message}
               />
-            </>
-          );
-        }}
-      </Form>
-    </>
+            </div>
+          </FormGroup>
+
+          <FormGroup
+            title="Deine Bio"
+            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+          >
+            <div className="@3xl:col-span-2">
+              <Controller
+                control={methods.control}
+                name="bio"
+                render={({ field: { onChange, value } }) => (
+                  <QuillEditor
+                    value={value}
+                    onChange={onChange}
+                    className="[&>.ql-container_.ql-editor]:min-h-[100px]"
+                    error={methods.formState.errors?.bio?.message}
+                  />
+                )}
+              />
+            </div>
+          </FormGroup>
+
+          <FormGroup
+            title="Berufsbezeichnung"
+            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+          >
+            <div className="col-span-full">
+              <Controller
+                control={methods.control}
+                name="roles"
+                render={({ field: { value, onChange } }) => (
+                  <SelectBox
+                    placeholder="Rolle auswählen"
+                    options={[]}
+                    onChange={onChange}
+                    value={value}
+                    getOptionValue={(option) => option.value}
+                    error={methods.formState.errors?.roles?.message}
+                  />
+                )}
+              />
+            </div>
+          </FormGroup>
+
+          <FormGroup
+            title="Alternative Kontakt-E-Mail"
+            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+            description="Gib eine alternative E-Mail-Adresse an, wenn du über eine andere E-Mail-Adresse kontaktiert werden möchtest."
+          >
+            <Input
+              prefix={<PiEnvelopeSimple className="h-6 w-6 text-gray-500" />}
+              type="email"
+              className="col-span-full"
+              placeholder="max.muller@beispiel.de"
+              {...methods.register('alt_email')}
+              error={methods.formState.errors.alt_email?.message}
+            />
+          </FormGroup>
+
+          <FormGroup
+            title="Alternative Kontakt Telefonnummer"
+            description="Gib eine alternative Telefonnummer an, wenn du über eine andere Telefonnummer kontaktiert werden möchtest."
+            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+          >
+            <Controller
+              control={methods.control}
+              name="alt_phone"
+              render={({ field: { onChange, value, onBlur } }) => (
+                <NumberInput
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  className="col-span-full"
+                  formatType="pattern"
+                  format="+49 (####) ########"
+                  allowEmptyFormatting
+                  mask="_"
+                  customInput={Input as React.ComponentType<unknown>}
+                />
+              )}
+            />
+          </FormGroup>
+        </div>
+        <FormFooter
+          isLoading={methods.formState.isSubmitting}
+          isDisabled={!methods.formState.isDirty}
+          altBtnText="Abbrechen"
+          submitBtnText="Speichern"
+        />
+      </form>
+    </FormProvider>
   );
 }
 
@@ -215,7 +245,14 @@ export function ProfileHeader({
   title,
   description,
   children,
-}: React.PropsWithChildren<{ title: string; description?: string }>) {
+  url,
+  isVerified,
+}: React.PropsWithChildren<{
+  title: string;
+  description?: string;
+  url?: string;
+  isVerified?: boolean;
+}>) {
   const { layout } = useLayout();
   const { expandedLeft } = useBerylliumSidebars();
 
@@ -231,7 +268,7 @@ export function ProfileHeader({
       <div className="relative z-10 mx-auto flex w-full max-w-screen-2xl flex-wrap items-end justify-start gap-6 border-b border-dashed border-gray-300 pb-10">
         <div className="relative -top-1/3 aspect-square w-[110px] overflow-hidden rounded-full border-[6px] border-white bg-gray-100 shadow-profilePic @2xl:w-[130px] @5xl:-top-2/3 @5xl:w-[150px] dark:border-gray-50 3xl:w-[200px]">
           <Image
-            src="https://isomorphic-furyroad.s3.amazonaws.com/public/profile-image.webp"
+            src={url ?? ''}
             alt="profile-pic"
             fill
             sizes="(max-width: 768px) 100vw"
@@ -244,7 +281,12 @@ export function ProfileHeader({
             className="mb-2 inline-flex items-center gap-3 text-xl font-bold text-gray-900"
           >
             {title}
-            <PiSealCheckFill className="h-5 w-5 text-primary md:h-6 md:w-6" />
+            <PiSealCheckFill
+              className={cn(
+                'h-5 w-5 text-primary md:h-6 md:w-6',
+                !isVerified && 'text-gray-500'
+              )}
+            />
           </Title>
           {description ? (
             <Text className="text-sm text-gray-500">{description}</Text>

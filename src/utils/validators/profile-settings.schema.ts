@@ -1,27 +1,35 @@
 import { z } from 'zod';
 import { messages } from '@/config/messages';
-import { fileSchema, validateEmail } from '@/utils/validators/common-rules';
+import { fileSchema } from '@/utils/validators/common-rules';
+import { TUser } from '@/data/api/helper/user';
 
 // form zod validation schema
 export const profileFormSchema = z.object({
-  username: z.string().min(1, { message: messages.firstNameRequired }),
-  website: z.string().optional(),
-  email: validateEmail,
-  role: z.string({ required_error: messages.roleIsRequired }),
-  description: z.string().optional(),
-  avatar: fileSchema.optional(),
-  portfolios: z.array(fileSchema).optional(),
+  email: z
+    .string({ message: messages.emailIsRequired })
+    .email({ message: messages.emailIsRequired })
+    .max(50, { message: messages.maxLength }),
+  alt_email: z
+    .string({ message: messages.emailIsRequired })
+    .email({ message: messages.emailIsRequired })
+    .max(50, { message: messages.maxLength })
+    .optional(),
+  roles: z.array(z.string()).optional(),
+  bio: z.string().optional(),
+  image: fileSchema.optional(),
+  alt_phone: z.string().max(20).optional(),
 });
 
 // generate form types from zod validation schema
 export type ProfileFormTypes = z.infer<typeof profileFormSchema>;
 
-export const defaultValues = {
-  username: 'Giselle',
-  website: undefined,
-  email: undefined,
-  role: undefined,
-  avatar: undefined,
-  description: '<p>Similique cupidatat .</p>',
-  portfolios: undefined,
+export const defaultValues = (data?: TUser): ProfileFormTypes => {
+  return {
+    email: data?.email ?? '',
+    roles: data?.roles ?? [],
+    image: undefined,
+    bio: data?.bio ?? '',
+    alt_email: data?.alt_email ?? '',
+    alt_phone: data?.alt_phone ?? '',
+  };
 };

@@ -365,10 +365,16 @@ interface LoadingSpinnerProps {
   width?: number;
   height?: number;
   label?: string;
+  className?: string;
 }
 export function LoadingSpinner(props: LoadingSpinnerProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4">
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center gap-4',
+        props.className
+      )}
+    >
       <Spinner classNames={{ label: 'text-foreground mt-4' }} size="lg" />
       {props.label && <p>{props.label}</p>}
     </div>

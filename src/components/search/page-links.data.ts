@@ -136,7 +136,7 @@ export const pageLinks = [
   },
   {
     name: 'Benutzer & Berechtigungen',
-    href: routes.account.usersPermissions,
+    href: routes.account.rolePermission,
   },
   // label start
   {

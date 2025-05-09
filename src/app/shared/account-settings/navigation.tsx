@@ -10,36 +10,41 @@ import cn from '@/utils/class-names';
 import { useLayout } from '@/hooks/use-layout';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
+import { routes } from '@/config/routes';
 
 const menuItems = [
   {
-    label: 'My Details',
-    value: '/forms/profile-settings',
+    label: 'Meine Details',
+    value: routes.account.profileSettings,
   },
   {
-    label: 'Profile',
-    value: '/forms/profile-settings/profile',
+    label: 'Profil',
+    value: routes.account.personalInformation,
   },
   {
-    label: 'Password',
-    value: '/forms/profile-settings/password',
+    label: 'Passwort',
+    value: routes.account.password,
   },
   {
-    label: 'Team',
-    value: '/forms/profile-settings/team',
+    label: 'Benachrichtigungen',
+    value: routes.account.notificationPreference,
   },
   {
-    label: 'Billing',
-    value: '/forms/profile-settings/billing',
+    label: 'Benutzer',
+    value: routes.account.users,
   },
-  {
-    label: 'Notifications',
-    value: '/forms/profile-settings/notification',
-  },
-  {
-    label: 'Integrations',
-    value: '/forms/profile-settings/integration',
-  },
+  // {
+  //   label: 'Team',
+  //   value: '/forms/profile-settings/team',
+  // },
+  // {
+  //   label: 'Billing',
+  //   value: '/forms/profile-settings/billing',
+  // },
+  // {
+  //   label: 'Integrations',
+  //   value: '/forms/profile-settings/integration',
+  // },
 ];
 
 export default function ProfileSettingsNav() {
@@ -56,7 +61,7 @@ export default function ProfileSettingsNav() {
   return (
     <div
       className={cn(
-        'sticky z-20 -mx-4 -mt-4 border-b border-gray-200 bg-white px-4 py-0 font-medium text-gray-500 dark:bg-gray-50 sm:-mt-2 md:-mx-5 md:px-5 lg:-mx-8 lg:mt-0 lg:px-8 xl:-mx-6 xl:px-6 2xl:top-20 3xl:-mx-[33px] 3xl:px-[33px] 4xl:-mx-10 4xl:px-10',
+        'sticky z-20 -mx-4 -mt-4 border-b border-gray-200 bg-white px-4 py-0 font-medium text-gray-500 dark:bg-gray-0 sm:-mt-2 md:-mx-5 md:px-5 lg:-mx-8 lg:mt-0 lg:px-8 xl:-mx-6 xl:px-6 2xl:top-20 3xl:-mx-[33px] 3xl:px-[33px] 4xl:-mx-10 4xl:px-10',
         layout === LAYOUT_OPTIONS.LITHIUM
           ? 'top-[66px] sm:top-[70px] md:top-[73px] '
           : layout === LAYOUT_OPTIONS.BERYLLIUM
@@ -69,7 +74,7 @@ export default function ProfileSettingsNav() {
     >
       <div className="relative flex items-center overflow-hidden">
         <Button
-          title="Prev"
+          title="Zurück zu"
           variant="text"
           ref={sliderPrevBtn}
           onClick={() => scrollToTheLeft()}
@@ -87,9 +92,9 @@ export default function ProfileSettingsNav() {
                 href={`${menu.value}`}
                 key={`menu-${index}`}
                 className={cn(
-                  'group relative cursor-pointer whitespace-nowrap py-2.5 font-medium text-gray-500 before:absolute before:bottom-0 before:left-0 before:z-[1] before:h-0.5  before:bg-gray-1000 before:transition-all hover:text-gray-900',
+                  'group relative cursor-pointer whitespace-nowrap py-2.5 font-medium text-gray-500 before:absolute before:bottom-0 before:left-0 before:z-[1] before:h-0.5  before:bg-primary before:transition-all hover:text-gray-900',
                   menu.value.toLowerCase() === pathname
-                    ? 'before:visible before:w-full before:opacity-100'
+                    ? 'text-primary before:visible before:w-full before:opacity-100'
                     : 'before:invisible before:w-0 before:opacity-0'
                 )}
               >
@@ -104,7 +109,7 @@ export default function ProfileSettingsNav() {
           </div>
         </div>
         <Button
-          title="Next"
+          title="Weiter"
           variant="text"
           ref={sliderNextBtn}
           onClick={() => scrollToTheRight()}
