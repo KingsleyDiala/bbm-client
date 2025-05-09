@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from '../ui/button';
+import { cn } from '@/lib/utils';
 
 interface AlertComponentProps {
   actionButton?: {
@@ -36,6 +37,7 @@ interface AlertComponentProps {
   };
   title?: string;
   description?: string | React.JSX.Element;
+  className?: string;
 }
 const AlertComponent: React.FC<AlertComponentProps> = (props) => {
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
@@ -48,7 +50,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
     }
   }, [isLoading]);
   return (
-    <div className="rounded-xl p-7 dark:bg-gray-0">
+    <div className={cn('rounded-xl p-7 dark:bg-gray-0', props.className)}>
       {/* HEADER */}
       {props.title && (
         <div className="w-full pb-3 pt-2">

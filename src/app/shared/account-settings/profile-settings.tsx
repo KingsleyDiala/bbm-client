@@ -32,6 +32,7 @@ import userApi from '@/data/api/general/user-api';
 import ApiError from '@/components/ui/api-error';
 import { NumberInput } from 'rizzui';
 import compareObjects from '@/utils/compare-objects';
+import { Skeleton } from '@/components/ui/skeleton';
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
 });
@@ -248,7 +249,7 @@ export function ProfileHeader({
   url,
   isVerified,
 }: React.PropsWithChildren<{
-  title: string;
+  title?: string;
   description?: string;
   url?: string;
   isVerified?: boolean;
@@ -267,27 +268,39 @@ export function ProfileHeader({
     >
       <div className="relative z-10 mx-auto flex w-full max-w-screen-2xl flex-wrap items-end justify-start gap-6 border-b border-dashed border-gray-300 pb-10">
         <div className="relative -top-1/3 aspect-square w-[110px] overflow-hidden rounded-full border-[6px] border-white bg-gray-100 shadow-profilePic @2xl:w-[130px] @5xl:-top-2/3 @5xl:w-[150px] dark:border-gray-50 3xl:w-[200px]">
-          <Image
-            src={url ?? ''}
-            alt="profile-pic"
-            fill
-            sizes="(max-width: 768px) 100vw"
-            className="aspect-auto"
-          />
+          {url ? (
+            <Image
+              src={url ?? ''}
+              alt="profile-pic"
+              priority
+              fill
+              sizes="(max-width: 768px) 100vw"
+              className="aspect-auto"
+            />
+          ) : (
+            <Skeleton className="h-full w-full rounded-full" />
+          )}
         </div>
         <div>
-          <Title
-            as="h2"
-            className="mb-2 inline-flex items-center gap-3 text-xl font-bold text-gray-900"
-          >
-            {title}
-            <PiSealCheckFill
-              className={cn(
-                'h-5 w-5 text-primary md:h-6 md:w-6',
-                !isVerified && 'text-gray-500'
-              )}
-            />
-          </Title>
+          {title ? (
+            <Title
+              as="h2"
+              className="mb-2 inline-flex items-center gap-3 text-xl font-bold text-gray-900"
+            >
+              {title}
+              <PiSealCheckFill
+                className={cn(
+                  'h-5 w-5 text-primary md:h-6 md:w-6',
+                  !isVerified && 'text-gray-500'
+                )}
+              />
+            </Title>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-5 w-72" />
+              <Skeleton className="h-5 w-44" />
+            </div>
+          )}
           {description ? (
             <Text className="text-sm text-gray-500">{description}</Text>
           ) : null}
