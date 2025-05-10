@@ -22,7 +22,7 @@ const update = (
   return userApiHelper.update(id, data);
 };
 
-const deleteUser = (id: string | string[]): Promise<AxiosResponse> => {
+const deleteUser = (id: { ids: string | string[] }): Promise<AxiosResponse> => {
   return userApiHelper.delete(id);
 };
 

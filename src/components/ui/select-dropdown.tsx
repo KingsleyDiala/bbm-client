@@ -209,7 +209,7 @@ export default function Select({
 
   // Memoize classNames
   const classNames = {
-    label: cn('!text-gray-500 z-auto', {
+    label: cn('!text-gray-900 z-auto', {
       'mt-[10px]': labelPlacement === 'outside-left',
     }),
     base: cn('h-fit text-gray-600'),

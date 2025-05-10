@@ -26,11 +26,7 @@ import { ApiCore } from '@/utils/api-core';
 
 const api = new ApiCore();
 
-export default function PasswordSettingsView({
-  settings,
-}: {
-  settings?: PasswordFormTypes;
-}) {
+export default function PasswordSettingsView() {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const session = useSession();
@@ -94,9 +90,6 @@ export default function PasswordSettingsView({
         className="@container"
         useFormProps={{
           mode: 'onChange',
-          defaultValues: {
-            ...settings,
-          },
         }}
       >
         {({
