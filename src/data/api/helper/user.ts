@@ -24,8 +24,8 @@ const userApiHelper = {
       data
     );
   },
-  delete: async (ids: string | string[]): Promise<AxiosResponse> => {
-    return api.create(`${process.env.NEXT_PUBLIC_API_URL}/users`, ids);
+  delete: async (ids: { ids: string | string[] }): Promise<AxiosResponse> => {
+    return api.delete(`${process.env.NEXT_PUBLIC_API_URL}/users`, ids);
   },
   getStudents: async (
     id: string,
@@ -66,6 +66,8 @@ export type TUser = {
   alt_email: string | null;
   email_verified: string | null;
   phone: string | null;
+  active_since?: string;
+  status?: UserStatus;
   alt_phone: string | null;
   birthday: string | null;
   country: string | null;
@@ -81,6 +83,7 @@ export type TUser = {
   accounts: Account[];
   sessions: Session[];
   audit_logs: [];
+  temporary_password?: string;
   availability: TAvailability[];
   roles: [];
   image_id: string | null;
@@ -89,6 +92,12 @@ export type TUser = {
   students: TStudent[];
   instructors: TInstructor[];
 };
+
+export enum UserStatus {
+  ACTIVE = 'AKTIV',
+  PENDING = 'AUSSTEHEND',
+  DEACTIVATED = 'DEAKTIVIERT',
+}
 
 export type UserCreateInput = {
   first_name: string;

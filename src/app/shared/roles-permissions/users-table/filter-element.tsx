@@ -1,50 +1,58 @@
 'use client';
 
 import { PiTrashDuotone, PiMagnifyingGlassBold } from 'react-icons/pi';
-import StatusField from '@/components/controlled-table/status-field';
 import { Text, Title } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { STATUSES } from '@/data/users-data';
-import { rolesList } from '@/data/roles-permissions';
 import { Input } from '@/components/ui/input';
 import ModalButton from '@/app/shared/modal-button';
 import CreateUser from '@/app/shared/roles-permissions/create-user';
 import { IFilterCriteria } from '@/hooks/use-table';
+import { UserStatus } from '@/data/api/helper/user';
+import dynamic from 'next/dynamic';
+import Spinner from '@/components/ui/spinner';
+
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <Spinner />,
+  }
+);
 
 const statusOptions = [
   {
-    value: STATUSES.Active,
-    name: STATUSES.Active,
+    value: UserStatus.ACTIVE,
+    name: UserStatus.ACTIVE,
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {STATUSES.Active}
+          {UserStatus.ACTIVE}
         </Text>
       </div>
     ),
   },
   {
-    value: STATUSES.Deactivated,
-    name: STATUSES.Deactivated,
+    value: UserStatus.DEACTIVATED,
+    name: UserStatus.DEACTIVATED,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
         <Text className="ms-2 font-medium text-red-dark">
-          {STATUSES.Deactivated}
+          {UserStatus.DEACTIVATED}
         </Text>
       </div>
     ),
   },
   {
-    value: STATUSES.Pending,
-    name: STATUSES.Pending,
+    value: UserStatus.PENDING,
+    name: UserStatus.PENDING,
     label: (
       <div className="flex items-center">
         <Badge className="bg-gray-400" renderAsDot />
         <Text className="ms-2 font-medium text-gray-600">
-          {STATUSES.Pending}
+          {UserStatus.PENDING}
         </Text>
       </div>
     ),
@@ -64,11 +72,6 @@ type FilterElementProps = {
   searchTerm: string;
 };
 
-const roles = rolesList.map((role) => ({
-  name: role.name,
-  value: role.name,
-}));
-
 export default function FilterElement({
   isFiltered,
   handleReset,
@@ -80,37 +83,33 @@ export default function FilterElement({
   return (
     <>
       <div className="relative z-50 mb-4 flex flex-wrap items-center justify-between gap-2.5 @container ">
-        <Title as="h5" className="-order-6 basis-2/5 @xl:basis-auto">
-          All Users
+        <Title as="h5" className="-order-6 basis-2/5 @xl:basis-auto sm:mr-4">
+          Alle Benutzer
         </Title>
-        <StatusField
-          className=" -order-3 w-full @[25rem]:w-[calc(calc(100%_-_10px)_/_2)] @4xl:-order-5 @4xl:w-auto"
+        <SelectDropdown
+          name="Status filter"
+          className=" -order-3 w-full min-w-[300px] max-w-[300px] @[25rem]:w-[calc(calc(100%_-_10px)_/_2)] @4xl:-order-5 @4xl:w-auto"
           options={statusOptions}
-          value={filters['status']}
-          onChange={(value: string) => {
-            updateFilter('status', value, 'string');
+          value={filters['status'].value}
+          returnType="string"
+          onChange={(value) => {
+            updateFilter('status', value as string, 'string');
           }}
-          placeholder="Filter by Status"
-          getOptionValue={(option) => option.value}
-          displayValue={(selected: string) =>
-            statusOptions.find((option) => option.value === selected)?.label ??
-            selected
-          }
+          placeholder="Nach Status filtern"
         />
-        <StatusField
-          options={roles}
-          value={filters['role']}
-          placeholder="Filter by Role"
-          className=" @4xl:-auto -order-2 w-full @[25rem]:w-[calc(calc(100%_-_10px)_/_2)] @4xl:-order-4 @4xl:w-auto"
-          dropdownClassName="w-48"
-          useContainerWidth={false}
-          getOptionValue={(option) => option.value}
-          onChange={(value: string) => {
-            updateFilter('role', value, 'string');
+        <SelectDropdown
+          name="Rolle filter"
+          options={[]}
+          withCheckBox
+          withChips
+          selectionMode="multiple"
+          value={filters['roles'].value}
+          placeholder="Nach Rolle filtern"
+          className=" @4xl:-auto -order-2 w-full min-w-[300px] max-w-[300px] @[25rem]:w-[calc(calc(100%_-_10px)_/_2)] @4xl:-order-4 @4xl:w-auto"
+          onChange={(value: any) => {
+            updateFilter('roles', value, 'array');
           }}
-          displayValue={(selected: string) =>
-            roles.find((option) => option.value === selected)?.name ?? selected
-          }
+          returnType="array"
         />
 
         {isFiltered && (
@@ -120,12 +119,12 @@ export default function FilterElement({
             className="-order-1 h-8 w-full bg-gray-200/70 @4xl:-order-4 @4xl:w-auto"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Löschen
           </Button>
         )}
         <Input
           type="search"
-          placeholder="Search for users..."
+          placeholder="Benutzer suchen..."
           value={searchTerm}
           onClear={() => onSearch('')}
           onChange={(event) => onSearch(event.target.value)}
@@ -136,9 +135,9 @@ export default function FilterElement({
         />
         <div className="-order-5 flex basis-auto justify-end @xl:-order-4 @4xl:-order-1">
           <ModalButton
-            label="Add New User"
+            label="Benutzer anlegen"
             view={<CreateUser />}
-            customSize="600px"
+            customSize="1000px"
             className="mt-0"
           />
         </div>
