@@ -31,10 +31,11 @@ export const tuvsData = {
     );
     return response;
   },
-  delete: async (id: string | string[]) => {
+  delete: async (ids: string | string[]) => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/delete`,
-      { id: id }
+      payload
     );
     return response;
   },

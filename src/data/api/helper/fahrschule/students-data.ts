@@ -42,9 +42,10 @@ const studentApiHelper = {
     return response;
   },
   delete: async (ids: string | string[]): Promise<AxiosResponse> => {
-    const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/delete`,
-      ids
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    const response = await api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
+      payload
     );
     return response;
   },

@@ -65,7 +65,7 @@ function DetailsEvents({
         disabled: deleteMutation.isLoading,
         onClick: async () => {
           try {
-            await deleteMutation.mutateAsync(Number(event.id));
+            await deleteMutation.mutateAsync(eventID);
             deleteEvent(eventID);
             toast.success('Erfolgreich gelöscht');
           } catch (error) {

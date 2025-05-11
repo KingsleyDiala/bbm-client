@@ -95,7 +95,7 @@ export const trainingAppointmentsApi = {
     ),
 
   // Delete one or more training appointments by IDs
-  delete: (ids: number | number[]): Promise<AxiosResponse<void>> => {
+  delete: (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     return api.delete(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,

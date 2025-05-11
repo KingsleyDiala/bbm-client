@@ -22,6 +22,7 @@ export const config = {
     '/invoice/:path*',
     '/forms/profile-settings/:path*',
     '/profile/:path*',
+    '/account/:path*',
     '/roles-permissions',
     '/search/:path*',
     '/settings/:path*',
