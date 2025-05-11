@@ -25,7 +25,8 @@ const userApiHelper = {
     );
   },
   delete: async (ids: { ids: string | string[] }): Promise<AxiosResponse> => {
-    return api.delete(`${process.env.NEXT_PUBLIC_API_URL}/users`, ids);
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    return api.delete(`${process.env.NEXT_PUBLIC_API_URL}/users`, payload);
   },
   getStudents: async (
     id: string,

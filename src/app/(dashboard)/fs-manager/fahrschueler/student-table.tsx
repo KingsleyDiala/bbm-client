@@ -358,9 +358,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await studentApi.update(id, {
-        deleted_at: new Date().toISOString(),
-      });
+      await studentApi.deleteStudent(id);
       store.removeStudent(id);
       handleDelete(id);
       closeModal();

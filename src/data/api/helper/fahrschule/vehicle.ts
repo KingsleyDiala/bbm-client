@@ -37,10 +37,11 @@ export const vehicleApiHelper = {
     );
     return response;
   },
-  delete: async (id: string | string[]): Promise<AxiosResponse<any>> => {
+  delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     const response = await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/delete`,
-      { id: id }
+      payload
     );
     return response;
   },

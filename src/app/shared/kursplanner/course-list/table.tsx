@@ -131,9 +131,7 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await courseApi.update(id, {
-        deleted_at: toISODateFormat(new Date().toISOString()),
-      });
+      await courseApi.deleteCourse(id);
       store.removeCourse(id);
       handleDelete(id);
       toast.success('Kurs gelöscht');

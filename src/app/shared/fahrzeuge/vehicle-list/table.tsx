@@ -162,10 +162,7 @@ export default function VehiclesTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await vehicleApi.update({
-        id,
-        deleted_at: new Date().toISOString() as unknown as Date,
-      });
+      await vehicleApi.deleteVehicle(id);
       store.removeVehicle(id);
       handleDelete(id);
       toast.success('Fahrzeug gelöscht');

@@ -33,9 +33,10 @@ export const creditTransactionApiHelper = {
     return response;
   },
   delete: async (ids: string | string[]) => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     const response = await api.delete(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions`,
-      { ids }
+      payload
     );
     return response;
   },

@@ -255,9 +255,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await instructorApi.update(id, {
-        deleted_at: new Date().toISOString() as unknown as Date,
-      });
+      await instructorApi.deleteInstructor(id);
       store.removeInstructor(id);
       handleDelete(id);
       closeModal();

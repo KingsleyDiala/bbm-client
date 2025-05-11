@@ -158,9 +158,7 @@ export default function TestsPlansTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await testsPlanApi.update(id, {
-        deleted_at: toISODateFormat(new Date().toISOString()),
-      });
+      await testsPlanApi.deleteTestPlan(id);
       store.removeTest(id);
       handleDelete(id);
       toast.success('Prüfung gelöscht');
