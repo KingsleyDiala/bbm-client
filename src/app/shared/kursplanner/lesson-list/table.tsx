@@ -9,16 +9,14 @@ import { getColumns } from '@/app/shared/kursplanner/lesson-list/columns';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
-import {
-  LessonStatus,
-  TLesson,
-  TTrainingCourse,
-} from '@/data/api/helper/fahrschule/course';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import { useModal } from '../../modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { useMutation } from 'react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
+import lessonApi from '@/data/api/fs-manager/lesson-api';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/lesson-list/filter-element'),
@@ -136,19 +134,14 @@ export default function LessonTable(props: LessonTableProps) {
   const onDeleteItem = useCallback(
     async (props: { course_id: string; lesson_id: string }) => {
       try {
-        const response = await courseApi.update(props.course_id, {
-          lesson: {
-            deleted_at: new Date().toISOString(),
-            id: props.lesson_id,
-          },
-        });
+        await lessonApi.deleteLesson(props.lesson_id);
+
+        const course = await courseApi.getOne(props.course_id);
 
         // Remove from table
         handleDelete(props.lesson_id);
 
-        // Update store
-        store.updateCourse(response.data);
-
+        store.updateCourse(course.data);
         // close prompt
         closeModal();
         toast.success('Gelöscht');
@@ -198,16 +191,15 @@ export default function LessonTable(props: LessonTableProps) {
     lesson_id: string;
   }) => {
     try {
-      const response = await courseApi.update(props.course_id, {
-        lesson: {
-          id: props.lesson_id,
-          archived_at: new Date().toISOString(),
-          status: LessonStatus.ARCHIVIERT,
-        },
+      await lessonApi.update(props.lesson_id, {
+        archived_at: new Date().toISOString(),
+        status: LessonStatus.ARCHIVIERT,
       });
 
+      const course = await courseApi.getOne(props.course_id);
+
       // Update record in the store
-      store.updateCourse(response.data);
+      store.updateCourse(course.data);
 
       // Close dialog modal
       closeModal();
@@ -253,16 +245,15 @@ export default function LessonTable(props: LessonTableProps) {
   const onRestoreItem = useCallback(
     async (props: { course_id: string; lesson_id: string }) => {
       try {
-        const response = await courseApi.update(props.course_id, {
-          lesson: {
-            archived_at: null,
-            status: LessonStatus.GEPLANT,
-            id: props.lesson_id,
-          },
+        await lessonApi.update(props.lesson_id, {
+          archived_at: null,
+          status: LessonStatus.GEPLANT,
         });
 
+        const course = await courseApi.getOne(props.course_id);
+
         // Update record in the store
-        store.updateCourse(response.data);
+        store.updateCourse(course.data);
 
         // Close dialog modal
         closeModal();

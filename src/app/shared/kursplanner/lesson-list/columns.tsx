@@ -8,7 +8,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import DateCell from '@/components/ui/date-cell';
-import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import DropdownMenuComponent from '@/components/ui/dropdown-menu';
 import { HiDotsVertical } from 'react-icons/hi';
@@ -18,6 +17,7 @@ import DeleteIcon from '@/components/icons/delete';
 import { cn } from '@/lib/utils';
 import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
 import { PiInfo } from 'react-icons/pi';
+import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 
 function getStatusBadge(status: string) {
   switch (status) {

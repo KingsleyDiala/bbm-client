@@ -14,11 +14,9 @@ import Select from '@/components/ui/select-dropdown';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { RangeValue } from '@heroui/react';
 import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
-import {
-  LessonStatus,
-  TTrainingCourse,
-} from '@/data/api/helper/fahrschule/course';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
 
 registerLocale('de', de);
 registerLocale('en', en);

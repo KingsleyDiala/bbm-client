@@ -3,6 +3,7 @@ import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
 import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TBranch } from './branch';
+import { TLesson } from './lesson';
 
 const api = new ApiCore();
 
@@ -82,27 +83,6 @@ export type TTrainingCourse = {
   lessons: TLesson[];
 };
 
-export interface TLesson {
-  id: string;
-  training_course_id: string;
-  description?: string | null;
-  start: string;
-  end: string;
-  prev_start?: string;
-  prev_end?: string;
-  instructor_id: string;
-  chapters: TChapter[];
-  status: LessonStatus;
-  instructor: TInstructor;
-  training_course: TTrainingCourse;
-  attendances: TLessonAttendance[];
-  students: TStudent[];
-  created_at: string;
-  deleted_at?: string | null;
-  archived_at?: string | null;
-  updated_at: string;
-}
-
 export interface TChapter {
   id: string;
   name: string;
@@ -114,27 +94,4 @@ export interface TChapter {
   class: TClass;
   classes?: string;
   lessons: TLesson[];
-}
-
-export enum LessonStatus {
-  GEPLANT = 'GEPLANT',
-  ABGESCHLOSSEN = 'ABGESCHLOSSEN',
-  VERPASST = 'VERPASST',
-  ABGESAGT = 'ABGESAGT',
-  VERSCHOBEN = 'VERSCHOBEN',
-  ARCHIVIERT = 'ARCHIVIERT',
-}
-
-export interface TLessonAttendance {
-  id: string;
-  lesson_id: string;
-  student_id: string;
-  status: LessonStatus;
-  signature?: string | null;
-  signed_at?: Date | null;
-  created_at: Date;
-  updated_at: Date;
-  deleted_at?: Date | null;
-  lesson: TLesson;
-  student: TStudent;
 }
