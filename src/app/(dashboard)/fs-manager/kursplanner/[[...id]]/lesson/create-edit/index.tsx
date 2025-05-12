@@ -6,11 +6,7 @@ import UserSelectorComponent from '@/components/ui/user-selector-component';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import studentApi from '@/data/api/fs-manager/students-api';
-import {
-  TChapter,
-  TLesson,
-  TTrainingCourse,
-} from '@/data/api/helper/fahrschule/course';
+import { TChapter, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import {
   AddUpdateTrainingLessonInput,
   addUpdateTrainingLessonSchema,
@@ -39,12 +35,14 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import useStudentStore from 'store/fs-manager/students';
 import { format, parseISO } from 'date-fns';
-import compareObjects from '@/utils/compare-objects';
 import { HiMiniInformationCircle } from 'react-icons/hi2';
 import { de } from 'date-fns/locale';
 import { isAxiosError } from 'axios';
 import AlertComponent from '@/components/alert';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import lessonApi from '@/data/api/fs-manager/lesson-api';
+import { TLesson } from '@/data/api/helper/fahrschule/lesson';
+import compareObjects from '@/utils/compare-objects';
 
 interface CreateUpdateLessonDrawerProps {
   course: TTrainingCourse;
@@ -86,104 +84,63 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
   const onSubmit: SubmitHandler<AddUpdateTrainingLessonInput> = async (
     data
   ) => {
-    if (props.lesson) {
-      try {
-        const cleanPayload = compareObjects(defaultValues, data as any);
-
-        const payload = {
-          lesson: {
-            ...cleanPayload,
-            ...(cleanPayload.start && {
-              start: (cleanPayload.start as Date).toISOString(),
-            }),
-            ...(cleanPayload.end && {
-              end: (cleanPayload.end as Date).toISOString(),
-            }),
-            id: props.lesson.id,
-          },
+    const isUpdate = !!props.lesson;
+    const newPayload = compareObjects(defaultValues, data as any);
+    const payload = isUpdate
+      ? {
+          ...newPayload,
+          ...(newPayload.start && { start: data.start.toISOString() }),
+          ...(newPayload.end && { end: data.end.toISOString() }),
+        }
+      : {
+          ...data,
+          start: data.start.toISOString(),
+          end: data.end.toISOString(),
+          training_course_id: props.course.id,
         };
 
-        // Make api request
-        const apiRequest = await courseApi.update(props.course.id, payload);
+    try {
+      // Make API request
+      isUpdate
+        ? await lessonApi.update(props.lesson?.id as string, payload)
+        : await lessonApi.create(payload);
 
-        courseStore.updateCourse(apiRequest.data);
+      await queryClient.invalidateQueries('courses');
 
-        await queryClient.invalidateQueries();
+      const course = await courseApi.getOne(props.course.id);
 
-        toast.success('Die Unterrichtsstunde wurde erfolgreich aktualisiert.');
+      courseStore.updateCourse(course.data);
 
-        onClose();
-      } catch (error) {
-        if (isAxiosError(error)) {
-          if (error.status === 409) {
-            openModal({
-              view: (
-                <AlertComponent
-                  cancelButton={{
-                    onClick: () => closeModal(),
-                    label: 'schließen',
-                    variant: 'solid',
-                    color: 'primary',
-                  }}
-                  description={error.response?.data.message ?? ''}
-                  title={
-                    error.response?.data.details.title || 'Datenbankkonflikt.'
-                  }
-                />
-              ),
-            });
-          }
-        } else
-          toast.error(
-            'Fehler beim Aktualisieren der Unterrichtsstunde. Versuch es noch einmal.'
-          );
-      }
-    } else {
-      try {
-        const payload = {
-          lesson: {
-            ...data,
-            start: data.start.toISOString(),
-            end: data.end.toISOString(),
-          },
-        };
+      toast.success(
+        isUpdate
+          ? 'Die Unterrichtsstunde wurde erfolgreich aktualisiert.'
+          : 'Unterricht erfolgreich angelegt.'
+      );
 
-        // Make api request
-        const apiRequest = await courseApi.update(props.course.id, payload);
-
-        courseStore.updateCourse(apiRequest.data);
-
-        await queryClient.invalidateQueries();
-
-        toast.success('Unterricht erfolgreich angelegt.');
-
-        methods.reset();
-
-        onClose();
-      } catch (error) {
-        if (isAxiosError(error)) {
-          if (error.status === 409) {
-            openModal({
-              view: (
-                <AlertComponent
-                  cancelButton={{
-                    onClick: () => closeModal(),
-                    label: 'schließen',
-                    variant: 'solid',
-                    color: 'primary',
-                  }}
-                  description={error.response?.data.message ?? ''}
-                  title={
-                    error.response?.data.details.title || 'Datenbankkonflikt.'
-                  }
-                />
-              ),
-            });
-          }
-        } else
-          toast.error(
-            'Fehler beim Erstellen der Unterrichtsstunde. Versuch es noch einmal.'
-          );
+      if (!isUpdate) methods.reset();
+      onClose();
+    } catch (error) {
+      if (isAxiosError(error) && error.status === 409) {
+        openModal({
+          view: (
+            <AlertComponent
+              cancelButton={{
+                onClick: () => closeModal(),
+                label: 'schließen',
+                variant: 'solid',
+                color: 'primary',
+              }}
+              description={error.response?.data.message ?? ''}
+              title={error.response?.data.details.title || 'Datenbankkonflikt.'}
+            />
+          ),
+        });
+      } else {
+        toast.error(
+          `Fehler beim ${
+            isUpdate ? 'Aktualisieren' : 'Erstellen'
+          } der Unterrichtsstunde. Versuch es noch einmal.`
+        );
       }
     }
   };

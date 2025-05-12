@@ -1,5 +1,6 @@
 import LessonTable from '@/app/shared/kursplanner/lesson-list/table';
-import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import React from 'react';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 

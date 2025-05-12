@@ -10,13 +10,14 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
-import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
 import { useTheme } from 'next-themes';
+import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),

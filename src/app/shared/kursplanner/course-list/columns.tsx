@@ -13,10 +13,11 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 import { MdOutlineClass } from 'react-icons/md';
-import { TLesson, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { PiInfo } from 'react-icons/pi';
+import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
