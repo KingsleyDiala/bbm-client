@@ -38,6 +38,7 @@ export default function SignInForm() {
         password: data.password,
         redirect: false,
         callbackUrl: Url,
+        userAgent: navigator.userAgent,
       });
 
       if (response?.ok) {
