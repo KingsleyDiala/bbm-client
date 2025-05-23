@@ -2,9 +2,12 @@ import axios from 'axios';
 
 // Set default User-Agent to browser's if available
 axios.defaults.headers.common['User-Agent'] =
-  typeof navigator !== 'undefined'
+  typeof window !== 'undefined' && navigator
     ? navigator.userAgent
     : 'BA-Business-Manager/1.0';
+
+axios.defaults.headers.common['X-Client-User-Agent'] =
+  'BA-Business-Manager/1.0';
 
 // Content types
 axios.defaults.headers.post['Content-Type'] = 'application/json';
@@ -18,7 +21,7 @@ axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
 axios.defaults.headers.common['Access-Control-Allow-Methods'] =
   'GET,PUT,POST,DELETE,PATCH,OPTIONS';
 axios.defaults.headers.common['Access-Control-Allow-Headers'] =
-  'Origin, X-Requested-With, Content-Type, Accept, Authorization';
+  'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Client-User-Agent';
 axios.defaults.headers.common['Access-Control-Allow-Credentials'] = 'true';
 
 // Confidential
