@@ -25,6 +25,7 @@ import AlertComponent from '@/components/alert';
 
 interface ContainerProps {
   course?: TTrainingCourse | undefined | null;
+  onClose?: VoidFunction;
 }
 
 export type SelectOption = {
@@ -32,7 +33,10 @@ export type SelectOption = {
   value: string;
 };
 
-const Container: React.FC<ContainerProps> = ({ course }) => {
+const CoursePlanContainerView: React.FC<ContainerProps> = ({
+  course,
+  ...props
+}) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -126,6 +130,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
               getValues={getValues}
             />
             <ModalFooter
+              onClose={props.onClose}
               isLoading={isLoading || isSubmitting}
               isDisabled={!isDisabled}
             />
@@ -136,4 +141,4 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
   );
 };
 
-export default Container;
+export default CoursePlanContainerView;

@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -63,6 +61,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCourseInfo: (lessons: TLesson[], course: TTrainingCourse) => void;
+  onUpdate: (course: TTrainingCourse) => void;
 };
 
 export const getColumns = ({
@@ -76,6 +75,7 @@ export const getColumns = ({
   onArchiveItem,
   onRestoreItem,
   onCourseInfo,
+  ...props
 }: Columns) => [
   {
     title: (
@@ -256,7 +256,7 @@ export const getColumns = ({
     title: <HeaderCell title="Fahrschüler" />,
     dataIndex: 'students',
     key: 'students',
-    width: 280,
+    width: 300,
     render: (_: Date, row: TTrainingCourse) => {
       const options = row.students.map((x) => ({
         name: `${x.first_name} ${x.last_name}`,
@@ -306,16 +306,15 @@ export const getColumns = ({
             placement="top"
             color="invert"
           >
-            <Link href={routes.fsManager.kursplanner.update(row.id)}>
-              <ActionIcon
-                tag="span"
-                size="sm"
-                variant="outline"
-                className="hover:!border-gray-900 hover:text-gray-700"
-              >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </Link>
+            <ActionIcon
+              onClick={() => props.onUpdate(row)}
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="hover:!border-gray-900 hover:text-gray-700"
+            >
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
           </Tooltip>
         )}
         <Tooltip
