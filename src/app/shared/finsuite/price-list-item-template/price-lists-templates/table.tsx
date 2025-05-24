@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import usePriceListStore, {
   TPriceList,
@@ -19,9 +17,9 @@ import { useCustomModal as useModal } from '../../../modal-views/use-custom-moda
 import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
 import { useQuery, useQueryClient } from 'react-query';
 import { useTheme } from 'next-themes';
+import PriceListFormModalView from '../../modal/price-lists/create-edit-price-list';
 
 const PriceListTable = ({ className }: { className?: string }) => {
-  const router = useRouter();
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
@@ -64,8 +62,12 @@ const PriceListTable = ({ className }: { className?: string }) => {
       console.error(error);
     }
   }, []);
-  const onEditItem = (id: string) => {
-    router.push(routes.fsManager.finSuite.priceList.update(id.toString()));
+
+  const onEditItem = (item: TPriceList) => {
+    openModal({
+      view: <PriceListFormModalView priceList={item} onClose={closeModal} />,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+    });
   };
 
   const onRestore = useCallback(async (id: string) => {
@@ -78,7 +80,6 @@ const PriceListTable = ({ className }: { className?: string }) => {
       toast.success('Preislist wiederhergestellt');
     } catch (error) {
       toast.error('Fehler beim Löschen der Prüfung');
-      console.error(error);
     }
   }, []);
 

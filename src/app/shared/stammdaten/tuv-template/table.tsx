@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -8,13 +8,13 @@ import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 // import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
 import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import CreateUpdateTuvModalView from '../modal/tuvs/create-update-tuv';
 
 const TuvTable = ({
   className,
@@ -25,7 +25,7 @@ const TuvTable = ({
   data: any[];
   isDataLoading: boolean;
 }) => {
-  const router = useRouter();
+  const { openModal, closeModal } = useCustomModal();
   const store = useTuvStore();
   const [pageSize, setPageSize] = useState(10);
   const onHeaderCellClick = (value: string) => ({
@@ -63,9 +63,15 @@ const TuvTable = ({
       mutate.mutateAsync(id);
     }
   };
-  const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.tuv.update(id));
-  };
+  const onEditItem = React.useCallback(
+    (item: TTuv) => {
+      openModal({
+        view: <CreateUpdateTuvModalView onClose={closeModal} tuv={item} />,
+        className: 'max-w-[800px] dark:bg-gray-30',
+      });
+    },
+    [store.tuvs]
+  );
 
   // Filter function
   const applyFilters = (data: TTuv[], _: FilterState, searchTerm: string) => {

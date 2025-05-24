@@ -93,13 +93,9 @@ export default function TrainingHoursView() {
   return (
     <div className="@container">
       <div className="col-span-2 mt-11 flex justify-end gap-4">
-        <Button
-          type="button"
-          className="bg-primary hover:bg-primary-dark dark:text-white"
-          onClick={onCreateTrainingHour}
-        >
+        <Button type="button" color="primary" onClick={onCreateTrainingHour}>
           <PiPlusBold className="me-1.5 h-4 w-4" />
-          Studen anlegen
+          Stunde anlegen
         </Button>
       </div>
       <HorizontalFormBlockWrapper

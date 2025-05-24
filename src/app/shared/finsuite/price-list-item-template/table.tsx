@@ -124,13 +124,12 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     }
   };
 
-  const onEditItem = (id: string) => {
-    const selectedItem = store.getPriceListItemById(id);
+  const onEditItem = (item: TPriceListItem) => {
     openModal({
       view: (
         <PriceListItemFormModalView
-          item={selectedItem}
-          priceListId={selectedItem?.price_list_id}
+          item={item}
+          priceListId={item?.price_list_id}
           onClose={() => closeModal()}
         />
       ),

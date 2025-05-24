@@ -4,7 +4,7 @@ import { metaObject } from '@/config/site.config';
 import { redirect } from 'next/navigation';
 
 export const metadata = {
-  ...metaObject('Stamdaten'),
+  ...metaObject('Stammdaten'),
 };
 
 export default function MasterPage() {

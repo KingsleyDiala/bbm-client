@@ -23,7 +23,7 @@ type Columns = {
   onChecked?: (id: string) => void;
   onArchive: (id: string) => void;
   onAddItem: (id: string) => void;
-  onEditItem: (id: string) => void;
+  onEditItem: (priceList: TPriceList) => void;
   onRestore: (id: string) => void;
 };
 
@@ -240,7 +240,7 @@ export const getColumns = ({
           color="invert"
         >
           <ActionIcon
-            onClick={() => onEditItem(row.id)}
+            onClick={() => onEditItem(row)}
             disabled={!!row.archived_at}
             size="sm"
             variant="outline"

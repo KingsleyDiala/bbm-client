@@ -25,6 +25,7 @@ import AutocompleteInput from '@/components/ui/autocomplete';
 
 interface ICreateUpdateBranchForm {
   branch?: TBranch;
+  onClose?: VoidFunction;
 }
 export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   const store = useBranchStore();
@@ -126,7 +127,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                   className="w-auto"
                   variant="outline"
                   onClick={() =>
-                    router.push(routes.fsManager.stammdaten.branches.index)
+                    props.onClose
+                      ? props.onClose()
+                      : router.push(routes.fsManager.stammdaten.branches.index)
                   }
                 >
                   Abbrechen
