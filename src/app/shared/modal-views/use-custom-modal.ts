@@ -1,6 +1,7 @@
 'use client';
 
 import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { useTheme } from 'next-themes';
 
 type ModalTypes = {
   view: React.ReactNode;
@@ -57,11 +58,12 @@ const modalAtom = atom<ModalTypes>({
 export function useCustomModal() {
   const state = useAtomValue(modalAtom);
   const setState = useSetAtom(modalAtom);
+  const theme = useTheme();
 
   const openModal = ({
     view,
     size = 'lg',
-    backdrop = 'opaque',
+    backdrop = theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     isDismissible = false,
     hideCloseButton = true,
     radius = 'lg',

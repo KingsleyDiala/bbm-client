@@ -1,6 +1,5 @@
 'use client';
 
-import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -100,6 +99,8 @@ type Columns = {
   handleSelectAll: any;
   checkedItems: string[];
   onDeleteItem: (id: string) => void;
+  onUpdate: (instructor: TInstructor) => void;
+  onView: (instructor: TInstructor) => void;
   onArchiveItem: (id: string) => void;
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
@@ -253,7 +254,7 @@ export const getColumns = ({
     title: <HeaderCell title="Fahrzeuge" />,
     dataIndex: 'vehicles',
     key: 'vehicles',
-    width: 250,
+    width: 270,
     hidden: true,
     render: (_: string[], row: TInstructor) => {
       const options = getSelectOptions(row.vehicles, 'name', 'id');
@@ -350,14 +351,14 @@ export const getColumns = ({
                   startContent: (
                     <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                   ),
-                  path: routes.fsManager.fahrlehrer.details(row.id),
+                  onClick: () => props.onView(row),
                   color: 'primary',
                 },
                 {
                   title: 'Bearbeiten',
                   description: 'Schülerinformationen aktualisieren',
                   startContent: <LuPencil className={cn(iconClasses)} />,
-                  path: routes.fsManager.fahrlehrer.update(row.id),
+                  onClick: () => props.onUpdate(row),
                   color: 'primary',
                 },
                 {

@@ -8,9 +8,10 @@ import { useFormContext } from 'react-hook-form';
 
 interface FooterProps {
   isLoading: boolean;
+  onClose?: VoidFunction;
 }
 
-export default function InstructorCreateEditFooter({ isLoading }: FooterProps) {
+export default function InstructorCreateEditFooter(props: FooterProps) {
   const router = useRouter();
   const {
     formState: { isSubmitting, isDirty, isValid },
@@ -21,14 +22,18 @@ export default function InstructorCreateEditFooter({ isLoading }: FooterProps) {
       <div className="flex items-center gap-3 @lg:mt-0">
         <Button
           variant="flat"
-          onClick={() => router.push(routes.fsManager.fahrlehrer.index)}
+          onClick={() =>
+            props.onClose
+              ? props.onClose()
+              : router.push(routes.fsManager.fahrlehrer.index)
+          }
         >
           Abbrechen
         </Button>
         <Button
           variant="solid"
           color="primary"
-          isLoading={isLoading || isSubmitting}
+          isLoading={props.isLoading || isSubmitting}
           disabled={!isDisabled}
           className={cn(`w-auto`)}
           type="submit"

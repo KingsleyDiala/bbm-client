@@ -4,6 +4,7 @@ import SwitchComponent from '@/components/ui/switch-component';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { generateTimes } from '@/utils/times';
+import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import React from 'react';
 import {
@@ -43,6 +44,8 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
       {}
     );
   }, [props.instructor]);
+
+  const theme = useTheme();
 
   const methods = useForm({
     defaultValues: defaultValues,
@@ -101,7 +104,7 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
         onOpenChange={props.onOpenChange}
         isOpen={props.isOpen}
         size="4xl"
-        backdrop="blur"
+        backdrop={theme.resolvedTheme === 'dark' ? 'blur' : 'opaque'}
         hideCloseButton
         classNames={{
           base: 'data-[placement=right]:sm:m-2 data-[placement=left]:sm:m-2 bg-gray-100 dark:bg-gray-50 rounded-medium',

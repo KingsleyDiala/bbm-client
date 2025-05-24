@@ -2,18 +2,19 @@ import React from 'react';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
-import { Button } from '@/components/ui/button';
-import { routes } from '@/config/routes';
-import { useRouter } from 'next/navigation';
 import type { TInstructor } from 'store/fs-manager/types';
 import Link from 'next/link';
+import ModalButton from '@/app/shared/modal-button';
+import { LuPencil } from 'react-icons/lu';
+import CreateUpdateInstructorView from '../../../create-edit/components/container';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 
 const ProfileCard = ({
   instructor,
 }: {
   instructor: TInstructor | undefined;
 }) => {
-  const router = useRouter();
+  const { closeModal } = useCustomModal();
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       <Avatar
@@ -72,15 +73,20 @@ const ProfileCard = ({
         </p>
       </div>
 
-      <Button
-        onClick={() => {
-          router.push(routes.fsManager.fahrlehrer.update(`${instructor?.id}`));
-        }}
-        className="mt-5 w-[70%] bg-primary hover:bg-primary-dark dark:text-gray-900"
-        variant="solid"
-      >
-        Fahrlehrer bearbeiten
-      </Button>
+      <ModalButton
+        title="Fahrlehrer bearbeiten"
+        label="Fahrlehrer bearbeiten"
+        customSize="1600px"
+        icon={<LuPencil className="me-1.5 " />}
+        color="primary"
+        view={
+          <CreateUpdateInstructorView
+            instructor={instructor as any}
+            onClose={closeModal}
+          />
+        }
+        className="w-[70%]"
+      />
     </div>
   );
 };

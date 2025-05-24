@@ -23,6 +23,8 @@ import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
 import { useQuery } from 'react-query';
 import { useTheme } from 'next-themes';
+import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/container';
+import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -359,6 +361,35 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     }
   };
 
+  const onUpdate = React.useCallback(
+    (instructor: TInstructor) => {
+      openModal({
+        view: (
+          <CreateUpdateInstructorView
+            onClose={closeModal}
+            instructor={instructor as any}
+          />
+        ),
+        className: 'max-w-[1600px]',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
+    },
+    [store.instructors]
+  );
+
+  const onView = React.useCallback(
+    (instructor: TInstructor) => {
+      openModal({
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        view: (
+          <InstructorView onClose={closeModal} instructor={instructor as any} />
+        ),
+        className: 'max-w-[1710px] dark:bg-gray-30',
+      });
+    },
+    [store.instructors]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -371,6 +402,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         handleSelectAll,
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
+        onUpdate,
+        onView,
         onOpenAvailability: (data) => {
           setInstructor(data);
           onOpen();

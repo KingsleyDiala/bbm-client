@@ -10,16 +10,17 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import Availability from '../widgets/availability/availability';
 import Students from '../widgets/students/student';
+import { TInstructor } from 'store/fs-manager/types';
 
-const InstructorDetailsBody = () => {
+const InstructorDetailsBody = (props: { instructor?: TInstructor }) => {
   const store = useInstructorStore();
   const isLoading = store.isInstructorLoading;
   const param = useParams();
   const [id, setId] = React.useState('');
 
-  const instructor = store?.instructors?.find(
-    (instructor) => instructor.id === id
-  );
+  const instructor = props.instructor
+    ? props.instructor
+    : store?.instructors?.find((instructor) => instructor.id === id);
 
   useEffect(() => {
     // Check that id is not undefined

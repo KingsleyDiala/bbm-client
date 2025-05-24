@@ -1,14 +1,5 @@
 import axios from 'axios';
 
-// Set default User-Agent to browser's if available
-axios.defaults.headers.common['User-Agent'] =
-  typeof window !== 'undefined' && navigator
-    ? navigator.userAgent
-    : 'BA-Business-Manager/1.0';
-
-axios.defaults.headers.common['X-Client-User-Agent'] =
-  'BA-Business-Manager/1.0';
-
 // Content types
 axios.defaults.headers.post['Content-Type'] = 'application/json';
 // Remove default Content-Type header

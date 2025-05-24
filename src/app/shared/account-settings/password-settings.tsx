@@ -97,6 +97,7 @@ export default function PasswordSettingsView() {
           control,
           formState: { errors, isSubmitting, isDirty, isValid },
           getValues,
+          reset,
         }) => {
           return (
             <>
@@ -166,7 +167,11 @@ export default function PasswordSettingsView() {
                 </HorizontalFormBlockWrapper>
 
                 <div className="mt-6 flex w-auto items-center justify-end gap-3">
-                  <Button type="button" variant="outline">
+                  <Button
+                    type="button"
+                    onClick={() => reset()}
+                    variant="outline"
+                  >
                     Abbrechen
                   </Button>
                   <Button

@@ -8,6 +8,7 @@ import InstructorDetailsBody from './components/body';
 import InstructorDetailsHeader from './components/header';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { useTheme } from 'next-themes';
+import { TInstructor } from 'store/fs-manager/types';
 
 const InstructorDetailView = () => {
   const { openModal } = useCustomModal();
@@ -33,7 +34,7 @@ const InstructorDetailView = () => {
   useEffect(() => {
     if (shouldOpenModal) {
       openModal({
-        view: <View />,
+        view: <InstructorView />,
         size: '5xl',
         className: 'max-w-[1710px] dark:bg-gray-30',
         isDismissible: false,
@@ -47,12 +48,15 @@ const InstructorDetailView = () => {
 
 export default InstructorDetailView;
 
-function View() {
+export function InstructorView(props: {
+  instructor?: TInstructor;
+  onClose?: VoidFunction;
+}) {
   return (
     <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-      <InstructorDetailsHeader />
-      <InstructorDetailsBody />
-      <Footer />
+      <InstructorDetailsHeader instructor={props.instructor} />
+      <InstructorDetailsBody instructor={props.instructor} />
+      <Footer onClose={props.onClose} />
     </div>
   );
 }
