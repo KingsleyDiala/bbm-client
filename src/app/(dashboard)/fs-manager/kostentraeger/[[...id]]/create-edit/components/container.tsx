@@ -26,6 +26,7 @@ import { cleanObject } from '@/utils/clean-object';
 
 interface ContainerProps {
   benefactor?: TBenefactor | undefined | null;
+  onClose?: VoidFunction;
 }
 
 export type SelectOption = {
@@ -38,7 +39,10 @@ interface FormUtils {
   paymentOption: SelectOption[];
 }
 
-const Container: React.FC<ContainerProps> = ({ benefactor }) => {
+const BenefactorContainerView: React.FC<ContainerProps> = ({
+  benefactor,
+  ...props
+}) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -159,8 +163,9 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
               trigger={trigger}
             />
             <ModalFooter
+              onClose={props.onClose}
               isLoading={isLoading || isSubmitting}
-              isDisabled={isDisabled}
+              isDisabled={!isDisabled}
             />
           </>
         );
@@ -169,4 +174,4 @@ const Container: React.FC<ContainerProps> = ({ benefactor }) => {
   );
 };
 
-export default Container;
+export default BenefactorContainerView;
