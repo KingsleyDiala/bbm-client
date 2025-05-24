@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -8,14 +8,14 @@ import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 // import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
 import { branchesData, TBranch } from '@/data/api/helper/fahrschule/branch';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import CreateUpdateBranchForm from '../modal/branches/create-update-branch';
 
 const TuvTable = ({
   className,
@@ -26,7 +26,6 @@ const TuvTable = ({
   data: any[];
   isDataLoading: boolean;
 }) => {
-  const router = useRouter();
   const store = useBranchStore();
   const [pageSize, setPageSize] = useState(10);
   const onHeaderCellClick = (value: string) => ({
@@ -34,6 +33,8 @@ const TuvTable = ({
       handleSort(value);
     },
   });
+
+  const { openModal, closeModal } = useCustomModal();
 
   // Use to make api post request to delete branch
   const mutate = useMutation(branchesData.delete, {
@@ -61,9 +62,16 @@ const TuvTable = ({
   const onDeleteItem = (id: string | string[]) => {
     mutate.mutateAsync(id);
   };
-  const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.branches.update(id));
-  };
+
+  const onEditItem = React.useCallback(
+    (branch: TBranch) => {
+      openModal({
+        view: <CreateUpdateBranchForm branch={branch} onClose={closeModal} />,
+        className: 'max-w-[700px]',
+      });
+    },
+    [store.branches]
+  );
 
   // Filter function
   const applyFilters = (

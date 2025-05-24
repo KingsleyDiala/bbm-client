@@ -24,7 +24,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onDeleteItem: (id: string | string[]) => void;
-  onEditItem: (id: string) => void;
+  onEditItem: (branch: TBranch) => void;
 };
 
 export const getColumns = ({

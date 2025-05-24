@@ -13,7 +13,6 @@ import { useMutation, useQuery } from 'react-query';
 import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
-import cn from '@/utils/class-names';
 import SwitchComponent from '@/components/ui/switch-component';
 import AutocompleteInput from '@/components/ui/autocomplete';
 import { externalAPI } from '@/utils/api';
@@ -22,6 +21,7 @@ import compareObjects from '@/utils/compare-objects';
 
 interface CreateUpdateTuvModalViewProps {
   tuv?: TTuv;
+  onClose?: VoidFunction;
 }
 export default function CreateUpdateTuvModalView(
   props: CreateUpdateTuvModalViewProps
@@ -124,12 +124,15 @@ export default function CreateUpdateTuvModalView(
                   className="w-auto"
                   variant="outline"
                   onClick={() =>
-                    router.push(routes.fsManager.stammdaten.tuv.index)
+                    props.onClose
+                      ? props.onClose()
+                      : router.push(routes.fsManager.stammdaten.tuv.index)
                   }
                 >
                   Abbrechen
                 </Button>
                 <Button
+                  color="primary"
                   type="submit"
                   isLoading={
                     createMutate.isLoading ||
@@ -137,15 +140,6 @@ export default function CreateUpdateTuvModalView(
                     isSubmitting
                   }
                   disabled={!isDisabled}
-                  className={cn(
-                    `w-auto ${
-                      !isDisabled
-                        ? 'bg-primary-lighter dark:bg-primary-light'
-                        : 'bg-primary'
-                    } ${
-                      isDisabled && 'hover:bg-primary-dark'
-                    } dark:text-gray-1000`
-                  )}
                 >
                   Speichern
                 </Button>
@@ -249,7 +243,7 @@ export function TuvForm({ register, control, errors }: any) {
             onBlur={onBlur}
             defaultSelected={value}
           >
-            Active status
+            Aktiv
           </SwitchComponent>
         )}
       />

@@ -39,7 +39,7 @@ export default function ModalButton({
     <Button
       color="primary"
       className={cn(
-        'mt-5 w-full text-xs capitalize @lg:w-auto sm:text-sm lg:mt-0',
+        'mt-5 w-full text-xs @lg:w-auto sm:text-sm lg:mt-0',
         className
       )}
       onClick={() =>

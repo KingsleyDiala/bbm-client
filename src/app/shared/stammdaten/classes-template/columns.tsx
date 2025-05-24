@@ -19,6 +19,7 @@ import { IoIosSchool } from 'react-icons/io';
 import { GiSailboat, GiCarWheel } from 'react-icons/gi';
 import { TbDrone } from 'react-icons/tb';
 import { TbCertificate } from 'react-icons/tb';
+import { TClass } from '@/data/api/helper/fahrschule/class';
 
 const statusColors = {
   false: '',
@@ -33,7 +34,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onDeleteItem: (id: string) => void;
-  onEditItem: (id: string) => void;
+  onEditItem: (item: TClass) => void;
 };
 
 export const getClassIcon = (
@@ -116,7 +117,6 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 60,
-    fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -217,7 +217,7 @@ export const getColumns = ({
           color="invert"
         >
           <ActionIcon
-            onClick={() => onEditItem(row.id)}
+            onClick={() => onEditItem(row)}
             size="sm"
             variant="outline"
           >

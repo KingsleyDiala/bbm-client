@@ -22,6 +22,7 @@ import { useSafeBack } from '@/hooks/use-safe-back';
 
 interface AddClassModalViewProps {
   class?: TClass;
+  onClose?: VoidFunction;
 }
 export default function CreateUpdateClassModalView(
   props: AddClassModalViewProps
@@ -115,7 +116,11 @@ export default function CreateUpdateClassModalView(
                 errors={errors}
               />
               <div className="mt-8 flex justify-end gap-3">
-                <Button className="w-auto" variant="outline" onClick={safeBack}>
+                <Button
+                  className="w-auto"
+                  variant="outline"
+                  onClick={() => (props.onClose ? props.onClose() : safeBack())}
+                >
                   Abbrechen
                 </Button>
                 <Button

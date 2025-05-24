@@ -1,13 +1,12 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import ClassTable from './classes-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import SelectsSection from './components/selects-section';
@@ -16,20 +15,20 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useTheme } from 'next-themes';
+import ModalButton from '../modal-button';
 
 const CreateUpdateClassModalView = dynamic(
   () => import('./modal/classes/create-update-classes')
 );
 
 export default function ClassesView() {
-  const { openModal } = useModal();
+  const { openModal, closeModal } = useModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
   const [id, setId] = useState('');
   const store = useClassStore();
   const params = useParams();
   const pathname = usePathname();
-  const router = useRouter();
   const theme = useTheme();
 
   // Fetch classes
@@ -95,16 +94,14 @@ export default function ClassesView() {
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
-          <Button
-            type="button"
-            className="bg-primary hover:bg-primary-dark dark:bg-primary dark:text-white"
-            onClick={() =>
-              router.push(routes.fsManager.stammdaten.classes.create)
-            }
-          >
-            <PiPlusBold className="me-1.5 h-4 w-4" />
-            Klasse anlegen
-          </Button>
+          <ModalButton
+            title="Klasse anlegen"
+            label="Klasse anlegen"
+            modalClassName="dark:bg-gray-30 max-w-[600px]"
+            icon={<PiPlusBold className="me-1.5 " />}
+            color="primary"
+            view={<CreateUpdateClassModalView onClose={closeModal} />}
+          />
         </div>
       </HorizontalFormBlockWrapper>
 
