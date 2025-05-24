@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
-import { vehicleStatus } from '@/app/(dashboard)/fs-manager/fahrzeuge/[[...id]]/create-edit/components/container';
 import { SelectOption } from '@/components/ui/select';
 import useClassStore from 'store/fs-manager/class-store';
 import { AxiosResponse } from 'axios';
@@ -17,6 +16,7 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { TInstructor } from 'store/fs-manager/types';
 import useInstructorStore from 'store/fs-manager/instructors';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { vehicleStatus } from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
 
 type FilterElementProps = {
   isFiltered: boolean;

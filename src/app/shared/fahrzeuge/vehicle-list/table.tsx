@@ -12,6 +12,8 @@ import toast from 'react-hot-toast';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import VehicleContainerView from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/fahrzeuge/vehicle-list/filter-element'),
@@ -43,6 +45,7 @@ const filterState: IFilterState = {
 export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useVehicleStore();
+  const { closeModal, openModal } = useCustomModal();
 
   // Filter function
   const applyFilters = (
@@ -202,6 +205,16 @@ export default function VehiclesTable() {
     }
   }, []);
 
+  const onUpdate = React.useCallback(
+    (vehicle: TVehicle) => {
+      openModal({
+        view: <VehicleContainerView onClose={closeModal} vehicle={vehicle} />,
+        size: '4xl',
+      });
+    },
+    [store.vehicles]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -213,6 +226,7 @@ export default function VehiclesTable() {
         onChecked: handleRowSelect,
         handleSelectAll,
         onArchiveItem,
+        onUpdate,
         onRestoreItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

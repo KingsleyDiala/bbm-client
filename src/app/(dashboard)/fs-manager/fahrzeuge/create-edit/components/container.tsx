@@ -9,7 +9,6 @@ import {
   addVehicleInput,
 } from '@/utils/validators/fahrzeug-schema';
 import { SubmitHandler } from 'react-hook-form';
-import { VehicleDefaultValues } from '../../form-default-values';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
@@ -26,9 +25,11 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { cleanArray } from '@/utils/clean-array';
+import { VehicleDefaultValues } from '../../[[...id]]/form-default-values';
 
 interface IContainer {
   vehicle?: TVehicle;
+  onClose?: VoidFunction;
 }
 
 export type SelectOption = {
@@ -66,7 +67,7 @@ export const vehicleTransmission = [
   { name: 'Automatik', value: 'Automatik' },
 ];
 
-const Container: React.FC<IContainer> = ({ vehicle }) => {
+const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -216,6 +217,7 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
               trigger={trigger}
             />
             <ModalFooter
+              onClose={props.onClose}
               isLoading={isLoading || isSubmitting}
               isDisabled={!isDisabled}
             />
@@ -226,4 +228,4 @@ const Container: React.FC<IContainer> = ({ vehicle }) => {
   );
 };
 
-export default Container;
+export default VehicleContainerView;
