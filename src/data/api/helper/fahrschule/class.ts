@@ -41,10 +41,11 @@ export const classesData = {
     );
     return response;
   },
-  delete: async (ids: string[]) => {
-    const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes/delete`,
-      { ids: ids }
+  delete: async (ids: string | string[]) => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    const response = await api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes`,
+      payload
     );
     return response;
   },

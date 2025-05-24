@@ -4,7 +4,6 @@ import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/invoice/invoice-list/columns';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
@@ -23,7 +22,13 @@ const filterState: IFilterState = {
   status: { type: 'string', value: '' },
 };
 
-export default function InvoiceTable({ data = [] }: { data: any[] }) {
+export default function InvoiceTable({
+  data = [],
+  ...props
+}: {
+  data: any[];
+  isLoading: boolean;
+}) {
   const [pageSize, setPageSize] = useState(10);
 
   const onHeaderCellClick = (value: string) => ({
@@ -89,7 +94,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
@@ -129,10 +134,10 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
               handleDelete(ids);
             }}
           >
-            <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
+            {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
               Neu senden {selectedRowKeys.length}
               {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
-            </Button>
+            </Button> */}
           </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"

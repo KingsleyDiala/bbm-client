@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
 import { PiBuildingsLight } from 'react-icons/pi';
+import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 
 const statusColors = {
   false: '',
@@ -23,7 +24,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onDeleteItem: (id: string) => void;
-  onEditItem: (id: string) => void;
+  onEditItem: (item: TTuv) => void;
 };
 
 export const getColumns = ({
@@ -163,7 +164,7 @@ export const getColumns = ({
     key: 'action',
     width: 120,
     fixed: 'right',
-    render: (_: string, row: any) => (
+    render: (_: string, row: TTuv) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
@@ -172,7 +173,7 @@ export const getColumns = ({
           color="invert"
         >
           <ActionIcon
-            onClick={() => onEditItem(row.id)}
+            onClick={() => onEditItem(row)}
             size="sm"
             variant="outline"
           >

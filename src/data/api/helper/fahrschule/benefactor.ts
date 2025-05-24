@@ -35,10 +35,11 @@ export const benefactorApi = {
     );
     return response;
   },
-  delete: async (id: string | string[]) => {
-    const response = await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/delete`,
-      { id: id }
+  delete: async (ids: string | string[]) => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    const response = await api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors`,
+      payload
     );
     return response;
   },

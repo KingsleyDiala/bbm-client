@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
-import { useMedia } from '@/hooks/use-media';
 
 import { IFilterCriteria } from '@/hooks/use-table';
 import {
@@ -48,6 +47,7 @@ type FilterElementProps = {
   ) => void;
   handleReset: () => void;
   mediumScreen?: string;
+  limitFilters?: boolean;
 };
 
 // FilterElement utility data types
@@ -61,8 +61,8 @@ export default function FilterElement({
   updateFilter,
   handleReset,
   mediumScreen = '1860px',
+  ...props
 }: FilterElementProps) {
-  const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
   const tuvStore = useTuvStore();
 
   const tuvOptions: { value: string; name: string; label: React.ReactNode }[] =
@@ -108,89 +108,149 @@ export default function FilterElement({
     };
   }, [filters]);
 
-  return (
-    <>
-      {/* Test date */}
-      <DateRangePicker
-        aria-label="Anmeldedatum"
-        onChange={(date) => {
-          updateFilter('date', [date?.start, date?.end], 'date');
-        }}
-        value={defaultDate}
-        visibleMonths={2}
-        className=" min-w-[250px]"
-        {...(isMediumScreen && {
-          label: 'Anmeldedatum',
-          className: 'w-full',
-        })}
-      />
-      {/* Test center filter */}
-      <Select
-        withCheckBox
-        withChips
-        name="testCenter"
-        placeholder="Prüfungsort auswählen"
-        aria-label="status-select-filter"
-        options={tuvOptions}
-        selectionMode="multiple"
-        value={filters['testCenter']?.value}
-        selectedKeys={filters['testCenter']?.value}
-        onChange={(e) => updateFilter('testCenter', e as any[], 'array')}
-        className="w-fit min-w-[300px]"
-        {...(isMediumScreen && {
-          label: 'Prüfungsort',
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-full',
-        })}
-      />
-      {/* Test type filter */}
-      <Select
-        withCheckBox
-        withChips
-        name="type"
-        placeholder="Prüfungsart auswählen"
-        aria-label="status-select-filter"
-        options={testTypeOption}
-        selectionMode="multiple"
-        value={filters['type']?.value}
-        selectedKeys={filters['type']?.value}
-        onChange={(e) => updateFilter('type', e as any[], 'array')}
-        className="w-fit min-w-[300px]"
-        {...(isMediumScreen && {
-          label: 'Prüfungsart',
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-full',
-        })}
-      />
-      {/* Test status */}
-      <Select
-        withCheckBox
-        withChips
-        name="status"
-        placeholder="Status auswählen"
-        aria-label="status-select-filter"
-        options={statusOptions}
-        selectionMode="multiple"
-        value={filters['status']?.value}
-        selectedKeys={filters['status']?.value}
-        onChange={(e) => updateFilter('status', e as any[], 'array')}
-        className="w-fit min-w-[300px]"
-        {...(isMediumScreen && {
-          label: 'Status',
-          labelClassName: 'font-medium text-gray-700',
-          className: 'w-full',
-        })}
-      />
-      {isFiltered ? (
-        <Button
-          size="sm"
-          onClick={handleReset}
-          className="h-8 bg-gray-200/70"
-          variant="flat"
-        >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
-        </Button>
-      ) : null}
-    </>
-  );
+  const renderFilters = () => {
+    if (props.limitFilters) {
+      return (
+        <>
+          {/* Test date */}
+          <DateRangePicker
+            aria-label="Prüfungsdatum"
+            label="Prüfungsdatum"
+            labelPlacement="outside-left"
+            onChange={(date) => {
+              updateFilter('date', [date?.start, date?.end], 'date');
+            }}
+            value={defaultDate}
+            visibleMonths={2}
+            className="min-w-[200px] max-w-[350px]"
+          />
+          {/* Test type filter */}
+          <Select
+            withCheckBox
+            withChips
+            name="type"
+            placeholder="Prüfungsart auswählen"
+            aria-label="status-select-filter"
+            options={testTypeOption}
+            selectionMode="multiple"
+            value={filters['type']?.value}
+            selectedKeys={filters['type']?.value}
+            onChange={(e) => updateFilter('type', e as any[], 'array')}
+            className="w-full min-w-[200px] max-w-[250px]"
+          />
+          {/* Test status */}
+          <Select
+            withCheckBox
+            withChips
+            name="status"
+            placeholder="Status auswählen"
+            aria-label="status-select-filter"
+            options={statusOptions}
+            selectionMode="multiple"
+            value={filters['status']?.value}
+            selectedKeys={filters['status']?.value}
+            onChange={(e) => updateFilter('status', e as any[], 'array')}
+            className="w-full min-w-[200px] max-w-[250px]"
+          />
+          {/* Test center filter */}
+          <Select
+            withCheckBox
+            withChips
+            name="testCenter"
+            placeholder="Prüfungsort auswählen"
+            aria-label="status-select-filter"
+            options={tuvOptions}
+            selectionMode="multiple"
+            value={filters['testCenter']?.value}
+            selectedKeys={filters['testCenter']?.value}
+            onChange={(e) => updateFilter('testCenter', e as any[], 'array')}
+            className="w-[400px]"
+          />
+          {isFiltered ? (
+            <Button
+              size="sm"
+              onClick={handleReset}
+              className="h-8 bg-gray-200/70"
+              variant="flat"
+            >
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+              Zurücksetzen
+            </Button>
+          ) : null}
+        </>
+      );
+    }
+    return (
+      <>
+        {/* Test date */}
+        <DateRangePicker
+          aria-label="Anmeldedatum"
+          onChange={(date) => {
+            updateFilter('date', [date?.start, date?.end], 'date');
+          }}
+          value={defaultDate}
+          visibleMonths={2}
+          className=" w-full min-w-[250px]"
+          label="Anmeldedatum"
+        />
+        {/* Test center filter */}
+        <Select
+          withCheckBox
+          withChips
+          name="testCenter"
+          placeholder="Prüfungsort auswählen"
+          aria-label="status-select-filter"
+          options={tuvOptions}
+          selectionMode="multiple"
+          value={filters['testCenter']?.value}
+          selectedKeys={filters['testCenter']?.value}
+          onChange={(e) => updateFilter('testCenter', e as any[], 'array')}
+          className="w-full"
+          label="Prüfungsort"
+        />
+        {/* Test type filter */}
+        <Select
+          withCheckBox
+          withChips
+          name="type"
+          placeholder="Prüfungsart auswählen"
+          aria-label="status-select-filter"
+          options={testTypeOption}
+          selectionMode="multiple"
+          value={filters['type']?.value}
+          selectedKeys={filters['type']?.value}
+          onChange={(e) => updateFilter('type', e as any[], 'array')}
+          className="w-full"
+          label="Prüfungsart"
+        />
+        {/* Test status */}
+        <Select
+          withCheckBox
+          withChips
+          name="status"
+          placeholder="Status auswählen"
+          aria-label="status-select-filter"
+          options={statusOptions}
+          selectionMode="multiple"
+          value={filters['status']?.value}
+          selectedKeys={filters['status']?.value}
+          onChange={(e) => updateFilter('status', e as any[], 'array')}
+          className="w-full min-w-[300px]"
+          label="Status"
+        />
+        {isFiltered ? (
+          <Button
+            size="sm"
+            onClick={handleReset}
+            className="h-8 bg-gray-200/70"
+            variant="flat"
+          >
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+          </Button>
+        ) : null}
+      </>
+    );
+  };
+
+  return <>{renderFilters()}</>;
 }

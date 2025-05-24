@@ -43,7 +43,9 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { StudentDetailsView } from '../../details';
 import { cleanObject } from '@/utils/clean-object';
 import { isAxiosError } from 'axios';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import AlertComponent from '@/components/alert';
+import { useTheme } from 'next-themes';
 
 // View component Props
 interface IView {
@@ -57,8 +59,9 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
   const { openModal, closeModal } = useCustomModal();
+  const { openModal: dialogModal, closeModal: closeDialogModal } = useModal();
   const pathname = usePathname();
-  const { showDialog } = useAlertDialog();
+  const theme = useTheme();
 
   // Instantiate sores
   const studentStore = useStudentStore();
@@ -126,21 +129,26 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            className: 'max-w-[1710px]',
+            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+            className: 'max-w-[1900px] dark:bg-gray-30',
             isDismissible: false,
           });
         }
       } catch (error) {
         if (isAxiosError(error)) {
           if (error.status === 404) {
-            showDialog({
-              title: 'Nicht gefunden!',
-              action: {
-                text: 'Schließen',
-                onClick: () => null,
-              },
-              type: 'warning',
-              description: error.response?.data.message,
+            dialogModal({
+              view: (
+                <AlertComponent
+                  title="Nicht gefunden!"
+                  description={error.response?.data.message ?? ''}
+                  cancelButton={{
+                    label: 'Schließen',
+                    onClick: () => closeDialogModal(),
+                    variant: 'solid',
+                  }}
+                />
+              ),
             });
           } else {
             sonner.error('Konflikt in der Datenbank', {
@@ -186,7 +194,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            className: 'max-w-[1710px]',
+            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+            className: 'max-w-[1900px] dark:bg-gray-30',
             isDismissible: false,
           });
         }
@@ -294,7 +303,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
             autoComplete="none"
             autoSave="off"
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-50 [&_label.block>span]:font-medium',
               className
             )}
           >
@@ -305,7 +314,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
                   : 'Schüler anmelden'
               }
             />
-            <CreateStudentBody />
+            <CreateStudentBody student={student} />
             <StudentCreateFooter onClose={onClose} isLoading={isLoading} />
           </form>
         </FormProvider>

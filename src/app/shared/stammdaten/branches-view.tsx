@@ -1,25 +1,27 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import BranchTable from './branches-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import { useQuery } from 'react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
+import { useTheme } from 'next-themes';
+import ModalButton from '../modal-button';
+import CreateUpdateBranchForm from './modal/branches/create-update-branch';
 
 const CreateUpdateBranchModal = dynamic(
   () => import('./modal/branches/create-update-branch')
 );
 
 export default function BranchesView() {
-  const { openModal } = useModal();
+  const { openModal, closeModal } = useModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -28,7 +30,7 @@ export default function BranchesView() {
   const store = useBranchStore();
   const params = useParams();
   const pathname = usePathname();
-  const router = useRouter();
+  const theme = useTheme();
 
   // Fetch branches
   const branches = useQuery('branches', branchApi.getAll, {
@@ -66,12 +68,20 @@ export default function BranchesView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <CreateUpdateBranchModal /> });
+      openModal({
+        view: <CreateUpdateBranchModal />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        size: '3xl',
+      });
     }
     if (shouldOpenEditModal) {
       const branch = store.getBranch(id);
       if (branch) {
-        openModal({ view: <CreateUpdateBranchModal branch={branch} /> });
+        openModal({
+          view: <CreateUpdateBranchModal branch={branch} />,
+          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+          size: '3xl',
+        });
       }
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
@@ -85,16 +95,14 @@ export default function BranchesView() {
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
-          <Button
-            type="button"
-            className="bg-primary hover:bg-primary-dark dark:bg-primary dark:text-white"
-            onClick={() =>
-              router.push(routes.fsManager.stammdaten.branches.create)
-            }
-          >
-            <PiPlusBold className="me-1.5 h-4 w-4" />
-            Filiale anlegen
-          </Button>
+          <ModalButton
+            title="Filiale anlegen"
+            label="Filiale anlegen"
+            modalClassName="dark:bg-gray-30 max-w-[700px]"
+            icon={<PiPlusBold className="me-1.5 " />}
+            color="primary"
+            view={<CreateUpdateBranchForm onClose={closeModal} />}
+          />
         </div>
       </HorizontalFormBlockWrapper>
 

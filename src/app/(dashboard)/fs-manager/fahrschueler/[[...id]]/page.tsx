@@ -1,4 +1,3 @@
-import { invoiceData } from '@/data/invoice-data';
 import TableLayout from '../../../tables/table-layout';
 import { metaObject } from '@/config/site.config';
 import StudentsTable from '../student-table';
@@ -9,7 +8,7 @@ import StudentDetailView from '../details';
 import CreateEditStudentModal from '../create-edit';
 
 export const metadata = {
-  ...metaObject('Students Table'),
+  ...metaObject('Daten der Schüler'),
 };
 
 const pageHeader = {
@@ -34,13 +33,7 @@ export default async function FahrschuelerPage() {
   setAuthorization(session?.user?.apiToken);
 
   return (
-    <TableLayout
-      title={pageHeader.title}
-      breadcrumb={pageHeader.breadcrumb}
-      data={invoiceData}
-      fileName="students_data"
-      header="ID,Name,Email,Amount,Status,Created,Balance"
-    >
+    <TableLayout title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
       <StudentsTable />
       <StudentDetailView />
       <CreateEditStudentModal />

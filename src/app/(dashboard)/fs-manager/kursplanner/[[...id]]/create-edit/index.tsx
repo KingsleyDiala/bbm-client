@@ -5,8 +5,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import { useQuery } from 'react-query';
-import courseApi from '@/data/api/fs-manager/kursplanner-api';
+import { useTheme } from 'next-themes';
 
 const CreateCourseModal: React.FC = () => {
   const { openModal } = useModal();
@@ -18,16 +17,7 @@ const CreateCourseModal: React.FC = () => {
   const store = useTrainingCourseStore();
   const createUrl = routes.fsManager.kursplanner.create;
   const editUrl = routes.fsManager.kursplanner.update(id);
-
-  // Fetch courses
-  // Fetch courses
-  const {} = useQuery('courses', courseApi.getAll, {
-    onSuccess: (data) => {
-      store.setCourses(data.data);
-    },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-  });
+  const theme = useTheme();
 
   useEffect(() => {
     if (pathname === createUrl) {
@@ -49,9 +39,19 @@ const CreateCourseModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({ view: <View />, size: '2xl' });
+      openModal({
+        view: <View />,
+        size: '4xl',
+        className: 'dark:bg-gray-30',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     } else if (shouldOpenEditModal && course) {
-      openModal({ view: <View course={course} />, size: '2xl' });
+      openModal({
+        view: <View course={course} />,
+        size: '4xl',
+        className: 'dark:bg-gray-30',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.courses]);
 

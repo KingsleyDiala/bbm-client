@@ -14,7 +14,7 @@ interface TestBookingCalendarProps {
 }
 
 const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
-  const [value, setValue] = React.useState<DateValue | null>(
+  const [value, setValue] = React.useState(
     props.value ? fromDate(props.value, getLocalTimeZone()) : null
   );
 
@@ -27,7 +27,7 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
   const isDateUnavailable = React.useCallback(
     (date: DateValue) => {
       return !calendarAvailableDates?.some(
-        (availableDate) => date.compare(availableDate) === 0
+        (availableDate) => date.compare(availableDate as any) === 0
       );
     },
     [calendarAvailableDates]
@@ -46,7 +46,7 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
 
   React.useEffect(() => {
     if (value) {
-      const newDate = value?.toDate(getLocalTimeZone());
+      const newDate = value?.toDate();
       if (props.value?.getTime() !== newDate.getTime()) {
         props.onChange?.(newDate);
       }
@@ -59,7 +59,7 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
     return (
       <div
         className={cn(
-          'relative m-0 flex h-[calc(100%)] w-[calc(100%)] !max-w-[calc(100%)] items-center justify-center overflow-y-hidden rounded-sm bg-transparent shadow-none dark:bg-gray-100'
+          'relative m-0 flex h-[calc(100%)] w-[calc(100%)] !max-w-[calc(100%)] items-center justify-center overflow-y-hidden rounded-sm bg-transparent shadow-none dark:bg-gray-50'
         )}
       >
         <LoadingSpinner />
@@ -78,11 +78,13 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
         errorMessage={props.errorMessage ?? 'Ausgewählter Termin unverfügbar'}
         classNames={{
           base: cn(
-            'relative w-[calc(100%)] block overflow-y-hidden dark:bg-gray-100 rounded-sm !max-w-[calc(100%)] bg-transparent h-[calc(100%)] m-0 shadow-none'
+            'relative w-[calc(100%)] block overflow-y-hidden dark:bg-gray-50 rounded-sm !max-w-[calc(100%)] bg-transparent h-[calc(100%)] m-0 shadow-none'
           ),
-          headerWrapper: cn('bg-gray-200 w-[calc(100%)] max-w-[calc(100%)]'),
+          headerWrapper: cn(
+            'bg-gray-200 dark:bg-gray-100 w-[calc(100%)] max-w-[calc(100%)]'
+          ),
           gridHeader: cn(
-            'bg-gray-200 w-[calc(100%)] max-w-[calc(100%)] shadow-none'
+            'bg-gray-200 dark:gray-50 w-[calc(100%)] max-w-[calc(100%)] shadow-none'
           ),
           gridWrapper: cn('w-[calc(100%)] max-w-[calc(100%)]'),
           grid: cn('w-[calc(100%)] max-w-[calc(100%)]'),
@@ -95,7 +97,7 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
           gridBodyRow: cn(
             'w-[calc(100%)] justify-between px-5 flex items-center max-w-[calc(100%)]'
           ),
-          pickerWrapper: cn('h-[220px] dark:bg-gray-100 shadow-none'),
+          pickerWrapper: cn('h-[220px] dark:bg-gray-50 shadow-none'),
           errorMessage:
             'text-red-600 dark:text-red-600 max-w-[calc(100%)] w-[calc(100%)]',
         }}

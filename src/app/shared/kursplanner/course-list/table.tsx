@@ -13,24 +13,45 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
+import { useQuery } from 'react-query';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
+import { useTheme } from 'next-themes';
+import { TLesson } from '@/data/api/helper/fahrschule/lesson';
+import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/create-edit/components/container';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
   { ssr: false }
 );
-const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-  ssr: false,
-});
+// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+//   ssr: false,
+// });
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
   status: { type: 'array', value: ['Abgeschlossen', 'Demnächst', 'Abgesagt'] },
+  branch: { type: 'array', value: [] },
 };
 
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
+  const { openModal, closeModal } = useCustomModal();
+  const theme = useTheme();
+
+  // Fetch courses
+  const apiRequest = useQuery('courses', courseApi.getAll, {
+    onSuccess: (data) => {
+      store.setCourses(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Laden von Daten! Versuch es noch einmal.');
+    },
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
 
   // Filter function
   const applyFilters = (
@@ -44,7 +65,7 @@ export default function CourseTable() {
         filters?.branch?.value?.length &&
         filters.branch.value.some((value: string) => value !== '')
       ) {
-        if (!filters.branch.value?.includes(item.status)) return false;
+        if (!filters.branch.value?.includes(item.branch?.id)) return false;
       }
 
       // Filter by status
@@ -97,7 +118,7 @@ export default function CourseTable() {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
+    // setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -112,9 +133,7 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await courseApi.update(id, {
-        deleted_at: toISODateFormat(new Date().toISOString()),
-      });
+      await courseApi.deleteCourse(id);
       store.removeCourse(id);
       handleDelete(id);
       toast.success('Kurs gelöscht');
@@ -151,11 +170,42 @@ export default function CourseTable() {
     }
   }, []);
 
+  const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
+    openModal({
+      view: (
+        <CourseLessonView
+          course={course}
+          lessons={lessons}
+          closeModal={closeModal}
+        />
+      ),
+      scrollBehavior: 'inside',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      hideCloseButton: false,
+      header: <div></div>,
+      footer: <div></div>,
+      className: ' max-w-[1400px]',
+      isDismissible: false,
+      isKeyboardDismissDisabled: true,
+    });
+  };
+
+  const onUpdate = React.useCallback(
+    (course: TTrainingCourse) => {
+      openModal({
+        view: <CoursePlanContainerView course={course} onClose={closeModal} />,
+        className: 'max-w-[1000px] dark:bg-gray-30',
+      });
+    },
+    [store.courses]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
         data: store.courses,
         sortConfig,
+        onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,
@@ -163,6 +213,7 @@ export default function CourseTable() {
         handleSelectAll,
         onArchiveItem,
         onRestoreItem,
+        onCourseInfo,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -189,7 +240,7 @@ export default function CourseTable() {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || apiRequest.isLoading}
         showLoadingText={true}
         scroll={{ x: minColumnWidth }}
         // @ts-ignore
@@ -222,16 +273,16 @@ export default function CourseTable() {
             handleReset={handleReset}
           />
         }
-        tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              handleDelete(ids);
-            }}
-          ></TableFooter>
-        }
-        className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
+        // tableFooter={
+        //   <TableFooter
+        //     checkedItems={selectedRowKeys}
+        //     handleDelete={(ids: string[]) => {
+        //       setSelectedRowKeys([]);
+        //       handleDelete(ids);
+        //     }}
+        //   ></TableFooter>
+        // }
+        className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0 "
       />
     </>
   );

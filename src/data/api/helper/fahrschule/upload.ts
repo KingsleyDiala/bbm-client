@@ -50,8 +50,8 @@ export const imageData = {
     const column = isInt ? 'ids' : 'urls';
 
     const payload = { [column]: ids };
-    return await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/delete`,
+    return await api.delete(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
       payload
     );
   },

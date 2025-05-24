@@ -8,7 +8,6 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/student/student-list/columns';
 import useStudentStore from 'store/fs-manager/students';
 import type { TStudent } from 'store/fs-manager/types';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
@@ -21,6 +20,11 @@ import ActionConfirmationBody from '@/app/shared/action-confirmation-body';
 import ActionConfirmationFooter from '@/app/shared/action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { StudentDetailsView } from './details';
+import { useQuery } from 'react-query';
+import CreateStudentFormView from './create-edit/components/container';
+import NewStudentEntryView from './details/new-entry/view';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import { useTheme } from 'next-themes';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -35,31 +39,57 @@ export default function StudentsTable() {
   // Initialize the get values from store
   const store = useStudentStore();
   const students = store.students;
-  const loading = store.isStudentLoading;
-  const error = store.studentError;
 
-  if (loading) {
-    return (
-      <div className="flex h-[80%] w-full items-center justify-center gap-5">
-        <LoadingSpinner />
-        <p>Lädt...</p>
-      </div>
-    );
-  }
+  const apiRequest = useQuery('students', studentApi.getAll, {
+    // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 30 * 60 * 1000, // 30 minutes
 
-  if (error) {
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 60 * 1000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+
+    // Callbacks for success, error, and settled states
+    onSuccess: (data) => {
+      store.setStudents(data.data);
+    },
+    onError: (error: unknown) => {
+      const errorMessage =
+        (error as Error).message ||
+        'Beim Laden der Schüler ist ein Fehler aufgetreten.';
+      store.setStudentError((error as Error).message);
+      toast.error(`Schüler konnten nicht geladen werden: ${errorMessage}`);
+    },
+    onSettled: () => {
+      store.setIsStudentLoading(false);
+    },
+  });
+
+  if (apiRequest.error) {
     return (
       <div className="flex h-[80%] w-full items-center justify-center gap-5">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text="Error fetching students."
+          text="Fehler beim Abrufen von Schülern."
         />
         ;
       </div>
     );
   }
 
-  return <>{students && <StudentsList students={students} />}</>;
+  return (
+    <>
+      {students && (
+        <StudentsList isLoading={apiRequest.isLoading} students={students} />
+      )}
+    </>
+  );
 }
 
 interface IFilterCriteriaBase<T> {
@@ -88,21 +118,23 @@ const filterState: IFilterState = {
   instructor: { type: 'array', value: [] },
   priceList: { type: 'array', value: [] },
   course: { type: 'array', value: [] },
+  paymentMethod: { type: 'array', value: [] },
 };
 
 interface IStudentList {
   students: TStudent[];
+  isLoading: boolean;
 }
 
-const StudentsList: React.FC<IStudentList> = ({ students }) => {
+const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
 
-  const [pageSize, setPageSize] = useState<number>(25);
-  const [showArchive, setShowArchive] = useState<boolean>(true);
-  const [isArchived, setIsArchived] = useState<string>('Ausblenden');
+  const [pageSize, setPageSize] = useState<number>(15);
 
   const [_, copyToClipboard] = useCopyToClipboard();
   const { openModal, closeModal } = useCustomModal();
+  const { openModal: openRizzModal, closeModal: closeRzzModal } = useModal();
+  const theme = useTheme();
 
   // Filter function
   const applyFilters = (
@@ -176,6 +208,19 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         filters.priceList.value.some((value: string) => value !== '')
       ) {
         if (!filters.priceList.value?.includes(item.price_list_id.toString()))
+          return false;
+      }
+
+      // Filter by payment method
+      if (
+        filters?.paymentMethod?.value?.length &&
+        filters.paymentMethod.value.some((value: string) => value !== '')
+      ) {
+        if (
+          !item.payment_methods?.some(
+            (method) => filters.paymentMethod?.value?.includes(method.id)
+          )
+        )
           return false;
       }
 
@@ -259,38 +304,25 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
     handleReset,
   } = useTable(students, pageSize, applyFilters, filterState);
 
+  // Handle selected students (Export function)
+  React.useEffect(() => {
+    const students = store.students.filter((student) =>
+      selectedRowKeys.includes(student.id)
+    );
+    store.setSelectedStudents(students);
+  }, [selectedRowKeys]);
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
     },
   });
-
-  // Hides archived students
-  const onBlendOutArchive = useCallback(() => {
-    localStorage.setItem(
-      'student-table-filter',
-      JSON.stringify({ isArchived: 'Ausblenden' })
-    );
-    setIsArchived('Ausblenden');
-    setShowArchive(false);
-  }, []);
-
-  // Shows archived students
-  const onBlendInArchive = useCallback(() => {
-    localStorage.setItem(
-      'student-table-filter',
-      JSON.stringify({ isArchived: 'Einblenden' })
-    );
-    setIsArchived('Einblenden');
-    setShowArchive(true);
-  }, []);
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
@@ -326,9 +358,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await studentApi.update(id, {
-        deleted_at: new Date().toISOString(),
-      });
+      await studentApi.deleteStudent(id);
       store.removeStudent(id);
       handleDelete(id);
       closeModal();
@@ -441,8 +471,28 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
     openModal({
       view: <StudentDetailsView onClose={closeModal} student={student} />,
       size: '5xl',
-      className: 'max-w-[1710px]',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      className: 'max-w-[1900px] dark:bg-gray-30',
       isDismissible: false,
+    });
+  };
+
+  const onUpdateStudent = (student: TStudent) => {
+    openModal({
+      view: <CreateStudentFormView onClose={closeModal} student={student} />,
+      size: '5xl',
+      className: 'max-w-[1710px]',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      isDismissible: false,
+    });
+  };
+
+  const onNewEntry = (student: TStudent) => {
+    openRizzModal({
+      view: (
+        <NewStudentEntryView closeModal={closeRzzModal} student={student} />
+      ),
+      customSize: '700px',
     });
   };
 
@@ -460,6 +510,8 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         onRestoreItem: handleConfirmRestore,
         onCopy: handleCopyToClipboard,
         onViewStudent,
+        onUpdateStudent,
+        onNewEntry,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -491,7 +543,7 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
         scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
@@ -521,20 +573,10 @@ const StudentsList: React.FC<IStudentList> = ({ students }) => {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
-            showArchive={showArchive}
-            onBlendInArchive={onBlendInArchive}
-            onBlendOutArchive={onBlendOutArchive}
-            isArchived={isArchived}
           />
         }
         tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              handleDelete(ids);
-            }}
-          >
+          <TableFooter checkedItems={selectedRowKeys}>
             {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
               Erneut senden {selectedRowKeys.length}{' '}
               {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}

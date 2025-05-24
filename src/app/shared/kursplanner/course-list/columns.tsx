@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -16,6 +14,8 @@ import { MdOutlineClass } from 'react-icons/md';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
+import { PiInfo } from 'react-icons/pi';
+import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -60,6 +60,8 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onCourseInfo: (lessons: TLesson[], course: TTrainingCourse) => void;
+  onUpdate: (course: TTrainingCourse) => void;
 };
 
 export const getColumns = ({
@@ -72,6 +74,8 @@ export const getColumns = ({
   onChecked,
   onArchiveItem,
   onRestoreItem,
+  onCourseInfo,
+  ...props
 }: Columns) => [
   {
     title: (
@@ -87,7 +91,6 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 60,
-    fixed: 'left',
     render: (_: any, row: TTrainingCourse) => (
       <div className="inline-flex ps-2">
         <Checkbox
@@ -129,7 +132,7 @@ export const getColumns = ({
     width: 200,
     render: (value: Date, row: TTrainingCourse) => (
       <div className={`${row.archived_at && 'opacity-40'}`}>
-        <DateCell date={value} />
+        <DateCell hideTime date={value} />
       </div>
     ),
   },
@@ -149,8 +152,31 @@ export const getColumns = ({
     width: 200,
     render: (value: Date, row: TTrainingCourse) => (
       <div className={`${row.archived_at && 'opacity-40'}`}>
-        <DateCell date={value} />
+        <DateCell hideTime date={value} />
       </div>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell
+        title="Filiale"
+        sortable={false}
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'branch'
+        }
+      />
+    ),
+    dataIndex: 'branch',
+    key: 'branch',
+    width: 250,
+    render: (_: string, row: TTrainingCourse) => (
+      <Text
+        className={`${
+          row.archived_at && 'opacity-40'
+        } font-medium text-gray-700 dark:text-gray-600`}
+      >
+        {row.branch?.name}
+      </Text>
     ),
   },
   {
@@ -230,7 +256,7 @@ export const getColumns = ({
     title: <HeaderCell title="Fahrschüler" />,
     dataIndex: 'students',
     key: 'students',
-    width: 280,
+    width: 300,
     render: (_: Date, row: TTrainingCourse) => {
       const options = row.students.map((x) => ({
         name: `${x.first_name} ${x.last_name}`,
@@ -280,24 +306,33 @@ export const getColumns = ({
             placement="top"
             color="invert"
           >
-            <Link href={routes.fsManager.kursplanner.update(row.id)}>
-              <ActionIcon
-                tag="span"
-                size="sm"
-                variant="outline"
-                className="hover:!border-gray-900 hover:text-gray-700"
-              >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </Link>
+            <ActionIcon
+              onClick={() => props.onUpdate(row)}
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="hover:!border-gray-900 hover:text-gray-700"
+            >
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
           </Tooltip>
         )}
-        <ActionPopover
-          variant="info"
-          title={`Kurs Info`}
-          description={`${row.description || 'Keine Kursbeschreibung.'}.`}
-          onClick={() => null}
-        />
+        <Tooltip
+          size="sm"
+          content={() => 'Kurs Info'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="hover:!border-gray-900 hover:text-gray-700"
+            onClick={() => onCourseInfo(row.lessons, row)}
+          >
+            <PiInfo className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
         <ActionPopover
           variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
           title={

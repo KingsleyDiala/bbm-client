@@ -34,10 +34,15 @@ import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 interface IView {
   className?: string;
   instructor?: Omit<TInstructor, 'vehicles'> & { vehicles: TVehicle[] };
+  onClose?: VoidFunction;
 }
 
 // Modal View Component
-const View = ({ instructor, className }: IView) => {
+const CreateUpdateInstructorView = ({
+  instructor,
+  className,
+  ...props
+}: IView) => {
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
 
@@ -145,7 +150,7 @@ const View = ({ instructor, className }: IView) => {
             autoComplete="off"
             autoSave="off"
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-100 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-50 [&_label.block>span]:font-medium',
               className
             )}
           >
@@ -157,7 +162,10 @@ const View = ({ instructor, className }: IView) => {
               }
             />
             <CreateInstructorBody />
-            <InstructorCreateFooter isLoading={isLoading} />
+            <InstructorCreateFooter
+              onClose={props.onClose}
+              isLoading={isLoading}
+            />
           </form>
         </FormProvider>
       </div>
@@ -165,4 +173,4 @@ const View = ({ instructor, className }: IView) => {
   );
 };
 
-export default View;
+export default CreateUpdateInstructorView;

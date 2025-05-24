@@ -57,7 +57,7 @@ const ThemeButtonSwitcher: React.FC = () => {
           <div
             aria-label="Appearance"
             className={cn(
-              'relative flex h-[34px] w-[34px] items-center justify-center shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9'
+              'relative flex h-[34px] w-[34px] items-center justify-center shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9'
             )}
           >
             <MdOutlineLightMode className="h-[22px] w-auto" />
@@ -66,7 +66,7 @@ const ThemeButtonSwitcher: React.FC = () => {
           <div
             aria-label="Appearance"
             className={cn(
-              'relative flex h-[34px] w-[34px] items-center justify-center shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9'
+              'relative flex h-[34px] w-[34px] items-center justify-center shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9'
             )}
           >
             <BsMoonStarsFill className="h-[18px] w-auto" />

@@ -6,9 +6,13 @@ import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
+import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { useQuery } from 'react-query';
+import courseApi from '@/data/api/fs-manager/kursplanner-api';
+import toast from 'react-hot-toast';
 
 const Appointment: React.FC<{ student?: TStudent }> = (props) => {
-  const student = props.student;
+  const coursesStore = useTrainingCourseStore();
 
   const disclosureName = 'appointment';
   const localStorageKey = 'student-detail-view';
@@ -18,14 +22,62 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
     disclosureName
   );
 
+  const courseQuery = useQuery({
+    queryFn: () => courseApi.getAll(),
+    onSuccess: (data) => coursesStore.setCourses(data.data),
+    onError: () => toast.error('Fehler beim Laden von Kursen'),
+  });
+
+  const appointments = React.useMemo(() => {
+    const lessons = coursesStore.courses
+      .filter((course) =>
+        course.students.some((student) => student.id === props.student?.id)
+      )
+      .flatMap((course) => course.lessons);
+
+    const appointments = props.student?.appointments
+      ? props.student.appointments
+      : [];
+
+    // Map lessons into appointments
+    const lessonAppointments = lessons.map((lesson) => ({
+      start: lesson.start,
+      end: lesson.end,
+      type: 'Theoriestunde',
+      units: lesson.chapters.length.toString(),
+      instructor: lesson.instructor,
+      status: lesson.status.toLowerCase(),
+      archived_at: lesson.archived_at,
+      deleted_at: lesson.deleted_at,
+      updated_at: lesson.updated_at,
+      id: lesson.id,
+      class: lesson.training_course.classes.map((x) => x.name).join(', '),
+    }));
+
+    // Combine, deduplicate, and sort by start
+    const allAppointments = [...appointments, ...lessonAppointments];
+    const seenIds = new Set<string>();
+    return allAppointments
+      .filter((item) => {
+        if (seenIds.has(item.id)) {
+          return false;
+        }
+        seenIds.add(item.id);
+        return true;
+      })
+      .sort(
+        (a, b) => new Date(b.start).getTime() - new Date(a.start).getTime()
+      ) as any;
+  }, [props.student, coursesStore.courses]);
+
   return (
-    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-200 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800"
+              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
               <h2>Termine</h2>
               <PiCaretUpBold
@@ -48,9 +100,10 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
                     static
                   >
                     <AppointmentsTable
+                      isLoading={courseQuery.isLoading}
                       variant="classic"
                       title="Termin Liste"
-                      data={student?.appointments ?? []}
+                      data={appointments}
                       // @ts-ignore
                       getColumns={getColumns}
                     />

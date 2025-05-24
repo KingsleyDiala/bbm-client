@@ -4,14 +4,22 @@ import PersonalInformation from '../widgets/personal-information/personal-inform
 import Training from '../widgets/training/training';
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
-import Payments from '../widgets/payments/payments';
+import Balance from '../widgets/balance/balance';
+import Payments from '../widgets/payment/index';
 import Exams from '../widgets/exams/exams';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
+import ApiError from '@/components/ui/api-error';
 
-const StudentDetailsBody = (props: { student?: TStudent }) => {
+const StudentDetailsBody = (props: {
+  student?: TStudent;
+  isLoading: boolean;
+  isError: boolean;
+  error: any;
+  refetch: VoidFunction;
+}) => {
   const store = useStudentStore();
   const isLoading = store.isStudentLoading;
   const param = useParams();
@@ -28,30 +36,38 @@ const StudentDetailsBody = (props: { student?: TStudent }) => {
     }
   }, [param]);
 
-  if (isLoading) {
+  if (isLoading || props.isLoading) {
     return (
-      <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center gap-5">
-        <LoadingSpinner />
-        <h5 className="mt-3 text-center text-sm">Loading...</h5>
+      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
+        <LoadingSpinner label="Daten werden geladen..." />
+      </div>
+    );
+  }
+
+  if (props.isError) {
+    return (
+      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
+        <ApiError retry={props.refetch} error={props.error} />
       </div>
     );
   }
 
   return (
-    <div className="mb-5 flex h-[calc(100%-140px)] w-full flex-col justify-center gap-5 xl:flex-row">
+    <div className="mb-5 flex h-[calc(100%-150px)] w-full flex-col justify-center gap-5 xl:flex-row">
       <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
         <ProfileCard student={student} />
-        <Payments student={student} />
+        <Balance student={student} />
       </div>
       <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
         <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:visible xl:mb-0 xl:hidden">
           <ProfileCard student={student} />
-          <Payments className="w-full min-w-5" student={student} />
+          <Balance className="w-full min-w-5" student={student} />
         </div>
         <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation student={student} />
           <Training student={student} />
           <Appointment student={student} />
+          <Payments student={student} />
           <Exams student={student} />
         </div>
       </SimpleBar>

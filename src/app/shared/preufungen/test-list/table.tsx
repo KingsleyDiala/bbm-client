@@ -18,6 +18,9 @@ import { isArray } from 'lodash';
 import { getLocalTimeZone } from '@internationalized/date';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import toISODateFormat from '@/utils/to-iso-date-format';
+import { useQuery } from 'react-query';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import ExamPlannerContainerView from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/create-edit/components/container';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -46,9 +49,22 @@ const filterState: IFilterState = {
 };
 
 export default function TestsPlansTable() {
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
   const route = useRouter();
+
+  // Fetch testPlans
+  const apiRequest = useQuery('testPlans', testsPlanApi.getAll, {
+    onSuccess: (data) => {
+      store.setTests(data.data);
+    },
+    onError: () => {
+      toast.error('Fehler beim Abrufen von Daten.');
+    },
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 60 * 1000,
+  });
 
   // Filter function
   const applyFilters = (
@@ -129,12 +145,13 @@ export default function TestsPlansTable() {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
     handleReset,
   } = useTable(store.tests, pageSize, applyFilters, filterState);
+
+  const { openModal, closeModal } = useCustomModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -144,9 +161,7 @@ export default function TestsPlansTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await testsPlanApi.update(id, {
-        deleted_at: toISODateFormat(new Date().toISOString()),
-      });
+      await testsPlanApi.deleteTestPlan(id);
       store.removeTest(id);
       handleDelete(id);
       toast.success('Prüfung gelöscht');
@@ -209,11 +224,27 @@ export default function TestsPlansTable() {
     route.push(routes.fsManager.pruefungsplaner.update(id));
   };
 
+  const onUpdate = React.useCallback(
+    (plan: TTestsPlan) => {
+      openModal({
+        view: (
+          <ExamPlannerContainerView
+            testPlan={plan as any}
+            onClose={closeModal}
+          />
+        ),
+        className: 'max-w-[1000px] dark:bg-gray-30',
+      });
+    },
+    [store.tests]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
         data: store.tests,
         sortConfig,
+        onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,
@@ -252,7 +283,7 @@ export default function TestsPlansTable() {
         scroll={{ x: minColumnWidth }}
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || apiRequest.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
@@ -284,15 +315,7 @@ export default function TestsPlansTable() {
             handleReset={handleReset}
           />
         }
-        tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              handleDelete(ids);
-            }}
-          ></TableFooter>
-        }
+        tableFooter={<TableFooter checkedItems={selectedRowKeys}></TableFooter>}
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />
     </>

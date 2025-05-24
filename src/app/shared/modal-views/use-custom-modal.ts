@@ -1,6 +1,7 @@
 'use client';
 
 import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { useTheme } from 'next-themes';
 
 type ModalTypes = {
   view: React.ReactNode;
@@ -13,6 +14,7 @@ type ModalTypes = {
   isKeyboardDismissDisabled?: boolean;
   shadow?: 'lg' | 'sm' | 'md' | undefined;
   className?: string;
+  scrollBehavior?: 'normal' | 'inside' | 'outside' | undefined;
   header?: JSX.Element;
   footer?: JSX.Element;
   size?:
@@ -50,16 +52,18 @@ const modalAtom = atom<ModalTypes>({
   placement: 'auto',
   shadow: 'lg',
   className: '',
+  scrollBehavior: 'normal',
 });
 
 export function useCustomModal() {
   const state = useAtomValue(modalAtom);
   const setState = useSetAtom(modalAtom);
+  const theme = useTheme();
 
   const openModal = ({
     view,
     size = 'lg',
-    backdrop = 'opaque',
+    backdrop = theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     isDismissible = false,
     hideCloseButton = true,
     radius = 'lg',
@@ -70,6 +74,7 @@ export function useCustomModal() {
     className,
     header,
     footer,
+    scrollBehavior = 'normal',
   }: ModalTypes) => {
     setState({
       ...state,
@@ -87,6 +92,7 @@ export function useCustomModal() {
       className,
       header,
       footer,
+      scrollBehavior,
     });
   };
 

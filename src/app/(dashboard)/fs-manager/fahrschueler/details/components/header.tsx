@@ -5,7 +5,10 @@ import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TStudent } from 'store/fs-manager/types';
 
-const StudentDetailHeader = (props: { student?: TStudent }) => {
+const StudentDetailHeader = (props: {
+  student?: TStudent;
+  isLoading: boolean;
+}) => {
   const param = useParams();
   const store = useStudentStore();
   const [id, setId] = useState('');
@@ -22,6 +25,10 @@ const StudentDetailHeader = (props: { student?: TStudent }) => {
     : store?.students?.find((student) => student.id === id);
 
   if (!student) {
+    return <div className="flex h-[70px] items-center justify-between"></div>;
+  }
+
+  if (props.isLoading) {
     return (
       <div className="flex h-[70px] items-center justify-between">
         <div className="flex flex-col justify-center gap-2">
@@ -34,19 +41,23 @@ const StudentDetailHeader = (props: { student?: TStudent }) => {
 
   return (
     <div className="flex h-[70px] items-center justify-between">
-      <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
-        <h1>
-          {student.first_name +
-            ' ' +
-            student.middle_name +
-            ' ' +
-            student.last_name}
-        </h1>
-        <p>ID: {student.id}</p>
-      </div>
-      <div>
-        <NewRecord />
-      </div>
+      {props.student && (
+        <>
+          <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
+            <h1>
+              {student.first_name +
+                ' ' +
+                student.middle_name +
+                ' ' +
+                student.last_name}
+            </h1>
+            <p>ID: {student.id}</p>
+          </div>
+          <div>
+            <NewRecord student={student} />
+          </div>
+        </>
+      )}
     </div>
   );
 };

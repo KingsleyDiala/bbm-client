@@ -13,6 +13,7 @@ import { TImage } from '@/data/api/helper/fahrschule/upload';
 import { TTestPlan } from './test-store';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -67,7 +68,7 @@ export type TStudent = {
   title?: string;
   issue_type: string;
   price_list?: TPriceList;
-  price_list_id: number;
+  price_list_id: string;
   language?: string;
   citizenship?: string;
   country?: string;
@@ -80,10 +81,10 @@ export type TStudent = {
   extra_training_info?: string;
   visual_aid?: boolean;
   total?: number;
-  paid?: number;
+  to_pay?: number;
   balance?: number;
   status?: string;
-  deleted_at?: Date;
+  deleted_at?: string;
   eye_aid?: boolean;
   tuvs?: TuvType[];
   tickets?: Ticket[];
@@ -96,10 +97,11 @@ export type TStudent = {
   appointments?: TTrainingAppointment[];
   payments?: TrainingPaymentType[];
   classes: TClass[];
-  created_at: Date;
-  archived_at?: Date;
+  credit_transactions: TCreditTransaction[];
+  created_at: string;
+  archived_at?: string;
   image?: TImage;
-  image_id?: number;
+  image_id?: string;
   courses?: TTrainingCourse[];
   class: string;
 };

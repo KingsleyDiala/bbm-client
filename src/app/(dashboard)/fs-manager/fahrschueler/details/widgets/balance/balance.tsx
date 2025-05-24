@@ -23,8 +23,8 @@ interface Props {
  *
  * @returns {JSX.Element} The rendered Payments component.
  */
-const Payments = ({ student, className }: Props): JSX.Element => {
-  const disclosureName = 'payment';
+const Balance = ({ student, className }: Props): JSX.Element => {
+  const disclosureName = 'balance';
   const localStorageKey = 'student-detail-view';
 
   const { isOpen, toggleDisclosure } = useDisclosureState(
@@ -35,16 +35,16 @@ const Payments = ({ student, className }: Props): JSX.Element => {
 
   return (
     <div
-      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 dark:bg-gray-200  dark:text-gray-800 xl:w-full`}
+      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 dark:bg-gray-50  dark:text-gray-800 xl:w-full`}
     >
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-300 dark:text-gray-800"
+              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Zahlungen</h2>
+              <h2>Kontostand</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -65,17 +65,27 @@ const Payments = ({ student, className }: Props): JSX.Element => {
                     <div className="relative flex w-full flex-col justify-center gap-3">
                       <div className="flex w-full items-center justify-between">
                         <h3 className="text-sm font-bold">Zu Zahlen:</h3>
-                        <h3 className="text-sm font-bold ">
-                          {student?.total &&
-                            convertToDecimalPlaces(student?.total)}{' '}
+                        <h3
+                          className={`text-sm font-bold ${
+                            student?.to_pay &&
+                            parseFloat(student?.to_pay.toString()) > 0
+                              ? 'text-green dark:text-green'
+                              : student?.to_pay &&
+                                parseFloat(student?.to_pay.toString()) === 0
+                              ? 'text-gray-700'
+                              : 'text-red dark:text-red'
+                          }`}
+                        >
+                          {student?.to_pay &&
+                            convertToDecimalPlaces(student?.to_pay)}{' '}
                           €
                         </h3>
                       </div>
                       <div className="flex w-full items-center justify-between">
                         <h3 className="text-sm font-bold">Bezahlt:</h3>
                         <h3 className="text-sm font-bold ">
-                          {student?.paid &&
-                            convertToDecimalPlaces(student?.paid)}{' '}
+                          {student?.total &&
+                            convertToDecimalPlaces(student?.total)}{' '}
                           €
                         </h3>
                       </div>
@@ -109,4 +119,4 @@ const Payments = ({ student, className }: Props): JSX.Element => {
   );
 };
 
-export default Payments;
+export default Balance;

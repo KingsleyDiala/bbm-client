@@ -3,16 +3,28 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
-import { routes } from '@/config/routes';
-import { useRouter } from 'next/navigation';
 import type { TStudent } from 'store/fs-manager/types';
 import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import CreateStudentFormView from '../../../create-edit/components/container';
+import { useTheme } from 'next-themes';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
-  const router = useRouter();
+  const { openModal, closeModal } = useCustomModal();
+  const theme = useTheme();
+
+  const handleUpdateStudent = () => {
+    openModal({
+      view: <CreateStudentFormView onClose={closeModal} student={student} />,
+      size: '5xl',
+      className: 'max-w-[1710px]',
+      isDismissible: false,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+    });
+  };
   return (
-    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-200 dark:text-gray-800">
+    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       {student?.image?.url ? (
         <Avatar
           src={student?.image?.url ?? ''}
@@ -71,14 +83,14 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
         </p>
       </div>
 
-      <Button
-        onClick={() => {
-          router.push(routes.fsManager.fahrschueler.update(`${student?.id}`));
-        }}
-        className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"
-      >
-        Schüler bearbeiten
-      </Button>
+      {student && (
+        <Button
+          onClick={handleUpdateStudent}
+          className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"
+        >
+          Schüler bearbeiten
+        </Button>
+      )}
     </div>
   );
 };

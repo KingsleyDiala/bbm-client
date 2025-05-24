@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { PiXBold } from 'react-icons/pi';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
@@ -10,152 +9,363 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import {
   CreateUserInput,
   createUserSchema,
+  UpdateUserInput,
+  updateUserSchema,
 } from '@/utils/validators/create-user.schema';
 import { Title } from '@/components/ui/text';
-import Select from '@/components/ui/select';
-import { useModal } from '@/app/shared/modal-views/use-modal';
-import {
-  permissions,
-  roles,
-  statuses,
-} from '@/app/shared/roles-permissions/utils';
-export default function CreateUser() {
-  const { closeModal } = useModal();
-  const [reset, setReset] = useState({});
-  const [isLoading, setLoading] = useState(false);
+import { useCustomModal } from '../modal-views/use-custom-modal';
+import { NumberInput, Password } from 'rizzui';
+import { DatePicker } from '@/components/ui/datepicker';
+import { registerLocale } from 'react-datepicker';
+import de from 'date-fns/locale/de';
+import { AddressAutofill } from '@mapbox/search-js-react';
+import { AddressData } from '@/utils/api/types';
+import dynamic from 'next/dynamic';
+import Spinner from '@/components/ui/spinner';
+import SimpleBar from 'simplebar-react';
+import { cleanObject } from '@/utils/clean-object';
+import { TUser, UserStatus } from '@/data/api/helper/user';
+import userApi from '@/data/api/general/user-api';
+import toast from 'react-hot-toast';
+import { useQueryClient } from 'react-query';
+import { parseISO } from 'date-fns';
+import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
+import compareObjects from '@/utils/compare-objects';
+registerLocale('de', de);
 
-  const onSubmit: SubmitHandler<CreateUserInput> = (data) => {
-    // set timeout ony required to display loading state of the create category button
-    const formattedData = {
-      ...data,
-      createdAt: new Date(),
-    };
-    setLoading(true);
-    setTimeout(() => {
-      console.log('formattedData', formattedData);
-      setLoading(false);
-      setReset({
-        fullName: '',
-        email: '',
-        role: '',
-        permissions: '',
-        status: '',
-      });
-      closeModal();
-    }, 600);
+const SelectDropdown = dynamic(
+  () => import('@/components/ui/select-dropdown'),
+  {
+    ssr: false,
+    loading: () => <Spinner />,
+  }
+);
+
+const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
+
+export default function CreateUser(props: { user?: TUser }) {
+  const { closeModal } = useCustomModal();
+  const queryClient = useQueryClient();
+
+  const defaultValues = {
+    active_since: props.user?.active_since
+      ? parseISO(props.user?.active_since)
+      : new Date(),
+    first_name: props.user?.first_name ?? '',
+    last_name: props.user?.last_name ?? '',
+    middle_name: props.user?.middle_name ?? '',
+    email: props.user?.email ?? '',
+    phone: props.user?.phone ?? '',
+    address: props.user?.address ?? '',
+    postcode: props.user?.postcode ?? '',
+    city: props.user?.city ?? '',
+    country: props.user?.country ?? '',
+    birthday: props.user?.birthday ? parseISO(props.user?.birthday) : undefined,
+    roles: undefined,
+    temporary_password: props.user?.temporary_password,
+    salutation: props.user?.salutation ?? '',
+    status: props.user?.status ?? '',
   };
 
-  return (
-    <Form<CreateUserInput>
-      resetValues={reset}
-      onSubmit={onSubmit}
-      validationSchema={createUserSchema}
-      className="grid grid-cols-1 gap-6 p-6 @container md:grid-cols-2 [&_.rizzui-input-label]:font-medium [&_.rizzui-input-label]:text-gray-900"
-    >
-      {({ register, control, formState: { errors } }) => {
-        console.log('errors', errors);
+  const onSubmit: SubmitHandler<CreateUserInput | UpdateUserInput> = async (
+    data
+  ) => {
+    try {
+      const payload = cleanObject(data);
+      if (props.user) {
+        const payload = compareObjects(defaultValues, data as any);
+        await userApi.update(props.user.id, payload);
+        toast.success('Benutzer erfolgreich aktualisiert');
+      } else {
+        await userApi.create(payload);
+        toast.success('Benutzer erfolgreich angelegt');
+      }
+      await queryClient.invalidateQueries('users');
+      closeModal();
+    } catch (error) {
+      toast.error(
+        props.user
+          ? 'Fehler beim Aktualisieren des Benutzers'
+          : 'Fehler beim Anlegen des Benutzers'
+      );
+    }
+  };
 
+  const statusOptions = Object.values(UserStatus).map((x) => {
+    return {
+      name: x,
+      value: x,
+      key: x,
+      label: x,
+    };
+  });
+
+  return (
+    <Form<CreateUserInput | UpdateUserInput>
+      onSubmit={onSubmit}
+      validationSchema={props.user ? updateUserSchema : createUserSchema}
+      defaultValues={defaultValues}
+      useFormProps={{
+        mode: 'all',
+      }}
+    >
+      {({
+        register,
+        control,
+        setValue,
+        formState: { errors, isValid, isSubmitting, isDirty },
+      }) => {
+        const isDisabled = !Boolean(isDirty && isValid);
         return (
           <>
-            <div className="col-span-full flex items-center justify-between">
-              <Title as="h4" className="font-semibold">
-                Add a new User
+            <div className="col-span-full flex items-center justify-between pb-3">
+              <Title as="h3" className="font-semibold">
+                Benutzer anlegen
               </Title>
               <ActionIcon size="sm" variant="text" onClick={closeModal}>
                 <PiXBold className="h-auto w-5" />
               </ActionIcon>
             </div>
-            <Input
-              label="Full Name"
-              placeholder="Enter user's full name"
-              {...register('fullName')}
-              className="col-span-full"
-              error={errors.fullName?.message}
-            />
+            <SimpleBar className="max-h-[calc(70vh)]">
+              <div className="grid h-full w-full grid-cols-1 gap-6 pb-6 pt-4 @container md:grid-cols-2 [&_.rizzui-input-label]:font-medium [&_.rizzui-input-label]:text-gray-900">
+                <Controller
+                  name="salutation"
+                  control={control}
+                  render={({ field: { name, onChange, value, onBlur } }) => (
+                    <SelectDropdown
+                      options={salutationOption}
+                      value={value}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      name={name}
+                      label="Anrede *"
+                      returnType="string"
+                      className="col-span-full"
+                      errorMessage={errors?.salutation?.message}
+                    />
+                  )}
+                />
+                <Input
+                  label="Vorname *"
+                  placeholder="Vornamen eingeben"
+                  {...register('first_name')}
+                  error={errors.first_name?.message}
+                />
 
-            <Input
-              label="Email"
-              placeholder="Enter user's Email Address"
-              className="col-span-full"
-              {...register('email')}
-              error={errors.email?.message}
-            />
+                <Input
+                  label="Mittlerer Name (optional)"
+                  placeholder="Mittlerer Name eingeben"
+                  {...register('middle_name')}
+                  error={errors.middle_name?.message}
+                />
 
-            <Controller
-              name="role"
-              control={control}
-              render={({ field: { name, onChange, value } }) => (
-                <Select
-                  options={roles}
-                  value={value}
-                  onChange={onChange}
-                  name={name}
-                  label="Role"
+                <Input
+                  label="Nachname *"
                   className="col-span-full"
-                  error={errors?.status?.message}
-                  getOptionValue={(option) => option.value}
-                  displayValue={(selected: string) =>
-                    roles.find((option) => option.value === selected)?.name ??
-                    selected
-                  }
+                  placeholder="Nachname eingeben"
+                  {...register('last_name')}
+                  error={errors.last_name?.message}
                 />
-              )}
-            />
 
-            <Controller
-              name="status"
-              control={control}
-              render={({ field: { name, onChange, value } }) => (
-                <Select
-                  options={statuses}
-                  value={value}
-                  onChange={onChange}
-                  name={name}
-                  label="Status"
-                  error={errors?.status?.message}
-                  getOptionValue={(option) => option.value}
-                  displayValue={(selected: string) =>
-                    statuses.find((option) => option.value === selected)
-                      ?.name ?? selected
-                  }
+                <Input
+                  label="E-Mail *"
+                  autoComplete="off"
+                  autoSave="off"
+                  placeholder="E-Mail Adresse des Benutzers eingeben"
+                  className="col-span-full"
+                  {...register('email')}
+                  error={errors.email?.message}
                 />
-              )}
-            />
 
-            <Controller
-              name="permissions"
-              control={control}
-              render={({ field: { name, onChange, value } }) => (
-                <Select
-                  options={permissions}
-                  value={value}
-                  onChange={onChange}
-                  name={name}
-                  label="Permissions"
-                  error={errors?.status?.message}
-                  getOptionValue={(option) => option.value}
-                  displayValue={(selected: string) =>
-                    permissions.find((option) => option.value === selected)
-                      ?.name ?? selected
-                  }
+                <Controller
+                  control={control}
+                  name="phone"
+                  render={({ field: { onChange, value, onBlur } }) => (
+                    <NumberInput
+                      autoComplete="off"
+                      autoSave="off"
+                      onChange={onChange}
+                      className="col-span-full"
+                      onBlur={onBlur}
+                      value={value}
+                      formatType="pattern"
+                      format="+49 (####) ########"
+                      allowEmptyFormatting
+                      mask="_"
+                      customInput={Input as React.ComponentType<unknown>}
+                      {...{ label: 'Telefon (optional)' }}
+                    />
+                  )}
                 />
-              )}
-            />
 
-            <div className="col-span-full flex items-center justify-end gap-4">
-              <Button
-                variant="outline"
-                onClick={closeModal}
-                className="w-full @xl:w-auto"
-              >
-                Cancel
+                {/* @ts-ignore */}
+                <AddressAutofill
+                  options={{
+                    language: 'de',
+                    country: 'DE',
+                  }}
+                  onRetrieve={(d) => {
+                    const selectedStreet = d.features[0]
+                      .properties as AddressData;
+                    setValue('postcode', selectedStreet.postcode);
+                    setValue('city', selectedStreet.place);
+                    setValue('country', selectedStreet.country);
+                  }}
+                  accessToken={accessToken}
+                >
+                  <Input
+                    autoComplete="street-address"
+                    placeholder="Straße, Hausnummer Suchen..."
+                    label="Straße und Hausnummer (optional)"
+                    {...register('address')}
+                    error={errors.address?.message as string}
+                  />
+                </AddressAutofill>
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  autoSave="off"
+                  placeholder="Postleitzahl eingeben"
+                  label="Postleitzahl (optional)"
+                  {...register('postcode')}
+                  error={errors.postcode?.message}
+                />
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  autoSave="off"
+                  placeholder="Stadt eingeben"
+                  label="Stadt (optional)"
+                  {...register('city')}
+                  error={errors.city?.message}
+                />
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  autoSave="off"
+                  label="Land (optional)"
+                  placeholder="Land eingeben"
+                  {...register('country')}
+                  error={errors.country?.message as string}
+                />
+
+                <Controller
+                  name="birthday"
+                  control={control}
+                  render={({ field: { value, onChange, onBlur } }) => {
+                    return (
+                      <div className="col-span-full">
+                        <DatePicker
+                          locale={'de'}
+                          selected={value}
+                          placeholderText="Datum auswählen"
+                          dateFormat="dd.MM.yyyy"
+                          label="Geburtsdatum *"
+                          onChange={onChange}
+                          onBlur={onBlur}
+                          showYearDropdown
+                          scrollableYearDropdown
+                          showMonthDropdown
+                          scrollableMonthYearDropdown
+                          yearDropdownItemNumber={40}
+                          maxDate={
+                            new Date(
+                              new Date().setFullYear(
+                                new Date().getFullYear() - 10
+                              )
+                            )
+                          }
+                          error={errors.birthday?.message as string}
+                        />
+                      </div>
+                    );
+                  }}
+                />
+
+                <Controller
+                  name="roles"
+                  control={control}
+                  render={({ field: { name, onChange, value, onBlur } }) => (
+                    <SelectDropdown
+                      options={[]}
+                      value={value}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      name={name}
+                      label="Rolle *"
+                      className="col-span-full"
+                      errorMessage={errors?.roles?.message}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="status"
+                  control={control}
+                  render={({ field: { name, onChange, value, onBlur } }) => (
+                    <SelectDropdown
+                      options={statusOptions}
+                      value={value}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      name={name}
+                      label="Status *"
+                      returnType="string"
+                      errorMessage={errors?.status?.message}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="active_since"
+                  control={control}
+                  render={({ field: { onBlur, onChange, value } }) => (
+                    <div className="w-full">
+                      <DatePicker
+                        locale={'de'}
+                        selected={value}
+                        placeholderText="Datum auswählen"
+                        dateFormat="dd.MM.yyyy"
+                        onChange={onChange}
+                        label="Aktiv ab *"
+                        onBlur={onBlur}
+                        showYearDropdown
+                        className="w-full"
+                        scrollableYearDropdown
+                        showMonthDropdown
+                        scrollableMonthYearDropdown
+                        yearDropdownItemNumber={40}
+                        error={errors.active_since?.message as string}
+                      />
+                    </div>
+                  )}
+                />
+
+                <Password
+                  autoComplete="off"
+                  {...register('temporary_password')}
+                  label="Passwort *"
+                  autoSave="off"
+                  autoCorrect="off"
+                  helperText="Achtung: dieses Passwort ist vorübergehend und muss bei der ersten Anmeldung geändert werden."
+                  className="col-span-full"
+                  placeholder="Ein Passwort für den Benutzer eingeben"
+                  error={errors.temporary_password?.message}
+                />
+              </div>
+            </SimpleBar>
+
+            <div className="col-span-full flex w-full items-center justify-end gap-4 border-t-1 border-gray-200 pt-5">
+              <Button variant="outline" onClick={closeModal}>
+                Abbrechen
               </Button>
               <Button
                 type="submit"
-                isLoading={isLoading}
-                className="w-full @xl:w-auto dark:bg-gray-200 dark:text-white dark:active:enabled:bg-gray-300"
+                disabled={isDisabled}
+                isLoading={isSubmitting}
+                color="primary"
               >
-                Create User
+                Speichern
               </Button>
             </div>
           </>

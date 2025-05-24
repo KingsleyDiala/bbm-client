@@ -3,11 +3,13 @@ import Pagination, { type PaginationProps } from '@/components/ui/pagination';
 import Select from '@/components/ui/select';
 import cn from '@/utils/class-names';
 
-const paginationLimitOptions = [5, 10, 15, 20, 30, 40, 50, 100].map((v, idx) => ({
-  id: idx,
-  name: String(v),
-  value: v,
-}));
+const paginationLimitOptions = [5, 10, 15, 20, 30, 40, 50, 100].map(
+  (v, idx) => ({
+    id: idx,
+    name: String(v),
+    value: v,
+  })
+);
 
 export type TablePaginationProps = {
   pageSize: number;
@@ -51,7 +53,7 @@ export default function TablePagination({
             getOptionValue={({ value }) => value}
             suffix={<PiCaretDownBold />}
             useContainerWidth={false}
-            dropdownClassName="p-1 border w-12 border-gray-100 shadow-lg"
+            dropdownClassName="p-1 border w-16 h-fit border-gray-100 shadow-lg"
             className="ms-1 [&_button]:font-medium"
           />
         </div>

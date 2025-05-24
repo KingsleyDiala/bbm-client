@@ -30,6 +30,7 @@ import useClassStore from 'store/fs-manager/class-store';
 
 interface IContainer {
   testPlan?: Omit<TTestPlan, 'class'> & { class: string };
+  onClose?: VoidFunction;
 }
 
 export type SelectOption = {
@@ -44,7 +45,10 @@ interface FormUtils {
   classOptions: SelectOption[];
 }
 
-const Container: React.FC<IContainer> = ({ testPlan }) => {
+const ExamPlannerContainerView: React.FC<IContainer> = ({
+  testPlan,
+  ...props
+}) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -208,8 +212,9 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
               errors={errors}
             />
             <ModalFooter
+              onClose={props.onClose}
               isLoading={isLoading || isSubmitting}
-              isDisabled={isDisabled}
+              isDisabled={!isDisabled}
             />
           </>
         );
@@ -218,4 +223,4 @@ const Container: React.FC<IContainer> = ({ testPlan }) => {
   );
 };
 
-export default Container;
+export default ExamPlannerContainerView;

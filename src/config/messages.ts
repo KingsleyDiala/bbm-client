@@ -1,14 +1,16 @@
 export const messages = {
-  passwordOneUppercase: `The Password must contain at least one uppercase character`,
-  passwordOneLowercase: `The Password must contain at least one lowercase character`,
-  passwordOneNumeric: `The password must contain at least one numerical character.`,
+  passwordOneUppercase: `Das Passwort muss mindestens einen Großbuchstaben enthalten`,
+  passwordOneLowercase: `Das Passwort muss mindestens einen Kleinbuchstaben enthalten`,
+  passwordOneNumeric: `Das Passwort muss mindestens ein numerisches Zeichen enthalten.`,
   passwordRequired: 'Passwort ist erforderlich',
-  passwordLengthMin: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
+  passwordLengthMin: 'Das Passwort muss mindestens 8 Zeichen lang sein.',
   passwordLengthMax: `Das Passwort darf nicht mehr als 32 Zeichen lang sein.`,
   newPasswordRequired: 'Neues Passwort ist erforderlich',
   newPasswordLength: 'Das neue Passwort muss mindestens 6 Zeichen lang sein.',
   confirmPasswordRequired: 'Passwortbestätigung ist erforderlich',
   passwordsDidNotMatch: 'Passwörter stimmen nicht überein',
+  passwordMustNotBeThesame:
+    'Neues Passwort und aktuelles Passwort dürfen nicht identisch sein.',
   nameIsRequired: 'Name ist erforderlich',
   firstNameRequired: 'Vorname ist erforderlich',
   phoneNumberIsRequired: 'Telefonnummer ist erforderlich',
@@ -78,7 +80,7 @@ export const messages = {
   maxLength: 'Maximaler Input erreicht',
   invalidNumber: 'Ungültige Nummer',
   mustBePositive: 'Die Zahl muss positiv sein',
-  maxLengthExceeded: 'Maximale Länge überschritten',
+  maxLengthExceeded: 'Maximale Länge überschritten.',
   // Student Form
   salutationIsRequired: 'Anrede ist erforderlich',
   titleIsRequired: 'Titel ist erforderlich',
@@ -95,6 +97,7 @@ export const messages = {
   branchIsRequired: 'Filiale ist erforderlich',
   registrationDateIsRequired: 'Registrierungsdatum ist erforderlich',
   classIsRequired: 'Klasse ist erforderlich',
+  chapterIsRequired: 'Lektion ist erforderlich',
   issueTypeIsRequired: 'Erteilung ist erforderlich',
   courseIsRequired: 'Kurs ist erforderlich',
   priceListIsRequired: 'Preisliste ist erforderlich',
@@ -126,7 +129,7 @@ export const messages = {
   tuvCountryIsRequired: 'Land ist erforderlich',
   tuvStatusIsRequired: 'Status ist erforderlich',
   // Kursplanner Form
-  kursplannerNameIsRequired: 'Kursplanner name ist erforderlich',
+  kursplannerNameIsRequired: 'Bezeichnung ist erforderlich',
   maxParticipantsIsRequired: 'Maximale Teilnehmerzahl ist erforderlich',
   // Fahrzeug Form
   licensePlateIsRequired: 'Kennzeichen ist erforderlich',
@@ -148,4 +151,8 @@ export const messages = {
   vehicleNotAvailable: 'Das Fahrzeug ist zu diesem Zeitpunkt nicht verfügbar.',
   mandatoryHoursIsRequired: 'Pflichtstunden ist erforderlich',
   minutesIsRequired: 'Minuten ist erforderlich',
+  amountIsRequired: 'Betrag ist erforderlich',
+  subjectIsRequired: 'Betreff ist erforderlich',
+  invalidDecimal:
+    'Betrag muss eine Dezimalzahl mit bis zu zwei Dezimalstellen sein',
 };

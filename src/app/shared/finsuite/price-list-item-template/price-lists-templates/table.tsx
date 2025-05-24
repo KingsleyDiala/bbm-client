@@ -8,24 +8,40 @@ import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
-import { useCustomModal as useModal } from '../../modal-views/use-custom-modal';
-import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
-import { useQueryClient } from 'react-query';
+import { useCustomModal as useModal } from '../../../modal-views/use-custom-modal';
+import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
+import { useQuery, useQueryClient } from 'react-query';
+import { useTheme } from 'next-themes';
+import PriceListFormModalView from '../../modal/price-lists/create-edit-price-list';
 
-const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
-  const router = useRouter();
+const PriceListTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
   const { openModal, closeModal } = useModal();
   const queryClient = useQueryClient();
+  const theme = useTheme();
+
+  // Fetch priceList
+  const priceListsQuery = useQuery('price-lists', priceListApi.getAll, {
+    // Retry failed requests up to 3 times with exponential delay
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+
+    // Refetch every minute seconds to keep data fresh while focused
+    refetchInterval: 2 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+
+    // Callbacks for success, error, and settled states
+    onSuccess: (data) => store.setPriceLists(data.data),
+    onError: () => toast.error(`Daten konnten nicht geladen werden`),
+  });
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -46,8 +62,12 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
       console.error(error);
     }
   }, []);
-  const onEditItem = (id: string) => {
-    router.push(routes.fsManager.finSuite.priceList.update(id.toString()));
+
+  const onEditItem = (item: TPriceList) => {
+    openModal({
+      view: <PriceListFormModalView priceList={item} onClose={closeModal} />,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+    });
   };
 
   const onRestore = useCallback(async (id: string) => {
@@ -60,7 +80,6 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
       toast.success('Preislist wiederhergestellt');
     } catch (error) {
       toast.error('Fehler beim Löschen der Prüfung');
-      console.error(error);
     }
   }, []);
 
@@ -73,6 +92,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
         />
       ),
       size: '3xl',
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
 
@@ -161,7 +181,7 @@ const PriceListTable = ({ className }: { className?: string; data: any[] }) => {
   return (
     <div className={className}>
       <ControlledTable
-        isLoading={isLoading || store.isLoading}
+        isLoading={isLoading || priceListsQuery.isLoading}
         data={tableData}
         scroll={{ x: minWidth, y: 400 }}
         // @ts-ignore

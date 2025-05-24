@@ -4,10 +4,8 @@ import { useCustomModal as useModal } from '@/app/shared/modal-views/use-custom-
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
-import { useQuery } from 'react-query';
-import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import toast from 'react-hot-toast';
+import { useTheme } from 'next-themes';
 
 const CreateEditBenefactorModal: React.FC = () => {
   const { openModal } = useModal();
@@ -19,18 +17,7 @@ const CreateEditBenefactorModal: React.FC = () => {
   const store = useBenefactorStore();
   const createUrl = routes.fsManager.kostentraeger.create;
   const editUrl = routes.fsManager.kostentraeger.update(id);
-
-  // Fetch courses
-  useQuery('benefactors', benefactorApi.getAll, {
-    onSuccess: (data) => {
-      store.setBenefactors(data.data);
-    },
-    onError: () => {
-      toast.error('Fehler beim Abrufen von Daten.');
-    },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-  });
+  const theme = useTheme();
 
   useEffect(() => {
     const benefactor = store.getBenefactor(id);
@@ -53,9 +40,17 @@ const CreateEditBenefactorModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({ view: <View />, size: '3xl' });
+      openModal({
+        view: <View />,
+        size: '5xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     } else if (shouldOpenEditModal && benefactor) {
-      openModal({ view: <View benefactor={benefactor} />, size: '3xl' });
+      openModal({
+        view: <View benefactor={benefactor} />,
+        size: '5xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.benefactors]);
 

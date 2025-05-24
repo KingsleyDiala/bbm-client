@@ -10,6 +10,7 @@ import {
   ModalHeader,
   ModalFooter,
 } from '@heroui/react';
+import cn from '@/utils/class-names';
 
 export default function CustomGlobalModal() {
   const {
@@ -18,7 +19,7 @@ export default function CustomGlobalModal() {
     closeModal,
     size,
     isDismissible,
-    backdrop,
+    backdrop = 'opaque',
     hideCloseButton,
     radius,
     shouldBlockScroll,
@@ -28,6 +29,7 @@ export default function CustomGlobalModal() {
     className,
     header,
     footer,
+    scrollBehavior,
   } = useCustomModal();
   const pathname = usePathname();
   useEffect(() => {
@@ -41,6 +43,7 @@ export default function CustomGlobalModal() {
       isOpen={isOpen}
       onClose={closeModal}
       size={size}
+      scrollBehavior={scrollBehavior}
       radius={radius}
       isDismissable={isDismissible}
       hideCloseButton={hideCloseButton}
@@ -49,10 +52,15 @@ export default function CustomGlobalModal() {
       placement={placement}
       shadow={shadow}
       classNames={{
-        backdrop:
-          'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
+        ...(backdrop === 'opaque' && {
+          backdrop:
+            'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
+        }),
+        ...(backdrop === 'blur' && {
+          backdrop: ' dark:bg-[#292f46]/50 dark:backdrop-opacity-40',
+        }),
       }}
-      className={`${className} dark:bg-gray-100`}
+      className={cn('border-1 dark:border-gray-200 dark:bg-gray-50', className)}
       motionProps={{
         variants: {
           enter: {

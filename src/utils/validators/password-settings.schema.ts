@@ -16,6 +16,10 @@ export const passwordFormSchema = z
   .refine((data) => data.newPassword === data.confirmedPassword, {
     message: messages.passwordsDidNotMatch,
     path: ['confirmedPassword'], // Correct path for the confirmedPassword field
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: messages.passwordMustNotBeThesame,
+    path: ['newPassword'],
   });
 
 // generate form types from zod validation schema

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TInstructor } from 'store/fs-manager/types';
 
-const InstructorDetailHeader = () => {
+const InstructorDetailHeader = (props: { instructor?: TInstructor }) => {
   const param = useParams();
   const store = useInstructorStore();
   const [id, setId] = useState('');
@@ -15,9 +16,9 @@ const InstructorDetailHeader = () => {
     }
   }, [param]);
 
-  const instructor = store?.instructors?.find(
-    (instructor) => instructor.id === id
-  );
+  const instructor = props.instructor
+    ? props.instructor
+    : store?.instructors?.find((instructor) => instructor.id === id);
 
   if (!instructor) {
     return (

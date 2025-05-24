@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import PriceListItemTable from './price-list-item-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
@@ -11,11 +10,13 @@ import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
-import { usePathname, useParams, useRouter } from 'next/navigation';
+import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import PriceListTable from './price-lists-templates/table';
+import PriceListTable from './price-list-item-template/price-lists-templates/table';
 import ExportButton from '../export-button';
+import { useTheme } from 'next-themes';
+import ModalButton from '../modal-button';
 
 const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/create-edit-price-list')
@@ -37,7 +38,7 @@ export default function PriceListsView() {
   const store = usePriceListStore();
   const params = useParams();
   const pathname = usePathname();
-  const router = useRouter();
+  const theme = useTheme();
 
   const isLoading = store.isLoading;
   const error = store.error;
@@ -65,11 +66,15 @@ export default function PriceListsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <PriceListFormModalView /> });
+      openModal({
+        view: <PriceListFormModalView />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
     if (shouldOpenEditModal) {
       openModal({
         view: <PriceListFormModalView priceList={priceList} />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
@@ -78,6 +83,7 @@ export default function PriceListsView() {
     if (openEditItemModal) {
       openModal({
         view: <PriceListItemFormModalView onClose={setOpenEditItemModal} />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     } else closeModal();
   }, [openEditItemModal]);
@@ -91,7 +97,6 @@ export default function PriceListsView() {
   }
 
   if (error) {
-    console.log(error);
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
         <Empty
@@ -105,16 +110,14 @@ export default function PriceListsView() {
   return (
     <div className="@container">
       <div className="col-span-2 mt-11 flex justify-end gap-4">
-        <Button
-          type="button"
-          className="bg-primary hover:bg-primary-dark dark:text-white"
-          onClick={() =>
-            router.push(routes.fsManager.finSuite.priceList.create)
-          }
-        >
-          <PiPlusBold className="me-1.5 h-4 w-4" />
-          Preislist anlegen
-        </Button>
+        <ModalButton
+          title="Preislist anlegen"
+          label="Preislist anlegen"
+          modalClassName="dark:bg-gray-30"
+          icon={<PiPlusBold className="me-1.5 " />}
+          color="primary"
+          view={<PriceListFormModalView onClose={closeModal} />}
+        />
       </div>
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
@@ -123,7 +126,7 @@ export default function PriceListsView() {
         descriptionClassName="max-w-[352px]"
         className="border-0 pb-20"
       >
-        <PriceListTable className="mt-9 w-full @xs:col-span-full" data={[]} />
+        <PriceListTable className="mt-9 w-full @xs:col-span-full" />
       </HorizontalFormBlockWrapper>
 
       <HorizontalFormBlockWrapper

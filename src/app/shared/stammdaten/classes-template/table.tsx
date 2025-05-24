@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -8,8 +8,6 @@ import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 // import { exportToCSV } from '@/utils/export-to-csv';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import { useMutation } from 'react-query';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
@@ -17,6 +15,8 @@ import { Text } from 'rizzui';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { useCustomModal } from '../../modal-views/use-custom-modal';
+import CreateUpdateClassModalView from '../modal/classes/create-update-classes';
 
 const ClassTable = ({
   className,
@@ -27,7 +27,7 @@ const ClassTable = ({
   data: any[];
   loading?: boolean;
 }) => {
-  const router = useRouter();
+  const { openModal, closeModal } = useCustomModal();
   const store = useClassStore();
   const [pageSize, setPageSize] = useState(10);
   const onHeaderCellClick = (value: string) => ({
@@ -59,9 +59,15 @@ const ClassTable = ({
       );
     }
   };
-  const onEditItem = (id: string) => {
-    router.push(routes.fsManager.stammdaten.classes.update(id));
-  };
+  const onEditItem = React.useCallback(
+    (item: TClass) => {
+      openModal({
+        view: <CreateUpdateClassModalView class={item} onClose={closeModal} />,
+        className: 'max-w-[600px]',
+      });
+    },
+    [store.classes]
+  );
 
   // Filter function
   const applyFilters = (data: TClass[], _: FilterState, searchTerm: string) => {
@@ -89,7 +95,6 @@ const ClassTable = ({
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -156,13 +161,7 @@ const ClassTable = ({
           onChange: (page: number) => handlePaginate(page),
         }}
         tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              onDeleteItem(ids);
-            }}
-          >
+          <TableFooter checkedItems={selectedRowKeys}>
             {/* <Button
               size="sm"
               onClick={() => handleExportData()}

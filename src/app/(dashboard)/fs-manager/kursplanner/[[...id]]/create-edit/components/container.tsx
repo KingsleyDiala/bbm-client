@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import ModalHeader from '@/components/modal/header';
 import ModalFooter from '@/components/modal/footer';
 import Body from './body';
@@ -15,15 +15,17 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { getSelectOptions } from '@/utils/format-select-options';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import compareObjects from '@/utils/compare-objects';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import { isAxiosError } from 'axios';
+import AlertComponent from '@/components/alert';
 
 interface ContainerProps {
   course?: TTrainingCourse | undefined | null;
+  onClose?: VoidFunction;
 }
 
 export type SelectOption = {
@@ -31,16 +33,18 @@ export type SelectOption = {
   value: string;
 };
 
-const Container: React.FC<ContainerProps> = ({ course }) => {
+const CoursePlanContainerView: React.FC<ContainerProps> = ({
+  course,
+  ...props
+}) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [classesOptions, setClassesOptions] = useState<SelectOption[]>([]);
+  const { openModal, closeModal } = useModal();
 
   // Instantiate functions
   const router = useRouter();
   const store = useTrainingCourseStore();
-  const classStore = useClassStore();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addCourseInput> = async (data) => {
@@ -63,38 +67,29 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         router.push(routes.fsManager.kursplanner.index);
       }
     } catch (error) {
-      console.error(error);
+      if (isAxiosError(error)) {
+        if (error.status === 409) {
+          openModal({
+            view: (
+              <AlertComponent
+                cancelButton={{
+                  onClick: () => closeModal(),
+                  label: 'schließen',
+                  variant: 'solid',
+                }}
+                description={error.response?.data.message ?? ''}
+                title={error.response?.data.title ?? 'Datenbankkonflikt.'}
+              />
+            ),
+          });
+        }
+      } else {
+        toast.error('Fehler beim Speichern von Änderungen');
+      }
     } finally {
       setIsLoading(false);
     }
   };
-
-  // Fetch classes
-  async function getData() {
-    classStore.setIsClassLoading(true);
-    try {
-      const response = await classApi.getAll();
-      setClassesOptions(
-        getSelectOptions(response.data, 'name', 'id', 'category')
-      );
-    } catch (error) {
-      classStore.setClassError(error);
-    } finally {
-      classStore.setIsClassLoading(false);
-    }
-  }
-
-  // Fetch classes if not available in store
-  useEffect(() => {
-    if (!classStore.classes.length) {
-      getData();
-    } else {
-      setClassesOptions(
-        getSelectOptions(classStore.classes, 'name', 'id', 'category')
-      );
-      classStore.setIsClassLoading(false);
-    }
-  }, [classStore.classes]);
 
   // Create array of selected classes for select options
   const classes = getSelectOptions(course?.classes || [], 'name', 'id').map(
@@ -116,6 +111,7 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
         setError,
         clearErrors,
         watch,
+        getValues,
         formState: { errors, isSubmitting, isDirty, isValid },
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
@@ -125,17 +121,18 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
               heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'}
             />
             <Body
-              classOptions={classesOptions}
               register={register}
               control={control}
               errors={errors}
               setError={setError}
               clearErrors={clearErrors}
               watch={watch}
+              getValues={getValues}
             />
             <ModalFooter
+              onClose={props.onClose}
               isLoading={isLoading || isSubmitting}
-              isDisabled={isDisabled}
+              isDisabled={!isDisabled}
             />
           </>
         );
@@ -144,4 +141,4 @@ const Container: React.FC<ContainerProps> = ({ course }) => {
   );
 };
 
-export default Container;
+export default CoursePlanContainerView;

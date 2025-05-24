@@ -15,6 +15,7 @@ import { useMutation } from 'react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import toast from 'react-hot-toast';
 import { TrainingTestAppointmentTypes } from 'store/fs-manager/types';
+import { useTheme } from 'next-themes';
 
 function DetailsEvents({
   event,
@@ -26,6 +27,7 @@ function DetailsEvents({
   const { deleteEvent } = useEventCalendar();
   const { openModal, closeModal } = useCustomModal();
   const { showDialog } = useAlertDialog();
+  const theme = useTheme();
 
   // Delete event mutation
   const deleteMutation = useMutation({
@@ -49,6 +51,7 @@ function DetailsEvents({
           />
         ),
         size: '3xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }
@@ -62,7 +65,7 @@ function DetailsEvents({
         disabled: deleteMutation.isLoading,
         onClick: async () => {
           try {
-            await deleteMutation.mutateAsync(Number(event.id));
+            await deleteMutation.mutateAsync(eventID);
             deleteEvent(eventID);
             toast.success('Erfolgreich gelöscht');
           } catch (error) {
@@ -191,18 +194,25 @@ function DetailsEvents({
             !isFuture(event.start) && 'items-end'
           )}
         >
-          <Button
-            variant={!isInFuture ? 'solid' : 'outline'}
-            onClick={() => handleDelete(event.id as string)}
-            className={cn(
-              ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white',
-              !isInFuture ||
-                (event.type === TrainingTestAppointmentTypes.Practical &&
-                  'bg-danger text-white hover:!bg-danger-600 sm:col-start-2')
-            )}
-          >
-            Löschen
-          </Button>
+          {isInFuture ? (
+            <Button
+              variant={'outline'}
+              onClick={() => handleDelete(event.id as string)}
+              className={cn(
+                ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white'
+              )}
+            >
+              Löschen
+            </Button>
+          ) : (
+            <Button
+              variant={'solid'}
+              onClick={() => handleDelete(event.id as string)}
+              color="danger"
+            >
+              Löschen
+            </Button>
+          )}
           {isInFuture &&
             event.type !== TrainingTestAppointmentTypes.Practical && (
               <Button

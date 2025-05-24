@@ -8,6 +8,7 @@ import { useSafeBack } from '@/hooks/use-safe-back';
 import { TStudent } from 'store/fs-manager/types';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import CreateStudentFormView from '../../create-edit/components/container';
+import { useTheme } from 'next-themes';
 
 export default function Footer(props: {
   student?: TStudent;
@@ -17,6 +18,7 @@ export default function Footer(props: {
   const router = useRouter();
   const safeBack = useSafeBack();
   const { openModal, closeModal } = useCustomModal();
+  const theme = useTheme();
 
   const handleUpdate = () => {
     openModal({
@@ -26,12 +28,13 @@ export default function Footer(props: {
       size: '5xl',
       className: 'max-w-[1710px]',
       isDismissible: false,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
 
   return (
-    <div className="flex h-[70px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0">
-      <div className="flex items-center gap-3 @lg:mt-0">
+    <div className="flex h-[70px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
+      <div className="mt-3 flex items-center gap-3">
         <Button
           variant="outline"
           onClick={() => (props.onClose ? props.onClose() : safeBack())}
@@ -39,16 +42,18 @@ export default function Footer(props: {
           Schließen
         </Button>
 
-        <Button
-          variant="flat"
-          onClick={() =>
-            props.student
-              ? handleUpdate()
-              : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
-          }
-        >
-          Bearbeiten
-        </Button>
+        {props.student && (
+          <Button
+            variant="flat"
+            onClick={() =>
+              props.student
+                ? handleUpdate()
+                : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
+            }
+          >
+            Bearbeiten
+          </Button>
+        )}
       </div>
     </div>
   );

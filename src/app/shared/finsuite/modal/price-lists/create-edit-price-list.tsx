@@ -23,8 +23,10 @@ import cn from '@/utils/class-names';
 
 export default function PriceListFormModalView({
   priceList,
+  ...props
 }: {
   priceList?: TPriceList;
+  onClose?: VoidFunction;
 }) {
   // @ts-ignore
   const [reset, setReset] = useState({});
@@ -98,24 +100,19 @@ export default function PriceListFormModalView({
                   className="w-auto"
                   variant="flat"
                   onClick={() =>
-                    router.push(routes.fsManager.finSuite.priceList.index)
+                    props.onClose
+                      ? props.onClose()
+                      : router.push(routes.fsManager.finSuite.priceList.index)
                   }
                 >
                   Abbrechen
                 </Button>
                 <Button
                   type="submit"
+                  color="primary"
                   isLoading={isSubmitting}
                   disabled={!disabled}
-                  className={cn(
-                    `w-auto ${
-                      !disabled
-                        ? 'bg-primary-lighter dark:bg-primary-light'
-                        : 'bg-primary'
-                    } ${
-                      disabled && 'hover:bg-primary-dark'
-                    } dark:text-gray-1000`
-                  )}
+                  className={cn(`w-auto`)}
                 >
                   Speichern
                 </Button>

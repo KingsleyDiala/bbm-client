@@ -173,9 +173,11 @@ export const routes = {
   },
   account: {
     profileSettings: '/account/profile-settings',
-    notificationPreference: '/account/notification',
-    personalInformation: '/account/personal-information',
-    usersPermissions: '/account/permissions',
+    notificationPreference: '/account/profile-settings/notification',
+    personalInformation: '/account/profile-settings/personal-information',
+    password: '/account/profile-settings/password',
+    users: '/account/profile-settings/users',
+    rolePermission: '/account/permissions',
   },
   settings: {
     layout: '/settings/layout',

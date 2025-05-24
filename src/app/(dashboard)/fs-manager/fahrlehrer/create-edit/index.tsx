@@ -8,12 +8,14 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { useTheme } from 'next-themes';
 
 const CreateInstructorModal: React.FC = () => {
   const { openModal } = useCustomModal();
   const [shouldOpenRegisterForm, setShouldOpenRegisterForm] = useState(false);
   const [shouldOpenEditForm, setShouldOpenEditForm] = useState(false);
   const [id, setId] = useState<string>('');
+  const theme = useTheme();
 
   // Initialize hooks
   const pathname = usePathname();
@@ -76,6 +78,7 @@ const CreateInstructorModal: React.FC = () => {
         size: '5xl',
         className: 'max-w-[1600px]',
         isDismissible: false,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     } else if (shouldOpenEditForm) {
       if (instructorStore.instructors) {

@@ -49,10 +49,11 @@ export const trainingHourHelper = {
     );
     return response;
   },
-  delete: async (id: string | string[]): Promise<AxiosResponse<any>> => {
-    const response = await api.create(
+  delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    const response = await api.delete(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
-      { id: id }
+      payload
     );
     return response;
   },

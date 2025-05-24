@@ -40,8 +40,10 @@ const InstructorApiHelper = {
     return response;
   },
   delete: async (ids: string[] | string): Promise<AxiosResponse> => {
+    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/${ids}`
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors`,
+      payload
     );
     return response;
   },

@@ -164,7 +164,7 @@ export const berylliumSidebarMenuItems = [
   },
   {
     name: 'Benutzer & Berechtigungen',
-    href: routes.account.usersPermissions,
+    href: routes.account.rolePermission,
     icon: <PiFolderLock />,
   },
   // label end

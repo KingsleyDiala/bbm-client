@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -70,6 +68,7 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onUpdate: (benefactor: TBenefactor) => void;
 };
 
 export const getColumns = ({
@@ -81,6 +80,7 @@ export const getColumns = ({
   onArchiveItem,
   onHeaderCellClick,
   onRestoreItem,
+  ...props
 }: Columns) => [
   {
     title: (
@@ -212,16 +212,15 @@ export const getColumns = ({
             placement="top"
             color="invert"
           >
-            <Link href={routes.fsManager.kostentraeger.update(row.id)}>
-              <ActionIcon
-                tag="span"
-                size="sm"
-                variant="outline"
-                className="hover:!border-gray-900 hover:text-gray-700"
-              >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </Link>
+            <ActionIcon
+              onClick={() => props.onUpdate(row)}
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="hover:!border-gray-900 hover:text-gray-700"
+            >
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
           </Tooltip>
         )}
         <ActionPopover

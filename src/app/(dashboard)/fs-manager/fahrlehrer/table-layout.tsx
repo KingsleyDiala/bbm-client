@@ -1,13 +1,13 @@
 'use client';
 
 import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
-import ImportButton from '@/app/shared/import-button';
+// import ImportButton from '@/app/shared/import-button';
 import ExportButton from '@/app/shared/export-button';
-import { Button } from '@/components/ui/button';
 import { PiPlusBold } from 'react-icons/pi';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import React from 'react';
+import ModalButton from '@/app/shared/modal-button';
+import CreateUpdateInstructorView from './create-edit/components/container';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 
 type TableLayoutProps = {
   data: unknown[];
@@ -22,21 +22,22 @@ export default function TableLayout({
   children,
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
-  const router = useRouter();
+  const { closeModal } = useCustomModal();
+
   return (
     <>
       <PageHeader {...props}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
           <ExportButton data={data} fileName={fileName} header={header} />
-          <ImportButton title={'Datei importieren'} />
-          <Button
-            title="New instructor"
-            className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
-            onClick={() => router.push(routes.fsManager.fahrlehrer.create)}
-          >
-            <PiPlusBold className="me-1.5 " />
-            Fahrlehrer anlegen
-          </Button>
+          {/* <ImportButton title={'Datei importieren'} /> */}
+          <ModalButton
+            title="Fahrlehrer anlegen"
+            label="Fahrlehrer anlegen"
+            customSize="1600px"
+            icon={<PiPlusBold className="me-1.5 " />}
+            color="primary"
+            view={<CreateUpdateInstructorView onClose={closeModal} />}
+          />
         </div>
       </PageHeader>
 

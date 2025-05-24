@@ -9,7 +9,6 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/instructors/instructor-list/columns';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { type TInstructor } from 'store/fs-manager/types';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
@@ -22,6 +21,10 @@ import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
+import { useQuery } from 'react-query';
+import { useTheme } from 'next-themes';
+import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/container';
+import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -36,17 +39,16 @@ export default function InstructorTable() {
   // Initialize the get values from store
   const store = useInstructorStore();
   const instructors = store.instructors;
-  const loading = store.isInstructorLoading;
   const error = store.instructorError;
 
-  if (loading) {
-    return (
-      <div className="flex h-[80%] w-full items-center justify-center gap-5">
-        <LoadingSpinner />
-        <p>Lädt...</p>
-      </div>
-    );
-  }
+  const instructorQuery = useQuery('instructors', {
+    queryFn: () => instructorApi.getAll(),
+    onSuccess: (data) => store.setInstructor(data.data),
+    retry: 3,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+  });
 
   if (error) {
     return (
@@ -55,12 +57,20 @@ export default function InstructorTable() {
           image={<EmptyProductBoxIcon />}
           text="Error fetching instructors."
         />
-        ;
       </div>
     );
   }
 
-  return <>{instructors && <InstructorsList instructors={instructors} />}</>;
+  return (
+    <>
+      {instructors && (
+        <InstructorsList
+          isLoading={instructorQuery.isLoading}
+          instructors={instructors}
+        />
+      )}
+    </>
+  );
 }
 
 type DateRange = [Date | null, Date | null];
@@ -99,16 +109,19 @@ const filterState: IFilterState = {
 
 interface IInstructorsList {
   instructors: TInstructor[];
+  isLoading: boolean;
 }
 
-const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
+const InstructorsList: React.FC<IInstructorsList> = ({
+  instructors,
+  ...props
+}) => {
   const store = useInstructorStore();
   const { openModal, closeModal } = useCustomModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
+  const theme = useTheme();
 
   const [pageSize, setPageSize] = useState<number>(25);
-  const [showArchive, setShowArchive] = useState<boolean>(true);
-  const [isArchived, setIsArchived] = useState<string>('Ausblenden');
   const [instructor, setInstructor] = useState<TInstructor>();
   // @ts-ignore
   const [studentList, setStudentList] = useState<TInstructor[]>(
@@ -210,19 +223,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     },
   });
 
-  // Hides archived instructors
-  const onBlendOutArchive = useCallback(() => {
-    localStorage.setItem(
-      'instructor-table-filter',
-      JSON.stringify({ isArchived: 'Ausblenden' })
-    );
-    setIsArchived('Ausblenden');
-    setStudentList(
-      instructors.filter((instructor) => instructor?.archived_at === null)
-    );
-    setShowArchive(false);
-  }, []);
-
   const onArchiveItem = useCallback(async (id: string) => {
     try {
       const response = await instructorApi.update(id, {
@@ -257,9 +257,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await instructorApi.update(id, {
-        deleted_at: new Date().toISOString() as unknown as Date,
-      });
+      await instructorApi.deleteInstructor(id);
       store.removeInstructor(id);
       handleDelete(id);
       closeModal();
@@ -275,7 +273,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     if (id) {
       openModal({
         size: 'lg',
-        backdrop: 'opaque',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
             heading="Fahrlehrer archiveiern"
@@ -305,7 +303,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     if (id) {
       openModal({
         size: 'lg',
-        backdrop: 'opaque',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
             heading="Fahrlehrer wiederherstellen"
@@ -335,7 +333,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     if (id) {
       openModal({
         size: 'lg',
-        backdrop: 'opaque',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
             heading="Fahrlehrer löschen"
@@ -363,6 +361,35 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
     }
   };
 
+  const onUpdate = React.useCallback(
+    (instructor: TInstructor) => {
+      openModal({
+        view: (
+          <CreateUpdateInstructorView
+            onClose={closeModal}
+            instructor={instructor as any}
+          />
+        ),
+        className: 'max-w-[1600px]',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
+    },
+    [store.instructors]
+  );
+
+  const onView = React.useCallback(
+    (instructor: TInstructor) => {
+      openModal({
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        view: (
+          <InstructorView onClose={closeModal} instructor={instructor as any} />
+        ),
+        className: 'max-w-[1710px] dark:bg-gray-30',
+      });
+    },
+    [store.instructors]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -375,6 +402,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
         handleSelectAll,
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
+        onUpdate,
+        onView,
         onOpenAvailability: (data) => {
           setInstructor(data);
           onOpen();
@@ -417,7 +446,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
@@ -448,9 +477,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({ instructors }) => {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
-            showArchive={showArchive}
-            onBlendOutArchive={onBlendOutArchive}
-            isArchived={isArchived}
           />
         }
         tableFooter={

@@ -39,6 +39,7 @@ import AlertComponent from '@/components/ui/alert-component';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import { isAxiosError } from 'axios';
 import { parse } from 'path';
+import { useTheme } from 'next-themes';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -80,6 +81,7 @@ export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
   const { openModal, closeModal } = useCustomModal();
   const store = useInstructorStore();
+  const theme = useTheme();
 
   const { showDialog } = useAlertDialog();
 
@@ -195,7 +197,7 @@ export default function FSCalendar() {
                 onClose={closeModal}
               />
             ),
-            backdrop: 'blur',
+            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
             size: '3xl',
             isDismissible: false,
             isKeyboardDismissDisabled: true,
@@ -224,6 +226,7 @@ export default function FSCalendar() {
         isDismissible: true,
         isKeyboardDismissDisabled: true,
         size: '2xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     },
     [openModal, events]

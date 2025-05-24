@@ -21,13 +21,14 @@ registerLocale('en', en);
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 // Stores
-import { TInstructor } from 'store/fs-manager/types';
+import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
+import React from 'react';
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
@@ -54,6 +55,7 @@ interface Props {
   classes: TClass[];
   benefactors: TBenefactor[];
   priceList: TPriceList[];
+  student?: TStudent;
 }
 
 type SelectOption = {
@@ -73,11 +75,13 @@ export default function TrainingInfoSection({
   instructors,
   benefactors,
   priceList,
+  ...props
 }: Props) {
   // Form context
   const {
     register,
     control,
+    getValues,
     formState: { errors },
   } = useFormContext();
 
@@ -109,13 +113,41 @@ export default function TrainingInfoSection({
 
   // Convert data to select options
   const branchOption = getOptions(branches);
-  const classOption = getOptions(classes);
   const paymentOption = getOptions(paymentMethods);
   const tuvOption = getOptions(tuvs);
-  const courseOption = getOptions(courses);
   const instructorOption = getUserOptions(instructors);
   const benefactorOption = getOptions(benefactors);
   const priceListOption = getOptions(priceList);
+
+  // Selected class
+  const selectedClasses: string[] = getValues('classes');
+
+  const courseOption = React.useMemo(() => {
+    // Return only available courses for selected class else return all courses
+    if (selectedClasses && selectedClasses.length) {
+      const filteredCourses = courses
+        .filter((course) =>
+          course.classes.some((x) => selectedClasses.includes(x.id))
+        )
+        .filter(
+          (course) =>
+            course.students.length < course.max_participants &&
+            !course.archived_at &&
+            !course.deleted_at
+        );
+      return getOptions(filteredCourses);
+    } else return getOptions(courses);
+  }, [courses, selectedClasses]);
+
+  const classOption = React.useMemo(() => {
+    if (props.student) {
+      const classIds = props.student.classes.map((x) => x.id);
+      const filteredClass = classes.filter(
+        (x) => x.is_active || classIds.includes(x.id)
+      );
+      return getOptions(filteredClass);
+    } else return getOptions(classes);
+  }, [classes]);
 
   return (
     <FormGroup
@@ -216,6 +248,9 @@ export default function TrainingInfoSection({
             onBlur={onBlur}
             name="courses"
             value={value}
+            selectionMode="multiple"
+            withCheckBox
+            withChips
             onChange={onChange}
             selectedKeys={value}
             errorMessage={errors?.courses?.message as string}

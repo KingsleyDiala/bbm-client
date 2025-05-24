@@ -13,6 +13,7 @@ import { useQuery } from 'react-query';
 import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import toast from 'react-hot-toast';
+import { useTheme } from 'next-themes';
 
 const TrainingHoursModalView = dynamic(
   () => import('./modal/create-edit-training-hours')
@@ -28,6 +29,7 @@ export default function TrainingHoursView() {
   const store = useTrainingHoursStore();
   const params = useParams();
   const pathname = usePathname();
+  const theme = useTheme();
 
   const trainingQuery = useQuery({
     queryKey: 'training-details',
@@ -66,12 +68,16 @@ export default function TrainingHoursView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({ view: <TrainingHoursModalView /> });
+      openModal({
+        view: <TrainingHoursModalView />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      });
     }
     if (shouldOpenEditModal) {
       const record = store.getTrainingHour(id);
       openModal({
         view: <TrainingHoursModalView trainingHour={record} />,
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
@@ -79,6 +85,7 @@ export default function TrainingHoursView() {
   const onCreateTrainingHour = () => {
     openModal({
       view: <TrainingHoursModalView onClose={closeModal} />,
+      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       size: 'xl',
     });
   };
@@ -86,13 +93,9 @@ export default function TrainingHoursView() {
   return (
     <div className="@container">
       <div className="col-span-2 mt-11 flex justify-end gap-4">
-        <Button
-          type="button"
-          className="bg-primary hover:bg-primary-dark dark:text-white"
-          onClick={onCreateTrainingHour}
-        >
+        <Button type="button" color="primary" onClick={onCreateTrainingHour}>
           <PiPlusBold className="me-1.5 h-4 w-4" />
-          Detail anlegen
+          Stunde anlegen
         </Button>
       </div>
       <HorizontalFormBlockWrapper

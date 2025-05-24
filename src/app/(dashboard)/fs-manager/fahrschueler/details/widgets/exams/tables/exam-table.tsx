@@ -124,7 +124,7 @@ export default function ExamsTable({
   return (
     <div
       className={cn(
-        'table-wrapper max-w-[1240px] flex-grow',
+        'table-wrapper max-w-full flex-grow',
         noGutter && 'w-[1000px]'
       )}
     >

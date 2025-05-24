@@ -1,5 +1,5 @@
 import { pagesOptions } from '@/app/api/auth/[...nextauth]/pages-options';
-import withAuth from 'next-auth/middleware';
+import { withAuth } from 'next-auth/middleware';
 
 export default withAuth({
   pages: {
@@ -8,7 +8,7 @@ export default withAuth({
 });
 
 export const config = {
-  // unrestricted routes
+  // restricted routes
   matcher: [
     '/analytics',
     '/logistics/:path*',
@@ -22,6 +22,7 @@ export const config = {
     '/invoice/:path*',
     '/forms/profile-settings/:path*',
     '/profile/:path*',
+    '/account/:path*',
     '/roles-permissions',
     '/search/:path*',
     '/settings/:path*',
