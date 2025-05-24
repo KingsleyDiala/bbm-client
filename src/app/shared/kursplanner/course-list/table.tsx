@@ -18,6 +18,7 @@ import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
 import { useTheme } from 'next-themes';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
+import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/create-edit/components/container';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -189,11 +190,22 @@ export default function CourseTable() {
     });
   };
 
+  const onUpdate = React.useCallback(
+    (course: TTrainingCourse) => {
+      openModal({
+        view: <CoursePlanContainerView course={course} onClose={closeModal} />,
+        className: 'max-w-[1000px] dark:bg-gray-30',
+      });
+    },
+    [store.courses]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
         data: store.courses,
         sortConfig,
+        onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,

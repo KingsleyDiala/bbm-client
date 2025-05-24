@@ -42,12 +42,14 @@ const CreateCourseModal: React.FC = () => {
       openModal({
         view: <View />,
         size: '4xl',
+        className: 'dark:bg-gray-30',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     } else if (shouldOpenEditModal && course) {
       openModal({
         view: <View course={course} />,
         size: '4xl',
+        className: 'dark:bg-gray-30',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
