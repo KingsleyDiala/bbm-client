@@ -1,0 +1,47 @@
+'use client';
+
+import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
+// import ImportButton from '@/app/shared/import-button';
+import ExportButton from '@/app/shared/export-button';
+import { PiPlusBold } from 'react-icons/pi';
+import React from 'react';
+import ModalButton from '@/app/shared/modal-button';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import ExamPlannerContainerView from './[[...id]]/create-edit/components/container';
+
+type TableLayoutProps = {
+  data: unknown[];
+  header: string;
+  fileName: string;
+} & PageHeaderTypes;
+
+export default function TableLayout({
+  data,
+  header,
+  fileName,
+  children,
+  ...props
+}: React.PropsWithChildren<TableLayoutProps>) {
+  const { closeModal } = useCustomModal();
+
+  return (
+    <>
+      <PageHeader title={props.title} breadcrumb={props.breadcrumb}>
+        <div className="mt-4 flex items-center gap-3 @lg:mt-0">
+          <ExportButton data={data} fileName={fileName} header={header} />
+          <ModalButton
+            title="Prüfung anlegen"
+            label="Prüfung anlegen"
+            customSize="1000px"
+            modalClassName="dark:bg-gray-30"
+            icon={<PiPlusBold className="me-1.5 " />}
+            color="primary"
+            view={<ExamPlannerContainerView onClose={closeModal} />}
+          />
+        </div>
+      </PageHeader>
+
+      {children}
+    </>
+  );
+}

@@ -65,6 +65,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   editCallback: (id: string) => void;
+  onUpdate: (benefactor: TTestPlan) => void;
 };
 
 export const getColumns = ({
@@ -77,6 +78,7 @@ export const getColumns = ({
   onHeaderCellClick,
   onRestoreItem,
   editCallback,
+  ...props
 }: Columns) => [
   {
     title: (
@@ -238,7 +240,7 @@ export const getColumns = ({
             color="invert"
           >
             <ActionIcon
-              onClick={() => editCallback(row.id)}
+              onClick={() => props.onUpdate(row)}
               tag="span"
               size="sm"
               variant="outline"

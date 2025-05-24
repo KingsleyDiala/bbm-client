@@ -33,6 +33,7 @@ export default function TableLayout({
             title="Kostenträger anlegen"
             label="Kostenträger anlegen"
             customSize="1000px"
+            modalClassName="dark:bg-gray-30"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
             view={<BenefactorContainerView onClose={closeModal} />}
