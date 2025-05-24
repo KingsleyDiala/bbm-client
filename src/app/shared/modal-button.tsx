@@ -13,6 +13,7 @@ interface ModalButtonProps extends ButtonProps {
   customSize?: string;
   icon?: React.ReactNode;
   view: React.ReactNode;
+  modalClassName?: string;
   color?:
     | 'DEFAULT'
     | 'primary'
@@ -28,6 +29,7 @@ export default function ModalButton({
   className,
   customSize = '500px',
   view,
+  modalClassName,
   icon = <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />,
   ...rest
 }: ModalButtonProps) {
@@ -43,7 +45,7 @@ export default function ModalButton({
       onClick={() =>
         openModal({
           view,
-          className: cn(`max-w-[${customSize}]`),
+          className: cn(`max-w-[${customSize}]`, modalClassName),
           backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         })
       }
