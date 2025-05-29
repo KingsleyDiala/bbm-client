@@ -145,14 +145,12 @@ export default function UploadZone({
           );
         } catch (error) {
           // Handle errors gracefully
-          console.error('Error uploading images:', error);
           toast.error(
             'Fehler beim Hochladen eines Bildes. Wende dich an den Support, wenn das Problem weiterhin besteht.'
           );
         }
       },
       onUploadError: (error: Error) => {
-        console.error(error);
         toast.error(error.message);
       },
     }
@@ -251,7 +249,7 @@ export default function UploadZone({
                           index
                         )
                       }
-                      className="absolute right-0 top-0 rounded-full bg-gray-700/70 p-1.5 opacity-20 transition duration-300 hover:bg-red-dark group-hover:opacity-100"
+                      className="absolute right-0 top-0 rounded-full bg-primary p-1.5 opacity-20 transition duration-300 hover:bg-red-dark group-hover:opacity-100"
                     >
                       <PiTrashBold className="text-white" />
                     </button>
@@ -262,7 +260,7 @@ export default function UploadZone({
                   <MediaPreview name={file?.name} url={file?.url} />
                   <button
                     type="button"
-                    className="absolute right-0 top-0 rounded-full bg-gray-700 p-1.5 transition duration-300"
+                    className="absolute right-0 top-0 rounded-full bg-primary p-1.5 transition duration-300"
                   >
                     <PiCheckBold className="text-white" />
                   </button>
@@ -283,7 +281,7 @@ export default function UploadZone({
                   <button
                     type="button"
                     onClick={() => handleRemoveFile(index)}
-                    className="absolute right-0 top-0 rounded-full bg-gray-700/70 p-1.5 opacity-20 transition duration-300 hover:bg-red-dark group-hover:opacity-100"
+                    className="absolute right-0 top-0 rounded-full bg-primary p-1.5 opacity-20 transition duration-300 hover:bg-red-dark group-hover:opacity-100"
                   >
                     <PiTrashBold className="text-white" />
                   </button>
@@ -333,7 +331,7 @@ function UploadButtons({
   );
 }
 
-function MediaPreview({ name, url }: { name: string; url: string }) {
+export function MediaPreview({ name, url }: { name: string; url: string }) {
   return endsWith(name, '.pdf') ? (
     <object data={url} type="application/pdf" width="100%" height="100%">
       <p>

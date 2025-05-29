@@ -56,7 +56,10 @@ export function InstructorView(props: {
     <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
       <InstructorDetailsHeader instructor={props.instructor} />
       <InstructorDetailsBody instructor={props.instructor} />
-      <Footer onClose={props.onClose} />
+      <Footer
+        instructor={props.instructor as TInstructor}
+        onClose={props.onClose}
+      />
     </div>
   );
 }

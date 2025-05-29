@@ -161,7 +161,7 @@ const CreateUpdateInstructorView = ({
                   : 'Fahrlehrer anlegen'
               }
             />
-            <CreateInstructorBody />
+            <CreateInstructorBody instructor={instructor as TInstructor} />
             <InstructorCreateFooter
               onClose={props.onClose}
               isLoading={isLoading}
