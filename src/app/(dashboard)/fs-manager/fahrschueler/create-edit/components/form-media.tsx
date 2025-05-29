@@ -8,17 +8,24 @@ import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
 import imageApi from '@/data/api/fs-manager/upload-api';
 import { useState } from 'react';
+import { TImage } from '@/data/api/helper/fahrschule/upload';
 
 interface ProductMediaProps {
   className?: string;
+  image?: TImage;
 }
 
-export default function StudentMedia({ className }: ProductMediaProps) {
+export default function StudentMedia({
+  className,
+  ...props
+}: ProductMediaProps) {
   const { getValues, setValue } = useFormContext();
-  const instructors = useStudentStore();
+  const students = useStudentStore();
   const params = useParams();
   const id = params['id'] && (params['id'][0] as string);
-  const defaultMedia = id && (instructors.getStudent(id) as TStudent)?.image;
+  const defaultMedia = props.image
+    ? props.image
+    : id && (students.getStudent(id) as TStudent)?.image;
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [media, setMedia] = useState<
     | {
@@ -79,6 +86,7 @@ export default function StudentMedia({ className }: ProductMediaProps) {
       className={cn(className)}
     >
       <UploadZone
+        placeholder="Foto ablegen oder auswählen"
         className="col-span-full"
         name="image_id"
         getValues={getValues}
