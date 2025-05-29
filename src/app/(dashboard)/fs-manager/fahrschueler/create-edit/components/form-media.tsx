@@ -7,8 +7,10 @@ import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
 import imageApi from '@/data/api/fs-manager/upload-api';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { TImage } from '@/data/api/helper/fahrschule/upload';
+import { useQuery } from 'react-query';
+import FeaturedAvatars from './featured-avatars';
 
 interface ProductMediaProps {
   className?: string;
@@ -46,6 +48,13 @@ export default function StudentMedia({
       : undefined
   );
 
+  // FETCH FEATURED AVATARS
+  const avatarsQuery = useQuery({
+    queryKey: 'avatars',
+    queryFn: () => imageApi.getAll({ is_featured: 'true' }),
+    onError: () => toast.error('Fehler beim Laden der Bilder!'),
+  });
+
   const deleteFiles = async (
     url: string,
     callback: (index: number) => void,
@@ -79,6 +88,31 @@ export default function StudentMedia({
     }
   };
 
+  const imageId: string = getValues('image_id');
+
+  const selectedAvatar: TImage | undefined = React.useMemo(() => {
+    const image = props.image
+      ? props.image
+      : avatarsQuery.data?.data.find((image) => image.id === imageId);
+    if (image) return image;
+  }, [imageId]);
+
+  const onSelectFeaturedAvatar = (image: TImage | undefined) => {
+    if (image) {
+      setValue('image_id', image.id, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
+    } else {
+      setValue('image_id', null, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
+    }
+  };
+
   return (
     <FormGroup
       title="Schülerbild hochladen"
@@ -94,6 +128,13 @@ export default function StudentMedia({
         defaultFiles={media ? [media] : undefined}
         deleteFile={deleteFiles}
         isDeleting={isDeleting}
+      />
+      <FeaturedAvatars
+        avatars={avatarsQuery.data?.data ?? []}
+        isLoading={avatarsQuery.isLoading}
+        selectedAvatar={selectedAvatar}
+        defaultOpen={false}
+        onSelect={onSelectFeaturedAvatar}
       />
     </FormGroup>
   );

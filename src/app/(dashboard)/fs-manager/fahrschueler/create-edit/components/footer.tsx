@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import cn from '@/utils/class-names';
 import { useFormContext } from 'react-hook-form';
 import { useSafeBack } from '@/hooks/use-safe-back';
 
@@ -30,13 +29,7 @@ export default function StudentCreateFooter({
           Abbrechen
         </Button>
         <Button
-          className={cn(
-            `w-auto ${
-              !isDisabled
-                ? 'bg-primary-lighter dark:bg-primary-light'
-                : 'bg-primary'
-            } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
-          )}
+          color="primary"
           isLoading={isSubmitting || isLoading}
           disabled={!isDisabled}
           type="submit"
