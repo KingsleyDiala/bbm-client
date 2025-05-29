@@ -63,6 +63,7 @@ export interface TImage {
   file_type: string;
   file_size: number;
   url: string;
+  is_featured?: boolean;
   file_hash?: string;
   app_url?: string;
   created_at: string;

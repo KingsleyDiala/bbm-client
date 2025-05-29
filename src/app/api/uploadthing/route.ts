@@ -1,7 +1,6 @@
 import { createRouteHandler } from 'uploadthing/next';
 
 import { ourFileRouter } from './core';
-import { UTApi } from 'uploadthing/server';
 
 // Export routes for Next App Router
 export const { GET, POST } = createRouteHandler({
@@ -9,10 +8,13 @@ export const { GET, POST } = createRouteHandler({
 });
 
 export async function DELETE(request: Request) {
-  const data: any = await request.json();
-  const newUrl = data.url.substring(data.url.lastIndexOf('/') + 1);
-  const utapi = new UTApi();
-  await utapi.deleteFiles(newUrl);
+  const { url }: any = await request.json();
+  if (!url) {
+    return new Response('Invalid request: URL is required', { status: 400 });
+  }
 
-  return Response.json({ message: 'ok' });
+  return new Response(JSON.stringify({ message: 'ok' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

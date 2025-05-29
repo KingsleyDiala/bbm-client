@@ -25,6 +25,7 @@ interface UploadZoneProps {
   setValue?: any;
   className?: string;
   error?: string;
+  placeholder?: string;
   defaultFiles?: any[];
   deleteFile?: (
     url: string,
@@ -187,7 +188,7 @@ export default function UploadZone({
           <input {...getInputProps()} />
           <UploadIcon className="h-12 w-12" />
           <Text className="text-base font-medium">
-            Datei ablegen oder auswählen
+            {props.placeholder || 'Datei ablegen oder auswählen'}
           </Text>
         </div>
 
@@ -336,7 +337,8 @@ function MediaPreview({ name, url }: { name: string; url: string }) {
   return endsWith(name, '.pdf') ? (
     <object data={url} type="application/pdf" width="100%" height="100%">
       <p>
-        Alternative text - include a link <a href={url}>to the PDF!</a>
+        Alternativtext - bitte einen Link{' '}
+        <a href={url}>zur PDF-Datei angeben!</a>
       </p>
     </object>
   ) : (
@@ -344,7 +346,7 @@ function MediaPreview({ name, url }: { name: string; url: string }) {
       fill
       src={url}
       alt={name}
-      className="transform rounded-md object-contain"
+      className="transform rounded-md object-contain shadow-lg"
       sizes="(max-width: 768px) 100vw, 
                (max-width: 1200px) 50vw, 
                33vw"
