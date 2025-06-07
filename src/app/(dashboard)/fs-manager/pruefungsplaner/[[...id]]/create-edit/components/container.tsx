@@ -86,7 +86,9 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
         };
         const response = await testsPlanApi.create(payload);
         testPlanStore.addTest(response.data);
-        router.push(routes.fsManager.pruefungsplaner.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.pruefungsplaner.index);
         toast.success('Prüfung erfolgreich angelegt');
       } else {
         const defaultValue = TestPlanDefaultValues(testPlan);
@@ -110,7 +112,9 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
         const response = await testsPlanApi.update(testPlan.id, updates);
         testPlanStore.updateTest(response.data);
         toast.success('Prüfung erfolgreich bearbeitet');
-        router.push(routes.fsManager.pruefungsplaner.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.pruefungsplaner.index);
       }
     } catch (error) {
       if (axios.isAxiosError(error)) {
