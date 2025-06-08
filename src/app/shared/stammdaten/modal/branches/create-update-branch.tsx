@@ -58,7 +58,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
       if (!props.branch) {
         const res = await createMutation.mutateAsync(data);
         store.addBranch(res.data);
-        router.push(routes.fsManager.stammdaten.branches.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.stammdaten.branches.index);
         toast.success(
           <Text as="b" className="font-semibold">
             Filiale erfolgreich erstellt!
@@ -72,7 +74,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
           data: update,
         });
         store.updateBranch(response?.data);
-        router.push(routes.fsManager.stammdaten.branches.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.stammdaten.branches.index);
         toast.success(
           <Text as="b" className="font-semibold">
             Filiale erfolgreich aktualisiert!
