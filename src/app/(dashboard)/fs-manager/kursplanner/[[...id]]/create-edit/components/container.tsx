@@ -55,7 +55,9 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
         const response = await trainingCourse.create(data);
         store.addCourse(response.data);
         toast.success('Kurs erfolgreich angelegt');
-        router.push(routes.fsManager.kursplanner.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.kursplanner.index);
       } else {
         const updatedFields = compareObjects(
           CoursePlannerDefaultValues(selectedCourse),
@@ -64,7 +66,9 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
         const response = await trainingCourse.update(course.id, updatedFields);
         store.updateCourse(response.data);
         toast.success('Kurs erfolgreich bearbeitet');
-        router.push(routes.fsManager.kursplanner.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.kursplanner.index);
       }
     } catch (error) {
       if (isAxiosError(error)) {
