@@ -10,7 +10,6 @@ import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
-import { Loader } from '@/components/ui/loader';
 import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
 import NewAppointmentView from './components/create-appointment';
@@ -40,6 +39,7 @@ import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointm
 import { isAxiosError } from 'axios';
 import { parse } from 'path';
 import { useTheme } from 'next-themes';
+import { Spinner } from '@heroui/react';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -532,7 +532,11 @@ export default function FSCalendar() {
     <div className=" relative overflow-hidden rounded-md @container">
       {instructorEvents.isLoading && (
         <div className="absolute left-1/2 top-1/2 z-10 flex h-full w-full -translate-x-1/2 -translate-y-1/2 transform items-center justify-center bg-default-500 bg-opacity-10 ease-in-out dark:bg-default-100 dark:bg-opacity-10 ">
-          <Loader color="primary" className="scale-150 transform" size="xl" />
+          <Spinner
+            variant="spinner"
+            color="primary"
+            className="scale-150 transform"
+          />
         </div>
       )}
 
