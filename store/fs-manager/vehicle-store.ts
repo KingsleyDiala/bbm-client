@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { CALENDAR_SELECTED_VEHICLE } from '@/config/constants';
 
 export interface VehicleStateType {
   vehicles: TVehicle[];
@@ -12,6 +13,8 @@ export interface VehicleStateType {
   removeVehicle: (id: string) => void;
   updateVehicle: (vehicle: TVehicle) => void;
   getVehicle: (id: string) => TVehicle | undefined | null;
+  calendarSelected: string | undefined;
+  setCalendarSelected: (id: string | undefined) => void;
 }
 
 const useVehicleStore = create<VehicleStateType>((set) => ({
@@ -34,6 +37,14 @@ const useVehicleStore = create<VehicleStateType>((set) => ({
   getVehicle: (id) => {
     const state: VehicleStateType = useVehicleStore.getState();
     return state.vehicles.find((s) => s.id === id);
+  },
+  calendarSelected: localStorage.getItem(CALENDAR_SELECTED_VEHICLE)
+    ? (JSON.parse(
+        localStorage.getItem(CALENDAR_SELECTED_VEHICLE) as string
+      ) as string)
+    : undefined,
+  setCalendarSelected: (id) => {
+    set({ calendarSelected: id });
   },
 }));
 
