@@ -1,8 +1,8 @@
 import { metaObject } from '@/config/site.config';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
-import InstructorSelector from './components/instructorSelector';
 import FSCalendar from './calendar';
+import SelectorComponent from './components/selector-component';
 
 export const metadata = {
   ...metaObject('Terminkalender'),
@@ -31,7 +31,7 @@ export default function EventCalendarPage() {
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
-          <InstructorSelector />
+          <SelectorComponent />
         </div>
       </PageHeader>
 

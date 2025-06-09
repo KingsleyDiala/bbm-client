@@ -2,7 +2,6 @@
 
 import { CALENDAR_SELECTED_INSTRUCTOR } from '@/config/constants';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
-import { cleanObject } from '@/utils/clean-object';
 import React from 'react';
 import { useQuery } from 'react-query';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
@@ -20,7 +19,7 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
     onSuccess: (data) => {
       store.setInstructor(data.data);
     },
-    retry: 3,
+    retry: 1,
   });
 
   const instructorOptions = store.instructors.map((instructor) => ({
@@ -31,7 +30,6 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
     key: instructor.id,
   }));
 
-  cleanObject;
   const handleSelectionChange = (id: string | undefined) => {
     if (id && id !== '') {
       store.setCalendarSelected(id);
@@ -45,6 +43,7 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
   return (
     <div className="w-[400px]">
       <UserSelectorComponent
+        placeholder="Fahrlehrer auswählen"
         onChange={(value) => handleSelectionChange(value as string)}
         defaultSelectedKey={selectedInstructor}
         options={instructorOptions}

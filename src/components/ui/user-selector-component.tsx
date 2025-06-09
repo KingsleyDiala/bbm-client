@@ -140,12 +140,14 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
       renderValue={(items) => {
         return items.map((item) => (
           <div key={item.key} className="flex items-center gap-2">
-            <Avatar
-              alt={item.data?.name}
-              className="flex-shrink-0"
-              size="sm"
-              src={item.data?.avatar}
-            />
+            {item.data?.avatar && (
+              <Avatar
+                alt={item.data?.name}
+                className="flex-shrink-0"
+                size="sm"
+                src={item.data?.avatar}
+              />
+            )}
             <div className="flex flex-col">
               <span>{item.data?.name}</span>
               <span className="text-tiny text-default-500">
@@ -162,12 +164,14 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
       {(user) => (
         <SelectItem key={user.id} textValue={user.name}>
           <div className="flex items-center gap-2">
-            <Avatar
-              alt={user.name}
-              className="flex-shrink-0"
-              size="sm"
-              src={user.avatar}
-            />
+            {user.avatar && (
+              <Avatar
+                alt={user.name}
+                className="flex-shrink-0"
+                size="sm"
+                src={user.avatar}
+              />
+            )}
             <div className="flex flex-col">
               <span className="text-small">{user.name}</span>
               <span className="text-tiny text-default-400">
