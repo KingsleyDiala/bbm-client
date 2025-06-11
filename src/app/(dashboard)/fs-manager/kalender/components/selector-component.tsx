@@ -6,25 +6,27 @@ import { Tab, Tabs } from '@heroui/react';
 import { FaCar, FaUserGraduate } from 'react-icons/fa6';
 import VehicleSelector from './vehicle-selector';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
-import { APPOINTMENT_CALENDAR_SELECTOR } from '@/config/constants';
+import { FS_APPOINTMENT_CALENDAR_MODE } from '@/config/constants';
+import useFsManagerStore from 'store/fs-manager';
 
 const SelectorComponent = () => {
-  const [selector, setSelector] = useLocalStorage<'instructor' | 'vehicle'>(
-    APPOINTMENT_CALENDAR_SELECTOR,
-    'instructor'
-  );
+  const [calendarMode, setCalendarMode] = useLocalStorage<
+    'instructor' | 'vehicle'
+  >(FS_APPOINTMENT_CALENDAR_MODE, 'instructor');
+  const store = useFsManagerStore();
 
   return (
     <div className="flex items-center gap-4">
       <div className="flex w-full flex-col">
         <Tabs
-          selectedKey={selector}
+          selectedKey={store.calendarMode || calendarMode}
           aria-label="Options"
           size="lg"
           radius="sm"
           color="primary"
           onSelectionChange={(key) => {
-            setSelector(key.toString() as any);
+            setCalendarMode(key.toString() as any);
+            store.setCalendarMode(key.toString() as any);
           }}
           variant="light"
         >
@@ -49,7 +51,11 @@ const SelectorComponent = () => {
         </Tabs>
       </div>
       <div className="w-[400px]">
-        {selector === 'vehicle' ? <VehicleSelector /> : <InstructorSelector />}
+        {store.calendarMode === 'vehicle' ? (
+          <VehicleSelector />
+        ) : (
+          <InstructorSelector />
+        )}
       </div>
     </div>
   );

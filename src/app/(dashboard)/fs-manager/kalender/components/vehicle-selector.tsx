@@ -1,6 +1,6 @@
 'use client';
 
-import { CALENDAR_SELECTED_INSTRUCTOR } from '@/config/constants';
+import { CALENDAR_SELECTED_VEHICLE } from '@/config/constants';
 import React from 'react';
 import { useQuery } from 'react-query';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
@@ -12,7 +12,7 @@ interface VehicleSelectorProps {}
 const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
   const store = useVehicleStore();
   const [selectedVehicle, setSelectedVehicle] = useLocalStorage<string | ''>(
-    CALENDAR_SELECTED_INSTRUCTOR,
+    CALENDAR_SELECTED_VEHICLE,
     undefined
   );
 
