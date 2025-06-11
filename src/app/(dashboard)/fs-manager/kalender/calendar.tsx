@@ -8,12 +8,14 @@ import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
 import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
 import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
 import NewAppointmentView from './components/create-appointment';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns';
 import {
   areIntervalsOverlapping,
   differenceInMinutes,
@@ -40,6 +42,8 @@ import { isAxiosError } from 'axios';
 import { parse } from 'path';
 import { useTheme } from 'next-themes';
 import { Spinner } from '@heroui/react';
+import useVehicleStore from 'store/fs-manager/vehicle-store';
+import useFsManagerStore from 'store/fs-manager';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -81,22 +85,48 @@ export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
   const { openModal, closeModal } = useCustomModal();
   const store = useInstructorStore();
+  const vehicleStore = useVehicleStore();
   const theme = useTheme();
 
   const { showDialog } = useAlertDialog();
+  const [currentDate, setCurrentDate] = React.useState(new Date());
+  const calendarMode = useFsManagerStore().calendarMode;
 
+  // Start and end of month for api fetch filtering
+  const fetchStart = startOfMonth(subMonths(currentDate, 1));
+  const fetchEnd = endOfMonth(addMonths(currentDate, 1));
+
+  // Instructor and vehicle ids for api appointment fetching
   const instructorId = store.calendarSelected;
-  // If there is an active selection
-  const isSelected =
-    instructorId !== '' && instructorId !== 'undefined' && !instructorId;
+  const vehicleId = vehicleStore.calendarSelected;
 
   const instructorAvailability = instructorId
     ? store.getInstructor(instructorId)?.availability
     : null;
 
-  const instructorEvents = useQuery(
-    ['instructor_events', instructorId],
-    () => instructorApi.getAppointments(instructorId as string),
+  const calendarEvents = useQuery(
+    [
+      calendarMode === 'vehicle' ? 'vehicle_events' : 'instructor_events',
+      calendarMode === 'vehicle' ? vehicleId : instructorId,
+      fetchStart.toISOString(),
+      fetchEnd.toISOString(),
+    ],
+    async () => {
+      if (calendarMode === 'vehicle' && vehicleId) {
+        return vehicleApi.getAppointments(vehicleId as string, {
+          start: fetchStart.toISOString(),
+          end: fetchEnd.toISOString(),
+        });
+      }
+      if (calendarMode === 'instructor' && instructorId) {
+        return instructorApi.getAppointments(instructorId as string, {
+          start: fetchStart.toISOString(),
+          end: fetchEnd.toISOString(),
+        });
+      }
+      // Return a resolved promise if neither is valid, so no request is made
+      return Promise.resolve({ data: [] });
+    },
     {
       onSuccess: (response) => {
         const data = response.data;
@@ -154,26 +184,26 @@ export default function FSCalendar() {
       refetchOnWindowFocus: true,
       refetchOnMount: true,
       refetchOnReconnect: true,
-      // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 30 * 60 * 1000, // 30 minutes
-
-      // Retry failed requests up to 3 times with exponential delay
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-
-      // Refetch every minute seconds to keep data fresh while focused
+      staleTime: 0,
+      cacheTime: 0,
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
       refetchInterval: 1 * 60 * 1000,
-      enabled: Boolean(instructorId),
+      enabled:
+        (calendarMode === 'instructor' && Boolean(instructorId)) ||
+        (calendarMode === 'vehicle' && Boolean(vehicleId)),
     }
   );
 
   React.useEffect(() => {
-    if (instructorId && !isSelected) {
-      instructorEvents.refetch();
+    if (
+      (calendarMode === 'instructor' && instructorId) ||
+      (calendarMode === 'vehicle' && vehicleId)
+    ) {
+      calendarEvents.refetch();
     } else {
       setEvents([]);
     }
-  }, [instructorId]);
+  }, [calendarMode, instructorId, vehicleId]);
 
   const handleSelectSlot = useCallback(
     ({ start, end }: { start: Date; end: Date }) => {
@@ -483,6 +513,16 @@ export default function FSCalendar() {
     const minutes = date.getMinutes();
     const germanDay = dayMap[dayOfWeek]; // Convert to German day name
 
+    // If calendarMode is 'vehicle', only weekends are unavailable
+    if (calendarMode === 'vehicle' && vehicleId) {
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      return (
+        <div className={`rbc-time-slot ${isWeekend ? 'bg-gray-100' : ''}`}>
+          {children}
+        </div>
+      );
+    }
+
     // Find availability for the given day
     const availability = instructorAvailability
       ? instructorAvailability.find(
@@ -530,12 +570,14 @@ export default function FSCalendar() {
 
   return (
     <div className=" relative overflow-hidden rounded-md @container">
-      {instructorEvents.isLoading && (
+      {calendarEvents.isLoading && (
         <div className="absolute left-1/2 top-1/2 z-10 flex h-full w-full -translate-x-1/2 -translate-y-1/2 transform items-center justify-center bg-default-500 bg-opacity-10 ease-in-out dark:bg-default-100 dark:bg-opacity-10 ">
           <Spinner
-            variant="spinner"
+            variant="gradient"
             color="primary"
             className="scale-150 transform"
+            classNames={{ label: 'text-[0.6rem]' }}
+            label="Daten werden geladen..."
           />
         </div>
       )}
@@ -549,6 +591,7 @@ export default function FSCalendar() {
         timeslots={4}
         step={15}
         culture={'de'}
+        onNavigate={(date) => setCurrentDate(date)}
         startAccessor={(event: any) => new Date(event.start as string)} // Ensure it returns a Date
         endAccessor={(event: any) => new Date(event.end as string)} // Ensure it returns a Date
         dayLayoutAlgorithm="no-overlap"
