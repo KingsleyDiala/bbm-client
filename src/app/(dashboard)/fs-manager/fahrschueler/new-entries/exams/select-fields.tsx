@@ -31,7 +31,7 @@ export default function SelectFields(props: { student?: TStudent }) {
 
   const selectedInstructorId = watch('instructor');
 
-  const instructorQuery = useQuery('instructors', {
+  const instructorQuery = useQuery(['instructors', selectedInstructorId], {
     queryFn: () => instructorApi.getAll(),
     onSuccess: (data) => instructorStore.setInstructor(data.data),
     onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),

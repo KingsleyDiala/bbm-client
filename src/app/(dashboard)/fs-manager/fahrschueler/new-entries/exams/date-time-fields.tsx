@@ -38,38 +38,42 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
     });
   }
 
-  const queryExams = useQuery('available-exams', fetchAvailableTests, {
-    enabled: !!studentId,
-    refetchInterval: 60 * 1000,
-    retry: 1,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-    onSuccess: (data) => {
-      // Update test at the store if tests exist
-      // Else add new test to store
-      data.data.forEach((test) => {
-        const storedTest = store.getTest(test.id);
-        if (!storedTest) {
-          store.addTest(test);
+  const queryExams = useQuery(
+    ['available-exams', studentId],
+    fetchAvailableTests,
+    {
+      enabled: !!studentId,
+      refetchInterval: 60 * 1000,
+      retry: 1,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+      onSuccess: (data) => {
+        // Update test at the store if tests exist
+        // Else add new test to store
+        data.data.forEach((test) => {
+          const storedTest = store.getTest(test.id);
+          if (!storedTest) {
+            store.addTest(test);
+          } else {
+            store.updateTest(test);
+          }
+        });
+        // Set test to be displayed
+        setTestPlans(data.data);
+      },
+      onError: (error) => {
+        if (isAxiosError(error)) {
+          toast.error(
+            error.response?.data.message ??
+              error.response?.data.msg ??
+              'Fehler beim Abrufen verfügbarer Termine.'
+          );
         } else {
-          store.updateTest(test);
+          toast.error('Fehler beim Abrufen verfügbarer Termine.');
         }
-      });
-      // Set test to be displayed
-      setTestPlans(data.data);
-    },
-    onError: (error) => {
-      if (isAxiosError(error)) {
-        toast.error(
-          error.response?.data.message ??
-            error.response?.data.msg ??
-            'Fehler beim Abrufen verfügbarer Termine.'
-        );
-      } else {
-        toast.error('Fehler beim Abrufen verfügbarer Termine.');
-      }
-    },
-  });
+      },
+    }
+  );
 
   // Available dates for booking
   const availableDates: Date[] = React.useMemo(() => {
@@ -84,7 +88,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
         (test) => test.type?.toLowerCase() === watch('type').toLowerCase()
       )
       .map((test) => new Date(test.date));
-  }, [testPlans]);
+  }, [testPlans, watch('type')]);
 
   return (
     <>
