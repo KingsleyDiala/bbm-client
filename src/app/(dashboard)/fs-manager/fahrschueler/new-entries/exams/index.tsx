@@ -178,30 +178,29 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
     }
   };
 
-  if (
-    studentId &&
-    student &&
-    student.tests.some((test) => test.status === ExamStatus.SCHEDULED)
-  ) {
-    openModal({
-      view: (
-        <AlertComponent
-          cancelButton={{
-            onClick: () => closeModal(),
-            label: 'schließen',
-            variant: 'solid',
-          }}
-          description={
-            'Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.'
-          }
-          title={'Ungelöste Prüfung'}
-        />
-      ),
-    });
-
-    return <></>;
-  }
-
+  React.useEffect(() => {
+    if (
+      studentId &&
+      student &&
+      student.tests.some((test) => test.status === ExamStatus.SCHEDULED)
+    ) {
+      openModal({
+        view: (
+          <AlertComponent
+            cancelButton={{
+              onClick: () => closeModal(),
+              label: 'schließen',
+              variant: 'solid',
+            }}
+            description={
+              'Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.'
+            }
+            title={'Ungelöste Prüfung'}
+          />
+        ),
+      });
+    }
+  }, [studentId, student, student?.tests]);
   // Navigation handlers
   const handleBackOrCancel = () => {
     if (stepIndex === 0) {
