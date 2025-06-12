@@ -12,17 +12,20 @@ import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
+import { TStudent } from 'store/fs-manager/types';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
   setSelectedDate: (value: Date | null) => void;
   setSelectedTime: (value: Date | null) => void;
   selectedTime: Date | null;
+  student?: TStudent;
 }
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   const params = useParams();
   const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
   const store = useTestPlanStore();
+  const studentId = props.student ? props.student.id : params.id?.[0];
 
   const {
     formState: { errors },
@@ -31,13 +34,14 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
 
   async function fetchAvailableTests() {
     return await testsPlanApi.getAvailablePlans({
-      student_id: params.id?.[0],
+      student_id: studentId,
     });
   }
 
   const queryExams = useQuery('available-exams', fetchAvailableTests, {
-    enabled: !!params.id?.[0],
+    enabled: !!studentId,
     refetchInterval: 60 * 1000,
+    retry: 1,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     onSuccess: (data) => {
@@ -69,6 +73,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
 
   // Available dates for booking
   const availableDates: Date[] = React.useMemo(() => {
+    // Filter tests that still have open seats available
     const filterAvailableSeats = testPlans?.filter(
       (test) =>
         test.seats_available > test.seats_booked &&

@@ -16,7 +16,7 @@ import {
   trainingAppointmentsApi,
 } from '@/data/api/fs-manager/training-appointments';
 import { useParams, useRouter } from 'next/navigation';
-import useTestPlanStore from 'store/fs-manager/test-store';
+import useTestPlanStore, { ExamStatus } from 'store/fs-manager/test-store';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import useInvalidateQuery from '@/hooks/use-invalidate-query';
@@ -25,6 +25,9 @@ import { cleanObject } from '@/utils/clean-object';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { toast as sonner } from 'sonner';
 import { TStudent } from 'store/fs-manager/types';
+import useStudentStore from 'store/fs-manager/students';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import AlertComponent from '@/components/alert';
 
 // Form schema (assumed from validatorSchema.ts)
 export const appointmentDataSchema = SelectFieldsSchema;
@@ -55,13 +58,17 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const router = useRouter();
   const params = useParams();
   const testPlanStore = useTestPlanStore();
+  const studentStore = useStudentStore();
+  const { openModal, closeModal } = useModal();
   const refetchAppointments = useInvalidateQuery(['students']);
-  const studentId = params.id?.[0];
+  const studentId = props.student ? props.student.id : params.id?.[0];
 
   const [stepIndex, setStepIndex] = React.useState(0);
   const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
   const [selectedDate, setSelectedDate] = React.useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = React.useState<Date | null>(null);
+
+  const student = studentStore.getStudent(studentId as string);
 
   // Form setup
   const methods = useForm<addTestInput>({
@@ -171,6 +178,30 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
     }
   };
 
+  if (
+    studentId &&
+    student &&
+    student.tests.some((test) => test.status === ExamStatus.SCHEDULED)
+  ) {
+    openModal({
+      view: (
+        <AlertComponent
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: 'schließen',
+            variant: 'solid',
+          }}
+          description={
+            'Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.'
+          }
+          title={'Ungelöste Prüfung'}
+        />
+      ),
+    });
+
+    return <></>;
+  }
+
   // Navigation handlers
   const handleBackOrCancel = () => {
     if (stepIndex === 0) {
@@ -228,6 +259,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
           ) : (
             <div className="mt-6 flex h-[350px] w-full flex-col overflow-hidden rounded-lg border border-gray-300 md:flex-row">
               <DateTimeFields
+                student={props.student}
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}
                 selectedTime={selectedTime}
