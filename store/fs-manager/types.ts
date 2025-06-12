@@ -104,6 +104,7 @@ export type TStudent = {
   image_id?: string;
   courses?: TTrainingCourse[];
   class: string;
+  tests: TTestPlan[];
 };
 
 export type TAvailability = {

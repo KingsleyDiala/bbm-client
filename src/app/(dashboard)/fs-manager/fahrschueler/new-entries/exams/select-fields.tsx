@@ -29,16 +29,18 @@ export default function SelectFields(props: { student?: TStudent }) {
   const store = useStudentStore();
   const instructorStore = useInstructorStore();
 
-  const instructorQuery = useQuery('instructors', {
+  const selectedInstructorId = watch('instructor');
+
+  const instructorQuery = useQuery(['instructors', selectedInstructorId], {
     queryFn: () => instructorApi.getAll(),
     onSuccess: (data) => instructorStore.setInstructor(data.data),
     onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
-    retry: 2,
-    enabled: !!watch('instructor'),
+    retry: 1,
+    enabled: !!selectedInstructorId,
   });
 
   const availableVehicles = React.useMemo(() => {
-    const instructor = instructorStore.getInstructor(watch('instructor'));
+    const instructor = instructorStore.getInstructor(selectedInstructorId);
     return instructor
       ? instructor?.vehicles?.map((vehicle) => ({
           name: vehicle.name,
@@ -46,7 +48,7 @@ export default function SelectFields(props: { student?: TStudent }) {
           value: vehicle.id,
         }))
       : [];
-  }, [instructorStore.instructors]);
+  }, [instructorStore.instructors, selectedInstructorId]);
 
   const studentId = React.useMemo(() => {
     return params?.id?.[0];

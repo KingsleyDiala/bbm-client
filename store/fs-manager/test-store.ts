@@ -20,6 +20,14 @@ export type TTestPlan = {
   class: TClass;
 };
 
+export enum ExamStatus {
+  SCHEDULED = 'Geplant',
+  COMPLETED = 'Abgeschlossen',
+  CANCELED = 'Abgesagt',
+  POSTPONED = 'Aufgeschoben',
+  ARCHIVED = 'Archiviert',
+}
+
 export interface TestStateType {
   tests: TTestPlan[];
   isTestLoading: boolean;
