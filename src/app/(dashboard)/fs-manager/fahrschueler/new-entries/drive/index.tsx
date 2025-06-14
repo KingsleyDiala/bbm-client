@@ -52,14 +52,31 @@ const DriveView: React.FC<ViewProps> = (props) => {
       instructor: undefined,
       vehicle: undefined,
       email_invoice: true,
+      date: new Date(),
     },
   });
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
+      const start = new Date(
+        data.date.getFullYear(),
+        data.date.getMonth(),
+        data.date.getDate(),
+        data.start.getHours(),
+        data.start.getMinutes(),
+        data.start.getSeconds()
+      );
+      const end = new Date(
+        data.date.getFullYear(),
+        data.date.getMonth(),
+        data.date.getDate(),
+        data.end.getHours(),
+        data.end.getMinutes(),
+        data.end.getSeconds()
+      );
       const payload: CreateDriveAppointment = {
-        start: data.start.toISOString(),
-        end: data.end.toISOString(),
+        start: start.toISOString(),
+        end: end.toISOString(),
         type: data.type,
         units: data.units,
         vehicle: data.vehicle,

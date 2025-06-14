@@ -224,7 +224,7 @@ export default function FSCalendar() {
               />
             ),
             backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-            size: '3xl',
+            size: '4xl',
             isDismissible: false,
             isKeyboardDismissDisabled: true,
             placement: 'bottom-center',
