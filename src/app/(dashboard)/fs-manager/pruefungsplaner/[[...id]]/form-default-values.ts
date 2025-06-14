@@ -12,7 +12,7 @@ export interface CreateTestPlannerBody {
   seats_booked?: number; // Optional
   notes?: string; // Optional
   status?: DrivingTestPlanStatus;
-  class: string;
+  classes: string[];
 }
 
 export enum DrivingTestPlanStatus {
@@ -24,9 +24,7 @@ export enum DrivingTestPlanStatus {
 }
 
 export function TestPlanDefaultValues(
-  testPlan?:
-    | (Omit<TTestPlan, 'class'> & { class: string; class_id?: string })
-    | undefined
+  testPlan?: TTestPlan | undefined
 ): CreateTestPlannerBody | {} {
   return {
     type: testPlan?.type,
@@ -36,6 +34,6 @@ export function TestPlanDefaultValues(
     seats_booked: testPlan?.seats_booked,
     notes: testPlan?.notes || '',
     status: testPlan?.status || DrivingTestPlanStatus.Scheduled,
-    class: testPlan?.class_id ?? '',
+    classes: testPlan?.classes.map((x) => x.id) ?? '',
   };
 }

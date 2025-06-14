@@ -152,22 +152,26 @@ const Body: React.FC<BodyProps> = ({
         <div className="col-span-full">
           <Controller
             control={control}
-            name="class"
-            render={({ field: { onChange, value, onBlur } }) => (
-              <SelectDropdown
-                returnType="string"
-                name="status"
-                label="Klasse *"
-                options={utils.classOptions}
-                value={value}
-                onChange={onChange}
-                onBlur={onBlur}
-                selectedKeys={[value]}
-                withSection
-                errorMessage={errors?.class?.message}
-                className="col-span-full !w-full "
-              />
-            )}
+            name="classes"
+            render={({ field: { onChange, value, onBlur } }) => {
+              return (
+                <SelectDropdown
+                  name="classes"
+                  label="Klassen *"
+                  options={utils.classOptions}
+                  value={value}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  selectedKeys={value}
+                  withChips
+                  selectionMode="multiple"
+                  withCheckBox
+                  withSection
+                  errorMessage={errors?.class?.message}
+                  className="col-span-full !w-full "
+                />
+              );
+            }}
           />
         </div>
 
