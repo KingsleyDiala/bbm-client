@@ -188,48 +188,69 @@ export default function SelectFields(props: { student?: TStudent }) {
   return (
     <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
       <Controller
-        name="start"
+        name="date"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
-            label="Startdatum & Uhrzeit"
+            label="Datum"
             onChange={onChange}
             selectsStart
-            startDate={value}
+            onBlur={onBlur}
             minDate={new Date()}
-            placeholderText="Startdatum und Uhrzeit auswählen"
-            showTimeSelect
-            timeIntervals={15}
-            onBlur={onBlur}
-            dateFormat="d MMMM, yyyy HH:mm a"
-            error={errors?.start?.message as string}
+            placeholderText="Datum auswählen"
+            dateFormat="d MMMM, yyyy"
+            error={errors?.date?.message as string}
           />
         )}
       />
-      <Controller
-        name="end"
-        control={control}
-        render={({ field: { value, onChange, onBlur } }) => (
-          <DatePicker
-            selected={value}
-            onChange={(date) => {
-              onChange(date);
-            }}
-            selectsEnd
-            timeIntervals={15}
-            onBlur={onBlur}
-            minDate={selectedStart}
-            startDate={selectedStart}
-            placeholderText="Enddatum und Uhrzeit auswählen"
-            endDate={value}
-            label="Enddatum & Uhrzeit"
-            showTimeSelect
-            dateFormat="d MMMM, yyyy HH:mm a"
-            error={errors?.end?.message as string}
-          />
-        )}
-      />
+      <div className="grid !w-full grid-cols-1 gap-5 text-start sm:grid-cols-2">
+        <Controller
+          name="start"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <DatePicker
+              selected={value}
+              label="Uhrzeit von"
+              onChange={onChange}
+              selectsStart
+              showTimeSelectOnly
+              startDate={value}
+              minDate={new Date()}
+              placeholderText="Uhrzeit auswählen"
+              showTimeSelect
+              timeIntervals={15}
+              onBlur={onBlur}
+              dateFormat="HH:mm'Uhr'"
+              error={errors?.start?.message as string}
+            />
+          )}
+        />
+        <Controller
+          name="end"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <DatePicker
+              selected={value}
+              onChange={(date) => {
+                onChange(date);
+              }}
+              selectsEnd
+              showTimeSelectOnly
+              timeIntervals={15}
+              onBlur={onBlur}
+              minDate={selectedStart}
+              startDate={selectedStart}
+              placeholderText="Uhrzeit auswählen"
+              endDate={value}
+              label="Uhrzeit bis"
+              showTimeSelect
+              dateFormat="HH:mm 'Uhr'"
+              error={errors?.end?.message as string}
+            />
+          )}
+        />
+      </div>
 
       <div className="col-span-full grid gap-5 text-start sm:grid-cols-2">
         <Controller

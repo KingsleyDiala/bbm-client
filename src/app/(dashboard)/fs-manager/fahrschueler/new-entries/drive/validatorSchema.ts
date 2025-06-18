@@ -11,6 +11,9 @@ const SelectFieldsSchema = z
     end: z.date({
       message: messages.endDateAndTimeIsRequired,
     }),
+    date: z.date({
+      message: messages.dateIsRequired,
+    }),
     type: z.nativeEnum(DrivingAppointmentTypes, {
       message: messages.invalidValue,
     }),
