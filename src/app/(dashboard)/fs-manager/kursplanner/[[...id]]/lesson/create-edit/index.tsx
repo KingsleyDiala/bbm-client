@@ -68,12 +68,13 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     ? {
         chapter_id: props.lesson.chapters.map((x) => x.id),
         description: props.lesson.description || '',
-        end: parseISO(props.lesson.end as any),
+        end: parseISO(props.lesson.end),
         instructor_id: props.lesson.instructor_id,
-        start: parseISO(props.lesson.start as any),
+        start: parseISO(props.lesson.start),
         students_id: props.lesson.students.map((x) => x.id),
+        date: parseISO(props.lesson.start),
       }
-    : {};
+    : { date: new Date() };
 
   const methods = useForm<AddUpdateTrainingLessonInput>({
     resolver: zodResolver(addUpdateTrainingLessonSchema),
@@ -353,6 +354,30 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                         </div>
                       )
                     )}
+                    <div className="col-span-full">
+                      <Controller
+                        name="date"
+                        control={methods.control}
+                        render={({ field: { value, onChange, onBlur } }) => (
+                          <DatePicker
+                            selected={value}
+                            label="Datum"
+                            onChange={onChange}
+                            selectsStart
+                            onBlur={onBlur}
+                            showMonthDropdown
+                            showYearDropdown
+                            minDate={new Date()}
+                            placeholderText="Datum auswählen"
+                            dateFormat="d MMMM, yyyy"
+                            error={
+                              methods.formState.errors?.date?.message as string
+                            }
+                          />
+                        )}
+                      />
+                    </div>
+
                     <Controller
                       name="start"
                       control={methods.control}
@@ -362,18 +387,15 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                             locale={'de'}
                             selected={value}
                             inputProps={{
-                              label: 'Startdatum und Uhrzeit *',
+                              label: 'Von *',
                             }}
-                            placeholderText="Startdatum und Uhrzeit auswählen"
-                            dateFormat="dd.MM.yyyy 'um' HH:mm 'Uhr'"
+                            placeholderText="Uhrzeit auswählen"
+                            dateFormat="HH:mm 'Uhr'"
                             onChange={onChange}
+                            timeIntervals={15}
                             onBlur={onBlur}
-                            showYearDropdown
+                            showTimeSelectOnly
                             showTimeSelect
-                            scrollableYearDropdown
-                            showMonthDropdown
-                            scrollableMonthYearDropdown
-                            yearDropdownItemNumber={40}
                             error={methods.formState.errors.start?.message}
                             {...(props.course.start_date && {
                               minDate: parseISO(props.course.start_date),
@@ -393,17 +415,14 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                           <DatePicker
                             locale={'de'}
                             selected={value}
-                            inputProps={{ label: 'Enddatum und Uhrzeit *' }}
-                            placeholderText="Enddatum und Uhrzeit auswählen"
-                            dateFormat="dd.MM.yyyy 'um' HH:mm 'Uhr'"
+                            showTimeSelectOnly
+                            showTimeSelect
+                            timeIntervals={15}
+                            inputProps={{ label: 'Bis *' }}
+                            placeholderText="Uhrzeit auswählen"
+                            dateFormat="HH:mm 'Uhr'"
                             onChange={onChange}
                             onBlur={onBlur}
-                            showYearDropdown
-                            showTimeSelect
-                            scrollableYearDropdown
-                            showMonthDropdown
-                            scrollableMonthYearDropdown
-                            yearDropdownItemNumber={40}
                             error={methods.formState.errors.end?.message}
                             {...(props.course.end_date && {
                               maxDate: parseISO(props.course.end_date),

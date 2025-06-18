@@ -204,7 +204,7 @@ export default function SelectFields(props: { student?: TStudent }) {
           />
         )}
       />
-      <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
+      <div className="grid !w-full grid-cols-1 gap-5 text-start sm:grid-cols-2">
         <Controller
           name="start"
           control={control}

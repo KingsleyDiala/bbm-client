@@ -15,6 +15,7 @@ export const addUpdateTrainingLessonSchema = z
       .min(1, { message: messages.drivingInstructorIsRequired }),
     start: z.date({ message: messages.startDateAndTimeIsRequired }),
     end: z.date({ message: messages.endDateAndTimeIsRequired }),
+    date: z.date({ message: messages.dateIsRequired }),
     description: z
       .string()
       .max(2000, { message: `${messages.maxLengthExceeded} (2000)` })
