@@ -58,22 +58,19 @@ const DriveView: React.FC<ViewProps> = (props) => {
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
-      const start = new Date(
-        data.date.getFullYear(),
-        data.date.getMonth(),
-        data.date.getDate(),
-        data.start.getHours(),
-        data.start.getMinutes(),
-        data.start.getSeconds()
-      );
-      const end = new Date(
-        data.date.getFullYear(),
-        data.date.getMonth(),
-        data.date.getDate(),
-        data.end.getHours(),
-        data.end.getMinutes(),
-        data.end.getSeconds()
-      );
+      const combineDateAndTime = (date: Date, time: Date): Date => {
+        return new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+          time.getHours(),
+          time.getMinutes(),
+          time.getSeconds()
+        );
+      };
+
+      const start = combineDateAndTime(data.date, data.start);
+      const end = combineDateAndTime(data.date, data.end);
       const payload: CreateDriveAppointment = {
         start: start.toISOString(),
         end: end.toISOString(),
