@@ -138,6 +138,7 @@ export default function FSCalendar() {
             title: appointment.type,
             allDay: false,
             id: appointment.id,
+            product: appointment.product,
             description: `${appointment.type} mit ${
               appointment.student.first_name
             } ${appointment.student.last_name} um ${format(
@@ -224,7 +225,7 @@ export default function FSCalendar() {
               />
             ),
             backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-            size: '4xl',
+            size: '5xl',
             isDismissible: false,
             isKeyboardDismissDisabled: true,
             placement: 'bottom-center',

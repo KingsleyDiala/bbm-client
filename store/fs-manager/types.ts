@@ -14,6 +14,7 @@ import { TTestPlan } from './test-store';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
+import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -172,6 +173,8 @@ export type TTrainingAppointment = {
   vehicle?: TVehicle | null;
   payments: TTrainingPayment[];
   email_invoice: boolean;
+  product_id?: string;
+  product: TPriceListEntryType;
 };
 
 type TVehicle = {
@@ -228,16 +231,6 @@ export type TTaxRate = {
   archived_at?: Date | null;
   deleted_at?: Date | null;
   priceList_items: TPriceListItem[];
-};
-
-export type TPriceListEntryType = {
-  id: string;
-  name: string;
-  description?: string | null;
-  created_at: Date;
-  archived_at?: Date | null;
-  deleted_at?: Date | null;
-  price_list_items: TPriceListItem[];
 };
 
 export enum DrivingAppointmentTypes {

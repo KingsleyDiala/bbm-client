@@ -19,12 +19,13 @@ import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-ap
 import useClassStore from 'store/fs-manager/class-store';
 import { useQuery } from 'react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import { TPriceListEntryType, TTaxRate } from 'store/fs-manager/types';
+import { TTaxRate } from 'store/fs-manager/types';
 import taxRateApi from '@/data/api/fs-manager/static-data/tax-rates-api';
 import axios from 'axios';
 import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
 import cn from '@/utils/class-names';
 import SwitchComponent from '@/components/ui/switch-component';
+import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 
 export default function PriceListItemFormModalView({
   item,

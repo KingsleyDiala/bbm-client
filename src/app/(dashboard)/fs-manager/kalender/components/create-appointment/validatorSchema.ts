@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { messages } from '@/config/messages';
-import { DrivingAppointmentTypes } from 'store/fs-manager/types';
 
 const today = new Date();
 
@@ -20,13 +19,14 @@ const SelectFieldsSchema = z.object({
     .max(new Date(today.getFullYear() + 1, 11, 31), {
       message: 'Datum darf maximal ein Jahr in der Zukunft liegen',
     }),
-  type: z.nativeEnum(DrivingAppointmentTypes, {
+  type: z.string({
     message: messages.driveTypeIsRequired,
   }),
   instructor: z
     .string()
     .min(1, { message: messages.drivingInstructorIsRequired }),
   student: z.string().min(1, { message: messages.studentIsRequired }),
+  class: z.string().min(5, { message: messages.classIsRequired }),
   vehicle: z.string().min(1, { message: messages.vehicleIsRequired }),
   units: z.number().min(1, { message: messages.mustBePositive }),
   email_invoice: z.boolean(),

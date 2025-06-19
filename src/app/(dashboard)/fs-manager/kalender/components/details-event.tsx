@@ -50,7 +50,7 @@ function DetailsEvents({
             appointment={event}
           />
         ),
-        size: '3xl',
+        size: '5xl',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
