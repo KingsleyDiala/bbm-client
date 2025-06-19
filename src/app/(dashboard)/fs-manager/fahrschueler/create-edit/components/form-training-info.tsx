@@ -309,7 +309,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={benefactorOption}
-              label="Kostenträger *"
+              label="Kostenträger"
               name="benefactors"
               onBlur={onBlur}
               value={value}

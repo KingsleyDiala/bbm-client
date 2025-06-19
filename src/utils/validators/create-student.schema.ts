@@ -97,10 +97,7 @@ export const studentFormSchema = z.object({
   payment_methods: z
     .array(z.string({ message: messages.paymentMethodIsRequired }))
     .min(1, { message: messages.paymentMethodIsRequired }),
-  benefactors: z
-    .array(z.string())
-    .min(1, { message: messages.costBearerIsRequired })
-    .optional(),
+  benefactors: z.array(z.string()).optional(),
   instructors: z.array(z.string()).optional(),
   application_date: z.date().min(new Date('1900-01-01')).optional(),
   return_number: z.string().max(20, { message: messages.maxLength }).optional(),
