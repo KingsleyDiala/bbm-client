@@ -2,7 +2,11 @@ import { Controller, useFormContext } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import React from 'react';
-import { DrivingAppointmentTypes, TInstructor } from 'store/fs-manager/types';
+import {
+  DrivingAppointmentTypes,
+  TInstructor,
+  TStudent,
+} from 'store/fs-manager/types';
 import { Input } from '@/components/ui/input';
 import { PiEnvelopeSimple } from 'react-icons/pi';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
@@ -17,6 +21,12 @@ import UserSelectorComponent from '@/components/ui/user-selector-component';
 import { useQuery } from 'react-query';
 import { toast } from 'sonner';
 import { addMinutes, differenceInMinutes } from 'date-fns';
+import {
+  priceListProductData,
+  PriceListProductsCategory,
+} from '@/data/api/helper/fahrschule/finSuite/price-list-products';
+import { getSelectOptions } from '@/utils/format-select-options';
+import { cn } from '@/lib/utils';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -39,6 +49,7 @@ interface SelectFieldsProps {
   end: Date;
   instructorId: string;
   isUpdate: boolean;
+  student?: TStudent;
 }
 export default function FormFields(props: SelectFieldsProps) {
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
@@ -113,6 +124,21 @@ export default function FormFields(props: SelectFieldsProps) {
     },
   });
 
+  // Fetch appointment types/products
+  const appointmentTypeQuery = useQuery('appointment-types', {
+    queryFn: () =>
+      priceListProductData.getAll({
+        categories: [
+          PriceListProductsCategory.PRAXIS,
+          PriceListProductsCategory.SONDERFAHRT,
+          PriceListProductsCategory.VERMISST,
+        ],
+      }),
+    onError: () => {
+      toast.error('Fehler beim Abrufen von Fahrzeugen');
+    },
+  });
+
   const availableVehicles = React.useMemo(() => {
     if (props.start && props.end && selectedUnits && props.instructorId) {
       const options = instructor
@@ -159,11 +185,15 @@ export default function FormFields(props: SelectFieldsProps) {
   }, [instructorStore.instructors]);
 
   const trainingTypeOptions = React.useMemo(() => {
-    return Object.values(DrivingAppointmentTypes).map((type) => ({
-      name: type,
-      value: type,
-    }));
-  }, []);
+    return appointmentTypeQuery.error
+      ? []
+      : !appointmentTypeQuery.data
+      ? []
+      : appointmentTypeQuery.data?.data.map((type) => ({
+          name: type.name,
+          value: type.id,
+        }));
+  }, [appointmentTypeQuery.data]);
 
   React.useEffect(() => {
     const newTime = addMinutes(selectedStart, 45 * selectedUnits);
@@ -175,6 +205,11 @@ export default function FormFields(props: SelectFieldsProps) {
       });
     }
   }, [selectedUnits]);
+
+  const classOption = React.useMemo(() => {
+    if (!props.student) return [];
+    return getSelectOptions(props.student?.classes, 'name', 'id', 'category');
+  }, [props.student]);
 
   return (
     <div className="grid !w-full grid-cols-2 gap-5 text-start">
@@ -237,6 +272,7 @@ export default function FormFields(props: SelectFieldsProps) {
               onBlur={onBlur}
               options={trainingTypeOptions}
               value={value}
+              isLoading={appointmentTypeQuery.isLoading}
               onChange={onChange}
               label="Fahrt *"
               selectedKeys={[value]}
@@ -261,9 +297,7 @@ export default function FormFields(props: SelectFieldsProps) {
               disabledKeys={unavailableVehicle}
               selectedKeys={[value]}
               value={value}
-              onChange={(e) => {
-                onChange(e);
-              }}
+              onChange={onChange}
               label="Fahrzeug *"
               errorMessage={errors?.vehicle?.message as string}
             />
@@ -271,7 +305,7 @@ export default function FormFields(props: SelectFieldsProps) {
         }}
       />
       {/* Student */}
-      <div className="col-span-full">
+      <div className={cn('col-span-full')}>
         <Controller
           name="student"
           control={control}
@@ -290,6 +324,33 @@ export default function FormFields(props: SelectFieldsProps) {
           }}
         />
       </div>
+
+      {/* Class should render only if student is assigned multiple classes */}
+      {props.student && props.student.classes.length > 1 && (
+        <div className={cn('col-span-full')}>
+          <Controller
+            name="class"
+            control={control}
+            render={({ field: { onChange, value, onBlur } }) => {
+              return (
+                <SelectDropdown
+                  returnType="string"
+                  name="class"
+                  onBlur={onBlur}
+                  options={classOption}
+                  selectedKeys={[value]}
+                  value={value}
+                  onChange={onChange}
+                  label="Klassen *"
+                  placeholder="Eine Klasse auswählen"
+                  errorMessage={errors?.class?.message as string}
+                />
+              );
+            }}
+          />
+        </div>
+      )}
+
       <Controller
         name="start"
         control={control}

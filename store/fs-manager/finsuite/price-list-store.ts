@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { TPriceListEntryType, TStudent, TTaxRate } from '../types';
+import { TStudent, TTaxRate } from '../types';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 
 interface PriceListStoreState {
   priceLists: TPriceList[];

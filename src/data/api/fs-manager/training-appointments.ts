@@ -24,7 +24,7 @@ export type TrainingAppointmentApiBody = {
 };
 
 export type CreateDriveAppointment = {
-  type: DrivingAppointmentTypes; // Appointment type (e.g., DrivingAppointmentType enum)
+  type: string; // Appointment type (e.g., DrivingAppointmentType enum)
   start: string; // Date format
   price?: number; // Optional: Price in decimal format
   instructor: string; // Optional: Instructor ID
