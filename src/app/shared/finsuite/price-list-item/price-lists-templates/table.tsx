@@ -33,8 +33,8 @@ const PriceListTable = ({ className }: { className?: string }) => {
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
 
-    // Refetch every minute seconds to keep data fresh while focused
-    refetchInterval: 2 * 60 * 1000,
+    // Refetch every 10 minute seconds to keep data fresh while focused
+    cacheTime: 1000 * 60 * 10,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
 
@@ -133,7 +133,6 @@ const PriceListTable = ({ className }: { className?: string }) => {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
   } = useTable(priceLists, pageSize, applyFilters);
@@ -197,20 +196,15 @@ const PriceListTable = ({ className }: { className?: string }) => {
           onChange: (page: number) => handlePaginate(page),
         }}
         tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              ids.forEach((id) => onArchive(id));
-            }}
-          >
+          <TableFooter checkedItems={selectedRowKeys}>
             <Button
               size="sm"
+              disabled
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
-              Herunterladen {selectedRowKeys.length}
-              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'}
+              {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? ' Dateien' : ' Datei'} herunterladen
             </Button>
           </TableFooter>
         }

@@ -14,6 +14,15 @@ type ExportButtonProps = {
   className?: string;
   variant?: 'text' | 'outline' | 'solid' | 'flat' | undefined;
   disabled?: boolean;
+  color?:
+    | 'DEFAULT'
+    | 'primary'
+    | 'secondary'
+    | 'danger'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | undefined;
 };
 
 export default function ExportButton({
@@ -23,6 +32,7 @@ export default function ExportButton({
   className,
   variant = 'outline',
   disabled,
+  color = 'DEFAULT',
 }: ExportButtonProps) {
   const { openModal, closeModal } = useModal();
 
@@ -52,12 +62,9 @@ export default function ExportButton({
     <Button
       disabled={disabled}
       variant={variant}
+      color={color}
       onClick={openConfirmation}
-      className={cn(
-        'w-full @lg:w-auto',
-        !disabled && 'hover:!border-primary hover:text-primary',
-        className
-      )}
+      className={cn(className)}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
       Exportieren

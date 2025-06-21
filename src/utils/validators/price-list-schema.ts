@@ -44,22 +44,17 @@ export const addPriceListItemSchema = z.object({
     .optional(),
 
   price_list_id: z
-    .number()
-    .int({ message: messages.invalidNumber })
-    .positive({ message: messages.mustBePositive }),
+    .string({ message: messages.priceListIsRequired })
+    .min(1, { message: messages.priceListIsRequired }),
 
   tax_rate_id: z
-    .number()
-    .int({ message: messages.invalidNumber })
-    .positive({ message: messages.mustBePositive }),
+    .string({ message: messages.taxIsRequired })
+    .min(1, { message: messages.taxIsRequired }),
 
-  entry_type_id: z
-    .number({
-      invalid_type_error: messages.required,
-      required_error: messages.required,
-    })
-    .int({ message: messages.invalidNumber })
-    .positive({ message: messages.mustBePositive }),
+  entry_type_id: z.string({
+    invalid_type_error: messages.required,
+    required_error: messages.required,
+  }),
 
   class_id: z.string().min(1, { message: messages.classIsRequired }),
   print_contract: z.boolean().optional(),

@@ -31,13 +31,13 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const priceListItems = useQuery('price-list-items', {
     queryFn: () => priceListItemApi.getAll(),
     // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
+    retry: 1,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
 
     // Refetch every minute seconds to keep data fresh while focused
-    refetchInterval: 2 * 60 * 1000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
+    cacheTime: 1000 * 60 * 10,
 
     // Callbacks for success, error, and settled states
     onSuccess: (data) => store.setPriceListItems(data.data),
@@ -302,12 +302,13 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
             }}
           >
             <Button
+              disabled
               size="sm"
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
-              Herunterladen {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'}
+              {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'} Herunterladen
             </Button>
           </TableFooter>
         }
