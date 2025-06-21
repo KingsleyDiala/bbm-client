@@ -49,7 +49,7 @@ export const addPriceListItemSchema = z.object({
 
   tax_rate_id: z
     .string({ message: messages.taxIsRequired })
-    .min(3, { message: messages.taxIsRequired }),
+    .min(1, { message: messages.taxIsRequired }),
 
   entry_type_id: z.string({
     invalid_type_error: messages.required,
