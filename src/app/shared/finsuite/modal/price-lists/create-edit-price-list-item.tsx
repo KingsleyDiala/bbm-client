@@ -288,7 +288,7 @@ export function PriceListForm({
   const disabledEntryTypes = React.useMemo(() => {
     if (!priceListItems || !entryTypeOptions) return [];
     // Get the currently selected class_id from the form values
-    const selectedClassId = control._formValues?.class_id;
+    const selectedClassId = watch('class_id');
     if (!selectedClassId) return [];
     // Find all entry_type_ids in priceListItems that have the selected class_id
     return (
