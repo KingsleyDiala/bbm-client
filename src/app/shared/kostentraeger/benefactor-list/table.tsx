@@ -104,14 +104,14 @@ export default function CourseTable() {
       }
 
       // Filter by paid, including negative numbers and ranges spanning negative to positive
-      if (filters.paid?.value.length === 2 && item.paid) {
+      if (filters.paid?.value.length === 2 && item.to_pay) {
         const [start, end] = filters.paid.value;
         if (start && end) {
           // Ensure both start and end are defined
           if (
-            Number.parseFloat(item.paid.toString()) <
+            Number.parseFloat(item.to_pay.toString()) <
               Number.parseFloat(start.toString()) ||
-            Number.parseFloat(item.paid.toString()) >
+            Number.parseFloat(item.to_pay.toString()) >
               Number.parseFloat(end.toString())
           ) {
             return false; // Exclude items outside the specified range
