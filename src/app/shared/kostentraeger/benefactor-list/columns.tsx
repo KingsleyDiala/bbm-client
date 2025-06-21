@@ -32,7 +32,7 @@ function getStatusBadge(status: string) {
   }
 }
 
-function getBalanceBadge(value: string) {
+function getBalanceBadge(value: string, withoutColor?: boolean) {
   // Round the amount to 2 decimal places
   const amount: any = parseFloat(value).toFixed(2);
 
@@ -40,19 +40,32 @@ function getBalanceBadge(value: string) {
     case 'plus':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-green-dark">€ {amount}</Text>
+          <Text
+            className={cn(
+              'ms-2 font-medium',
+              !withoutColor && 'text-green-dark'
+            )}
+          >
+            € {amount}
+          </Text>
         </div>
       );
     case 'overdue':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-red-dark">€ {amount}</Text>
+          <Text
+            className={cn('ms-2 font-medium', !withoutColor && 'text-red-dark')}
+          >
+            € {amount}
+          </Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-gray-700">€ {amount}</Text>
+          <Text className={cn('ms-2 font-medium text-gray-700')}>
+            € {amount}
+          </Text>
         </div>
       );
   }
@@ -163,25 +176,25 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title="Zu zahlen" sortable />,
+    dataIndex: 'to_pay',
+    onHeaderCell: () => onHeaderCellClick('to_pay'),
+    key: 'to_pay',
+    width: 120,
+    render: (value: string, row: TBenefactor) => (
+      <div className={cn({ 'opacity-40': !!row.archived_at })}>
+        {getBalanceBadge(value, true)}
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title="Gezahlt" sortable />,
     dataIndex: 'total',
     onHeaderCell: () => onHeaderCellClick('total'),
     key: 'total',
     width: 120,
     render: (value: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>
-        {getBalanceBadge(value)}
-      </div>
-    ),
-  },
-  {
-    title: <HeaderCell title="Gezahlt" sortable />,
-    dataIndex: 'paid',
-    onHeaderCell: () => onHeaderCellClick('paid'),
-    key: 'paid',
-    width: 120,
-    render: (value: string, row: TBenefactor) => (
-      <div className={cn({ 'opacity-40': !!row.archived_at })}>
-        {getBalanceBadge(value)}
+        {getBalanceBadge(value, true)}
       </div>
     ),
   },
