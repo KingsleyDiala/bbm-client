@@ -188,9 +188,9 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title="Gezahlt" sortable />,
-    dataIndex: 'to_pay',
-    onHeaderCell: () => onHeaderCellClick('to_pay'),
-    key: 'to_pay',
+    dataIndex: 'total',
+    onHeaderCell: () => onHeaderCellClick('total'),
+    key: 'total',
     width: 120,
     render: (value: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>

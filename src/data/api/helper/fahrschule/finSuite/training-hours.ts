@@ -1,6 +1,7 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TClass } from '../class';
+import { TPriceListEntryType } from './price-list-products';
 
 const api = new ApiCore();
 
@@ -64,6 +65,8 @@ export interface TTrainingHour {
   class_id: string;
   class: TClass;
   type: string;
+  product_id: string;
+  product: TPriceListEntryType;
   mandatory_hours: number;
   created_at: string;
   deleted_at: string | null;

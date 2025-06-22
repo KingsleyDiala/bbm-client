@@ -24,7 +24,6 @@ const falseSchema = z.object({
   type: z
     .string({ required_error: messages.driveTypeIsRequired })
     .min(1, { message: messages.driveTypeIsRequired })
-    .max(25, { message: messages.maxLength })
     .transform((val) => val.trim()),
   class_id: z
     .string({ required_error: messages.classIsRequired })

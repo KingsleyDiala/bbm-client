@@ -1,6 +1,5 @@
 'use client';
 
-import { toast as sonner } from 'sonner';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { Title } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -14,10 +13,6 @@ import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-ho
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import useClassStore from 'store/fs-manager/class-store';
 import trainingHoursApi from '@/data/api/fs-manager/finSuite/training-details';
-import {
-  DrivingAppointmentTypes,
-  TrainingTestAppointmentTypes,
-} from 'store/fs-manager/types';
 import QuantityInput from '@/components/ui/quantity-input';
 import {
   addUpdateTrainingHourSchema,
@@ -25,7 +20,11 @@ import {
 } from '@/utils/validators/create-update-training-hours.schema.';
 import toast from 'react-hot-toast';
 import compareObjects from '@/utils/compare-objects';
-import { isAxiosError } from 'axios';
+import axios, { isAxiosError } from 'axios';
+import { useQuery } from 'react-query';
+import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
+import { useModal } from '../../modal-views/use-modal';
+import AlertComponent from '@/components/alert';
 
 export default function TrainingHoursFormModalView(props: {
   trainingHour?: TTrainingHour;
@@ -34,10 +33,11 @@ export default function TrainingHoursFormModalView(props: {
   const store = useTrainingHoursStore();
   const router = useRouter();
   const pathname = usePathname();
+  const { openModal, closeModal } = useModal();
 
   const defaultValues = {
     duplicate_class_details: false,
-    type: props.trainingHour?.type ?? undefined,
+    type: props.trainingHour?.product?.id ?? undefined,
     class_id: props.trainingHour?.class_id ?? undefined,
     mandatory_hours: props.trainingHour?.mandatory_hours ?? 0,
     duplicate_class_id: undefined,
@@ -84,16 +84,68 @@ export default function TrainingHoursFormModalView(props: {
       }
     } catch (error: any) {
       if (isAxiosError(error)) {
-        sonner.warning('Achtung!', {
-          description: error.response?.data.message,
-          closeButton: true,
-        });
+        if (error.status === 400) {
+          openModal({
+            view: (
+              <AlertComponent
+                title="Ungültige Eingabe"
+                description={
+                  error.response?.data?.message ||
+                  error.response?.data?.msg ||
+                  'Ungültige Eingabe. Bitte überprüfe deine Angaben.'
+                }
+                cancelButton={{
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                  color: 'primary',
+                  variant: 'solid',
+                }}
+              />
+            ),
+          });
+        } else if (error.status === 409) {
+          openModal({
+            view: (
+              <AlertComponent
+                title="Doppelter Eintrag"
+                description={
+                  error.response?.data?.message ||
+                  error.response?.data?.msg ||
+                  'Ein Eintrag mit diesen Daten existiert bereits.'
+                }
+                cancelButton={{
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                  color: 'primary',
+                  variant: 'solid',
+                }}
+              />
+            ),
+          });
+        } else {
+          openModal({
+            view: (
+              <AlertComponent
+                title="Unbekannter Fehler"
+                description={
+                  error.response?.data?.message ||
+                  error.response?.data?.msg ||
+                  'Fehler beim Speichern von Daten. Versuch es erneut oder kontaktiere den Support.'
+                }
+                cancelButton={{
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                  color: 'primary',
+                  variant: 'solid',
+                }}
+              />
+            ),
+          });
+        }
       } else {
-        sonner.error('Nicht erfolgreich', {
-          description:
-            'Fehler beim Speichern von Daten. Versuch es erneut oder kontaktiere den Support.',
-          closeButton: true,
-        });
+        toast.error(
+          'Fehler beim Speichern von Daten. Versuch es erneut oder kontaktiere den Support.'
+        );
       }
     }
   };
@@ -174,6 +226,29 @@ export function TrainingHoursForm({
   watch,
 }: any) {
   const store = useClassStore();
+
+  // Fetch entry types/products
+  const entryTypesQuery = useQuery(
+    'fetch-all-entry-types',
+    priceListEntryTypeApi.getAll,
+    {
+      onError: (error) => {
+        if (axios.isAxiosError(error)) {
+          toast.error(
+            error.response?.data?.message ||
+              error.response?.data?.msg ||
+              error.message
+          );
+        } else toast.error('Fehler beim Abrufen der Einträge');
+      },
+      cacheTime: 1000 * 60 * 10,
+      refetchOnWindowFocus: true,
+      // Retry failed requests up to 3 times with exponential delay
+      retry: 1,
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
+    }
+  );
+
   const options = store.classes
     .filter((x) => x.training_details.length && x.is_active)
     .map((item) => ({
@@ -190,16 +265,13 @@ export function TrainingHoursForm({
       name: item.name,
     }));
 
-  const trainingTypeOption = Object.values({
-    ...DrivingAppointmentTypes,
-    Theorie: TrainingTestAppointmentTypes.Theory,
-  }).map((x) => {
-    return {
-      value: x,
-      name: x,
-      label: x,
-    };
-  });
+  const productOptions = entryTypesQuery.data?.data
+    ? entryTypesQuery.data.data?.map((entry) => ({
+        value: entry.id,
+        name: entry.name,
+        label: entry.description,
+      }))
+    : [];
 
   return (
     <div className="flex flex-col gap-5 text-gray-700">
@@ -262,20 +334,22 @@ export function TrainingHoursForm({
         <Controller
           control={control}
           name="type"
-          render={({ field: { onChange, value, onBlur } }) => (
-            <Select
-              name="type"
-              label="Ausbildungsart *"
-              placeholder="Ausbildungsart auswählen"
-              options={trainingTypeOption}
-              onChange={onChange}
-              value={value}
-              errorMessage={errors?.type?.message as string}
-              returnType="string"
-              selectedKeys={value}
-              onBlur={onBlur}
-            />
-          )}
+          render={({ field: { onChange, value, onBlur } }) => {
+            return (
+              <Select
+                name="type"
+                label="Ausbildungsart *"
+                placeholder="Ausbildungsart auswählen"
+                options={productOptions}
+                onChange={onChange}
+                value={value}
+                errorMessage={errors?.type?.message as string}
+                returnType="string"
+                selectedKeys={value}
+                onBlur={onBlur}
+              />
+            );
+          }}
         />
       )}
       <div className="grid grid-cols-2 gap-3">
