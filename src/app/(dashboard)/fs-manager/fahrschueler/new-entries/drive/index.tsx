@@ -48,7 +48,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
     defaultValues: {
       start: undefined,
       end: undefined,
-      type: undefined,
+      product_id: undefined,
       instructor: undefined,
       vehicle: undefined,
       email_invoice: true,
@@ -74,7 +74,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
       const payload: CreateDriveAppointment = {
         start: start.toISOString(),
         end: end.toISOString(),
-        type: data.type,
+        product_id: data.product_id,
         units: data.units,
         vehicle: data.vehicle,
         instructor: data.instructor,

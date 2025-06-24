@@ -19,7 +19,7 @@ const SelectFieldsSchema = z.object({
     .max(new Date(today.getFullYear() + 1, 11, 31), {
       message: 'Datum darf maximal ein Jahr in der Zukunft liegen',
     }),
-  type: z.string({
+  product_id: z.string({
     message: messages.driveTypeIsRequired,
   }),
   instructor: z

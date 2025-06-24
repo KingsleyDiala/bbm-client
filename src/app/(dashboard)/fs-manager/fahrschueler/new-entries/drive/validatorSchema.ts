@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { messages } from '@/config/messages';
-import { DrivingAppointmentTypes } from 'store/fs-manager/types';
 import { differenceInMilliseconds, isAfter, isBefore } from 'date-fns';
 
 const SelectFieldsSchema = z
@@ -14,9 +13,7 @@ const SelectFieldsSchema = z
     date: z.date({
       message: messages.dateIsRequired,
     }),
-    type: z.nativeEnum(DrivingAppointmentTypes, {
-      message: messages.invalidValue,
-    }),
+    product_id: z.string().min(1, { message: messages.driveTypeIsRequired }),
     instructor: z
       .string({
         invalid_type_error: messages.drivingInstructorIsRequired,

@@ -328,7 +328,7 @@ export default function SelectFields(props: { student?: TStudent }) {
       />
 
       <Controller
-        name="type"
+        name="product_id"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
@@ -336,13 +336,13 @@ export default function SelectFields(props: { student?: TStudent }) {
               returnType="string"
               onBlur={onBlur}
               isDisabled={areOtherFieldsDisabled}
-              name="type"
+              name="product_id"
               options={trainingTypeOptions}
               value={value}
               onChange={onChange}
               label="Fahrt *"
               selectedKeys={value}
-              errorMessage={errors?.type?.message as string}
+              errorMessage={errors?.product_id?.message as string}
             />
           );
         }}
