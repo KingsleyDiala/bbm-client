@@ -24,7 +24,6 @@ import {
 import cn from '@/utils/class-names';
 import { useQuery } from 'react-query';
 import studentApi from '@/data/api/fs-manager/students-api';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import { TTrainingAppointment } from 'store/fs-manager/types';
 import { de } from 'date-fns/locale';
 import { CalendarEvent } from '@/types';
@@ -32,7 +31,6 @@ import compareObjects from '@/utils/compare-objects';
 import { cleanObject } from '@/utils/clean-object';
 import { toast as sonner } from 'sonner';
 import useEventCalendar from '@/hooks/use-event-calendar';
-import { PriceListProductsCategory } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 
@@ -48,7 +46,6 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     'instructor_events',
     props.selectedInstructor,
   ]);
-  const { showDialog } = useAlertDialog();
   const { updateEvent, createEvent } = useEventCalendar();
   const { openModal, closeModal } = useModal();
 
@@ -65,7 +62,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const defaultValues = {
     end: end,
     start: props.startDate,
-    type: props.appointment?.product?.id ?? undefined,
+    product_id: props.appointment?.product?.id ?? undefined,
     instructor: props.selectedInstructor,
     vehicle: props.appointment?.vehicle_id
       ? props.appointment.vehicle_id
@@ -128,7 +125,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         const payload = {
           start: data.start,
           end: data.end,
-          type: data.type as PriceListProductsCategory,
+          product_id: data.product_id,
           vehicle: data.vehicle,
           instructor: data.instructor,
           units: data.units,
@@ -221,26 +218,54 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
           const appointment: TTrainingAppointment = error.response?.data;
-          showDialog({
-            title: 'Terminüberschneidung',
-            action: {
-              text: 'Schließen',
-              onClick: () => null,
-            },
-            description: `Der Termin überschneidet sich mit einem anderen Termin: ${
-              appointment.type
-            } der für den ${format(parseISO(appointment.start), 'd.MM.yyyy', {
-              locale: de,
-            })} von ${format(parseISO(appointment.start), 'HH:mm', {
-              locale: de,
-            })} bis ${format(parseISO(appointment.end), 'HH:mm', {
-              locale: de,
-            })} Uhr angesetzt ist. Wähle einen anderen Termin.`,
+          openModal({
+            view: (
+              <AlertComponent
+                description={`Der Termin überschneidet sich mit einem anderen Termin: ${
+                  appointment.type
+                } der für den ${format(
+                  parseISO(appointment.start),
+                  'd.MM.yyyy',
+                  {
+                    locale: de,
+                  }
+                )} von ${format(parseISO(appointment.start), 'HH:mm', {
+                  locale: de,
+                })} bis ${format(parseISO(appointment.end), 'HH:mm', {
+                  locale: de,
+                })} Uhr angesetzt ist. Wähle einen anderen Termin.`}
+                title="Terminüberschneidung"
+                cancelButton={{
+                  variant: 'solid',
+                  color: 'primary',
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                }}
+              />
+            ),
           });
-        } else {
-          toast.error(
-            'Problem bei der Terminaktualisierung. Erneut versuchen.'
-          );
+        }
+        // Error with request
+        else if (isAxiosError(error) && error.status === 400) {
+          const message = error.response?.data.message;
+          openModal({
+            view: (
+              <AlertComponent
+                description={message}
+                title="Unzulässige Anfrage"
+                cancelButton={{
+                  variant: 'solid',
+                  color: 'primary',
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                }}
+              />
+            ),
+          });
+        }
+        // Fallback
+        else {
+          toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
         }
       }
     } else {
@@ -251,7 +276,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         const payload: CreateDriveAppointment = {
           start: data.start.toISOString(),
           end: data.end.toISOString(),
-          type: data.type,
+          product_id: data.product_id,
           vehicle: data.vehicle,
           instructor: data.instructor,
           units: data.units,

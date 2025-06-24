@@ -262,13 +262,13 @@ export default function FormFields(props: SelectFieldsProps) {
       )}
 
       <Controller
-        name="type"
+        name="product_id"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
               returnType="string"
-              name="type"
+              name="product_id"
               onBlur={onBlur}
               options={trainingTypeOptions}
               value={value}
@@ -276,7 +276,7 @@ export default function FormFields(props: SelectFieldsProps) {
               onChange={onChange}
               label="Fahrt *"
               selectedKeys={[value]}
-              errorMessage={errors?.type?.message as string}
+              errorMessage={errors?.product_id?.message as string}
             />
           );
         }}
