@@ -122,6 +122,10 @@ export default function FormFields(props: SelectFieldsProps) {
     onError: () => {
       toast.error('Fehler beim Abrufen von Fahrzeugen');
     },
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
+    cacheTime: 10 * 1000 * 60,
   });
 
   // Fetch appointment types/products
@@ -135,8 +139,12 @@ export default function FormFields(props: SelectFieldsProps) {
         ],
       }),
     onError: () => {
-      toast.error('Fehler beim Abrufen von Fahrzeugen');
+      toast.error('Fehler beim Laden von Termintypen');
     },
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
+    cacheTime: 10 * 1000 * 60,
   });
 
   const availableVehicles = React.useMemo(() => {

@@ -22,10 +22,10 @@ import SimpleBar from 'simplebar-react';
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import cn from '@/utils/class-names';
-import { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
-import { format, parseISO } from 'date-fns';
-import { de } from 'date-fns/locale';
-import { toast as sonner } from 'sonner';
+import { TStudent } from 'store/fs-manager/types';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import AlertComponent from '@/components/alert';
+import { isPast } from 'date-fns';
 
 interface ViewProps {
   closeModal?: VoidFunction;
@@ -35,6 +35,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const params = useParams();
   const navigate = useRouter();
+  const { openModal, closeModal } = useModal();
   const refetchAppointments = useInvalidateQuery(['students']);
   const studentStore = useStudentStore();
   const id = props.student?.id ?? params?.id?.[0];
@@ -51,6 +52,11 @@ const DriveView: React.FC<ViewProps> = (props) => {
       product_id: undefined,
       instructor: undefined,
       vehicle: undefined,
+      class: student?.classes
+        ? student?.classes.length > 1
+          ? ''
+          : student?.classes[0].id
+        : '',
       email_invoice: true,
       date: new Date(),
     },
@@ -71,6 +77,17 @@ const DriveView: React.FC<ViewProps> = (props) => {
 
       const start = combineDateAndTime(data.date, data.start);
       const end = combineDateAndTime(data.date, data.end);
+
+      // Validate intervals
+      if (isPast(start)) {
+        return methods.setError(
+          'start',
+          {
+            message: 'Start muss in der Zukunft liegen.',
+          },
+          { shouldFocus: true }
+        );
+      }
       const payload: CreateDriveAppointment = {
         start: start.toISOString(),
         end: end.toISOString(),
@@ -96,24 +113,47 @@ const DriveView: React.FC<ViewProps> = (props) => {
       navigate.push(routes.fsManager.fahrschueler.details(id));
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
-        const appointment: TTrainingAppointment = error.response?.data;
-        sonner.warning('Terminüberschneidung', {
-          description: `Der Termin überschneidet sich mit einem anderen Termin: ${
-            appointment.type
-          } der für den ${format(parseISO(appointment.start), 'd.MM.yyyy', {
-            locale: de,
-          })} von ${format(parseISO(appointment.start), 'HH:mm', {
-            locale: de,
-          })} bis ${format(parseISO(appointment.end), 'HH:mm', {
-            locale: de,
-          })} Uhr angesetzt ist. Wähle einen anderen Termin.`,
-          closeButton: true,
+        const message =
+          error.response?.data.message ||
+          'Es gibt einen Termin-Konflikt. Bitte wähle einen anderen Zeitraum.';
+        openModal({
+          view: (
+            <AlertComponent
+              description={message}
+              title="Terminüberschneidung/Konflikt"
+              cancelButton={{
+                variant: 'solid',
+                color: 'primary',
+                onClick: () => closeModal(),
+                label: 'Schließen',
+              }}
+            />
+          ),
         });
-      } else {
-        sonner.error('Terminbuchung-Fehler', {
-          description: 'Problem bei der Terminbuchung. Erneut versuchen.',
-          closeButton: true,
+      }
+      // Error with request
+      else if (isAxiosError(error) && error.status === 400) {
+        const message =
+          error.response?.data.message ||
+          'Da ist was schiefgelaufen. Schau dir deine Eingaben nochmal an und probier’s nochmal.';
+        openModal({
+          view: (
+            <AlertComponent
+              description={message}
+              title="Unzulässige Anfrage"
+              cancelButton={{
+                variant: 'solid',
+                color: 'primary',
+                onClick: () => closeModal(),
+                label: 'Schließen',
+              }}
+            />
+          ),
         });
+      }
+      // Fallback
+      else {
+        toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
       }
     }
   };

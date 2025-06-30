@@ -17,6 +17,7 @@ type ModalTypes = {
   scrollBehavior?: 'normal' | 'inside' | 'outside' | undefined;
   header?: JSX.Element;
   footer?: JSX.Element;
+  noPadding?: boolean;
   size?:
     | 'lg'
     | 'sm'
@@ -75,6 +76,7 @@ export function useCustomModal() {
     header,
     footer,
     scrollBehavior = 'normal',
+    noPadding,
   }: ModalTypes) => {
     setState({
       ...state,
@@ -93,6 +95,7 @@ export function useCustomModal() {
       header,
       footer,
       scrollBehavior,
+      noPadding,
     });
   };
 

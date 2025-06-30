@@ -28,6 +28,7 @@ const SelectFieldsSchema = z
       .min(1, { message: messages.vehicleIsRequired }),
     units: z.number().optional(),
     email_invoice: z.boolean(),
+    class: z.string().min(5, { message: messages.classIsRequired }),
   })
   .refine(
     (data) => {

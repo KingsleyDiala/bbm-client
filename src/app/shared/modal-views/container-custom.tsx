@@ -30,6 +30,7 @@ export default function CustomGlobalModal() {
     header,
     footer,
     scrollBehavior,
+    noPadding,
   } = useCustomModal();
   const pathname = usePathname();
   useEffect(() => {
@@ -60,7 +61,10 @@ export default function CustomGlobalModal() {
           backdrop: ' dark:bg-[#292f46]/50 dark:backdrop-opacity-40',
         }),
       }}
-      className={cn('border-1 dark:border-gray-200 dark:bg-gray-50', className)}
+      className={cn(
+        'border-1 p-0 dark:border-gray-200 dark:bg-gray-50',
+        className
+      )}
       motionProps={{
         variants: {
           enter: {
@@ -83,15 +87,13 @@ export default function CustomGlobalModal() {
       }}
     >
       {header && footer ? (
-        <>
-          <ModalContent>
-            <ModalHeader>{header}</ModalHeader>
-            <ModalBody>{view}</ModalBody>
-            <ModalFooter>{footer}</ModalFooter>
-          </ModalContent>
-        </>
+        <ModalContent className={cn(!noPadding && 'p-6')}>
+          <ModalHeader>{header}</ModalHeader>
+          <ModalBody>{view}</ModalBody>
+          <ModalFooter>{footer}</ModalFooter>
+        </ModalContent>
       ) : (
-        <ModalContent className="p-6">{view}</ModalContent>
+        <ModalContent className={cn(!noPadding && 'p-6')}>{view}</ModalContent>
       )}
     </Modal>
   );
