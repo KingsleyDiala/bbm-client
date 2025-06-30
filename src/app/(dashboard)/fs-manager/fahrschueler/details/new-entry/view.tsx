@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useAddQuery } from '@/hooks/use-add-query';
 import React from 'react';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import DriveView from '../../new-entries/drive';
 import { TStudent } from 'store/fs-manager/types';
 import ExamView from '../../new-entries/exams';
@@ -22,16 +21,15 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   React.useEffect(() => {}, []);
   const safeBack = useSafeBack();
   const { addQuery } = useAddQuery();
-  const { openModal, closeModal } = useModal();
-  const { openModal: openCustomModal, closeModal: closeCustomModal } =
-    useCustomModal();
+  const { openModal, closeModal } = useCustomModal();
   const theme = useTheme();
 
   const openDrive = () => {
     closeModal();
     openModal({
       view: <DriveView student={props.student} closeModal={closeModal} />,
-      customSize: '1000px',
+      className: 'max-w-[1000px] dark:bg-gray-50',
+      noPadding: true,
     });
   };
 
@@ -39,19 +37,17 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     closeModal();
     openModal({
       view: <ExamView student={props.student} closeModal={closeModal} />,
-      customSize: '900px',
+      className: 'max-w-[900px] dark:bg-gray-50',
+      noPadding: true,
     });
   };
 
   const openTheoryClasses = () => {
     closeModal();
     props.closeModal ? props.closeModal() : safeBack();
-    openCustomModal({
+    openModal({
       view: (
-        <AddToTheoryClassView
-          student={props.student}
-          closeModal={closeCustomModal}
-        />
+        <AddToTheoryClassView student={props.student} closeModal={closeModal} />
       ),
       backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       className: 'max-w-[1300px] dark:bg-gray-50',
@@ -60,10 +56,8 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
 
   const openPayment = () => {
     closeModal();
-    openCustomModal({
-      view: (
-        <PaymentView student={props.student} closeModal={closeCustomModal} />
-      ),
+    openModal({
+      view: <PaymentView student={props.student} closeModal={closeModal} />,
       backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       className: 'max-w-[800px] dark:bg-gray-50',
     });

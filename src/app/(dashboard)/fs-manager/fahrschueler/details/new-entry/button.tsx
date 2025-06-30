@@ -4,7 +4,6 @@ import { PiPlusBold } from 'react-icons/pi';
 import { useAddQuery } from '@/hooks/use-add-query';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { TStudent } from 'store/fs-manager/types';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import NewStudentEntryView from './view';
 import DriveView from '../../new-entries/drive';
 import ExamView from '../../new-entries/exams';
@@ -22,57 +21,69 @@ interface RoleCardProps {
 
 export default function NewRecord(props: RoleCardProps) {
   const { addQuery } = useAddQuery();
-  const { openModal, closeModal } = useModal();
-  const { openModal: openCustomModal, closeModal: closeCustomModal } =
-    useCustomModal();
+  const { openModal, closeModal } = useCustomModal();
 
   const openNewStudentEntryView = () => {
-    openModal({
-      view: (
-        <NewStudentEntryView closeModal={closeModal} student={props.student} />
-      ),
-      customSize: '700px',
-    });
+    closeModal();
+    setTimeout(() => {
+      openModal({
+        view: (
+          <NewStudentEntryView
+            closeModal={closeModal}
+            student={props.student}
+          />
+        ),
+        className: 'max-w-[700px]',
+        noPadding: true,
+      });
+    }, 200);
   };
 
   const openDrive = () => {
     closeModal();
-    openModal({
-      view: <DriveView student={props.student} closeModal={closeModal} />,
-      customSize: '1000px',
-    });
+    setTimeout(() => {
+      openModal({
+        view: <DriveView student={props.student} closeModal={closeModal} />,
+        className: 'max-w-[1000px]',
+        noPadding: true,
+      });
+    }, 200);
   };
 
   const openExam = () => {
     closeModal();
-    openModal({
-      view: <ExamView student={props.student} closeModal={closeModal} />,
-      customSize: '900px',
-    });
+    setTimeout(() => {
+      openModal({
+        view: <ExamView student={props.student} closeModal={closeModal} />,
+        className: 'max-w-[900px]',
+        noPadding: true,
+      });
+    }, 200);
   };
 
   const openPayment = () => {
     closeModal();
-    openCustomModal({
-      view: (
-        <PaymentView student={props.student} closeModal={closeCustomModal} />
-      ),
-      backdrop: 'blur',
-      className: 'max-w-[800px] dark:bg-gray-50',
-    });
+    setTimeout(() => {
+      openModal({
+        view: <PaymentView student={props.student} closeModal={closeModal} />,
+        className: 'max-w-[800px] dark:bg-gray-50',
+      });
+    }, 200);
   };
 
   const openTheoryClasses = () => {
     closeModal();
-    openCustomModal({
-      view: (
-        <AddToTheoryClassView
-          student={props.student}
-          closeModal={closeCustomModal}
-        />
-      ),
-      className: 'max-w-[1300px] dark:bg-gray-50',
-    });
+    setTimeout(() => {
+      openModal({
+        view: (
+          <AddToTheoryClassView
+            student={props.student}
+            closeModal={closeModal}
+          />
+        ),
+        className: 'max-w-[1300px] dark:bg-gray-50',
+      });
+    }, 200);
   };
 
   return (
