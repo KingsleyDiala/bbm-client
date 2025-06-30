@@ -7,12 +7,12 @@ import { TStudent } from 'store/fs-manager/types';
 import NewStudentEntryView from './view';
 import DriveView from '../../new-entries/drive';
 import ExamView from '../../new-entries/exams';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import PaymentView from '../../new-entries/payment';
 import AddToTheoryClassView from '../../new-entries/theory-class';
 import { IoCalendarNumberOutline, IoCalendarOutline } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
+import { usePromiseModal } from '@/hooks/use-promise-modal';
 
 interface RoleCardProps {
   className?: string;
@@ -21,69 +21,48 @@ interface RoleCardProps {
 
 export default function NewRecord(props: RoleCardProps) {
   const { addQuery } = useAddQuery();
-  const { openModal, closeModal } = useCustomModal();
+  const { openModalPromise, closeModal } = usePromiseModal();
 
   const openNewStudentEntryView = () => {
-    closeModal();
-    setTimeout(() => {
-      openModal({
-        view: (
-          <NewStudentEntryView
-            closeModal={closeModal}
-            student={props.student}
-          />
-        ),
-        className: 'max-w-[700px]',
-        noPadding: true,
-      });
-    }, 200);
+    openModalPromise({
+      view: (
+        <NewStudentEntryView closeModal={closeModal} student={props.student} />
+      ),
+      className: 'max-w-[700px]',
+      noPadding: true,
+    });
   };
 
   const openDrive = () => {
-    closeModal();
-    setTimeout(() => {
-      openModal({
-        view: <DriveView student={props.student} closeModal={closeModal} />,
-        className: 'max-w-[1000px]',
-        noPadding: true,
-      });
-    }, 200);
+    openModalPromise({
+      view: <DriveView student={props.student} closeModal={closeModal} />,
+      className: 'max-w-[1000px]',
+      noPadding: true,
+    });
   };
 
   const openExam = () => {
-    closeModal();
-    setTimeout(() => {
-      openModal({
-        view: <ExamView student={props.student} closeModal={closeModal} />,
-        className: 'max-w-[900px]',
-        noPadding: true,
-      });
-    }, 200);
+    openModalPromise({
+      view: <ExamView student={props.student} closeModal={closeModal} />,
+      className: 'max-w-[900px]',
+      noPadding: true,
+    });
   };
 
   const openPayment = () => {
-    closeModal();
-    setTimeout(() => {
-      openModal({
-        view: <PaymentView student={props.student} closeModal={closeModal} />,
-        className: 'max-w-[800px] dark:bg-gray-50',
-      });
-    }, 200);
+    openModalPromise({
+      view: <PaymentView student={props.student} closeModal={closeModal} />,
+      className: 'max-w-[800px] dark:bg-gray-50',
+    });
   };
 
   const openTheoryClasses = () => {
-    closeModal();
-    setTimeout(() => {
-      openModal({
-        view: (
-          <AddToTheoryClassView
-            student={props.student}
-            closeModal={closeModal}
-          />
-        ),
-        className: 'max-w-[1300px] dark:bg-gray-50',
-      });
-    }, 200);
+    openModalPromise({
+      view: (
+        <AddToTheoryClassView student={props.student} closeModal={closeModal} />
+      ),
+      className: 'max-w-[1300px] dark:bg-gray-50',
+    });
   };
 
   return (
