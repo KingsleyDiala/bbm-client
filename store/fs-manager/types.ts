@@ -154,7 +154,7 @@ export type TTrainingAppointment = {
   start: string;
   end: string;
   units: string;
-  status: string;
+  status: TrainingAppointmentStatus;
   price?: number | null;
   instructor_id?: string | null;
   created_at?: string | null;
@@ -176,6 +176,15 @@ export type TTrainingAppointment = {
   product_id?: string;
   product: TPriceListEntryType;
 };
+
+export enum TrainingAppointmentStatus {
+  PLANNED = 'PLANNED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  PENDING = 'PENDING',
+  PASSED = 'PASSED',
+  FAILED = 'FAILED',
+}
 
 type TVehicle = {
   id: string; // VarChar(50)
