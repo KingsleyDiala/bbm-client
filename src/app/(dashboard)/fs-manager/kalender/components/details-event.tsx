@@ -4,7 +4,7 @@ import { ActionIcon, Button, Text, Title } from 'rizzui';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import cn from '@/utils/class-names';
 import useEventCalendar from '@/hooks/use-event-calendar';
-import { format, isEqual, isFuture } from 'date-fns';
+import { format, isEqual, isFuture, parseISO } from 'date-fns';
 import de from 'date-fns/locale/de';
 import { IoCarSportOutline } from 'react-icons/io5';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
@@ -14,8 +14,13 @@ import NewAppointmentView from './create-appointment';
 import { useMutation } from 'react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import toast from 'react-hot-toast';
-import { TrainingTestAppointmentTypes } from 'store/fs-manager/types';
+import {
+  TrainingAppointmentStatus,
+  TrainingTestAppointmentTypes,
+} from 'store/fs-manager/types';
 import { useTheme } from 'next-themes';
+import AlertComponent from '@/components/alert';
+import { useModal } from '@/app/shared/modal-views/use-modal';
 
 function DetailsEvents({
   event,
@@ -24,15 +29,86 @@ function DetailsEvents({
   event: CalendarEvent;
   closeModal: () => void;
 }) {
-  const { deleteEvent } = useEventCalendar();
+  const { deleteEvent, updateEvent } = useEventCalendar();
   const { openModal, closeModal } = useCustomModal();
   const { showDialog } = useAlertDialog();
+  const modal = useModal();
   const theme = useTheme();
 
   // Delete event mutation
   const deleteMutation = useMutation({
     mutationKey: 'delete-appointment',
     mutationFn: trainingAppointmentsApi.delete,
+  });
+
+  // Cancel event mutation
+  const cancelMutation = useMutation({
+    mutationKey: 'cancel-appointment',
+    mutationFn: (variables: { id: string; data: any }) =>
+      trainingAppointmentsApi.updateDriveAppointment(
+        variables.id,
+        variables.data
+      ),
+    onError: () => {
+      toast.error(
+        'Fehler beim Stornieren des Termins. Versuch es noch einmal.'
+      );
+    },
+    onSuccess(data) {
+      const appointment = data.data;
+      updateEvent({
+        status: appointment.status,
+        start: new Date(appointment.start),
+        end: new Date(appointment.end),
+        title: appointment.type,
+        allDay: false,
+        id: appointment.id,
+        product: appointment.product,
+        description: `${appointment.type} mit ${
+          appointment.student.first_name
+        } ${appointment.student.last_name} um ${format(
+          parseISO(appointment.start),
+          'HH:mm'
+        )} Uhr.`,
+        type: appointment.type,
+        participants: [
+          `${appointment.student.first_name} ${appointment.student.last_name}`,
+        ],
+        ...(appointment.vehicle && {
+          vehicles: [`${appointment.vehicle?.name}`],
+        }),
+        isDraggable:
+          isFuture(parseISO(appointment.start)) &&
+          isFuture(parseISO(appointment.end)) &&
+          (appointment.status === TrainingAppointmentStatus.PENDING ||
+            appointment.status === TrainingAppointmentStatus.PLANNED),
+        isResizable:
+          isFuture(parseISO(appointment.start)) &&
+          isFuture(parseISO(appointment.end)) &&
+          (appointment.status === TrainingAppointmentStatus.PENDING ||
+            appointment.status === TrainingAppointmentStatus.PLANNED),
+        ...(appointment.instructor_id && {
+          instructorId: appointment.instructor_id,
+          student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+          ...(appointment.instructor && {
+            instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
+          }),
+          email_invoice: appointment.email_invoice,
+          ...(appointment.vehicle_id && {
+            vehicle_id: appointment.vehicle_id,
+          }),
+          student_id: appointment.student_id,
+          created_at: parseISO(appointment.created_at as string),
+          ...(appointment.updated_at && {
+            updated_at: parseISO(appointment.updated_at),
+          }),
+        }),
+      });
+
+      modal.closeModal();
+      closeModal();
+      toast.success('Termin erfolgreich storniert');
+    },
   });
 
   const isInFuture = isFuture(event.start);
@@ -194,17 +270,61 @@ function DetailsEvents({
             !isFuture(event.start) && 'items-end'
           )}
         >
-          {isInFuture ? (
-            <Button
-              variant={'outline'}
-              onClick={() => handleDelete(event.id as string)}
-              className={cn(
-                ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white'
-              )}
-            >
-              Löschen
-            </Button>
-          ) : (
+          {isInFuture &&
+            event.status !== TrainingAppointmentStatus.COMPLETED &&
+            event.status !== TrainingAppointmentStatus.FAILED &&
+            event.status !== TrainingAppointmentStatus.CANCELLED &&
+            event.status !== TrainingAppointmentStatus.PASSED && (
+              <Button
+                variant={'outline'}
+                onClick={() => {
+                  modal.openModal({
+                    view: (
+                      <AlertComponent
+                        title="Termin stornieren"
+                        description="Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler zurückerstattet. Möchtest du fortfahren?"
+                        actionButton={{
+                          onClick: () =>
+                            cancelMutation.mutateAsync({
+                              id: event.id as string,
+                              data: {
+                                status: TrainingAppointmentStatus.CANCELLED,
+                                refund_customer: false,
+                              },
+                            }),
+                          label: 'Stornieren',
+                          color: 'danger',
+                          variant: 'solid',
+                        }}
+                        secondaryButton={{
+                          onClick: () =>
+                            cancelMutation.mutateAsync({
+                              id: event.id as string,
+                              data: {
+                                status: TrainingAppointmentStatus.CANCELLED,
+                                refund_customer: true,
+                              },
+                            }),
+                          label: 'Stornieren mit Erstattung',
+                          variant: 'solid',
+                        }}
+                        cancelButton={{
+                          onClick: () => modal.closeModal(),
+                          label: 'Abbrechen',
+                          variant: 'outline',
+                        }}
+                      />
+                    ),
+                  });
+                }}
+                className={cn(
+                  ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white'
+                )}
+              >
+                Termin stornieren
+              </Button>
+            )}
+          {event.status === TrainingAppointmentStatus.CANCELLED && (
             <Button
               variant={'solid'}
               onClick={() => handleDelete(event.id as string)}
@@ -214,7 +334,11 @@ function DetailsEvents({
             </Button>
           )}
           {isInFuture &&
-            event.type !== TrainingTestAppointmentTypes.Practical && (
+            event.type !== TrainingTestAppointmentTypes.Practical &&
+            event.status !== TrainingAppointmentStatus.CANCELLED &&
+            event.status !== TrainingAppointmentStatus.FAILED &&
+            event.status !== TrainingAppointmentStatus.COMPLETED &&
+            event.status !== TrainingAppointmentStatus.PASSED && (
               <Button
                 disabled={!isInFuture}
                 className="bg-primary text-white hover:bg-primary-dark "

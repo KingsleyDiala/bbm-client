@@ -86,7 +86,7 @@ export const trainingAppointmentsApi = {
 
   // Update an existing training appointment
   update: (
-    id: number,
+    id: string,
     data: Partial<TrainingAppointmentApiBody>
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
     api.updatePatch(

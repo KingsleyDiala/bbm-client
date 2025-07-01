@@ -19,7 +19,7 @@ export const useTrainingAppointmentsApi = () => {
       id: string | number;
     }) =>
       trainingAppointmentsApi
-        .update(id as number, data)
+        .update(id as string, data)
         .then((res) => res.data), // Extract data from AxiosResponse
   });
 

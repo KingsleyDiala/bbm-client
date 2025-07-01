@@ -24,7 +24,10 @@ import {
 import cn from '@/utils/class-names';
 import { useQuery } from 'react-query';
 import studentApi from '@/data/api/fs-manager/students-api';
-import { TTrainingAppointment } from 'store/fs-manager/types';
+import {
+  TrainingAppointmentStatus,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
 import { de } from 'date-fns/locale';
 import { CalendarEvent } from '@/types';
 import compareObjects from '@/utils/compare-objects';
@@ -158,6 +161,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         // Create event
         const updatedEvent: CalendarEvent = {
+          status: appointment.status,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
           title: appointment.type,
@@ -179,10 +183,14 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           }),
           isDraggable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           isResizable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           ...(appointment.instructor_id && {
             instructorId: appointment.instructor_id,
             student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
@@ -291,6 +299,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         // Create event
         const newEvent: CalendarEvent = {
+          status: appointment.status,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
           title: appointment.type,
@@ -312,10 +321,14 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           }),
           isDraggable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           isResizable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           ...(appointment.instructor_id && {
             instructorId: appointment.instructor_id,
             student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,

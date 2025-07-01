@@ -44,6 +44,7 @@ import { useTheme } from 'next-themes';
 import { Spinner } from '@heroui/react';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useFsManagerStore from 'store/fs-manager';
+import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -133,6 +134,7 @@ export default function FSCalendar() {
 
         const eventData: CalendarEvent[] = data.map((appointment) => {
           return {
+            status: appointment.status,
             start: new Date(appointment.start),
             end: new Date(appointment.end),
             title: appointment.type,
@@ -154,10 +156,14 @@ export default function FSCalendar() {
             }),
             isDraggable:
               isFuture(parseISO(appointment.start)) &&
-              isFuture(parseISO(appointment.end)),
+              isFuture(parseISO(appointment.end)) &&
+              (appointment.status === TrainingAppointmentStatus.PENDING ||
+                appointment.status === TrainingAppointmentStatus.PLANNED),
             isResizable:
               isFuture(parseISO(appointment.start)) &&
-              isFuture(parseISO(appointment.end)),
+              isFuture(parseISO(appointment.end)) &&
+              (appointment.status === TrainingAppointmentStatus.PENDING ||
+                appointment.status === TrainingAppointmentStatus.PLANNED),
             ...(appointment.instructor_id && {
               instructorId: appointment.instructor_id,
               student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
@@ -250,7 +256,7 @@ export default function FSCalendar() {
       const calendarEvent = event as CalendarEvent; // Type assertion
       openModal({
         view: <DetailsEvents closeModal={closeModal} event={calendarEvent} />,
-        isDismissible: true,
+        isDismissible: false,
         isKeyboardDismissDisabled: true,
         size: '2xl',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
