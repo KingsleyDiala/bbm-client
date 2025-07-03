@@ -161,7 +161,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         // Create event
         const updatedEvent: CalendarEvent = {
-          status: appointment.status,
+          status: appointment.status as TrainingAppointmentStatus,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
           title: appointment.type,
@@ -193,7 +193,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               appointment.status === TrainingAppointmentStatus.PLANNED),
           ...(appointment.instructor_id && {
             instructorId: appointment.instructor_id,
-            student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+            student: appointment.student,
             ...(appointment.instructor && {
               instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
             }),
@@ -299,7 +299,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         // Create event
         const newEvent: CalendarEvent = {
-          status: appointment.status,
+          status: appointment.status as TrainingAppointmentStatus,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
           title: appointment.type,
@@ -331,7 +331,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               appointment.status === TrainingAppointmentStatus.PLANNED),
           ...(appointment.instructor_id && {
             instructorId: appointment.instructor_id,
-            student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+            student: appointment.student,
             ...(appointment.instructor && {
               instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
             }),

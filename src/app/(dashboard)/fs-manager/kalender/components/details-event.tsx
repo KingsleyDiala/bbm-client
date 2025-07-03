@@ -4,7 +4,7 @@ import { ActionIcon, Button, Text, Title } from 'rizzui';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import cn from '@/utils/class-names';
 import useEventCalendar from '@/hooks/use-event-calendar';
-import { format, isEqual, isFuture, parseISO } from 'date-fns';
+import { format, isEqual, isFuture, isPast, parseISO } from 'date-fns';
 import de from 'date-fns/locale/de';
 import { IoCarSportOutline } from 'react-icons/io5';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
@@ -21,6 +21,7 @@ import {
 import { useTheme } from 'next-themes';
 import AlertComponent from '@/components/alert';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import { getAppointmentStatusChip } from './get-appointment-status-chip';
 
 function DetailsEvents({
   event,
@@ -57,7 +58,7 @@ function DetailsEvents({
     onSuccess(data) {
       const appointment = data.data;
       updateEvent({
-        status: appointment.status,
+        status: appointment?.status as TrainingAppointmentStatus,
         start: new Date(appointment.start),
         end: new Date(appointment.end),
         title: appointment.type,
@@ -89,7 +90,7 @@ function DetailsEvents({
             appointment.status === TrainingAppointmentStatus.PLANNED),
         ...(appointment.instructor_id && {
           instructorId: appointment.instructor_id,
-          student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+          student: appointment.student,
           ...(appointment.instructor && {
             instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
           }),
@@ -169,7 +170,7 @@ function DetailsEvents({
         <ActionIcon
           size="sm"
           variant="text"
-          onClick={() => props.closeModal()}
+          onClick={() => closeModal()}
           className="p-0 text-gray-500 hover:!text-gray-900"
         >
           <PiXBold className="h-[18px] w-[18px]" />
@@ -177,9 +178,15 @@ function DetailsEvents({
       </div>
 
       <div>
-        <Title as="h4" className="text-lg font-medium xl:text-xl xl:leading-7">
-          {event.title}
-        </Title>
+        <div className="flex items-center gap-2">
+          <Title
+            as="h4"
+            className="text-lg font-medium xl:text-xl xl:leading-7"
+          >
+            {event.title}
+          </Title>
+          {event.status && getAppointmentStatusChip(event.status)}
+        </div>
         {event.description && (
           <Text className="mt-3 xl:leading-6">{event.description}</Text>
         )}
@@ -226,14 +233,18 @@ function DetailsEvents({
               <AiOutlineUser className="h-5 w-5" />
               <span>Fahrschüler:</span>
               <span className="font-medium text-gray-1000">
-                {event.student}
+                {`${event.student.first_name} ${event.student.middle_name} ${event.student.last_name}`}
               </span>
             </li>
           )}
           {event.instructor && (
             <li className="flex gap-2">
               <PiUserDuotone className="h-5 w-5" />
-              <span>Fahrlehrer:</span>
+              {event.type === 'Theoriestunde' ? (
+                <span>Ausbilder:</span>
+              ) : (
+                <span>Fahrlehrer:</span>
+              )}
               <span className="font-medium text-gray-1000">
                 {event.instructor}
               </span>
@@ -266,10 +277,15 @@ function DetailsEvents({
         </ul>
         <div
           className={cn(
-            'mt-5 grid gap-4 pt-5 sm:grid-cols-2',
-            !isFuture(event.start) && 'items-end'
+            'mt-5 flex justify-end gap-4 pt-2',
+            isPast(event.start) ||
+              (event.status === TrainingAppointmentStatus.CANCELLED &&
+                'items-end')
           )}
         >
+          <Button variant={'outline'} onClick={() => props.closeModal()}>
+            Abbrechen
+          </Button>
           {isInFuture &&
             event.status !== TrainingAppointmentStatus.COMPLETED &&
             event.status !== TrainingAppointmentStatus.FAILED &&

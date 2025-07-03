@@ -134,7 +134,7 @@ export default function FSCalendar() {
 
         const eventData: CalendarEvent[] = data.map((appointment) => {
           return {
-            status: appointment.status,
+            status: appointment.status as TrainingAppointmentStatus,
             start: new Date(appointment.start),
             end: new Date(appointment.end),
             title: appointment.type,
@@ -166,7 +166,7 @@ export default function FSCalendar() {
                 appointment.status === TrainingAppointmentStatus.PLANNED),
             ...(appointment.instructor_id && {
               instructorId: appointment.instructor_id,
-              student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+              student: appointment.student,
               ...(appointment.instructor && {
                 instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
               }),
