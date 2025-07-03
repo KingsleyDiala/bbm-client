@@ -154,7 +154,7 @@ export type TTrainingAppointment = {
   start: string;
   end: string;
   units: string;
-  status: TrainingAppointmentStatus;
+  status: TrainingAppointmentStatus | string;
   price?: number | null;
   instructor_id?: string | null;
   created_at?: string | null;
@@ -184,6 +184,9 @@ export enum TrainingAppointmentStatus {
   PENDING = 'PENDING',
   PASSED = 'PASSED',
   FAILED = 'FAILED',
+  ARCHIVED = 'ARCHIVED',
+  RESCHEDULED = 'RESCHEDULED',
+  MISSED = 'MISSED',
 }
 
 type TVehicle = {

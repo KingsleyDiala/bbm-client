@@ -9,7 +9,10 @@ const statusTranslations: Record<
   CANCELLED: { de: 'Abgesagt', en: 'Cancelled' },
   PENDING: { de: 'Ausstehend', en: 'Pending' },
   PASSED: { de: 'Bestanden', en: 'Passed' },
-  FAILED: { de: 'Nicht bestanden', en: 'Failed' },
+  FAILED: { de: 'Gescheitert', en: 'Failed' },
+  ARCHIVED: { de: 'Archiviert', en: 'Archived' },
+  RESCHEDULED: { de: 'Verschoben', en: 'Rescheduled' },
+  MISSED: { de: 'Verpasst', en: 'Missed' },
 };
 
 export function translateTrainingAppointmentStatus(

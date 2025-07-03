@@ -1,7 +1,11 @@
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import { CouponType } from '@/config/enums';
 import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
-import { DrivingAppointmentTypes } from 'store/fs-manager/types';
+import {
+  DrivingAppointmentTypes,
+  TrainingAppointmentStatus,
+  TStudent,
+} from 'store/fs-manager/types';
 
 export interface Coupon {
   id: string;
@@ -103,13 +107,13 @@ export interface CalendarEvent {
   isResizable?: boolean;
   instructorId?: string;
   instructor?: string;
-  student?: string;
+  student?: TStudent;
   student_id?: string;
   vehicle_id?: string;
   email_invoice?: boolean;
   units?: number;
   created_at?: Date;
   updated_at?: Date;
-  status?: string;
+  status?: TrainingAppointmentStatus;
   product?: TPriceListEntryType;
 }

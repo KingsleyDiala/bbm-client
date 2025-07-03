@@ -12,7 +12,16 @@ import PencilIcon from '@/components/icons/pencil';
 import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
-import { TTrainingAppointment } from 'store/fs-manager/types';
+import {
+  TrainingAppointmentStatus,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
+import { getAppointmentStatusChip } from '@/app/(dashboard)/fs-manager/kalender/components/get-appointment-status-chip';
+import Select from '@/components/ui/select-dropdown';
+import { getSelectOptions } from '@/utils/format-select-options';
+import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
+import { truncateText } from '@/utils/trucate-text';
+import { IoCopyOutline } from 'react-icons/io5';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -55,14 +64,21 @@ function getStatusBadge(status: string) {
   }
 }
 
-type Columns = {
+type ColumnsProps = {
   sortConfig?: any;
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
+  onViewDetails: (value: TTrainingAppointment) => void;
+  onCopyID: (id: string) => void;
 };
 
-export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
+export const getColumns = ({
+  sortConfig,
+  onHeaderCellClick,
+  onViewDetails,
+  onCopyID,
+}: ColumnsProps) => [
   {
     title: (
       <HeaderCell
@@ -110,7 +126,9 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     width: 150,
     onHeaderCell: () => onHeaderCellClick('type'),
     render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+      <Text className="font-medium text-gray-700">
+        {truncateText(value, { maxLength: 26, lang: 'de' })}
+      </Text>
     ),
   },
 
@@ -148,10 +166,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     key: 'price',
     width: 150,
     render: (value: string) => {
-      return value !== undefined ? (
-        <Text className="font-medium text-gray-700">€ {value ?? '0,00'}</Text>
-      ) : (
-        <Text className="font-medium text-gray-700">--</Text>
+      return (
+        <Text className="font-medium text-gray-700">
+          € {convertToDecimalPlaces(value ?? 0)}
+        </Text>
       );
     },
   },
@@ -159,7 +177,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: <HeaderCell title="Fahrlehrer" />,
     dataIndex: 'instructor',
     key: 'instructor',
-    width: 250,
+    width: 200,
     render: (_: string, row: TTrainingAppointment) => {
       return (
         <Text className="font-medium text-gray-700">{`${
@@ -172,22 +190,102 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     title: <HeaderCell title="Klasse" />,
     dataIndex: 'payments',
     key: 'payments',
-    width: 150,
-    render: (_: string, row: TTrainingAppointment) => (
-      <Text className="font-medium text-gray-700">
-        Klasse{' '}
-        {typeof row.class === 'string'
-          ? row.class
-          : row.class?.name || 'unbekannt'}
-      </Text>
-    ),
+    width: 170,
+    render: (_: string, row: any) => {
+      if (row.classes || row.class) {
+        const options = getSelectOptions(
+          row.classes || [row.class],
+          'name',
+          'id',
+          'category'
+        );
+        return (
+          <Select
+            options={options}
+            name="Ausb. Klassen"
+            onChange={() => null}
+            value={options[0]?.value}
+            aria-label="Ausb. Klassen"
+            className={`dark:opacity-80 ${
+              row.archived_at && 'opacity-40'
+            } w-[120px]`}
+            placeholder={
+              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            }
+            isReadOnly
+          />
+        );
+      } else if (row.classNames) {
+        return (
+          <Text className="font-medium text-gray-700">
+            Klasse {row.classNames}
+          </Text>
+        );
+      } else {
+        return (
+          <Text className="font-medium text-gray-700">
+            Klasse{' '}
+            {typeof row.class === 'string'
+              ? row.class
+              : row.class?.name || 'unbekannt'}
+          </Text>
+        );
+      }
+    },
   },
   {
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 150,
-    render: (value: string) => getStatusBadge(value),
+    width: 100,
+    render: (value: string) =>
+      getAppointmentStatusChip(value as TrainingAppointmentStatus),
+  },
+  {
+    // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
+    title: <HeaderCell title="Actions" className="opacity-0" />,
+    dataIndex: 'action',
+    key: 'action',
+    width: 130,
+    render: (_: string, row: TTrainingAppointment) => (
+      <div className="flex items-center justify-end gap-3 pe-4">
+        <Tooltip
+          size="sm"
+          content={() => 'Details ansehen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onViewDetails(row)}
+            tag="span"
+            size="sm"
+            variant="outline"
+            aria-label={'View details'}
+            className="cursor-pointer hover:text-gray-700"
+          >
+            <EyeIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+        {/* COPY APPOINTMENT ID */}
+        <Tooltip
+          size="sm"
+          content={() => 'ID kopieren'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onCopyID(row.id)}
+            tag="span"
+            size="sm"
+            variant="outline"
+            aria-label={'Copy ID'}
+            className="cursor-pointer hover:text-gray-700"
+          >
+            <IoCopyOutline className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
+      </div>
+    ),
   },
 ];
 
@@ -195,7 +293,7 @@ export const getWidgetColumns = ({
   sortConfig,
   onDeleteItem,
   onHeaderCellClick,
-}: Columns) => [
+}: ColumnsProps) => [
   {
     title: (
       <HeaderCell title="Order ID" className="ps-4 [&>div]:whitespace-nowrap" />

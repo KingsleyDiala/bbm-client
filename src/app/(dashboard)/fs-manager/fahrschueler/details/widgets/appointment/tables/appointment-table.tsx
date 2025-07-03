@@ -5,7 +5,18 @@ import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
-import { TTrainingAppointment } from 'store/fs-manager/types';
+import {
+  TrainingAppointmentStatus,
+  TStudent,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
+import { format, isFuture, parseISO } from 'date-fns';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import DetailsEvents from '@/app/(dashboard)/fs-manager/kalender/components/details-event';
+import { StudentDetailsView } from '../../..';
+import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
+import toast from 'react-hot-toast';
+import { CalendarEvent } from '@/types';
 
 type ColumnTypes = {
   data?: any[];
@@ -15,11 +26,14 @@ type ColumnTypes = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onViewDetails: (value: TTrainingAppointment) => void;
+  onCopyID: (value: string) => void;
 };
 
-type BasicTableWidgetProps = {
+interface BasicTableWidgetProps {
   title?: React.ReactNode;
   className?: string;
+  student?: TStudent;
   pageSize?: number;
   setPageSize?: React.Dispatch<React.SetStateAction<number>>;
   getColumns: ({
@@ -44,7 +58,7 @@ type BasicTableWidgetProps = {
   };
   sticky?: boolean;
   isLoading?: boolean;
-};
+}
 
 export default function AppointmentsTable({
   data = [],
@@ -64,6 +78,8 @@ export default function AppointmentsTable({
       handleSort(value);
     },
   });
+  const { openModal, closeModal } = useCustomModal();
+  const [_, copyToClipboard] = useCopyToClipboard();
 
   const onDeleteItem = (id: string) => {
     handleDelete(id);
@@ -90,6 +106,92 @@ export default function AppointmentsTable({
     });
   };
 
+  const onViewStudent = (student: TStudent) => {
+    openModal({
+      view: <StudentDetailsView onClose={closeModal} student={student} />,
+      size: '5xl',
+      className: 'max-w-[1900px] dark:bg-gray-30',
+      isDismissible: false,
+    });
+  };
+
+  const onViewDetails = (appointment: TTrainingAppointment) => {
+    const instructor = `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`;
+    const isDraggable: boolean =
+      isFuture(parseISO(appointment.start)) &&
+      isFuture(parseISO(appointment.end)) &&
+      (appointment.status === TrainingAppointmentStatus.PENDING ||
+        appointment.status === TrainingAppointmentStatus.PLANNED);
+
+    const isResizable: boolean =
+      isFuture(parseISO(appointment.start)) &&
+      isFuture(parseISO(appointment.end)) &&
+      (appointment.status === TrainingAppointmentStatus.PENDING ||
+        appointment.status === TrainingAppointmentStatus.PLANNED);
+
+    const description = `${appointment.type} mit ${
+      appointment.student.first_name
+    } ${appointment.student.last_name} um ${format(
+      parseISO(appointment.start),
+      'HH:mm'
+    )} Uhr.`;
+
+    const event: CalendarEvent = {
+      ...(appointment.instructor && {
+        instructor,
+      }),
+      ...(appointment.vehicle && {
+        vehicles: [`${appointment.vehicle?.name}`],
+      }),
+      ...(appointment.created_at && {
+        created_at: parseISO(appointment.created_at as string),
+      }),
+      ...(appointment.updated_at && {
+        updated_at: parseISO(appointment.updated_at),
+      }),
+      student: appointment.student,
+      status: appointment.status as TrainingAppointmentStatus,
+      start: new Date(appointment.start),
+      end: new Date(appointment.end),
+      title: appointment.type,
+      allDay: false,
+      id: appointment.id,
+      product: appointment.product,
+      description,
+      type: appointment.type,
+      ...(appointment.student && {
+        participants: [
+          `${appointment.student.first_name} ${appointment.student.last_name}`,
+        ],
+      }),
+      isDraggable,
+      isResizable,
+      ...(appointment.instructor_id && {
+        instructorId: appointment.instructor_id,
+        email_invoice: appointment.email_invoice,
+        ...(appointment.vehicle_id && {
+          vehicle_id: appointment.vehicle_id,
+        }),
+        student_id: appointment.student_id,
+      }),
+    };
+
+    openModal({
+      view: (
+        <DetailsEvents
+          event={event}
+          closeModal={() => props.student && onViewStudent(props.student)}
+        />
+      ),
+      size: '3xl',
+    });
+  };
+
+  const handleCopyToClipboard = (value: string) => {
+    copyToClipboard(value);
+    toast.success('ID kopiert');
+  };
+
   const {
     isLoading,
     sortConfig,
@@ -114,6 +216,8 @@ export default function AppointmentsTable({
         checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
         handleSelectAll,
+        onViewDetails,
+        onCopyID: handleCopyToClipboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
