@@ -53,7 +53,9 @@ export default function CreateUpdateClassModalView(
       try {
         const res = await createMutation.mutateAsync(data);
         store.addClass(res.data);
-        router.push(routes.fsManager.stammdaten.classes.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.stammdaten.classes.index);
         toast.success(
           <Text as="b" className="font-semibold">
             Klasse erfolgreich angelegt!
@@ -74,7 +76,9 @@ export default function CreateUpdateClassModalView(
           data: compare,
         });
         store.updateClass(res.data);
-        router.push(routes.fsManager.stammdaten.classes.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.stammdaten.classes.index);
         toast.success(
           <Text as="b" className="font-semibold">
             Klasse erfolgreich aktualisiert!

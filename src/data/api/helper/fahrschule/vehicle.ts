@@ -55,6 +55,14 @@ export const vehicleApiHelper = {
     );
     return response;
   },
+
+  // Get appointments
+  getAppointments: (id: string, params?: Record<string, any>) => {
+    return api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/vehicles/${id}/appointments`,
+      params
+    );
+  },
 };
 
 export type TVehicle = {

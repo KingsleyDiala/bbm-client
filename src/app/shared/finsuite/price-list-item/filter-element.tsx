@@ -2,13 +2,13 @@
 
 import React from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
-import SelectComponent from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
-import Select, { SelectOption } from '@/components/ui/select';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import useClassStore from 'store/fs-manager/class-store';
+import Select from '@/components/ui/select-dropdown';
+import { SelectOption } from '@/components/ui/select';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -42,53 +42,52 @@ export default function FilterElement({
   );
 
   // ClassFilterOptions
-  const classOptions: SelectOption[] = classStore.classes.map((item) => ({
-    name: item.name,
-    value: item.id.toString(),
-    label: item.name,
-    disabled: !!item.archived_at,
-  }));
+  const classOptions: SelectOption[] = classStore.classes
+    .filter((x) => x.is_active)
+    .map((item) => ({
+      name: item.name,
+      value: item.id.toString(),
+      label: item.name,
+      category: item.category,
+      disabled: !!item.archived_at,
+    }));
 
   return (
     <>
       <Select
-        selectClassName="h-10 min-w-[150px]"
-        dropdownClassName="p-1.5"
-        optionClassName="h-9"
+        name="price-list-filter"
         options={priceListOptions}
         value={filters['priceList']?.value}
-        onChange={(value: string) => {
-          updateFilter('priceList', value, 'string');
+        onChange={(value) => {
+          updateFilter('priceList', value as string, 'string');
         }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          priceListOptions.filter((x) => x.value === selected)[0].name
-        }
+        className="w-full min-w-[300px] !max-w-[400px]"
         {...(isMediumScreen && {
           label: 'Preisliste Filter',
           labelClassName: 'font-medium text-gray-700',
         })}
+        withCheckBox
         placeholder="Preisliste auswählen"
-        clearable
-        onClear={() => updateFilter('priceList', '', 'string')}
+        withChips
+        selectionMode="multiple"
       />
-      <SelectComponent
+      <Select
         options={classOptions}
+        name="class-filter"
         value={filters['classes']?.value}
-        onChange={(value: string) => {
-          updateFilter('classes', value, 'string');
+        selectionMode="multiple"
+        className="w-full min-w-[300px] !max-w-[400px]"
+        withCheckBox
+        withChips
+        withSection
+        onChange={(value) => {
+          updateFilter('classes', value as string, 'string');
         }}
-        getOptionValue={(option) => option.value}
-        displayValue={(selected: string) =>
-          classOptions.filter((x) => x.value === selected)[0]?.label
-        }
         {...(isMediumScreen && {
           label: 'Klasse',
           labelClassName: 'font-medium text-gray-700',
         })}
         placeholder="Klasse auswählen"
-        clearable
-        onClear={() => updateFilter('classes', '', 'string')}
       />
       {isFiltered ? (
         <Button

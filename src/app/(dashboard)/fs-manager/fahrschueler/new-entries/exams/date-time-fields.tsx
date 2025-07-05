@@ -12,17 +12,21 @@ import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
+import { TStudent } from 'store/fs-manager/types';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
   setSelectedDate: (value: Date | null) => void;
   setSelectedTime: (value: Date | null) => void;
   selectedTime: Date | null;
+  student?: TStudent;
 }
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   const params = useParams();
   const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
   const store = useTestPlanStore();
+  const studentId = props.student ? props.student.id : params.id?.[0];
 
   const {
     formState: { errors },
@@ -31,44 +35,47 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
 
   async function fetchAvailableTests() {
     return await testsPlanApi.getAvailablePlans({
-      student_id: params.id?.[0],
+      student_id: studentId,
     });
   }
 
-  const queryExams = useQuery('available-exams', fetchAvailableTests, {
-    enabled: !!params.id?.[0],
-    refetchInterval: 60 * 1000,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-    onSuccess: (data) => {
-      // Update test at the store if tests exist
-      // Else add new test to store
-      data.data.forEach((test) => {
-        const storedTest = store.getTest(test.id);
-        if (!storedTest) {
-          store.addTest(test);
+  const queryExams = useQuery(
+    [QUERY_KEYS.AVAILABLE_EXAMS, studentId],
+    fetchAvailableTests,
+    {
+      enabled: !!studentId,
+      refetchInterval: 60 * 1000,
+      onSuccess: (data) => {
+        // Update test at the store if tests exist
+        // Else add new test to store
+        data.data.forEach((test) => {
+          const storedTest = store.getTest(test.id);
+          if (!storedTest) {
+            store.addTest(test);
+          } else {
+            store.updateTest(test);
+          }
+        });
+        // Set test to be displayed
+        setTestPlans(data.data);
+      },
+      onError: (error) => {
+        if (isAxiosError(error)) {
+          toast.error(
+            error.response?.data.message ??
+              error.response?.data.msg ??
+              'Fehler beim Abrufen verfügbarer Termine.'
+          );
         } else {
-          store.updateTest(test);
+          toast.error('Fehler beim Abrufen verfügbarer Termine.');
         }
-      });
-      // Set test to be displayed
-      setTestPlans(data.data);
-    },
-    onError: (error) => {
-      if (isAxiosError(error)) {
-        toast.error(
-          error.response?.data.message ??
-            error.response?.data.msg ??
-            'Fehler beim Abrufen verfügbarer Termine.'
-        );
-      } else {
-        toast.error('Fehler beim Abrufen verfügbarer Termine.');
-      }
-    },
-  });
+      },
+    }
+  );
 
   // Available dates for booking
   const availableDates: Date[] = React.useMemo(() => {
+    // Filter tests that still have open seats available
     const filterAvailableSeats = testPlans?.filter(
       (test) =>
         test.seats_available > test.seats_booked &&
@@ -79,7 +86,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
         (test) => test.type?.toLowerCase() === watch('type').toLowerCase()
       )
       .map((test) => new Date(test.date));
-  }, [testPlans]);
+  }, [testPlans, watch('type')]);
 
   return (
     <>

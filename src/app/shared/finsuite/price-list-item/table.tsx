@@ -21,6 +21,7 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-
 import FilterElement from './filter-element';
 import { useQuery } from 'react-query';
 import { useTheme } from 'next-themes';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
@@ -28,16 +29,8 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const listItems = store.priceListItems;
   const theme = useTheme();
 
-  const priceListItems = useQuery('price-list-items', {
+  const priceListItems = useQuery(QUERY_KEYS.PRICE_LIST_ITEMS, {
     queryFn: () => priceListItemApi.getAll(),
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-
-    // Refetch every minute seconds to keep data fresh while focused
-    refetchInterval: 2 * 60 * 1000,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
 
     // Callbacks for success, error, and settled states
     onSuccess: (data) => store.setPriceListItems(data.data),
@@ -302,12 +295,13 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
             }}
           >
             <Button
+              disabled
               size="sm"
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
-              Herunterladen {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'}
+              {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'} Herunterladen
             </Button>
           </TableFooter>
         }

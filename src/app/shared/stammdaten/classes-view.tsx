@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateUpdateClassModalView = dynamic(
   () => import('./modal/classes/create-update-classes')
@@ -32,16 +33,13 @@ export default function ClassesView() {
   const theme = useTheme();
 
   // Fetch classes
-  const classes = useQuery('classes', classApi.getAll, {
+  const classes = useQuery(QUERY_KEYS.CLASSES, classApi.getAll, {
     onSuccess: (data) => {
       store.setClasses(data.data);
     },
     onError: () => {
       toast.error('Fehler beim Laden der Klassendaten!');
     },
-    refetchOnWindowFocus: true,
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
   });
 
   // Update id when params change

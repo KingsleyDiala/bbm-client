@@ -17,6 +17,7 @@ import CreateUser from '../create-user';
 import { useTheme } from 'next-themes';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
+import { QUERY_KEYS } from '@/config/query-config';
 const FilterElement = dynamic(
   () => import('@/app/shared/roles-permissions/users-table/filter-element'),
   { ssr: false }
@@ -35,7 +36,7 @@ export default function UsersTable() {
   const theme = useTheme();
   const { openModal, closeModal } = useCustomModal();
   const queryClient = useQueryClient();
-  const usersQuery = useQuery('users', {
+  const usersQuery = useQuery(QUERY_KEYS.USERS, {
     queryFn: () => userApi.getAll(),
     onError: () => toast.error(<Text as="b">Fehler beim Laden von Daten</Text>),
   });

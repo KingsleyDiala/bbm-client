@@ -13,6 +13,8 @@ import { PiExamLight } from 'react-icons/pi';
 import { TbRoad } from 'react-icons/tb';
 import { TTestPlan } from 'store/fs-manager/test-store';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import Select from '@/components/ui/select-dropdown';
+import { getSelectOptions } from '@/utils/format-select-options';
 
 export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -169,14 +171,20 @@ export const getColumns = ({
     key: 'class',
     width: 170,
     render: (_: string, row: TTestPlan) => {
+      const options = getSelectOptions(row.classes, 'name', 'id');
       return (
-        <Text
-          className={`font-medium text-gray-1000 dark:text-gray-600 ${
-            row.archived_at && 'opacity-50'
-          }`}
-        >
-          {`Klasse ${row.class.name}`}
-        </Text>
+        <Select
+          options={options}
+          name="Ausb. Klassen"
+          onChange={() => null}
+          value={options[0]?.value}
+          aria-label="Ausb. Klassen"
+          className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[150px]`}
+          placeholder={
+            !options.length ? 'Noch nicht zugeordnet' : options[0].label
+          }
+          isReadOnly
+        />
       );
     },
   },

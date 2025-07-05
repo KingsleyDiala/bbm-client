@@ -93,7 +93,9 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       if (!vehicle) {
         const response = await vehicleApi.create(data);
         vehicleStore.addVehicle(response.data);
-        router.push(routes.fsManager.fahrzeuge.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.fahrzeuge.index);
         toast.success('fahrzeug erfolgreich angelegt');
       } else {
         const defaultValue = VehicleDefaultValues(vehicle);
@@ -116,7 +118,9 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
         const response = await vehicleApi.update(updates);
         vehicleStore.updateVehicle(response.data);
         toast.success('fahrzeug erfolgreich bearbeitet');
-        router.push(routes.fsManager.fahrzeuge.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.fahrzeuge.index);
       }
     } catch (error) {
       console.error(error);

@@ -11,6 +11,10 @@ export const CURRENCY_OPTIONS = {
 export const CALENDAR_SELECTED_INSTRUCTOR =
   'fs-manager_calendar_selected_instructor';
 
+export const CALENDAR_SELECTED_VEHICLE = 'fs-manager_calendar_selected_vehicle';
+export const FS_APPOINTMENT_CALENDAR_MODE =
+  'fs-manager_appointment_calendar_mode';
+
 export const ROW_PER_PAGE_OPTIONS = [
   {
     value: 5,

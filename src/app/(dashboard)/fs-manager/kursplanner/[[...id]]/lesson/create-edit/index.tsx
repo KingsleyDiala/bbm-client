@@ -43,6 +43,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import compareObjects from '@/utils/compare-objects';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface CreateUpdateLessonDrawerProps {
   course: TTrainingCourse;
@@ -68,12 +69,13 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     ? {
         chapter_id: props.lesson.chapters.map((x) => x.id),
         description: props.lesson.description || '',
-        end: parseISO(props.lesson.end as any),
+        end: parseISO(props.lesson.end),
         instructor_id: props.lesson.instructor_id,
-        start: parseISO(props.lesson.start as any),
+        start: parseISO(props.lesson.start),
         students_id: props.lesson.students.map((x) => x.id),
+        date: parseISO(props.lesson.start),
       }
-    : {};
+    : { date: new Date() };
 
   const methods = useForm<AddUpdateTrainingLessonInput>({
     resolver: zodResolver(addUpdateTrainingLessonSchema),
@@ -145,38 +147,36 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     }
   };
 
-  const instructorQuery = useQuery('instructors', instructorApi.getAll, {
-    onSuccess: (data) => {
-      instructorStore.setInstructor(data.data);
-    },
-    onError: () => toast.error('Fehler beim Laden von Fahrlehrerdaten.'),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    refetchInterval: 60 * 1000,
-    enabled: !!!instructorStore.instructors.length,
-  });
+  const instructorQuery = useQuery(
+    QUERY_KEYS.INSTRUCTORS,
+    instructorApi.getAll,
+    {
+      onSuccess: (data) => {
+        instructorStore.setInstructor(data.data);
+      },
+      onError: () => toast.error('Fehler beim Laden von Fahrlehrerdaten.'),
+      refetchOnMount: true,
+      refetchInterval: 60 * 1000,
+      enabled: !!!instructorStore.instructors.length,
+    }
+  );
 
-  const studentQuery = useQuery('students', studentApi.getAll, {
+  const studentQuery = useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
     onSuccess: (data) => {
       studentsStore.setStudents(data.data);
     },
     onError: () => toast.error('Fehler beim Laden von Schülerdaten.'),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!studentsStore.students.length,
   });
 
-  const chaptersQuery = useQuery('chapters', {
+  const chaptersQuery = useQuery(QUERY_KEYS.CHAPTERS, {
     queryFn: () =>
       courseApi.getLessonChapters({
         class_id: props.course.classes.map((x) => x.id),
       }),
     onSuccess: (data) => setChapters(data.data),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!props.course?.classes?.length,
@@ -353,6 +353,30 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                         </div>
                       )
                     )}
+                    <div className="col-span-full">
+                      <Controller
+                        name="date"
+                        control={methods.control}
+                        render={({ field: { value, onChange, onBlur } }) => (
+                          <DatePicker
+                            selected={value}
+                            label="Datum"
+                            onChange={onChange}
+                            selectsStart
+                            onBlur={onBlur}
+                            showMonthDropdown
+                            showYearDropdown
+                            minDate={new Date()}
+                            placeholderText="Datum auswählen"
+                            dateFormat="d MMMM, yyyy"
+                            error={
+                              methods.formState.errors?.date?.message as string
+                            }
+                          />
+                        )}
+                      />
+                    </div>
+
                     <Controller
                       name="start"
                       control={methods.control}
@@ -362,18 +386,15 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                             locale={'de'}
                             selected={value}
                             inputProps={{
-                              label: 'Startdatum und Uhrzeit *',
+                              label: 'Von *',
                             }}
-                            placeholderText="Startdatum und Uhrzeit auswählen"
-                            dateFormat="dd.MM.yyyy 'um' HH:mm 'Uhr'"
+                            placeholderText="Uhrzeit auswählen"
+                            dateFormat="HH:mm 'Uhr'"
                             onChange={onChange}
+                            timeIntervals={15}
                             onBlur={onBlur}
-                            showYearDropdown
+                            showTimeSelectOnly
                             showTimeSelect
-                            scrollableYearDropdown
-                            showMonthDropdown
-                            scrollableMonthYearDropdown
-                            yearDropdownItemNumber={40}
                             error={methods.formState.errors.start?.message}
                             {...(props.course.start_date && {
                               minDate: parseISO(props.course.start_date),
@@ -393,17 +414,14 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                           <DatePicker
                             locale={'de'}
                             selected={value}
-                            inputProps={{ label: 'Enddatum und Uhrzeit *' }}
-                            placeholderText="Enddatum und Uhrzeit auswählen"
-                            dateFormat="dd.MM.yyyy 'um' HH:mm 'Uhr'"
+                            showTimeSelectOnly
+                            showTimeSelect
+                            timeIntervals={15}
+                            inputProps={{ label: 'Bis *' }}
+                            placeholderText="Uhrzeit auswählen"
+                            dateFormat="HH:mm 'Uhr'"
                             onChange={onChange}
                             onBlur={onBlur}
-                            showYearDropdown
-                            showTimeSelect
-                            scrollableYearDropdown
-                            showMonthDropdown
-                            scrollableMonthYearDropdown
-                            yearDropdownItemNumber={40}
                             error={methods.formState.errors.end?.message}
                             {...(props.course.end_date && {
                               maxDate: parseISO(props.course.end_date),

@@ -1,5 +1,5 @@
 import type { AxiosResponse } from 'axios';
-import { TImage, imageData } from '../helper/fahrschule/upload';
+import { ImageParams, TImage, imageData } from '../helper/fahrschule/upload';
 
 type CreateImageData = Omit<
   TImage,
@@ -8,8 +8,10 @@ type CreateImageData = Omit<
 type UpdateImageData = Partial<TImage>;
 
 // Function to fetch all images
-const getAll = async (): Promise<AxiosResponse<TImage[]>> => {
-  return await imageData.getAll();
+const getAll = async (
+  params?: ImageParams
+): Promise<AxiosResponse<TImage[]>> => {
+  return await imageData.getAll(params);
 };
 
 // Function to fetch a single image by ID

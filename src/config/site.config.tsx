@@ -33,11 +33,11 @@ export const metaObject = (
       description,
       url: 'https://babm-client.vercel.app',
       siteName: 'BA Business Manager', // https://developers.google.com/search/docs/appearance/site-names
-      images: {
-        url: 'https://s3.amazonaws.com/redqteam.com/isomorphic-furyroad/itemdep/isobanner.png',
-        width: 1200,
-        height: 630,
-      },
+      // images: {
+      //   url: 'https://s3.amazonaws.com/redqteam.com/isomorphic-furyroad/itemdep/isobanner.png',
+      //   width: 1200,
+      //   height: 630,
+      // },
       locale: 'en_US',
       type: 'website',
     },

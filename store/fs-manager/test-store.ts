@@ -17,8 +17,16 @@ export type TTestPlan = {
   test_center: TTuv; // Name or ID of the test center (depending on how you plan to store it on the frontend)
   appointment_info: TTrainingAppointment[]; // Array of related training appointments
   students: TStudent[]; // Array of student IDs related to the test
-  class: TClass;
+  classes: TClass[];
 };
+
+export enum ExamStatus {
+  SCHEDULED = 'Geplant',
+  COMPLETED = 'Abgeschlossen',
+  CANCELED = 'Abgesagt',
+  POSTPONED = 'Aufgeschoben',
+  ARCHIVED = 'Archiviert',
+}
 
 export interface TestStateType {
   tests: TTestPlan[];

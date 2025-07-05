@@ -71,7 +71,7 @@ export const priceListData = {
   delete: async (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
-      return await api.create(
+      return await api.delete(
         `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-lists`,
         payload
       );

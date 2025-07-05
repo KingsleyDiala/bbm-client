@@ -3,8 +3,8 @@ import React from 'react';
 import { eventColors } from '../constants';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
-import { DrivingTestPlanStatus } from '../../pruefungsplaner/[[...id]]/form-default-values';
 import cn from '@/utils/class-names';
+import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 
 interface EventItemProps {
   event: CalendarEvent;
@@ -14,7 +14,7 @@ const EventItem: React.FC<EventItemProps> = (props) => {
   return (
     <div
       className={`flex h-full w-full flex-col justify-start rounded-md p-3 ${
-        props.event.status === DrivingTestPlanStatus.Cancelled &&
+        props.event.status === TrainingAppointmentStatus.CANCELLED &&
         '!bg-gray-500 line-through'
       } ${(props.event.type && eventColors[props.event.type]) || 'bg-primary'}`}
     >

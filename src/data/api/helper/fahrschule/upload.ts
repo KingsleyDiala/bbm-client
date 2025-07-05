@@ -3,6 +3,16 @@ import type { AxiosResponse } from 'axios';
 
 const api = new ApiCore();
 
+export type ImageParams = {
+  file_name?: string;
+  file_type?: string;
+  is_featured?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  updated_at_from?: string;
+  updated_at_to?: string;
+};
+
 export const imageData = {
   // Fetch all images with optional query parameters
   getAll: async (
@@ -58,11 +68,12 @@ export const imageData = {
 };
 
 export interface TImage {
-  id: number;
+  id: string;
   file_name: string;
   file_type: string;
   file_size: number;
   url: string;
+  is_featured?: boolean;
   file_hash?: string;
   app_url?: string;
   created_at: string;

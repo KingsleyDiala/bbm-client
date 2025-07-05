@@ -14,21 +14,21 @@ import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-ap
 import SwitchComponent from '@/components/ui/switch-component';
 import { EmptyProductBoxIcon } from 'rizzui';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { QUERY_KEYS } from '@/config/query-config';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
   const data = store.paymentMethods;
 
   // Fetch payment methods
-  const paymentMethods = useQuery('payment-methods', paymentMethodApi.getAll, {
-    onSuccess: (data) => store.setPaymentMethods(data.data),
-    onError: () => toast.error('Fehler beim Laden von Daten.'),
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-  });
+  const paymentMethods = useQuery(
+    QUERY_KEYS.PAYMENT_METHODS,
+    paymentMethodApi.getAll,
+    {
+      onSuccess: (data) => store.setPaymentMethods(data.data),
+      onError: () => toast.error('Fehler beim Laden von Daten.'),
+    }
+  );
 
   // Use to make api post request to crate new class
   const mutate = useMutation(({ id, data }: { id: string; data: any }) =>

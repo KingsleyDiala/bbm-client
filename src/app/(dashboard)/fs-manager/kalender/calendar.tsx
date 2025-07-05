@@ -2,19 +2,20 @@
 
 import type { CalendarEvent } from '@/types';
 import React, { useCallback, useMemo } from 'react';
-import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
+import { Calendar, dateFnsLocalizer, View } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
 import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
-import { Loader } from '@/components/ui/loader';
 import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
 import NewAppointmentView from './components/create-appointment';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns';
 import {
   areIntervalsOverlapping,
   differenceInMinutes,
@@ -40,6 +41,13 @@ import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointm
 import { isAxiosError } from 'axios';
 import { parse } from 'path';
 import { useTheme } from 'next-themes';
+import { Spinner } from '@heroui/react';
+import useVehicleStore from 'store/fs-manager/vehicle-store';
+import useFsManagerStore from 'store/fs-manager';
+import { TrainingAppointmentStatus } from 'store/fs-manager/types';
+import useLocalStorage from 'react-use/lib/useLocalStorage';
+import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -81,33 +89,76 @@ export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
   const { openModal, closeModal } = useCustomModal();
   const store = useInstructorStore();
+  const vehicleStore = useVehicleStore();
   const theme = useTheme();
+  const [selectedDate, setSelectedDate] = useLocalStorage<Date>(
+    LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_DATE,
+    new Date()
+  );
+  const [selectedMode, setSelectedMode] = useLocalStorage<View>(
+    LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_MODE,
+    'week'
+  );
 
   const { showDialog } = useAlertDialog();
+  const [currentDate, setCurrentDate] = React.useState(
+    selectedDate ? new Date(selectedDate) : new Date()
+  );
+  const calendarMode = useFsManagerStore().calendarMode;
 
+  // Start and end of month for api fetch filtering
+  const fetchStart = startOfMonth(subMonths(currentDate, 1));
+  const fetchEnd = endOfMonth(addMonths(currentDate, 1));
+
+  // Instructor and vehicle ids for api appointment fetching
   const instructorId = store.calendarSelected;
-  // If there is an active selection
-  const isSelected =
-    instructorId !== '' && instructorId !== 'undefined' && !instructorId;
+  const vehicleId = vehicleStore.calendarSelected;
 
   const instructorAvailability = instructorId
     ? store.getInstructor(instructorId)?.availability
     : null;
 
-  const instructorEvents = useQuery(
-    ['instructor_events', instructorId],
-    () => instructorApi.getAppointments(instructorId as string),
+  const calendarEvents = useQuery(
+    [
+      calendarMode === 'vehicle'
+        ? QUERY_KEYS.VEHICLE_APPOINTMENTS
+        : QUERY_KEYS.INSTRUCTOR_APPOINTMENTS,
+      calendarMode === 'vehicle' ? vehicleId : instructorId,
+      fetchStart.toISOString(),
+      fetchEnd.toISOString(),
+    ],
+    async () => {
+      if (calendarMode === 'vehicle' && vehicleId) {
+        return vehicleApi.getAppointments(vehicleId as string, {
+          start: fetchStart.toISOString(),
+          end: fetchEnd.toISOString(),
+        });
+      }
+      if (calendarMode === 'instructor' && instructorId) {
+        return instructorApi.getAppointments(instructorId as string, {
+          start: fetchStart.toISOString(),
+          end: fetchEnd.toISOString(),
+        });
+      }
+      // Return a resolved promise if neither is valid, so no request is made
+      return Promise.resolve({ data: [] });
+    },
     {
       onSuccess: (response) => {
         const data = response.data;
 
         const eventData: CalendarEvent[] = data.map((appointment) => {
           return {
+            status: appointment.status as TrainingAppointmentStatus,
             start: new Date(appointment.start),
+            ...(appointment.class && {
+              class: appointment.class,
+            }),
             end: new Date(appointment.end),
             title: appointment.type,
             allDay: false,
             id: appointment.id,
+            product: appointment.product,
             description: `${appointment.type} mit ${
               appointment.student.first_name
             } ${appointment.student.last_name} um ${format(
@@ -123,13 +174,17 @@ export default function FSCalendar() {
             }),
             isDraggable:
               isFuture(parseISO(appointment.start)) &&
-              isFuture(parseISO(appointment.end)),
+              isFuture(parseISO(appointment.end)) &&
+              (appointment.status === TrainingAppointmentStatus.PENDING ||
+                appointment.status === TrainingAppointmentStatus.PLANNED),
             isResizable:
               isFuture(parseISO(appointment.start)) &&
-              isFuture(parseISO(appointment.end)),
+              isFuture(parseISO(appointment.end)) &&
+              (appointment.status === TrainingAppointmentStatus.PENDING ||
+                appointment.status === TrainingAppointmentStatus.PLANNED),
             ...(appointment.instructor_id && {
               instructorId: appointment.instructor_id,
-              student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+              student: appointment.student,
               ...(appointment.instructor && {
                 instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
               }),
@@ -150,34 +205,23 @@ export default function FSCalendar() {
       onError: () => {
         toast.error('Fehler beim Laden von Terminen. Versuch es noch einmal.');
       },
-      ...(!isSelected
-        ? {
-            retry: 3,
-            refetchOnWindowFocus: true,
-            refetchOnMount: true,
-            refetchOnReconnect: true,
-            // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
-            staleTime: 5 * 60 * 1000, // 5 minutes
-            cacheTime: 30 * 60 * 1000, // 30 minutes
-
-            // Retry failed requests up to 3 times with exponential delay
-            retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-
-            // Refetch every minute seconds to keep data fresh while focused
-            refetchInterval: 1 * 60 * 1000,
-            enabled: true,
-          }
-        : { enabled: false }),
+      refetchInterval: 1 * 60 * 1000,
+      enabled:
+        (calendarMode === 'instructor' && Boolean(instructorId)) ||
+        (calendarMode === 'vehicle' && Boolean(vehicleId)),
     }
   );
 
   React.useEffect(() => {
-    if (instructorId && !isSelected) {
-      instructorEvents.refetch();
+    if (
+      (calendarMode === 'instructor' && instructorId) ||
+      (calendarMode === 'vehicle' && vehicleId)
+    ) {
+      calendarEvents.refetch();
     } else {
       setEvents([]);
     }
-  }, [instructorId]);
+  }, [calendarMode, instructorId, vehicleId]);
 
   const handleSelectSlot = useCallback(
     ({ start, end }: { start: Date; end: Date }) => {
@@ -198,7 +242,7 @@ export default function FSCalendar() {
               />
             ),
             backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-            size: '3xl',
+            size: '5xl',
             isDismissible: false,
             isKeyboardDismissDisabled: true,
             placement: 'bottom-center',
@@ -223,7 +267,7 @@ export default function FSCalendar() {
       const calendarEvent = event as CalendarEvent; // Type assertion
       openModal({
         view: <DetailsEvents closeModal={closeModal} event={calendarEvent} />,
-        isDismissible: true,
+        isDismissible: false,
         isKeyboardDismissDisabled: true,
         size: '2xl',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
@@ -487,6 +531,16 @@ export default function FSCalendar() {
     const minutes = date.getMinutes();
     const germanDay = dayMap[dayOfWeek]; // Convert to German day name
 
+    // If calendarMode is 'vehicle', only weekends are unavailable
+    if (calendarMode === 'vehicle' && vehicleId) {
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      return (
+        <div className={`rbc-time-slot ${isWeekend ? 'bg-gray-100' : ''}`}>
+          {children}
+        </div>
+      );
+    }
+
     // Find availability for the given day
     const availability = instructorAvailability
       ? instructorAvailability.find(
@@ -534,9 +588,15 @@ export default function FSCalendar() {
 
   return (
     <div className=" relative overflow-hidden rounded-md @container">
-      {instructorEvents.isLoading && (
+      {calendarEvents.isLoading && (
         <div className="absolute left-1/2 top-1/2 z-10 flex h-full w-full -translate-x-1/2 -translate-y-1/2 transform items-center justify-center bg-default-500 bg-opacity-10 ease-in-out dark:bg-default-100 dark:bg-opacity-10 ">
-          <Loader color="primary" className="scale-150 transform" size="xl" />
+          <Spinner
+            variant="gradient"
+            color="primary"
+            className="scale-150 transform"
+            classNames={{ label: 'text-[0.6rem]' }}
+            label="Daten werden geladen..."
+          />
         </div>
       )}
 
@@ -545,10 +605,16 @@ export default function FSCalendar() {
         events={events}
         views={views}
         formats={formats}
-        defaultView="week"
+        defaultView={selectedMode ? selectedMode : 'week'}
+        onView={(view) => setSelectedMode(view)}
         timeslots={4}
         step={15}
         culture={'de'}
+        defaultDate={selectedDate}
+        onNavigate={(date) => {
+          setCurrentDate(date);
+          setSelectedDate(date);
+        }}
         startAccessor={(event: any) => new Date(event.start as string)} // Ensure it returns a Date
         endAccessor={(event: any) => new Date(event.end as string)} // Ensure it returns a Date
         dayLayoutAlgorithm="no-overlap"

@@ -14,6 +14,7 @@ import { TTestPlan } from './test-store';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
+import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -104,6 +105,7 @@ export type TStudent = {
   image_id?: string;
   courses?: TTrainingCourse[];
   class: string;
+  tests: TTestPlan[];
 };
 
 export type TAvailability = {
@@ -152,7 +154,7 @@ export type TTrainingAppointment = {
   start: string;
   end: string;
   units: string;
-  status: string;
+  status: TrainingAppointmentStatus | string;
   price?: number | null;
   instructor_id?: string | null;
   created_at?: string | null;
@@ -171,7 +173,21 @@ export type TTrainingAppointment = {
   vehicle?: TVehicle | null;
   payments: TTrainingPayment[];
   email_invoice: boolean;
+  product_id?: string;
+  product: TPriceListEntryType;
 };
+
+export enum TrainingAppointmentStatus {
+  PLANNED = 'PLANNED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  PENDING = 'PENDING',
+  PASSED = 'PASSED',
+  FAILED = 'FAILED',
+  ARCHIVED = 'ARCHIVED',
+  RESCHEDULED = 'RESCHEDULED',
+  MISSED = 'MISSED',
+}
 
 type TVehicle = {
   id: string; // VarChar(50)
@@ -227,16 +243,6 @@ export type TTaxRate = {
   archived_at?: Date | null;
   deleted_at?: Date | null;
   priceList_items: TPriceListItem[];
-};
-
-export type TPriceListEntryType = {
-  id: string;
-  name: string;
-  description?: string | null;
-  created_at: Date;
-  archived_at?: Date | null;
-  deleted_at?: Date | null;
-  price_list_items: TPriceListItem[];
 };
 
 export enum DrivingAppointmentTypes {

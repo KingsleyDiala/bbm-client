@@ -24,9 +24,8 @@ import {
 import cn from '@/utils/class-names';
 import { useQuery } from 'react-query';
 import studentApi from '@/data/api/fs-manager/students-api';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import {
-  DrivingAppointmentTypes,
+  TrainingAppointmentStatus,
   TTrainingAppointment,
 } from 'store/fs-manager/types';
 import { de } from 'date-fns/locale';
@@ -35,6 +34,9 @@ import compareObjects from '@/utils/compare-objects';
 import { cleanObject } from '@/utils/clean-object';
 import { toast as sonner } from 'sonner';
 import useEventCalendar from '@/hooks/use-event-calendar';
+import { useModal } from '@/app/shared/modal-views/use-modal';
+import AlertComponent from '@/components/alert';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -42,14 +44,15 @@ interface NewAppointmentViewProps {
   selectedInstructor: string;
   onClose: () => void;
   appointment?: CalendarEvent;
+  isUpdate?: boolean;
 }
 const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const refetchAppointments = useInvalidateQuery([
     'instructor_events',
     props.selectedInstructor,
   ]);
-  const { showDialog } = useAlertDialog();
   const { updateEvent, createEvent } = useEventCalendar();
+  const { openModal, closeModal } = useModal();
 
   // Difference in minutes between initial start and end times
   const duration = differenceInMinutes(props.endDate, props.startDate);
@@ -64,7 +67,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const defaultValues = {
     end: end,
     start: props.startDate,
-    type: props.appointment?.type ?? undefined,
+    product_id: props.appointment?.product?.id ?? undefined,
     instructor: props.selectedInstructor,
     vehicle: props.appointment?.vehicle_id
       ? props.appointment.vehicle_id
@@ -75,21 +78,42 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         : true,
     units: props.appointment?.units ?? units,
     student: props.appointment?.student_id ?? undefined,
+    class: props.appointment?.class?.id ?? '',
   };
 
   const methods = useForm<addTestInput>({
     mode: 'onChange',
     resolver: zodResolver(SelectFieldsSchema),
     defaultValues: defaultValues,
+    shouldUnregister: false,
   });
 
-  const studentId = methods.watch('student');
+  const studentId =
+    props.appointment?.student_id ||
+    props.appointment?.student?.id ||
+    methods.watch('student');
 
   // Fetch student
   const student = useQuery(
-    ['student', studentId],
+    [QUERY_KEYS.STUDENT, studentId],
     () => (studentId ? studentApi.getOne(studentId) : null),
     {
+      onSuccess: (data) => {
+        if (data?.data && !props.isUpdate) {
+          if (data.data.classes.length === 1) {
+            methods.setValue('class', data.data.classes[0].id, {
+              shouldValidate: true,
+            });
+          } else {
+            // Optionally clear class if multiple classes and user should select
+            methods.setValue('class', '', { shouldValidate: true });
+          }
+        }
+        // Optionally clear class if no student
+        if (!props.isUpdate && !student.data?.data) {
+          methods.setValue('class', '', { shouldValidate: true });
+        }
+      },
       onError: () => {
         toast.error(
           'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
@@ -107,8 +131,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         const payload = {
           start: data.start,
           end: data.end,
-
-          type: data.type as DrivingAppointmentTypes,
+          product_id: data.product_id,
           vehicle: data.vehicle,
           instructor: data.instructor,
           units: data.units,
@@ -141,11 +164,13 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         // Create event
         const updatedEvent: CalendarEvent = {
+          status: appointment.status as TrainingAppointmentStatus,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
           title: appointment.type,
           allDay: false,
           id: appointment.id,
+          product: appointment.product,
           description: `${appointment.type} mit ${
             appointment.student.first_name
           } ${appointment.student.last_name} um ${format(
@@ -161,13 +186,17 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           }),
           isDraggable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           isResizable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           ...(appointment.instructor_id && {
             instructorId: appointment.instructor_id,
-            student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+            student: appointment.student,
             ...(appointment.instructor && {
               instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
             }),
@@ -200,26 +229,54 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
           const appointment: TTrainingAppointment = error.response?.data;
-          showDialog({
-            title: 'Terminüberschneidung',
-            action: {
-              text: 'Schließen',
-              onClick: () => null,
-            },
-            description: `Der Termin überschneidet sich mit einem anderen Termin: ${
-              appointment.type
-            } der für den ${format(parseISO(appointment.start), 'd.MM.yyyy', {
-              locale: de,
-            })} von ${format(parseISO(appointment.start), 'HH:mm', {
-              locale: de,
-            })} bis ${format(parseISO(appointment.end), 'HH:mm', {
-              locale: de,
-            })} Uhr angesetzt ist. Wähle einen anderen Termin.`,
+          openModal({
+            view: (
+              <AlertComponent
+                description={`Der Termin überschneidet sich mit einem anderen Termin: ${
+                  appointment.type
+                } der für den ${format(
+                  parseISO(appointment.start),
+                  'd.MM.yyyy',
+                  {
+                    locale: de,
+                  }
+                )} von ${format(parseISO(appointment.start), 'HH:mm', {
+                  locale: de,
+                })} bis ${format(parseISO(appointment.end), 'HH:mm', {
+                  locale: de,
+                })} Uhr angesetzt ist. Wähle einen anderen Termin.`}
+                title="Terminüberschneidung"
+                cancelButton={{
+                  variant: 'solid',
+                  color: 'primary',
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                }}
+              />
+            ),
           });
-        } else {
-          toast.error(
-            'Problem bei der Terminaktualisierung. Erneut versuchen.'
-          );
+        }
+        // Error with request
+        else if (isAxiosError(error) && error.status === 400) {
+          const message = error.response?.data.message;
+          openModal({
+            view: (
+              <AlertComponent
+                description={message}
+                title="Unzulässige Anfrage"
+                cancelButton={{
+                  variant: 'solid',
+                  color: 'primary',
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                }}
+              />
+            ),
+          });
+        }
+        // Fallback
+        else {
+          toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
         }
       }
     } else {
@@ -230,13 +287,13 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         const payload: CreateDriveAppointment = {
           start: data.start.toISOString(),
           end: data.end.toISOString(),
-          type: data.type,
+          product_id: data.product_id,
           vehicle: data.vehicle,
           instructor: data.instructor,
           units: data.units,
           student: studentId,
           email_invoice: data.email_invoice,
-          class: student.data?.data.classes?.[0].id as string, // TODO: Fix this in the instance where student has multiple class
+          class: data.class,
         };
 
         const response =
@@ -245,9 +302,11 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         // Create event
         const newEvent: CalendarEvent = {
+          status: appointment.status as TrainingAppointmentStatus,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
           title: appointment.type,
+          product: appointment.product,
           allDay: false,
           id: appointment.id,
           description: `${appointment.type} mit ${
@@ -265,13 +324,17 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           }),
           isDraggable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           isResizable:
             isFuture(parseISO(appointment.start)) &&
-            isFuture(parseISO(appointment.end)),
+            isFuture(parseISO(appointment.end)) &&
+            (appointment.status === TrainingAppointmentStatus.PENDING ||
+              appointment.status === TrainingAppointmentStatus.PLANNED),
           ...(appointment.instructor_id && {
             instructorId: appointment.instructor_id,
-            student: `${appointment.student.first_name} ${appointment.student.middle_name} ${appointment.student.last_name}`,
+            student: appointment.student,
             ...(appointment.instructor && {
               instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
             }),
@@ -301,23 +364,53 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
           const appointment: TTrainingAppointment = error.response?.data;
-          showDialog({
-            title: 'Terminüberschneidung',
-            action: {
-              text: 'Schließen',
-              onClick: () => null,
-            },
-            description: `Der Termin überschneidet sich mit einem anderen Termin: ${
-              appointment.type
-            } der für den ${format(parseISO(appointment.start), 'd.MM.yyyy', {
-              locale: de,
-            })} von ${format(parseISO(appointment.start), 'HH:mm', {
-              locale: de,
-            })} bis ${format(parseISO(appointment.end), 'HH:mm', {
-              locale: de,
-            })} Uhr angesetzt ist. Wähle einen anderen Termin.`,
+          openModal({
+            view: (
+              <AlertComponent
+                description={`Der Termin überschneidet sich mit einem anderen Termin: ${
+                  appointment.type
+                } der für den ${format(
+                  parseISO(appointment.start),
+                  'd.MM.yyyy',
+                  {
+                    locale: de,
+                  }
+                )} von ${format(parseISO(appointment.start), 'HH:mm', {
+                  locale: de,
+                })} bis ${format(parseISO(appointment.end), 'HH:mm', {
+                  locale: de,
+                })} Uhr angesetzt ist. Wähle einen anderen Termin.`}
+                title="Terminüberschneidung"
+                cancelButton={{
+                  variant: 'solid',
+                  color: 'primary',
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                }}
+              />
+            ),
           });
-        } else {
+        }
+        // Error with request
+        else if (isAxiosError(error) && error.status === 400) {
+          const message = error.response?.data.message;
+          openModal({
+            view: (
+              <AlertComponent
+                description={message}
+                title="Unzulässige Anfrage"
+                cancelButton={{
+                  variant: 'solid',
+                  color: 'primary',
+                  onClick: () => closeModal(),
+                  label: 'Schließen',
+                }}
+              />
+            ),
+          });
+        }
+        // Fallback
+        else {
           toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
         }
       }
@@ -363,7 +456,8 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               <div className="w-full">
                 <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
                   <SelectFields
-                    isUpdate={!!props.appointment}
+                    student={student.data?.data}
+                    isUpdate={props.isUpdate}
                     start={props.startDate}
                     end={props.endDate}
                     instructorId={props.selectedInstructor}

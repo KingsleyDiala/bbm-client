@@ -16,6 +16,7 @@ import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/kostentraeger/[[...id]]/create-edit/components/container';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -38,12 +39,14 @@ export default function CourseTable() {
   const store = useBenefactorStore();
   const { closeModal, openModal } = useCustomModal();
 
-  const benefactorQuery = useQuery('benefactors', benefactorApi.getAll, {
-    onSuccess: (data) => store.setBenefactors(data.data),
-    onError: () => toast.error('Fehler beim Abrufen von Daten.'),
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-  });
+  const benefactorQuery = useQuery(
+    QUERY_KEYS.BENEFACTORS,
+    benefactorApi.getAll,
+    {
+      onSuccess: (data) => store.setBenefactors(data.data),
+      onError: () => toast.error('Fehler beim Abrufen von Daten.'),
+    }
+  );
 
   // Filter function
   const applyFilters = (
@@ -104,14 +107,14 @@ export default function CourseTable() {
       }
 
       // Filter by paid, including negative numbers and ranges spanning negative to positive
-      if (filters.paid?.value.length === 2 && item.paid) {
+      if (filters.paid?.value.length === 2 && item.to_pay) {
         const [start, end] = filters.paid.value;
         if (start && end) {
           // Ensure both start and end are defined
           if (
-            Number.parseFloat(item.paid.toString()) <
+            Number.parseFloat(item.to_pay.toString()) <
               Number.parseFloat(start.toString()) ||
-            Number.parseFloat(item.paid.toString()) >
+            Number.parseFloat(item.to_pay.toString()) >
               Number.parseFloat(end.toString())
           ) {
             return false; // Exclude items outside the specified range

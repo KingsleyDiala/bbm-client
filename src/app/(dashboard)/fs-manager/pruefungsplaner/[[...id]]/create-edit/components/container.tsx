@@ -49,8 +49,6 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
   testPlan,
   ...props
 }) => {
-  // @ts-ignore
-  const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
@@ -86,13 +84,15 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
         };
         const response = await testsPlanApi.create(payload);
         testPlanStore.addTest(response.data);
-        router.push(routes.fsManager.pruefungsplaner.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.pruefungsplaner.index);
         toast.success('Prüfung erfolgreich angelegt');
       } else {
         const defaultValue = TestPlanDefaultValues(testPlan);
         // @ts-ignore
         let updates: Partial<
-          Omit<TTestPlan, 'test_center' | 'type' | 'status' | 'class'>
+          Omit<TTestPlan, 'test_center' | 'type' | 'status'>
         > & {
           test_center?: string;
           type?: TrainingTestType;
@@ -100,7 +100,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
           id: string;
           deleted_at?: string;
           archived_at?: string;
-          class?: string;
+          classes?: string[];
         } = compareObjects(defaultValue, data);
 
         updates = {
@@ -110,7 +110,9 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
         const response = await testsPlanApi.update(testPlan.id, updates);
         testPlanStore.updateTest(response.data);
         toast.success('Prüfung erfolgreich bearbeitet');
-        router.push(routes.fsManager.pruefungsplaner.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.pruefungsplaner.index);
       }
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -147,7 +149,12 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
           value: item,
         })),
         tuvOptions: getSelectOptions(tuvResponse.data, 'name', 'id'),
-        classOptions: getSelectOptions(classResponse.data, 'name', 'id'),
+        classOptions: getSelectOptions(
+          classResponse.data.filter((x) => x.is_active),
+          'name',
+          'id',
+          'category'
+        ),
       });
 
       // Store data respectively
@@ -189,7 +196,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
   return (
     <Form<addTestPlanInput>
       validationSchema={addTestPlanSchema}
-      resetValues={reset}
+      resetValues={{}}
       onSubmit={onSubmit}
       defaultValues={TestPlanDefaultValues(testPlan)}
       useFormProps={{ mode: 'all' }}

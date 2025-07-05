@@ -4,6 +4,7 @@ import {
 } from '@/data/api/helper/fahrschule/vehicle';
 import { AxiosResponse } from 'axios';
 import type { TVehicle as VehicleType } from '@/data/api/helper/fahrschule/vehicle';
+import { TTrainingAppointment } from 'store/fs-manager/types';
 
 // functions fetches specific data from the server
 const getAll = (): Promise<AxiosResponse<TVehicle[]>> => {
@@ -35,6 +36,14 @@ const checkAvailability = (id: string, params: Record<string, any>) => {
   return vehicleApiHelper.checkAvailability(id, params);
 };
 
+// Get appointments
+const getAppointments = (
+  vehicleId: string,
+  params?: Record<string, any>
+): Promise<AxiosResponse<TTrainingAppointment[]>> => {
+  return vehicleApiHelper.getAppointments(vehicleId, params);
+};
+
 // Object of functions to communicate with the server
 const vehicleApi = {
   getAll,
@@ -43,6 +52,7 @@ const vehicleApi = {
   update,
   deleteVehicle,
   checkAvailability,
+  getAppointments,
 };
 
 export default vehicleApi;

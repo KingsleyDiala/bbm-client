@@ -1,6 +1,6 @@
+import { TPriceListEntryType } from '../../helper/fahrschule/finSuite/price-list-products';
 import { priceListEntryTypeService } from '../../helper/fahrschule/static-data/entry-type';
 import type { AxiosResponse } from 'axios';
-import { TPriceListEntryType } from 'store/fs-manager/types';
 
 // Centralized error handler for API calls
 const handleError = (message: string, error: unknown): never => {

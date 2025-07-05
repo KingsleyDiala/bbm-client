@@ -9,7 +9,7 @@ import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
 import { berylliumSidebarMenuItems } from '@/layouts/beryllium/beryllium-sidebar-menu-items';
-import Logo from '@/components/logo';
+import Logo from '@/components/ba-logo';
 import getStatusBadge from '@/components/get-status-badge';
 import { Modal } from '@/components/ui/modal';
 import SearchList from '@/components/search/search-list';

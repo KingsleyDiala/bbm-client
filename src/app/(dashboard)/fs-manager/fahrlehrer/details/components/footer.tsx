@@ -4,11 +4,13 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import ModalButton from '@/app/shared/modal-button';
-import { LuPencil } from 'react-icons/lu';
 import CreateUpdateInstructorView from '../../create-edit/components/container';
-import { MdClose } from 'react-icons/md';
+import { TInstructor } from 'store/fs-manager/types';
 
-export default function Footer(props: { onClose?: VoidFunction }) {
+export default function Footer(props: {
+  onClose?: VoidFunction;
+  instructor?: TInstructor;
+}) {
   const router = useRouter();
   return (
     <div className="flex h-[70px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0">
@@ -21,7 +23,6 @@ export default function Footer(props: { onClose?: VoidFunction }) {
               : router.push(routes.fsManager.fahrlehrer.index)
           }
         >
-          <MdClose className="me-1.5 mr-1 text-[1.2rem] " />
           Schließen
         </Button>
 
@@ -29,9 +30,13 @@ export default function Footer(props: { onClose?: VoidFunction }) {
           title="FBearbeiten"
           label="Bearbeiten"
           customSize="1600px"
-          icon={<LuPencil className="me-1.5 " />}
-          color="primary"
-          view={<CreateUpdateInstructorView onClose={props.onClose} />}
+          icon={<></>}
+          view={
+            <CreateUpdateInstructorView
+              instructor={props.instructor as any}
+              onClose={props.onClose}
+            />
+          }
         />
       </div>
     </div>

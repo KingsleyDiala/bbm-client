@@ -27,6 +27,7 @@ import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { TStudent } from 'store/fs-manager/types';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateStudentBody = (props: { student?: TStudent }) => {
   const branchStore = useBranchStore();
@@ -40,7 +41,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
 
   // Fetch data
   const { data, isLoading, error, refetch } = useQuery(
-    'form-data-dependencies',
+    QUERY_KEYS.STUDENT_FORM_DEPENDENCY_DATA,
     {
       queryFn: async () => {
         const countries = await externalAPI.getCountries();
@@ -80,8 +81,6 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
           priceLists,
         };
       },
-      retry: 3,
-      refetchOnWindowFocus: true,
     }
   );
 
@@ -112,7 +111,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
     <SimpleBar className="relative h-[calc(100%-160px)] w-full">
       <div className="@container">
         <div className="mb-10 grid gap-7 divide-y divide-dashed divide-gray-200 pt-7 @2xl:gap-9 @2xl:pt-9 @3xl:gap-11 @3xl:pt-11">
-          <StudentMedia />
+          <StudentMedia image={props.student?.image} />
           <PersonalInfoSection
             className="pt-9"
             countries={data?.countries?.data}

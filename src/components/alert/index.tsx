@@ -19,6 +19,22 @@ interface AlertComponentProps {
       | 'warning'
       | undefined;
   };
+  secondaryButton?: {
+    isLoading?: boolean;
+    isDisabled?: boolean;
+    onClick: VoidFunction;
+    label?: string;
+    variant?: 'solid' | 'text' | 'flat' | 'outline' | undefined;
+    color?:
+      | 'DEFAULT'
+      | 'primary'
+      | 'secondary'
+      | 'danger'
+      | 'info'
+      | 'success'
+      | 'warning'
+      | undefined;
+  };
   cancelButton?: {
     isLoading?: boolean;
     isDisabled?: boolean;
@@ -79,6 +95,23 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             {props.cancelButton.label ? props.cancelButton.label : 'Abbrechen'}
           </Button>
         )}
+        {props.secondaryButton && (
+          <Button
+            onClick={() => {
+              props.secondaryButton?.onClick();
+              setIsLoading(true);
+            }}
+            variant={props.secondaryButton.variant || 'solid'}
+            color={props.secondaryButton.color || 'primary'}
+            isLoading={props.secondaryButton.isLoading || isLoading}
+            disabled={props.secondaryButton.isDisabled}
+            type="submit"
+          >
+            {props.secondaryButton.label
+              ? props.secondaryButton.label
+              : 'Aux Button'}
+          </Button>
+        )}
         {props.actionButton && (
           <Button
             onClick={() => {
@@ -86,7 +119,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
               setIsLoading(true);
             }}
             variant={props.actionButton.variant || 'solid'}
-            color={props.actionButton.color || 'primary'}
+            color={props.actionButton.color || 'secondary'}
             isLoading={props.actionButton.isLoading || isLoading}
             disabled={props.actionButton.isDisabled}
             type="submit"

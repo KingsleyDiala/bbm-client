@@ -14,6 +14,7 @@ import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import toast from 'react-hot-toast';
 import { useTheme } from 'next-themes';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const TrainingHoursModalView = dynamic(
   () => import('./modal/create-edit-training-hours')
@@ -32,10 +33,8 @@ export default function TrainingHoursView() {
   const theme = useTheme();
 
   const trainingQuery = useQuery({
-    queryKey: 'training-details',
+    queryKey: QUERY_KEYS.TRAINING_DETAILS,
     queryFn: trainingHourApi.getAll,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
     onSuccess: (data) => {
       store.setTrainingHours(data.data);
     },

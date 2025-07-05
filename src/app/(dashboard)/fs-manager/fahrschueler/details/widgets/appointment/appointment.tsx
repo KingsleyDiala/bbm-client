@@ -4,12 +4,14 @@ import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
-import { TStudent } from 'store/fs-manager/types';
+import { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { useQuery } from 'react-query';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
+import { TClass } from '@/data/api/helper/fahrschule/class';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const coursesStore = useTrainingCourseStore();
@@ -23,6 +25,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   );
 
   const courseQuery = useQuery({
+    queryKey: QUERY_KEYS.COURSES,
     queryFn: () => courseApi.getAll(),
     onSuccess: (data) => coursesStore.setCourses(data.data),
     onError: () => toast.error('Fehler beim Laden von Kursen'),
@@ -33,25 +36,36 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
       .filter((course) =>
         course.students.some((student) => student.id === props.student?.id)
       )
-      .flatMap((course) => course.lessons);
+      .flatMap((course) => course.lessons)
+      .filter((lesson) =>
+        lesson.students.some((student) => student.id === props.student?.id)
+      );
 
     const appointments = props.student?.appointments
       ? props.student.appointments
       : [];
 
     // Map lessons into appointments
-    const lessonAppointments = lessons.map((lesson) => ({
+    const lessonAppointments: Omit<
+      TTrainingAppointment & { classes: TClass[] },
+      'test_info' | 'email_invoice' | 'product' | 'payments' | 'type'
+    >[] = lessons.map((lesson) => ({
       start: lesson.start,
       end: lesson.end,
       type: 'Theoriestunde',
       units: lesson.chapters.length.toString(),
       instructor: lesson.instructor,
-      status: lesson.status.toLowerCase(),
+      status: lesson.status,
       archived_at: lesson.archived_at,
       deleted_at: lesson.deleted_at,
       updated_at: lesson.updated_at,
+      student: lesson.students.find(
+        (x) => x.id === props.student?.id
+      ) as TStudent,
       id: lesson.id,
-      class: lesson.training_course.classes.map((x) => x.name).join(', '),
+      class_names: lesson.training_course.classes.map((x) => x.name).join(', '),
+      classes: lesson.training_course.classes,
+      student_id: props.student?.id as string,
     }));
 
     // Combine, deduplicate, and sort by start
@@ -100,6 +114,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
                     static
                   >
                     <AppointmentsTable
+                      student={props.student}
                       isLoading={courseQuery.isLoading}
                       variant="classic"
                       title="Termin Liste"

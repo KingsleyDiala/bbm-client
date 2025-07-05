@@ -24,7 +24,7 @@ export type TrainingAppointmentApiBody = {
 };
 
 export type CreateDriveAppointment = {
-  type: DrivingAppointmentTypes; // Appointment type (e.g., DrivingAppointmentType enum)
+  product_id: string; // Appointment type (e.g., DrivingAppointmentType enum)
   start: string; // Date format
   price?: number; // Optional: Price in decimal format
   instructor: string; // Optional: Instructor ID
@@ -86,7 +86,7 @@ export const trainingAppointmentsApi = {
 
   // Update an existing training appointment
   update: (
-    id: number,
+    id: string,
     data: Partial<TrainingAppointmentApiBody>
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
     api.updatePatch(

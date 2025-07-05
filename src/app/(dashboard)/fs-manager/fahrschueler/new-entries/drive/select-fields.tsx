@@ -4,11 +4,7 @@ import SelectLoader from '@/components/loader/select-loader';
 import React from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
-import {
-  DrivingAppointmentTypes,
-  TInstructor,
-  TStudent,
-} from 'store/fs-manager/types';
+import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { useFetchInstructors } from '@/hooks/api/use-fetch-instructors';
 import { Input } from '@/components/ui/input';
 import { PiEnvelopeSimple } from 'react-icons/pi';
@@ -20,6 +16,13 @@ import { useQuery } from 'react-query';
 import studentApi from '@/data/api/fs-manager/students-api';
 import { toast as sonner } from 'sonner';
 import { addMinutes, differenceInMilliseconds } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { getSelectOptions } from '@/utils/format-select-options';
+import {
+  priceListProductData,
+  PriceListProductsCategory,
+} from '@/data/api/helper/fahrschule/finSuite/price-list-products';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -65,7 +68,7 @@ export default function SelectFields(props: { student?: TStudent }) {
 
   // Query function to fetch instructors for given time range
   useQuery({
-    queryKey: ['available-instructors', selectedStart, selectedEnd],
+    queryKey: [QUERY_KEYS.AVAILABLE_INSTRUCTORS, selectedStart, selectedEnd],
     queryFn: () =>
       studentApi.getInstructors(studentId, {
         start: selectedStart.toISOString(),
@@ -97,7 +100,7 @@ export default function SelectFields(props: { student?: TStudent }) {
   // Make api call to get available vehicles
   useQuery({
     queryKey: [
-      'available-vehicles',
+      QUERY_KEYS.AVAILABLE_VEHICLES,
       selectedEnd,
       selectedStart,
       selectedInstructor,
@@ -119,6 +122,23 @@ export default function SelectFields(props: { student?: TStudent }) {
     onError: () => {
       sonner.error('Api Fehler', {
         description: 'Fehler beim Abrufen von verfügbaren Fahrzeugen!',
+      });
+    },
+  });
+
+  // Fetch appointment types/products
+  const appointmentTypeQuery = useQuery(QUERY_KEYS.APPOINTMENT_TYPES, {
+    queryFn: () =>
+      priceListProductData.getAll({
+        categories: [
+          PriceListProductsCategory.PRAXIS,
+          PriceListProductsCategory.SONDERFAHRT,
+          PriceListProductsCategory.VERMISST,
+        ],
+      }),
+    onError: () => {
+      sonner.error('Api Fehler', {
+        description: 'Fehler beim Laden von Termintypen',
       });
     },
   });
@@ -155,14 +175,6 @@ export default function SelectFields(props: { student?: TStudent }) {
       : [];
   }, [store.students, selectedEnd, selectedStart, studentId]);
 
-  // Training type options
-  const trainingTypeOptions = React.useMemo(() => {
-    return Object.values(DrivingAppointmentTypes).map((type) => ({
-      name: type,
-      value: type,
-    }));
-  }, []);
-
   // Update date accordingly when unit count changes.
   React.useEffect(() => {
     if (selectedUnits && selectedStart) {
@@ -184,52 +196,122 @@ export default function SelectFields(props: { student?: TStudent }) {
   }, [selectedStart, selectedEnd]);
 
   const areOtherFieldsDisabled = !selectedStart || !selectedEnd;
+  const minutes = React.useMemo(() => {
+    if (watch('units')) {
+      return (watch('units') as number) * 45;
+    } else {
+      return 45;
+    }
+  }, [watch('units')]);
+
+  const classOption = React.useMemo(() => {
+    if (!props.student) return [];
+    return getSelectOptions(props.student?.classes, 'name', 'id', 'category');
+  }, [props.student]);
+
+  const trainingTypeOptions = React.useMemo(() => {
+    return appointmentTypeQuery.error
+      ? []
+      : !appointmentTypeQuery.data
+      ? []
+      : appointmentTypeQuery.data?.data.map((type) => ({
+          name: type.name,
+          value: type.id,
+        }));
+  }, [appointmentTypeQuery.data]);
 
   return (
     <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
+      {/* Class should render only if student is assigned multiple classes */}
+      {props.student && props.student.classes.length > 1 && (
+        <div className={cn('col-span-full')}>
+          <Controller
+            name="class"
+            control={control}
+            render={({ field: { onChange, value, onBlur } }) => {
+              return (
+                <SelectDropdown
+                  returnType="string"
+                  name="class"
+                  withSection
+                  onBlur={onBlur}
+                  options={classOption}
+                  selectedKeys={[value]}
+                  value={value}
+                  onChange={onChange}
+                  label="Klasse *"
+                  placeholder="Eine Klasse auswählen"
+                  errorMessage={errors?.class?.message as string}
+                />
+              );
+            }}
+          />
+        </div>
+      )}
       <Controller
-        name="start"
+        name="date"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
-            label="Startdatum & Uhrzeit"
+            label="Datum"
             onChange={onChange}
             selectsStart
-            startDate={value}
+            onBlur={onBlur}
             minDate={new Date()}
-            placeholderText="Startdatum und Uhrzeit auswählen"
-            showTimeSelect
-            timeIntervals={15}
-            onBlur={onBlur}
-            dateFormat="d MMMM, yyyy HH:mm a"
-            error={errors?.start?.message as string}
+            placeholderText="Datum auswählen"
+            dateFormat="d MMMM, yyyy"
+            error={errors?.date?.message as string}
           />
         )}
       />
-      <Controller
-        name="end"
-        control={control}
-        render={({ field: { value, onChange, onBlur } }) => (
-          <DatePicker
-            selected={value}
-            onChange={(date) => {
-              onChange(date);
-            }}
-            selectsEnd
-            timeIntervals={15}
-            onBlur={onBlur}
-            minDate={selectedStart}
-            startDate={selectedStart}
-            placeholderText="Enddatum und Uhrzeit auswählen"
-            endDate={value}
-            label="Enddatum & Uhrzeit"
-            showTimeSelect
-            dateFormat="d MMMM, yyyy HH:mm a"
-            error={errors?.end?.message as string}
-          />
-        )}
-      />
+      <div className="grid !w-full grid-cols-1 gap-5 text-start sm:grid-cols-2">
+        <Controller
+          name="start"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <DatePicker
+              selected={value}
+              label="Uhrzeit von"
+              onChange={onChange}
+              selectsStart
+              showTimeSelectOnly
+              startDate={value}
+              minDate={new Date()}
+              placeholderText="Uhrzeit auswählen"
+              showTimeSelect
+              timeIntervals={15}
+              onBlur={onBlur}
+              dateFormat="HH:mm' Uhr'"
+              error={errors?.start?.message as string}
+            />
+          )}
+        />
+        <Controller
+          name="end"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <DatePicker
+              selected={value}
+              onChange={(date) => {
+                onChange(date);
+              }}
+              selectsEnd
+              showTimeSelectOnly
+              timeIntervals={15}
+              onBlur={onBlur}
+              minDate={selectedStart}
+              startDate={selectedStart}
+              placeholderText="Uhrzeit auswählen"
+              endDate={value}
+              label="Uhrzeit bis"
+              showTimeSelect
+              dateFormat="HH:mm 'Uhr'"
+              error={errors?.end?.message as string}
+            />
+          )}
+        />
+      </div>
 
       <div className="col-span-full grid gap-5 text-start sm:grid-cols-2">
         <Controller
@@ -252,7 +334,7 @@ export default function SelectFields(props: { student?: TStudent }) {
           type="text"
           disabled={areOtherFieldsDisabled}
           label="Minuten"
-          value={`${watch('units') ?? 1 * 45}`}
+          value={minutes}
           readOnly
         />
       </div>
@@ -283,6 +365,27 @@ export default function SelectFields(props: { student?: TStudent }) {
         />
       </div>
 
+      <Controller
+        name="product_id"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => {
+          return (
+            <SelectDropdown
+              returnType="string"
+              onBlur={onBlur}
+              isDisabled={areOtherFieldsDisabled}
+              name="product_id"
+              options={trainingTypeOptions}
+              value={value}
+              onChange={onChange}
+              label="Fahrt *"
+              selectedKeys={value}
+              errorMessage={errors?.product_id?.message as string}
+            />
+          );
+        }}
+      />
+
       {/* Vehicle */}
       <Controller
         name="vehicle"
@@ -301,27 +404,6 @@ export default function SelectFields(props: { student?: TStudent }) {
               onChange={onChange}
               label="Fahrzeug *"
               errorMessage={errors?.vehicle?.message as string}
-            />
-          );
-        }}
-      />
-
-      <Controller
-        name="type"
-        control={control}
-        render={({ field: { onChange, value, onBlur } }) => {
-          return (
-            <SelectDropdown
-              returnType="string"
-              onBlur={onBlur}
-              isDisabled={areOtherFieldsDisabled}
-              name="type"
-              options={trainingTypeOptions}
-              value={value}
-              onChange={onChange}
-              label="Fahrt *"
-              selectedKeys={value}
-              errorMessage={errors?.type?.message as string}
             />
           );
         }}

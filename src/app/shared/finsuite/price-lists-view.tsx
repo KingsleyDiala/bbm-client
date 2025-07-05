@@ -1,6 +1,6 @@
 'use client';
 
-import PriceListItemTable from './price-list-item-template/table';
+import PriceListItemTable from './price-list-item/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
 import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
@@ -13,7 +13,7 @@ import usePriceListStore, {
 import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import PriceListTable from './price-list-item-template/price-lists-templates/table';
+import PriceListTable from './price-list-item/price-lists-templates/table';
 import ExportButton from '../export-button';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
@@ -137,10 +137,12 @@ export default function PriceListsView() {
       >
         <div className="col-span-2 flex justify-end gap-4">
           <ExportButton
+            disabled
             variant="solid"
             data={[]}
             fileName="Preisliste Artikeln"
             header=""
+            color={'primary'}
           />
         </div>
       </HorizontalFormBlockWrapper>

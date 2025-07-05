@@ -45,7 +45,7 @@ export const messages = {
   dueDateIsRequired: 'Due Date is required',
   statusIsRequired: 'Status ist erforderlich',
   discountIsRequired: 'Discount amount is required',
-  taxIsRequired: 'Tax amount is required',
+  taxIsRequired: 'Steuerbetrag ist erforderlich',
   itemNameIsRequired: 'Item Name is required',
   itemDescIsRequired: 'Item Description is required',
   itemQtyIsRequired: 'Item Quantity is required',

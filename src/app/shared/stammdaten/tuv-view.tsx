@@ -13,6 +13,7 @@ import { useQuery } from 'react-query';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateUpdateTuvModalView = dynamic(
   () => import('./modal/tuvs/create-update-tuv')
@@ -31,17 +32,13 @@ export default function TuvView() {
   const theme = useTheme();
 
   // Fetch TUV branches
-  const tuvs = useQuery('tuvBranches', tuvApi.getAll, {
+  const tuvs = useQuery(QUERY_KEYS.TUVS, tuvApi.getAll, {
     onSuccess: (data) => {
       store.setTuvs(data.data);
     },
     onError: (error) => {
       store.setTuvError(error);
     },
-    refetchOnWindowFocus: true,
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
   });
 
   useEffect(() => {

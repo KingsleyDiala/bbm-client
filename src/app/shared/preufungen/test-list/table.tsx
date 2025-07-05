@@ -21,6 +21,7 @@ import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import ExamPlannerContainerView from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/create-edit/components/container';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -54,16 +55,13 @@ export default function TestsPlansTable() {
   const route = useRouter();
 
   // Fetch testPlans
-  const apiRequest = useQuery('testPlans', testsPlanApi.getAll, {
+  const apiRequest = useQuery(QUERY_KEYS.TEST_PLANS, testsPlanApi.getAll, {
     onSuccess: (data) => {
       store.setTests(data.data);
     },
     onError: () => {
       toast.error('Fehler beim Abrufen von Daten.');
     },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-    refetchInterval: 60 * 1000,
   });
 
   // Filter function

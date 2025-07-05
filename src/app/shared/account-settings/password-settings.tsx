@@ -40,7 +40,6 @@ export default function PasswordSettingsView() {
     // onSuccess: (data) => methods.reset(defaultValues(data.data)),
     enabled: !!session.data?.user.id,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
     staleTime: Infinity,
     cacheTime: Infinity,
   });

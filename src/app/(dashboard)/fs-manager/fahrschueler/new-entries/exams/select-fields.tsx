@@ -10,6 +10,7 @@ import { useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -29,16 +30,20 @@ export default function SelectFields(props: { student?: TStudent }) {
   const store = useStudentStore();
   const instructorStore = useInstructorStore();
 
-  const instructorQuery = useQuery('instructors', {
-    queryFn: () => instructorApi.getAll(),
-    onSuccess: (data) => instructorStore.setInstructor(data.data),
-    onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
-    retry: 2,
-    enabled: !!watch('instructor'),
-  });
+  const selectedInstructorId = watch('instructor');
+
+  const instructorQuery = useQuery(
+    [QUERY_KEYS.INSTRUCTORS, selectedInstructorId],
+    {
+      queryFn: () => instructorApi.getAll(),
+      onSuccess: (data) => instructorStore.setInstructor(data.data),
+      onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
+      enabled: !!selectedInstructorId,
+    }
+  );
 
   const availableVehicles = React.useMemo(() => {
-    const instructor = instructorStore.getInstructor(watch('instructor'));
+    const instructor = instructorStore.getInstructor(selectedInstructorId);
     return instructor
       ? instructor?.vehicles?.map((vehicle) => ({
           name: vehicle.name,
@@ -46,7 +51,7 @@ export default function SelectFields(props: { student?: TStudent }) {
           value: vehicle.id,
         }))
       : [];
-  }, [instructorStore.instructors]);
+  }, [instructorStore.instructors, selectedInstructorId]);
 
   const studentId = React.useMemo(() => {
     return params?.id?.[0];

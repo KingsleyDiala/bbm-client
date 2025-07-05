@@ -25,6 +25,7 @@ import CreateStudentFormView from './create-edit/components/container';
 import NewStudentEntryView from './details/new-entry/view';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { useTheme } from 'next-themes';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -40,21 +41,7 @@ export default function StudentsTable() {
   const store = useStudentStore();
   const students = store.students;
 
-  const apiRequest = useQuery('students', studentApi.getAll, {
-    // Cache settings: data remains fresh for 5 minutes, cached for 30 minutes
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 30 * 60 * 1000, // 30 minutes
-
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-
-    // Refetch every minute seconds to keep data fresh while focused
-    refetchInterval: 60 * 1000,
-    refetchIntervalInBackground: true,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-
+  const apiRequest = useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
     // Callbacks for success, error, and settled states
     onSuccess: (data) => {
       store.setStudents(data.data);

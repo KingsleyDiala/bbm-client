@@ -65,7 +65,9 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
       if (!benefactor) {
         const response = await benefactorApi.create(cleanObject(data));
         benefactorStore.addBenefactor(response.data);
-        router.push(routes.fsManager.kostentraeger.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.kostentraeger.index);
         toast.success('Kostenträger erfolgreich angelegt');
       } else {
         const response = await benefactorApi.update(
@@ -74,7 +76,9 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
         );
         benefactorStore.updateBenefactor(response.data);
         toast.success('Kostenträger erfolgreich bearbeitet');
-        router.push(routes.fsManager.kostentraeger.index);
+        props.onClose
+          ? props.onClose()
+          : router.push(routes.fsManager.kostentraeger.index);
       }
     } catch (error) {
       console.error(error);

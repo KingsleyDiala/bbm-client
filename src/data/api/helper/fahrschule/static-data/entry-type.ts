@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
-import { TPriceListEntryType } from 'store/fs-manager/types';
+import { TPriceListEntryType } from '../finSuite/price-list-products';
 
 const api = new ApiCore();
 const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-entry-types`;
