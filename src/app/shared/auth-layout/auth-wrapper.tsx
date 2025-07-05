@@ -89,7 +89,7 @@ export default function AuthWrapperFour({
               <OrSeparation
                 title={
                   isSignIn
-                    ? `Einlogen und loslegen`
+                    ? `Einloggen und loslegen`
                     : 'Registrieren und loslegen'
                 }
                 isCenter
