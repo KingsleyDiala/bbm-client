@@ -25,6 +25,7 @@ import { useQuery } from 'react-query';
 import { useTheme } from 'next-themes';
 import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/container';
 import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -41,13 +42,9 @@ export default function InstructorTable() {
   const instructors = store.instructors;
   const error = store.instructorError;
 
-  const instructorQuery = useQuery('instructors', {
+  const instructorQuery = useQuery(QUERY_KEYS.INSTRUCTORS, {
     queryFn: () => instructorApi.getAll(),
     onSuccess: (data) => store.setInstructor(data.data),
-    retry: 3,
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    refetchOnReconnect: true,
   });
 
   if (error) {

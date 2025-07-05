@@ -11,6 +11,7 @@ import React from 'react';
 import { useQuery } from 'react-query';
 import imageApi from '@/data/api/fs-manager/upload-api';
 import toast from 'react-hot-toast';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface ProductMediaProps {
   className?: string;
@@ -38,7 +39,7 @@ export default function InstructorMedia({
 
   // FETCH FEATURED AVATARS
   const avatarsQuery = useQuery({
-    queryKey: 'avatars',
+    queryKey: QUERY_KEYS.AVATARS,
     queryFn: () => imageApi.getAll({ is_featured: 'true' }),
     onError: () => toast.error('Fehler beim Laden der Bilder!'),
   });

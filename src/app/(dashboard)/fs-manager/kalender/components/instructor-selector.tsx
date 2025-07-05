@@ -7,6 +7,7 @@ import { useQuery } from 'react-query';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import useInstructorStore from 'store/fs-manager/instructors';
 import UserSelectorComponent from '../../../../../components/ui/user-selector-component';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface InstructorSelectorProps {}
 const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
@@ -15,11 +16,10 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
     string | ''
   >(CALENDAR_SELECTED_INSTRUCTOR, undefined);
 
-  useQuery('instructors', instructorApi.getAll, {
+  useQuery(QUERY_KEYS.INSTRUCTORS, instructorApi.getAll, {
     onSuccess: (data) => {
       store.setInstructor(data.data);
     },
-    retry: 1,
   });
 
   const instructorOptions = store.instructors.map((instructor) => ({

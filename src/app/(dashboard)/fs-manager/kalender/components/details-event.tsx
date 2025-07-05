@@ -125,6 +125,7 @@ function DetailsEvents({
             selectedInstructor={event.instructorId}
             onClose={closeModal}
             appointment={event}
+            isUpdate={!!event.id}
           />
         ),
         size: '5xl',

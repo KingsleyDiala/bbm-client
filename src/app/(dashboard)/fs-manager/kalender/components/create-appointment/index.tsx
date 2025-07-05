@@ -36,6 +36,7 @@ import { toast as sonner } from 'sonner';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -43,6 +44,7 @@ interface NewAppointmentViewProps {
   selectedInstructor: string;
   onClose: () => void;
   appointment?: CalendarEvent;
+  isUpdate?: boolean;
 }
 const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const refetchAppointments = useInvalidateQuery([
@@ -76,7 +78,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         : true,
     units: props.appointment?.units ?? units,
     student: props.appointment?.student_id ?? undefined,
-    class: '',
+    class: props.appointment?.class?.id ?? '',
   };
 
   const methods = useForm<addTestInput>({
@@ -86,13 +88,32 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     shouldUnregister: false,
   });
 
-  const studentId = methods.watch('student');
+  const studentId =
+    props.appointment?.student_id ||
+    props.appointment?.student?.id ||
+    methods.watch('student');
 
   // Fetch student
   const student = useQuery(
-    ['student', studentId],
+    [QUERY_KEYS.STUDENT, studentId],
     () => (studentId ? studentApi.getOne(studentId) : null),
     {
+      onSuccess: (data) => {
+        if (data?.data && !props.isUpdate) {
+          if (data.data.classes.length === 1) {
+            methods.setValue('class', data.data.classes[0].id, {
+              shouldValidate: true,
+            });
+          } else {
+            // Optionally clear class if multiple classes and user should select
+            methods.setValue('class', '', { shouldValidate: true });
+          }
+        }
+        // Optionally clear class if no student
+        if (!props.isUpdate && !student.data?.data) {
+          methods.setValue('class', '', { shouldValidate: true });
+        }
+      },
       onError: () => {
         toast.error(
           'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
@@ -101,24 +122,6 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       enabled: !!studentId, // 👈 Prevents fetching if studentId is null/undefined
     }
   );
-
-  // Use useEffect to set class when student data is loaded
-  React.useEffect(() => {
-    if (student.data?.data) {
-      if (student.data.data.classes.length === 1) {
-        methods.setValue('class', student.data.data.classes[0].id, {
-          shouldValidate: true,
-        });
-      } else {
-        // Optionally clear class if multiple classes and user should select
-        methods.setValue('class', '', { shouldValidate: true });
-      }
-    }
-    // Optionally clear class if no student
-    if (!student.data?.data) {
-      methods.setValue('class', '', { shouldValidate: true });
-    }
-  }, [student.data?.data, methods]);
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     if (!!props.appointment) {
@@ -454,7 +457,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                 <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
                   <SelectFields
                     student={student.data?.data}
-                    isUpdate={!!props.appointment}
+                    isUpdate={props.isUpdate}
                     start={props.startDate}
                     end={props.endDate}
                     instructorId={props.selectedInstructor}

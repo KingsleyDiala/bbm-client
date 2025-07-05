@@ -20,6 +20,7 @@ import {
 } from 'store/fs-manager/types';
 import useInstructorStore from 'store/fs-manager/instructors';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { QUERY_KEYS } from '@/config/query-config';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -61,7 +62,7 @@ export default function FilterElement({
 
   // Use Query to await al api branches and classes
   const { refetch } = useQuery(
-    'filter-data',
+    QUERY_KEYS.FILTER_DATA,
     async () => {
       const classes = await classApi.getAll();
       const instructors = await instructorApi.getAll();
@@ -71,10 +72,8 @@ export default function FilterElement({
       };
     },
     {
-      refetchOnWindowFocus: true,
       onError: onErrorApiCall,
       onSuccess: onSuccessfulApiCall,
-      retry: 2,
       enabled: false,
     }
   );

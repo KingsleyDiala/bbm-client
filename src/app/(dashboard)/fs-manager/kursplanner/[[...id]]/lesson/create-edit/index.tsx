@@ -43,6 +43,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import compareObjects from '@/utils/compare-objects';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface CreateUpdateLessonDrawerProps {
   course: TTrainingCourse;
@@ -146,38 +147,36 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     }
   };
 
-  const instructorQuery = useQuery('instructors', instructorApi.getAll, {
-    onSuccess: (data) => {
-      instructorStore.setInstructor(data.data);
-    },
-    onError: () => toast.error('Fehler beim Laden von Fahrlehrerdaten.'),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    refetchInterval: 60 * 1000,
-    enabled: !!!instructorStore.instructors.length,
-  });
+  const instructorQuery = useQuery(
+    QUERY_KEYS.INSTRUCTORS,
+    instructorApi.getAll,
+    {
+      onSuccess: (data) => {
+        instructorStore.setInstructor(data.data);
+      },
+      onError: () => toast.error('Fehler beim Laden von Fahrlehrerdaten.'),
+      refetchOnMount: true,
+      refetchInterval: 60 * 1000,
+      enabled: !!!instructorStore.instructors.length,
+    }
+  );
 
-  const studentQuery = useQuery('students', studentApi.getAll, {
+  const studentQuery = useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
     onSuccess: (data) => {
       studentsStore.setStudents(data.data);
     },
     onError: () => toast.error('Fehler beim Laden von Schülerdaten.'),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!studentsStore.students.length,
   });
 
-  const chaptersQuery = useQuery('chapters', {
+  const chaptersQuery = useQuery(QUERY_KEYS.CHAPTERS, {
     queryFn: () =>
       courseApi.getLessonChapters({
         class_id: props.course.classes.map((x) => x.id),
       }),
     onSuccess: (data) => setChapters(data.data),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!props.course?.classes?.length,

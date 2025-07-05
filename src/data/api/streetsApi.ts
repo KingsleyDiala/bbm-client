@@ -1,3 +1,4 @@
+import { QUERY_KEYS } from '@/config/query-config';
 import { useQuery } from 'react-query';
 
 /**
@@ -34,7 +35,7 @@ const useFullTextSearch = (
   };
 
   return useQuery(
-    ['fullTextSearch', searchTerm, page, pageSize],
+    [QUERY_KEYS.ADDRESS_SEARCH, searchTerm, page, pageSize],
     fetchResults,
     {
       enabled: !!searchTerm, // Query only runs when a valid searchTerm exists

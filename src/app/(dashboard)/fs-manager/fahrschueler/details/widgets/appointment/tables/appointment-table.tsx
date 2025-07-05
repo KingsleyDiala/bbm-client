@@ -140,6 +140,9 @@ export default function AppointmentsTable({
       ...(appointment.instructor && {
         instructor,
       }),
+      ...(appointment.class && {
+        class: appointment.class,
+      }),
       ...(appointment.vehicle && {
         vehicles: [`${appointment.vehicle?.name}`],
       }),

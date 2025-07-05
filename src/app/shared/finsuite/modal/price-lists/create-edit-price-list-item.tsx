@@ -26,6 +26,7 @@ import cn from '@/utils/class-names';
 import SwitchComponent from '@/components/ui/switch-component';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { QUERY_KEYS } from '@/config/query-config';
 
 export default function PriceListItemFormModalView({
   item,
@@ -46,18 +47,13 @@ export default function PriceListItemFormModalView({
     priceListId && store.getPriceListById(priceListId);
 
   // Fetch classes
-  useQuery('fetch-all-classes', classApi.getAll, {
+  useQuery(QUERY_KEYS.CLASSES, classApi.getAll, {
     onSuccess: (data) => {
       classesStore.setClasses(data.data);
     },
     onError: (error) => {
       classesStore.setClassError(error);
     },
-    refetchOnWindowFocus: true,
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-    cacheTime: 1000 * 60 * 10,
   });
 
   const onSubmit: SubmitHandler<AddPriceListItemInput> = async (data) => {
@@ -217,7 +213,7 @@ export function PriceListForm({
     );
 
   // Fetch tax rates
-  const taxRateQuery = useQuery('fetch-all-tax-rates', taxRateApi.getAll, {
+  const taxRateQuery = useQuery(QUERY_KEYS.TAX_RATES, taxRateApi.getAll, {
     onSuccess: (data) =>
       setValue('tax_rate_id', data.data.find((x) => x.rate === 19)?.id, {
         shouldValidate: true,
@@ -231,16 +227,11 @@ export function PriceListForm({
         );
       } else toast.error('Fehler beim Abrufen der Steuersätze');
     },
-    refetchOnWindowFocus: true,
-    cacheTime: 1000 * 60 * 10,
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 1,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
   });
 
   // Fetch entry types
   const entryTypesQuery = useQuery(
-    'fetch-all-entry-types',
+    QUERY_KEYS.ENTRY_TYPES,
     priceListEntryTypeApi.getAll,
     {
       onError: (error) => {
@@ -252,11 +243,6 @@ export function PriceListForm({
           );
         } else toast.error('Fehler beim Abrufen der Einträge');
       },
-      cacheTime: 1000 * 60 * 10,
-      refetchOnWindowFocus: true,
-      // Retry failed requests up to 3 times with exponential delay
-      retry: 1,
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
     }
   );
 

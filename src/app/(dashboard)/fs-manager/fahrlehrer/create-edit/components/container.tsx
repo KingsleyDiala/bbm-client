@@ -29,6 +29,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import axios from 'axios';
 import { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // View component Props
 interface IView {
@@ -121,18 +122,26 @@ const CreateUpdateInstructorView = ({
   // ======================== FETCH DEPENDENT DATA ========================
 
   // Fetch classes
-  const { refetch: refreshClasses } = useQuery('classes', classApi.getAll, {
-    onSuccess: (data) => classStore.setClasses(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
+  const { refetch: refreshClasses } = useQuery(
+    QUERY_KEYS.CLASSES,
+    classApi.getAll,
+    {
+      onSuccess: (data) => classStore.setClasses(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
 
   // Fetch vehicles
-  const { refetch: refreshVehicles } = useQuery('vehicles', vehicleApi.getAll, {
-    onSuccess: (data) => vehicleStore.setVehicles(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
+  const { refetch: refreshVehicles } = useQuery(
+    QUERY_KEYS.VEHICLES,
+    vehicleApi.getAll,
+    {
+      onSuccess: (data) => vehicleStore.setVehicles(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
 
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {

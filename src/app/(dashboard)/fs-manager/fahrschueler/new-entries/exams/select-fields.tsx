@@ -10,6 +10,7 @@ import { useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -31,13 +32,15 @@ export default function SelectFields(props: { student?: TStudent }) {
 
   const selectedInstructorId = watch('instructor');
 
-  const instructorQuery = useQuery(['instructors', selectedInstructorId], {
-    queryFn: () => instructorApi.getAll(),
-    onSuccess: (data) => instructorStore.setInstructor(data.data),
-    onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
-    retry: 1,
-    enabled: !!selectedInstructorId,
-  });
+  const instructorQuery = useQuery(
+    [QUERY_KEYS.INSTRUCTORS, selectedInstructorId],
+    {
+      queryFn: () => instructorApi.getAll(),
+      onSuccess: (data) => instructorStore.setInstructor(data.data),
+      onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
+      enabled: !!selectedInstructorId,
+    }
+  );
 
   const availableVehicles = React.useMemo(() => {
     const instructor = instructorStore.getInstructor(selectedInstructorId);

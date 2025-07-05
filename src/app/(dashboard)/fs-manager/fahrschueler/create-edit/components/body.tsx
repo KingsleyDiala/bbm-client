@@ -27,6 +27,7 @@ import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { TStudent } from 'store/fs-manager/types';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateStudentBody = (props: { student?: TStudent }) => {
   const branchStore = useBranchStore();
@@ -40,7 +41,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
 
   // Fetch data
   const { data, isLoading, error, refetch } = useQuery(
-    'form-data-dependencies',
+    QUERY_KEYS.STUDENT_FORM_DEPENDENCY_DATA,
     {
       queryFn: async () => {
         const countries = await externalAPI.getCountries();
@@ -80,8 +81,6 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
           priceLists,
         };
       },
-      retry: 3,
-      refetchOnWindowFocus: true,
     }
   );
 

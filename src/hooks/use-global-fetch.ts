@@ -29,10 +29,10 @@ export const useGlobalFetch = <T, R>({
   updateFunction,
   onSuccess,
   onError,
-  cacheTime = 30 * 60 * 1000, // Default 30 minutes
+  cacheTime = 10 * 60 * 1000, // Default 10 minutes
   staleTime = 5 * 60 * 1000, // Default 5 minutes
-  retry = 3,
-  refetchInterval = 60 * 1000, // Default 1 minute
+  retry = 1,
+  refetchInterval = 10 * 60 * 1000, // Default 1 minute
 }: UseGlobalFetchOptions<T, R>) => {
   // Fetch Data
   const useFetchData = (id?: string | number): UseQueryResult<R | R[]> => {
@@ -42,9 +42,6 @@ export const useGlobalFetch = <T, R>({
       retry,
       retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
       refetchInterval,
-      refetchIntervalInBackground: true,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
       onSuccess: (data) => {
         if (onSuccess) onSuccess(data);
       },

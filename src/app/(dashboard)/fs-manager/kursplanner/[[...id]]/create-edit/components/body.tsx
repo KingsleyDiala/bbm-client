@@ -45,6 +45,7 @@ import Select from '@/components/ui/select-dropdown';
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import QuillLoader from '@/components/loader/quill-loader';
+import { QUERY_KEYS } from '@/config/query-config';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -101,30 +102,32 @@ const Body: React.FC<BodyProps> = ({
 
   const selectedClasses: string[] = getValues('classes');
 
-  const apiRequest = useQuery(['branch', 'classes', 'students'], {
-    queryFn: async () => {
-      return {
-        branches: (await branchApi.getAll()).data,
-        classes: (await classApi.getAll()).data,
-        students: (await studentApi.getAll()).data,
-      };
-    },
-    enabled:
-      !studentsStore.students.length ||
-      !branchStore.branches.length ||
-      !classStore.classes.length,
-    onSuccess: (data) => {
-      branchStore.setBranches(data.branches);
-      classStore.setClasses(data.classes);
-      studentsStore.setStudents(data.students);
-    },
-    onError: () => {
-      toast.error(
-        'Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal.'
-      );
-    },
-    refetchOnWindowFocus: true,
-  });
+  const apiRequest = useQuery(
+    [QUERY_KEYS.BRANCHES, QUERY_KEYS.CLASSES, QUERY_KEYS.CLASSES],
+    {
+      queryFn: async () => {
+        return {
+          branches: (await branchApi.getAll()).data,
+          classes: (await classApi.getAll()).data,
+          students: (await studentApi.getAll()).data,
+        };
+      },
+      enabled:
+        !studentsStore.students.length ||
+        !branchStore.branches.length ||
+        !classStore.classes.length,
+      onSuccess: (data) => {
+        branchStore.setBranches(data.branches);
+        classStore.setClasses(data.classes);
+        studentsStore.setStudents(data.students);
+      },
+      onError: () => {
+        toast.error(
+          'Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal.'
+        );
+      },
+    }
+  );
 
   useEffect(() => {
     if (endDate && startDate && startDate > endDate) {

@@ -2,7 +2,7 @@
 
 import type { CalendarEvent } from '@/types';
 import React, { useCallback, useMemo } from 'react';
-import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
+import { Calendar, dateFnsLocalizer, View } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
@@ -45,6 +45,9 @@ import { Spinner } from '@heroui/react';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useFsManagerStore from 'store/fs-manager';
 import { TrainingAppointmentStatus } from 'store/fs-manager/types';
+import useLocalStorage from 'react-use/lib/useLocalStorage';
+import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -88,9 +91,19 @@ export default function FSCalendar() {
   const store = useInstructorStore();
   const vehicleStore = useVehicleStore();
   const theme = useTheme();
+  const [selectedDate, setSelectedDate] = useLocalStorage<Date>(
+    LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_DATE,
+    new Date()
+  );
+  const [selectedMode, setSelectedMode] = useLocalStorage<View>(
+    LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_MODE,
+    'week'
+  );
 
   const { showDialog } = useAlertDialog();
-  const [currentDate, setCurrentDate] = React.useState(new Date());
+  const [currentDate, setCurrentDate] = React.useState(
+    selectedDate ? new Date(selectedDate) : new Date()
+  );
   const calendarMode = useFsManagerStore().calendarMode;
 
   // Start and end of month for api fetch filtering
@@ -107,7 +120,9 @@ export default function FSCalendar() {
 
   const calendarEvents = useQuery(
     [
-      calendarMode === 'vehicle' ? 'vehicle_events' : 'instructor_events',
+      calendarMode === 'vehicle'
+        ? QUERY_KEYS.VEHICLE_APPOINTMENTS
+        : QUERY_KEYS.INSTRUCTOR_APPOINTMENTS,
       calendarMode === 'vehicle' ? vehicleId : instructorId,
       fetchStart.toISOString(),
       fetchEnd.toISOString(),
@@ -136,6 +151,9 @@ export default function FSCalendar() {
           return {
             status: appointment.status as TrainingAppointmentStatus,
             start: new Date(appointment.start),
+            ...(appointment.class && {
+              class: appointment.class,
+            }),
             end: new Date(appointment.end),
             title: appointment.type,
             allDay: false,
@@ -187,13 +205,6 @@ export default function FSCalendar() {
       onError: () => {
         toast.error('Fehler beim Laden von Terminen. Versuch es noch einmal.');
       },
-      retry: 1,
-      refetchOnWindowFocus: true,
-      refetchOnMount: true,
-      refetchOnReconnect: true,
-      staleTime: 0,
-      cacheTime: 0,
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
       refetchInterval: 1 * 60 * 1000,
       enabled:
         (calendarMode === 'instructor' && Boolean(instructorId)) ||
@@ -594,11 +605,16 @@ export default function FSCalendar() {
         events={events}
         views={views}
         formats={formats}
-        defaultView="week"
+        defaultView={selectedMode ? selectedMode : 'week'}
+        onView={(view) => setSelectedMode(view)}
         timeslots={4}
         step={15}
         culture={'de'}
-        onNavigate={(date) => setCurrentDate(date)}
+        defaultDate={selectedDate}
+        onNavigate={(date) => {
+          setCurrentDate(date);
+          setSelectedDate(date);
+        }}
         startAccessor={(event: any) => new Date(event.start as string)} // Ensure it returns a Date
         endAccessor={(event: any) => new Date(event.end as string)} // Ensure it returns a Date
         dayLayoutAlgorithm="no-overlap"

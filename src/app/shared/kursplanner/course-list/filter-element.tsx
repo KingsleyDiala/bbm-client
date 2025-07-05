@@ -19,6 +19,7 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import { useQuery } from 'react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
+import { QUERY_KEYS } from '@/config/query-config';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -88,12 +89,11 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const branchStore = useBranchStore();
 
-  const apiRequest = useQuery('branches', {
+  const apiRequest = useQuery(QUERY_KEYS.BRANCHES, {
     queryFn: () => branchApi.getAll(),
     onSuccess: (data) => branchStore.setBranches(data.data),
     onError: () =>
       toast.error('Fehler beim Laden von Filialen! Versuch es noch einmal.'),
-    refetchOnWindowFocus: true,
   });
 
   // Set the date value

@@ -13,6 +13,7 @@ import { useQuery } from 'react-query';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
@@ -39,14 +40,11 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   }
 
   const queryExams = useQuery(
-    ['available-exams', studentId],
+    [QUERY_KEYS.AVAILABLE_EXAMS, studentId],
     fetchAvailableTests,
     {
       enabled: !!studentId,
       refetchInterval: 60 * 1000,
-      retry: 1,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
       onSuccess: (data) => {
         // Update test at the store if tests exist
         // Else add new test to store

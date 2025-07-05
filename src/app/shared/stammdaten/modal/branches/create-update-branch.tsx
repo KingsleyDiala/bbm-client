@@ -22,6 +22,7 @@ import SwitchComponent from '@/components/ui/switch-component';
 import { externalAPI } from '@/utils/api';
 import React from 'react';
 import AutocompleteInput from '@/components/ui/autocomplete';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface ICreateUpdateBranchForm {
   branch?: TBranch;
@@ -32,10 +33,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   const router = useRouter();
   const countryStore = useCountriesStore();
 
-  useQuery('countries', externalAPI.getCountries, {
+  useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
     onSuccess: (data) => countryStore.setCountries(data.data as any),
-    onError: (err) => {
-      console.log(err);
+    onError: () => {
       toast.error(
         <Text as="b" className="font-semibold">
           Fehler beim Abrufen von Ländern

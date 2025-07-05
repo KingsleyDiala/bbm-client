@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
 import CreateUpdateBranchForm from './modal/branches/create-update-branch';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateUpdateBranchModal = dynamic(
   () => import('./modal/branches/create-update-branch')
@@ -33,17 +34,13 @@ export default function BranchesView() {
   const theme = useTheme();
 
   // Fetch branches
-  const branches = useQuery('branches', branchApi.getAll, {
+  const branches = useQuery(QUERY_KEYS.BRANCHES, branchApi.getAll, {
     onSuccess: (data) => {
       store.setBranches(data.data);
     },
     onError: () => {
       toast.error('Fehler beim Laden von Filialen!');
     },
-    refetchOnWindowFocus: true,
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
   });
 
   useEffect(() => {

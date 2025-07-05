@@ -18,6 +18,7 @@ import PriceListItemFormModalView from '../../modal/price-lists/create-edit-pric
 import { useQuery, useQueryClient } from 'react-query';
 import { useTheme } from 'next-themes';
 import PriceListFormModalView from '../../modal/price-lists/create-edit-price-list';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const PriceListTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
@@ -28,20 +29,15 @@ const PriceListTable = ({ className }: { className?: string }) => {
   const theme = useTheme();
 
   // Fetch priceList
-  const priceListsQuery = useQuery('price-lists', priceListApi.getAll, {
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-
-    // Refetch every 10 minute seconds to keep data fresh while focused
-    cacheTime: 1000 * 60 * 10,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-
-    // Callbacks for success, error, and settled states
-    onSuccess: (data) => store.setPriceLists(data.data),
-    onError: () => toast.error(`Daten konnten nicht geladen werden`),
-  });
+  const priceListsQuery = useQuery(
+    QUERY_KEYS.PRICE_LISTS,
+    priceListApi.getAll,
+    {
+      // Callbacks for success, error, and settled states
+      onSuccess: (data) => store.setPriceLists(data.data),
+      onError: () => toast.error(`Daten konnten nicht geladen werden`),
+    }
+  );
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

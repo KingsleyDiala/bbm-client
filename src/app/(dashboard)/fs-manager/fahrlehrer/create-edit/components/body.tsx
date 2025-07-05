@@ -15,6 +15,7 @@ import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TInstructor } from 'store/fs-manager/types';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
   const classStore = useClassStore();
@@ -22,21 +23,22 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
   const vehicleStore = useVehicleStore();
 
   // Fetch data
-  const { data, isLoading, error, refetch } = useQuery('form-dependency-data', {
-    queryFn: async () => {
-      const countries = await externalAPI.getCountries();
-      const classes = classStore.classes;
-      const vehicles = vehicleStore.vehicles;
+  const { data, isLoading, error, refetch } = useQuery(
+    QUERY_KEYS.INSTRUCTOR_FORM_DEPENDENCY_DATA,
+    {
+      queryFn: async () => {
+        const countries = await externalAPI.getCountries();
+        const classes = classStore.classes;
+        const vehicles = vehicleStore.vehicles;
 
-      return {
-        countries,
-        classes,
-        vehicles,
-      };
-    },
-    retry: 3,
-    refetchOnWindowFocus: true,
-  });
+        return {
+          countries,
+          classes,
+          vehicles,
+        };
+      },
+    }
+  );
 
   // Refetch data when dependencies change
   useEffect(() => {

@@ -27,6 +27,7 @@ import {
 } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { cn } from '@/lib/utils';
+import { QUERY_KEYS } from '@/config/query-config';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -48,7 +49,7 @@ interface SelectFieldsProps {
   start: Date;
   end: Date;
   instructorId: string;
-  isUpdate: boolean;
+  isUpdate?: boolean;
   student?: TStudent;
 }
 export default function FormFields(props: SelectFieldsProps) {
@@ -110,26 +111,41 @@ export default function FormFields(props: SelectFieldsProps) {
     return response.data;
   };
 
-  useQuery('available-vehicles', getAvailableVehicles, {
-    onSuccess: (data) => {
-      const available = data?.map((vehicle) => vehicle.id);
-      const selectOptions = instructor.vehicles
-        ?.filter((vehicle) => !available.includes(vehicle.id))
-        .map((vehicle) => vehicle.id);
+  const availableVehicleQuery = useQuery(
+    QUERY_KEYS.AVAILABLE_VEHICLES,
+    getAvailableVehicles,
+    {
+      onSuccess: (data) => {
+        const available = data?.map((vehicle) => vehicle.id);
+        const selectOptions = instructor?.vehicles
+          ?.filter((vehicle) => !available.includes(vehicle.id))
+          .map((vehicle) => vehicle.id);
 
-      setUnavailableVehicle(selectOptions);
-    },
-    onError: () => {
-      toast.error('Fehler beim Abrufen von Fahrzeugen');
-    },
-    retry: 1,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    cacheTime: 10 * 1000 * 60,
-  });
+        setUnavailableVehicle(selectOptions);
+      },
+      onError: () => {
+        toast.error('Fehler beim Abrufen von Fahrzeugen');
+      },
+      enabled: Boolean(props.instructorId && props.start && props.end),
+    }
+  );
+
+  const instructorQuery = useQuery(
+    QUERY_KEYS.INSTRUCTORS,
+    instructorApi.getAll,
+    {
+      onSuccess: (data) => {
+        instructorStore.setInstructor(data.data);
+      },
+      onError: () => {
+        toast.error('Fehler beim Laden von Fahrlehrer');
+      },
+      enabled: !instructorStore.instructors.length,
+    }
+  );
 
   // Fetch appointment types/products
-  const appointmentTypeQuery = useQuery('appointment-types', {
+  const appointmentTypeQuery = useQuery(QUERY_KEYS.APPOINTMENT_TYPES, {
     queryFn: () =>
       priceListProductData.getAll({
         categories: [
@@ -141,10 +157,6 @@ export default function FormFields(props: SelectFieldsProps) {
     onError: () => {
       toast.error('Fehler beim Laden von Termintypen');
     },
-    retry: 1,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    cacheTime: 10 * 1000 * 60,
   });
 
   const availableVehicles = React.useMemo(() => {
@@ -159,7 +171,15 @@ export default function FormFields(props: SelectFieldsProps) {
         : [];
       return options;
     }
-  }, [props.start, props.end, props.instructorId, selectedStart, selectedEnd]);
+  }, [
+    props.start,
+    props.end,
+    props.instructorId,
+    selectedStart,
+    selectedEnd,
+    availableVehicleQuery,
+    instructorQuery,
+  ]);
 
   const instructorOptions = React.useMemo(() => {
     const instructors = instructorStore.instructors;
@@ -190,7 +210,7 @@ export default function FormFields(props: SelectFieldsProps) {
           email: student.email,
         }))
       : [];
-  }, [instructorStore.instructors]);
+  }, [instructorStore.instructors, props.instructorId]);
 
   const trainingTypeOptions = React.useMemo(() => {
     return appointmentTypeQuery.error
@@ -324,6 +344,7 @@ export default function FormFields(props: SelectFieldsProps) {
                 options={studentOptions}
                 value={value}
                 onChange={onChange}
+                isLoading={instructorQuery.isLoading}
                 label="Fahrschüler *"
                 defaultSelectedKey={value}
                 errorMessage={errors.student?.message as string}
@@ -334,13 +355,14 @@ export default function FormFields(props: SelectFieldsProps) {
       </div>
 
       {/* Class should render only if student is assigned multiple classes */}
-      {props.student && props.student.classes.length > 1 && (
-        <div className={cn('col-span-full')}>
-          <Controller
-            name="class"
-            control={control}
-            render={({ field: { onChange, value, onBlur } }) => {
-              return (
+      <Controller
+        name="class"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => {
+          // Only show dropdown if multiple classes, otherwise render nothing or a hidden input
+          if (props.student && props.student.classes.length > 1) {
+            return (
+              <div className={cn('col-span-full')}>
                 <SelectDropdown
                   returnType="string"
                   name="class"
@@ -348,16 +370,19 @@ export default function FormFields(props: SelectFieldsProps) {
                   options={classOption}
                   selectedKeys={[value]}
                   value={value}
+                  withSection
                   onChange={onChange}
                   label="Klassen *"
                   placeholder="Eine Klasse auswählen"
                   errorMessage={errors?.class?.message as string}
                 />
-              );
-            }}
-          />
-        </div>
-      )}
+              </div>
+            );
+          }
+          // Optionally render a hidden input to keep the field registered
+          return <input type="hidden" value={value || ''} readOnly />;
+        }}
+      />
 
       <Controller
         name="start"

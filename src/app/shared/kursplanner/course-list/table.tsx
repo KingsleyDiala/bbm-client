@@ -19,6 +19,7 @@ import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]
 import { useTheme } from 'next-themes';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/create-edit/components/container';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -42,15 +43,13 @@ export default function CourseTable() {
   const theme = useTheme();
 
   // Fetch courses
-  const apiRequest = useQuery('courses', courseApi.getAll, {
+  const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
     onSuccess: (data) => {
       store.setCourses(data.data);
     },
     onError: () => {
       toast.error('Fehler beim Laden von Daten! Versuch es noch einmal.');
     },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
   });
 
   // Filter function
