@@ -1,13 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import SocialItems from '@/components/ui/social-shares';
 import { usePathname, useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
-import { siteConfig } from '@/config/site.config';
 import { routes } from '@/config/routes';
+import Logo from '@/components/logo';
 
 const ignoreBackButtonRoutes = [routes.accessDenied, routes.notFound];
 
@@ -30,12 +29,7 @@ export default function OtherPagesLayout({
           )}
         >
           <Link href={'/'}>
-            <Image
-              src={siteConfig.logo}
-              alt={siteConfig.title}
-              className="dark:invert"
-              priority
-            />
+            <Logo className="max-w-40" />
           </Link>
           {notIn && (
             <Button

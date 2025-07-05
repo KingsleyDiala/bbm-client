@@ -9,7 +9,7 @@ import NotificationDropdown from '@/layouts/notification-dropdown';
 import ProfileMenu from '@/layouts/profile-menu';
 import SettingsButton from '@/components/settings/settings-button';
 import HamburgerButton from '@/layouts/hamburger-button';
-import Logo from '@/components/ba-logo';
+import Logo from '@/components/logo';
 import {
   PiBellSimpleRingingDuotone,
   // PiChatsCircleDuotone,
