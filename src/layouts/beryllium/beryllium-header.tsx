@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import SearchWidget from '@/components/search/search';
 import HamburgerButton from '@/layouts/hamburger-button';
-import Logo from '@/components/logo';
+import Logo from '@/components/ba-logo';
 import { PiMagnifyingGlass } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import Sidebar from '@/layouts/beryllium/beryllium-sidebar-drawer';
