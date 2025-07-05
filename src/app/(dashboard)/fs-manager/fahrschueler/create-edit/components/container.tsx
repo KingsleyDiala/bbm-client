@@ -47,6 +47,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { useTheme } from 'next-themes';
 import { QUERY_KEYS } from '@/config/query-config';
+import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 
 // View component Props
 interface IView {
@@ -280,10 +281,10 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
 
   // Fetch benefactor
   const { refetch: refreshBenefactor } = useQuery(
-    QUERY_KEYS.INSTRUCTORS,
-    instructorApi.getAll,
+    QUERY_KEYS.BENEFACTORS,
+    benefactorApi.getAll,
     {
-      onSuccess: (data) => instructorStore.setInstructor(data.data),
+      onSuccess: (data) => benefactorStore.setBenefactors(data.data),
       // Prevent refetching data if data is already in the store and the user navigates back to the page
       enabled: false,
     }
