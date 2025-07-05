@@ -16,6 +16,7 @@ import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/kostentraeger/[[...id]]/create-edit/components/container';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -38,12 +39,14 @@ export default function CourseTable() {
   const store = useBenefactorStore();
   const { closeModal, openModal } = useCustomModal();
 
-  const benefactorQuery = useQuery('benefactors', benefactorApi.getAll, {
-    onSuccess: (data) => store.setBenefactors(data.data),
-    onError: () => toast.error('Fehler beim Abrufen von Daten.'),
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-  });
+  const benefactorQuery = useQuery(
+    QUERY_KEYS.BENEFACTORS,
+    benefactorApi.getAll,
+    {
+      onSuccess: (data) => store.setBenefactors(data.data),
+      onError: () => toast.error('Fehler beim Abrufen von Daten.'),
+    }
+  );
 
   // Filter function
   const applyFilters = (

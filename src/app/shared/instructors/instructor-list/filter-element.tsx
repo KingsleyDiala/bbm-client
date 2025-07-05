@@ -17,6 +17,7 @@ import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { QUERY_KEYS } from '@/config/query-config';
 const statusOptions = [
   {
     value: 'Aktiv',
@@ -106,7 +107,7 @@ export default function FilterElement({
 
   // Use Query to await al api branches and classes
   const { refetch } = useQuery(
-    'filter-data',
+    QUERY_KEYS.FILTER_DATA,
     async () => {
       const classes = await classApi.getAll();
       return {
@@ -114,10 +115,8 @@ export default function FilterElement({
       };
     },
     {
-      refetchOnWindowFocus: true,
       onError: onErrorApiCall,
       onSuccess: onSuccessfulApiCall,
-      retry: 2,
       enabled: false,
     }
   );

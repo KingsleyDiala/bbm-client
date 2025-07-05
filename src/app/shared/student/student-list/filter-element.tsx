@@ -30,6 +30,7 @@ import { Badge, Text } from 'rizzui';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import { cn } from '@/lib/utils';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface FilterElementProps {
   isFiltered: boolean;
@@ -104,64 +105,65 @@ export default function FilterElement({
   const paymentMethodStore = usePaymentMethodStore();
 
   // Individual queries for each data type
-  const branchQuery = useQuery('branches', () => branchApi.getAll(), {
+  const branchQuery = useQuery(QUERY_KEYS.BRANCHES, () => branchApi.getAll(), {
     onSuccess: (data) => branchStore.setBranches(data.data ?? []),
     onError: () => toast.error('Fehler beim Laden der Filialen'),
-    retry: 2,
     enabled: !branchStore.branches.length,
   });
 
-  const classQuery = useQuery('classes', () => classApi.getAll(), {
+  const classQuery = useQuery(QUERY_KEYS.CLASSES, () => classApi.getAll(), {
     onSuccess: (data) => classStore.setClasses(data.data ?? []),
     onError: () => toast.error('Fehler beim Laden der Klassen'),
-    retry: 2,
     enabled: !classStore.classes.length,
   });
 
   const benefactorQuery = useQuery(
-    'benefactors',
+    QUERY_KEYS.BENEFACTORS,
     () => benefactorApi.getAll(),
     {
       onSuccess: (data) => benefactorStore.setBenefactors(data.data ?? []),
       onError: () => toast.error('Fehler beim Laden der Kostenträger'),
-      retry: 2,
       enabled: !benefactorStore.benefactors.length,
     }
   );
 
   const instructorQuery = useQuery(
-    'instructors',
+    QUERY_KEYS.INSTRUCTORS,
     () => instructorApi.getAll(),
     {
       onSuccess: (data) => instructorStore.setInstructor(data.data ?? []),
       onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
-      retry: 2,
       enabled: !instructorStore.instructors.length,
     }
   );
 
-  const priceListQuery = useQuery('priceLists', () => priceListApi.getAll(), {
-    onSuccess: (data) => priceListStore.setPriceLists(data.data ?? []),
-    onError: () => toast.error('Fehler beim Laden der Preislisten'),
-    retry: 2,
-    enabled: !priceListStore.priceLists.length,
-  });
+  const priceListQuery = useQuery(
+    QUERY_KEYS.PRICE_LISTS,
+    () => priceListApi.getAll(),
+    {
+      onSuccess: (data) => priceListStore.setPriceLists(data.data ?? []),
+      onError: () => toast.error('Fehler beim Laden der Preislisten'),
+      enabled: !priceListStore.priceLists.length,
+    }
+  );
 
-  const courseQuery = useQuery('courses', () => trainingCourseApi.getAll(), {
-    onSuccess: (data) => courseStore.setCourses(data.data ?? []),
-    onError: () => toast.error('Fehler beim Laden der Kurse'),
-    retry: 2,
-    enabled: !courseStore.courses.length,
-  });
+  const courseQuery = useQuery(
+    QUERY_KEYS.COURSES,
+    () => trainingCourseApi.getAll(),
+    {
+      onSuccess: (data) => courseStore.setCourses(data.data ?? []),
+      onError: () => toast.error('Fehler beim Laden der Kurse'),
+      enabled: !courseStore.courses.length,
+    }
+  );
 
   const paymentMethodQuery = useQuery(
-    'paymentMethods',
+    QUERY_KEYS.PAYMENT_METHODS,
     () => paymentMethodApi.getAll(),
     {
       onSuccess: (data) =>
         paymentMethodStore.setPaymentMethods(data.data ?? []),
       onError: () => toast.error('Fehler beim Laden der Zahlungsarten'),
-      retry: 2,
       enabled: !paymentMethodStore.paymentMethods.length,
     }
   );

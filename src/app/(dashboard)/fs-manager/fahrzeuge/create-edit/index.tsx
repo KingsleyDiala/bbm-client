@@ -9,6 +9,7 @@ import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import toast from 'react-hot-toast';
 import { useTheme } from 'next-themes';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const CreateEditVehicleModal: React.FC = () => {
   const { openModal } = useModal();
@@ -23,15 +24,13 @@ const CreateEditVehicleModal: React.FC = () => {
   const theme = useTheme();
 
   // Fetch vehicles
-  useQuery('vehicles', vehicleApi.getAll, {
+  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
     onSuccess: (data) => {
       store.setVehicles(data.data);
     },
     onError: () => {
       toast.error('Fehler beim Abrufen von Daten.');
     },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
   });
 
   useEffect(() => {

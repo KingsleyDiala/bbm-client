@@ -60,9 +60,6 @@ export function StudentDetailsView(props: {
     queryFn: () => studentApi.getOne(props.student?.id ?? ''),
     onError: () => toast.error('Fehler beim Laden des Schülers.'),
     enabled: !!props.student?.id,
-    retry: 3,
-    refetchInterval: 60 * 1000,
-    refetchOnReconnect: true,
   });
 
   return (

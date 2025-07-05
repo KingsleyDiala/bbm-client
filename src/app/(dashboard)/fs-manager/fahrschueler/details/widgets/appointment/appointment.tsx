@@ -11,6 +11,7 @@ import { useQuery } from 'react-query';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const coursesStore = useTrainingCourseStore();
@@ -24,12 +25,10 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   );
 
   const courseQuery = useQuery({
+    queryKey: QUERY_KEYS.COURSES,
     queryFn: () => courseApi.getAll(),
     onSuccess: (data) => coursesStore.setCourses(data.data),
     onError: () => toast.error('Fehler beim Laden von Kursen'),
-    cacheTime: 10 * 1000 * 60,
-    retry: 1,
-    refetchOnWindowFocus: true,
   });
 
   const appointments = React.useMemo(() => {

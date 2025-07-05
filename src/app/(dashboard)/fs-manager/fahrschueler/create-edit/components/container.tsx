@@ -46,6 +46,7 @@ import { isAxiosError } from 'axios';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { useTheme } from 'next-themes';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // View component Props
 interface IView {
@@ -216,22 +217,30 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
 
   // ======================== FETCH DATA DEPENDENCIES ========================
   // Fetch branches
-  const { refetch: refreshBranches } = useQuery('branches', branchApi.getAll, {
-    onSuccess: (data) => branchStore.setBranches(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
+  const { refetch: refreshBranches } = useQuery(
+    QUERY_KEYS.BRANCHES,
+    branchApi.getAll,
+    {
+      onSuccess: (data) => branchStore.setBranches(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
 
   // Fetch classes
-  const { refetch: refreshClasses } = useQuery('classes', classApi.getAll, {
-    onSuccess: (data) => classStore.setClasses(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
+  const { refetch: refreshClasses } = useQuery(
+    QUERY_KEYS.CLASSES,
+    classApi.getAll,
+    {
+      onSuccess: (data) => classStore.setClasses(data.data),
+      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      enabled: false,
+    }
+  );
 
   // Fetch payment methods
   const { refetch: refreshPaymentMethods } = useQuery(
-    'paymentMethods',
+    QUERY_KEYS.PAYMENT_METHODS,
     paymentMethodApi.getAll,
     {
       onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
@@ -241,7 +250,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   );
 
   // Fetch tuvs
-  const { refetch: refreshTuvs } = useQuery('tuvs', tuvApi.getAll, {
+  const { refetch: refreshTuvs } = useQuery(QUERY_KEYS.TUVS, tuvApi.getAll, {
     onSuccess: (data) => tuvStore.setTuvs(data.data),
     // Prevent refetching data if data is already in the store and the user navigates back to the page
     enabled: false,
@@ -249,7 +258,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
 
   // Fetch training course
   const { refetch: refreshTrainingCourse } = useQuery(
-    'trainingCourse',
+    QUERY_KEYS.TRAINING_COURSES,
     trainingCourseApi.getAll,
     {
       onSuccess: (data) => trainingCourseStore.setCourses(data.data),
@@ -260,7 +269,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
 
   // Fetch instructor
   const { refetch: refreshInstructor } = useQuery(
-    'instructor',
+    QUERY_KEYS.INSTRUCTORS,
     instructorApi.getAll,
     {
       onSuccess: (data) => instructorStore.setInstructor(data.data),
@@ -271,7 +280,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
 
   // Fetch benefactor
   const { refetch: refreshBenefactor } = useQuery(
-    'instructor',
+    QUERY_KEYS.INSTRUCTORS,
     instructorApi.getAll,
     {
       onSuccess: (data) => instructorStore.setInstructor(data.data),

@@ -7,6 +7,7 @@ import useLocalStorage from 'react-use/lib/useLocalStorage';
 import UserSelectorComponent from '../../../../../components/ui/user-selector-component';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface VehicleSelectorProps {}
 const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
@@ -16,11 +17,10 @@ const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
     undefined
   );
 
-  useQuery('vehicles', vehicleApi.getAll, {
+  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
     onSuccess: (data) => {
       store.setVehicles(data.data);
     },
-    retry: 1,
   });
 
   const instructorOptions = store.vehicles.map((vehicle) => ({

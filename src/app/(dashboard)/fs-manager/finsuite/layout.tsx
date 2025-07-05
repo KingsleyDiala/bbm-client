@@ -7,6 +7,7 @@ import { useQuery } from 'react-query';
 import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import useClassStore from 'store/fs-manager/class-store';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const pageHeader = {
   title: 'FinSuite',
@@ -36,17 +37,8 @@ export default function FinSuitePageLayout({
 }) {
   const classStore = useClassStore();
 
-  useQuery('classes', {
+  useQuery(QUERY_KEYS.CLASSES, {
     queryFn: () => classApi.getAll(),
-    // Retry failed requests up to 3 times with exponential delay
-    retry: 3,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
-
-    // Refetch every minute seconds to keep data fresh while focused
-    refetchInterval: 2 * 60 * 1000,
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-
     // Callbacks for success, error, and settled states
     onSuccess: (data) => {
       classStore.setClasses(data.data);

@@ -19,6 +19,7 @@ import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import { useQuery } from 'react-query';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const statusOption = Object.values(DrivingTestPlanStatus).map((item) => ({
   name: item,
@@ -74,7 +75,7 @@ export default function FilterElement({
 
   // Use Query to await al api branches and classes
   const { refetch } = useQuery(
-    'filter-data',
+    QUERY_KEYS.FILTER_DATA,
     async () => {
       const branches = await tuvApi.getAll();
       return {
@@ -82,14 +83,12 @@ export default function FilterElement({
       };
     },
     {
-      refetchOnWindowFocus: true,
       onError: () => {
         toast.error('Fehler beim Laden der Daten');
       },
       onSuccess: (data: TData) => {
         tuvStore.setTuvs(data.branches.data ?? []);
       },
-      retry: 2,
       enabled: false,
     }
   );

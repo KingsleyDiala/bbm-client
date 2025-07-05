@@ -22,6 +22,7 @@ import {
   priceListProductData,
   PriceListProductsCategory,
 } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -67,7 +68,7 @@ export default function SelectFields(props: { student?: TStudent }) {
 
   // Query function to fetch instructors for given time range
   useQuery({
-    queryKey: ['available-instructors', selectedStart, selectedEnd],
+    queryKey: [QUERY_KEYS.AVAILABLE_INSTRUCTORS, selectedStart, selectedEnd],
     queryFn: () =>
       studentApi.getInstructors(studentId, {
         start: selectedStart.toISOString(),
@@ -94,16 +95,12 @@ export default function SelectFields(props: { student?: TStudent }) {
         description: 'Fehler beim Abrufen von verfügbaren Fahrlehrern!',
       });
     },
-    retry: 1,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    cacheTime: 10 * 1000 * 60,
   });
 
   // Make api call to get available vehicles
   useQuery({
     queryKey: [
-      'available-vehicles',
+      QUERY_KEYS.AVAILABLE_VEHICLES,
       selectedEnd,
       selectedStart,
       selectedInstructor,
@@ -127,14 +124,10 @@ export default function SelectFields(props: { student?: TStudent }) {
         description: 'Fehler beim Abrufen von verfügbaren Fahrzeugen!',
       });
     },
-    retry: 1,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    cacheTime: 10 * 1000 * 60,
   });
 
   // Fetch appointment types/products
-  const appointmentTypeQuery = useQuery('appointment-types', {
+  const appointmentTypeQuery = useQuery(QUERY_KEYS.APPOINTMENT_TYPES, {
     queryFn: () =>
       priceListProductData.getAll({
         categories: [
@@ -148,10 +141,6 @@ export default function SelectFields(props: { student?: TStudent }) {
         description: 'Fehler beim Laden von Termintypen',
       });
     },
-    retry: 1,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    cacheTime: 10 * 1000 * 60,
   });
 
   // Vehicles options

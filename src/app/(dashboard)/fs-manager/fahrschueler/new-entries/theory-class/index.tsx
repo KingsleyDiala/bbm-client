@@ -39,7 +39,6 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   const CourseQuery = useQuery(selectedCourse?.id ?? '', {
     queryFn: () => courseApi.getOne(selectedCourse?.id ?? ''),
     onError: () => toast.error('Fehler beim Laden des Kurses'),
-    retry: 2,
     enabled: !!selectedCourse?.id,
   });
 

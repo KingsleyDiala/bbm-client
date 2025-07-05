@@ -1,0 +1,48 @@
+export const QUERY_KEYS = {
+  INSTRUCTOR_FORM_DEPENDENCY_DATA: 'instructor_form_dependency_data',
+  CLASSES: 'classes',
+  VEHICLES: 'vehicles',
+  AVATARS: 'avatars',
+  STUDENTS: 'students',
+  STUDENT_FORM_DEPENDENCY_DATA: 'student_form_dependency_data',
+  BRANCHES: 'branches',
+  TUVS: 'tuvs',
+  PAYMENT_METHODS: 'payment_methods',
+  TRAINING_COURSES: 'training_courses',
+  AVAILABLE_INSTRUCTORS: 'available_instructors',
+  AVAILABLE_VEHICLES: 'available_vehicles',
+  APPOINTMENT_TYPES: 'appointment_types',
+  AVAILABLE_EXAMS: 'available_exams',
+  VEHICLE_APPOINTMENTS: 'vehicle_appointments',
+  INSTRUCTOR_APPOINTMENTS: 'instructor_appointments',
+  INSTRUCTORS: 'instructors',
+  STUDENT: 'student',
+  CHAPTERS: 'chapters',
+  FILTER_DATA: 'filter_data',
+  TRAINING_DETAILS: 'training_details',
+  ENTRY_TYPES: 'entry_types',
+  TAX_RATES: 'tax_rates',
+  PRICE_LIST_ITEMS: 'price_list_items',
+  PRICE_LISTS: 'price_lists',
+  BENEFACTORS: 'benefactors',
+  COURSES: 'courses',
+  TEST_PLANS: 'test_plans',
+  USERS: 'users',
+  COUNTRIES: 'countries',
+  ADDRESS_SEARCH: 'address_search',
+};
+
+// Default query config for react-query
+export const QUERY_CONFIG = {
+  cacheTime: 10 * 60 * 1000, // How long unused data stays in cache (10 min)
+  staleTime: 5 * 60 * 1000, // How long data is considered "fresh" (5 min)
+  retry: 1, // Number of retry attempts on failure
+  refetchOnReconnect: true, // Refetch on network reconnect
+  refetchOnWindowFocus: true, // Refetch when window/tab regains focus
+  refetchInterval: 10 * 60 * 1000, // Set to ms for polling, or false to disable
+  refetchIntervalInBackground: false, // Polling even when window is not focused
+  suspense: false, // Enable React Suspense for queries
+  keepPreviousData: true, // Keep old data while fetching new
+  enabled: true, // If false, disables the query
+  networkMode: 'online', // Only make requests when network is available
+};

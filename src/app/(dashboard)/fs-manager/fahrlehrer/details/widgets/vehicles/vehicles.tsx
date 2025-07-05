@@ -10,6 +10,7 @@ import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { useMedia } from '@/hooks/use-media';
+import { QUERY_KEYS } from '@/config/query-config';
 
 type VehicleData = {
   id: string;
@@ -29,15 +30,13 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
   const isMedium = useMedia('(max-width: 1200px)', false);
 
   // Fetch vehicles
-  useQuery('vehicles', vehicleApi.getAll, {
+  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
     onSuccess: (data) => {
       store.setVehicles(data.data);
     },
     onError: () => {
       toast.error('Fehler beim Abrufen von Daten.');
     },
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
   });
 
   const instructorVehicles = store.vehicles.filter((vehicle) =>

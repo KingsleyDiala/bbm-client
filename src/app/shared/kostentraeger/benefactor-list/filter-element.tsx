@@ -13,6 +13,7 @@ import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useQuery } from 'react-query';
 import PriceField from '@/components/controlled-table/price-field';
 import { Badge, Text } from 'rizzui';
+import { QUERY_KEYS } from '@/config/query-config';
 
 type TStatusOptions = {
   value: string;
@@ -100,7 +101,7 @@ export default function FilterElement({
 
   // Use Query to await al api branches and classes
   const { refetch } = useQuery(
-    'filter-data',
+    QUERY_KEYS.FILTER_DATA,
     async () => {
       const branches = await branchApi.getAll();
       return {
@@ -108,10 +109,8 @@ export default function FilterElement({
       };
     },
     {
-      refetchOnWindowFocus: true,
       onError: onErrorApiCall,
       onSuccess: onSuccessfulApiCall,
-      retry: 2,
       enabled: false,
     }
   );

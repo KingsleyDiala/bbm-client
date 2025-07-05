@@ -15,6 +15,7 @@ import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-ap
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import toast from 'react-hot-toast';
 import MoneyInput from '@/components/ui/money-input';
+import { QUERY_KEYS } from '@/config/query-config';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -42,12 +43,11 @@ export default function InputFields(props: {
 
   // Make api call to get available vehicles
   const paymentMethodsQuery = useQuery({
-    queryKey: ['payment-methods'],
+    queryKey: [QUERY_KEYS.PAYMENT_METHODS],
     queryFn: () => paymentMethodApi.getAll(),
     onSuccess: (response) =>
       paymentMethodStore.setPaymentMethods(response.data),
     onError: () => toast.error('Fehler beim Laden von Daten.'),
-    retry: 2,
   });
 
   // Student options

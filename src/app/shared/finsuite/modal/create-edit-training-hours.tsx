@@ -25,6 +25,7 @@ import { useQuery } from 'react-query';
 import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
 import { useModal } from '../../modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { QUERY_KEYS } from '@/config/query-config';
 
 export default function TrainingHoursFormModalView(props: {
   trainingHour?: TTrainingHour;
@@ -229,7 +230,7 @@ export function TrainingHoursForm({
 
   // Fetch entry types/products
   const entryTypesQuery = useQuery(
-    'fetch-all-entry-types',
+    QUERY_KEYS.ENTRY_TYPES,
     priceListEntryTypeApi.getAll,
     {
       onError: (error) => {
@@ -241,11 +242,6 @@ export function TrainingHoursForm({
           );
         } else toast.error('Fehler beim Abrufen der Einträge');
       },
-      cacheTime: 1000 * 60 * 10,
-      refetchOnWindowFocus: true,
-      // Retry failed requests up to 3 times with exponential delay
-      retry: 1,
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000), // max delay 30s
     }
   );
 

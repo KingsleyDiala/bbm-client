@@ -1,5 +1,6 @@
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import { CouponType } from '@/config/enums';
+import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 import {
   DrivingAppointmentTypes,
@@ -116,4 +117,5 @@ export interface CalendarEvent {
   updated_at?: Date;
   status?: TrainingAppointmentStatus;
   product?: TPriceListEntryType;
+  class?: TClass;
 }

@@ -18,6 +18,7 @@ import AutocompleteInput from '@/components/ui/autocomplete';
 import { externalAPI } from '@/utils/api';
 import React from 'react';
 import compareObjects from '@/utils/compare-objects';
+import { QUERY_KEYS } from '@/config/query-config';
 
 interface CreateUpdateTuvModalViewProps {
   tuv?: TTuv;
@@ -44,10 +45,9 @@ export default function CreateUpdateTuvModalView(
   const updateMutate = useMutation(tuvsData.update);
 
   // Fetch countries
-  useQuery('countries', externalAPI.getCountries, {
+  useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
     onSuccess: (data) => countryStore.setCountries(data.data as any),
-    onError: (err) => {
-      console.log(err);
+    onError: () => {
       toast.error(
         <Text as="b" className="font-semibold">
           Fehler beim Abrufen von Ländern
