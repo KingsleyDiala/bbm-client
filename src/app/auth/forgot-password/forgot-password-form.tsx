@@ -15,7 +15,9 @@ import {
   forgetPasswordSchema,
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
-const ModalView = dynamic(() => import('@/components/success-modal'), {ssr: false})
+const ModalView = dynamic(() => import('@/components/success-modal'), {
+  ssr: false,
+});
 import { useModal } from '@/app/shared/modal-views/use-modal';
 
 const initialValues = {
@@ -37,7 +39,14 @@ export default function ForgetPasswordForm() {
       await api.create('/auth/forgot-password', data);
       setReset(initialValues);
       setLoading(false);
-      openModal({ view: <ModalView message={`Reset Password link sent to ${data.email}`} buttonActon={closeModal} /> });
+      openModal({
+        view: (
+          <ModalView
+            message={`Reset Password link sent to ${data.email}`}
+            buttonActon={closeModal}
+          />
+        ),
+      });
     } catch (error: any) {
       toast.error(error.response?.data?.message || error.message);
       setLoading(false);
@@ -59,8 +68,8 @@ export default function ForgetPasswordForm() {
             <Input
               type="email"
               size={isMedium ? 'lg' : 'xl'}
-              label="Email"
-              placeholder="Enter your email"
+              label="E-Mail"
+              placeholder="Deine E-Mail eingeben"
               className="[&>label>span]:font-medium"
               {...register('email')}
               error={errors.email?.message}
@@ -71,18 +80,18 @@ export default function ForgetPasswordForm() {
               type="submit"
               size={isMedium ? 'lg' : 'xl'}
             >
-              Forgot Password
+              Passwort vergessen
             </Button>
           </div>
         )}
       </Form>
       <Text className="mt-6 text-center text-[15px] leading-loose text-gray-500 md:mt-7 lg:mt-9 lg:text-base">
-        Don’t want to reset?{' '}
+        Du willst nicht zurücksetzen?{' '}
         <Link
           href={routes.auth.signIn}
           className="font-semibold text-gray-700 transition-colors hover:text-primary"
         >
-          Sign In
+          Einlogen
         </Link>
       </Text>
     </>

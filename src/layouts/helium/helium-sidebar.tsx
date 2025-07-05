@@ -12,7 +12,7 @@ import { menuItems } from './helium-menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import SearchList from '@/components/search/search-list';
 import { Modal } from '@/components/ui/modal';
-import Logo from '@/components/ba-logo';
+import Logo from '@/components/logo';
 
 export default function HeliumSidebar({ className }: { className?: string }) {
   const pathname = usePathname();
