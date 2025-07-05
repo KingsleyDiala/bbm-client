@@ -29,7 +29,7 @@ export const useGlobalFetch = <T, R>({
   updateFunction,
   onSuccess,
   onError,
-  cacheTime = 10 * 60 * 1000, // Default 30 minutes
+  cacheTime = 10 * 60 * 1000, // Default 10 minutes
   staleTime = 10 * 60 * 1000, // Default 5 minutes
   retry = 1,
   refetchInterval = 10 * 60 * 1000, // Default 1 minute
