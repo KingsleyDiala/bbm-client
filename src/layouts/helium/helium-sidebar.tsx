@@ -8,12 +8,11 @@ import { Collapse } from '@/components/ui/collapse';
 import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
-import { menuItems } from './helium-menu-items'; // import Logo from '@/components/logo';
-import Image from 'next/image';
-import { siteConfig } from '@/config/site.config';
+import { menuItems } from './helium-menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import SearchList from '@/components/search/search-list';
 import { Modal } from '@/components/ui/modal';
+import Logo from '@/components/ba-logo';
 
 export default function HeliumSidebar({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -28,14 +27,7 @@ export default function HeliumSidebar({ className }: { className?: string }) {
       <div className="h-full bg-gray-900 p-1.5 pl-0  pr-1.5 dark:bg-gray-100/70 xl:rounded-2xl">
         <div className="sticky top-0 z-40 flex justify-center px-6 pb-5 pt-5 2xl:px-8 2xl:pt-6">
           <Link href={'/'} aria-label="Site Logo">
-            <Image
-              src="/logo-short-light.svg"
-              alt={siteConfig.title}
-              // className="dark:invert"
-              width={58}
-              height={35}
-              priority
-            />
+            <Logo iconOnly className="max-w-20" />
           </Link>
         </div>
 

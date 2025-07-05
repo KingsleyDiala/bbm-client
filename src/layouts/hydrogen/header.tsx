@@ -5,7 +5,7 @@ import HamburgerButton from '@/layouts/hamburger-button';
 import SearchWidget from '@/components/search/search';
 import Sidebar from '@/layouts/hydrogen/sidebar';
 import cn from '@/utils/class-names';
-import Logo from '@/components/logo';
+import Logo from '@/components/ba-logo';
 import { useIsMounted } from '@/hooks/use-is-mounted';
 import { useWindowScroll } from '@/hooks/use-window-scroll';
 import HeaderMenuRight from '@/layouts/header-menu-right';
