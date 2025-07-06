@@ -105,6 +105,7 @@ export const messages = {
   costBearerIsRequired: 'Kostenträger ist erforderlich',
   drivingInstructorIsRequired: 'Fahrlehrer ist erforderlich',
   studentIsRequired: 'Fahrschüler ist erforderlich',
+  benefactorIsRequired: 'Kostenträger ist erforderlich',
   applicationDateIsRequired: 'Antragsdatum ist erforderlich',
   returnNoIsRequired: 'Rücksendenummer ist erforderlich',
   testCenterIsRequired: 'Testzentrum ist erforderlich',

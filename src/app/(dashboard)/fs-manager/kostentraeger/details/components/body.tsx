@@ -63,7 +63,7 @@ const BenefactorDetailsBody = (props: {
         </div>
         <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation benefactor={benefactor} />
-          <Students students={benefactor.students} />
+          {benefactor?.students && <Students students={benefactor.students} />}
           <Payments benefactor={benefactor} />
         </div>
       </SimpleBar>

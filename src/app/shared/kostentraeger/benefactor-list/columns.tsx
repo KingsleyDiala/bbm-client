@@ -12,12 +12,11 @@ import cn from '@/utils/class-names';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import DropdownMenuComponent from '@/components/ui/dropdown-menu';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
-import { RiAddFill } from 'react-icons/ri';
 import { LuPencil } from 'react-icons/lu';
-import { PiCopySimpleLight } from 'react-icons/pi';
 import { IoArchiveOutline } from 'react-icons/io5';
-import { MdSettingsBackupRestore } from 'react-icons/md';
+import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
+import { RiMoneyEuroCircleLine } from 'react-icons/ri';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -90,6 +89,7 @@ type Columns = {
   onUpdate: (benefactor: TBenefactor) => void;
   onCopy: (id: string) => void;
   onViewBenefactor: (benefactor: TBenefactor) => void;
+  onAddCredit: (benefactor: TBenefactor) => void;
 };
 
 const iconClasses =
@@ -202,9 +202,9 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('total'),
     key: 'total',
     width: 120,
-    render: (value: string, row: TBenefactor) => (
+    render: (_: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>
-        {getBalanceBadge(value, true)}
+        {getBalanceBadge(row.total.toString(), true)}
       </div>
     ),
   },
@@ -276,20 +276,20 @@ export const getColumns = ({
                   color: 'primary',
                 },
                 {
-                  title: 'Neuer Eintrag',
-                  description: 'Einen neuen Eintrag erstellen',
+                  title: 'Aufladen',
+                  description: 'Guthaben auf das Konto hinzufügen',
                   startContent: (
-                    <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
+                    <RiMoneyEuroCircleLine
+                      className={cn(iconClasses, 'h-6 w-6')}
+                    />
                   ),
-                  onClick: () => null,
+                  onClick: () => props.onAddCredit(row),
                   color: 'primary',
                 },
                 {
                   title: 'ID kopieren',
                   description: 'Schüler-ID kopieren',
-                  startContent: (
-                    <PiCopySimpleLight className={`${iconClasses}`} />
-                  ),
+                  startContent: <MdContentCopy className={`${iconClasses}`} />,
                   onClick: () => props.onCopy && props.onCopy(row.id),
                   color: 'primary',
                 },

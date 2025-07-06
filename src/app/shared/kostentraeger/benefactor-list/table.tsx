@@ -24,6 +24,7 @@ import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
+import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -371,6 +372,14 @@ export default function CourseTable() {
     });
   };
 
+  const onAddCredit = (benefactor: TBenefactor) => {
+    openModal({
+      view: <PaymentView closeModal={closeModal} benefactor={benefactor} />,
+      size: '4xl',
+      className: '',
+    });
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -386,6 +395,7 @@ export default function CourseTable() {
         onRestoreItem: handleConfirmRestore,
         onCopy: handleCopyToClipboard,
         onViewBenefactor,
+        onAddCredit,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
