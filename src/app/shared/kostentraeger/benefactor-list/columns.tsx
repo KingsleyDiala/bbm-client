@@ -6,12 +6,18 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
-import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
-import ActionPopover from '@/app/shared/delete-popover';
 import { FcMoneyTransfer } from 'react-icons/fc';
 import cn from '@/utils/class-names';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
+import { RiAddFill } from 'react-icons/ri';
+import { LuPencil } from 'react-icons/lu';
+import { PiCopySimpleLight } from 'react-icons/pi';
+import { IoArchiveOutline } from 'react-icons/io5';
+import { MdSettingsBackupRestore } from 'react-icons/md';
+import DeleteIcon from '@/components/icons/delete';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -82,7 +88,12 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onUpdate: (benefactor: TBenefactor) => void;
+  onCopy: (id: string) => void;
+  onViewBenefactor: (benefactor: TBenefactor) => void;
 };
+
+const iconClasses =
+  'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
 export const getColumns = ({
   data,
@@ -109,7 +120,6 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 60,
-    fixed: 'left',
     render: (_: any, row: TBenefactor) => (
       <div
         className={cn('inline-flex ps-2', { 'opacity-40': !!row.archived_at })}
@@ -210,60 +220,126 @@ export const getColumns = ({
       </div>
     ),
   },
+  {},
   {
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 170,
+    width: 110,
     fixed: 'right',
-    render: (_: string, row: any) => (
+    render: (_: string, row: TBenefactor) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        {row.status !== 'Archiviert' && (
-          <Tooltip
+        <Tooltip
+          size="sm"
+          content={() => 'Ansehen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            tag="span"
             size="sm"
-            content={() => 'Kostenträger bearbeiten'}
-            placement="top"
-            color="invert"
+            variant="outline"
+            className=" cursor-pointer hover:!border-primary hover:text-primary"
+            onClick={() => props.onViewBenefactor(row)}
           >
-            <ActionIcon
-              onClick={() => props.onUpdate(row)}
-              tag="span"
+            <HiOutlineEye className="h-4 w-4 opacity-60" />
+          </ActionIcon>
+        </Tooltip>
+        <DropdownMenuComponent
+          className="max-w-[400px]"
+          button={
+            <Tooltip
               size="sm"
-              variant="outline"
-              className="hover:!border-gray-900 hover:text-gray-700"
+              content={() => 'Aktionen'}
+              placement="top"
+              color="invert"
             >
-              <PencilIcon className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-        )}
-        <ActionPopover
-          variant="info"
-          title={`Info`}
-          description={`${row.info || 'Keine Info.'}.`}
-          onClick={() => null}
-        />
-        <ActionPopover
-          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={
-            row.status === 'Archiviert'
-              ? `Kostenträger wiederherstellen`
-              : `Kostenträger archivieren`
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="cursor-pointer hover:!border-primary hover:text-primary"
+              >
+                <HiDotsVertical className="h-4 w-4 opacity-60" />
+              </ActionIcon>
+            </Tooltip>
           }
-          description={
-            row.status === 'Archiviert'
-              ? `Dieser Kostenträger ${row.id} wird wiederhergestellt.`
-              : `Dieser Kostenträger ${row.id} wird archiviert.`
-          }
-          onClick={
-            row.status === 'Archiviert'
-              ? () => onRestoreItem(row.id)
-              : () => onArchiveItem(row.id)
-          }
-        />
-        <ActionPopover
-          title={`Kostenträger löschen`}
-          description={`Dieser Kostenträger ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
-          onClick={() => onDeleteItem(row.id)}
+          section={[
+            {
+              title: 'Aktionen',
+              dropdownItems: [
+                {
+                  title: 'Bearbeiten',
+                  description: 'Schülerinformationen aktualisieren',
+                  startContent: <LuPencil className={cn(iconClasses)} />,
+                  onClick: () => props.onUpdate(row),
+                  color: 'primary',
+                },
+                {
+                  title: 'Neuer Eintrag',
+                  description: 'Einen neuen Eintrag erstellen',
+                  startContent: (
+                    <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
+                  ),
+                  onClick: () => null,
+                  color: 'primary',
+                },
+                {
+                  title: 'ID kopieren',
+                  description: 'Schüler-ID kopieren',
+                  startContent: (
+                    <PiCopySimpleLight className={`${iconClasses}`} />
+                  ),
+                  onClick: () => props.onCopy && props.onCopy(row.id),
+                  color: 'primary',
+                },
+
+                {
+                  onClick: () =>
+                    row.status === 'Archiviert'
+                      ? onRestoreItem(row.id)
+                      : onArchiveItem(row.id),
+                  color: 'warning',
+                  className: 'text-warning',
+                  descriptionClassName: 'text-warning',
+                  title:
+                    row.status !== 'Archiviert'
+                      ? 'Archivieren'
+                      : 'Wiederherstellen',
+                  description:
+                    row.status === 'Archiviert'
+                      ? `Kostenträger (${row.id}) wird wiederhergestellt.`
+                      : `Kostenträger (${row.id}) wird archiviert.`,
+                  startContent:
+                    row.status !== 'Archiviert' ? (
+                      <IoArchiveOutline
+                        className={cn(iconClasses, 'text-warning')}
+                      />
+                    ) : (
+                      <MdSettingsBackupRestore
+                        className={cn(iconClasses, 'text-warning')}
+                      />
+                    ),
+                },
+              ],
+            },
+            {
+              title: 'Gefahrenzone',
+              dropdownItems: [
+                {
+                  title: 'Löschen',
+                  description: `Der Kostenträger (${row.id}) wird gelöscht.`,
+                  startContent: (
+                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+                  ),
+                  onClick: () => onDeleteItem(row.id),
+                  className: 'text-danger',
+                  descriptionClassName: 'text-danger',
+                  color: 'danger',
+                },
+              ],
+            },
+          ]}
         />
       </div>
     ),

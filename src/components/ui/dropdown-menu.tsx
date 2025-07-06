@@ -16,6 +16,7 @@ interface IDropdownItems {
   description?: string;
   startContent?: React.JSX.Element;
   className?: string;
+  descriptionClassName?: string;
   title: string;
   onClick?: () => void;
   color?:
@@ -79,6 +80,9 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
                   {section.dropdownItems.map((item) => {
                     return (
                       <DropdownItem
+                        classNames={{
+                          description: item.descriptionClassName,
+                        }}
                         key={item.title}
                         description={item.description}
                         startContent={item.startContent}
