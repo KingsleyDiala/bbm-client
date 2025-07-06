@@ -12,7 +12,7 @@ import { menuItems } from './menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import { Modal } from '@/components/ui/modal';
 import SearchList from '@/components/search/search-list';
-import BALogo from '@/components/ba-logo';
+import BALogo from '@/components/logo';
 
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();

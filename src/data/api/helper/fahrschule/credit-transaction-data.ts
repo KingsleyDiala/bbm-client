@@ -1,5 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import type { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
+import { TBenefactor } from './benefactor';
 
 const api = new ApiCore();
 
@@ -51,7 +52,8 @@ export enum CreditTransactionType {
 export type CreateCreditTransactionType = {
   date: string;
   payment_method_id: string;
-  student_id: string;
+  student_id?: string;
+  benefactor_id?: string;
   amount: number;
   email_invoice: boolean;
   description: string;
@@ -71,7 +73,9 @@ export type TCreditTransaction = {
   appointment_id?: string;
   payment_method_id?: string;
   invoice_id?: string;
-  student: TStudent;
+  student?: TStudent;
+  benefactor_id?: string;
+  benefactor?: TBenefactor;
   appointment?: TTrainingAppointment;
   payment_method?: TPaymentMethod;
   invoice?: {};

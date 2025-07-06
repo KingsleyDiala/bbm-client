@@ -17,6 +17,14 @@ import { useQuery } from 'react-query';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/kostentraeger/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
+import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
+import ActionConfirmationBody from '../../action-confirmation-body';
+import { IoArchiveOutline } from 'react-icons/io5';
+import ActionConfirmationFooter from '../../action-confirmation-footer';
+import { LuArchiveRestore } from 'react-icons/lu';
+import { BsTrash3 } from 'react-icons/bs';
+import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
+import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -38,6 +46,7 @@ export default function CourseTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useBenefactorStore();
   const { closeModal, openModal } = useCustomModal();
+  const [_, copyToClipboard] = useCopyToClipboard();
 
   const benefactorQuery = useQuery(
     QUERY_KEYS.BENEFACTORS,
@@ -189,6 +198,7 @@ export default function CourseTable() {
       );
       store.removeBenefactor(id);
       handleDelete(id);
+      closeModal();
       toast.success('kostenträger gelöscht');
     } catch (error) {
       toast.error('Fehler beim Löschen des kostenträgers');
@@ -196,7 +206,7 @@ export default function CourseTable() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onArchiveItem = useCallback(async (id: string) => {
+  const onArchiveItem = useCallback(async (id: string): Promise<void> => {
     try {
       const benefactor = await benefactorApi.update(
         {
@@ -206,10 +216,14 @@ export default function CourseTable() {
         id
       );
       store.updateBenefactor(benefactor.data);
-      !filters?.status?.value?.includes('Archiviert') && handleDelete(id);
+      if (!filters?.status?.value?.includes('Archiviert')) {
+        handleDelete(id);
+      }
+      closeModal();
       toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des kostenträgers');
+      throw error;
     }
   }, []);
 
@@ -223,6 +237,7 @@ export default function CourseTable() {
         id
       );
       store.updateBenefactor(response.data);
+      closeModal();
       toast.success('kostenträger erfolgreich wiederhergestellt');
     } catch (error) {
       toast.error('Fehler beim Wiederherstellen des kostenträgers');
@@ -244,6 +259,127 @@ export default function CourseTable() {
     [store.benefactors]
   );
 
+  const handleConfirmArchive = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        noPadding: true,
+        view: (
+          <ActionConfirmationBody
+            heading="Kostenträger archiveiern"
+            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
+          Der Kostenträger mit der ID ${id} wird archiviert.`}
+            icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
+            className="bg-warning-50 bg-opacity-50 p-5"
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Archivieren"
+            rejectTitle="Abbrechen"
+            onAccept={async () => {
+              await onArchiveItem(id);
+            }}
+            onReject={() => closeModal()}
+            color="warning"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleConfirmRestore = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        view: (
+          <ActionConfirmationBody
+            heading="Kostenträger wiederherstellen"
+            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
+              Der Kostenträger mit der ID ${id} wird wiederhergestellt.`}
+            icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
+            className="bg-warning-50 bg-opacity-50 p-5"
+          />
+        ),
+        isDismissible: true,
+        noPadding: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Wiederherstellen"
+            rejectTitle="Abbrechen"
+            onAccept={() => onRestoreItem(id)}
+            onReject={() => closeModal()}
+            color="warning"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleConfirmDelete = (id: string) => {
+    if (id) {
+      openModal({
+        size: 'lg',
+        backdrop: 'opaque',
+        noPadding: true,
+        view: (
+          <ActionConfirmationBody
+            heading="Kostenträger löschen"
+            description={`Diese Aktion kann nicht rückgängig
+              gemacht werden. Der Kostenträger mit der ID
+              ${id}
+              wird dauerhaft gelöscht.`}
+            className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
+            icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+          />
+        ),
+        isDismissible: true,
+        isOpen: true,
+        header: <></>,
+        footer: (
+          <ActionConfirmationFooter
+            acceptTitle="Löschen"
+            rejectTitle="Abbrechen"
+            onAccept={() => onDeleteItem(id)}
+            onReject={() => closeModal()}
+            color="danger"
+          />
+        ),
+      });
+    }
+  };
+
+  const handleCopyToClipboard = (value: string) => {
+    copyToClipboard(value);
+    toast.success('ID kopiert');
+  };
+
+  const onViewBenefactor = (benefactor: TBenefactor) => {
+    openModal({
+      view: (
+        <BenefactorDetailsView onClose={closeModal} benefactor={benefactor} />
+      ),
+      size: '5xl',
+      className: 'max-w-[1900px] dark:bg-gray-30',
+      isDismissible: false,
+    });
+  };
+
+  const onAddCredit = (benefactor: TBenefactor) => {
+    openModal({
+      view: <PaymentView closeModal={closeModal} benefactor={benefactor} />,
+      size: '4xl',
+      className: '',
+    });
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -252,11 +388,14 @@ export default function CourseTable() {
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onUpdate,
-        onDeleteItem,
+        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onRestoreItem,
+        onArchiveItem: handleConfirmArchive,
+        onRestoreItem: handleConfirmRestore,
+        onCopy: handleCopyToClipboard,
+        onViewBenefactor,
+        onAddCredit,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

@@ -3,6 +3,7 @@ import type { AxiosResponse } from 'axios';
 import type { TBranch } from './branch';
 import type { TStudent } from 'store/fs-manager/types';
 import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-manager/stammdaten/types';
+import { TCreditTransaction } from './credit-transaction-data';
 
 const api = new ApiCore();
 
@@ -61,6 +62,7 @@ export type TBenefactor = {
   balance: number;
   to_pay: number;
   total: number;
+  credit_transactions: TCreditTransaction[];
   payment_method: StudentPaymentMethod;
   payment_method_id: string;
   created_at: Date;

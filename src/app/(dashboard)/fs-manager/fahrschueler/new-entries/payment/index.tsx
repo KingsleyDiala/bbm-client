@@ -104,7 +104,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         const payload: CreateCreditTransactionType = {
           ...data,
           date: data.date.toISOString(),
-          type: CreditTransactionType.TOP_UP,
+          type: CreditTransactionType.TOP_UP, // TODO implement type selection
         };
 
         await creditTransactionApi.create(payload);

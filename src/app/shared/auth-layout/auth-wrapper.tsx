@@ -3,15 +3,14 @@
 import Link from 'next/link';
 import { routes } from '@/config/routes';
 import cn from '@/utils/class-names';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Title } from '@/components/ui/text';
 import { PiArrowLineRight } from 'react-icons/pi';
 import OrSeparation from './or-separation';
-import { siteConfig } from '@/config/site.config';
 import { Button } from '@/components/ui/button';
 import { FcGoogle } from 'react-icons/fc';
 import { BsFacebook } from 'react-icons/bs';
+import Logo from '@/components/logo';
 
 function AuthNavLink({
   href,
@@ -66,7 +65,7 @@ export default function AuthWrapperFour({
         >
           <div className="flex flex-col items-center">
             <Link href={'/'} className="mb-7 inline-block max-w-[64px] lg:mb-9">
-              <Image src={siteConfig.icon} alt={siteConfig.title} />
+              <Logo iconOnly />
             </Link>
             <Title
               as="h2"
@@ -80,15 +79,19 @@ export default function AuthWrapperFour({
               <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
                 <Button className="h-11 w-full">
                   <FcGoogle className="me-2 h-4 w-4 shrink-0" />
-                  <span className="truncate">Signin with Google</span>
+                  <span className="truncate">Anmeldung mit Google</span>
                 </Button>
                 <Button className="h-11 w-full" color="info">
                   <BsFacebook className="me-2 h-4 w-4 shrink-0 md:h-5 md:w-5" />
-                  <span className="truncate">Signin with Facebook</span>
+                  <span className="truncate">Anmeldung mit Facebook</span>
                 </Button>
               </div>
               <OrSeparation
-                title={isSignIn ? `Einlogen und loslegen`: 'Registrieren und loslegen'}
+                title={
+                  isSignIn
+                    ? `Einloggen und loslegen`
+                    : 'Registrieren und loslegen'
+                }
                 isCenter
                 className="mb-5 2xl:mb-7"
               />
@@ -108,12 +111,7 @@ function AuthHeader() {
   return (
     <header className="flex items-center justify-between p-4 lg:px-16 lg:py-6 2xl:px-24">
       <Link href={'/'}>
-        <Image
-          src={siteConfig.logo}
-          alt={siteConfig.title}
-          className="dark:invert"
-          priority
-        />
+        <Logo className="max-w-40" />
       </Link>
       <div className="flex items-center space-x-2 md:space-x-4">
         <AuthNavLink href={routes.auth.signIn}>
@@ -148,7 +146,7 @@ function AuthFooter() {
   return (
     <footer className="flex flex-col-reverse items-center justify-between px-4 py-5 lg:flex-row lg:px-16 lg:py-6 2xl:px-24 2xl:py-10">
       <div className="text-center leading-relaxed text-gray-500 lg:text-start">
-        © Copyright {new Date().getFullYear()}.  by{' '}
+        © Copyright {new Date().getFullYear()}. by{' '}
         <Link
           href="https://www.ba-bildungsaakademie.vercel.app/startseite"
           className="font-medium transition-colors hover:text-primary"

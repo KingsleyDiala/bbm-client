@@ -4,7 +4,6 @@ import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { routes } from '@/config/routes';
 
-
 export default async function ForgotPassword() {
   const session = await getServerSession();
   // Redirect to home if user is authenticated
@@ -15,8 +14,8 @@ export default async function ForgotPassword() {
     <AuthWrapperFour
       title={
         <>
-          Having trouble to sign in? <br className="hidden sm:inline-block" />{' '}
-          Reset your password.
+          Hast du Probleme, dich anzumelden?
+          <br className="hidden sm:inline-block" /> Dein Passwort zurücksetzen.
         </>
       }
     >
