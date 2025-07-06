@@ -18,7 +18,7 @@ interface IActionConfirmationFooter {
   /**
    * Callback function to be called when the accept button is clicked.
    */
-  onAccept: () => void;
+  onAccept: () => Promise<void>;
 
   /**
    * Callback function to be called when the reject button is clicked.
@@ -47,32 +47,18 @@ interface IActionConfirmationFooter {
  * @returns A JSX element representing the action confirmation footer.
  */
 
-interface IActionConfirmationFooter {
-  acceptTitle: string;
-  rejectTitle: string;
-  onAccept: () => void;
-  onReject: () => void;
-  color?:
-    | 'success'
-    | 'DEFAULT'
-    | 'primary'
-    | 'secondary'
-    | 'warning'
-    | 'danger'
-    | 'info'
-    | undefined;
-}
 const ActionConfirmationFooter: React.FC<IActionConfirmationFooter> = (
   props
 ) => {
   const [isLoading, setIsLoading] = React.useState(false);
 
-  const handleAccept = () => {
+  const handleAccept = async () => {
     setIsLoading(true);
-    props.onAccept();
-    setTimeout(() => {
+    try {
+      await props.onAccept();
+    } finally {
       setIsLoading(false);
-    }, 3000);
+    }
   };
   return (
     <div className="flex h-[70px] w-full items-center justify-end gap-3 border-t-1  py-3">

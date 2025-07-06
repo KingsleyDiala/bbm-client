@@ -205,7 +205,7 @@ export default function CourseTable() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onArchiveItem = useCallback(async (id: string) => {
+  const onArchiveItem = useCallback(async (id: string): Promise<void> => {
     try {
       const benefactor = await benefactorApi.update(
         {
@@ -215,11 +215,14 @@ export default function CourseTable() {
         id
       );
       store.updateBenefactor(benefactor.data);
-      !filters?.status?.value?.includes('Archiviert') && handleDelete(id);
+      if (!filters?.status?.value?.includes('Archiviert')) {
+        handleDelete(id);
+      }
       closeModal();
       toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
       toast.error('Fehler beim Archivieren des kostenträgers');
+      throw error;
     }
   }, []);
 
@@ -265,7 +268,7 @@ export default function CourseTable() {
           <ActionConfirmationBody
             heading="Kostenträger archiveiern"
             description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-              Der Kostenträger mit der ID ${id} wird archiviert.`}
+          Der Kostenträger mit der ID ${id} wird archiviert.`}
             icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
             className="bg-warning-50 bg-opacity-50 p-5"
           />
@@ -277,7 +280,9 @@ export default function CourseTable() {
           <ActionConfirmationFooter
             acceptTitle="Archivieren"
             rejectTitle="Abbrechen"
-            onAccept={() => onArchiveItem(id)}
+            onAccept={async () => {
+              await onArchiveItem(id);
+            }}
             onReject={() => closeModal()}
             color="warning"
           />
