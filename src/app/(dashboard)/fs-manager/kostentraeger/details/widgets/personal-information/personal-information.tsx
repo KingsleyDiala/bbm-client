@@ -67,7 +67,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         Telefon:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        <a href="tel:1234567890">+{benefactor?.telephone}</a>
+                        <a href={`tel:${benefactor?.telephone}`}>+{benefactor?.telephone}</a>
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
