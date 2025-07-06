@@ -59,7 +59,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         E-Mail:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        <a href="mailto:diala@gmail.com">{benefactor?.email}</a>
+                        <a href={`mailto:${benefactor?.email || 'fallback@example.com'}`}>{benefactor?.email || 'fallback@example.com'}</a>
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
