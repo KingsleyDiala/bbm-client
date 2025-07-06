@@ -110,7 +110,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
       // Push to details view
       modal.openModal({
         view: (
-          <StudentDetailsView onClose={closeModal} student={students.data} />
+          <StudentDetailsView onClose={modal.closeModal} student={students.data} />
         ),
         size: '5xl',
         className: 'max-w-[1900px] dark:bg-gray-30',
