@@ -52,7 +52,8 @@ export enum CreditTransactionType {
 export type CreateCreditTransactionType = {
   date: string;
   payment_method_id: string;
-  student_id: string;
+  student_id?: string;
+  benefactor_id?: string;
   amount: number;
   email_invoice: boolean;
   description: string;

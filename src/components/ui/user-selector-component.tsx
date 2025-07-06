@@ -28,6 +28,7 @@ interface UserSelectorComponentProps {
   placeholder?: string;
   isLoading?: boolean;
   classname?: string;
+  isReadonly?: boolean;
 }
 const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -83,6 +84,7 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
 
   return (
     <Select
+      disabled={props.isReadonly}
       isDisabled={props.isDisabled}
       errorMessage={props.errorMessage}
       onOpenChange={setIsOpen}

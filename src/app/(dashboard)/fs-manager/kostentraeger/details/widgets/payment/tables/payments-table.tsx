@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from 'react-query';
 import AlertComponent from '@/components/alert';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
+import { QUERY_KEYS } from '@/config/query-config';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -61,14 +62,14 @@ export default function PaymentTable({
   });
 
   const onDeleteItem = React.useCallback(
-    async (props: { transaction_id: string; student_id: string }) => {
+    async (props: { transaction_id: string; benefactor_id: string }) => {
       try {
         await creditTransactionApi.deleteTransaction([props.transaction_id]);
 
         // Remove from table
         handleDelete(props.transaction_id);
 
-        invalidateQuery.invalidateQueries(props.student_id);
+        invalidateQuery.invalidateQueries(QUERY_KEYS.BENEFACTORS);
 
         // close prompt
         closeRizzModal();
@@ -84,7 +85,7 @@ export default function PaymentTable({
   const deleteMutation = useMutation({ mutationFn: onDeleteItem });
 
   const deletePrompt = React.useCallback(
-    (transaction_id: string, student_id: string) => {
+    (transaction_id: string, benefactor_id: string) => {
       openRizzModal({
         view: (
           <AlertComponent
@@ -100,7 +101,7 @@ export default function PaymentTable({
               onClick: () =>
                 deleteMutation.mutateAsync({
                   transaction_id: transaction_id,
-                  student_id: student_id,
+                  benefactor_id: benefactor_id,
                 }),
             }}
             cancelButton={{
