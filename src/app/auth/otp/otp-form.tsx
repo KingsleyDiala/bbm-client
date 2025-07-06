@@ -10,9 +10,7 @@ type FormValues = {
 };
 
 export default function OtpForm() {
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    console.log(data);
-  };
+  const onSubmit: SubmitHandler<FormValues> = () => {};
   return (
     <Form<FormValues> onSubmit={onSubmit}>
       {({ setValue }) => (
@@ -31,7 +29,7 @@ export default function OtpForm() {
             variant="outline"
             rounded="lg"
           >
-            Resend OTP
+            OTP erneut senden
           </Button>
           <Button
             className="w-full text-base font-medium"
@@ -39,7 +37,7 @@ export default function OtpForm() {
             size="xl"
             rounded="lg"
           >
-            Verify OTP
+            OTP verifizieren
           </Button>
         </div>
       )}

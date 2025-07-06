@@ -65,12 +65,21 @@ interface IActionConfirmationFooter {
 const ActionConfirmationFooter: React.FC<IActionConfirmationFooter> = (
   props
 ) => {
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  const handleAccept = () => {
+    setIsLoading(true);
+    props.onAccept();
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 3000);
+  };
   return (
     <div className="flex h-[70px] w-full items-center justify-end gap-3 border-t-1  py-3">
       <Button onClick={props.onReject} variant="flat">
         {props.rejectTitle}
       </Button>
-      <Button onClick={props.onAccept} color={props.color}>
+      <Button isLoading={isLoading} onClick={handleAccept} color={props.color}>
         {props.acceptTitle}
       </Button>
     </div>

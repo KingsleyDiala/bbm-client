@@ -206,7 +206,7 @@ export function ToggleColumns<T>({
                       key={index}
                       value={column.dataIndex}
                       label={addSpacesToCamelCase(
-                        column.title.props.title ?? column.dataIndex
+                        column?.title?.props?.title ?? column.dataIndex
                       )}
                       labelClassName="ml-2 rtl:mr-2 text-[13px] font-medium"
                       containerClassName="cursor-pointer capitalize"
