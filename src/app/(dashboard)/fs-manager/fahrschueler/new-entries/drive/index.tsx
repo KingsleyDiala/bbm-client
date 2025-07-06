@@ -13,11 +13,9 @@ import {
   CreateDriveAppointment,
   trainingAppointmentsApi,
 } from '@/data/api/fs-manager/training-appointments';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
-import useInvalidateQuery from '@/hooks/use-invalidate-query';
-import { routes } from '@/config/routes';
 import SimpleBar from 'simplebar-react';
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
@@ -26,6 +24,8 @@ import { TStudent } from 'store/fs-manager/types';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { isPast } from 'date-fns';
+import { StudentDetailsView } from '../../details';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 
 interface ViewProps {
   closeModal?: VoidFunction;
@@ -34,9 +34,8 @@ interface ViewProps {
 const DriveView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const params = useParams();
-  const navigate = useRouter();
   const { openModal, closeModal } = useModal();
-  const refetchAppointments = useInvalidateQuery(['students']);
+  const modal = useCustomModal();
   const studentStore = useStudentStore();
   const id = props.student?.id ?? params?.id?.[0];
 
@@ -53,9 +52,9 @@ const DriveView: React.FC<ViewProps> = (props) => {
       instructor: undefined,
       vehicle: undefined,
       class: student?.classes
-        ? student?.classes.length > 1
-          ? ''
-          : student?.classes[0].id
+        ? student?.classes.length === 1
+          ? student?.classes[0].id
+          : ''
         : '',
       email_invoice: true,
       date: new Date(),
@@ -97,20 +96,26 @@ const DriveView: React.FC<ViewProps> = (props) => {
         instructor: data.instructor,
         student: id,
         email_invoice: data.email_invoice,
-        class: student?.classes?.[0].id as string, // TODO: Fix this in the instance where student has multiple class
+        class: data.class,
       };
 
       await trainingAppointmentsApi.createNewDriveAppointment(payload);
 
-      const students = await studentApi.getAll();
+      const students = await studentApi.getOne(id);
 
-      studentStore.setStudents(students.data);
-      // Force refetch
-      refetchAppointments();
+      studentStore.updateStudent(students.data);
+
       // Display success message
       toast.success('Erfolgreich gebucht');
       // Push to details view
-      navigate.push(routes.fsManager.fahrschueler.details(id));
+      modal.openModal({
+        view: (
+          <StudentDetailsView onClose={closeModal} student={students.data} />
+        ),
+        size: '5xl',
+        className: 'max-w-[1900px] dark:bg-gray-30',
+        isDismissible: false,
+      });
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
         const message =
