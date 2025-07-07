@@ -90,7 +90,7 @@ export default function InputFields(props: {
             return (
               <UserSelectorComponent
                 onBlur={onBlur}
-                isReadonly
+                isDisabled
                 options={benefactorOption}
                 value={value}
                 onChange={onChange}
