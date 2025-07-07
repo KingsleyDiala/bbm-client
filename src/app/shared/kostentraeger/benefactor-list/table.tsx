@@ -376,7 +376,6 @@ export default function CourseTable() {
     openModal({
       view: <PaymentView closeModal={closeModal} benefactor={benefactor} />,
       size: '4xl',
-      className: '',
     });
   };
 

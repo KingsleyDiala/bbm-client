@@ -37,6 +37,7 @@ import useEventCalendar from '@/hooks/use-event-calendar';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { QUERY_KEYS } from '@/config/query-config';
+import { TClass } from '@/data/api/helper/fahrschule/class';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -49,7 +50,7 @@ interface NewAppointmentViewProps {
 const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const refetchAppointments = useInvalidateQuery([
     'instructor_events',
-    props.selectedInstructor,
+    props.appointment?.instructorId ?? props.selectedInstructor,
   ]);
   const { updateEvent, createEvent } = useEventCalendar();
   const { openModal, closeModal } = useModal();
@@ -68,7 +69,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     end: end,
     start: props.startDate,
     product_id: props.appointment?.product?.id ?? undefined,
-    instructor: props.selectedInstructor,
+    instructor: props.appointment?.instructorId ?? props.selectedInstructor,
     vehicle: props.appointment?.vehicle_id
       ? props.appointment.vehicle_id
       : undefined,
@@ -137,6 +138,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           units: data.units,
           student: data.student,
           email_invoice: data.email_invoice,
+          class: data.class,
         };
 
         // @ts-ignore
@@ -150,7 +152,6 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
             start: payload.start.toISOString(),
             end: payload.end.toISOString(),
           }),
-          instructor: props.appointment.instructorId as string,
         };
 
         const cleanedObject = cleanObject(updatedObj);
@@ -170,6 +171,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           title: appointment.type,
           allDay: false,
           id: appointment.id,
+          class: appointment.class as TClass,
           product: appointment.product,
           description: `${appointment.type} mit ${
             appointment.student.first_name

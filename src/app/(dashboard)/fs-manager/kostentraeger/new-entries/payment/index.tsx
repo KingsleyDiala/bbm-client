@@ -80,7 +80,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         store.updateBenefactor(benefactor.data);
 
         // Display success message
-        toast.success('Gutschrift wurde erfolgreich bearbeitet');
+        toast.success('Gutschrift wurde erfolgreich aktualisiert');
         // Push to details view
         closeModal();
         openModal({

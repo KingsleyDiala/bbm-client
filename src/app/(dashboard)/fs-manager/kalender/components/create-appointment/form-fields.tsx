@@ -239,6 +239,10 @@ export default function FormFields(props: SelectFieldsProps) {
     return getSelectOptions(props.student?.classes, 'name', 'id', 'category');
   }, [props.student]);
 
+  const showClassDropdownSelect = React.useMemo(() => {
+    return props.student ? props.student.classes.length > 1 : false;
+  }, [props.student]);
+
   return (
     <div className="grid !w-full grid-cols-2 gap-5 text-start">
       {props.instructorId && (
@@ -360,27 +364,26 @@ export default function FormFields(props: SelectFieldsProps) {
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           // Only show dropdown if multiple classes, otherwise render nothing or a hidden input
-          if (props.student && props.student.classes.length > 1) {
-            return (
-              <div className={cn('col-span-full')}>
-                <SelectDropdown
-                  returnType="string"
-                  name="class"
-                  onBlur={onBlur}
-                  options={classOption}
-                  selectedKeys={[value]}
-                  value={value}
-                  withSection
-                  onChange={onChange}
-                  label="Klassen *"
-                  placeholder="Eine Klasse auswählen"
-                  errorMessage={errors?.class?.message as string}
-                />
-              </div>
-            );
-          }
-          // Optionally render a hidden input to keep the field registered
-          return <input type="hidden" value={value || ''} readOnly />;
+          return showClassDropdownSelect ? (
+            <div className={cn('col-span-full')}>
+              <SelectDropdown
+                returnType="string"
+                name="class"
+                onBlur={onBlur}
+                options={classOption}
+                selectedKeys={[value]}
+                value={value}
+                withSection
+                onChange={onChange}
+                label="Klassen *"
+                placeholder="Eine Klasse auswählen"
+                errorMessage={errors?.class?.message as string}
+              />
+            </div>
+          ) : (
+            // Optionally render a hidden input to keep the field registered
+            <input type="hidden" value={value || ''} readOnly />
+          );
         }}
       />
 
