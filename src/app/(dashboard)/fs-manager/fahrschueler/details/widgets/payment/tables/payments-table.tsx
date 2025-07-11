@@ -178,9 +178,7 @@ export default function PaymentTable({
   };
 
   const onInvoicePdfView = (data: TCreditTransaction) => {
-    const student = data.benefactor_id
-      ? (studentStore.getStudent(data.student_id) as TStudent)
-      : undefined;
+    const student = studentStore.getStudent(data.student_id) as TStudent;
 
     openModal({
       view: (
