@@ -18,6 +18,8 @@ import { QUERY_KEYS } from '@/config/query-config';
 import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { BenefactorDetailsView } from '../../..';
+import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import InvoicePdfModal from '@/components/invoice/transaction-payment';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -138,6 +140,22 @@ export default function PaymentTable({
     });
   };
 
+  const onInvoicePdfView = (data: TCreditTransaction) => {
+    const benefactor = data.benefactor_id
+      ? (benefactorStore.getBenefactor(data.benefactor_id) as TBenefactor)
+      : undefined;
+
+    openModal({
+      view: (
+        <InvoicePdfModal
+          benefactor={benefactor}
+          id={data.invoice_id as string}
+        />
+      ),
+      size: '5xl',
+    });
+  };
+
   const {
     isLoading,
     sortConfig,
@@ -196,6 +214,7 @@ export default function PaymentTable({
         onChecked: handleRowSelect,
         onEdit: onEdit,
         onCopy,
+        onInvoicePdfView,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
