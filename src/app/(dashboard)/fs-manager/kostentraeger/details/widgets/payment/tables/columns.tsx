@@ -23,6 +23,7 @@ type Columns = {
   onChecked?: (id: string) => void;
   onCopy: (id: string) => void;
   onEdit: (data: TCreditTransaction) => void;
+  onInvoicePdfView: (id: TCreditTransaction) => void;
 };
 
 function getPaymentType(type: CreditTransactionType): string {
@@ -161,6 +162,7 @@ export const getColumns = ({
                   description: 'Rechnung für die Zahlung anzeigen',
                   startContent: <FaRegFilePdf size={25} />,
                   color: 'primary',
+                  onClick: () => row.invoice_id && props.onInvoicePdfView(row),
                 },
                 {
                   title: 'ID kopieren',
