@@ -2,7 +2,7 @@ import { invoiceApi } from '@/data/api/helper/invoice';
 import { useQuery } from 'react-query';
 
 export const useInvoicePdf = (id: string | null) => {
-  return useQuery(
+  return useQuery<ArrayBuffer | null>(
     ['invoicePdf', id],
     async () => {
       if (!id) return null;
