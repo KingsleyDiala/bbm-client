@@ -182,7 +182,11 @@ export const getColumns = ({
     dataIndex: 'status',
     key: 'status',
     width: 100,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string, row: TBenefactor) => (
+      <div className={cn({ 'opacity-40': !!row.archived_at })}>
+        {getStatusBadge(value)}
+      </div>
+    ),
   },
   {
     title: <HeaderCell title="Zu zahlen" sortable />,
@@ -276,7 +280,7 @@ export const getColumns = ({
                   color: 'primary',
                 },
                 {
-                  title: 'Aufladen',
+                  title: 'Konto aufladen',
                   description: 'Guthaben auf das Konto hinzufügen',
                   startContent: (
                     <RiMoneyEuroCircleLine

@@ -8,7 +8,6 @@ import cn from '@/utils/class-names';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { getColumns } from './columns';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import { useMutation, useQueryClient } from 'react-query';
@@ -16,6 +15,11 @@ import AlertComponent from '@/components/alert';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { QUERY_KEYS } from '@/config/query-config';
+import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
+import useBenefactorStore from 'store/fs-manager/benefactors';
+import { BenefactorDetailsView } from '../../..';
+import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import InvoicePdfModal from '@/components/invoice/transaction-payment';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -49,9 +53,9 @@ export default function PaymentTable({
   scroll = { x: 520, y: 400 },
   ...props
 }: BasicTableWidgetProps) {
-  const { openModal: __, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useCustomModal();
   const { openModal: openRizzModal, closeModal: closeRizzModal } = useModal();
-  const studentStore = useStudentStore();
+  const benefactorStore = useBenefactorStore();
   const invalidateQuery = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
 
@@ -136,6 +140,22 @@ export default function PaymentTable({
     });
   };
 
+  const onInvoicePdfView = (data: TCreditTransaction) => {
+    const benefactor = data.benefactor_id
+      ? (benefactorStore.getBenefactor(data.benefactor_id) as TBenefactor)
+      : undefined;
+
+    openModal({
+      view: (
+        <InvoicePdfModal
+          benefactor={benefactor}
+          id={data.invoice_id as string}
+        />
+      ),
+      size: '5xl',
+    });
+  };
+
   const {
     isLoading,
     sortConfig,
@@ -151,20 +171,32 @@ export default function PaymentTable({
   } = useTable(data, pageSize, applyFilters);
 
   const onEdit = (data: TCreditTransaction) => {
-    const benefactor = studentStore.getStudent(data.student_id);
+    const benefactor =
+      data.benefactor_id && benefactorStore.getBenefactor(data.benefactor_id);
     if (benefactor) {
       closeModal();
-      // openModal({
-      //   view: (
-      //     <PaymentView
-      //       benefactor={benefactor}
-      //       credit_transaction={data}
-      //       closeModal={closeModal}
-      //     />
-      //   ),
-      //   className: 'max-w-[800px] dark:bg-gray-50',
-      //   backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      // });
+      openModal({
+        view: (
+          <PaymentView
+            benefactor={benefactor}
+            credit_transaction={data}
+            closeModal={() => {
+              openModal({
+                view: (
+                  <BenefactorDetailsView
+                    onClose={closeModal}
+                    benefactor={benefactor}
+                  />
+                ),
+                size: '5xl',
+                className: 'max-w-[1900px] dark:bg-gray-30',
+                isDismissible: false,
+              });
+            }}
+          />
+        ),
+        size: '4xl',
+      });
     }
   };
 
@@ -182,6 +214,7 @@ export default function PaymentTable({
         onChecked: handleRowSelect,
         onEdit: onEdit,
         onCopy,
+        onInvoicePdfView,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

@@ -17,6 +17,8 @@ import { useMutation, useQueryClient } from 'react-query';
 import AlertComponent from '@/components/alert';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
+import { TStudent } from 'store/fs-manager/types';
+import InvoicePdfModal from '@/components/invoice/transaction-payment';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -175,6 +177,17 @@ export default function PaymentTable({
     toast.success('ID kopiert');
   };
 
+  const onInvoicePdfView = (data: TCreditTransaction) => {
+    const student = studentStore.getStudent(data.student_id) as TStudent;
+
+    openModal({
+      view: (
+        <InvoicePdfModal student={student} id={data.invoice_id as string} />
+      ),
+      size: '5xl',
+    });
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -184,6 +197,7 @@ export default function PaymentTable({
         onChecked: handleRowSelect,
         onEdit: onEdit,
         onCopy,
+        onInvoicePdfView,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
