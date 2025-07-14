@@ -12,6 +12,7 @@ import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { useQuery } from 'react-query';
 import FeaturedAvatars from './featured-avatars';
 import { QUERY_KEYS } from '@/config/query-config';
+import { featuredImageApi } from '@/data/api/helper/fahrschule/featured-image';
 
 interface ProductMediaProps {
   className?: string;
@@ -52,8 +53,9 @@ export default function StudentMedia({
   // FETCH FEATURED AVATARS
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
-    queryFn: () => imageApi.getAll({ is_featured: 'true' }),
+    queryFn: () => featuredImageApi.getAll(),
     onError: () => toast.error('Fehler beim Laden der Bilder!'),
+    select: (data) => data?.data?.map((item) => item.file) ?? [],
   });
 
   const deleteFiles = async (
@@ -94,7 +96,7 @@ export default function StudentMedia({
   const selectedAvatar: TFile | undefined = React.useMemo(() => {
     const image = props.image
       ? props.image
-      : avatarsQuery.data?.data.find((image) => image.id === imageId);
+      : avatarsQuery.data?.find((img) => img?.id === imageId);
     if (image) return image;
   }, [imageId]);
 
@@ -131,7 +133,7 @@ export default function StudentMedia({
         isDeleting={isDeleting}
       />
       <FeaturedAvatars
-        avatars={avatarsQuery.data?.data ?? []}
+        avatars={avatarsQuery.data ?? []}
         isLoading={avatarsQuery.isLoading}
         selectedAvatar={selectedAvatar}
         defaultOpen={false}
