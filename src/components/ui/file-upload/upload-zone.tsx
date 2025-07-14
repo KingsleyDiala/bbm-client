@@ -111,11 +111,9 @@ export default function UploadZone({
             res.map(async (img) => {
               const res = await imageApi.create({
                 file_name: img.name,
-                file_size: img.size,
-                file_type: img.type,
+                size: img.size,
+                type: img.type,
                 url: img.url,
-                app_url: img.appUrl,
-                file_hash: img.fileHash,
               });
               return res.data;
             })
@@ -124,11 +122,10 @@ export default function UploadZone({
           // Map over the API responses to format the uploaded image data
           const respondedUrls = apiResponses.map((img) => ({
             name: img.file_name,
-            size: img.file_size,
+            size: img.size,
             url: img.url,
             id: img.id,
-            type: img.file_type,
-            app_url: img.app_url,
+            type: img.type,
           }));
 
           // Clear the files state and update the form value
