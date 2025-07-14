@@ -3,5 +3,5 @@ export function getS3FileUrl(params: {
   region: string;
   fileName: string;
 }): string {
-  return `https://${params.bucket}.s3.${params.region}.amazonaws.com/${params.fileName}`;
+  return `https://${params.bucket}.s3.${params.region}.amazonaws.com/${encodeURIComponent(params.fileName)}`;
 }
