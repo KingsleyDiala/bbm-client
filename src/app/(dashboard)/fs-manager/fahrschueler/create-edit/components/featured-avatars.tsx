@@ -72,7 +72,7 @@ const FeaturedAvatars: React.FC<FeaturedAvatarsProps> = (props) => {
                   >
                     <MediaPreview
                       name={image.file_name}
-                      url={image.url as string}
+                      url={image.url}
                     />
                     {image.id === selected?.id && (
                       <button
