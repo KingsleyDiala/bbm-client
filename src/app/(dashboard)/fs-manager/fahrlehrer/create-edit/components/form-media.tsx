@@ -9,9 +9,9 @@ import FeaturedAvatars from '../../../fahrschueler/create-edit/components/featur
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import React from 'react';
 import { useQuery } from 'react-query';
-import imageApi from '@/data/api/fs-manager/upload-api';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
+import { featuredImageApi } from '@/data/api/helper/fahrschule/featured-image';
 
 interface ProductMediaProps {
   className?: string;
@@ -40,8 +40,9 @@ export default function InstructorMedia({
   // FETCH FEATURED AVATARS
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
-    queryFn: () => imageApi.getAll({ is_featured: 'true' }),
+    queryFn: () => featuredImageApi.getAll(),
     onError: () => toast.error('Fehler beim Laden der Bilder!'),
+    select: (data) => data.data.map((img) => img.file),
   });
 
   const imageId: string = getValues('image_id');
@@ -49,7 +50,7 @@ export default function InstructorMedia({
   const selectedAvatar: TFile | undefined = React.useMemo(() => {
     const image = props.image
       ? props.image
-      : avatarsQuery.data?.data.find((image) => image.id === imageId);
+      : avatarsQuery.data?.find((image) => image.id === imageId);
     if (image) return image;
   }, [imageId]);
 
@@ -83,7 +84,7 @@ export default function InstructorMedia({
         defaultFiles={defaultMedia ? [media] : undefined}
       />
       <FeaturedAvatars
-        avatars={avatarsQuery.data?.data ?? []}
+        avatars={avatarsQuery.data ?? []}
         isLoading={avatarsQuery.isLoading}
         selectedAvatar={selectedAvatar}
         defaultOpen={false}

@@ -42,6 +42,10 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'ba-business-manager.s3.eu-central-1.amazonaws.com',
+      },
+      {
+        protocol: 'https',
         hostname: 'isomorphic-furyroad.s3.amazonaws.com',
       },
       {
