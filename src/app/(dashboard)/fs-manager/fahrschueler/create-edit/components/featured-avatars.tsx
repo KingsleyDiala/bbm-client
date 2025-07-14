@@ -3,26 +3,26 @@ import { Collapse } from '@/components/ui/collapse';
 import { PiCaretDownBold, PiCheckBold } from 'react-icons/pi';
 import { cn } from '@/lib/utils';
 import { MediaPreview } from '@/components/ui/file-upload/upload-zone';
-import { TImage } from '@/data/api/helper/fahrschule/upload';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Empty } from 'rizzui';
 
 interface FeaturedAvatarsProps {
-  avatars: TImage[];
+  avatars: TFile[];
   isLoading?: boolean;
   className?: string;
-  onSelect?: (image: TImage | undefined) => void;
-  selectedAvatar?: TImage;
+  onSelect?: (image: TFile | undefined) => void;
+  selectedAvatar?: TFile;
   loadingCount?: number;
   defaultOpen?: boolean;
   buttonTitle?: string;
 }
 const FeaturedAvatars: React.FC<FeaturedAvatarsProps> = (props) => {
-  const [selected, setSelected] = React.useState<TImage | undefined>(
+  const [selected, setSelected] = React.useState<TFile | undefined>(
     props.selectedAvatar
   );
 
-  const handleOnSelect = (image: TImage) => {
+  const handleOnSelect = (image: TFile) => {
     if (selected?.id === image.id) {
       setSelected(undefined);
       props.onSelect && props.onSelect(undefined);
@@ -70,7 +70,10 @@ const FeaturedAvatars: React.FC<FeaturedAvatarsProps> = (props) => {
                     onClick={() => handleOnSelect(image)}
                     className="group relative h-40 w-40 cursor-pointer rounded-md bg-gray-50"
                   >
-                    <MediaPreview name={image.file_name} url={image.url} />
+                    <MediaPreview
+                      name={image.file_name}
+                      url={image.url}
+                    />
                     {image.id === selected?.id && (
                       <button
                         type="button"

@@ -9,7 +9,7 @@ import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
-import { TImage } from '@/data/api/helper/fahrschule/upload';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { TTestPlan } from './test-store';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
@@ -45,7 +45,7 @@ export type TInstructor = {
   salutation: string;
   classes: TClass[];
   additional_info?: string;
-  image?: TImage;
+  image?: TFile;
   availability: TAvailability[];
 };
 
@@ -101,7 +101,7 @@ export type TStudent = {
   credit_transactions: TCreditTransaction[];
   created_at: string;
   archived_at?: string;
-  image?: TImage;
+  image?: TFile;
   image_id?: string;
   courses?: TTrainingCourse[];
   class: string;

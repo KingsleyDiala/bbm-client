@@ -17,7 +17,7 @@ export const imageData = {
   // Fetch all images with optional query parameters
   getAll: async (
     params?: Record<string, any>
-  ): Promise<AxiosResponse<TImage[]>> => {
+  ): Promise<AxiosResponse<TFile[]>> => {
     return await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
       params
@@ -28,7 +28,7 @@ export const imageData = {
   getOne: async (
     id: number,
     params?: Record<string, any>
-  ): Promise<AxiosResponse<TImage>> => {
+  ): Promise<AxiosResponse<TFile>> => {
     return await api.get(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
       params
@@ -36,7 +36,7 @@ export const imageData = {
   },
 
   // Create a new image
-  create: async (data: Partial<TImage>): Promise<AxiosResponse<TImage>> => {
+  create: async (data: Partial<TFile>): Promise<AxiosResponse<TFile>> => {
     return await api.create(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
       data
@@ -46,8 +46,8 @@ export const imageData = {
   // Update an existing image
   update: async (
     id: number,
-    data: Partial<TImage>
-  ): Promise<AxiosResponse<TImage>> => {
+    data: Partial<TFile>
+  ): Promise<AxiosResponse<TFile>> => {
     return await api.updatePatch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
       data
@@ -67,16 +67,14 @@ export const imageData = {
   },
 };
 
-export interface TImage {
+export type TFile = {
   id: string;
+  bucket: string;
   file_name: string;
-  file_type: string;
-  file_size: number;
-  url: string;
-  is_featured?: boolean;
-  file_hash?: string;
-  app_url?: string;
+  original_name: string;
+  size: number;
+  type: string;
   created_at: string;
-  deleted_at?: string | null;
-  archived_at?: string | null;
-}
+  updated_at?: string | null;
+  url: string;
+};

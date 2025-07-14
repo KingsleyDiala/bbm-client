@@ -8,14 +8,14 @@ import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
 import imageApi from '@/data/api/fs-manager/upload-api';
 import React, { useState } from 'react';
-import { TImage } from '@/data/api/helper/fahrschule/upload';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { useQuery } from 'react-query';
 import FeaturedAvatars from './featured-avatars';
 import { QUERY_KEYS } from '@/config/query-config';
 
 interface ProductMediaProps {
   className?: string;
-  image?: TImage;
+  image?: TFile;
 }
 
 export default function StudentMedia({
@@ -43,8 +43,8 @@ export default function StudentMedia({
       ? {
           name: defaultMedia?.file_name,
           url: defaultMedia?.url,
-          size: defaultMedia?.file_size,
-          type: defaultMedia?.file_type,
+          size: defaultMedia?.size,
+          type: defaultMedia?.type,
         }
       : undefined
   );
@@ -91,14 +91,14 @@ export default function StudentMedia({
 
   const imageId: string = getValues('image_id');
 
-  const selectedAvatar: TImage | undefined = React.useMemo(() => {
+  const selectedAvatar: TFile | undefined = React.useMemo(() => {
     const image = props.image
       ? props.image
       : avatarsQuery.data?.data.find((image) => image.id === imageId);
     if (image) return image;
   }, [imageId]);
 
-  const onSelectFeaturedAvatar = (image: TImage | undefined) => {
+  const onSelectFeaturedAvatar = (image: TFile | undefined) => {
     if (image) {
       setValue('image_id', image.id, {
         shouldDirty: true,

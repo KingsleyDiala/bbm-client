@@ -1,28 +1,22 @@
 import type { AxiosResponse } from 'axios';
-import { ImageParams, TImage, imageData } from '../helper/fahrschule/upload';
+import { ImageParams, TFile, imageData } from '../helper/fahrschule/upload';
 
-type CreateImageData = Omit<
-  TImage,
-  'id' | 'created_at' | 'deleted_at' | 'archived_at'
->;
-type UpdateImageData = Partial<TImage>;
+type UpdateImageData = Partial<TFile>;
 
 // Function to fetch all images
 const getAll = async (
   params?: ImageParams
-): Promise<AxiosResponse<TImage[]>> => {
+): Promise<AxiosResponse<TFile[]>> => {
   return await imageData.getAll(params);
 };
 
 // Function to fetch a single image by ID
-const getOne = async (id: number): Promise<AxiosResponse<TImage>> => {
+const getOne = async (id: number): Promise<AxiosResponse<TFile>> => {
   return await imageData.getOne(id);
 };
 
 // Function to create a new image
-const create = async (
-  data: CreateImageData
-): Promise<AxiosResponse<TImage>> => {
+const create = async (data: any): Promise<AxiosResponse<TFile>> => {
   return await imageData.create(data);
 };
 
@@ -30,7 +24,7 @@ const create = async (
 const update = async (
   id: number,
   data: UpdateImageData
-): Promise<AxiosResponse<TImage>> => {
+): Promise<AxiosResponse<TFile>> => {
   return await imageData.update(id, data);
 };
 

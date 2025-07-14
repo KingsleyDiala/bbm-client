@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
 import FeaturedAvatars from '../../../fahrschueler/create-edit/components/featured-avatars';
-import { TImage } from '@/data/api/helper/fahrschule/upload';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
 import React from 'react';
 import { useQuery } from 'react-query';
 import imageApi from '@/data/api/fs-manager/upload-api';
@@ -15,7 +15,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 
 interface ProductMediaProps {
   className?: string;
-  image?: TImage;
+  image?: TFile;
 }
 
 export default function InstructorMedia({
@@ -33,8 +33,8 @@ export default function InstructorMedia({
   const media = defaultMedia && {
     name: defaultMedia.file_name,
     url: defaultMedia.url,
-    size: defaultMedia.file_size,
-    type: defaultMedia.file_type,
+    size: defaultMedia.size,
+    type: defaultMedia.type,
   };
 
   // FETCH FEATURED AVATARS
@@ -46,14 +46,14 @@ export default function InstructorMedia({
 
   const imageId: string = getValues('image_id');
 
-  const selectedAvatar: TImage | undefined = React.useMemo(() => {
+  const selectedAvatar: TFile | undefined = React.useMemo(() => {
     const image = props.image
       ? props.image
       : avatarsQuery.data?.data.find((image) => image.id === imageId);
     if (image) return image;
   }, [imageId]);
 
-  const onSelectFeaturedAvatar = (image: TImage | undefined) => {
+  const onSelectFeaturedAvatar = (image: TFile | undefined) => {
     if (image) {
       setValue('image_id', image.id, {
         shouldDirty: true,
