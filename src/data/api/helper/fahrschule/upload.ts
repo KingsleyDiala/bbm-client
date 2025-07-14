@@ -74,7 +74,7 @@ export type TFile = {
   original_name: string;
   size: number;
   type: string;
-  created_at: Date;
-  updated_at?: Date | null;
+  created_at: string;
+  updated_at?: string | null;
   url: string;
 };
