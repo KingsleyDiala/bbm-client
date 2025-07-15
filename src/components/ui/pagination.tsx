@@ -210,7 +210,7 @@ export default function Pagination({
   outline = false,
   rounded = 'DEFAULT',
   variant = 'solid',
-  color = 'DEFAULT',
+  color = 'primary',
   locale,
   nextIcon,
   prevIcon,

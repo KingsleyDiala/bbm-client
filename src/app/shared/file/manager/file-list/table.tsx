@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { FilterState, useTable } from '@/hooks/use-table';
 import { Button } from '@/components/ui/button';
 import { useColumn } from '@/hooks/use-column';
 import { getColumns } from '@/app/shared/file/manager/file-list/columns';
 import FileFilters from '@/app/shared/file/manager/file-filters';
 import ControlledTable from '@/components/controlled-table';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
@@ -15,9 +16,11 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 export default function FileListTable({
   className,
   data = [],
+  ...props
 }: {
   className?: string;
-  data: any[];
+  data: TFile[];
+  isLoading?: boolean;
 }) {
   const [pageSize, setPageSize] = useState(10);
 
@@ -29,6 +32,23 @@ export default function FileListTable({
 
   const onDeleteItem = (id: string) => {
     handleDelete(id);
+  };
+
+  // Filter function
+  const applyFilters = (data: TFile[], _: FilterState, searchTerm: string) => {
+    return data.filter((item) => {
+      // Filter by search term
+      if (searchTerm) {
+        const searchTermLower = searchTerm.toLowerCase();
+        const itemMatchesSearch = Object.values(item).some(
+          (value) =>
+            value && String(value).toLowerCase().includes(searchTermLower)
+        );
+        if (!itemMatchesSearch) return false;
+      }
+
+      return true;
+    });
   };
 
   const {
@@ -48,7 +68,7 @@ export default function FileListTable({
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize, () => []);
+  } = useTable(data, pageSize, applyFilters);
 
   const columns = useMemo(
     () =>
@@ -84,7 +104,7 @@ export default function FileListTable({
         searchTerm={searchTerm}
       />
       <ControlledTable
-        isLoading={isLoading}
+        isLoading={isLoading || props.isLoading}
         showLoadingText={true}
         data={tableData}
         // @ts-ignore

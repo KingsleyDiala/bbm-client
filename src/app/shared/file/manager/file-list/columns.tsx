@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import dayjs from 'dayjs';
 import {
   PiCopySimple,
   PiDotsThreeOutlineVerticalFill,
@@ -15,6 +14,11 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import Favorite from '../favorite';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
+import { format, parseISO } from 'date-fns';
+import { getFileIcon } from '@/utils/get-file-icon';
+import { formatFileSize } from '@/utils/file-size';
+import { Tooltip } from '@heroui/react';
 
 type Columns = {
   data: any[];
@@ -60,84 +64,92 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title="Name" />,
-    dataIndex: 'file',
-    key: 'file',
-    width: 420,
-    render: (file: any) => (
+    dataIndex: 'name',
+    key: 'name',
+    width: 320,
+    render: (_: string, file: TFile) => (
       <div className="flex items-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
-          <Image
-            src={file.avatar}
-            className="aspect-square"
-            width={26}
-            height={26}
-            alt=""
-          />
-        </div>
+        {
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
+            <Image
+              src={getFileIcon(file)}
+              className="aspect-square"
+              width={26}
+              height={26}
+              alt={file.original_name}
+            />
+          </div>
+        }
         <div className="ml-3 rtl:ml-0 rtl:mr-3">
           <Title as="h6" className="mb-0.5 !text-sm font-medium">
-            {file.name}
+            {file.original_name}
           </Title>
         </div>
       </div>
     ),
   },
   {
-    title: <HeaderCell title="Size" />,
+    title: <HeaderCell title="Größe" />,
     dataIndex: 'size',
     key: 'size',
     width: 130,
-    render: (value: any) => <span className="text-gray-500">{value}</span>,
+    render: (value: any) => (
+      <span className="text-gray-500">{formatFileSize(value)}</span>
+    ),
   },
   {
-    title: <HeaderCell title="Type" />,
+    title: <HeaderCell title="Typ" />,
     dataIndex: 'type',
     key: 'type',
     width: 130,
-    render: (value: any) => (
+    render: (value: string) => (
       <span className="capitalize text-gray-500">{value}</span>
     ),
   },
   {
     title: (
       <HeaderCell
-        title="Modified"
+        title="Erstellt am"
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'dueDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('modified'),
-    dataIndex: 'modified',
-    key: 'modified',
+    onHeaderCell: () => onHeaderCellClick('created_at'),
+    dataIndex: 'created_at',
+    key: 'created_at',
     width: 200,
-    render: (value: Date) => (
+    render: (value: string) => (
       <>
         <Text className="mb-1 text-gray-500">
-          {dayjs(value).format('DD MMM YYYY')}
+          {format(parseISO(value), 'dd.MM.yyyy')}
         </Text>
       </>
     ),
   },
   {
-    title: <HeaderCell title="Shared" />,
+    title: <HeaderCell title="Referenz" />,
     dataIndex: 'shared',
     key: 'shared',
     width: 200,
-    render: (value: any) => {
+    render: (_: any, row: TFile) => {
       return (
         <div className="flex items-center justify-start">
-          {value.map((img: any, index: number) => {
+          {[...row.students, ...row.instructors, ...row.users].map((x) => {
             return (
-              <Image
-                key={`fileavatar-${index}`}
-                src={img}
-                width={30}
-                height={30}
-                className="-me-2 aspect-square rounded-full border-2 border-gray-0 dark:border-gray-50"
-                alt="File Avatar"
-              />
+              <Tooltip
+                key={`fileavatar-${x.id}`}
+                content={`${x.first_name} ${x.last_name}`}
+              >
+                <Image
+                  src={x.image?.url ?? ''}
+                  width={30}
+                  height={30}
+                  className="-me-2 aspect-square rounded-full border-2 border-gray-0 dark:border-gray-50"
+                  alt="File Avatar"
+                />
+              </Tooltip>
             );
           })}
         </div>
@@ -162,14 +174,14 @@ export const getColumns = ({
                 className="flex w-full items-center justify-start px-2 py-2 hover:bg-gray-100 focus:outline-none dark:hover:bg-gray-50"
               >
                 <PiCopySimple className="mr-2 h-5 w-5 text-gray-500" />
-                Copy
+                Kopieren
               </Button>
               <Button
                 variant="text"
                 className="flex w-full items-center justify-start px-2 py-2 hover:bg-gray-100 focus:outline-none dark:hover:bg-gray-50"
               >
                 <PiShareFat className="mr-2 h-5 w-5 text-gray-500" />
-                Share
+                Teilen
               </Button>
               <Button
                 variant="text"
@@ -177,7 +189,7 @@ export const getColumns = ({
                 onClick={() => onDeleteItem(row.id)}
               >
                 <PiTrashSimple className="mr-2 h-5 w-5 text-gray-500" />
-                Delete
+                Löschen
               </Button>
             </div>
           )}

@@ -6,13 +6,13 @@ import { TStudent } from 'store/fs-manager/types';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
-import imageApi from '@/data/api/fs-manager/upload-api';
 import React, { useState } from 'react';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { useQuery } from 'react-query';
 import FeaturedAvatars from './featured-avatars';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/helper/fahrschule/featured-image';
+import { uploadApi } from '@/data/api/upload-api';
 
 interface ProductMediaProps {
   className?: string;
@@ -75,7 +75,7 @@ export default function StudentMedia({
       });
 
       // Delete file from backend api
-      await imageApi.delete([url]);
+      await uploadApi.deleteFile(url);
 
       // Delete file from UI
       callback(index);

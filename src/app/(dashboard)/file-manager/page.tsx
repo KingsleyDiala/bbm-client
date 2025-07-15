@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
-import FileStats from '@/app/shared/file/manager/file-stats';
+// import FileStats from '@/app/shared/file/manager/file-stats';
 import { metaObject } from '@/config/site.config';
 import UploadButton from '@/app/shared/upload-button';
 import PageLayout from '@/app/(dashboard)/file-manager/page-layout';
@@ -10,11 +10,11 @@ const FileUpload = dynamic(() => import('@/app/shared/file-upload'), {
 });
 
 export const metadata = {
-  ...metaObject('File Manager'),
+  ...metaObject('Datei-Manager'),
 };
 
 const pageHeader = {
-  title: 'File Manager',
+  title: 'Datei-Manager',
   breadcrumb: [
     {
       href: routes.eCommerce.dashboard,
@@ -22,10 +22,10 @@ const pageHeader = {
     },
     {
       href: routes.file.dashboard,
-      name: 'File Manager',
+      name: 'Datei-Manager',
     },
     {
-      name: 'List',
+      name: 'Liste',
     },
   ],
 };
@@ -37,7 +37,7 @@ export default function FileListPage() {
         <UploadButton modalView={<FileUpload />} />
       </PageHeader>
 
-      <FileStats className="mb-6 @5xl:mb-8 @7xl:mb-11" />
+      {/* <FileStats className="mb-6 @5xl:mb-8 @7xl:mb-11" /> */}
       <PageLayout />
     </>
   );

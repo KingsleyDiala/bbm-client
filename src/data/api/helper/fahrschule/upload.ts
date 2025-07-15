@@ -1,5 +1,7 @@
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
+import { TInstructor, TStudent } from 'store/fs-manager/types';
+import { TUser } from '../user';
 
 const api = new ApiCore();
 
@@ -77,4 +79,7 @@ export type TFile = {
   created_at: string;
   updated_at?: string | null;
   url: string;
+  students: TStudent[];
+  instructors: TInstructor[];
+  users: TUser[];
 };

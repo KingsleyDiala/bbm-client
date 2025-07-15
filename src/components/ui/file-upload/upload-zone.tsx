@@ -15,8 +15,8 @@ import cn from '@/utils/class-names';
 import UploadIcon from '@/components/shape/upload';
 import { FieldError } from '@/components/ui/field-error';
 import { endsWith } from 'lodash';
-import imageApi from '@/data/api/fs-manager/upload-api';
 import { Spinner } from '@heroui/react';
+import { uploadApi } from '@/data/api/upload-api';
 
 interface UploadZoneProps {
   label?: string;
@@ -109,11 +109,10 @@ export default function UploadZone({
           // Map over the images and upload them asynchronously
           const apiResponses = await Promise.all(
             res.map(async (img) => {
-              const res = await imageApi.create({
-                file_name: img.name,
+              const res = await uploadApi.uploadFile({
+                name: img.name,
                 size: img.size,
                 type: img.type,
-                url: img.url,
               });
               return res.data;
             })
@@ -121,11 +120,11 @@ export default function UploadZone({
 
           // Map over the API responses to format the uploaded image data
           const respondedUrls = apiResponses.map((img) => ({
-            name: img.file_name,
-            size: img.size,
-            url: img.url,
-            id: img.id,
-            type: img.type,
+            name: img.fileRecord.file_name,
+            size: img.fileRecord.size,
+            url: img.fileRecord.url,
+            id: img.fileRecord.id,
+            type: img.fileRecord.type,
           }));
 
           // Clear the files state and update the form value
