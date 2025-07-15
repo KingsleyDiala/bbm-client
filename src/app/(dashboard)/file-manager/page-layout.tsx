@@ -19,7 +19,7 @@ export default function PageLayout() {
   });
 
   if (filesQuery.isError) {
-    <ApiError error={filesQuery.error as any} retry={filesQuery.refetch} />;
+    return <ApiError error={filesQuery.error as any} retry={filesQuery.refetch} />;
   }
 
   return isGridLayout ? (
