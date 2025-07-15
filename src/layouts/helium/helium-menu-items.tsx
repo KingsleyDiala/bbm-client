@@ -6,6 +6,7 @@ import {
   PiCalendarPlus,
   PiMagnifyingGlass,
   PiLayout,
+  PiFolderNotchDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { IoColorPaletteOutline } from 'react-icons/io5';
@@ -53,11 +54,6 @@ export const menuItems = [
   //       href: routes.invoice.edit(DUMMY_ID),
   //     },
   //   ],
-  // },
-  // {
-  //   name: 'File Manager',
-  //   href: routes.file.manager,
-  //   icon: <PiFolderNotchDuotone />,
   // },
   {
     name: 'FS Manager',
@@ -130,6 +126,11 @@ export const menuItems = [
     name: 'Kalendar',
     href: routes.eventCalendar,
     icon: <PiCalendarPlus />,
+  },
+  {
+    name: 'Datei-Manager',
+    href: routes.file.manager,
+    icon: <PiFolderNotchDuotone />,
   },
   // {
   //   name: 'Roles & Permissions',

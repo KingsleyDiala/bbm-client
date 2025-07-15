@@ -18,15 +18,15 @@ import { Button } from '@/components/ui/button';
 import { Title, Text } from '@/components/ui/text';
 import { ActionIcon } from '@/components/ui/action-icon';
 import Upload from '@/components/ui/upload';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import SimpleBar from '@/components/ui/simplebar';
 import { toast } from 'react-hot-toast';
+import { useCustomModal } from './modal-views/use-custom-modal';
 
 type AcceptedFiles = 'img' | 'pdf' | 'csv' | 'imgAndPdf' | 'all';
 
 export default function FileUpload({
-  label = 'Upload Files',
-  btnLabel = 'Upload',
+  label = 'Dateien hochladen',
+  btnLabel = 'Hochladen',
   fieldLabel,
   multiple = true,
   accept = 'all',
@@ -37,7 +37,7 @@ export default function FileUpload({
   multiple?: boolean;
   accept?: AcceptedFiles;
 }) {
-  const { closeModal } = useModal();
+  const { closeModal } = useCustomModal();
 
   return (
     <div className="m-auto px-5 pb-8 pt-5 @lg:pt-6 @2xl:px-7">
@@ -77,7 +77,7 @@ const fileType = {
 
 export const FileInput = ({
   label,
-  btnLabel = 'Upload',
+  btnLabel = 'Hochladen',
   multiple = true,
   accept = 'img',
   className,
@@ -88,7 +88,7 @@ export const FileInput = ({
   btnLabel?: string;
   accept?: AcceptedFiles;
 }) => {
-  const { closeModal } = useModal();
+  const { closeModal } = useCustomModal();
   const [files, setFiles] = useState<Array<File>>([]);
   const imageRef = useRef<HTMLInputElement>(null);
 
@@ -111,13 +111,13 @@ export const FileInput = ({
   function handleFileUpload() {
     if (files.length) {
       console.log('uploaded files:', files);
-      toast.success(<Text as="b">File successfully added</Text>);
+      toast.success(<Text as="b">Datei erfolgreich hinzugefügt</Text>);
 
       setTimeout(() => {
         closeModal();
       }, 200);
     } else {
-      toast.error(<Text as="b">Please drop your file</Text>);
+      toast.error(<Text as="b">Bitte lege deine Datei ab</Text>);
     }
   }
 
@@ -133,7 +133,7 @@ export const FileInput = ({
       />
 
       {files.length > 1 ? (
-        <Text className="mb-2 text-gray-500">{files.length} files</Text>
+        <Text className="mb-2 text-gray-500">{files.length} Dateien</Text>
       ) : null}
 
       {files.length > 0 && (
@@ -179,7 +179,7 @@ export const FileInput = ({
           className={cn(!files.length && 'hidden', 'w-full')}
           onClick={() => setFiles([])}
         >
-          Reset
+          Zurücksetzen
         </Button>
         <Button className="w-full" onClick={() => handleFileUpload()}>
           <PiArrowLineDownBold className="me-1.5 h-[17px] w-[17px]" />

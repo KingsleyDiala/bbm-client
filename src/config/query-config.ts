@@ -1,3 +1,5 @@
+import { DefaultOptions } from 'react-query';
+
 export const QUERY_KEYS = {
   INSTRUCTOR_FORM_DEPENDENCY_DATA: 'instructor_form_dependency_data',
   CLASSES: 'classes',
@@ -30,10 +32,11 @@ export const QUERY_KEYS = {
   USERS: 'users',
   COUNTRIES: 'countries',
   ADDRESS_SEARCH: 'address_search',
+  FILES_QUERY: 'files',
 };
 
 // Default query config for react-query
-export const QUERY_CONFIG = {
+export const QUERY_CONFIG: DefaultOptions['queries'] = {
   cacheTime: 10 * 60 * 1000, // How long unused data stays in cache (10 min)
   staleTime: 5 * 60 * 1000, // How long data is considered "fresh" (5 min)
   retry: 1, // Number of retry attempts on failure
@@ -44,5 +47,5 @@ export const QUERY_CONFIG = {
   suspense: false, // Enable React Suspense for queries
   keepPreviousData: true, // Keep old data while fetching new
   enabled: true, // If false, disables the query
-  networkMode: 'online', // Only make requests when network is available
+  refetchOnMount: true,
 };

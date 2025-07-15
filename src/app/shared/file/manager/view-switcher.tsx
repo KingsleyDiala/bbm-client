@@ -26,13 +26,13 @@ export default function ViewSwitcher() {
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-gray-200 p-1.5 px-1.5">
+    <div className="flex items-center gap-2 rounded-lg border border-gray-200 p-1 px-1.5">
       <ActionIcon
         size="sm"
         variant="flat"
         className={cn(
-          'group bg-transparent hover:enabled:bg-gray-100 dark:hover:enabled:bg-gray-200',
-          !isGridLayout && 'bg-gray-900 dark:bg-gray-200'
+          'group h-8 w-8 rounded-[5px] bg-transparent hover:enabled:bg-gray-100 dark:hover:enabled:bg-gray-200',
+          !isGridLayout && 'bg-primary'
         )}
         onClick={() => handleLayoutToggle('list')}
       >
@@ -47,8 +47,8 @@ export default function ViewSwitcher() {
         size="sm"
         variant="flat"
         className={cn(
-          'group bg-transparent hover:enabled:bg-gray-100  dark:hover:enabled:bg-gray-200',
-          isGridLayout && 'bg-gray-900 dark:bg-gray-200'
+          'group h-8 w-8 rounded-[5px] bg-transparent hover:enabled:bg-gray-100 dark:hover:enabled:bg-gray-200',
+          isGridLayout && 'bg-primary'
         )}
         onClick={() => handleLayoutToggle('grid')}
       >

@@ -11,6 +11,7 @@ import {
   PiLayoutDuotone,
   PiCalendarPlus,
   PiFolderLock,
+  PiFileImage,
 } from 'react-icons/pi';
 import { IoColorPaletteOutline, IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
@@ -141,26 +142,26 @@ export const berylliumMenuItems: MenuItemsType[] = [
       //     },
       //   ],
       // },
-      // {
-      //   name: 'File Manager',
-      //   description:
-      //     '"Organize, Access, and Share: Simplify your Digital World with us!"',
-      //   icon: PiFileImage,
-      //   subMenuItems: [
-      //     {
-      //       name: 'Files',
-      //       href: routes.file.dashboard,
-      //     },
-      //     {
-      //       name: 'Manage Files',
-      //       href: routes.file.manager,
-      //     },
-      //   ],
-      // },
       {
         name: 'Kalendar',
         href: routes.eventCalendar,
         icon: PiCalendarPlus,
+      },
+      {
+        name: 'Datei-Manager',
+        description:
+          'Organisieren, Zugreifen und Freigeben von digitalen Daten.',
+        icon: PiFileImage,
+        subMenuItems: [
+          {
+            name: 'Files',
+            href: routes.file.dashboard,
+          },
+          {
+            name: 'Manage Files',
+            href: routes.file.manager,
+          },
+        ],
       },
     ],
   },
