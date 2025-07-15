@@ -194,7 +194,7 @@ function Upload(
                 >
                   durchsuchen
                 </span>{' '}
-                dein Gerät gründlich
+                auf deinem Gerät suchen
               </p>
             </div>
           )}
