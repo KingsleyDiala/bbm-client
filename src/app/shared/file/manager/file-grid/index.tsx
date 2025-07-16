@@ -2,14 +2,43 @@
 
 import { Button } from '@/components/ui/button';
 import Spinner from '@/components/ui/spinner';
-import { fileGridData } from '@/data/file-grid-data';
 import FileFilters from '@/app/shared/file/manager/file-filters';
 import { useGrid } from './use-grid';
 import Grid from './grid';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
+import React, { useMemo } from 'react';
+import type { IFilterCriteria } from '@/hooks/use-table';
+import ApiError from '@/components/ui/api-error';
 
 const tableDataPerPage = 30;
 
-export default function FileGrid() {
+const defaultFilterState: Partial<Record<string, IFilterCriteria>> = {
+  type: { type: 'array', value: [] },
+  created_at: { type: 'date', value: [] },
+};
+
+interface FileGridProps {
+  data: TFile[];
+  isLoading: boolean;
+  isError: boolean;
+  error: any;
+  refetch: VoidFunction;
+}
+export default function FileGrid(props: FileGridProps) {
+  const [filterState, setFilterState] =
+    React.useState<Partial<Record<string, IFilterCriteria>>>(
+      defaultFilterState
+    );
+
+  // Memoize filterState to avoid unnecessary re-renders
+  const memoizedFilterState = useMemo(
+    () => filterState,
+    [
+      filterState.type?.value?.toString(),
+      filterState.created_at?.value?.toString(),
+    ]
+  );
+
   const {
     isLoading,
     paginatedData,
@@ -18,9 +47,28 @@ export default function FileGrid() {
     handleDelete,
     handleSearch,
     handleLoadMore,
-  } = useGrid(fileGridData, tableDataPerPage);
+  } = useGrid(props.data, tableDataPerPage, memoizedFilterState);
 
-  if (isLoading) {
+  // Helper to update a filter
+  const updateFilter = React.useCallback(
+    (
+      columnId: string,
+      filterValue: any,
+      filterType: IFilterCriteria['type']
+    ) => {
+      setFilterState((prev) => ({
+        ...prev,
+        [columnId]: { type: filterType, value: filterValue },
+      }));
+    },
+    []
+  );
+
+  const isFiltered = Object.values(filterState).some((f) =>
+    f?.value && Array.isArray(f?.value) ? f.value.length > 0 : !!f?.value
+  );
+
+  if (props.isLoading || isLoading) {
     return (
       <div className="grid h-32 flex-grow place-content-center items-center">
         <Spinner size="xl" />
@@ -28,9 +76,27 @@ export default function FileGrid() {
     );
   }
 
+  if (props.isError) {
+    return (
+      <ApiError
+        error={props.error as any}
+        retry={props.refetch}
+        width={100}
+        height={100}
+      />
+    );
+  }
+
   return (
     <>
-      <FileFilters onSearch={handleSearch} searchTerm={searchTerm} />
+      <FileFilters
+        isFiltered={isFiltered}
+        selectedFilter={filterState}
+        filters={filterState}
+        updateFilter={updateFilter}
+        onSearch={handleSearch}
+        searchTerm={searchTerm}
+      />
       <Grid data={paginatedData} onDeleteItem={handleDelete} />
 
       {remainingItems > 0 && (
@@ -38,9 +104,10 @@ export default function FileGrid() {
           <Button
             isLoading={isLoading}
             onClick={() => handleLoadMore()}
-            className="dark:bg-gray-100 dark:text-white"
+            color="primary"
+            variant="solid"
           >
-            Load More
+            Mehr laden
           </Button>
         </div>
       )}

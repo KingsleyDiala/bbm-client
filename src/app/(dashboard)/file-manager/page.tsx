@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
-// import FileStats from '@/app/shared/file/manager/file-stats';
+import FileStats from '@/app/shared/file/manager/file-stats';
 import { metaObject } from '@/config/site.config';
 import UploadButton from '@/app/shared/upload-button';
 import PageLayout from '@/app/(dashboard)/file-manager/page-layout';
@@ -37,7 +37,7 @@ export default function FileListPage() {
         <UploadButton modalView={<FileUpload />} />
       </PageHeader>
 
-      {/* <FileStats className="mb-6 @5xl:mb-8 @7xl:mb-11" /> */}
+      <FileStats className="mb-6 @5xl:mb-8 @7xl:mb-11" />
       <PageLayout />
     </>
   );
