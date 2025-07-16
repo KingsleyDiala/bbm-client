@@ -3,6 +3,9 @@ import heic2any from 'heic2any';
 export async function convertHeicToJpeg(url: string): Promise<string | null> {
   try {
     const response = await fetch(url);
+    if (!response.ok) {
+      return null;
+    }
     const blob = await response.blob();
     const convertedBlob = await heic2any({
       blob,
