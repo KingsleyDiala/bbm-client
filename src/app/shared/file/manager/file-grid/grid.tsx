@@ -37,9 +37,9 @@ export default function Grid({
   return (
     <div className="@container">
       <div className="grid grid-cols-1 gap-5 @md:grid-cols-2 @2xl:grid-cols-3 @3xl:grid-cols-4 @7xl:grid-cols-5">
-        {data?.map((item: TFile, index: number) => {
+        {data?.map((item: TFile) => {
           return (
-            item && <Card item={item} key={index} onDeleteItem={onDeleteItem} />
+            item && <Card item={item} key={item.id} onDeleteItem={onDeleteItem} />
           );
         })}
       </div>
