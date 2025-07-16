@@ -11,8 +11,8 @@ import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { useQuery } from 'react-query';
 import FeaturedAvatars from './featured-avatars';
 import { QUERY_KEYS } from '@/config/query-config';
-import { featuredImageApi } from '@/data/api/helper/fahrschule/featured-image';
 import { uploadApi } from '@/data/api/upload-api';
+import { featuredImageApi } from '@/data/api/featured-image-api';
 
 interface ProductMediaProps {
   className?: string;
@@ -53,7 +53,7 @@ export default function StudentMedia({
   // FETCH FEATURED AVATARS
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
-    queryFn: () => featuredImageApi.getAll(),
+    queryFn: () => featuredImageApi.list(),
     onError: () => toast.error('Fehler beim Laden der Bilder!'),
     select: (data) => data?.data?.map((item) => item.file) ?? [],
   });

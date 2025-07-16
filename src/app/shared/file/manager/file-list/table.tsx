@@ -15,10 +15,13 @@ import ApiError from '@/components/ui/api-error';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
 import { uploadApi } from '@/data/api/upload-api';
+import { featuredImageApi } from '@/data/api/featured-image-api';
 import toast from 'react-hot-toast';
 import { useQueryClient } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
+import { convertHeicToJpeg } from '@/utils/heic-to-jpeg';
+import FilePreviewModal from './file-preview-modal';
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
@@ -83,6 +86,37 @@ export default function FileListTable({
       toast.success('Datei erfolgreich gelöscht');
     } catch (error) {
       toast.error('Fehler beim Löschen der Datei! Versuch es noch einmal.');
+    }
+  };
+
+  // Add file to featured image handler
+  const onAddToFeaturedImage = async (file: TFile) => {
+    try {
+      await featuredImageApi.create({ file_id: file.id });
+      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      toast.success('Bild wurde zu den angezeigten Bildern hinzugefügt');
+    } catch (error) {
+      toast.error('Fehler beim Hinzufügen als angezeigten Bildern!');
+    }
+  };
+
+  // Remove file from featured image handler
+  const onRemoveFeaturedImage = async (file: TFile) => {
+    try {
+      // file.feat_images is an array of featured image objects, use the first one's id
+      const featured =
+        Array.isArray(file.feat_images) && file.feat_images.length > 0
+          ? file.feat_images[0]
+          : null;
+      if (!featured || !featured.id) {
+        toast.error('Dieses Bild wird nicht angezeigt');
+        return;
+      }
+      await featuredImageApi.delete(featured.id);
+      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      toast.success('Datei wurde aus Featured Images entfernt');
+    } catch (error) {
+      toast.error('Fehler beim Entfernen aus Featured Images!');
     }
   };
 
@@ -214,6 +248,70 @@ export default function FileListTable({
     filterState
   );
 
+  // View file handler (preview in modal if supported)
+  const onViewFile = async (file: TFile) => {
+    // Supported preview types
+    const previewTypes = [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/gif',
+      'image/svg+xml',
+      'application/pdf',
+      'image/heic',
+      'image/heif',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+      'application/msword', // .doc
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+      'application/vnd.ms-excel', // .xls
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation', // .pptx
+      'application/vnd.ms-powerpoint', // .ppt
+    ];
+    if (!file.url || !previewTypes.includes(file.type)) {
+      toast.error('Dateityp kann nicht angezeigt werden.');
+      return;
+    }
+    let previewUrl = file.url;
+    let isHeic =
+      file.type === 'image/heic' ||
+      file.type === 'image/heif' ||
+      file.original_name?.toLowerCase().endsWith('.heic');
+    let isLoading = false;
+    if (isHeic) {
+      isLoading = true;
+      openModal({
+        view: (
+          <FilePreviewModal
+            file={file}
+            previewUrl={''}
+            isHeic={isHeic}
+            isLoading={true}
+          />
+        ),
+        size: '4xl',
+        isDismissible: true,
+      });
+      previewUrl = (await convertHeicToJpeg(file.url)) || '';
+      isLoading = false;
+      if (!previewUrl) {
+        toast.error('HEIC-Datei konnte nicht konvertiert werden.');
+        return;
+      }
+    }
+    openModal({
+      view: (
+        <FilePreviewModal
+          file={file}
+          previewUrl={previewUrl}
+          isHeic={isHeic}
+          isLoading={isLoading}
+        />
+      ),
+      size: '4xl',
+      isDismissible: true,
+    });
+  };
+
   const columns = useMemo(
     () =>
       getColumns({
@@ -226,6 +324,9 @@ export default function FileListTable({
         handleSelectAll,
         onDownload: handleDownload,
         onCopy: handleCopyToClipboard,
+        onAddToFeaturedImage,
+        onRemoveFeaturedImage,
+        onViewFile,
       }),
     [
       selectedRowKeys,

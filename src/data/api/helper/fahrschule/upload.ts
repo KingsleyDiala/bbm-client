@@ -2,6 +2,7 @@ import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TUser } from '../user';
+import { TFeaturedImage } from '../../featured-image-api';
 
 const api = new ApiCore();
 
@@ -82,4 +83,5 @@ export type TFile = {
   students: TStudent[];
   instructors: TInstructor[];
   users: TUser[];
+  feat_images: TFeaturedImage[];
 };
