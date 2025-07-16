@@ -55,6 +55,19 @@ export const uploadApi = {
     return await api.get(`/upload/file/${fileId}`, {});
   },
 
+  // Get analytics
+  getAnalytics: async (): Promise<
+    AxiosResponse<{
+      totalStorage: number;
+      storageByType: Record<string, number>;
+      countByType: Record<string, number>;
+      s3ObjectCount: number;
+      s3TotalSize: number;
+    }>
+  > => {
+    return await api.get(`/upload/analytics`, {});
+  },
+
   // List files with optional query params
   listFiles: async (
     params?: UploadFileParams
