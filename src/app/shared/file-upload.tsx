@@ -19,8 +19,11 @@ import { Title, Text } from '@/components/ui/text';
 import { ActionIcon } from '@/components/ui/action-icon';
 import Upload from '@/components/ui/upload';
 import SimpleBar from '@/components/ui/simplebar';
-import { toast } from 'react-hot-toast';
 import { useCustomModal } from './modal-views/use-custom-modal';
+import toast from 'react-hot-toast';
+import { uploadApi } from '@/data/api/upload-api';
+import { useQueryClient } from 'react-query';
+import { QUERY_KEYS } from '@/config/query-config';
 
 type AcceptedFiles = 'img' | 'pdf' | 'csv' | 'imgAndPdf' | 'all';
 
@@ -38,6 +41,28 @@ export default function FileUpload({
   accept?: AcceptedFiles;
 }) {
   const { closeModal } = useCustomModal();
+  const queryClient = useQueryClient();
+  const [isLoading, setIsLoading] = useState(false); // Track upload state
+
+  async function handleFileUpload(files: File[]) {
+    if (files.length) {
+      setIsLoading(true);
+      try {
+        await uploadApi.uploadMultipleFiles(files);
+        await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+        toast.success(<Text as="b">Datei erfolgreich hinzugefügt</Text>);
+        closeModal();
+      } catch (error) {
+        toast.error(
+          <Text as="b">Fehler beim Hochladen von Dateien in die Cloud.</Text>
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      toast.error(<Text as="b">Bitte lege deine Datei ab</Text>);
+    }
+  }
 
   return (
     <div className="m-auto px-5 pb-8 pt-5 @lg:pt-6 @2xl:px-7">
@@ -56,10 +81,12 @@ export default function FileUpload({
       </div>
 
       <FileInput
+        handleFileUpload={handleFileUpload}
         accept={accept}
         multiple={multiple}
         label={fieldLabel}
         btnLabel={btnLabel}
+        isLoading={isLoading} // Pass loading state
       />
     </div>
   );
@@ -81,14 +108,17 @@ export const FileInput = ({
   multiple = true,
   accept = 'img',
   className,
+  isLoading = false,
+  ...props
 }: {
   className?: string;
   label?: React.ReactNode;
   multiple?: boolean;
   btnLabel?: string;
   accept?: AcceptedFiles;
+  isLoading?: boolean;
+  handleFileUpload: (files: File[]) => void;
 }) => {
-  const { closeModal } = useCustomModal();
   const [files, setFiles] = useState<Array<File>>([]);
   const imageRef = useRef<HTMLInputElement>(null);
 
@@ -106,19 +136,6 @@ export const FileInput = ({
     const updatedFiles = files.filter((_, i) => i !== index);
     setFiles(updatedFiles);
     (imageRef.current as HTMLInputElement).value = '';
-  }
-
-  function handleFileUpload() {
-    if (files.length) {
-      console.log('uploaded files:', files);
-      toast.success(<Text as="b">Datei erfolgreich hinzugefügt</Text>);
-
-      setTimeout(() => {
-        closeModal();
-      }, 200);
-    } else {
-      toast.error(<Text as="b">Bitte lege deine Datei ab</Text>);
-    }
   }
 
   return (
@@ -181,7 +198,12 @@ export const FileInput = ({
         >
           Zurücksetzen
         </Button>
-        <Button className="w-full" onClick={() => handleFileUpload()}>
+        <Button
+          color="primary"
+          className="w-full"
+          onClick={() => props.handleFileUpload(files)}
+          isLoading={isLoading}
+        >
           <PiArrowLineDownBold className="me-1.5 h-[17px] w-[17px]" />
           {btnLabel}
         </Button>
