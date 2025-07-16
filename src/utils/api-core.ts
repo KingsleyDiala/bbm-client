@@ -118,11 +118,11 @@ class ApiCore {
   };
 
   // Create new data with file
-  createWithFile = (url: string, data: any) => {
+  createWithFile = (url: string, data: File[]) => {
     const formData = new FormData();
 
-    for (const x in data) {
-      return formData.append(x, data[x]);
+    for (const file of data) {
+      formData.append('file', file);
     }
     const config: any = {
       headers: {

@@ -23,9 +23,9 @@ export const uploadApi = {
   uploadFile: async (
     file: any
   ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
-    return (await api.createWithFile(`/upload/file`, {
-      file,
-    })) as AxiosResponse<{ fileRecord: TFile }>;
+    return (await api.createWithFile(`/upload/file`, [file])) as AxiosResponse<{
+      fileRecord: TFile;
+    }>;
   },
 
   // Upload multiple files
@@ -33,9 +33,9 @@ export const uploadApi = {
     files: File[]
   ): Promise<AxiosResponse<{ files: TFile[] }>> => {
     // createWithFile expects an object, so pass { file: files }
-    return (await api.createWithFile(`/upload/file`, {
-      file: files,
-    })) as AxiosResponse<{ files: TFile[] }>;
+    return (await api.createWithFile(`/upload/file`, files)) as AxiosResponse<{
+      files: TFile[];
+    }>;
   },
 
   // Update a file by ID
