@@ -77,7 +77,7 @@ export default function UsersTable() {
             'Dieser Benutzer wird gelöscht und diese Aktion kann nicht rückgängig gemacht werden. Möchtest du immer noch fortfahren?'
           }
           actionButton={{
-            onClick: () => onDeleteItem(id),
+            onClick: async () => await onDeleteItem(id),
             color: 'danger',
             label: 'Löschen',
           }}

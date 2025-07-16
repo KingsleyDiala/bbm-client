@@ -25,6 +25,8 @@ export default function RecentFiles({ className }: { className?: string }) {
           {[].map((item, index) => {
             return (
               <Card
+                onCopyLink={() => null}
+                onDownload={() => null}
                 key={index}
                 className="min-w-[273px] hover:-translate-y-0 hover:shadow-none"
                 item={item}
