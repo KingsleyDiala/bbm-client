@@ -30,6 +30,7 @@ const typeLabels: Record<string, string> = {
   // Plain text
   'text/plain': 'Textdatei',
   'text/csv': 'CSV-Datei',
+  'application/xml': 'XML-Datei',
 };
 
 export function formatFileType(type: string, fallback?: string): string {
