@@ -251,18 +251,20 @@ export default function FileListTable({
           url: file.url,
           name: file.original_name || file.id,
         }));
-      for (const { url, name } of files) {
-        const response = await fetch(url);
-        const blob = await response.blob();
-        const link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob);
-        link.download = name;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(link.href);
-      }
+      await Promise.all(
+        files.map(async ({ url, name }) => {
+          const response = await fetch(url);
+          const blob = await response.blob();
+          const link = document.createElement('a');
+          link.href = window.URL.createObjectURL(blob);
+          link.download = name;
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(link.href);
+        })
+      );
       toast.success('Dateien werden heruntergeladen');
     } catch (error) {
       toast.error('Fehler beim Herunterladen der Dateien!');
