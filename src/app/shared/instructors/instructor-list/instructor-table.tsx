@@ -270,6 +270,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
+        noPadding: true,
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
@@ -300,6 +301,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
+        noPadding: true,
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
@@ -330,6 +332,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
+        noPadding: true,
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody

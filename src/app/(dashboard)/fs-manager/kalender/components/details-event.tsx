@@ -301,8 +301,8 @@ function DetailsEvents({
                         title="Termin stornieren"
                         description="Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler zurückerstattet. Möchtest du fortfahren?"
                         actionButton={{
-                          onClick: () =>
-                            cancelMutation.mutateAsync({
+                          onClick: async () =>
+                            await cancelMutation.mutateAsync({
                               id: event.id as string,
                               data: {
                                 status: TrainingAppointmentStatus.CANCELLED,
@@ -314,8 +314,8 @@ function DetailsEvents({
                           variant: 'solid',
                         }}
                         secondaryButton={{
-                          onClick: () =>
-                            cancelMutation.mutateAsync({
+                          onClick: async () =>
+                            await cancelMutation.mutateAsync({
                               id: event.id as string,
                               data: {
                                 status: TrainingAppointmentStatus.CANCELLED,

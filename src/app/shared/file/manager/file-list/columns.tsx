@@ -4,7 +4,6 @@ import Image from 'next/image';
 import {
   PiCopySimple,
   PiDotsThreeOutlineVerticalFill,
-  PiShareFat,
   PiTrashSimple,
 } from 'react-icons/pi';
 import { HeaderCell } from '@/components/ui/table';
@@ -13,21 +12,23 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
-import Favorite from '../favorite';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { format, parseISO } from 'date-fns';
 import { getFileIcon } from '@/utils/get-file-icon';
 import { formatFileSize } from '@/utils/file-size';
 import { Tooltip } from '@heroui/react';
+import { TbCloudDownload } from 'react-icons/tb';
 
 type Columns = {
   data: any[];
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
+  onDeleteItem: (file: TFile) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onDownload: (file: TFile) => void;
+  onCopy: (url: string) => void;
 };
 
 export const getColumns = ({
@@ -38,6 +39,8 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  onDownload,
+  onCopy,
 }: Columns) => [
   {
     title: (
@@ -161,32 +164,34 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 100,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TFile) => (
       <div className="flex items-center justify-end gap-3">
-        <Favorite />
+        {/* <Favorite /> */}
         <Popover
           placement="left"
           className="z-50 min-w-[140px] px-2 dark:bg-gray-100 [&>svg]:dark:fill-gray-100"
           content={() => (
             <div className="text-gray-900">
               <Button
+                onClick={() => onCopy(row.url)}
                 variant="text"
                 className="flex w-full items-center justify-start px-2 py-2 hover:bg-gray-100 focus:outline-none dark:hover:bg-gray-50"
               >
                 <PiCopySimple className="mr-2 h-5 w-5 text-gray-500" />
-                Kopieren
+                Link Kopieren
               </Button>
               <Button
+                onClick={() => onDownload(row)}
                 variant="text"
                 className="flex w-full items-center justify-start px-2 py-2 hover:bg-gray-100 focus:outline-none dark:hover:bg-gray-50"
               >
-                <PiShareFat className="mr-2 h-5 w-5 text-gray-500" />
-                Teilen
+                <TbCloudDownload className="mr-2 h-5 w-5 text-gray-500" />
+                Herunterladen
               </Button>
               <Button
                 variant="text"
                 className="flex w-full items-center justify-start px-2 py-2 hover:bg-gray-100 focus:outline-none dark:hover:bg-gray-50"
-                onClick={() => onDeleteItem(row.id)}
+                onClick={() => onDeleteItem(row)}
               >
                 <PiTrashSimple className="mr-2 h-5 w-5 text-gray-500" />
                 Löschen
