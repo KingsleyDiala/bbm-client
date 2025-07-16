@@ -25,6 +25,7 @@ export function getFileIconByType(type: string): React.ReactElement {
     'image/webp': <FaFileImage className="h-5 w-5 text-pink-500" />,
     'image/svg+xml': <FaFileImage className="h-5 w-5 text-pink-500" />,
     'image/heic': <FaFileImage className="h-5 w-5 text-pink-500" />,
+    'image/heif': <FaFileImage className="h-5 w-5 text-pink-500" />,
     // Archives
     'application/zip': <FaFileArchive className="h-5 w-5 text-yellow-700" />,
     'application/x-rar-compressed': <FaFileArchive className="h-5 w-5 text-yellow-700" />,
