@@ -3,17 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import cn from '@/utils/class-names';
-import {
-  PiArrowLineDownBold,
-  PiFile,
-  PiFileCsv,
-  PiFileDoc,
-  PiFilePdf,
-  PiFileXls,
-  PiFileZip,
-  PiTrashBold,
-  PiXBold,
-} from 'react-icons/pi';
+import { PiArrowLineDownBold, PiTrashBold, PiXBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { Title, Text } from '@/components/ui/text';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -24,6 +14,7 @@ import toast from 'react-hot-toast';
 import { uploadApi } from '@/data/api/upload-api';
 import { useQueryClient } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
+import { getFileIconByType } from '@/utils/get-file-icon-by-type';
 
 type AcceptedFiles = 'img' | 'pdf' | 'csv' | 'imgAndPdf' | 'all';
 
@@ -91,16 +82,6 @@ export default function FileUpload({
     </div>
   );
 }
-
-const fileType = {
-  'text/csv': <PiFileCsv className="h-5 w-5" />,
-  'text/plain': <PiFile className="h-5 w-5" />,
-  'application/pdf': <PiFilePdf className="h-5 w-5" />,
-  'application/xml': <PiFileXls className="h-5 w-5" />,
-  'application/zip': <PiFileZip className="h-5 w-5" />,
-  'application/gzip': <PiFileZip className="h-5 w-5" />,
-  'application/msword': <PiFileDoc className="h-5 w-5" />,
-} as { [key: string]: React.ReactElement };
 
 export const FileInput = ({
   label,
@@ -172,7 +153,7 @@ export const FileInput = ({
                       sizes="(max-width: 768px) 100vw"
                     />
                   ) : (
-                    <>{fileType[file.type]}</>
+                    <>{getFileIconByType(file.type)}</>
                   )}
                 </div>
                 <div className="truncate px-2.5">{file.name}</div>

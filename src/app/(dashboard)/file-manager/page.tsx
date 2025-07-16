@@ -34,7 +34,7 @@ export default function FileListPage() {
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
-        <UploadButton modalView={<FileUpload />} />
+        <UploadButton modalView={<FileUpload accept="all" />} />
       </PageHeader>
 
       <FileStats className="mb-6 @5xl:mb-8 @7xl:mb-11" />

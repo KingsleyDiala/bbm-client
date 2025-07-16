@@ -11,7 +11,7 @@ import React from 'react';
 import { useQuery } from 'react-query';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
-import { featuredImageApi } from '@/data/api/helper/fahrschule/featured-image';
+import { featuredImageApi } from '@/data/api/featured-image-api';
 
 interface ProductMediaProps {
   className?: string;
@@ -40,7 +40,7 @@ export default function InstructorMedia({
   // FETCH FEATURED AVATARS
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
-    queryFn: () => featuredImageApi.getAll(),
+    queryFn: () => featuredImageApi.list(),
     onError: () => toast.error('Fehler beim Laden der Bilder!'),
     select: (data) => data.data.map((img) => img.file),
   });

@@ -25,6 +25,9 @@ export default function RecentFiles({ className }: { className?: string }) {
           {[].map((item, index) => {
             return (
               <Card
+                onAddToFeaturedImage={() => null}
+                onPreview={() => null}
+                onRemoveFeaturedImage={() => null}
                 onCopyLink={() => null}
                 onDownload={() => null}
                 key={index}

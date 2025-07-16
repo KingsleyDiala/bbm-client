@@ -3,44 +3,81 @@
 import cn from '@/utils/class-names';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
-import DocIcon from '@/components/icons/doc-solid';
-import FolderIcon from '@/components/icons/folder-solid';
-import ImageIcon from '@/components/icons/image-solid';
-import PDFIcon from '@/components/icons/pdf-solid';
-import XMLIcon from '@/components/icons/xml-solid';
+import {
+  FaFilePdf,
+  FaFileWord,
+  FaFileExcel,
+  FaFilePowerpoint,
+  FaFileArchive,
+  FaFileImage,
+  FaFileAlt,
+  FaFileCode,
+  FaFileAudio,
+  FaFileVideo,
+} from 'react-icons/fa';
 import { PiCaretDownBold } from 'react-icons/pi';
 import { IFilterCriteria } from '@/hooks/use-table';
 
 const fileTypeOptions = [
   {
-    value: 'folder',
-    name: 'Mappe',
-    icon: <FolderIcon className="h-6 w-6" />,
+    value: 'image',
+    name: 'Bild',
+    icon: <FaFileImage className="h-6 w-6 text-pink-500" />,
     id: 1,
   },
   {
     value: 'pdf',
     name: 'PDF',
-    icon: <PDFIcon className="h-6 w-6" />,
+    icon: <FaFilePdf className="h-6 w-6 text-red-600" />,
     id: 2,
   },
   {
     value: 'doc',
     name: 'Dokument',
-    icon: <DocIcon className="h-6 w-6" />,
+    icon: <FaFileWord className="h-6 w-6 text-blue-600" />,
     id: 3,
   },
   {
-    value: 'xml',
-    name: 'XML',
-    icon: <XMLIcon className="h-6 w-6" />,
+    value: 'excel',
+    name: 'Excel',
+    icon: <FaFileExcel className="h-6 w-6 text-green-600" />,
     id: 4,
   },
   {
-    value: 'image',
-    name: 'Bild',
-    icon: <ImageIcon className="h-6 w-6" />,
+    value: 'ppt',
+    name: 'PowerPoint',
+    icon: <FaFilePowerpoint className="h-6 w-6 text-orange-600" />,
     id: 5,
+  },
+  {
+    value: 'archive',
+    name: 'Archiv',
+    icon: <FaFileArchive className="h-6 w-6 text-yellow-700" />,
+    id: 6,
+  },
+  {
+    value: 'audio',
+    name: 'Audio',
+    icon: <FaFileAudio className="h-6 w-6 text-indigo-600" />,
+    id: 7,
+  },
+  {
+    value: 'video',
+    name: 'Video',
+    icon: <FaFileVideo className="h-6 w-6 text-red-600" />,
+    id: 8,
+  },
+  {
+    value: 'text',
+    name: 'Text',
+    icon: <FaFileAlt className="h-6 w-6 text-gray-600" />,
+    id: 9,
+  },
+  {
+    value: 'code',
+    name: 'Code',
+    icon: <FaFileCode className="h-6 w-6 text-purple-600" />,
+    id: 10,
   },
 ];
 
@@ -78,7 +115,7 @@ export default function FileSortbyType({
       )}
       content={() => (
         <div className="w-full max-w-[460px] px-3 pb-2 pt-1 text-left rtl:text-right">
-          <ul className="grid w-full grid-cols-1 gap-x-3 gap-y-1">
+          <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-1">
             {fileTypeOptions.map(
               (item: {
                 name: string;
