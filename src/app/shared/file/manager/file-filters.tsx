@@ -4,14 +4,18 @@ import { Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { PiMagnifyingGlassBold } from 'react-icons/pi';
 import ViewSwitcher from '@/app/shared/file/manager/view-switcher';
-// import FileTypeDropdown from './file-sortby-type';
+import FileTypeDropdown from './file-sortby-type';
 import FileDateSortingDropdown from './file-sortby-date';
 import { IFilterCriteria } from '@/hooks/use-table';
+import { Button } from 'rizzui';
+import { BsTrash } from 'react-icons/bs';
+import { cn } from '@/lib/utils';
 
 export default function FileFilters({
-  // updateFilter,
+  updateFilter,
   onSearch,
   searchTerm,
+  ...props
 }: {
   filters?: { [key: string]: any };
   updateFilter?: (
@@ -19,6 +23,8 @@ export default function FileFilters({
     filterValue: string | any[],
     filterType: IFilterCriteria['type']
   ) => void;
+  isFiltered: boolean;
+  selectedFilter: Partial<Record<string, IFilterCriteria>>;
   onSearch: (searchTerm: string) => void;
   searchTerm: string;
 }) {
@@ -30,10 +36,35 @@ export default function FileFilters({
       >
         Alle Dateien
       </Title>
-      <div className="order-3 mt-4 flex flex-grow basis-full items-center gap-2 md:order-2 md:mt-0 md:basis-auto">
-        {/* <FileTypeDropdown updateFilter={updateFilter} /> */}
-        <FileDateSortingDropdown />
+      <div className="order-3 mt-4 flex flex-grow basis-full items-center gap-4 md:order-2 md:mt-0 md:basis-auto">
+        <FileTypeDropdown
+          selectedFilter={props.selectedFilter}
+          updateFilter={updateFilter}
+        />
+        <FileDateSortingDropdown
+          selectedFilter={props.selectedFilter}
+          updateFilter={updateFilter}
+        />
+        {props.isFiltered && (
+          <Button
+            size="sm"
+            className={cn('flex gap-3 opacity-70')}
+            variant="flat"
+            onClick={() => {
+              Object.keys(props.selectedFilter || {}).forEach((key) => {
+                updateFilter?.(
+                  key,
+                  [],
+                  props.selectedFilter?.[key]?.type as any
+                );
+              });
+            }}
+          >
+            <BsTrash size={20} /> <p>Zurücksetzen</p>
+          </Button>
+        )}
       </div>
+
       <div className="order-2 ml-auto flex basis-1/2 items-center justify-end gap-3 md:order-3 md:basis-auto	md:gap-5	">
         <Input
           type="search"

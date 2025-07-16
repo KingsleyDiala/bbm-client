@@ -9,18 +9,28 @@ import { getColumns } from '@/app/shared/file/manager/file-list/columns';
 import FileFilters from '@/app/shared/file/manager/file-filters';
 import ControlledTable from '@/components/controlled-table';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { isSameDay, isWithinInterval, parseISO } from 'date-fns';
+import ApiError from '@/components/ui/api-error';
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 
+const filterState: IFilterState = {
+  type: { type: 'array', value: [] },
+  created_at: { type: 'array', value: [] },
+};
+
 export default function FileListTable({
   className,
-  data = [],
   ...props
 }: {
   className?: string;
   data: TFile[];
-  isLoading?: boolean;
+  isLoading: boolean;
+  isError: boolean;
+  error: any;
+  refetch: VoidFunction;
 }) {
   const [pageSize, setPageSize] = useState(10);
 
@@ -35,7 +45,11 @@ export default function FileListTable({
   };
 
   // Filter function
-  const applyFilters = (data: TFile[], _: FilterState, searchTerm: string) => {
+  const applyFilters = (
+    data: TFile[],
+    state: FilterState,
+    searchTerm: string
+  ) => {
     return data.filter((item) => {
       // Filter by search term
       if (searchTerm) {
@@ -45,6 +59,63 @@ export default function FileListTable({
             value && String(value).toLowerCase().includes(searchTermLower)
         );
         if (!itemMatchesSearch) return false;
+      }
+
+      // Filter by type
+      if (state.type?.value?.length) {
+        if (
+          !item.type ||
+          !state.type.value.some((typeValue: string) =>
+            item.type.includes(typeValue)
+          )
+        ) {
+          return false;
+        }
+      }
+
+      // Filter by created_at (date or range)
+      if (state.created_at?.value) {
+        const value = state.created_at.value;
+        if (
+          Array.isArray(value) &&
+          value.length === 2 &&
+          value[0] &&
+          value[1]
+        ) {
+          // value can be Date or string
+          const startDate =
+            value[0] instanceof Date
+              ? value[0]
+              : typeof value[0] === 'string'
+              ? parseISO(value[0])
+              : null;
+          const endDate =
+            value[1] instanceof Date
+              ? value[1]
+              : typeof value[1] === 'string'
+              ? parseISO(value[1])
+              : null;
+          const itemDate = item.created_at ? parseISO(item.created_at) : null;
+          if (
+            !itemDate ||
+            !startDate ||
+            !endDate ||
+            !isWithinInterval(itemDate, { start: startDate, end: endDate })
+          ) {
+            return false;
+          }
+        } else if (value.length === 1 && value[0]) {
+          const filterDate =
+            value[0] instanceof Date
+              ? value[0]
+              : typeof value[0] === 'string'
+              ? parseISO(value[0])
+              : null;
+          const itemDate = item.created_at ? parseISO(item.created_at) : null;
+          if (!itemDate || !filterDate || !isSameDay(itemDate, filterDate)) {
+            return false;
+          }
+        }
       }
 
       return true;
@@ -68,12 +139,18 @@ export default function FileListTable({
     handleRowSelect,
     handleSelectAll,
     handleDelete,
-  } = useTable(data, pageSize, applyFilters);
+    isFiltered,
+  } = useTable(
+    (props.data as TFile[]) ?? [],
+    pageSize,
+    applyFilters,
+    filterState
+  );
 
   const columns = useMemo(
     () =>
       getColumns({
-        data,
+        data: props.data,
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
@@ -81,7 +158,6 @@ export default function FileListTable({
         onChecked: handleRowSelect,
         handleSelectAll,
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       selectedRowKeys,
       onHeaderCellClick,
@@ -95,13 +171,26 @@ export default function FileListTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  if (props.isError) {
+    return (
+      <ApiError
+        error={props.error as any}
+        retry={props.refetch}
+        width={100}
+        height={100}
+      />
+    );
+  }
+
   return (
     <div className={className}>
       <FileFilters
+        isFiltered={isFiltered}
         filters={filters}
         updateFilter={updateFilter}
         onSearch={handleSearch}
         searchTerm={searchTerm}
+        selectedFilter={filters}
       />
       <ControlledTable
         isLoading={isLoading || props.isLoading}

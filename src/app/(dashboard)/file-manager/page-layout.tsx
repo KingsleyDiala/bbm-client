@@ -19,15 +19,26 @@ export default function PageLayout() {
   });
 
   if (filesQuery.isError) {
-    return <ApiError error={filesQuery.error as any} retry={filesQuery.refetch} />;
+    return (
+      <ApiError error={filesQuery.error as any} retry={filesQuery.refetch} />
+    );
   }
 
   return isGridLayout ? (
-    <FileGrid />
+    <FileGrid
+      data={filesQuery.data ?? []}
+      error={filesQuery.error}
+      isLoading={filesQuery.isLoading}
+      refetch={filesQuery.refetch}
+      isError={filesQuery.isError}
+    />
   ) : (
     <FileListTable
-      isLoading={filesQuery.isLoading || filesQuery.isFetching}
       data={filesQuery.data ?? []}
+      error={filesQuery.error}
+      isLoading={filesQuery.isLoading}
+      refetch={filesQuery.refetch}
+      isError={filesQuery.isError}
     />
   );
 }
