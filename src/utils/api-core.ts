@@ -216,6 +216,24 @@ class ApiCore {
   getLoggedInUser = () => {
     return getUserFromCookie();
   };
+
+  // Helper to create FormData from data object
+  _createFormData = (data: any) => {
+    const formData = new FormData();
+    for (const key in data) {
+      if (data[key] instanceof File) {
+        formData.append(key, data[key]);
+      } else if (
+        Array.isArray(data[key]) &&
+        data[key].every((v: any) => v instanceof File)
+      ) {
+        data[key].forEach((file: File) => formData.append(key, file));
+      } else if (data[key] !== undefined && data[key] !== null) {
+        formData.append(key, data[key]);
+      }
+    }
+    return formData;
+  };
 }
 
 // Check if token available in session
