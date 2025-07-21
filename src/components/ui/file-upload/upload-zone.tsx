@@ -178,7 +178,11 @@ export default function UploadZone({
             >
               {isHover ? (
                 <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
-                  <MediaPreview name={file?.original_name} url={file?.url} />
+                  {file?.original_name && file?.url ? (
+                    <MediaPreview name={file.original_name} url={file.url} />
+                  ) : (
+                    <div className="text-gray-500">Invalid file</div>
+                  )}
                   {
                     <button
                       type="button"
