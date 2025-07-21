@@ -91,19 +91,7 @@ class ApiCore {
         typeof data === 'object' &&
         Object.values(data).some((v) => v instanceof File)
       ) {
-        payload = new FormData();
-        for (const key in data) {
-          if (data[key] instanceof File) {
-            payload.append(key, data[key]);
-          } else if (
-            Array.isArray(data[key]) &&
-            data[key].every((v: any) => v instanceof File)
-          ) {
-            data[key].forEach((file: File) => payload.append(key, file));
-          } else if (data[key] !== undefined && data[key] !== null) {
-            payload.append(key, data[key]);
-          }
-        }
+        payload = this._createFormData(data);
         headers = {
           ...axios.defaults.headers,
           'Content-Type': 'multipart/form-data',
