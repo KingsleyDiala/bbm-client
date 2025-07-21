@@ -83,11 +83,21 @@ class ApiCore {
   // Post given data to url (Create new resource)
   create = async (url: string, data: any) => {
     try {
-      const response = await axios.post(url, data, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      let payload = data;
+      let headers = { 'Content-Type': 'application/json' };
+      // Check if any value is a File
+      if (
+        data &&
+        typeof data === 'object' &&
+        Object.values(data).some((v) => v instanceof File)
+      ) {
+        payload = this._createFormData(data);
+        headers = {
+          ...axios.defaults.headers,
+          'Content-Type': 'multipart/form-data',
+        };
+      }
+      const response = await axios.post(url, payload, { headers });
       return response;
     } catch (error) {
       throw error;
@@ -96,20 +106,62 @@ class ApiCore {
 
   // Updates patch data (Partial Changes)
   updatePatch = (url: string, data: any) => {
-    return axios.patch(url, data, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    let payload = data;
+    let headers = { 'Content-Type': 'application/json' };
+    if (
+      data &&
+      typeof data === 'object' &&
+      Object.values(data).some((v) => v instanceof File)
+    ) {
+      payload = new FormData();
+      for (const key in data) {
+        if (data[key] instanceof File) {
+          payload.append(key, data[key]);
+        } else if (
+          Array.isArray(data[key]) &&
+          data[key].every((v: any) => v instanceof File)
+        ) {
+          data[key].forEach((file: File) => payload.append(key, file));
+        } else if (data[key] !== undefined && data[key] !== null) {
+          payload.append(key, data[key]);
+        }
+      }
+      headers = {
+        ...axios.defaults.headers,
+        'Content-Type': 'multipart/form-data',
+      };
+    }
+    return axios.patch(url, payload, { headers });
   };
 
   // Update Data (replace resource)
   update = (url: string, data: any) => {
-    return axios.put(url, data, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    let payload = data;
+    let headers = { 'Content-Type': 'application/json' };
+    if (
+      data &&
+      typeof data === 'object' &&
+      Object.values(data).some((v) => v instanceof File)
+    ) {
+      payload = new FormData();
+      for (const key in data) {
+        if (data[key] instanceof File) {
+          payload.append(key, data[key]);
+        } else if (
+          Array.isArray(data[key]) &&
+          data[key].every((v: any) => v instanceof File)
+        ) {
+          data[key].forEach((file: File) => payload.append(key, file));
+        } else if (data[key] !== undefined && data[key] !== null) {
+          payload.append(key, data[key]);
+        }
+      }
+      headers = {
+        ...axios.defaults.headers,
+        'Content-Type': 'multipart/form-data',
+      };
+    }
+    return axios.put(url, payload, { headers });
   };
 
   // Delete resource
@@ -163,6 +215,24 @@ class ApiCore {
   // Get logged in user
   getLoggedInUser = () => {
     return getUserFromCookie();
+  };
+
+  // Helper to create FormData from data object
+  _createFormData = (data: any) => {
+    const formData = new FormData();
+    for (const key in data) {
+      if (data[key] instanceof File) {
+        formData.append(key, data[key]);
+      } else if (
+        Array.isArray(data[key]) &&
+        data[key].every((v: any) => v instanceof File)
+      ) {
+        data[key].forEach((file: File) => formData.append(key, file));
+      } else if (data[key] !== undefined && data[key] !== null) {
+        formData.append(key, data[key]);
+      }
+    }
+    return formData;
   };
 }
 

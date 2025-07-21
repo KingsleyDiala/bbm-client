@@ -7,7 +7,6 @@ import { RadioGroup } from '@/components/ui/radio-group';
 import { PiCheckCircleFill, PiGift } from 'react-icons/pi';
 import { AdvancedRadio } from '@/components/ui/advanced-radio';
 import { toCurrency } from '@/utils/to-currency';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
 
 interface FormPackageInfoProps {
   className?: string;
@@ -17,8 +16,6 @@ export default function FormPackageInfo({ className }: FormPackageInfoProps) {
   const {
     register,
     control,
-    setValue,
-    getValues,
     formState: { errors },
   } = useFormContext();
   // const [uploadedImage, setUploadedImage] = useState<File | null>(null);
@@ -77,13 +74,13 @@ export default function FormPackageInfo({ className }: FormPackageInfoProps) {
         {...register('packageDescription')}
         error={errors.packageDescription?.message as string}
       />
-      <UploadZone
+      {/* <UploadZone
         name="packageInfoAttachment"
         className="col-span-full"
         getValues={getValues}
         setValue={setValue}
         error={errors?.packageInfoAttachment?.message as string}
-      />
+      /> */}
       <div className="mt-3">
         <h4 className="flex items-center gap-1 text-base font-bold text-gray-900 @7xl:text-lg">
           <PiGift className="h-6 w-6" />

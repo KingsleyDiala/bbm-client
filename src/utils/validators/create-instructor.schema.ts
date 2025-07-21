@@ -55,6 +55,12 @@ export const InstructorFormSchema = z.object({
     .string()
     .max(500, { message: messages.maxLength })
     .optional(),
+  new_image: z
+    .instanceof(File)
+    .refine((file) => file?.type?.startsWith('image/'), {
+      message: 'Die Datei muss ein Bild sein.',
+    })
+    .optional(),
 });
 
 export type CreateInstructorInput = z.infer<typeof InstructorFormSchema>;
