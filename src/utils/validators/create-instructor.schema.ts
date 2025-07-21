@@ -57,7 +57,7 @@ export const InstructorFormSchema = z.object({
     .optional(),
   new_image: z
     .instanceof(File)
-    .refine((file) => !file || file.type.startsWith('image/'), {
+    .refine((file) => file?.type?.startsWith('image/'), {
       message: 'Die Datei muss ein Bild sein.',
     })
     .optional(),
