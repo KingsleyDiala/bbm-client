@@ -105,6 +105,12 @@ export const studentFormSchema = z.object({
   tuvs: z.array(z.string()).optional(),
   visual_aid: z.boolean().optional(),
   image_id: z.any().optional(),
+  new_image: z
+    .instanceof(File)
+    .refine((file) => !file || file.type.startsWith('image/'), {
+      message: 'Die Datei muss ein Bild sein.',
+    })
+    .optional(),
 });
 
 export type CreateStudentInput = z.infer<typeof studentFormSchema>;

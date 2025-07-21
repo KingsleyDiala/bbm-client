@@ -19,7 +19,6 @@ import {
   formStep7Schema,
   FormStep7Schema,
 } from '@/utils/validators/multistep-form.schema';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
 
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
@@ -37,8 +36,7 @@ export default function StepTwo() {
   const {
     register,
     control,
-    setValue,
-    getValues,
+
     formState: { errors },
     handleSubmit,
   } = useForm<FormStep7Schema>({
@@ -120,12 +118,12 @@ export default function StepTwo() {
               />
             </div>
 
-            <UploadZone
+            {/* <UploadZone
               name="photos"
               label="Upload Property Photo"
               getValues={getValues}
               setValue={setValue}
-            />
+            /> */}
           </>
         </form>
       </div>

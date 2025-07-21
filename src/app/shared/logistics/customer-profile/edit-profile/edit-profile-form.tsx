@@ -13,7 +13,6 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { PiX } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AvatarUpload from '@/components/ui/file-upload/avatar-upload';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
 import {
   customerProfileSchema,
   CustomerProfileSchema,
@@ -39,7 +38,7 @@ const initialValues = {
   customerSource: '',
 };
 
-export default function EditProfileForm({  }: EditProfileFormProps) {
+export default function EditProfileForm({}: EditProfileFormProps) {
   const [reset, setReset] = useState({});
   const { closeModal } = useModal();
   const [isLoading, setLoading] = useState(false);
@@ -89,13 +88,13 @@ export default function EditProfileForm({  }: EditProfileFormProps) {
                 getValues={getValues}
                 className="col-span-full"
               />
-              <UploadZone
+              {/* <UploadZone
                 label="Cover Photo"
                 name="coverPhoto"
                 setValue={setValue}
                 getValues={getValues}
                 className="col-span-full"
-              />
+              /> */}
               <Input
                 label="Full Name *"
                 placeholder="Enter your full name..."

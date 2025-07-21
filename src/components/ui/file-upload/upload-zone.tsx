@@ -1,93 +1,89 @@
 'use client';
 
 import Image from 'next/image';
-import toast from 'react-hot-toast';
 import isEmpty from 'lodash/isEmpty';
 import prettyBytes from 'pretty-bytes';
-import { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useDropzone } from '@uploadthing/react';
 import { PiCheckBold, PiTrashBold, PiUploadSimpleBold } from 'react-icons/pi';
 import { generateClientDropzoneAccept } from 'uploadthing/client';
-import { useUploadThing } from '@/utils/uploadthing';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import UploadIcon from '@/components/shape/upload';
 import { FieldError } from '@/components/ui/field-error';
-import { endsWith } from 'lodash';
+import { endsWith, isArray } from 'lodash';
 import { Spinner } from '@heroui/react';
-import { uploadApi } from '@/data/api/upload-api';
+import { TFile } from '@/data/api/helper/fahrschule/upload';
 
 interface UploadZoneProps {
   label?: string;
-  name: string;
-  getValues: any;
-  setValue?: any;
+  value?: File | File[] | undefined;
+  onChange?: (value: File | File[] | undefined) => void;
   className?: string;
+  accept?: string[];
+  multiple?: boolean;
+  onBlur?: VoidFunction;
+  onUpload?: (files: File | File[]) => void;
+  onDeleteUploadFiles?: (files: TFile[]) => void;
   error?: string;
   placeholder?: string;
-  defaultFiles?: any[];
-  deleteFile?: (
-    url: string,
-    callback: (index: number) => void,
-    index: number
-  ) => void;
-  isDeleting?: boolean;
-}
-
-interface FileType {
-  name: string;
-  url: string;
-  size: number;
+  defaultUploadedFiles?: TFile[];
 }
 
 export default function UploadZone({
   label,
-  name,
   className,
-  setValue,
   error,
-  defaultFiles = [],
+  defaultUploadedFiles = [],
   ...props
 }: UploadZoneProps) {
-  const [files, setFiles] = useState<File[]>([]);
-  const [uploadedItems, setUploadedItems] = useState<any[]>(defaultFiles);
+  const [files, setFiles] = useState<File[]>(
+    props.value ? (isArray(props.value) ? props.value : [props.value]) : []
+  );
+  const [uploadedItems, setUploadedItems] =
+    useState<TFile[]>(defaultUploadedFiles);
+
+  React.useEffect(() => {
+    setUploadedItems(defaultUploadedFiles);
+  }, [defaultUploadedFiles]);
 
   const onDrop = useCallback(
-    (acceptedFiles: any[]) => {
-      setFiles([
-        ...acceptedFiles.map((file) =>
-          Object.assign(file, {
-            preview: URL.createObjectURL(file),
-          })
-        ),
-      ]);
+    (acceptedFiles: File[]) => {
+      const newFiles = props.multiple
+        ? [...files, ...acceptedFiles]
+        : [acceptedFiles[0]];
+      setFiles(newFiles);
+      // Always call onChange with the new value (array, single file, or null)
+      if (props.onChange) {
+        if (props.multiple) {
+          props.onChange(newFiles.length ? newFiles : undefined);
+        } else {
+          props.onChange(newFiles[0] || undefined);
+        }
+      }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [files]
+    [files, props.onChange, props.multiple]
   );
 
   function handleRemoveFile(index: number) {
-    // Make a copy of the files array
     const updatedFiles = [...files];
-
-    // Remove the file at the specified index
     updatedFiles.splice(index, 1);
-
-    // Update the state
     setFiles(updatedFiles);
+    // Always call onChange with the new value (array, single file, or null)
+    if (props.onChange) {
+      if (props.multiple) {
+        props.onChange(updatedFiles.length ? updatedFiles : undefined);
+      } else {
+        props.onChange(updatedFiles[0] || undefined);
+      }
+    }
   }
 
-  function handleRemoveUploadedFile(index: number) {
-    // Make a copy of the files array
-    const updatedFiles = [...files];
-
+  function handleRemoveUploadedFile(file: TFile) {
     // Remove the file at the specified index
-    updatedFiles.splice(index, 1);
-
-    // Update the state
-    setUploadedItems(updatedFiles);
-    setValue && setValue(name, null, { shouldDirty: true });
+    setUploadedItems((prev) => prev.filter((item) => item.id !== file.id));
+    props.onDeleteUploadFiles && props.onDeleteUploadFiles([file]);
   }
 
   // const uploadedItem = isEmpty(getValues(name)) ? [] : getValues(name);
@@ -97,66 +93,16 @@ export default function UploadZone({
   const notUploadedItems = files.filter(
     (file) =>
       !uploadedItems?.some(
-        (uploadedFile: FileType) => uploadedFile.name === file.name
+        (uploadedFile) => uploadedFile.original_name === file.name
       )
   );
 
-  const { startUpload, isUploading, routeConfig } = useUploadThing(
-    'profilePic',
-    {
-      onClientUploadComplete: async (res) => {
-        try {
-          // Map over the images and upload them asynchronously
-          const apiResponses = await Promise.all(
-            res.map(async (img) => {
-              const res = await uploadApi.uploadFile({
-                name: img.name,
-                size: img.size,
-                type: img.type,
-              });
-              return res.data;
-            })
-          );
-
-          // Map over the API responses to format the uploaded image data
-          const respondedUrls = apiResponses.map((img) => ({
-            name: img.fileRecord.file_name,
-            size: img.fileRecord.size,
-            url: img.fileRecord.url,
-            id: img.fileRecord.id,
-            type: img.fileRecord.type,
-          }));
-
-          // Clear the files state and update the form value
-          setFiles([]);
-          setValue &&
-            setValue(name, respondedUrls[0].id, { shouldDirty: true });
-          setUploadedItems(respondedUrls);
-
-          // Show success toast
-          toast.success(
-            <Text as="b" className="font-semibold">
-              Bild hochgeladen
-            </Text>
-          );
-        } catch (error) {
-          // Handle errors gracefully
-          toast.error(
-            'Fehler beim Hochladen eines Bildes. Wende dich an den Support, wenn das Problem weiterhin besteht.'
-          );
-        }
-      },
-      onUploadError: (error: Error) => {
-        toast.error(error.message);
-      },
-    }
-  );
-
-  const fileTypes = routeConfig ? Object.keys(routeConfig) : [];
-
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
-    accept: fileTypes ? generateClientDropzoneAccept(fileTypes) : undefined,
+    accept: props.accept
+      ? generateClientDropzoneAccept(props.accept)
+      : undefined,
+    multiple: props.multiple,
   });
 
   return (
@@ -190,9 +136,10 @@ export default function UploadZone({
           <>
             <UploadButtons
               files={notUploadedItems}
-              isLoading={isUploading}
+              isLoading={false}
               onClear={() => setFiles([])}
-              onUpload={() => startUpload(notUploadedItems)}
+              onUpload={() => props.onUpload && props.onUpload(files)}
+              showUploadButton={!!props.onUpload}
             />
           </>
         )}
@@ -200,9 +147,10 @@ export default function UploadZone({
         {isEmpty(files) && !isEmpty(notUploadedItems) && (
           <UploadButtons
             files={notUploadedItems}
-            isLoading={isUploading}
+            isLoading={false}
             onClear={() => setFiles([])}
-            onUpload={() => startUpload(notUploadedItems)}
+            onUpload={() => props.onUpload && props.onUpload(files)}
+            showUploadButton={!!props.onUpload}
           />
         )}
 
@@ -210,9 +158,10 @@ export default function UploadZone({
           <>
             <UploadButtons
               files={files}
-              isLoading={isUploading}
+              isLoading={false}
               onClear={() => setFiles([])}
-              onUpload={() => startUpload(files)}
+              onUpload={() => props.onUpload && props.onUpload(files)}
+              showUploadButton={!!props.onUpload}
             />
           </>
         )}
@@ -220,7 +169,7 @@ export default function UploadZone({
 
       {(!isEmpty(uploadedItems) || !isEmpty(notUploadedItems)) && (
         <div className="mt-5 grid grid-cols-6 gap-4">
-          {uploadedItems.map((file: any, index: number) => (
+          {uploadedItems.map((file, index: number) => (
             <div
               onMouseEnter={() => setIsHover(true)}
               onMouseLeave={() => setIsHover(false)}
@@ -229,31 +178,20 @@ export default function UploadZone({
             >
               {isHover ? (
                 <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
-                  <MediaPreview name={file?.name} url={file?.url} />
-                  {props.isDeleting ? (
-                    <div className="absolute inset-0 z-50 grid place-content-center rounded-md bg-gray-800/50">
-                      <LoadingSpinner />
-                    </div>
-                  ) : (
+                  <MediaPreview name={file?.original_name} url={file?.url} />
+                  {
                     <button
                       type="button"
-                      onClick={() =>
-                        props.deleteFile &&
-                        props.deleteFile(
-                          file.url,
-                          handleRemoveUploadedFile,
-                          index
-                        )
-                      }
+                      onClick={() => handleRemoveUploadedFile(file)}
                       className="absolute right-0 top-0 rounded-full bg-primary p-1.5 opacity-20 transition duration-300 hover:bg-red-dark group-hover:opacity-100"
                     >
                       <PiTrashBold className="text-white" />
                     </button>
-                  )}
+                  }
                 </figure>
               ) : (
                 <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
-                  <MediaPreview name={file?.name} url={file?.url} />
+                  <MediaPreview name={file?.original_name} url={file?.url} />
                   <button
                     type="button"
                     className="absolute right-0 top-0 rounded-full bg-primary p-1.5 transition duration-300"
@@ -262,18 +200,17 @@ export default function UploadZone({
                   </button>
                 </figure>
               )}
-              <MediaCaption name={file?.name} size={file?.size} />
+              <MediaCaption name={file?.original_name} size={file?.size} />
             </div>
           ))}
-          {notUploadedItems.map((file: any, index: number) => (
+          {notUploadedItems.map((file, index: number) => (
             <div key={index} className={cn('relative')}>
               <figure className="group relative h-40 w-40 rounded-md bg-gray-50">
-                <MediaPreview name={file?.name} url={file?.preview} />
-                {isUploading ? (
-                  <div className="absolute inset-0 z-50 grid place-content-center rounded-md bg-gray-800/50">
-                    <LoadingSpinner />
-                  </div>
-                ) : (
+                <MediaPreview
+                  name={file?.name}
+                  url={URL.createObjectURL(file)}
+                />
+                {
                   <button
                     type="button"
                     onClick={() => handleRemoveFile(index)}
@@ -281,9 +218,9 @@ export default function UploadZone({
                   >
                     <PiTrashBold className="text-white" />
                   </button>
-                )}
+                }
               </figure>
-              <MediaCaption name={file.path} size={file.size} />
+              <MediaCaption name={file.name} size={file.size} />
             </div>
           ))}
         </div>
@@ -299,11 +236,13 @@ function UploadButtons({
   onClear,
   onUpload,
   isLoading,
+  showUploadButton,
 }: {
   files: any[];
   isLoading: boolean;
   onClear: () => void;
   onUpload: () => void;
+  showUploadButton: boolean;
 }) {
   return (
     <div className="flex items-center gap-4">
@@ -316,13 +255,15 @@ function UploadButtons({
         <PiTrashBold />
         Dateien {files.length} löschen
       </Button>
-      <Button
-        className="gap-2 bg-primary hover:bg-primary-dark dark:text-gray-1000"
-        isLoading={isLoading}
-        onClick={onUpload}
-      >
-        <PiUploadSimpleBold /> Dateien {files.length} hochladen
-      </Button>
+      {onUpload && showUploadButton && (
+        <Button
+          className="gap-2 bg-primary hover:bg-primary-dark dark:text-gray-1000"
+          isLoading={isLoading}
+          onClick={onUpload}
+        >
+          <PiUploadSimpleBold /> Dateien {files.length} hochladen
+        </Button>
+      )}
     </div>
   );
 }
@@ -339,7 +280,7 @@ export function MediaPreview({ name, url }: { name: string; url: string }) {
     <Image
       fill
       src={url}
-      alt={name}
+      alt={name ?? 'media-preview'}
       className="transform rounded-md object-contain shadow-lg"
       sizes="(max-width: 768px) 100vw, 
                (max-width: 1200px) 50vw, 

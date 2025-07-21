@@ -108,10 +108,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         };
 
         // Make api request and await response
-        const response = await studentsApi.update(
-          student.id,
-          cleanObject(updates)
-        );
+        const response = await studentsApi.update(student.id, updates);
 
         // Update student in the store
         studentStore.updateStudent(response.data);

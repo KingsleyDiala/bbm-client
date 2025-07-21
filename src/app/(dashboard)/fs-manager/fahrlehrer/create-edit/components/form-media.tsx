@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import UploadZone from '@/components/ui/file-upload/upload-zone';
 import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
@@ -12,6 +12,7 @@ import { useQuery } from 'react-query';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
+import { isArray } from 'lodash';
 
 interface ProductMediaProps {
   className?: string;
@@ -22,20 +23,18 @@ export default function InstructorMedia({
   className,
   ...props
 }: ProductMediaProps) {
-  const { getValues, setValue } = useFormContext();
+  const { getValues, setValue, control } = useFormContext();
   const instructors = useInstructorStore();
   const params = useParams();
   const id = params['id'] && (params['id'][0] as string);
-  const defaultMedia = props.image
-    ? props.image
-    : id && (instructors.getInstructor(id) as TInstructor)?.image;
 
-  const media = defaultMedia && {
-    name: defaultMedia.file_name,
-    url: defaultMedia.url,
-    size: defaultMedia.size,
-    type: defaultMedia.type,
-  };
+  const [defaultMedia, setDefaultMedia] = React.useState<TFile | undefined>(
+    props.image
+      ? props.image
+      : id
+      ? (instructors.getInstructor(id) as TInstructor)?.image
+      : undefined
+  );
 
   // FETCH FEATURED AVATARS
   const avatarsQuery = useQuery({
@@ -76,12 +75,45 @@ export default function InstructorMedia({
       description="Lade hier ein Bild hoch, das sich auf den Fahrlehrer bezieht"
       className={cn(className)}
     >
-      <UploadZone
-        className="col-span-full"
-        name="image_id"
-        getValues={getValues}
-        setValue={setValue}
-        defaultFiles={defaultMedia ? [media] : undefined}
+      <Controller
+        name="new_image"
+        control={control}
+        render={({ field, fieldState }) => (
+          <UploadZone
+            placeholder="Foto ablegen oder auswählen"
+            className="col-span-full"
+            value={field.value}
+            onChange={(file) => {
+              field.onChange(file);
+              if ((isArray(file) && file.length) || file instanceof File) {
+                setValue('image_id', undefined, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true,
+                });
+                setDefaultMedia(undefined);
+              }
+            }}
+            accept={['image/*']}
+            multiple={false}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            defaultUploadedFiles={defaultMedia ? [defaultMedia] : []}
+            onDeleteUploadFiles={(files) => {
+              if (
+                defaultMedia &&
+                files.some((x) => x.id === defaultMedia?.id)
+              ) {
+                setValue('image_id', null, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true,
+                });
+                setDefaultMedia(undefined);
+              }
+            }}
+          />
+        )}
       />
       <FeaturedAvatars
         avatars={avatarsQuery.data ?? []}
