@@ -128,7 +128,6 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
               />
             ),
             size: '5xl',
-            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
             className: 'max-w-[1900px] dark:bg-gray-30',
             isDismissible: false,
           });
