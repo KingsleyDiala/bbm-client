@@ -35,5 +35,6 @@ export function defaultValues(
     vehicles: instructor?.vehicles
       ? instructor?.vehicles.map((x) => x.id) ?? []
       : [],
+    new_image: undefined,
   };
 }

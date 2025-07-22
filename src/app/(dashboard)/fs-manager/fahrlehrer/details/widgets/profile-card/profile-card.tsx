@@ -85,7 +85,7 @@ const ProfileCard = ({
             onClose={closeModal}
           />
         }
-        className="w-[70%]"
+        className="w-[90%] max-w-[1900px]"
       />
     </div>
   );
