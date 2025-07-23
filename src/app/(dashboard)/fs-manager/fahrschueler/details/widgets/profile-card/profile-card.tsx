@@ -6,22 +6,21 @@ import { Button } from '@/components/ui/button';
 import type { TStudent } from 'store/fs-manager/types';
 import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import CreateStudentFormView from '../../../create-edit/components/container';
-import { useTheme } from 'next-themes';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
-  const { openModal, closeModal } = useCustomModal();
-  const theme = useTheme();
+  const { openModal, closeModal } = useStackedModal();
 
   const handleUpdateStudent = () => {
-    openModal({
-      view: <CreateStudentFormView onClose={closeModal} student={student} />,
-      size: '5xl',
-      className: 'max-w-[1710px]',
-      isDismissible: false,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-    });
+    openModal(
+      <CreateStudentFormView onClose={closeModal} student={student} />,
+      {
+        size: '5xl',
+        className: 'max-w-[1710px] dark:bg-gray-50',
+        isDismissible: false,
+      }
+    );
   };
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">

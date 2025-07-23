@@ -9,7 +9,6 @@ import { de } from 'date-fns/locale';
 import dynamic from 'next/dynamic';
 import React from 'react';
 import toast from 'react-hot-toast';
-import { IoMdClose } from 'react-icons/io';
 import { useQuery } from 'react-query';
 import { TStudent } from 'store/fs-manager/types';
 
@@ -59,38 +58,41 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   }, [props.student]);
 
   return (
-    <div className=" flex min-h-[500px] w-[100%] flex-col gap-5">
-      <div className="relative flex w-full items-center justify-between gap-4">
-        <SelectDropdown
-          options={CourseOption}
-          name="courses"
-          placeholder="Kurs auswählen"
-          value={selectedCourse?.id}
-          className="max-w-[400px]"
-          description={`Nur der ${props.student?.first_name} ${props.student?.middle_name} ${props.student?.last_name} zugewiesene Kurse werden angezeigt`}
-          returnType="string"
-          onChange={(v) => {
-            const course = props.student
-              ? props.student.courses?.find((course) => course.id === v)
-              : undefined;
-            setSelectedCourse(course);
-          }}
+    <div className=" flex min-h-[500px] w-[100%] flex-col justify-between gap-5">
+      <div>
+        <div className="relative flex w-full items-center justify-between gap-4">
+          <SelectDropdown
+            options={CourseOption}
+            name="courses"
+            placeholder="Kurs auswählen"
+            value={selectedCourse?.id}
+            className="max-w-[400px]"
+            description={`Nur der ${props.student?.first_name} ${props.student?.middle_name} ${props.student?.last_name} zugewiesene Kurse werden angezeigt`}
+            returnType="string"
+            onChange={(v) => {
+              const course = props.student
+                ? props.student.courses?.find((course) => course.id === v)
+                : undefined;
+              setSelectedCourse(course);
+            }}
+          />
+        </div>
+        <LessonTable
+          isLoading={CourseQuery.isLoading}
+          course={selectedCourse}
+          lessons={CourseQuery.data?.data.lessons ?? []}
+          hideFilterOptions
+          hideFilterElement
         />
+      </div>
+      <div className="flex w-full justify-end border-t-1 border-gray-200 pt-3">
         <Button
-          className="border-1 hover:border-primary hover:text-primary"
-          variant="text"
-          onClick={props.closeModal && props.closeModal}
+          variant={'outline'}
+          onClick={() => props.closeModal && props.closeModal()}
         >
-          <IoMdClose size={20} />
+          Abbrechen
         </Button>
       </div>
-      <LessonTable
-        isLoading={CourseQuery.isLoading}
-        course={selectedCourse}
-        lessons={CourseQuery.data?.data.lessons ?? []}
-        hideFilterOptions
-        hideFilterElement
-      />
     </div>
   );
 };

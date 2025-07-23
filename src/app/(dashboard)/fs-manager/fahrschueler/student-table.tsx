@@ -23,9 +23,9 @@ import { StudentDetailsView } from './details';
 import { useQuery } from 'react-query';
 import CreateStudentFormView from './create-edit/components/container';
 import NewStudentEntryView from './details/new-entry/view';
-import { useModal } from '@/app/shared/modal-views/use-modal';
-import { useTheme } from 'next-themes';
+
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -120,8 +120,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
 
   const [_, copyToClipboard] = useCopyToClipboard();
   const { openModal, closeModal } = useCustomModal();
-  const { openModal: openRizzModal, closeModal: closeRzzModal } = useModal();
-  const theme = useTheme();
+  const stackedModal = useStackedModal();
 
   // Filter function
   const applyFilters = (
@@ -455,13 +454,17 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   };
 
   const onViewStudent = (student: TStudent) => {
-    openModal({
-      view: <StudentDetailsView onClose={closeModal} student={student} />,
-      size: '5xl',
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      className: 'max-w-[1900px] dark:bg-gray-30',
-      isDismissible: false,
-    });
+    stackedModal.openModal(
+      <StudentDetailsView
+        onClose={stackedModal.closeModal}
+        student={student}
+      />,
+      {
+        size: '5xl',
+        className: 'max-w-[1900px] dark:bg-gray-30',
+        isDismissible: false,
+      }
+    );
   };
 
   const onUpdateStudent = (student: TStudent) => {
@@ -469,18 +472,20 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       view: <CreateStudentFormView onClose={closeModal} student={student} />,
       size: '5xl',
       className: 'max-w-[1710px]',
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       isDismissible: false,
     });
   };
 
   const onNewEntry = (student: TStudent) => {
-    openRizzModal({
-      view: (
-        <NewStudentEntryView closeModal={closeRzzModal} student={student} />
-      ),
-      customSize: '700px',
-    });
+    stackedModal.openModal(
+      <NewStudentEntryView
+        closeModal={stackedModal.closeModal}
+        student={student}
+      />,
+      {
+        customSize: '700px',
+      }
+    );
   };
 
   const columns = React.useMemo(
