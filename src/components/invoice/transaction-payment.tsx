@@ -3,47 +3,17 @@ import ApiError from '../ui/api-error';
 import { LoadingSpinner } from '../ui/file-upload/upload-zone';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { Button } from 'rizzui';
-import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { TStudent } from 'store/fs-manager/types';
-import { StudentDetailsView } from '@/app/(dashboard)/fs-manager/fahrschueler/details';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
-const Footer: React.FC<{ benefactor?: TBenefactor; student?: TStudent }> = (
-  props
-) => {
-  const { openModal, closeModal } = useCustomModal();
+const Footer: React.FC<{
+  benefactor?: TBenefactor;
+  student?: TStudent;
+}> = () => {
+  const { closeModal } = useStackedModal();
   return (
     <div className="mt-3 flex w-full items-center justify-end gap-3">
-      <Button
-        variant="outline"
-        onClick={() =>
-          props.benefactor
-            ? openModal({
-                view: (
-                  <BenefactorDetailsView
-                    onClose={closeModal}
-                    benefactor={props.benefactor}
-                  />
-                ),
-                size: '5xl',
-                className: 'max-w-[1900px] dark:bg-gray-30',
-                isDismissible: false,
-              })
-            : props.student
-            ? openModal({
-                view: (
-                  <StudentDetailsView
-                    onClose={closeModal}
-                    student={props.student}
-                  />
-                ),
-                size: '5xl',
-                className: 'max-w-[1900px] dark:bg-gray-30',
-                isDismissible: false,
-              })
-            : closeModal()
-        }
-      >
+      <Button variant="outline" onClick={closeModal}>
         Schließen
       </Button>
     </div>

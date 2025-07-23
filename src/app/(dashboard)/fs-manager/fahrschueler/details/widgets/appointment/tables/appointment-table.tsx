@@ -11,12 +11,11 @@ import {
   TTrainingAppointment,
 } from 'store/fs-manager/types';
 import { format, isFuture, parseISO } from 'date-fns';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import DetailsEvents from '@/app/(dashboard)/fs-manager/kalender/components/details-event';
-import { StudentDetailsView } from '../../..';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import toast from 'react-hot-toast';
 import { CalendarEvent } from '@/types';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 type ColumnTypes = {
   data?: any[];
@@ -78,7 +77,7 @@ export default function AppointmentsTable({
       handleSort(value);
     },
   });
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const [_, copyToClipboard] = useCopyToClipboard();
 
   const onDeleteItem = (id: string) => {
@@ -103,15 +102,6 @@ export default function AppointmentsTable({
       }
 
       return true;
-    });
-  };
-
-  const onViewStudent = (student: TStudent) => {
-    openModal({
-      view: <StudentDetailsView onClose={closeModal} student={student} />,
-      size: '5xl',
-      className: 'max-w-[1900px] dark:bg-gray-30',
-      isDismissible: false,
     });
   };
 
@@ -179,13 +169,7 @@ export default function AppointmentsTable({
       }),
     };
 
-    openModal({
-      view: (
-        <DetailsEvents
-          event={event}
-          closeModal={() => props.student && onViewStudent(props.student)}
-        />
-      ),
+    openModal(<DetailsEvents event={event} closeModal={closeModal} />, {
       size: '3xl',
     });
   };

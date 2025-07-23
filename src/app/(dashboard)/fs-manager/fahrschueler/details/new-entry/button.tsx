@@ -12,7 +12,7 @@ import AddToTheoryClassView from '../../new-entries/theory-class';
 import { IoCalendarNumberOutline, IoCalendarOutline } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
-import { usePromiseModal } from '@/hooks/use-promise-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 interface RoleCardProps {
   className?: string;
@@ -21,48 +21,45 @@ interface RoleCardProps {
 
 export default function NewRecord(props: RoleCardProps) {
   const { addQuery } = useAddQuery();
-  const { openModalPromise, closeModal } = usePromiseModal();
+  const { openModal, closeModal } = useStackedModal();
 
   const openNewStudentEntryView = () => {
-    openModalPromise({
-      view: (
-        <NewStudentEntryView closeModal={closeModal} student={props.student} />
-      ),
-      className: 'max-w-[700px]',
-      noPadding: true,
-    });
+    openModal(
+      <NewStudentEntryView closeModal={closeModal} student={props.student} />,
+      {
+        className: 'max-w-[700px]',
+        noPadding: true,
+      }
+    );
   };
 
   const openDrive = () => {
-    openModalPromise({
-      view: <DriveView student={props.student} closeModal={closeModal} />,
+    openModal(<DriveView student={props.student} closeModal={closeModal} />, {
       className: 'max-w-[1000px]',
       noPadding: true,
     });
   };
 
   const openExam = () => {
-    openModalPromise({
-      view: <ExamView student={props.student} closeModal={closeModal} />,
+    openModal(<ExamView student={props.student} closeModal={closeModal} />, {
       className: 'max-w-[900px]',
       noPadding: true,
     });
   };
 
   const openPayment = () => {
-    openModalPromise({
-      view: <PaymentView student={props.student} closeModal={closeModal} />,
+    openModal(<PaymentView student={props.student} closeModal={closeModal} />, {
       className: 'max-w-[800px] dark:bg-gray-50',
     });
   };
 
   const openTheoryClasses = () => {
-    openModalPromise({
-      view: (
-        <AddToTheoryClassView student={props.student} closeModal={closeModal} />
-      ),
-      className: 'max-w-[1300px] dark:bg-gray-50',
-    });
+    openModal(
+      <AddToTheoryClassView student={props.student} closeModal={closeModal} />,
+      {
+        className: 'max-w-[1300px] dark:bg-gray-0',
+      }
+    );
   };
 
   return (

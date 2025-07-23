@@ -7,9 +7,7 @@ import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture, isPast, parseISO } from 'date-fns';
 import de from 'date-fns/locale/de';
 import { IoCarSportOutline } from 'react-icons/io5';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { AiOutlineUser } from 'react-icons/ai';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import NewAppointmentView from './create-appointment';
 import { useMutation } from 'react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
@@ -18,10 +16,9 @@ import {
   TrainingAppointmentStatus,
   TrainingTestAppointmentTypes,
 } from 'store/fs-manager/types';
-import { useTheme } from 'next-themes';
 import AlertComponent from '@/components/alert';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import { getAppointmentStatusChip } from './get-appointment-status-chip';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 function DetailsEvents({
   event,
@@ -31,10 +28,7 @@ function DetailsEvents({
   closeModal: () => void;
 }) {
   const { deleteEvent, updateEvent } = useEventCalendar();
-  const { openModal, closeModal } = useCustomModal();
-  const { showDialog } = useAlertDialog();
-  const modal = useModal();
-  const theme = useTheme();
+  const { openModal, closeModal } = useStackedModal();
 
   // Delete event mutation
   const deleteMutation = useMutation({
@@ -106,9 +100,8 @@ function DetailsEvents({
         }),
       });
 
-      modal.closeModal();
-      closeModal();
       toast.success('Termin erfolgreich storniert');
+      closeModal();
     },
   });
 
@@ -117,49 +110,50 @@ function DetailsEvents({
   function handleEditModal() {
     if (isInFuture && event.instructorId) {
       props.closeModal();
-      openModal({
-        view: (
-          <NewAppointmentView
-            startDate={event.start}
-            endDate={event.end}
-            selectedInstructor={event.instructorId}
-            onClose={closeModal}
-            appointment={event}
-            isUpdate={!!event.id}
-          />
-        ),
-        size: '5xl',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      });
+      openModal(
+        <NewAppointmentView
+          startDate={event.start}
+          endDate={event.end}
+          selectedInstructor={event.instructorId}
+          onClose={closeModal}
+          appointment={event}
+          isUpdate={!!event.id}
+        />,
+        {
+          size: '5xl',
+        }
+      );
     }
   }
 
   function handleDelete(eventID: string) {
-    showDialog({
-      title: 'Bist du dir sicher?',
-      description: `Diese Aktion kann nicht rückgängig gemacht werden. Bist du sicher, dass du diesen Termin löschen möchtest?`,
-      action: {
-        text: 'Löschen',
-        disabled: deleteMutation.isLoading,
-        onClick: async () => {
-          try {
-            await deleteMutation.mutateAsync(eventID);
-            deleteEvent(eventID);
-            toast.success('Erfolgreich gelöscht');
-          } catch (error) {
-            toast.error(
-              'Fehler beim Löschen des Termins. Versuch es noch einmal.'
-            );
-          }
-        },
-        variant: 'destructive',
-      },
-      cancel: {
-        disabled: deleteMutation.isLoading,
-        text: 'Abbrechen',
-      },
-    });
-    props.closeModal();
+    openModal(
+      <AlertComponent
+        title="Bist du dir sicher?"
+        description={`Diese Aktion kann nicht rückgängig gemacht werden. Bist du sicher, dass du diesen Termin löschen möchtest?`}
+        actionButton={{
+          color: 'danger',
+          label: 'Löschen',
+          isDisabled: deleteMutation.isLoading,
+          onClick: async () => {
+            try {
+              await deleteMutation.mutateAsync(eventID);
+              deleteEvent(eventID);
+              toast.success('Erfolgreich gelöscht');
+            } catch (error) {
+              toast.error(
+                'Fehler beim Löschen des Termins. Versuch es noch einmal.'
+              );
+            }
+          },
+        }}
+        cancelButton={{
+          isDisabled: deleteMutation.isLoading,
+          label: 'Abbrechen',
+          onClick: closeModal,
+        }}
+      />
+    );
   }
 
   return (
@@ -295,44 +289,42 @@ function DetailsEvents({
               <Button
                 variant={'outline'}
                 onClick={() => {
-                  modal.openModal({
-                    view: (
-                      <AlertComponent
-                        title="Termin stornieren"
-                        description="Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler zurückerstattet. Möchtest du fortfahren?"
-                        actionButton={{
-                          onClick: async () =>
-                            await cancelMutation.mutateAsync({
-                              id: event.id as string,
-                              data: {
-                                status: TrainingAppointmentStatus.CANCELLED,
-                                refund_customer: false,
-                              },
-                            }),
-                          label: 'Stornieren',
-                          color: 'danger',
-                          variant: 'solid',
-                        }}
-                        secondaryButton={{
-                          onClick: async () =>
-                            await cancelMutation.mutateAsync({
-                              id: event.id as string,
-                              data: {
-                                status: TrainingAppointmentStatus.CANCELLED,
-                                refund_customer: true,
-                              },
-                            }),
-                          label: 'Stornieren mit Erstattung',
-                          variant: 'solid',
-                        }}
-                        cancelButton={{
-                          onClick: () => modal.closeModal(),
-                          label: 'Abbrechen',
-                          variant: 'outline',
-                        }}
-                      />
-                    ),
-                  });
+                  openModal(
+                    <AlertComponent
+                      title="Termin stornieren"
+                      description="Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler zurückerstattet. Möchtest du fortfahren?"
+                      actionButton={{
+                        onClick: async () =>
+                          await cancelMutation.mutateAsync({
+                            id: event.id as string,
+                            data: {
+                              status: TrainingAppointmentStatus.CANCELLED,
+                              refund_customer: false,
+                            },
+                          }),
+                        label: 'Stornieren',
+                        color: 'danger',
+                        variant: 'solid',
+                      }}
+                      secondaryButton={{
+                        onClick: async () =>
+                          await cancelMutation.mutateAsync({
+                            id: event.id as string,
+                            data: {
+                              status: TrainingAppointmentStatus.CANCELLED,
+                              refund_customer: true,
+                            },
+                          }),
+                        label: 'Stornieren mit Erstattung',
+                        variant: 'solid',
+                      }}
+                      cancelButton={{
+                        onClick: closeModal,
+                        label: 'Abbrechen',
+                        variant: 'outline',
+                      }}
+                    />
+                  );
                 }}
                 className={cn(
                   ' border-danger text-danger hover:!border-danger hover:!bg-danger hover:!text-white'
