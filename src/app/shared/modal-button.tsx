@@ -4,8 +4,7 @@ import { PiPlusBold } from 'react-icons/pi';
 
 import { Button, type ButtonProps } from '@/components/ui/button';
 import cn from '@/utils/class-names';
-import { useCustomModal } from './modal-views/use-custom-modal';
-import { useTheme } from 'next-themes';
+import { useStackedModal } from './modal-views/modal-stack/use-modal-stack';
 
 interface ModalButtonProps extends ButtonProps {
   label?: string;
@@ -33,8 +32,7 @@ export default function ModalButton({
   icon = <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />,
   ...rest
 }: ModalButtonProps) {
-  const { openModal } = useCustomModal();
-  const theme = useTheme();
+  const { openModal } = useStackedModal();
   return (
     <Button
       color="primary"
@@ -43,10 +41,8 @@ export default function ModalButton({
         className
       )}
       onClick={() =>
-        openModal({
-          view,
+        openModal(view, {
           className: cn(`max-w-[${customSize}]`, modalClassName),
-          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         })
       }
       {...rest}

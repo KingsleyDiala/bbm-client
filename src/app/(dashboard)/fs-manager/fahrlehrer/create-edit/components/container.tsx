@@ -30,8 +30,7 @@ import axios from 'axios';
 import { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { QUERY_KEYS } from '@/config/query-config';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import { InstructorView } from '../../details';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 // View component Props
 interface IView {
@@ -54,7 +53,7 @@ const CreateUpdateInstructorView = ({
   const classStore = useClassStore();
   const vehicleStore = useVehicleStore();
   const pathname = usePathname();
-  const { openModal, closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
 
   const methods = useForm<CreateInstructorInput>({
     resolver: zodResolver(InstructorFormSchema),
@@ -85,14 +84,7 @@ const CreateUpdateInstructorView = ({
         if (pathname === routes.fsManager.fahrlehrer.create) {
           router.push(routes.fsManager.fahrlehrer.details(response.data.id));
         } else {
-          openModal({
-            view: (
-              <InstructorView instructor={response.data} onClose={closeModal} />
-            ),
-            size: '5xl',
-            className: 'max-w-[1900px] dark:bg-gray-30',
-            isDismissible: false,
-          });
+          closeModal(); // Close modal after update instead of opening a new one
         }
 
         toast.success('Fahrlehrer erfolgreich aktualisiert');
@@ -111,14 +103,7 @@ const CreateUpdateInstructorView = ({
         if (pathname === routes.fsManager.fahrlehrer.create) {
           router.push(routes.fsManager.fahrlehrer.details(response.data.id));
         } else {
-          openModal({
-            view: (
-              <InstructorView instructor={response.data} onClose={closeModal} />
-            ),
-            size: '5xl',
-            className: 'max-w-[1900px] dark:bg-gray-30',
-            isDismissible: false,
-          });
+          closeModal(); // Close modal after create instead of opening a new one
         }
         toast.success('Erfolgreich erstellt');
       }
@@ -188,7 +173,7 @@ const CreateUpdateInstructorView = ({
             autoComplete="off"
             autoSave="off"
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-50 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%] [&_label.block>span]:font-medium',
               className
             )}
           >

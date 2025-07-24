@@ -7,14 +7,14 @@ import Link from 'next/link';
 import ModalButton from '@/app/shared/modal-button';
 import { LuPencil } from 'react-icons/lu';
 import CreateUpdateInstructorView from '../../../create-edit/components/container';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 const ProfileCard = ({
   instructor,
 }: {
   instructor: TInstructor | undefined;
 }) => {
-  const { closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       <Avatar
@@ -76,7 +76,7 @@ const ProfileCard = ({
       <ModalButton
         title="Fahrlehrer bearbeiten"
         label="Fahrlehrer bearbeiten"
-        customSize="1600px"
+        customSize="1900px"
         icon={<LuPencil className="me-1.5 " />}
         color="primary"
         view={

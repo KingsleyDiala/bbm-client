@@ -13,7 +13,6 @@ import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import ActionConfirmationBody from '../../action-confirmation-body';
 import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
@@ -22,10 +21,10 @@ import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
 import { useQuery } from 'react-query';
-import { useTheme } from 'next-themes';
 import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/container';
 import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -114,9 +113,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   ...props
 }) => {
   const store = useInstructorStore();
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
-  const theme = useTheme();
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
@@ -261,132 +259,119 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       toast.success('gelöscht');
     } catch (error) {
       toast.error('Fehler bei der Löschung');
-      console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleConfirmArchive = (id: string) => {
     if (id) {
-      openModal({
-        size: 'lg',
-        noPadding: true,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        view: (
-          <ActionConfirmationBody
-            heading="Fahrlehrer archiveiern"
-            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-              Der Fahrlehrer mit der ID ${id} wird archiviert.`}
-            icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
-            className="bg-warning-50 bg-opacity-50 p-5"
-          />
-        ),
-        isDismissible: true,
-        isOpen: true,
-        header: <></>,
-        footer: (
-          <ActionConfirmationFooter
-            acceptTitle="Archivieren"
-            rejectTitle="Abbrechen"
-            onAccept={() => onArchiveItem(id)}
-            onReject={() => closeModal()}
-            color="warning"
-          />
-        ),
-      });
+      openModal(
+        <ActionConfirmationBody
+          heading="Fahrlehrer archiveiern"
+          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?\nDer Fahrlehrer mit der ID ${id} wird archiviert.`}
+          icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
+          className="bg-warning-50 bg-opacity-50 p-5"
+        />,
+        {
+          noPadding: true,
+          isDismissible: true,
+          isOpen: true,
+          header: <></>,
+          footer: (
+            <ActionConfirmationFooter
+              acceptTitle="Archivieren"
+              rejectTitle="Abbrechen"
+              onAccept={() => onArchiveItem(id)}
+              onReject={() => closeModal()}
+              color="warning"
+            />
+          ),
+        }
+      );
     }
   };
 
   const handleConfirmRestore = (id: string) => {
     if (id) {
-      openModal({
-        size: 'lg',
-        noPadding: true,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        view: (
-          <ActionConfirmationBody
-            heading="Fahrlehrer wiederherstellen"
-            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-              Der Fahrlehrer mit der ID ${id} wird wiederhergestellt.`}
-            icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
-            className="bg-warning-50 bg-opacity-50 p-5"
-          />
-        ),
-        isDismissible: true,
-        isOpen: true,
-        header: <></>,
-        footer: (
-          <ActionConfirmationFooter
-            acceptTitle="Wiederherstellen"
-            rejectTitle="Abbrechen"
-            onAccept={() => onRestoreItem(id)}
-            onReject={() => closeModal()}
-            color="warning"
-          />
-        ),
-      });
+      openModal(
+        <ActionConfirmationBody
+          heading="Fahrlehrer wiederherstellen"
+          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?\nDer Fahrlehrer mit der ID ${id} wird wiederhergestellt.`}
+          icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
+          className="bg-warning-50 bg-opacity-50 p-5"
+        />,
+        {
+          noPadding: true,
+          isDismissible: true,
+          isOpen: true,
+          header: <></>,
+          footer: (
+            <ActionConfirmationFooter
+              acceptTitle="Wiederherstellen"
+              rejectTitle="Abbrechen"
+              onAccept={() => onRestoreItem(id)}
+              onReject={() => closeModal()}
+              color="warning"
+            />
+          ),
+        }
+      );
     }
   };
 
   const handleConfirmDelete = (id: string) => {
     if (id) {
-      openModal({
-        size: 'lg',
-        noPadding: true,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        view: (
-          <ActionConfirmationBody
-            heading="Fahrlehrer löschen"
-            description={`Diese Aktion kann nicht rückgängig
-              gemacht werden. Der Fahrlehrer mit der ID
-              ${id}
-              wird dauerhaft gelöscht.`}
-            className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
-            icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
-          />
-        ),
-        isDismissible: true,
-        isOpen: true,
-        header: <></>,
-        footer: (
-          <ActionConfirmationFooter
-            acceptTitle="Löschen"
-            rejectTitle="Abbrechen"
-            onAccept={() => onDeleteItem(id)}
-            onReject={() => closeModal()}
-            color="danger"
-          />
-        ),
-      });
+      openModal(
+        <ActionConfirmationBody
+          heading="Fahrlehrer löschen"
+          description={`Diese Aktion kann nicht rückgängig\ngemacht werden. Der Fahrlehrer mit der ID\n${id}\nwird dauerhaft gelöscht.`}
+          className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
+          icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+        />,
+        {
+          noPadding: true,
+          isDismissible: true,
+          isOpen: true,
+          header: <></>,
+          footer: (
+            <ActionConfirmationFooter
+              acceptTitle="Löschen"
+              rejectTitle="Abbrechen"
+              onAccept={() => onDeleteItem(id)}
+              onReject={() => closeModal()}
+              color="danger"
+            />
+          ),
+        }
+      );
     }
   };
 
   const onUpdate = React.useCallback(
     (instructor: TInstructor) => {
-      openModal({
-        view: (
-          <CreateUpdateInstructorView
-            onClose={closeModal}
-            instructor={instructor as any}
-          />
-        ),
-        size: '5xl',
-        className: 'max-w-[1900px]',
-      });
+      openModal(
+        <CreateUpdateInstructorView
+          onClose={closeModal}
+          instructor={instructor as any}
+        />,
+        {
+          size: '5xl',
+          className: 'max-w-[1900px]',
+        }
+      );
     },
     [store.instructors]
   );
-
   const onView = React.useCallback(
     (instructor: TInstructor) => {
-      openModal({
-        view: (
-          <InstructorView onClose={closeModal} instructor={instructor as any} />
-        ),
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
-      });
+      openModal(
+        <InstructorView onClose={closeModal} instructor={instructor as any} />,
+        {
+          size: '5xl',
+          className: 'max-w-[1900px]',
+          isDismissible: false,
+        }
+      );
     },
     [store.instructors]
   );

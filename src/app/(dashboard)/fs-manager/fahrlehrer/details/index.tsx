@@ -1,22 +1,27 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
-import Footer from './components/footer';
-import InstructorDetailsBody from './components/body';
-import InstructorDetailsHeader from './components/header';
+import dynamic from 'next/dynamic';
 import useInstructorStore from 'store/fs-manager/instructors';
-import { useTheme } from 'next-themes';
 import { TInstructor } from 'store/fs-manager/types';
 
+// Dynamically import heavy detail subcomponents for performance
+const InstructorDetailsHeader = dynamic(() => import('./components/header'), {
+  ssr: false,
+});
+const InstructorDetailsBody = dynamic(() => import('./components/body'), {
+  ssr: false,
+});
+const Footer = dynamic(() => import('./components/footer'), { ssr: false });
+
 const InstructorDetailView = () => {
-  const { openModal } = useCustomModal();
+  const { openModal } = useStackedModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
   const store = useInstructorStore();
-  const theme = useTheme();
 
   useEffect(() => {
     const instructor = store.getInstructor(params?.id?.[0]);
@@ -33,12 +38,10 @@ const InstructorDetailView = () => {
 
   useEffect(() => {
     if (shouldOpenModal) {
-      openModal({
-        view: <InstructorView />,
+      openModal(<InstructorView />, {
         size: '5xl',
-        className: 'max-w-[1710px] dark:bg-gray-30',
+        className: 'max-w-[1900px]',
         isDismissible: false,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [shouldOpenModal]);

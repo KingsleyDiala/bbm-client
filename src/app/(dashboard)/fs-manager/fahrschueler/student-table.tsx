@@ -481,7 +481,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       openModal(<StudentDetailsView onClose={closeModal} student={student} />, {
         size: '5xl',
         className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
       });
     },
     [openModal, closeModal]
@@ -494,7 +493,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         {
           size: '5xl',
           className: 'max-w-[1710px]',
-          isDismissible: false,
         }
       );
     },
