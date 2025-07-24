@@ -268,7 +268,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       openModal(
         <ActionConfirmationBody
           heading="Fahrlehrer archiveiern"
-          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?\nDer Fahrlehrer mit der ID ${id} wird archiviert.`}
+          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?<br />Der Fahrlehrer mit der ID ${id} wird archiviert.`}
           icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
           className="bg-warning-50 bg-opacity-50 p-5"
         />,
