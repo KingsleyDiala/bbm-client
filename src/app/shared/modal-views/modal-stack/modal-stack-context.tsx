@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useCallback,
+} from 'react';
 
 export type ModalStackOptions = {
   backdrop?: 'opaque' | 'blur' | 'transparent';
@@ -39,7 +45,7 @@ export type ModalStackOptions = {
 
 export interface ModalStackItem {
   key: string;
-  view: React.ReactNode;
+  view: ReactNode;
   props?: Record<string, any>;
   options?: ModalStackOptions;
   isClosing?: boolean;
@@ -66,13 +72,13 @@ export const useModalStack = () => {
 export const ModalStackProvider = ({ children }: { children: ReactNode }) => {
   const [stack, setStack] = useState<ModalStackItem[]>([]);
 
-  const pushModal = (modal: Omit<ModalStackItem, 'key'>) => {
+  const pushModal = useCallback((modal: Omit<ModalStackItem, 'key'>) => {
     const key = `${Date.now()}-${Math.random()}`;
     setStack((prev) => [...prev, { ...modal, key }]);
     return key;
-  };
+  }, []);
 
-  const popModal = () => {
+  const popModal = useCallback(() => {
     setStack((prev) => {
       if (prev.length === 0) return prev;
       // Mark the top modal as closing
@@ -83,12 +89,12 @@ export const ModalStackProvider = ({ children }: { children: ReactNode }) => {
       };
       return newStack;
     });
-    // Remove after animation duration (250ms)
     setTimeout(() => {
       setStack((prev) => prev.slice(0, -1));
     }, 250);
-  };
-  const closeAll = () => setStack([]);
+  }, []);
+
+  const closeAll = useCallback(() => setStack([]), []);
 
   return (
     <ModalStackContext.Provider
