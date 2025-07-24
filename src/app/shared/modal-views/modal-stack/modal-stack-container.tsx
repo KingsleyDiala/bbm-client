@@ -35,7 +35,7 @@ const MemoModalContent = memo(function MemoModalContent({
   ) : (
     <ModalContent
       className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
-      style={{ willChange: 'transform, opacity, filter' }}
+      style={isAnimating ? { willChange: 'transform, opacity, filter' } : undefined}
     >
       {view}
     </ModalContent>
