@@ -80,7 +80,7 @@ export default function ModalStackContainer() {
                 : false
             }
             className={cn(
-              `z-[${zIndex}] 'border-1 dark:bg-gray-30' p-0 dark:border-gray-200`,
+              `z-[${zIndex}] border-1 p-0 dark:border-gray-200 dark:bg-gray-30`,
               className
             )}
             hideCloseButton={!isTop}

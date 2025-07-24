@@ -7,8 +7,13 @@ import { useParams } from 'next/navigation';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { TStudent } from 'store/fs-manager/types';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import CreateStudentFormView from '../../create-edit/components/container';
+import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
+
+const CreateStudentFormView = dynamic(
+  () => import('../../create-edit/components/container'),
+  { ssr: false }
+);
 
 export default function Footer(props: {
   student?: TStudent;

@@ -1,5 +1,3 @@
-import LessonTable from '@/app/shared/kursplanner/lesson-list/table';
-import SelectLoader from '@/components/loader/select-loader';
 import { Button } from '@/components/ui/button';
 import { SelectOption } from '@/components/ui/select';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
@@ -11,12 +9,18 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { TStudent } from 'store/fs-manager/types';
+import SelectDropdown from '@/components/ui/select-dropdown';
 
-const SelectDropdown = dynamic(
-  () => import('@/components/ui/select-dropdown'),
+// Dynamically import heavy table component for performance
+const LessonTable = dynamic(
+  () => import('@/app/shared/kursplanner/lesson-list/table'),
   {
     ssr: false,
-    loading: () => <SelectLoader />,
+    loading: () => (
+      <div className="flex min-h-[200px] w-full items-center justify-center">
+        Lädt...
+      </div>
+    ),
   }
 );
 
@@ -34,14 +38,14 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
       .sort((a, b) => a.name.localeCompare(b.name))[0]
   );
 
-  // Fetch course and it's lessons
+  // Fetch course and its lessons
   const CourseQuery = useQuery(selectedCourse?.id ?? '', {
     queryFn: () => courseApi.getOne(selectedCourse?.id ?? ''),
     onError: () => toast.error('Fehler beim Laden des Kurses'),
     enabled: !!selectedCourse?.id,
   });
 
-  // Course options
+  // Memoize course options for dropdown
   const CourseOption: SelectOption[] = React.useMemo(() => {
     return props.student?.courses
       ? props.student.courses?.map((course) => ({
@@ -56,6 +60,11 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
         }))
       : [];
   }, [props.student]);
+
+  // Memoize close handler
+  const handleClose = React.useCallback(() => {
+    props.closeModal && props.closeModal();
+  }, [props.closeModal]);
 
   return (
     <div className=" flex min-h-[500px] w-[100%] flex-col justify-between gap-5">
@@ -86,10 +95,7 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
         />
       </div>
       <div className="flex w-full justify-end border-t-1 border-gray-200 pt-3">
-        <Button
-          variant={'outline'}
-          onClick={() => props.closeModal && props.closeModal()}
-        >
+        <Button variant={'outline'} onClick={handleClose}>
           Abbrechen
         </Button>
       </div>

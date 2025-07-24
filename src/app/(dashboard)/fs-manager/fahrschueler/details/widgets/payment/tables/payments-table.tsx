@@ -7,16 +7,27 @@ import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { getColumns } from './columns';
-import PaymentView from '../../../../new-entries/payment';
 import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import { useMutation, useQueryClient } from 'react-query';
-import AlertComponent from '@/components/alert';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import dynamic from 'next/dynamic';
+import { useCallback } from 'react';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { TStudent } from 'store/fs-manager/types';
-import InvoicePdfModal from '@/components/invoice/transaction-payment';
-import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+
+// Dynamically import heavy modal/view components for performance
+const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
+  ssr: false,
+});
+const AlertComponent = dynamic(() => import('@/components/alert'), {
+  ssr: false,
+});
+const InvoicePdfModal = dynamic(
+  () => import('@/components/invoice/transaction-payment'),
+  { ssr: false }
+);
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -84,7 +95,40 @@ export default function PaymentTable({
 
   const deleteMutation = useMutation({ mutationFn: onDeleteItem });
 
-  const deletePrompt = React.useCallback(
+  // Memoized modal openers for performance
+  const onEdit = useCallback(
+    (data: TCreditTransaction) => {
+      const student = studentStore.getStudent(data.student_id);
+      if (student) {
+        openModal(
+          <PaymentView
+            student={student}
+            credit_transaction={data}
+            closeModal={closeModal}
+          />,
+          {
+            className: 'max-w-[800px] dark:bg-gray-50',
+          }
+        );
+      }
+    },
+    [openModal, closeModal, studentStore]
+  );
+
+  const onInvoicePdfView = useCallback(
+    (data: TCreditTransaction) => {
+      const student = studentStore.getStudent(data.student_id) as TStudent;
+      openModal(
+        <InvoicePdfModal student={student} id={data.invoice_id as string} />,
+        {
+          size: '5xl',
+        }
+      );
+    },
+    [openModal, studentStore]
+  );
+
+  const deletePrompt = useCallback(
     (transaction_id: string, student_id: string) => {
       openModal(
         <AlertComponent
@@ -110,7 +154,7 @@ export default function PaymentTable({
         />
       );
     },
-    [deleteMutation.isLoading]
+    [deleteMutation.isLoading, openModal, closeModal]
   );
 
   // Filter function
@@ -148,36 +192,9 @@ export default function PaymentTable({
     handleSelectAll,
   } = useTable(data, pageSize, applyFilters);
 
-  const onEdit = (data: TCreditTransaction) => {
-    const student = studentStore.getStudent(data.student_id);
-    if (student) {
-      openModal(
-        <PaymentView
-          student={student}
-          credit_transaction={data}
-          closeModal={closeModal}
-        />,
-        {
-          className: 'max-w-[800px] dark:bg-gray-50',
-        }
-      );
-    }
-  };
-
   const onCopy = (value: string) => {
     copyToClipboard(value);
     toast.success('ID kopiert');
-  };
-
-  const onInvoicePdfView = (data: TCreditTransaction) => {
-    const student = studentStore.getStudent(data.student_id) as TStudent;
-
-    openModal(
-      <InvoicePdfModal student={student} id={data.invoice_id as string} />,
-      {
-        size: '5xl',
-      }
-    );
   };
 
   const columns = React.useMemo(

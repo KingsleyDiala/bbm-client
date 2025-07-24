@@ -11,9 +11,18 @@ import DateCell from '@/components/ui/date-cell';
 import cn from '@/utils/class-names';
 import { TInstructor } from 'store/fs-manager/types';
 import React from 'react';
-import Select from '@/components/ui/select-dropdown';
+import dynamic from 'next/dynamic';
 import { getSelectOptions } from '@/utils/format-select-options';
-import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+
+// Dynamically import heavy dropdown and select components for performance
+const Select = dynamic(() => import('@/components/ui/select-dropdown'), {
+  ssr: false,
+});
+const DropdownMenuComponent = dynamic(
+  () => import('@/components/ui/dropdown-menu'),
+  { ssr: false }
+);
+
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { LuPencil } from 'react-icons/lu';
 import { IoArchiveOutline } from 'react-icons/io5';
@@ -108,6 +117,7 @@ type Columns = {
   onOpenAvailability: (instructor: TInstructor) => void;
 };
 
+// getColumns must be a plain function, not a hook!
 export const getColumns = ({
   instructors,
   sortConfig,
@@ -320,9 +330,25 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 80,
+    width: 120,
     render: (_: string, row: TInstructor) => (
       <div className="flex items-center justify-end gap-3 pe-3">
+        <Tooltip
+          size="sm"
+          content={() => 'Ansehen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            tag="span"
+            size="sm"
+            variant="outline"
+            className=" hover:!border-primary hover:text-primary"
+            onClick={() => props.onView(row)}
+          >
+            <HiOutlineEye className="h-4 w-4 opacity-60" />
+          </ActionIcon>
+        </Tooltip>
         <DropdownMenuComponent
           button={
             <Tooltip

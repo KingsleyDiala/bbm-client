@@ -7,7 +7,7 @@ import { PiPlusBold } from 'react-icons/pi';
 import React from 'react';
 import ModalButton from '@/app/shared/modal-button';
 import CreateUpdateInstructorView from './create-edit/components/container';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 type TableLayoutProps = {
   data: unknown[];
@@ -22,13 +22,18 @@ export default function TableLayout({
   children,
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
-  const { closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
 
   return (
     <>
       <PageHeader {...props}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
-          <ExportButton data={data} fileName={fileName} header={header} />
+          <ExportButton
+            disabled
+            data={data}
+            fileName={fileName}
+            header={header}
+          />
           {/* <ImportButton title={'Datei importieren'} /> */}
           <ModalButton
             title="Fahrlehrer anlegen"

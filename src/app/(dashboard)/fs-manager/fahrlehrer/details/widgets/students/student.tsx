@@ -4,14 +4,21 @@ import { Disclosure } from '@headlessui/react';
 import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TStudent } from 'store/fs-manager/types';
-import StudentsTable from './tables/student-table';
+import dynamic from 'next/dynamic';
 import { useMedia } from '@/hooks/use-media';
+
+// Dynamically import StudentsTable for performance
+const StudentsTable = dynamic(() => import('./tables/student-table'), {
+  ssr: false,
+});
 
 interface IStudents {
   students: TStudent[];
 }
 const Students: React.FC<IStudents> = (props) => {
   const isMedium = useMedia('(max-width: 1200px)', false);
+  // Memoize columns to avoid unnecessary recalculations
+  const columns = React.useMemo(() => getColumns, []);
   return (
     <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
@@ -39,7 +46,7 @@ const Students: React.FC<IStudents> = (props) => {
                   >
                     <StudentsTable
                       // @ts-ignore
-                      getColumns={getColumns}
+                      getColumns={columns}
                       variant="classic"
                       data={props.students}
                       scroll={{ x: isMedium ? 1000 : 360 }}

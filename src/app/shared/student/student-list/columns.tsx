@@ -11,7 +11,7 @@ import DateCell from '@/components/ui/date-cell';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import React from 'react';
-import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+import dynamic from 'next/dynamic';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { IoArchiveOutline } from 'react-icons/io5';
 import { MdSettingsBackupRestore } from 'react-icons/md';
@@ -19,6 +19,12 @@ import DeleteIcon from '@/components/icons/delete';
 import { PiCopySimpleLight } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { LuPencil } from 'react-icons/lu';
+
+// Dynamically import heavy dropdown for performance
+const DropdownMenuComponent = dynamic(
+  () => import('@/components/ui/dropdown-menu'),
+  { ssr: false }
+);
 
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
@@ -132,6 +138,7 @@ type Columns = {
   onNewEntry: (student: TStudent) => void;
 };
 
+// getColumns must be a plain function, not a hook!
 export const getColumns = ({
   students,
   sortConfig,
