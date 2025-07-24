@@ -46,7 +46,8 @@ export function defaultValues(
     test_center: student?.test_center ?? '',
     tuvs: student?.tuvs?.map((item) => item.id) ?? [],
     visual_aid: student?.visual_aid ?? false,
-    image_id: student?.image_id ?? null,
+    image_id: student?.image_id ?? undefined,
     extra_training_info: student?.extra_training_info ?? '',
+    new_image: undefined,
   };
 }

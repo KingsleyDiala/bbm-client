@@ -14,7 +14,7 @@ import {
   CategoryFormInput,
   categoryFormSchema,
 } from '@/utils/validators/create-category.schema';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
+// import UploadZone from '@/components/ui/file-upload/upload-zone';
 const Select = dynamic(() => import('@/components/ui/select'), {
   ssr: false,
   loading: () => <SelectLoader />,
@@ -142,7 +142,7 @@ export default function CreateCategory({
       }}
       className="isomorphic-form flex flex-grow flex-col @container"
     >
-      {({ register, control, getValues, setValue, formState: { errors } }) => (
+      {({ register, control, formState: { errors } }) => (
         <>
           <div className="flex-grow pb-10">
             <div
@@ -220,12 +220,12 @@ export default function CreateCategory({
                 description="Upload your product image gallery here"
                 isModalView={isModalView}
               >
-                <UploadZone
+                {/* <UploadZone
                   name="images"
                   getValues={getValues}
                   setValue={setValue}
                   className="col-span-full"
-                />
+                /> */}
               </HorizontalFormBlockWrapper>
             </div>
           </div>

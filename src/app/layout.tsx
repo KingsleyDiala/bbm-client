@@ -12,6 +12,10 @@ import { inter, lexendDeca } from '@/app/fonts';
 import cn from '@/utils/class-names';
 import { setAuthorization } from '@/utils/api-core';
 import AppProviders from './shared/app-providers';
+import {
+  ModalStackProvider,
+  ModalStackContainer,
+} from '@/app/shared/modal-views/modal-stack';
 
 const NextProgress = dynamic(() => import('@/components/next-progress'), {
   ssr: false,
@@ -55,11 +59,14 @@ export default async function RootLayout({
             <ThemeProvider>
               <SonnerToaster richColors={true} />
               <NextProgress />
-              {children}
-              <Toaster />
-              <GlobalDrawer />
-              <GlobalModal />
-              <CustomGlobalModal />
+              <ModalStackProvider>
+                {children}
+                <ModalStackContainer />
+                <Toaster />
+                <GlobalDrawer />
+                <GlobalModal />
+                <CustomGlobalModal />
+              </ModalStackProvider>
             </ThemeProvider>
           </AppProviders>
         </AuthProvider>

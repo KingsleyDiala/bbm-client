@@ -11,13 +11,11 @@ import {
   shippingMethods,
   courierCompanies,
 } from '@/app/shared/logistics/shipment/create-edit/select-options';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
+// import UploadZone from '@/components/ui/file-upload/upload-zone';
 
 export default function FormShippingInfo() {
   const {
     control,
-    setValue,
-    getValues,
     formState: { errors },
   } = useFormContext();
   return (
@@ -161,13 +159,13 @@ export default function FormShippingInfo() {
           )}
         />
       </NoSSR>
-      <UploadZone
+      {/* <UploadZone
         name="shippingInfoAttachment"
         className="col-span-full"
         getValues={getValues}
         setValue={setValue}
         error={errors?.shippingInfoAttachment?.message as string}
-      />
+      /> */}
     </FormGroup>
   );
 }

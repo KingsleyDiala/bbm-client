@@ -108,10 +108,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         };
 
         // Make api request and await response
-        const response = await studentsApi.update(
-          student.id,
-          cleanObject(updates)
-        );
+        const response = await studentsApi.update(student.id, updates);
 
         // Update student in the store
         studentStore.updateStudent(response.data);
@@ -122,20 +119,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         // Send user to student details page accordingly
         if (pathname === routes.fsManager.fahrschueler.create) {
           router.push(routes.fsManager.fahrschueler.details(response.data.id));
-        } else {
-          openModal({
-            view: (
-              <StudentDetailsView
-                student={response.data}
-                onClose={closeModal}
-              />
-            ),
-            size: '5xl',
-            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-            className: 'max-w-[1900px] dark:bg-gray-30',
-            isDismissible: false,
-          });
-        }
+        } else onClose && onClose();
       } catch (error) {
         if (isAxiosError(error)) {
           if (error.status === 404) {

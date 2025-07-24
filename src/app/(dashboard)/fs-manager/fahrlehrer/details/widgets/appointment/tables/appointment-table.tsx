@@ -128,12 +128,7 @@ export default function AppointmentsTable({
   const { visibleColumns } = useColumn(columns);
 
   return (
-    <div
-      className={cn(
-        'table-wrapper max-w-[1240px] flex-grow',
-        noGutter && 'w-[1000px]'
-      )}
-    >
+    <div className={cn('table-wrapper flex-grow', noGutter && 'w-[1000px]')}>
       <ControlledTable
         isLoading={isLoading}
         data={tableData}

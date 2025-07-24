@@ -1,0 +1,100 @@
+'use client';
+
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+
+export type ModalStackOptions = {
+  backdrop?: 'opaque' | 'blur' | 'transparent';
+  zIndex?: number;
+  className?: string;
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  noPadding?: boolean;
+  size?:
+    | 'lg'
+    | 'sm'
+    | 'md'
+    | 'xl'
+    | '2xl'
+    | 'full'
+    | 'xs'
+    | '3xl'
+    | '4xl'
+    | '5xl';
+  placement?:
+    | 'center'
+    | 'top'
+    | 'bottom'
+    | 'auto'
+    | 'top-center'
+    | 'bottom-center';
+  radius?: 'lg' | 'sm' | 'md' | 'none';
+  shouldBlockScroll?: boolean;
+  isKeyboardDismissDisabled?: boolean;
+  shadow?: 'lg' | 'sm' | 'md';
+  scrollBehavior?: 'normal' | 'inside' | 'outside';
+  hideCloseButton?: boolean;
+  isDismissible?: boolean;
+  [key: string]: any;
+};
+
+export interface ModalStackItem {
+  key: string;
+  view: React.ReactNode;
+  props?: Record<string, any>;
+  options?: ModalStackOptions;
+  isClosing?: boolean;
+}
+
+interface ModalStackContextType {
+  stack: ModalStackItem[];
+  pushModal: (modal: Omit<ModalStackItem, 'key'>) => string;
+  popModal: () => void;
+  closeAll: () => void;
+}
+
+const ModalStackContext = createContext<ModalStackContextType | undefined>(
+  undefined
+);
+
+export const useModalStack = () => {
+  const ctx = useContext(ModalStackContext);
+  if (!ctx)
+    throw new Error('useModalStack must be used within ModalStackProvider');
+  return ctx;
+};
+
+export const ModalStackProvider = ({ children }: { children: ReactNode }) => {
+  const [stack, setStack] = useState<ModalStackItem[]>([]);
+
+  const pushModal = (modal: Omit<ModalStackItem, 'key'>) => {
+    const key = `${Date.now()}-${Math.random()}`;
+    setStack((prev) => [...prev, { ...modal, key }]);
+    return key;
+  };
+
+  const popModal = () => {
+    setStack((prev) => {
+      if (prev.length === 0) return prev;
+      // Mark the top modal as closing
+      const newStack = [...prev];
+      newStack[newStack.length - 1] = {
+        ...newStack[newStack.length - 1],
+        isClosing: true,
+      };
+      return newStack;
+    });
+    // Remove after animation duration (250ms)
+    setTimeout(() => {
+      setStack((prev) => prev.slice(0, -1));
+    }, 250);
+  };
+  const closeAll = () => setStack([]);
+
+  return (
+    <ModalStackContext.Provider
+      value={{ stack, pushModal, popModal, closeAll }}
+    >
+      {children}
+    </ModalStackContext.Provider>
+  );
+};

@@ -10,11 +10,11 @@ const FileUpload = dynamic(() => import('@/app/shared/file-upload'), {
 });
 
 export const metadata = {
-  ...metaObject('File Manager'),
+  ...metaObject('Datei-Manager'),
 };
 
 const pageHeader = {
-  title: 'File Manager',
+  title: 'Datei-Manager',
   breadcrumb: [
     {
       href: routes.eCommerce.dashboard,
@@ -22,10 +22,10 @@ const pageHeader = {
     },
     {
       href: routes.file.dashboard,
-      name: 'File Manager',
+      name: 'Datei-Manager',
     },
     {
-      name: 'List',
+      name: 'Liste',
     },
   ],
 };
@@ -34,7 +34,7 @@ export default function FileListPage() {
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
-        <UploadButton modalView={<FileUpload />} />
+        <UploadButton modalView={<FileUpload accept="all" />} />
       </PageHeader>
 
       <FileStats className="mb-6 @5xl:mb-8 @7xl:mb-11" />

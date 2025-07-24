@@ -1,0 +1,114 @@
+'use client';
+
+import React from 'react';
+import { useModalStack } from './modal-stack-context';
+import {
+  Modal,
+  ModalContent,
+  ModalBody,
+  ModalHeader,
+  ModalFooter,
+} from '@heroui/react';
+import cn from '@/utils/class-names';
+
+export default function ModalStackContainer() {
+  const { stack, popModal } = useModalStack();
+
+  return (
+    <>
+      {stack.map((modal, idx) => {
+        const isTop = idx === stack.length - 1;
+        const { view, options = {}, isClosing } = modal;
+        const {
+          backdrop = 'opaque',
+          zIndex = 50 + idx * 10,
+          className,
+          header,
+          footer,
+          noPadding,
+          ...rest
+        } = options;
+        // Remove non-standard DOM props from rest to avoid React warning
+        const {
+          isDismissible,
+          customSize,
+          customsize,
+          onCustomAction,
+          onCustomClose,
+          ...modalRest
+        } = rest;
+        return (
+          <Modal
+            key={modal.key}
+            isOpen={!isClosing}
+            onClose={isTop ? popModal : undefined}
+            backdrop={backdrop}
+            isDismissable={
+              typeof options.isDismissible === 'boolean'
+                ? options.isDismissible
+                : false
+            }
+            className={cn(
+              `z-[${zIndex}] 'border-1 dark:bg-gray-30' p-0 dark:border-gray-200`,
+              className
+            )}
+            hideCloseButton={!isTop}
+            {...modalRest}
+            classNames={{
+              ...(backdrop === 'opaque' && {
+                backdrop:
+                  'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
+              }),
+              ...(backdrop === 'blur' && {
+                backdrop: ' dark:bg-[#292f46]/50 dark:backdrop-opacity-40',
+              }),
+            }}
+            motionProps={{
+              variants: {
+                enter: {
+                  y: 0,
+                  scale: 1,
+                  opacity: 1,
+                  filter: 'blur(0px)',
+                  transition: {
+                    duration: 0.4,
+                    ease: [0.22, 1, 0.36, 1], // springy
+                  },
+                },
+                exit: {
+                  y: 40,
+                  scale: 0.96,
+                  opacity: 0,
+                  filter: 'blur(8px)',
+                  transition: {
+                    duration: 0.25,
+                    ease: [0.55, 0, 0.55, 0.2],
+                  },
+                },
+              },
+              initial: 'exit',
+              animate: 'enter',
+              exit: 'exit',
+            }}
+          >
+            {header || footer ? (
+              <ModalContent
+                className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
+              >
+                {header && <ModalHeader>{header}</ModalHeader>}
+                <ModalBody>{view}</ModalBody>
+                {footer && <ModalFooter>{footer}</ModalFooter>}
+              </ModalContent>
+            ) : (
+              <ModalContent
+                className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
+              >
+                {view}
+              </ModalContent>
+            )}
+          </Modal>
+        );
+      })}
+    </>
+  );
+}

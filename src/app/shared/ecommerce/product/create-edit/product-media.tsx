@@ -1,5 +1,4 @@
 import { useFormContext } from 'react-hook-form';
-import UploadZone from '@/components/ui/file-upload/upload-zone';
 import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
 
@@ -8,7 +7,7 @@ interface ProductMediaProps {
 }
 
 export default function ProductMedia({ className }: ProductMediaProps) {
-  const { getValues, setValue } = useFormContext();
+  const {} = useFormContext();
 
   return (
     <FormGroup
@@ -16,12 +15,12 @@ export default function ProductMedia({ className }: ProductMediaProps) {
       description="Upload your product image gallery here"
       className={cn(className)}
     >
-      <UploadZone
+      {/* <UploadZone
         className="col-span-full"
         name="productImages"
         getValues={getValues}
         setValue={setValue}
-      />
+      /> */}
     </FormGroup>
   );
 }

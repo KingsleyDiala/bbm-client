@@ -33,10 +33,15 @@ export default function TableLayout({
           <ModalButton
             title="Fahrlehrer anlegen"
             label="Fahrlehrer anlegen"
-            customSize="1600px"
+            customSize="1900px"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
-            view={<CreateUpdateInstructorView onClose={closeModal} />}
+            view={
+              <CreateUpdateInstructorView
+                onClose={closeModal}
+                className="max-w-[1900px]"
+              />
+            }
           />
         </div>
       </PageHeader>

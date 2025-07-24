@@ -1,0 +1,90 @@
+import { ApiCore } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
+import { TFile } from './helper/fahrschule/upload';
+
+const api = new ApiCore();
+
+export type UploadFileParams = {
+  id?: string;
+  bucket?: string;
+  file_name?: string;
+  original_name?: string;
+  type?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  size_min?: number;
+  size_max?: number;
+  limit?: number;
+};
+
+// Upload API functions
+export const uploadApi = {
+  // Upload a single file
+  uploadFile: async (
+    file: any
+  ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
+    return (await api.createWithFile(`/upload/file`, [file])) as AxiosResponse<{
+      fileRecord: TFile;
+    }>;
+  },
+
+  // Upload multiple files
+  uploadMultipleFiles: async (
+    files: File[]
+  ): Promise<AxiosResponse<{ files: TFile[] }>> => {
+    // createWithFile expects an object, so pass { file: files }
+    return (await api.createWithFile(`/upload/file`, files)) as AxiosResponse<{
+      files: TFile[];
+    }>;
+  },
+
+  // Update a file by ID
+  updateFile: async (
+    id: string,
+    file: File
+  ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
+    return (await api.updateWithFile(`/upload/file/${id}`, {
+      file,
+    })) as AxiosResponse<{ fileRecord: TFile }>;
+  },
+
+  // Get a single file by ID
+  getFile: async (
+    fileId: string
+  ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
+    return await api.get(`/upload/file/${fileId}`, {});
+  },
+
+  // Get analytics
+  getAnalytics: async (): Promise<
+    AxiosResponse<{
+      totalStorage: number;
+      storageByType: Record<string, number>;
+      countByType: Record<string, number>;
+      s3ObjectCount: number;
+      s3TotalSize: number;
+    }>
+  > => {
+    return await api.get(`/upload/analytics`, {});
+  },
+
+  // List files with optional query params
+  listFiles: async (
+    params?: UploadFileParams
+  ): Promise<AxiosResponse<{ files: TFile[] }>> => {
+    return await api.get(`/upload/file/`, params || {});
+  },
+
+  // Delete one or more files (by body)
+  deleteFiles: async (
+    fileIds: string[]
+  ): Promise<AxiosResponse<{ deletedFiles: TFile[] }>> => {
+    return await api.delete(`/upload/file/`, { fileIds });
+  },
+  // Delete a single file by ID
+  deleteFile: async (
+    fileId: string
+  ): Promise<AxiosResponse<{ deletedFiles: TFile[] }>> => {
+    return await api.delete(`/upload/file/${fileId}`);
+  },
+};

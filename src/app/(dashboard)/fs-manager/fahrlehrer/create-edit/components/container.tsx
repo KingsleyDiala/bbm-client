@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import CreateInstructorBody from './body';
 import InstructorCreateFooter from './footer';
@@ -30,6 +30,8 @@ import axios from 'axios';
 import { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { InstructorView } from '../../details';
 
 // View component Props
 interface IView {
@@ -51,6 +53,8 @@ const CreateUpdateInstructorView = ({
   const instructorStore = useInstructorStore();
   const classStore = useClassStore();
   const vehicleStore = useVehicleStore();
+  const pathname = usePathname();
+  const { openModal, closeModal } = useCustomModal();
 
   const methods = useForm<CreateInstructorInput>({
     resolver: zodResolver(InstructorFormSchema),
@@ -65,7 +69,7 @@ const CreateUpdateInstructorView = ({
         const defaultValue = defaultValues(instructor);
 
         // Changed input data
-        let updates: Partial<CreateInstructorInput> = compareObjects(
+        const updates: Partial<CreateInstructorInput> = compareObjects(
           defaultValue,
           data
         );
@@ -77,7 +81,20 @@ const CreateUpdateInstructorView = ({
         // Update instructor in the store
         instructorStore.updateInstructor(response.data);
 
-        router.push(routes.fsManager.fahrlehrer.index);
+        // Send user to student details page accordingly
+        if (pathname === routes.fsManager.fahrlehrer.create) {
+          router.push(routes.fsManager.fahrlehrer.details(response.data.id));
+        } else {
+          openModal({
+            view: (
+              <InstructorView instructor={response.data} onClose={closeModal} />
+            ),
+            size: '5xl',
+            className: 'max-w-[1900px] dark:bg-gray-30',
+            isDismissible: false,
+          });
+        }
+
         toast.success('Fahrlehrer erfolgreich aktualisiert');
       } else {
         // Create instructor record
@@ -90,7 +107,19 @@ const CreateUpdateInstructorView = ({
 
         instructorStore.addInstructor(response.data);
 
-        router.push(routes.fsManager.fahrlehrer.details(response.data.id));
+        // Send user to student details page accordingly
+        if (pathname === routes.fsManager.fahrlehrer.create) {
+          router.push(routes.fsManager.fahrlehrer.details(response.data.id));
+        } else {
+          openModal({
+            view: (
+              <InstructorView instructor={response.data} onClose={closeModal} />
+            ),
+            size: '5xl',
+            className: 'max-w-[1900px] dark:bg-gray-30',
+            isDismissible: false,
+          });
+        }
         toast.success('Erfolgreich erstellt');
       }
     } catch (error) {

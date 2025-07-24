@@ -3,6 +3,7 @@ import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import {
   PiCalendarDuotone,
   PiFolderLockDuotone,
+  PiFolderNotchDuotone,
   PiLayoutDuotone,
   PiUserDuotone,
   PiUserGearDuotone,
@@ -119,6 +120,15 @@ export const menuItems: MenuItemsType[] = [
         icon: (
           <span>
             <PiCalendarDuotone className="h-5 w-5" />
+          </span>
+        ),
+      },
+      {
+        name: 'Datei-Manager',
+        href: routes.file.manager,
+        icon: (
+          <span>
+            <PiFolderNotchDuotone className="h-5 w-5" />
           </span>
         ),
       },

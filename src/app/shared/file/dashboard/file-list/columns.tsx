@@ -112,7 +112,7 @@ export const getColumns = ({
     width: 100,
     render: (_: string, row: any) => (
       <div className="flex items-center justify-end gap-3">
-        <Favorite />
+        <Favorite isFavorite />
         <FileMoreAction onDelete={() => onDeleteItem(row.id)} />
       </div>
     ),

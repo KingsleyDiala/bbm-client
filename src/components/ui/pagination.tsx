@@ -32,7 +32,7 @@ const classes = {
         DEFAULT:
           '[&>.rc-pagination-item-active]:bg-gray-900 [&>li.rc-pagination-item-active]:border-gray-900 [&>.rc-pagination-item-active]:hover:border-gray-900 [&>.rc-pagination-item-active]:focus:border-gray-900 dark:[&>.rc-pagination-item-active]:bg-gray-200 dark:[&>.rc-pagination-item-active>a]:!text-gray-700 dark:[&>.rc-pagination-item-active>a]:hover:text-gray-700 dark:[&>li.rc-pagination-item-active]:border-gray-200 dark:[&>.rc-pagination-item-active]:hover:border-gray-200 dark:[&>.rc-pagination-item-active]:focus:border-gray-200',
         primary:
-          '[&>.rc-pagination-item-active]:bg-primary  [&>li.rc-pagination-item-active]:border-primary [&>.rc-pagination-item-active]:hover:border-primary [&>.rc-pagination-item-active]:focus:border-primary',
+          '[&>.rc-pagination-item-active]:bg-primary [&>li.rc-pagination-item-active]:border-primary [&>.rc-pagination-item-active]:hover:border-primary [&>.rc-pagination-item-active]:focus:border-primary',
         secondary:
           '[&>.rc-pagination-item-active]:bg-secondary [&>li.rc-pagination-item-active]:border-secondary [&>.rc-pagination-item-active]:hover:border-secondary [&>.rc-pagination-item-active]:focus:border-secondary',
         danger:
@@ -170,17 +170,17 @@ const JumpNextIcon = ({ icon, rounded, outline, className }: IconProps) => (
 );
 
 export const localeDefault = {
-  items_per_page: '/ page',
-  jump_to: 'Go to',
-  jump_to_confirm: 'confirm',
-  page: 'Page',
-  prev_page: 'Previous Page',
-  next_page: 'Next Page',
-  prev_5: 'Previous 5 Pages',
-  next_5: 'Next 5 Pages',
-  prev_3: 'Previous 3 Pages',
-  next_3: 'Next 3 Pages',
-  page_size: 'Page Size',
+  items_per_page: '/ Seite',
+  jump_to: 'Gehe zu',
+  jump_to_confirm: 'bestätigen.',
+  page: 'Seite',
+  prev_page: 'Vorherige Seite',
+  next_page: 'Nächste Seite',
+  prev_5: 'Vorherige 5 Seiten',
+  next_5: 'Nächste 5 Seiten',
+  prev_3: 'Vorherige 3 Seiten',
+  next_3: 'Nächste 3 Seiten',
+  page_size: 'Seitengröße',
 };
 
 export interface PaginationProps extends RcPaginationProps {

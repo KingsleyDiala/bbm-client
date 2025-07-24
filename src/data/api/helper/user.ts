@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
-import { TImage } from './fahrschule/upload';
+import { TFile } from './fahrschule/upload';
 import { TAvailability, TInstructor, TStudent } from 'store/fs-manager/types';
 
 const api = new ApiCore();
@@ -88,7 +88,7 @@ export type TUser = {
   availability: TAvailability[];
   roles: [];
   image_id: string | null;
-  image: TImage | null;
+  image: TFile | null;
   verificationTokens: VerificationToken[];
   students: TStudent[];
   instructors: TInstructor[];

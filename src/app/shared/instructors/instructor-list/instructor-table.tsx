@@ -270,6 +270,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
+        noPadding: true,
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
@@ -300,6 +301,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
+        noPadding: true,
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
@@ -330,6 +332,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal({
         size: 'lg',
+        noPadding: true,
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <ActionConfirmationBody
@@ -367,8 +370,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({
             instructor={instructor as any}
           />
         ),
-        className: 'max-w-[1600px]',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        size: '5xl',
+        className: 'max-w-[1900px]',
       });
     },
     [store.instructors]
@@ -377,11 +380,12 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const onView = React.useCallback(
     (instructor: TInstructor) => {
       openModal({
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         view: (
           <InstructorView onClose={closeModal} instructor={instructor as any} />
         ),
-        className: 'max-w-[1710px] dark:bg-gray-30',
+        size: '5xl',
+        className: 'max-w-[1900px] dark:bg-gray-30',
+        isDismissible: false,
       });
     },
     [store.instructors]

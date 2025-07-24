@@ -56,17 +56,25 @@ interface AlertComponentProps {
   className?: string;
 }
 const AlertComponent: React.FC<AlertComponentProps> = (props) => {
-  const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  React.useEffect(() => {
-    if (isLoading) {
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-      }, 5000);
-      return () => clearTimeout(timer);
+  // Local loading state for each button
+  const [actionLoading, setActionLoading] = React.useState(false);
+  const [secondaryLoading, setSecondaryLoading] = React.useState(false);
+  const [cancelLoading, setCancelLoading] = React.useState(false);
+
+  // Helper to handle async onClick
+  function handleButtonClick(
+    onClick: VoidFunction | (() => Promise<any>),
+    setLoading: (v: boolean) => void
+  ) {
+    const result = onClick?.();
+    if (result && typeof result.then === 'function') {
+      setLoading(true);
+      result.finally(() => setLoading(false));
     }
-  }, [isLoading]);
+  }
+
   return (
-    <div className={cn('rounded-xl p-7 dark:bg-gray-0', props.className)}>
+    <div className={cn('rounded-xl', props.className)}>
       {/* HEADER */}
       {props.title && (
         <div className="w-full pb-3 pt-2">
@@ -85,26 +93,33 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
       <div className="flex w-full items-center justify-end gap-3">
         {props.cancelButton && (
           <Button
-            isLoading={props.cancelButton.isLoading}
-            disabled={props.cancelButton.isDisabled}
+            isLoading={props.cancelButton.isLoading || cancelLoading}
             className="w-auto"
             color={props.cancelButton.color}
             variant={props.cancelButton.variant || 'flat'}
-            onClick={props.cancelButton.onClick}
+            onClick={() =>
+              handleButtonClick(
+                props.cancelButton ? props.cancelButton.onClick : () => null,
+                setCancelLoading
+              )
+            }
           >
             {props.cancelButton.label ? props.cancelButton.label : 'Abbrechen'}
           </Button>
         )}
         {props.secondaryButton && (
           <Button
-            onClick={() => {
-              props.secondaryButton?.onClick();
-              setIsLoading(true);
-            }}
+            onClick={() =>
+              handleButtonClick(
+                props.secondaryButton
+                  ? props.secondaryButton.onClick
+                  : () => null,
+                setSecondaryLoading
+              )
+            }
             variant={props.secondaryButton.variant || 'solid'}
             color={props.secondaryButton.color || 'primary'}
-            isLoading={props.secondaryButton.isLoading || isLoading}
-            disabled={props.secondaryButton.isDisabled}
+            isLoading={props.secondaryButton.isLoading || secondaryLoading}
             type="submit"
           >
             {props.secondaryButton.label
@@ -114,14 +129,15 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
         )}
         {props.actionButton && (
           <Button
-            onClick={() => {
-              props.actionButton?.onClick();
-              setIsLoading(true);
-            }}
+            onClick={() =>
+              handleButtonClick(
+                props.actionButton ? props.actionButton.onClick : () => null,
+                setActionLoading
+              )
+            }
             variant={props.actionButton.variant || 'solid'}
             color={props.actionButton.color || 'secondary'}
-            isLoading={props.actionButton.isLoading || isLoading}
-            disabled={props.actionButton.isDisabled}
+            isLoading={props.actionButton.isLoading || actionLoading}
             type="submit"
           >
             {props.actionButton.label ? props.actionButton.label : 'Speichern'}

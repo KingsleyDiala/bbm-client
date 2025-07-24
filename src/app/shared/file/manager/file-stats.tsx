@@ -3,62 +3,35 @@
 import cn from '@/utils/class-names';
 import { Button } from '@/components/ui/button';
 import { Title, Text } from '@/components/ui/text';
-import DocIcon from '@/components/icons/doc-solid';
-import ImageIcon from '@/components/icons/image-solid';
-import MusicIcon from '@/components/icons/music-solid';
-import VideoIcon from '@/components/icons/video-solid';
-import DriveIcon from '@/components/icons/drive-solid';
 import { useScrollableSlider } from '@/hooks/use-scrollable-slider';
 import { PiCaretLeftBold, PiCaretRightBold } from 'react-icons/pi';
 import MetricCard from '@/components/cards/metric-card';
 import CircleProgressBar from '@/components/charts/circle-progressbar';
+import { useQuery } from 'react-query';
+import { QUERY_KEYS } from '@/config/query-config';
+import { uploadApi } from '@/data/api/upload-api';
+import toast from 'react-hot-toast';
+import React from 'react';
+import { formatFileSize } from '@/utils/file-size';
+import { Skeleton } from '@heroui/react';
+import {
+  FaFilePdf,
+  FaFileWord,
+  FaFileExcel,
+  FaFilePowerpoint,
+  FaFileArchive,
+  FaFileImage,
+  FaFileAlt,
+  FaFileCode,
+  FaFileAudio,
+  FaFileVideo,
+  FaHdd,
+} from 'react-icons/fa';
 
 type FileStatsType = {
   className?: string;
 };
 
-const filesStatData = [
-  {
-    id: 1,
-    title: 'Total Storage',
-    metric: '94 GB',
-    icon: <DriveIcon className="h-12 w-10" />,
-    fill: '#4c5c75',
-    percentage: 94,
-  },
-  {
-    id: 2,
-    title: 'Images',
-    metric: '26 GB',
-    icon: <ImageIcon className="h-10 w-10" />,
-    fill: '#f3962d',
-    percentage: 26,
-  },
-  {
-    id: 3,
-    title: 'Documents',
-    metric: '38 GB',
-    icon: <DocIcon className="h-10 w-10" />,
-    fill: '#6d98ff',
-    percentage: 38,
-  },
-  {
-    id: 4,
-    title: 'Audios',
-    metric: '54 GB',
-    icon: <MusicIcon className="h-10 w-10" />,
-    fill: '#fbc13b',
-    percentage: 54,
-  },
-  {
-    id: 5,
-    title: 'Videos',
-    metric: '67 GB',
-    icon: <VideoIcon className="h-10 w-10" />,
-    fill: '#e16244',
-    percentage: 67,
-  },
-];
 // @md:grid-cols-2 @2xl:grid-cols-3 @3xl:grid-cols-4 @7xl:grid-cols-5
 export default function FileStats({ className }: FileStatsType) {
   const {
@@ -68,6 +41,174 @@ export default function FileStats({ className }: FileStatsType) {
     scrollToTheRight,
     scrollToTheLeft,
   } = useScrollableSlider();
+
+  const fileStatsQuery = useQuery(QUERY_KEYS.FILES_ANALYTICS, {
+    queryFn: () => uploadApi.getAnalytics(),
+    onError: () => toast.error('Fehler beim Laden der statistics.'),
+    select: (data) => data.data,
+  });
+
+  const statsData = React.useMemo(() => {
+    if (!fileStatsQuery.data) return [];
+    const { totalStorage, storageByType, countByType, s3ObjectCount } =
+      fileStatsQuery.data;
+
+    // Map MIME types to display info
+    const typeMap = {
+      'image/svg+xml': {
+        title: 'SVG-Bilder',
+        icon: <FaFileImage className="h-10 w-10 text-pink-500" />,
+        fill: '#f3962d',
+      },
+      'image/jpeg': {
+        title: 'JPEG-Bilder',
+        icon: <FaFileImage className="h-10 w-10 text-pink-500" />,
+        fill: '#f3962d',
+      },
+      'image/png': {
+        title: 'PNG-Bilder',
+        icon: <FaFileImage className="h-10 w-10 text-pink-500" />,
+        fill: '#f3962d',
+      },
+      'image/webp': {
+        title: 'WebP-Bilder',
+        icon: <FaFileImage className="h-10 w-10 text-pink-500" />,
+        fill: '#f3962d',
+      },
+      'image/gif': {
+        title: 'GIF-Bilder',
+        icon: <FaFileImage className="h-10 w-10 text-pink-500" />,
+        fill: '#f3962d',
+      },
+      'image/heic': {
+        title: 'HEIC-Bilder',
+        icon: <FaFileImage className="h-10 w-10 text-pink-500" />,
+        fill: '#f3962d',
+      },
+      'application/pdf': {
+        title: 'PDF-Dokumente',
+        icon: <FaFilePdf className="h-10 w-10 text-red-600" />,
+        fill: '#6d98ff',
+      },
+      'application/msword': {
+        title: 'Word-Dokumente',
+        icon: <FaFileWord className="h-10 w-10 text-blue-600" />,
+        fill: '#2b579a',
+      },
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+        {
+          title: 'Word-Dokumente',
+          icon: <FaFileWord className="h-10 w-10 text-blue-600" />,
+          fill: '#2b579a',
+        },
+      'application/vnd.ms-excel': {
+        title: 'Excel-Tabellen',
+        icon: <FaFileExcel className="h-10 w-10 text-green-600" />,
+        fill: '#217346',
+      },
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
+        title: 'Excel-Tabellen',
+        icon: <FaFileExcel className="h-10 w-10 text-green-600" />,
+        fill: '#217346',
+      },
+      'application/vnd.ms-powerpoint': {
+        title: 'PowerPoint-Präsentationen',
+        icon: <FaFilePowerpoint className="h-10 w-10 text-orange-600" />,
+        fill: '#d24726',
+      },
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+        {
+          title: 'PowerPoint-Präsentationen',
+          icon: <FaFilePowerpoint className="h-10 w-10 text-orange-600" />,
+          fill: '#d24726',
+        },
+      'application/zip': {
+        title: 'ZIP-Archive',
+        icon: <FaFileArchive className="h-10 w-10 text-yellow-700" />,
+        fill: '#4c5c75',
+      },
+      'application/x-rar-compressed': {
+        title: 'RAR-Archive',
+        icon: <FaFileArchive className="h-10 w-10 text-yellow-700" />,
+        fill: '#4c5c75',
+      },
+      'application/gzip': {
+        title: 'GZIP-Archive',
+        icon: <FaFileArchive className="h-10 w-10 text-yellow-700" />,
+        fill: '#4c5c75',
+      },
+      'audio/mpeg': {
+        title: 'MP3-Audio',
+        icon: <FaFileAudio className="h-10 w-10 text-indigo-600" />,
+        fill: '#a259ff',
+      },
+      'audio/wav': {
+        title: 'WAV-Audio',
+        icon: <FaFileAudio className="h-10 w-10 text-indigo-600" />,
+        fill: '#a259ff',
+      },
+      'video/mp4': {
+        title: 'MP4-Video',
+        icon: <FaFileVideo className="h-10 w-10 text-red-600" />,
+        fill: '#ff7262',
+      },
+      'video/quicktime': {
+        title: 'MOV-Video',
+        icon: <FaFileVideo className="h-10 w-10 text-red-600" />,
+        fill: '#ff7262',
+      },
+      'text/plain': {
+        title: 'Textdateien',
+        icon: <FaFileAlt className="h-10 w-10 text-gray-600" />,
+        fill: '#6d98ff',
+      },
+      'text/csv': {
+        title: 'CSV-Dateien',
+        icon: <FaFileCode className="h-10 w-10 text-green-600" />,
+        fill: '#217346',
+      },
+      'application/xml': {
+        title: 'XML-Dateien',
+        icon: <FaFileCode className="h-10 w-10 text-purple-600" />,
+        fill: '#6d98ff',
+      },
+      'application/json': {
+        title: 'JSON-Dateien',
+        icon: <FaFileCode className="h-10 w-10 text-yellow-600" />,
+        fill: '#6d98ff',
+      },
+    };
+
+    // Build stats array
+    const statsArr = Object.keys(storageByType).map((type, idx) => {
+      const info = typeMap[type as keyof typeof typeMap] || {
+        title: type,
+        icon: <FaHdd className="h-10 w-10 text-gray-400" />,
+        fill: '#4c5c75',
+      };
+      return {
+        id: idx + 1,
+        title: info.title,
+        metric: formatFileSize(storageByType[type]),
+        icon: info.icon,
+        fill: info.fill,
+        percentage: Math.round((storageByType[type] / totalStorage) * 100),
+        count: countByType[type],
+      };
+    });
+
+    // Add total storage as first card
+    statsArr.unshift({
+      id: 0,
+      title: 'Gesamte Dateigröße',
+      metric: formatFileSize(totalStorage),
+      icon: <FaHdd className="h-12 w-10 text-gray-400" />,
+      fill: '#4c5c75',
+      percentage: 100,
+      count: s3ObjectCount,
+    });
+    return statsArr;
+  }, [fileStatsQuery.data]);
 
   return (
     <div
@@ -90,43 +231,50 @@ export default function FileStats({ className }: FileStatsType) {
           ref={sliderEl}
           className="custom-scrollbar-x grid grid-flow-col gap-5 overflow-x-auto scroll-smooth"
         >
-          {filesStatData.map((stat: any) => {
+          {(statsData ?? [1, 2, 3, 4, 5]).map((stat: any) => {
             return (
-              <MetricCard
+              <Skeleton
+                className="min-w-[330px] max-w-full flex-row-reverse rounded-md"
                 key={stat.id}
-                title=""
-                metric=""
-                className="min-w-[292px] max-w-full flex-row-reverse"
+                isLoaded={!fileStatsQuery.isLoading || fileStatsQuery.isError}
               >
-                <div className="flex items-center justify-start gap-5">
-                  <div className="w-14">
-                    <CircleProgressBar
-                      percentage={stat.percentage}
-                      size={80}
-                      stroke="#D7E3FE"
-                      strokeWidth={5}
-                      progressColor={stat.fill}
-                      useParentResponsive={true}
-                      label={stat.icon}
-                      strokeClassName="dark:stroke-gray-300"
-                    />
+                <MetricCard
+                  title=""
+                  metric=""
+                  className="min-w-[322px] max-w-full flex-row-reverse"
+                >
+                  <div className="flex items-center justify-start gap-5">
+                    <div className="w-14">
+                      <CircleProgressBar
+                        percentage={stat.percentage}
+                        size={80}
+                        stroke="#D7E3FE"
+                        strokeWidth={5}
+                        progressColor={stat.fill}
+                        useParentResponsive={true}
+                        label={stat.icon}
+                        strokeClassName="dark:stroke-gray-300"
+                      />
+                    </div>
+                    <div className="">
+                      <Text className="mb-1 text-sm font-medium text-gray-500">
+                        {stat.title}
+                      </Text>
+                      <Title
+                        as="h4"
+                        className="mb-1 text-xl font-semibold text-gray-900"
+                      >
+                        {stat.metric}
+                        <span className="inline-block text-sm font-normal text-gray-500">
+                          &nbsp;von{' '}
+                          {fileStatsQuery.data?.totalStorage &&
+                            formatFileSize(fileStatsQuery.data?.s3TotalSize)}
+                        </span>
+                      </Title>
+                    </div>
                   </div>
-                  <div className="">
-                    <Text className="mb-1 text-sm font-medium text-gray-500">
-                      {stat.title}
-                    </Text>
-                    <Title
-                      as="h4"
-                      className="mb-1 text-xl font-semibold text-gray-900"
-                    >
-                      {stat.metric}
-                      <span className="inline-block text-sm font-normal text-gray-500">
-                        &nbsp;of 100 GB
-                      </span>
-                    </Title>
-                  </div>
-                </div>
-              </MetricCard>
+                </MetricCard>
+              </Skeleton>
             );
           })}
         </div>

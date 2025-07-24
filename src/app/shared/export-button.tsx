@@ -45,7 +45,7 @@ export default function ExportButton({
           actionButton={{
             label: 'Exportieren',
             color: 'primary',
-            onClick: () => {
+            onClick: async () => {
               exportToCSV(data, header, fileName);
               closeModal();
             },

@@ -27,16 +27,18 @@ export default function Footer(props: {
         </Button>
 
         <ModalButton
-          title="FBearbeiten"
+          title="Bearbeiten"
           label="Bearbeiten"
-          customSize="1600px"
+          customSize="1900px"
           icon={<></>}
           view={
             <CreateUpdateInstructorView
               instructor={props.instructor as any}
               onClose={props.onClose}
+              className="max-w-[1900px]"
             />
           }
+          className="w-[90%]"
         />
       </div>
     </div>

@@ -13,8 +13,6 @@ import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import { StudentDetailsView } from '../../details';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import {
   CreateCreditTransactionType,
@@ -22,7 +20,6 @@ import {
   TCreditTransaction,
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { GiTakeMyMoney } from 'react-icons/gi';
-import { useTheme } from 'next-themes';
 import { parseISO } from 'date-fns';
 
 interface ViewProps {
@@ -32,9 +29,7 @@ interface ViewProps {
 }
 const PaymentView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
-  const { openModal, closeModal } = useCustomModal();
   const studentStore = useStudentStore();
-  const theme = useTheme();
   const transaction = props.credit_transaction;
 
   const defaultValues = {
@@ -82,14 +77,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         // Display success message
         toast.success('Gutschrift wurde erfolgreich bearbeitet');
         // Push to details view
-        closeModal();
-        openModal({
-          view: (
-            <StudentDetailsView student={students.data} onClose={closeModal} />
-          ),
-          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-          className: 'max-w-[1900px] dark:bg-gray-30',
-        });
+        props.closeModal && props.closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
@@ -116,14 +104,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         // Display success message
         toast.success('Konto wurde erfolgreich gutgeschrieben');
         // Push to details view
-        closeModal();
-        openModal({
-          view: (
-            <StudentDetailsView student={students.data} onClose={closeModal} />
-          ),
-          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-          className: 'max-w-[1900px] dark:bg-gray-30',
-        });
+        props.closeModal && props.closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
@@ -135,15 +116,6 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   const isDisabled = Boolean(
     methods.formState.isDirty && methods.formState.isValid
   );
-
-  const openStudent = () => {
-    closeModal();
-    openModal({
-      view: <StudentDetailsView student={props.student} onClose={closeModal} />,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      className: 'max-w-[1900px] dark:bg-gray-30',
-    });
-  };
 
   return (
     <FormProvider {...methods}>
@@ -193,7 +165,9 @@ const PaymentView: React.FC<ViewProps> = (props) => {
             <Button
               title="Abbrechen"
               variant="flat"
-              onClick={() => (props.closeModal ? openStudent() : safeBack())}
+              onClick={() =>
+                props.closeModal ? props.closeModal() : safeBack()
+              }
             >
               Abbrechen
             </Button>

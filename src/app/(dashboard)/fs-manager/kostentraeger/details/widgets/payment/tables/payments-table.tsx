@@ -102,8 +102,8 @@ export default function PaymentTable({
               isDisabled: deleteMutation.isLoading,
               label: 'Fortsetzen',
               color: 'danger',
-              onClick: () =>
-                deleteMutation.mutateAsync({
+              onClick: async () =>
+                await deleteMutation.mutateAsync({
                   transaction_id: transaction_id,
                   benefactor_id: benefactor_id,
                 }),

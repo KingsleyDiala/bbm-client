@@ -169,8 +169,8 @@ export default function LessonTable(props: LessonTableProps) {
               isDisabled: deleteMutation.isLoading,
               label: 'Fortsetzen',
               color: 'danger',
-              onClick: () =>
-                deleteMutation.mutateAsync({
+              onClick: async () =>
+                await deleteMutation.mutateAsync({
                   course_id: props.course_id,
                   lesson_id: props.lesson_id,
                 }),
@@ -225,8 +225,8 @@ export default function LessonTable(props: LessonTableProps) {
               isLoading: archiveMutation.isLoading,
               isDisabled: archiveMutation.isLoading,
               label: 'Fortsetzen',
-              onClick: () =>
-                archiveMutation.mutateAsync({
+              onClick: async () =>
+                await archiveMutation.mutateAsync({
                   course_id: props.course_id,
                   lesson_id: props.lesson_id,
                 }),
@@ -280,8 +280,8 @@ export default function LessonTable(props: LessonTableProps) {
               isLoading: restoreMutation.isLoading,
               isDisabled: restoreMutation.isLoading,
               label: 'Fortsetzen',
-              onClick: () =>
-                restoreMutation.mutateAsync({
+              onClick: async () =>
+                await restoreMutation.mutateAsync({
                   course_id: props.course_id,
                   lesson_id: props.lesson_id,
                 }),
@@ -335,8 +335,8 @@ export default function LessonTable(props: LessonTableProps) {
               isLoading: cancelMutation.isLoading,
               isDisabled: cancelMutation.isLoading,
               label: 'Fortsetzen',
-              onClick: () =>
-                cancelMutation.mutateAsync({
+              onClick: async () =>
+                await cancelMutation.mutateAsync({
                   course_id: props.course_id,
                   lesson_id: props.lesson_id,
                 }),

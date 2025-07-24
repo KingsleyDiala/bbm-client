@@ -26,8 +26,9 @@ import combineDateAndTime from '@/utils/combine-date-time';
 import { toast as sonner } from 'sonner';
 import { TStudent } from 'store/fs-manager/types';
 import useStudentStore from 'store/fs-manager/students';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // Form schema (assumed from validatorSchema.ts)
 export const appointmentDataSchema = SelectFieldsSchema;
@@ -59,8 +60,8 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const params = useParams();
   const testPlanStore = useTestPlanStore();
   const studentStore = useStudentStore();
-  const { openModal, closeModal } = useModal();
-  const refetchAppointments = useInvalidateQuery(['students']);
+  const { openModal, closeModal } = useStackedModal();
+  const refetchAppointments = useInvalidateQuery([QUERY_KEYS.STUDENTS]);
   const studentId = props.student ? props.student.id : params.id?.[0];
 
   const [stepIndex, setStepIndex] = React.useState(0);
@@ -184,21 +185,23 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
       student &&
       student.tests.some((test) => test.status === ExamStatus.SCHEDULED)
     ) {
-      openModal({
-        view: (
-          <AlertComponent
-            cancelButton={{
-              onClick: () => closeModal(),
-              label: 'schließen',
-              variant: 'solid',
-            }}
-            description={
-              'Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.'
-            }
-            title={'Ungelöste Prüfung'}
-          />
-        ),
-      });
+      openModal(
+        <AlertComponent
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: 'schließen',
+            variant: 'solid',
+          }}
+          description={
+            'Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.'
+          }
+          title={'Ungelöste Prüfung'}
+          className="dark:bg-30 p-0"
+        />,
+        {
+          className: 'dark:bg-gray-30',
+        }
+      );
     }
   }, [studentId, student, student?.tests]);
   // Navigation handlers
