@@ -24,7 +24,7 @@ import { TStudent } from 'store/fs-manager/types';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { isPast } from 'date-fns';
-import { StudentDetailsView } from '../../details';
+import StudentDetailsView from '../../details/student-details-view';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 
 interface ViewProps {
@@ -110,7 +110,10 @@ const DriveView: React.FC<ViewProps> = (props) => {
       // Push to details view
       modal.openModal({
         view: (
-          <StudentDetailsView onClose={modal.closeModal} student={students.data} />
+          <StudentDetailsView
+            onClose={modal.closeModal}
+            student={students.data}
+          />
         ),
         size: '5xl',
         className: 'max-w-[1900px] dark:bg-gray-30',

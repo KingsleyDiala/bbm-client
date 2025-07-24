@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import NewRecord from '../new-entry/button';
+import dynamic from 'next/dynamic';
+const NewRecord = dynamic(() => import('../new-entry/button'), { ssr: false });
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';

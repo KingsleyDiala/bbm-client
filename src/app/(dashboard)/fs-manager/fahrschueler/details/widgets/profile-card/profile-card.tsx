@@ -1,4 +1,10 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import dynamic from 'next/dynamic';
+// Dynamically import CreateStudentFormView for performance
+const CreateStudentFormView = dynamic(
+  () => import('../../../create-edit/components/container'),
+  { ssr: false }
+);
 import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
@@ -6,13 +12,13 @@ import { Button } from '@/components/ui/button';
 import type { TStudent } from 'store/fs-manager/types';
 import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
-import CreateStudentFormView from '../../../create-edit/components/container';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   const { openModal, closeModal } = useStackedModal();
 
-  const handleUpdateStudent = () => {
+  // Memoized modal opener for performance
+  const handleUpdateStudent = useCallback(() => {
     openModal(
       <CreateStudentFormView onClose={closeModal} student={student} />,
       {
@@ -21,7 +27,8 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
         isDismissible: false,
       }
     );
-  };
+  }, [openModal, closeModal, student]);
+
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       {student?.image?.url ? (

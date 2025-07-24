@@ -13,16 +13,10 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { IoArchiveOutline } from 'react-icons/io5';
 import { BsTrash3 } from 'react-icons/bs';
-import ActionConfirmationBody from '@/app/shared/action-confirmation-body';
-import ActionConfirmationFooter from '@/app/shared/action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
-import { StudentDetailsView } from './details';
 import { useQuery } from 'react-query';
-import CreateStudentFormView from './create-edit/components/container';
-import NewStudentEntryView from './details/new-entry/view';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -33,6 +27,27 @@ const FilterElement = dynamic(
   { ssr: false }
 );
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+  ssr: false,
+});
+const CreateStudentFormView = dynamic(
+  () => import('./create-edit/components/container'),
+  { ssr: false }
+);
+const ActionConfirmationBody = dynamic(
+  () => import('@/app/shared/action-confirmation-body'),
+  { ssr: false }
+);
+const ActionConfirmationFooter = dynamic(
+  () => import('@/app/shared/action-confirmation-footer'),
+  { ssr: false }
+);
+const StudentDetailsView = dynamic(
+  () => import('./details/student-details-view'),
+  {
+    ssr: false,
+  }
+);
+const NewStudentEntryView = dynamic(() => import('./details/new-entry/view'), {
   ssr: false,
 });
 
@@ -119,8 +134,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const [pageSize, setPageSize] = useState<number>(15);
 
   const [_, copyToClipboard] = useCopyToClipboard();
-  const { openModal, closeModal } = useCustomModal();
-  const stackedModal = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
 
   // Filter function
   const applyFilters = (
@@ -361,132 +375,143 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     toast.success('ID kopiert');
   };
 
-  const handleConfirmArchive = (id: string) => {
-    if (id) {
-      openModal({
-        size: 'lg',
-        backdrop: 'opaque',
-        view: (
+  const handleConfirmArchive = useCallback(
+    (id: string) => {
+      if (id) {
+        openModal(
           <ActionConfirmationBody
             heading="Schüler archiveiern"
             description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-              Der Schüler mit der ID ${id} wird archiviert.`}
+          Der Schüler mit der ID ${id} wird archiviert.`}
             icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
             className="bg-warning-50 bg-opacity-50 p-5"
-          />
-        ),
-        isDismissible: true,
-        isOpen: true,
-        header: <></>,
-        footer: (
-          <ActionConfirmationFooter
-            acceptTitle="Archivieren"
-            rejectTitle="Abbrechen"
-            onAccept={() => onArchiveItem(id)}
-            onReject={() => closeModal()}
-            color="warning"
-          />
-        ),
-      });
-    }
-  };
+          />,
+          {
+            size: 'lg',
+            backdrop: 'opaque',
+            isDismissible: true,
+            isOpen: true,
+            header: <></>,
+            footer: (
+              <ActionConfirmationFooter
+                acceptTitle="Archivieren"
+                rejectTitle="Abbrechen"
+                onAccept={() => onArchiveItem(id)}
+                onReject={() => closeModal()}
+                color="warning"
+              />
+            ),
+          }
+        );
+      }
+    },
+    [openModal, closeModal, onArchiveItem]
+  );
 
-  const handleConfirmRestore = (id: string) => {
-    if (id) {
-      openModal({
-        size: 'lg',
-        backdrop: 'opaque',
-        view: (
+  const handleConfirmRestore = useCallback(
+    (id: string) => {
+      if (id) {
+        openModal(
           <ActionConfirmationBody
             heading="Schüler wiederherstellen"
             description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-              Der Schüler mit der ID ${id} wird wiederhergestellt.`}
+          Der Schüler mit der ID ${id} wird wiederhergestellt.`}
             icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
             className="bg-warning-50 bg-opacity-50 p-5"
-          />
-        ),
-        isDismissible: true,
-        isOpen: true,
-        header: <></>,
-        footer: (
-          <ActionConfirmationFooter
-            acceptTitle="Wiederherstellen"
-            rejectTitle="Abbrechen"
-            onAccept={() => onRestoreItem(id)}
-            onReject={() => closeModal()}
-            color="warning"
-          />
-        ),
-      });
-    }
-  };
+          />,
+          {
+            size: 'lg',
+            backdrop: 'opaque',
+            isDismissible: true,
+            isOpen: true,
+            header: <></>,
+            footer: (
+              <ActionConfirmationFooter
+                acceptTitle="Wiederherstellen"
+                rejectTitle="Abbrechen"
+                onAccept={() => onRestoreItem(id)}
+                onReject={() => closeModal()}
+                color="warning"
+              />
+            ),
+          }
+        );
+      }
+    },
+    [openModal, closeModal, onRestoreItem]
+  );
 
-  const handleConfirmDelete = (id: string) => {
-    if (id) {
-      openModal({
-        size: 'lg',
-        backdrop: 'opaque',
-        view: (
+  const handleConfirmDelete = useCallback(
+    (id: string) => {
+      if (id) {
+        openModal(
           <ActionConfirmationBody
             heading="Schüler löschen"
             description={`Diese Aktion kann nicht rückgängig
-              gemacht werden. Der Schüler mit der ID
-              ${id}
-              wird dauerhaft gelöscht.`}
+          gemacht werden. Der Schüler mit der ID
+          ${id}
+          wird dauerhaft gelöscht.`}
             className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
             icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
-          />
-        ),
-        isDismissible: true,
-        isOpen: true,
-        header: <></>,
-        footer: (
-          <ActionConfirmationFooter
-            acceptTitle="Löschen"
-            rejectTitle="Abbrechen"
-            onAccept={() => onDeleteItem(id)}
-            onReject={() => closeModal()}
-            color="danger"
-          />
-        ),
-      });
-    }
-  };
+          />,
+          {
+            size: 'lg',
+            backdrop: 'opaque',
+            isDismissible: true,
+            isOpen: true,
+            header: <></>,
+            footer: (
+              <ActionConfirmationFooter
+                acceptTitle="Löschen"
+                rejectTitle="Abbrechen"
+                onAccept={() => onDeleteItem(id)}
+                onReject={() => closeModal()}
+                color="danger"
+              />
+            ),
+          }
+        );
+      }
+    },
+    [openModal, closeModal, onDeleteItem]
+  );
 
-  const onViewStudent = (student: TStudent) => {
-    stackedModal.openModal(
-      <StudentDetailsView
-        onClose={stackedModal.closeModal}
-        student={student}
-      />,
-      {
+  const onViewStudent = useCallback(
+    (student: TStudent) => {
+      openModal(<StudentDetailsView onClose={closeModal} student={student} />, {
         size: '5xl',
         className: 'max-w-[1900px] dark:bg-gray-30',
         isDismissible: false,
-      }
-    );
-  };
+      });
+    },
+    [openModal, closeModal]
+  );
 
-  const onUpdateStudent = (student: TStudent) => {
-    openModal({
-      view: <CreateStudentFormView onClose={closeModal} student={student} />,
-      size: '5xl',
-      className: 'max-w-[1710px]',
-      isDismissible: false,
-    });
-  };
+  const onUpdateStudent = useCallback(
+    (student: TStudent) => {
+      openModal(
+        <CreateStudentFormView onClose={closeModal} student={student} />,
+        {
+          size: '5xl',
+          className: 'max-w-[1710px]',
+          isDismissible: false,
+        }
+      );
+    },
+    [openModal, closeModal]
+  );
 
-  const onNewEntry = (student: TStudent) => {
-    stackedModal.openModal(
-      <NewStudentEntryView
-        closeModal={stackedModal.closeModal}
-        student={student}
-      />,
-      {
-        customSize: '700px',
-      }
-    );
-  };
+  const onNewEntry = useCallback(
+    (student: TStudent) => {
+      openModal(
+        <NewStudentEntryView closeModal={closeModal} student={student} />,
+        {
+          customSize: '700px',
+        }
+      );
+    },
+    [openModal, closeModal]
+  );
 
   const columns = React.useMemo(
     () =>

@@ -2,9 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
-import CreateStudentBody from './body';
-import StudentCreateFooter from './footer';
-import StudentCreateHeader from './header';
+import dynamic from 'next/dynamic';
 import {
   studentFormSchema,
   CreateStudentInput,
@@ -39,15 +37,25 @@ import { isEmpty } from 'lodash';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { TStudent } from 'store/fs-manager/types';
 import { StudentCreateInput } from '@/data/api/helper/fahrschule/students-data';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import { StudentDetailsView } from '../../details';
-import { cleanObject } from '@/utils/clean-object';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { isAxiosError } from 'axios';
-import { useModal } from '@/app/shared/modal-views/use-modal';
-import AlertComponent from '@/components/alert';
-import { useTheme } from 'next-themes';
+import { cleanObject } from '@/utils/clean-object';
 import { QUERY_KEYS } from '@/config/query-config';
 import benefactorApi from '@/data/api/fs-manager/benefactors-api';
+
+// Dynamically import heavy subcomponents
+const StudentCreateHeader = dynamic(() => import('./header'), { ssr: false });
+const CreateStudentBody = dynamic(() => import('./body'), { ssr: false });
+const StudentCreateFooter = dynamic(() => import('./footer'), { ssr: false });
+const StudentDetailsView = dynamic(
+  () => import('../../details/student-details-view'),
+  {
+    ssr: false,
+  }
+);
+const AlertComponent = dynamic(() => import('@/components/alert'), {
+  ssr: false,
+});
 
 // View component Props
 interface IView {
@@ -60,10 +68,8 @@ interface IView {
 const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
-  const { openModal, closeModal } = useCustomModal();
-  const { openModal: dialogModal, closeModal: closeDialogModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const pathname = usePathname();
-  const theme = useTheme();
 
   // Instantiate sores
   const studentStore = useStudentStore();
@@ -123,19 +129,17 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
       } catch (error) {
         if (isAxiosError(error)) {
           if (error.status === 404) {
-            dialogModal({
-              view: (
-                <AlertComponent
-                  title="Nicht gefunden!"
-                  description={error.response?.data.message ?? ''}
-                  cancelButton={{
-                    label: 'Schließen',
-                    onClick: () => closeDialogModal(),
-                    variant: 'solid',
-                  }}
-                />
-              ),
-            });
+            openModal(
+              <AlertComponent
+                title="Nicht gefunden!"
+                description={error.response?.data.message ?? ''}
+                cancelButton={{
+                  label: 'Schließen',
+                  onClick: closeModal,
+                  variant: 'solid',
+                }}
+              />
+            );
           } else {
             sonner.error('Konflikt in der Datenbank', {
               description: error.response?.data.message,
@@ -172,18 +176,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         if (pathname === routes.fsManager.fahrschueler.create) {
           router.push(routes.fsManager.fahrschueler.details(response.data.id));
         } else {
-          openModal({
-            view: (
-              <StudentDetailsView
-                student={response.data}
-                onClose={closeModal}
-              />
-            ),
-            size: '5xl',
-            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-            className: 'max-w-[1900px] dark:bg-gray-30',
-            isDismissible: false,
-          });
+          openStudentDetailsModal(response.data);
         }
       } catch (error) {
         if (isAxiosError(error)) {
@@ -287,6 +280,22 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
     isEmpty(benefactorStore.benefactors) && refreshBenefactor();
     setLoading(false);
   }, []);
+
+  // Memoize modal openers for performance
+  const openStudentDetailsModal = React.useCallback(
+    (studentData: TStudent) => {
+      openModal(
+        <StudentDetailsView student={studentData} onClose={closeModal} />,
+        {
+          size: '5xl',
+          backdrop: 'opaque',
+          className: 'max-w-[1900px] dark:bg-gray-30',
+          isDismissible: false,
+        }
+      );
+    },
+    [openModal, closeModal]
+  );
 
   return (
     <>
