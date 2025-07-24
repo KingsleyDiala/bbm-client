@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import { useModalStack } from './modal-stack-context';
 import {
   Modal,
@@ -10,6 +10,37 @@ import {
   ModalFooter,
 } from '@heroui/react';
 import cn from '@/utils/class-names';
+
+// Memoized modal content for performance
+const MemoModalContent = memo(function MemoModalContent({
+  header,
+  footer,
+  noPadding,
+  view,
+}: {
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  noPadding?: boolean;
+  view: React.ReactNode;
+}) {
+  return header || footer ? (
+    <ModalContent
+      className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
+      style={{ willChange: 'transform, opacity, filter' }}
+    >
+      {header && <ModalHeader>{header}</ModalHeader>}
+      <ModalBody>{view}</ModalBody>
+      {footer && <ModalFooter>{footer}</ModalFooter>}
+    </ModalContent>
+  ) : (
+    <ModalContent
+      className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
+      style={{ willChange: 'transform, opacity, filter' }}
+    >
+      {view}
+    </ModalContent>
+  );
+});
 
 export default function ModalStackContainer() {
   const { stack, popModal } = useModalStack();
@@ -49,7 +80,7 @@ export default function ModalStackContainer() {
                 : false
             }
             className={cn(
-              `z-[${zIndex}] 'border-1 dark:bg-gray-30' p-0 dark:border-gray-200`,
+              `z-[${zIndex}] 'border-1 dark:bg-gray-50' p-0 dark:border-gray-200`,
               className
             )}
             hideCloseButton={!isTop}
@@ -91,21 +122,12 @@ export default function ModalStackContainer() {
               exit: 'exit',
             }}
           >
-            {header || footer ? (
-              <ModalContent
-                className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
-              >
-                {header && <ModalHeader>{header}</ModalHeader>}
-                <ModalBody>{view}</ModalBody>
-                {footer && <ModalFooter>{footer}</ModalFooter>}
-              </ModalContent>
-            ) : (
-              <ModalContent
-                className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
-              >
-                {view}
-              </ModalContent>
-            )}
+            <MemoModalContent
+              header={header}
+              footer={footer}
+              noPadding={noPadding}
+              view={view}
+            />
           </Modal>
         );
       })}
