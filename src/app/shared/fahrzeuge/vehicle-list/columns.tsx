@@ -4,14 +4,16 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
-import AvatarCard from '@/components/ui/avatar-card';
-import ActionPopover from '@/app/shared/delete-popover';
 import { IoCarSport } from 'react-icons/io5';
 import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { Checkbox } from '@/components/ui/checkbox';
+import AvatarCard from '@/components/ui/avatar-card';
+import ActionPopover from '@/app/shared/delete-popover';
+
+// Dynamically import heavy subcomponents for performance
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -93,6 +95,7 @@ type Columns = {
   onUpdate: (vehicle: TVehicle) => void;
 };
 
+// getColumns must be a plain function, not a hook!
 export const getColumns = ({
   data,
   checkedItems,

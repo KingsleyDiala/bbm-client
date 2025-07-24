@@ -3,14 +3,25 @@ import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useAddQuery } from '@/hooks/use-add-query';
-import React from 'react';
-import DriveView from '../../new-entries/drive';
+import React, { useCallback } from 'react';
+import dynamic from 'next/dynamic';
+
+// Dynamically import heavy entry view components
+const DriveView = dynamic(() => import('../../new-entries/drive'), {
+  ssr: false,
+});
+const ExamView = dynamic(() => import('../../new-entries/exams'), {
+  ssr: false,
+});
+const AddToTheoryClassView = dynamic(
+  () => import('../../new-entries/theory-class'),
+  { ssr: false }
+);
+const PaymentView = dynamic(() => import('../../new-entries/payment'), {
+  ssr: false,
+});
 import { TStudent } from 'store/fs-manager/types';
-import ExamView from '../../new-entries/exams';
-import AddToTheoryClassView from '../../new-entries/theory-class';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
-import PaymentView from '../../new-entries/payment';
-import { useTheme } from 'next-themes';
 
 interface ViewProps {
   student?: TStudent;
@@ -18,51 +29,49 @@ interface ViewProps {
 }
 
 const NewStudentEntryView: React.FC<ViewProps> = (props) => {
-  React.useEffect(() => {}, []);
   const safeBack = useSafeBack();
   const { addQuery } = useAddQuery();
   const { openModal, closeModal } = useCustomModal();
-  const theme = useTheme();
 
-  const openDrive = () => {
+  // Memoized modal openers for performance
+  const openDrive = useCallback(() => {
     closeModal();
     openModal({
       view: <DriveView student={props.student} closeModal={closeModal} />,
       className: 'max-w-[1000px] dark:bg-gray-50',
       noPadding: true,
     });
-  };
+  }, [closeModal, openModal, props.student]);
 
-  const openExam = () => {
+  const openExam = useCallback(() => {
     closeModal();
     openModal({
       view: <ExamView student={props.student} closeModal={closeModal} />,
       className: 'max-w-[900px] dark:bg-gray-50',
       noPadding: true,
     });
-  };
+  }, [closeModal, openModal, props.student]);
 
-  const openTheoryClasses = () => {
+  const openTheoryClasses = useCallback(() => {
     closeModal();
     props.closeModal ? props.closeModal() : safeBack();
     openModal({
       view: (
         <AddToTheoryClassView student={props.student} closeModal={closeModal} />
       ),
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       className: 'max-w-[1300px] dark:bg-gray-50',
     });
-  };
+  }, [closeModal, openModal, props.closeModal, props.student, safeBack]);
 
-  const openPayment = () => {
+  const openPayment = useCallback(() => {
     closeModal();
     openModal({
       view: <PaymentView student={props.student} closeModal={closeModal} />,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       className: 'max-w-[800px] dark:bg-gray-50',
     });
-  };
+  }, [closeModal, openModal, props.student]);
 
+  // Button definitions for entry types
   const buttons: { name: string; callback: () => void }[] = [
     {
       name: 'Prüfung',

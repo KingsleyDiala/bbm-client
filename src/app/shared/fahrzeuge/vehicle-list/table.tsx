@@ -4,17 +4,18 @@ import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import ControlledTable from '@/components/controlled-table';
-import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
+import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
 
+// Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
   () => import('@/app/shared/fahrzeuge/vehicle-list/filter-element'),
   { ssr: false }
@@ -45,7 +46,7 @@ const filterState: IFilterState = {
 export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useVehicleStore();
-  const { closeModal, openModal } = useCustomModal();
+  const { closeModal, openModal } = useStackedModal();
 
   // Filter function
   const applyFilters = (
@@ -207,10 +208,12 @@ export default function VehiclesTable() {
 
   const onUpdate = React.useCallback(
     (vehicle: TVehicle) => {
-      openModal({
-        view: <VehicleContainerView onClose={closeModal} vehicle={vehicle} />,
-        size: '4xl',
-      });
+      openModal(
+        <VehicleContainerView onClose={closeModal} vehicle={vehicle} />,
+        {
+          size: '4xl',
+        }
+      );
     },
     [store.vehicles]
   );

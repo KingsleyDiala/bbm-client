@@ -1,17 +1,34 @@
 import React, { useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import SimpleBar from '@/components/ui/simplebar';
-import PersonalInformation from '../widgets/personal-information/personal-information';
-import Training from '../widgets/training/training';
-import ProfileCard from '../widgets/profile-card/profile-card';
-import Appointment from '../widgets/appointment/appointment';
-import Balance from '../widgets/balance/balance';
-import Payments from '../widgets/payment/index';
-import Exams from '../widgets/exams/exams';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
 import ApiError from '@/components/ui/api-error';
+
+const PersonalInformation = dynamic(
+  () => import('../widgets/personal-information/personal-information'),
+  { ssr: false }
+);
+const Training = dynamic(() => import('../widgets/training/training'), {
+  ssr: false,
+});
+const ProfileCard = dynamic(
+  () => import('../widgets/profile-card/profile-card'),
+  { ssr: false }
+);
+const Appointment = dynamic(
+  () => import('../widgets/appointment/appointment'),
+  { ssr: false }
+);
+const Balance = dynamic(() => import('../widgets/balance/balance'), {
+  ssr: false,
+});
+const Payments = dynamic(() => import('../widgets/payment/index'), {
+  ssr: false,
+});
+const Exams = dynamic(() => import('../widgets/exams/exams'), { ssr: false });
 
 const StudentDetailsBody = (props: {
   student?: TStudent;

@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
@@ -10,7 +10,7 @@ import { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 const CreateInstructorModal: React.FC = () => {
-  const { openModal } = useCustomModal();
+  const { openModal } = useStackedModal();
   const [shouldOpenRegisterForm, setShouldOpenRegisterForm] = useState(false);
   const [shouldOpenEditForm, setShouldOpenEditForm] = useState(false);
   const [id, setId] = useState<string>('');
@@ -31,20 +31,20 @@ const CreateInstructorModal: React.FC = () => {
     const instructors = await instructorApi.getAll();
     instructorStore.setInstructor(instructors.data);
     // Open the modal with the instructor data
-    openModal({
-      view: (
-        <View
-          instructor={
-            instructorStore?.getInstructor(id) as TInstructor & {
-              vehicles: TVehicle[];
-            }
+    openModal(
+      <View
+        instructor={
+          instructorStore?.getInstructor(id) as TInstructor & {
+            vehicles: TVehicle[];
           }
-        />
-      ),
-      size: '5xl',
-      className: 'max-w-[1900px]',
-      isDismissible: false,
-    });
+        }
+      />,
+      {
+        size: '5xl',
+        className: 'max-w-[1900px]',
+        isDismissible: false,
+      }
+    );
   }
 
   // Check if the user is on the Update page and set the id
@@ -71,28 +71,27 @@ const CreateInstructorModal: React.FC = () => {
 
   useEffect(() => {
     if (shouldOpenRegisterForm) {
-      openModal({
-        view: <View />,
+      openModal(<View />, {
         size: '5xl',
         className: 'max-w-[1900px]',
         isDismissible: false,
       });
     } else if (shouldOpenEditForm) {
       if (instructorStore.instructors) {
-        openModal({
-          view: (
-            <View
-              instructor={
-                instructorStore?.getInstructor(id) as TInstructor & {
-                  vehicles: TVehicle[];
-                }
+        openModal(
+          <View
+            instructor={
+              instructorStore?.getInstructor(id) as TInstructor & {
+                vehicles: TVehicle[];
               }
-            />
-          ),
-          size: '5xl',
-          className: 'max-w-[1900px]',
-          isDismissible: false,
-        });
+            }
+          />,
+          {
+            size: '5xl',
+            className: 'max-w-[1900px]',
+            isDismissible: false,
+          }
+        );
       } else {
         fetchInstructor();
       }
