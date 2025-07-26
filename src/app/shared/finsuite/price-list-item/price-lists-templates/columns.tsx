@@ -7,12 +7,11 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import ActionPopover from '@/app/shared/delete-popover';
-import { MdPriceChange } from 'react-icons/md';
+import { MdPriceChange, MdSettingsBackupRestore } from 'react-icons/md';
 import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import AvatarCard from '@/components/ui/avatar-card';
 import { LiaStarSolid } from 'react-icons/lia';
-import { PiPlus } from 'react-icons/pi';
+import { PiArchiveBoxLight, PiPlus } from 'react-icons/pi';
 
 type Columns = {
   data: any[];
@@ -248,22 +247,31 @@ export const getColumns = ({
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <ActionPopover
-          title={
+        <Tooltip
+          size="sm"
+          content={() =>
             row.archived_at
               ? `Preisliste wiederherstellen`
               : `Preisliste archivieren`
           }
-          description={
-            row.archived_at
-              ? 'Diese Preisliste wird zusammen mit allen zugehörigen Artikeln wiederhergestellt.'
-              : 'Diese Preisliste wird zusammen mit allen zugehörigen Artikeln archiviert. Möchtest du trotzdem fortfahren?'
-          }
-          onClick={() =>
-            row.archived_at ? onRestore(row.id) : onArchive(row.id)
-          }
-          variant={row.archived_at ? 'restore' : 'archive'}
-        />
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() =>
+              row.archived_at ? onRestore(row.id) : onArchive(row.id)
+            }
+            disabled={!!row.archived_at}
+            size="sm"
+            variant="outline"
+          >
+            {row.archived_at ? (
+              <MdSettingsBackupRestore className="h-4 w-4" />
+            ) : (
+              <PiArchiveBoxLight className="h-4 w-4" />
+            )}
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

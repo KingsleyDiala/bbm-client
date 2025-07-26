@@ -13,20 +13,20 @@ import usePriceListStore, {
   TPriceList,
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
-import { useCustomModal as useModal } from '../../../modal-views/use-custom-modal';
 import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
 import { useQuery, useQueryClient } from 'react-query';
-import { useTheme } from 'next-themes';
 import PriceListFormModalView from '../../modal/price-lists/create-edit-price-list';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 const PriceListTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
-  const theme = useTheme();
+  const showConfirmationModal = useConfirmationModal();
 
   // Fetch priceList
   const priceListsQuery = useQuery(
@@ -46,50 +46,61 @@ const PriceListTable = ({ className }: { className?: string }) => {
   });
 
   const onArchive = useCallback(async (id: string) => {
-    try {
-      const response = await priceListApi.update(id, {
-        archived_at: new Date(),
-      });
-      queryClient.invalidateQueries(['price-list-items']);
-      store.updatePriceList(response.data);
-      toast.success('Preislist archiviert');
-    } catch (error) {
-      toast.error('Fehler beim Löschen der Prüfung');
-      console.error(error);
-    }
+    showConfirmationModal({
+      title: 'Archivieren',
+      description: 'Möchtest du diese Preisliste wirklich archivieren?',
+      confirmLabel: 'Archivieren',
+      confirmColor: 'warning',
+      onConfirm: async () => {
+        try {
+          const response = await priceListApi.update(id, {
+            archived_at: new Date(),
+          });
+          queryClient.invalidateQueries(['price-list-items']);
+          store.updatePriceList(response.data);
+          toast.success('Preisliste archiviert');
+        } catch (error) {
+          toast.error('Fehler beim Archivieren der Preisliste');
+        }
+      },
+    });
   }, []);
 
   const onEditItem = (item: TPriceList) => {
-    openModal({
-      view: <PriceListFormModalView priceList={item} onClose={closeModal} />,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-    });
+    openModal(<PriceListFormModalView priceList={item} onClose={closeModal} />);
   };
 
   const onRestore = useCallback(async (id: string) => {
-    try {
-      const response = await priceListApi.update(id, {
-        archived_at: null,
-      });
-      queryClient.invalidateQueries(['price-list-items']);
-      store.updatePriceList(response.data);
-      toast.success('Preislist wiederhergestellt');
-    } catch (error) {
-      toast.error('Fehler beim Löschen der Prüfung');
-    }
+    showConfirmationModal({
+      title: 'Wiederherstellen',
+      description: 'Möchtest du diese Preisliste wirklich wiederherstellen?',
+      confirmLabel: 'Wiederherstellen',
+      confirmColor: 'primary',
+      onConfirm: async () => {
+        try {
+          const response = await priceListApi.update(id, {
+            archived_at: null,
+          });
+          queryClient.invalidateQueries(['price-list-items']);
+          store.updatePriceList(response.data);
+          toast.success('Preisliste wiederhergestellt');
+        } catch (error) {
+          toast.error('Fehler beim Wiederherstellen der Preisliste');
+        }
+      },
+    });
   }, []);
 
   const onAddItem = (id: string) => {
-    openModal({
-      view: (
-        <PriceListItemFormModalView
-          priceListId={id}
-          onClose={() => closeModal()}
-        />
-      ),
-      size: '3xl',
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-    });
+    openModal(
+      <PriceListItemFormModalView
+        priceListId={id}
+        onClose={() => closeModal()}
+      />,
+      {
+        size: '3xl',
+      }
+    );
   };
 
   const applyFilters = (

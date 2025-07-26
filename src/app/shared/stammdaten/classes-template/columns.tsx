@@ -7,7 +7,6 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import ActionPopover from '@/app/shared/delete-popover';
 import {
   PiMotorcycleLight,
   PiPoliceCarDuotone,
@@ -20,6 +19,7 @@ import { GiSailboat, GiCarWheel } from 'react-icons/gi';
 import { TbDrone } from 'react-icons/tb';
 import { TbCertificate } from 'react-icons/tb';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import TrashIcon from '@/components/icons/trash';
 
 const statusColors = {
   false: '',
@@ -220,15 +220,26 @@ export const getColumns = ({
             onClick={() => onEditItem(row)}
             size="sm"
             variant="outline"
+            className="hover:!border-primary hover:!text-primary"
           >
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <ActionPopover
-          title={`Klasse löschen`}
-          description={`Bist du sicher, dass du diese Klasse löschen willst?`}
-          onClick={() => onDeleteItem(row.id)}
-        />
+        <Tooltip
+          size="sm"
+          content={() => 'Löschen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDeleteItem(row.id)}
+            size="sm"
+            variant="outline"
+            className="hover:!border-primary hover:!text-primary"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

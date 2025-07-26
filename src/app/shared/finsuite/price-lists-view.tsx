@@ -3,7 +3,6 @@
 import PriceListItemTable from './price-list-item/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
-import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
@@ -15,8 +14,8 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import PriceListTable from './price-list-item/price-lists-templates/table';
 import ExportButton from '../export-button';
-import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 
 const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/create-edit-price-list')
@@ -27,7 +26,7 @@ const PriceListItemFormModalView = dynamic(
 );
 
 export default function PriceListsView() {
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -38,7 +37,6 @@ export default function PriceListsView() {
   const store = usePriceListStore();
   const params = useParams();
   const pathname = usePathname();
-  const theme = useTheme();
 
   const isLoading = store.isLoading;
   const error = store.error;
@@ -66,25 +64,16 @@ export default function PriceListsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({
-        view: <PriceListFormModalView />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      });
+      openModal(<PriceListFormModalView />);
     }
     if (shouldOpenEditModal) {
-      openModal({
-        view: <PriceListFormModalView priceList={priceList} />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      });
+      openModal(<PriceListFormModalView priceList={priceList} />);
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 
   useEffect(() => {
     if (openEditItemModal) {
-      openModal({
-        view: <PriceListItemFormModalView onClose={setOpenEditItemModal} />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      });
+      openModal(<PriceListItemFormModalView onClose={setOpenEditItemModal} />);
     } else closeModal();
   }, [openEditItemModal]);
 

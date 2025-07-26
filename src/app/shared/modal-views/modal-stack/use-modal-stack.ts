@@ -12,7 +12,7 @@ const defaultModalOptions = (theme: string | undefined): ModalStackOptions => ({
   radius: 'lg',
   shouldBlockScroll: true,
   isKeyboardDismissDisabled: true,
-  placement: 'auto',
+  placement: 'bottom-center',
   shadow: 'lg',
   className: '',
   scrollBehavior: 'normal',

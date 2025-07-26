@@ -9,13 +9,13 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import ActionPopover from '@/app/shared/delete-popover';
-import { MdOutlineClass } from 'react-icons/md';
+import { MdOutlineClass, MdSettingsBackupRestore } from 'react-icons/md';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
-import { PiInfo } from 'react-icons/pi';
+import { PiArchiveBoxLight } from 'react-icons/pi';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
+import TrashIcon from '@/components/icons/trash';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -295,7 +295,7 @@ export const getColumns = ({
     title: <></>,
     dataIndex: 'action',
     key: 'action',
-    width: 190,
+    width: 140,
     fixed: 'right',
     render: (_: string, row: TTrainingCourse) => (
       <div className="flex items-center justify-end gap-3 pe-3">
@@ -319,43 +319,49 @@ export const getColumns = ({
         )}
         <Tooltip
           size="sm"
-          content={() => 'Kurs Info'}
+          content={() =>
+            !row.archived_at
+              ? `Prüfung archivieren`
+              : `Prüfung wiederherstellen`
+          }
           placement="top"
           color="invert"
         >
           <ActionIcon
+            onClick={
+              !row.archived_at
+                ? () => onArchiveItem(row.id)
+                : () => onRestoreItem(row.id)
+            }
             tag="span"
             size="sm"
             variant="outline"
-            className="hover:!border-gray-900 hover:text-gray-700"
-            onClick={() => onCourseInfo(row.lessons, row)}
+            className="cursor-pointer hover:!border-warning hover:text-warning "
           >
-            <PiInfo className="h-4 w-4" />
+            {row.archived_at ? (
+              <MdSettingsBackupRestore className="h-4 w-4" />
+            ) : (
+              <PiArchiveBoxLight className="h-4 w-4" />
+            )}
           </ActionIcon>
         </Tooltip>
-        <ActionPopover
-          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={
-            row.status === 'Archiviert'
-              ? `Kurs wiederherstellen`
-              : `Kurs archivieren`
-          }
-          description={
-            row.status === 'Archiviert'
-              ? `Dieser Kurs ${row.id} wird wiederhergestellt.`
-              : `Dieser Kurs ${row.id} wird archiviert.`
-          }
-          onClick={
-            row.status === 'Archiviert'
-              ? () => onRestoreItem(row.id)
-              : () => onArchiveItem(row.id)
-          }
-        />
-        <ActionPopover
-          title={`Kurs löschen`}
-          description={`Dieser Kurs ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
-          onClick={() => onDeleteItem(row.id)}
-        />
+
+        <Tooltip
+          size="sm"
+          content={() => `Prüfung löschen`}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDeleteItem(row.id)}
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer hover:!border-danger hover:text-danger"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

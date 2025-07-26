@@ -3,7 +3,6 @@
 import TuvTable from './tuv-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
-import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { usePathname, useParams } from 'next/navigation';
@@ -11,16 +10,16 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import { useQuery } from 'react-query';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
-import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 
 const CreateUpdateTuvModalView = dynamic(
   () => import('./modal/tuvs/create-update-tuv')
 );
 
 export default function TuvView() {
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -29,7 +28,6 @@ export default function TuvView() {
   const store = useTuvStore();
   const params = useParams();
   const pathname = usePathname();
-  const theme = useTheme();
 
   // Fetch TUV branches
   const tuvs = useQuery(QUERY_KEYS.TUVS, tuvApi.getAll, {
@@ -63,18 +61,14 @@ export default function TuvView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({
-        view: <CreateUpdateTuvModalView />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      openModal(<CreateUpdateTuvModalView />, {
         size: '2xl',
       });
     }
     if (shouldOpenEditModal) {
       const tuv = store.getTuv(id);
       if (tuv) {
-        openModal({
-          view: <CreateUpdateTuvModalView tuv={tuv} />,
-          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        openModal(<CreateUpdateTuvModalView tuv={tuv} />, {
           size: '2xl',
         });
       }
@@ -93,7 +87,7 @@ export default function TuvView() {
           <ModalButton
             title="Tüv anlegen"
             label="Tüv anlegen"
-            modalClassName="dark:bg-gray-30 max-w-[600px]"
+            modalClassName="max-w-[700px]"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
             view={<CreateUpdateTuvModalView onClose={closeModal} />}

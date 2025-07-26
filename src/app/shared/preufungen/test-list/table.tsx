@@ -11,17 +11,16 @@ import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import toast from 'react-hot-toast';
 import { TTestPlan as TTestsPlan } from 'store/fs-manager/test-store';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
-import { useRouter } from 'next/navigation';
-import { routes } from '@/config/routes';
 import axios from 'axios';
 import { isArray } from 'lodash';
 import { getLocalTimeZone } from '@internationalized/date';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import ExamPlannerContainerView from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -52,7 +51,6 @@ const filterState: IFilterState = {
 export default function TestsPlansTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
-  const route = useRouter();
 
   // Fetch testPlans
   const apiRequest = useQuery(QUERY_KEYS.TEST_PLANS, testsPlanApi.getAll, {
@@ -149,7 +147,8 @@ export default function TestsPlansTable() {
     handleReset,
   } = useTable(store.tests, pageSize, applyFilters, filterState);
 
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
+  const confirmationModal = useConfirmationModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -163,9 +162,9 @@ export default function TestsPlansTable() {
       store.removeTest(id);
       handleDelete(id);
       toast.success('Prüfung gelöscht');
+      closeModal();
     } catch (error) {
       toast.error('Fehler beim Löschen der Prüfung');
-      console.error(error);
     }
   }, []);
 
@@ -179,6 +178,7 @@ export default function TestsPlansTable() {
         handleDelete(id);
       }
       toast.success('Prüfung erfolgreich archiviert');
+      closeModal();
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (isArray(error.response?.data)) {
@@ -190,7 +190,6 @@ export default function TestsPlansTable() {
             );
           });
         }
-        console.log(error);
       } else toast.error('Fehler beim Wiederherstellen der Prüfung');
     }
   }, []);
@@ -203,6 +202,7 @@ export default function TestsPlansTable() {
       });
       store.updateTest(response.data);
       toast.success('Prüfung erfolgreich wiederhergestellt');
+      closeModal();
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (isArray(error.response?.data)) {
@@ -218,21 +218,44 @@ export default function TestsPlansTable() {
     }
   }, []);
 
-  const editCallback = (id: string) => {
-    route.push(routes.fsManager.pruefungsplaner.update(id));
-  };
+  const handleConfirmArchive = useCallback(async (id: string) => {
+    confirmationModal({
+      title: `Prüfung archivieren`,
+      description: `Dieser Prüfung ${id} wird archiviert.`,
+      onConfirm: async () => await onArchiveItem(id),
+      confirmColor: 'warning',
+    });
+  }, []);
+
+  const handleConfirmDelete = useCallback(async (id: string) => {
+    confirmationModal({
+      title: `Prüfung löschen`,
+      description: `Dieser Prüfung ${id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`,
+      onConfirm: async () => await onDeleteItem(id),
+      confirmColor: 'danger',
+    });
+  }, []);
+
+  const handleConfirmRestore = useCallback(async (id: string) => {
+    confirmationModal({
+      title: `Prüfung wiederhergestellt`,
+      description: `Dieser Prüfung ${id} wird wiederhergestellt.`,
+      onConfirm: async () => await onRestoreItem(id),
+      confirmColor: 'warning',
+    });
+  }, []);
 
   const onUpdate = React.useCallback(
     (plan: TTestsPlan) => {
-      openModal({
-        view: (
-          <ExamPlannerContainerView
-            testPlan={plan as any}
-            onClose={closeModal}
-          />
-        ),
-        className: 'max-w-[1000px] dark:bg-gray-30',
-      });
+      openModal(
+        <ExamPlannerContainerView
+          testPlan={plan as any}
+          onClose={closeModal}
+        />,
+        {
+          className: 'max-w-[1000px]',
+        }
+      );
     },
     [store.tests]
   );
@@ -245,12 +268,11 @@ export default function TestsPlansTable() {
         onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onRestoreItem,
-        editCallback,
+        onArchiveItem: handleConfirmArchive,
+        onRestoreItem: handleConfirmRestore,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -263,6 +285,7 @@ export default function TestsPlansTable() {
       handleSelectAll,
       onArchiveItem,
       onRestoreItem,
+      handleConfirmArchive,
     ]
   );
 

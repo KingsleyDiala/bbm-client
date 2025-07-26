@@ -3,7 +3,6 @@
 import BranchTable from './branches-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
-import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { usePathname, useParams } from 'next/navigation';
@@ -12,17 +11,17 @@ import { routes } from '@/config/routes';
 import { useQuery } from 'react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
-import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
 import CreateUpdateBranchForm from './modal/branches/create-update-branch';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 
 const CreateUpdateBranchModal = dynamic(
   () => import('./modal/branches/create-update-branch')
 );
 
 export default function BranchesView() {
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -31,7 +30,6 @@ export default function BranchesView() {
   const store = useBranchStore();
   const params = useParams();
   const pathname = usePathname();
-  const theme = useTheme();
 
   // Fetch branches
   const branches = useQuery(QUERY_KEYS.BRANCHES, branchApi.getAll, {
@@ -65,18 +63,14 @@ export default function BranchesView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({
-        view: <CreateUpdateBranchModal />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+      openModal(<CreateUpdateBranchModal />, {
         size: '3xl',
       });
     }
     if (shouldOpenEditModal) {
       const branch = store.getBranch(id);
       if (branch) {
-        openModal({
-          view: <CreateUpdateBranchModal branch={branch} />,
-          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        openModal(<CreateUpdateBranchModal branch={branch} />, {
           size: '3xl',
         });
       }
