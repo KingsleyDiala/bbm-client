@@ -235,7 +235,7 @@ export const getColumns = ({
             onClick={() => onDeleteItem(row.id)}
             size="sm"
             variant="outline"
-            className="hover:!border-primary hover:!text-primary"
+            className="hover:!border-danger hover:!text-danger"
           >
             <TrashIcon className="h-4 w-4" />
           </ActionIcon>
