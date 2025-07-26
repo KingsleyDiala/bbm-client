@@ -1,14 +1,15 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useCustomModal as useModal } from '@/app/shared/modal-views/use-custom-modal';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
-import View from './components/container';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import { useTheme } from 'next-themes';
+import dynamic from 'next/dynamic';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+
+const View = dynamic(() => import('./components/container'), { ssr: false });
 
 const CreateEditBenefactorModal: React.FC = () => {
-  const { openModal } = useModal();
+  const { openModal } = useStackedModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
   const [id, setId] = useState<string>('');
@@ -17,7 +18,6 @@ const CreateEditBenefactorModal: React.FC = () => {
   const store = useBenefactorStore();
   const createUrl = routes.fsManager.kostentraeger.create;
   const editUrl = routes.fsManager.kostentraeger.update(id);
-  const theme = useTheme();
 
   useEffect(() => {
     const benefactor = store.getBenefactor(id);
@@ -40,16 +40,12 @@ const CreateEditBenefactorModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({
-        view: <View />,
+      openModal(<View />, {
         size: '5xl',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     } else if (shouldOpenEditModal && benefactor) {
-      openModal({
-        view: <View benefactor={benefactor} />,
+      openModal(<View benefactor={benefactor} />, {
         size: '5xl',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.benefactors]);

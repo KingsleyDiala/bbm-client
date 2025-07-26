@@ -94,7 +94,7 @@ export default function InputFields(props: {
                 options={benefactorOption}
                 value={value}
                 onChange={onChange}
-                label="Benefactor *"
+                label="Kostenträger *"
                 defaultSelectedKey={value}
                 errorMessage={errors.student_id?.message as string}
               />

@@ -14,6 +14,7 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
 import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
+import AlertComponent from '@/components/alert';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
@@ -170,9 +171,9 @@ export default function VehiclesTable() {
       store.removeVehicle(id);
       handleDelete(id);
       toast.success('Fahrzeug gelöscht');
+      closeModal();
     } catch (error) {
       toast.error('Fehler beim Löschen des Fahrzeugs');
-      console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -184,10 +185,9 @@ export default function VehiclesTable() {
         archived_at: new Date().toISOString() as unknown as Date,
         status: 'Archiviert',
       });
-      if (!filters?.status?.value?.includes('Archiviert')) {
-        store.updateVehicle(vehicle.data);
-      }
+      store.updateVehicle(vehicle.data);
       toast.success('Fahrzeug erfolgreich archiviert');
+      closeModal();
     } catch (error) {
       toast.error('Fehler beim Archivieren des Fahrzeugs');
     }
@@ -201,6 +201,7 @@ export default function VehiclesTable() {
       });
       store.updateVehicle(response.data);
       toast.success('Fahrzeug erfolgreich wiederhergestellt');
+      closeModal();
     } catch (error) {
       toast.error('Fehler beim Wiederherstellen des Fahrzeugs');
     }
@@ -218,6 +219,75 @@ export default function VehiclesTable() {
     [store.vehicles]
   );
 
+  const handleConfirmDelete = useCallback(
+    (vehicle: TVehicle) => {
+      if (vehicle) {
+        openModal(
+          <AlertComponent
+            title={`Fahrzeug löschen`}
+            description={`${vehicle.name} wird gelöscht. Bist du dir absolut sicher, dass du dieses Fahrzeug löschen möchtest?`}
+            actionButton={{
+              onClick: async () => await onDeleteItem(vehicle.id),
+              label: 'Löschen',
+              color: 'danger',
+            }}
+            cancelButton={{
+              onClick: closeModal,
+              label: 'Abbrechen',
+            }}
+          />
+        );
+      }
+    },
+    [openModal, closeModal, onDeleteItem]
+  );
+
+  const handleConfirmArchive = useCallback(
+    (vehicle: TVehicle) => {
+      if (vehicle) {
+        openModal(
+          <AlertComponent
+            title={`Fahrzeug archivieren`}
+            description={`${vehicle.name} wird archiviert. Bist du dir absolut sicher, dass du dieses Fahrzeug archivieren möchtest?`}
+            actionButton={{
+              onClick: async () => await onArchiveItem(vehicle.id),
+              label: 'Archivieren',
+              color: 'warning',
+            }}
+            cancelButton={{
+              onClick: closeModal,
+              label: 'Abbrechen',
+            }}
+          />
+        );
+      }
+    },
+    [openModal, closeModal, onArchiveItem]
+  );
+
+  const handleConfirmRestore = useCallback(
+    (vehicle: TVehicle) => {
+      if (vehicle) {
+        openModal(
+          <AlertComponent
+            title={`Fahrzeug wiederherstellen`}
+            description={`${vehicle.name} wird wiederhergestellt. Bist du dir sicher?`}
+            actionButton={{
+              onClick: async () => await onRestoreItem(vehicle.id),
+              label: 'Wiederherstellen',
+              color: 'warning',
+            }}
+            cancelButton={{
+              onClick: closeModal,
+              label: 'Abbrechen',
+            }}
+          />
+        );
+      }
+    },
+    [openModal, closeModal, onRestoreItem]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -225,12 +295,12 @@ export default function VehiclesTable() {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
+        onArchiveItem: handleConfirmArchive,
         onUpdate,
-        onRestoreItem,
+        onRestoreItem: handleConfirmRestore,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

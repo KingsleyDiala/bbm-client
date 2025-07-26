@@ -52,11 +52,14 @@ export function BenefactorDetailsView(props: {
   benefactor: TBenefactor;
   onClose?: VoidFunction;
 }) {
+  const benefactors = useBenefactorStore().getBenefactor(
+    props.benefactor.id
+  ) as TBenefactor;
   return (
     <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-      <BenefactorDetailsHeader benefactor={props.benefactor} />
-      <BenefactorDetailsBody benefactor={props.benefactor} />
-      <Footer benefactor={props.benefactor} onClose={props.onClose} />
+      <BenefactorDetailsHeader benefactor={benefactors} />
+      <BenefactorDetailsBody benefactor={benefactors} />
+      <Footer benefactor={benefactors} onClose={props.onClose} />
     </div>
   );
 }

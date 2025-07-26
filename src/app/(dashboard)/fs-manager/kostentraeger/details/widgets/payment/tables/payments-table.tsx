@@ -7,19 +7,17 @@ import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { getColumns } from './columns';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import toast from 'react-hot-toast';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import { useMutation, useQueryClient } from 'react-query';
 import AlertComponent from '@/components/alert';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { QUERY_KEYS } from '@/config/query-config';
 import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import { BenefactorDetailsView } from '../../..';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import InvoicePdfModal from '@/components/invoice/transaction-payment';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -53,8 +51,7 @@ export default function PaymentTable({
   scroll = { x: 520, y: 400 },
   ...props
 }: BasicTableWidgetProps) {
-  const { openModal, closeModal } = useCustomModal();
-  const { openModal: openRizzModal, closeModal: closeRizzModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const benefactorStore = useBenefactorStore();
   const invalidateQuery = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
@@ -76,7 +73,7 @@ export default function PaymentTable({
         invalidateQuery.invalidateQueries(QUERY_KEYS.BENEFACTORS);
 
         // close prompt
-        closeRizzModal();
+        closeModal();
         toast.success('Gelöscht');
       } catch (error) {
         toast.error('Fehler beim Löschen');
@@ -90,31 +87,29 @@ export default function PaymentTable({
 
   const deletePrompt = React.useCallback(
     (transaction_id: string, benefactor_id: string) => {
-      openRizzModal({
-        view: (
-          <AlertComponent
-            title="Bist du dir absolut sicher?"
-            description={
-              'Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
-            }
-            actionButton={{
-              isLoading: deleteMutation.isLoading,
-              isDisabled: deleteMutation.isLoading,
-              label: 'Fortsetzen',
-              color: 'danger',
-              onClick: async () =>
-                await deleteMutation.mutateAsync({
-                  transaction_id: transaction_id,
-                  benefactor_id: benefactor_id,
-                }),
-            }}
-            cancelButton={{
-              label: 'Abbrechen',
-              onClick: () => closeRizzModal(),
-            }}
-          />
-        ),
-      });
+      openModal(
+        <AlertComponent
+          title="Bist du dir absolut sicher?"
+          description={
+            'Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
+          }
+          actionButton={{
+            isLoading: deleteMutation.isLoading,
+            isDisabled: deleteMutation.isLoading,
+            label: 'Fortsetzen',
+            color: 'danger',
+            onClick: async () =>
+              await deleteMutation.mutateAsync({
+                transaction_id: transaction_id,
+                benefactor_id: benefactor_id,
+              }),
+          }}
+          cancelButton={{
+            label: 'Abbrechen',
+            onClick: () => closeModal(),
+          }}
+        />
+      );
     },
     [deleteMutation.isLoading]
   );
@@ -145,15 +140,15 @@ export default function PaymentTable({
       ? (benefactorStore.getBenefactor(data.benefactor_id) as TBenefactor)
       : undefined;
 
-    openModal({
-      view: (
-        <InvoicePdfModal
-          benefactor={benefactor}
-          id={data.invoice_id as string}
-        />
-      ),
-      size: '5xl',
-    });
+    openModal(
+      <InvoicePdfModal
+        benefactor={benefactor}
+        id={data.invoice_id as string}
+      />,
+      {
+        size: '5xl',
+      }
+    );
   };
 
   const {
@@ -174,29 +169,19 @@ export default function PaymentTable({
     const benefactor =
       data.benefactor_id && benefactorStore.getBenefactor(data.benefactor_id);
     if (benefactor) {
-      closeModal();
-      openModal({
-        view: (
-          <PaymentView
-            benefactor={benefactor}
-            credit_transaction={data}
-            closeModal={() => {
-              openModal({
-                view: (
-                  <BenefactorDetailsView
-                    onClose={closeModal}
-                    benefactor={benefactor}
-                  />
-                ),
-                size: '5xl',
-                className: 'max-w-[1900px] dark:bg-gray-30',
-                isDismissible: false,
-              });
-            }}
-          />
-        ),
-        size: '4xl',
-      });
+      openModal(
+        <PaymentView
+          benefactor={benefactor}
+          credit_transaction={data}
+          closeModal={async () => {
+            await invalidateQuery.invalidateQueries(QUERY_KEYS.BENEFACTORS);
+            closeModal();
+          }}
+        />,
+        {
+          size: '4xl',
+        }
+      );
     }
   };
 

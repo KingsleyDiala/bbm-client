@@ -1,11 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
+import StudentDetailsView from '@/app/(dashboard)/fs-manager/fahrschueler/details/student-details-view';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 type ColumnTypes = {
   data?: any[];
@@ -15,6 +17,7 @@ type ColumnTypes = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onViewStudent: (student: TStudent) => void;
 };
 
 type BasicTableWidgetProps = {
@@ -62,6 +65,7 @@ export default function StudentsTable({
       handleSort(value);
     },
   });
+  const { openModal, closeModal } = useStackedModal();
 
   const onDeleteItem = (id: string) => {
     handleDelete(id);
@@ -102,6 +106,16 @@ export default function StudentsTable({
     handleSelectAll,
   } = useTable(data, pageSize, applyFilters);
 
+  const onViewStudent = useCallback(
+    (student: TStudent) => {
+      openModal(<StudentDetailsView onClose={closeModal} student={student} />, {
+        size: '5xl',
+        className: 'max-w-[1900px] dark:bg-gray-30',
+      });
+    },
+    [openModal, closeModal]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -112,6 +126,7 @@ export default function StudentsTable({
         checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
         handleSelectAll,
+        onViewStudent,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

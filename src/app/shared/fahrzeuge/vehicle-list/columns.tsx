@@ -11,7 +11,9 @@ import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { Checkbox } from '@/components/ui/checkbox';
 import AvatarCard from '@/components/ui/avatar-card';
-import ActionPopover from '@/app/shared/delete-popover';
+import { PiArchiveBoxLight } from 'react-icons/pi';
+import { MdSettingsBackupRestore } from 'react-icons/md';
+import TrashIcon from '@/components/icons/trash';
 
 // Dynamically import heavy subcomponents for performance
 
@@ -87,9 +89,9 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
+  onDeleteItem: (vehicle: TVehicle) => void;
+  onArchiveItem: (vehicle: TVehicle) => void;
+  onRestoreItem: (vehicle: TVehicle) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onUpdate: (vehicle: TVehicle) => void;
@@ -138,11 +140,12 @@ export const getColumns = ({
     key: 'name',
     width: 330,
 
-    render: (_: string, row: any) => (
+    render: (_: string, row: TVehicle) => (
       <AvatarCard
         src={<IoCarSport className="h-8 w-8" />}
         name={row.name}
         description={`ID: ${row.id}`}
+        className={cn(row.archived_at && 'opacity-50')}
         // Render badge if created within the last 48 hours
         badge={
           new Date(row.created_at) >
@@ -156,8 +159,13 @@ export const getColumns = ({
     dataIndex: 'license_plate',
     key: 'license_plate',
     width: 150,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TVehicle) => (
+      <Text
+        className={cn(
+          'font-medium text-gray-700 dark:text-gray-600',
+          row.archived_at && 'opacity-50'
+        )}
+      >
         {value}
       </Text>
     ),
@@ -167,8 +175,13 @@ export const getColumns = ({
     dataIndex: 'classes',
     key: 'classes',
     width: 150,
-    render: (value: any[]) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: any[], row: TVehicle) => (
+      <Text
+        className={cn(
+          'font-medium text-gray-700 dark:text-gray-600',
+          row.archived_at && 'opacity-50'
+        )}
+      >
         {value?.map((item: any) => item.name).join(', ')}
       </Text>
     ),
@@ -178,8 +191,13 @@ export const getColumns = ({
     dataIndex: 'driving_instructors',
     key: 'driving_instructors',
     width: 220,
-    render: (value: any[]) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: any[], row: TVehicle) => (
+      <Text
+        className={cn(
+          'font-medium text-gray-700 dark:text-gray-600',
+          row.archived_at && 'opacity-50'
+        )}
+      >
         {value?.map((item: any) => item.last_name).join(', ')}
       </Text>
     ),
@@ -190,8 +208,13 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('transmission'),
     key: 'transmission',
     width: 130,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
+    render: (value: string, row: TVehicle) => (
+      <Text
+        className={cn(
+          'font-medium text-gray-700 dark:text-gray-600',
+          row.archived_at && 'opacity-50'
+        )}
+      >
         {value}
       </Text>
     ),
@@ -210,7 +233,7 @@ export const getColumns = ({
     key: 'action',
     width: 140,
     fixed: 'right',
-    render: (_: string, row: any) => (
+    render: (_: string, row: TVehicle) => (
       <div className="flex items-center justify-end gap-3 pe-3">
         {row.status !== 'Archiviert' && (
           <Tooltip
@@ -224,35 +247,57 @@ export const getColumns = ({
               tag="span"
               size="sm"
               variant="outline"
-              className="hover:!border-gray-900 hover:text-gray-700"
+              className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
             >
               <PencilIcon className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>
         )}
-        <ActionPopover
-          variant={row.status === 'Archiviert' ? 'restore' : 'archive'}
-          title={
+        <Tooltip
+          size="sm"
+          content={() =>
             row.status === 'Archiviert'
               ? `Fahrzeug wiederherstellen`
               : `Fahrzeug archivieren`
           }
-          description={
-            row.status === 'Archiviert'
-              ? `Dieser Fahrzeug ${row.id} wird wiederhergestellt.`
-              : `Dieser Fahrzeug ${row.id} wird archiviert.`
-          }
-          onClick={
-            row.status === 'Archiviert'
-              ? () => onRestoreItem(row.id)
-              : () => onArchiveItem(row.id)
-          }
-        />
-        <ActionPopover
-          title={`Fahrzeug löschen`}
-          description={`Dieser Fahrzeug ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
-          onClick={() => onDeleteItem(row.id)}
-        />
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() =>
+              row.status === 'Archiviert'
+                ? onRestoreItem(row)
+                : onArchiveItem(row)
+            }
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+          >
+            {row.status == 'Archiviert' ? (
+              <MdSettingsBackupRestore className="h-4 w-4" />
+            ) : (
+              <PiArchiveBoxLight className="h-4 w-4" />
+            )}
+          </ActionIcon>
+        </Tooltip>
+
+        <Tooltip
+          size="sm"
+          content={() => 'Fahrzeug löschen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDeleteItem(row)}
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },
