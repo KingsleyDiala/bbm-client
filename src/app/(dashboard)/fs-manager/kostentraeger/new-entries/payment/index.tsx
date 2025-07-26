@@ -10,7 +10,6 @@ import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import SimpleBar from 'simplebar-react';
 import cn from '@/utils/class-names';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import {
   CreateCreditTransactionType,
@@ -19,10 +18,10 @@ import {
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { GiTakeMyMoney } from 'react-icons/gi';
 import { parseISO } from 'date-fns';
-import { BenefactorDetailsView } from '../../details';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import useBenefactorStore from 'store/fs-manager/benefactors';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 interface ViewProps {
   closeModal?: VoidFunction;
@@ -31,7 +30,7 @@ interface ViewProps {
 }
 const PaymentView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
-  const { openModal, closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
   const store = useBenefactorStore();
   const transaction = props.credit_transaction;
 
@@ -83,15 +82,6 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         toast.success('Gutschrift wurde erfolgreich aktualisiert');
         // Push to details view
         closeModal();
-        openModal({
-          view: (
-            <BenefactorDetailsView
-              benefactor={benefactor.data}
-              onClose={closeModal}
-            />
-          ),
-          className: 'max-w-[1900px] dark:bg-gray-30',
-        });
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
@@ -119,17 +109,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
 
         // Display success message
         toast.success('Konto wurde erfolgreich gutgeschrieben');
-        // Push to details view
-        closeModal();
-        openModal({
-          view: (
-            <BenefactorDetailsView
-              benefactor={benefactor.data}
-              onClose={closeModal}
-            />
-          ),
-          className: 'max-w-[1900px] dark:bg-gray-30',
-        });
+        closeModal;
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
