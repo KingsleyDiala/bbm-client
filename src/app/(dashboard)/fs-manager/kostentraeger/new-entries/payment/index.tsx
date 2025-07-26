@@ -109,7 +109,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
 
         // Display success message
         toast.success('Konto wurde erfolgreich gutgeschrieben');
-        closeModal;
+        closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
