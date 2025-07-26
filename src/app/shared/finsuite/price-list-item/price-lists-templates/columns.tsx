@@ -261,7 +261,6 @@ export const getColumns = ({
             onClick={() =>
               row.archived_at ? onRestore(row.id) : onArchive(row.id)
             }
-            disabled={!!row.archived_at}
             size="sm"
             variant="outline"
           >
