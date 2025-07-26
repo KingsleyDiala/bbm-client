@@ -224,7 +224,7 @@ export const getColumns = ({
               variant="outline"
               className="hover:!border-success hover:!text-success"
             >
-              <MdSettingsBackupRestore className="h-4 w-4" />;
+              <MdSettingsBackupRestore className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>
         ) : (
