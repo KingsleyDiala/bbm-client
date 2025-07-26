@@ -14,12 +14,12 @@ import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
-import { useTheme } from 'next-themes';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -39,8 +39,8 @@ const filterState: IFilterState = {
 export default function CourseTable() {
   const [pageSize, setPageSize] = useState(15);
   const store = useTrainingCourseStore();
-  const { openModal, closeModal } = useCustomModal();
-  const theme = useTheme();
+  const { openModal, closeModal } = useStackedModal();
+  const confirmationModal = useConfirmationModal();
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
@@ -170,34 +170,61 @@ export default function CourseTable() {
   }, []);
 
   const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
-    openModal({
-      view: (
-        <CourseLessonView
-          course={course}
-          lessons={lessons}
-          closeModal={closeModal}
-        />
-      ),
-      scrollBehavior: 'inside',
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      hideCloseButton: false,
-      header: <div></div>,
-      footer: <div></div>,
-      className: ' max-w-[1400px]',
-      isDismissible: false,
-      isKeyboardDismissDisabled: true,
-    });
+    openModal(
+      <CourseLessonView
+        course={course}
+        lessons={lessons}
+        closeModal={closeModal}
+      />,
+      {
+        scrollBehavior: 'inside',
+        header: <div></div>,
+        footer: <div></div>,
+        className: ' max-w-[1400px]',
+        isDismissible: false,
+        isKeyboardDismissDisabled: true,
+      }
+    );
   };
 
   const onUpdate = React.useCallback(
     (course: TTrainingCourse) => {
-      openModal({
-        view: <CoursePlanContainerView course={course} onClose={closeModal} />,
-        className: 'max-w-[1000px] dark:bg-gray-30',
-      });
+      openModal(
+        <CoursePlanContainerView course={course} onClose={closeModal} />,
+        {
+          className: 'max-w-[1000px] dark:bg-gray-30',
+        }
+      );
     },
     [store.courses]
   );
+
+  const handleConfirmArchive = useCallback(async (id: string) => {
+    confirmationModal({
+      title: `Kurs archivieren`,
+      description: `Dieser Kurs mit der ID: ${id} wird archiviert. Bist du sicher, dass du fortfahren möchtest?`,
+      onConfirm: async () => await onArchiveItem(id),
+      confirmColor: 'warning',
+    });
+  }, []);
+
+  const handleConfirmDelete = useCallback(async (id: string) => {
+    confirmationModal({
+      title: `Kurs löschen`,
+      description: `Dieser Kurs mit der ID: ${id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`,
+      onConfirm: async () => await onDeleteItem(id),
+      confirmColor: 'danger',
+    });
+  }, []);
+
+  const handleConfirmRestore = useCallback(async (id: string) => {
+    confirmationModal({
+      title: `Kurs wiederherstellen`,
+      description: `Dieser Kurs mit der ID: ${id} wird wiederhergestellt. Bist du sicher, dass du fortfahren möchtest?`,
+      onConfirm: async () => await onRestoreItem(id),
+      confirmColor: 'warning',
+    });
+  }, []);
 
   const columns = React.useMemo(
     () =>
@@ -207,11 +234,11 @@ export default function CourseTable() {
         onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onRestoreItem,
+        onArchiveItem: handleConfirmArchive,
+        onRestoreItem: handleConfirmRestore,
         onCourseInfo,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

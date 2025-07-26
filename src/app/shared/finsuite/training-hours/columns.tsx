@@ -7,13 +7,13 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import ActionPopover from '@/app/shared/delete-popover';
-import AvatarCard from '@/components/ui/avatar-card';
 import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-hours';
 import { format, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { TbRoad } from 'react-icons/tb';
-import { PiTrash } from 'react-icons/pi';
+import { PiArchiveBoxLight, PiTrash } from 'react-icons/pi';
+import AvatarCard from '@/components/ui/avatar-card';
+import { MdSettingsBackupRestore } from 'react-icons/md';
 
 type Columns = {
   data: any[];
@@ -211,18 +211,39 @@ export const getColumns = ({
             </ActionIcon>
           </Tooltip>
         )}
-        <ActionPopover
-          title={row.archived_at ? `wiederherstellen` : `archivieren`}
-          description={
-            row.archived_at
-              ? 'Dieser Eintrag wird zusammen mit allen zugehörigen Artikeln wiederhergestellt.'
-              : 'Dieser Eintrag wird zusammen mit allen zugehörigen Artikeln archiviert. Möchtest du trotzdem fortfahren?'
-          }
-          onClick={() =>
-            row.archived_at ? onRestore(row.id) : onArchive(row.id)
-          }
-          variant={row.archived_at ? 'restore' : 'archive'}
-        />
+        {row.archived_at ? (
+          <Tooltip
+            size="sm"
+            content={() => 'Wiederherstellen'}
+            placement="top"
+            color="invert"
+          >
+            <ActionIcon
+              onClick={() => onRestore(row.id)}
+              size="sm"
+              variant="outline"
+              className="hover:!border-success hover:!text-success"
+            >
+              <MdSettingsBackupRestore className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        ) : (
+          <Tooltip
+            size="sm"
+            content={() => 'Archivieren'}
+            placement="top"
+            color="invert"
+          >
+            <ActionIcon
+              onClick={() => onArchive(row.id)}
+              size="sm"
+              variant="outline"
+              className="hover:!border-warning hover:!text-warning"
+            >
+              <PiArchiveBoxLight className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        )}
         <Tooltip
           size="sm"
           content={() => 'Löschen'}

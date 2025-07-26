@@ -44,7 +44,7 @@ import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
 import { QUERY_KEYS } from '@/config/query-config';
-import AlertComponent from '@/components/alert';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -85,6 +85,7 @@ const calendarToolbarClassName =
 export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
   const { openModal, closeModal } = useStackedModal();
+  const openConfirmationModal = useConfirmationModal();
   const store = useInstructorStore();
   const vehicleStore = useVehicleStore();
   const [selectedDate, setSelectedDate] = useLocalStorage<Date>(
@@ -239,7 +240,6 @@ export default function FSCalendar() {
               size: '5xl',
               isDismissible: false,
               isKeyboardDismissDisabled: true,
-              placement: 'bottom-center',
             }
           );
       } else {
@@ -254,7 +254,7 @@ export default function FSCalendar() {
         });
       }
     },
-    [openModal]
+    [openModal, instructorId]
   );
 
   const handleSelectEvent = React.useCallback(
@@ -291,45 +291,22 @@ export default function FSCalendar() {
     onError: (error) => {
       if (isAxiosError(error) && error.status === 409) {
         if (!error.response?.data?.success) {
-          openModal(
-            <AlertComponent
-              description={error.response?.data?.message ?? error.message}
-              title={'Nicht verfügbar'}
-              className="bg-yellow-50 text-yellow-900"
-              cancelButton={{
-                label: 'Schließen',
-                color: 'danger',
-                variant: 'flat',
-                onClick: closeModal,
-              }}
-            />,
-            {
-              size: 'sm',
-              isDismissible: true,
-              placement: 'center',
-            }
-          );
+          openConfirmationModal({
+            title: 'Nicht verfügbar',
+            description: error.response?.data?.message ?? error.message,
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
         } else {
-          openModal(
-            <AlertComponent
-              description={
-                'Der Termin überschneidet sich mit einem anderen Termin'
-              }
-              title={'Terminüberschneidung'}
-              className="bg-red-50 text-red-900"
-              cancelButton={{
-                label: 'Schließen',
-                color: 'danger',
-                variant: 'flat',
-                onClick: closeModal,
-              }}
-            />,
-            {
-              size: 'sm',
-              isDismissible: true,
-              placement: 'center',
-            }
-          );
+          openConfirmationModal({
+            title: 'Terminüberschneidung',
+            description:
+              'Der Termin überschneidet sich mit einem anderen Termin',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
         }
       } else {
         toast.error(
@@ -357,68 +334,37 @@ export default function FSCalendar() {
         });
 
         if (isOverlapping) {
-          openModal(
-            <AlertComponent
-              description={`Der Termin überschneidet sich mit einem anderen Termin`}
-              title={'Terminüberschneidung'}
-              className="bg-red-50 text-red-900"
-              cancelButton={{
-                label: 'Schließen',
-                color: 'danger',
-                variant: 'flat',
-                onClick: closeModal,
-              }}
-            />,
-            {
-              size: 'sm',
-              isDismissible: true,
-              placement: 'center',
-            }
-          );
+          openConfirmationModal({
+            title: 'Terminüberschneidung',
+            description:
+              'Der Termin überschneidet sich mit einem anderen Termin',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
           return;
         }
 
         if (isPast(start) || isPast(end)) {
-          openModal(
-            <AlertComponent
-              description={`Der Termin darf nicht in der Vergangenheit liegen.`}
-              title={'Vergangene Termine nicht zulässig'}
-              className="bg-yellow-50 text-yellow-900"
-              cancelButton={{
-                label: 'Schließen',
-                color: 'danger',
-                variant: 'flat',
-                onClick: closeModal,
-              }}
-            />,
-            {
-              size: 'sm',
-              isDismissible: true,
-              placement: 'center',
-            }
-          );
+          openConfirmationModal({
+            title: 'Vergangene Termine nicht zulässig',
+            description: 'Der Termin darf nicht in der Vergangenheit liegen.',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
           return;
         }
 
         if (differenceInMinutes(start, end) % 45 !== 0) {
-          openModal(
-            <AlertComponent
-              description="Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
-              title={'Terminüberschneidung'}
-              className="bg-yellow-50 text-yellow-900"
-              cancelButton={{
-                label: 'Schließen',
-                color: 'danger',
-                variant: 'flat',
-                onClick: closeModal,
-              }}
-            />,
-            {
-              size: 'sm',
-              isDismissible: true,
-              placement: 'center',
-            }
-          );
+          openConfirmationModal({
+            title: 'Terminüberschneidung',
+            description:
+              'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
           return;
         }
         const data = {

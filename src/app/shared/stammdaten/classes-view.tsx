@@ -3,7 +3,6 @@
 import ClassTable from './classes-template/table';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import dynamic from 'next/dynamic';
-import { useCustomModal as useModal } from '../modal-views/use-custom-modal';
 import { PiPlusBold } from 'react-icons/pi';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { usePathname, useParams } from 'next/navigation';
@@ -17,13 +16,14 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 
 const CreateUpdateClassModalView = dynamic(
   () => import('./modal/classes/create-update-classes')
 );
 
 export default function ClassesView() {
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
   const [id, setId] = useState('');
@@ -67,16 +67,14 @@ export default function ClassesView() {
   // Open modals based on state
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal({
-        view: <CreateUpdateClassModalView />,
+      openModal(<CreateUpdateClassModalView />, {
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
     if (shouldOpenEditModal) {
       const classData = store.getClass(id);
       if (classData) {
-        openModal({
-          view: <CreateUpdateClassModalView class={classData} />,
+        openModal(<CreateUpdateClassModalView class={classData} />, {
           backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         });
       }

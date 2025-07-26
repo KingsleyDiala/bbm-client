@@ -8,13 +8,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
-import ActionPopover from '@/app/shared/delete-popover';
-import { PiExamLight } from 'react-icons/pi';
+import { PiArchiveBoxLight, PiExamLight } from 'react-icons/pi';
 import { TbRoad } from 'react-icons/tb';
 import { TTestPlan } from 'store/fs-manager/test-store';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
+import TrashIcon from '@/components/icons/trash';
+import { MdSettingsBackupRestore } from 'react-icons/md';
 
 export function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -66,7 +67,6 @@ type Columns = {
   onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  editCallback: (id: string) => void;
   onUpdate: (benefactor: TTestPlan) => void;
 };
 
@@ -79,7 +79,6 @@ export const getColumns = ({
   onArchiveItem,
   onHeaderCellClick,
   onRestoreItem,
-  editCallback,
   ...props
 }: Columns) => [
   {
@@ -258,29 +257,51 @@ export const getColumns = ({
             </ActionIcon>
           </Tooltip>
         )}
-        <ActionPopover
-          variant={!row.archived_at ? 'archive' : 'restore'}
-          title={
+        <Tooltip
+          size="sm"
+          content={() =>
             !row.archived_at
               ? `Prüfung archivieren`
               : `Prüfung wiederherstellen`
           }
-          description={
-            !row.archived_at
-              ? `Dieser Prüfung ${row.id} wird archiviert.`
-              : `Dieser Prüfung ${row.id} wird wiederhergestellt.`
-          }
-          onClick={
-            !row.archived_at
-              ? () => onArchiveItem(row.id)
-              : () => onRestoreItem(row.id)
-          }
-        />
-        <ActionPopover
-          title={`Prüfung löschen`}
-          description={`Dieser Prüfung ${row.id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`}
-          onClick={() => onDeleteItem(row.id)}
-        />
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={
+              !row.archived_at
+                ? () => onArchiveItem(row.id)
+                : () => onRestoreItem(row.id)
+            }
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+          >
+            {row.archived_at ? (
+              <MdSettingsBackupRestore className="h-4 w-4" />
+            ) : (
+              <PiArchiveBoxLight className="h-4 w-4" />
+            )}
+          </ActionIcon>
+        </Tooltip>
+
+        <Tooltip
+          size="sm"
+          content={() => `Prüfung löschen`}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDeleteItem(row.id)}
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

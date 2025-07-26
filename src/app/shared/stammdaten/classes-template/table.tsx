@@ -15,8 +15,9 @@ import { Text } from 'rizzui';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CreateUpdateClassModalView from '../modal/classes/create-update-classes';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 
 const ClassTable = ({
   className,
@@ -27,8 +28,9 @@ const ClassTable = ({
   data: any[];
   loading?: boolean;
 }) => {
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const store = useClassStore();
+  const confirmationModal = useConfirmationModal();
   const [pageSize, setPageSize] = useState(10);
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -40,31 +42,42 @@ const ClassTable = ({
   const mutate = useMutation(classApi.deleteClass);
 
   const onDeleteItem = async (id: string | string[]) => {
-    try {
-      if (typeof id === 'string') {
-        await mutate.mutateAsync([id]);
-        store.removeClass([id]);
-      } else {
-        await mutate.mutateAsync(id);
-        store.removeClass(id);
-      }
-      // call handleDelete function to remove deleted class from table
-      handleDelete(id);
-      toast.success(<b>Klasse erfolgreich gelöscht</b>);
-    } catch (error) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          Fehler beim Löschen der Klasse! Versuch es noch einmal.
-        </Text>
-      );
-    }
+    confirmationModal({
+      title: 'Klasse löschen',
+      description:
+        'Bist du sicher, dass du diese Klasse löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
+      confirmLabel: 'Löschen',
+      confirmColor: 'danger',
+      onConfirm: async () => {
+        try {
+          if (typeof id === 'string') {
+            await mutate.mutateAsync([id]);
+            store.removeClass([id]);
+          } else {
+            await mutate.mutateAsync(id);
+            store.removeClass(id);
+          }
+          // call handleDelete function to remove deleted class from table
+          handleDelete(id);
+          toast.success(<b>Klasse erfolgreich gelöscht</b>);
+        } catch (error) {
+          toast.error(
+            <Text as="b" className="font-semibold">
+              Fehler beim Löschen der Klasse! Versuch es noch einmal.
+            </Text>
+          );
+        }
+      },
+    });
   };
   const onEditItem = React.useCallback(
     (item: TClass) => {
-      openModal({
-        view: <CreateUpdateClassModalView class={item} onClose={closeModal} />,
-        className: 'max-w-[600px]',
-      });
+      openModal(
+        <CreateUpdateClassModalView class={item} onClose={closeModal} />,
+        {
+          className: 'max-w-[600px]',
+        }
+      );
     },
     [store.classes]
   );

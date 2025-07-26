@@ -1,6 +1,6 @@
 import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
-import React from 'react';
+import React, { useRef } from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BsCalendar2Date } from 'react-icons/bs';
@@ -49,7 +49,7 @@ interface NewAppointmentViewProps {
 }
 const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const refetchAppointments = useInvalidateQuery([
-    'instructor_events',
+    QUERY_KEYS.INSTRUCTOR_EVENTS,
     props.appointment?.instructorId ?? props.selectedInstructor,
   ]);
   const { updateEvent, createEvent } = useEventCalendar();
@@ -94,33 +94,48 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     props.appointment?.student?.id ||
     methods.watch('student');
 
+  const prevStudentIdRef = useRef<string | undefined>(undefined);
+
   // Fetch student
   const student = useQuery(
     [QUERY_KEYS.STUDENT, studentId],
     () => (studentId ? studentApi.getOne(studentId) : null),
     {
       onSuccess: (data) => {
-        if (data?.data && !props.isUpdate) {
-          if (data.data.classes.length === 1) {
-            methods.setValue('class', data.data.classes[0].id, {
-              shouldValidate: true,
-            });
+        // Only run class logic if not update, or if update and studentId changed
+        const studentIdChanged = prevStudentIdRef.current !== studentId;
+        if (!props.isUpdate || (props.isUpdate && studentIdChanged)) {
+          if (data?.data) {
+            if (data.data.classes.length === 1) {
+              methods.setValue('class', data.data.classes[0].id, {
+                shouldValidate: true,
+                shouldDirty: true,
+                shouldTouch: true,
+              });
+            } else {
+              methods.setValue('class', '', {
+                shouldValidate: true,
+                shouldDirty: true,
+                shouldTouch: true,
+              });
+            }
           } else {
-            // Optionally clear class if multiple classes and user should select
-            methods.setValue('class', '', { shouldValidate: true });
+            methods.setValue('class', '', {
+              shouldValidate: true,
+              shouldDirty: true,
+              shouldTouch: true,
+            });
           }
         }
-        // Optionally clear class if no student
-        if (!props.isUpdate && !student.data?.data) {
-          methods.setValue('class', '', { shouldValidate: true });
-        }
+        prevStudentIdRef.current = studentId;
       },
       onError: () => {
         toast.error(
           'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
         );
       },
-      enabled: !!studentId, // 👈 Prevents fetching if studentId is null/undefined
+      enabled: !!studentId,
+      cacheTime: 0,
     }
   );
 
