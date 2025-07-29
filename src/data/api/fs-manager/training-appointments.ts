@@ -3,6 +3,7 @@ import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import {
   DrivingAppointmentTypes,
+  TrainingAppointmentStatus,
   TrainingTestAppointmentStatus,
   TTrainingAppointment,
 } from 'store/fs-manager/types';
@@ -36,6 +37,9 @@ export type CreateDriveAppointment = {
   units?: number;
   email_invoice: boolean;
   end: string;
+  status?: TrainingAppointmentStatus;
+  signature?: string | File;
+  mileage?: string;
 };
 
 const api = new ApiCore();

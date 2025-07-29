@@ -44,6 +44,14 @@ interface IButtonGroupComponent {
       | 'warning'
       | 'danger';
     startContent?: React.ReactNode;
+    variant?:
+      | 'shadow'
+      | 'flat'
+      | 'solid'
+      | 'bordered'
+      | 'light'
+      | 'faded'
+      | undefined;
   }[];
   disableDropdown?: boolean;
 }
@@ -76,7 +84,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
             }}
           >
             <DropdownTrigger>
-              <Button disableAnimation isIconOnly>
+              <Button disableAnimation isIconOnly className="bg-primary-dark">
                 <ChevronDownIcon />
               </Button>
             </DropdownTrigger>
@@ -95,6 +103,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
                     className="rounded-md py-2"
                     startContent={button.startContent}
                     color={button.color}
+                    variant={button.variant}
                   >
                     {button.label}
                   </DropdownItem>
