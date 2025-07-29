@@ -1,5 +1,10 @@
 import { CalendarEvent } from '@/types';
-import { PiMapPin, PiUserDuotone, PiXBold } from 'react-icons/pi';
+import {
+  PiMapPin,
+  PiUserDuotone,
+  PiXBold,
+  PiCheckCircleBold,
+} from 'react-icons/pi';
 import { ActionIcon, Button, Text, Title } from 'rizzui';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
@@ -21,6 +26,8 @@ import ButtonGroupComponent from '@/components/ui/button-group';
 import { MdOutlineDelete, MdOutlineCancel } from 'react-icons/md';
 import { RiRefund2Fill } from 'react-icons/ri';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import MarkCompletedWorkflow from './MarkCompletedWorkflow';
+import { useTheme } from 'next-themes';
 
 function DetailsEvents({
   event,
@@ -29,6 +36,7 @@ function DetailsEvents({
   event: CalendarEvent;
   closeModal: () => void;
 }) {
+  const { resolvedTheme } = useTheme();
   const { deleteEvent, updateEvent } = useEventCalendar();
   const { openModal, closeModal, closeAll } = useStackedModal();
   const showConfirmationModal = useConfirmationModal();
@@ -152,9 +160,18 @@ function DetailsEvents({
       | 'success'
       | 'warning';
     startContent?: React.ReactNode;
+    variant?:
+      | 'shadow'
+      | 'flat'
+      | 'solid'
+      | 'bordered'
+      | 'light'
+      | 'faded'
+      | undefined;
   }[] = [];
 
   const isCancelled = event.status === TrainingAppointmentStatus.CANCELLED;
+  const isCompleted = event.status === TrainingAppointmentStatus.COMPLETED;
 
   // Only allow edit/cancel/refund if NOT cancelled
   if (!isCancelled) {
@@ -171,6 +188,29 @@ function DetailsEvents({
         description: 'Termin bearbeiten',
         onClick: handleEditModal,
         color: 'primary',
+      });
+    }
+
+    // Mark as completed (only for drive appointments, not already completed)
+    if (
+      !isCompleted &&
+      event.type !== TrainingTestAppointmentTypes.Practical &&
+      event.status !== TrainingAppointmentStatus.FAILED &&
+      event.status !== TrainingAppointmentStatus.PASSED
+    ) {
+      buttonGroupActions.push({
+        label: 'Als abgeschlossen markieren',
+        description: 'Termin abschließen (Unterschrift erforderlich)',
+        color: 'success',
+        onClick: () =>
+          openModal(
+            <MarkCompletedWorkflow appointment={event} onClose={closeModal} />,
+            { size: '2xl' }
+          ),
+        startContent:
+          buttonGroupActions.length === 0 ? undefined : (
+            <PiCheckCircleBold size={30} />
+          ),
       });
     }
 
@@ -249,6 +289,7 @@ function DetailsEvents({
           confirmLabel: 'Löschen',
           confirmColor: 'danger',
         }),
+
       color: 'danger',
       startContent: <MdOutlineDelete size={30} />,
     });
@@ -272,6 +313,7 @@ function DetailsEvents({
       | 'success'
       | 'warning';
     startContent?: React.ReactNode;
+    variant?: 'flat' | 'solid' | 'bordered' | 'light' | 'faded' | 'shadow';
   }[] = [];
   let disableDropdown = false;
   if (buttonGroupActions.length === 1) {
@@ -291,12 +333,13 @@ function DetailsEvents({
     };
     dropdownButtons = buttonGroupActions
       .slice(1)
-      .map(({ label, description, onClick, color, startContent }) => ({
+      .map(({ label, description, onClick, color, startContent, variant }) => ({
         label,
         description,
         onClick,
         color,
         startContent,
+        variant: resolvedTheme === 'dark' ? 'flat' : variant,
       }));
     disableDropdown = false;
   }
