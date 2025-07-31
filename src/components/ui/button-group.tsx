@@ -84,7 +84,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
             }}
           >
             <DropdownTrigger>
-              <Button disableAnimation isIconOnly className="bg-primary-dark">
+              <Button disableAnimation isIconOnly className=" bg-primary-dark">
                 <ChevronDownIcon />
               </Button>
             </DropdownTrigger>

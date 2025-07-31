@@ -109,9 +109,14 @@ class ApiCore {
         }
       }
       if (hasFile) {
-        // Attach JSON payload as a field if there are non-file fields
-        if (Object.keys(jsonPayload).length > 0) {
-          formData.append('payload', JSON.stringify(jsonPayload));
+        // Attach non-file fields directly to FormData (not as a 'payload' key)
+        for (const key in jsonPayload) {
+          formData.append(
+            key,
+            typeof jsonPayload[key] === 'object'
+              ? JSON.stringify(jsonPayload[key])
+              : jsonPayload[key]
+          );
         }
         payload = formData;
         headers = {
@@ -184,8 +189,13 @@ class ApiCore {
         }
       }
       if (hasFile) {
-        if (Object.keys(jsonPayload).length > 0) {
-          formData.append('payload', JSON.stringify(jsonPayload));
+        for (const key in jsonPayload) {
+          formData.append(
+            key,
+            typeof jsonPayload[key] === 'object'
+              ? JSON.stringify(jsonPayload[key])
+              : jsonPayload[key]
+          );
         }
         payload = formData;
         headers = {

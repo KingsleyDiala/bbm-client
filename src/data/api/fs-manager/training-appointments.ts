@@ -39,7 +39,8 @@ export type CreateDriveAppointment = {
   end: string;
   status?: TrainingAppointmentStatus;
   signature?: string | File;
-  mileage?: string;
+  vehicle_mileage?: string;
+  instructor_notes?: string;
 };
 
 const api = new ApiCore();

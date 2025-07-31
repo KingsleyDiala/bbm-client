@@ -16,7 +16,7 @@ interface MarkCompletedWorkflowProps {
 }
 
 type WorkflowState = {
-  info: { notes: string; mileage: string };
+  info: { instructor_notes: string; mileage: string };
   signature: string;
 };
 
@@ -26,18 +26,18 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
 }) => {
   const [step, setStep] = useState<'info' | 'signature'>('info');
   const [state, setState] = useState<WorkflowState>({
-    info: { notes: '', mileage: '' },
+    info: { instructor_notes: '', mileage: '' },
     signature: '',
   });
   const { updateEvent } = useEventCalendar();
 
   const mutation = useMutation(
-    (data: { signature: File; notes: string; mileage: string }) =>
+    (data: { signature: File; instructor_notes: string; mileage: string }) =>
       trainingAppointmentsApi.updateDriveAppointment(appointment.id as string, {
         status: TrainingAppointmentStatus.COMPLETED,
         signature: data.signature,
-        notes: data.notes,
-        mileage: data.mileage,
+        instructor_notes: data.instructor_notes,
+        vehicle_mileage: data.mileage,
       }),
     {
       onSuccess: (response) => {
@@ -65,6 +65,7 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
       )}
       {step === 'signature' && (
         <SignatureStep
+          isLoading={mutation.isLoading}
           initialSignature={state.signature}
           onNext={(sig) => {
             setState((prev) => ({ ...prev, signature: sig }));
@@ -77,7 +78,6 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
               : 'student';
             const filename = `signature_${student}_${dateStr}_${appointment.type}_${appointment.id}.png`;
             const signatureFile = base64ToFile(sig, filename);
-            return console.log(signatureFile);
             mutation.mutate({ signature: signatureFile, ...state.info });
           }}
           onCancel={() => setStep('info')}
