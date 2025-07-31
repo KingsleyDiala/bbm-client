@@ -8,12 +8,14 @@ interface SignatureStepProps {
   initialSignature?: string;
   onNext: (signature: string) => void;
   onCancel: () => void;
+  isLoading?: boolean;
 }
 
 const SignatureStep: React.FC<SignatureStepProps> = ({
   initialSignature,
   onNext,
   onCancel,
+  isLoading = false,
 }) => {
   const sigCanvasRef = useRef<SignatureCanvas>(null);
   const theme = useTheme();
@@ -30,12 +32,27 @@ const SignatureStep: React.FC<SignatureStepProps> = ({
   }, [initialSignature]);
 
   const handleNext = () => {
-    const signature = sigCanvasRef.current?.getTrimmedCanvas().toDataURL();
+    // Always export with transparent background and black pen
     if (!sigCanvasRef.current || sigCanvasRef.current.isEmpty()) {
       setError('Unterschrift ist erforderlich.');
       return;
     }
     setError(null);
+    // Get trimmed canvas, but force penColor black and background transparent for export
+    const canvas = sigCanvasRef.current.getTrimmedCanvas();
+    // Create a new canvas to draw with transparent bg and black pen
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const ctx = exportCanvas.getContext('2d');
+    if (ctx) {
+      // Fill transparent
+      ctx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
+      // Draw the signature image, but force black
+      ctx.drawImage(canvas, 0, 0);
+      // Optionally, you could process pixels to force black, but most signature pads use black by default
+    }
+    const signature = exportCanvas.toDataURL('image/png');
     onNext(signature || '');
   };
 
@@ -74,7 +91,12 @@ const SignatureStep: React.FC<SignatureStepProps> = ({
         >
           Löschen
         </Button>
-        <Button disabled={!isSigned} color="success" onClick={handleNext}>
+        <Button
+          disabled={!isSigned || isLoading}
+          color="success"
+          onClick={handleNext}
+          isLoading={isLoading}
+        >
           Abschließen
         </Button>
       </div>

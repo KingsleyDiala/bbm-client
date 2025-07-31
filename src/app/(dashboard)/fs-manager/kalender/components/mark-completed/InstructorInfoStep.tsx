@@ -3,8 +3,8 @@ import { Button, Input } from 'rizzui';
 import QuillEditor from '@/components/ui/quill-editor';
 
 interface InstructorInfoStepProps {
-  initialValues?: { notes: string; mileage: string };
-  onNext: (info: { notes: string; mileage: string }) => void;
+  initialValues?: { instructor_notes: string; mileage: string };
+  onNext: (info: { instructor_notes: string; mileage: string }) => void;
   onCancel: () => void;
 }
 
@@ -13,12 +13,12 @@ const InstructorInfoStep: React.FC<InstructorInfoStepProps> = ({
   onNext,
   onCancel,
 }) => {
-  const [notes, setNotes] = useState(initialValues?.notes || '');
+  const [notes, setNotes] = useState(initialValues?.instructor_notes || '');
   const [mileage, setMileage] = useState(initialValues?.mileage || '');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setNotes(initialValues?.notes || '');
+    setNotes(initialValues?.instructor_notes || '');
     setMileage(initialValues?.mileage || '');
   }, [initialValues]);
 
@@ -40,7 +40,7 @@ const InstructorInfoStep: React.FC<InstructorInfoStepProps> = ({
       return;
     }
     setError(null);
-    onNext({ notes, mileage });
+    onNext({ instructor_notes: notes, mileage });
   };
 
   return (

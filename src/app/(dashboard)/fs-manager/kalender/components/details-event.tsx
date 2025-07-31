@@ -1,11 +1,6 @@
 import { CalendarEvent } from '@/types';
-import {
-  PiMapPin,
-  PiUserDuotone,
-  PiXBold,
-  PiCheckCircleBold,
-} from 'react-icons/pi';
-import { ActionIcon, Button, Text, Title } from 'rizzui';
+import { PiMapPin, PiUserDuotone, PiCheckCircleBold } from 'react-icons/pi';
+import { Button, Text, Title } from 'rizzui';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture, parseISO } from 'date-fns';
@@ -191,9 +186,10 @@ function DetailsEvents({
       });
     }
 
-    // Mark as completed (only for drive appointments, not already completed)
+    // Mark as completed (only for drive appointments, not already completed, and not in the future)
     if (
       !isCompleted &&
+      !isInFuture &&
       event.type !== TrainingTestAppointmentTypes.Practical &&
       event.status !== TrainingAppointmentStatus.FAILED &&
       event.status !== TrainingAppointmentStatus.PASSED
@@ -214,32 +210,6 @@ function DetailsEvents({
       });
     }
 
-    // Refund
-    buttonGroupActions.push({
-      label: 'Stornieren mit Erstattung',
-      description: 'Termin stornieren und Gebühren erstatten',
-      onClick: () =>
-        showConfirmationModal({
-          title: 'Termin stornieren mit Erstattung',
-          description:
-            'Bist du sicher, dass du diesen Termin stornieren und die Gebühren erstatten möchtest?',
-          onConfirm: async () => {
-            await cancelMutation.mutateAsync({
-              id: event.id as string,
-              data: {
-                status: TrainingAppointmentStatus.CANCELLED,
-                refund_customer: true,
-              },
-            });
-            closeModal();
-            return;
-          },
-          confirmLabel: 'Stornieren mit Erstattung',
-          confirmColor: 'warning',
-        }),
-      startContent: <RiRefund2Fill size={30} />,
-    });
-
     // Cancel
     if (
       isInFuture &&
@@ -247,6 +217,33 @@ function DetailsEvents({
       event.status !== TrainingAppointmentStatus.FAILED &&
       event.status !== TrainingAppointmentStatus.PASSED
     ) {
+      // Refund
+      buttonGroupActions.push({
+        label: 'Stornieren mit Erstattung',
+        description: 'Termin stornieren und Gebühren erstatten',
+        onClick: () =>
+          showConfirmationModal({
+            title: 'Termin stornieren mit Erstattung',
+            description:
+              'Bist du sicher, dass du diesen Termin stornieren und die Gebühren erstatten möchtest?',
+            onConfirm: async () => {
+              await cancelMutation.mutateAsync({
+                id: event.id as string,
+                data: {
+                  status: TrainingAppointmentStatus.CANCELLED,
+                  refund_customer: true,
+                },
+              });
+              closeModal();
+              return;
+            },
+            confirmLabel: 'Stornieren mit Erstattung',
+            confirmColor: 'warning',
+          }),
+        startContent: <RiRefund2Fill size={30} />,
+      });
+
+      // Without refund
       buttonGroupActions.push({
         label: 'Termin stornieren',
         description: 'Termin stornieren (ohne Erstattung)',
@@ -319,17 +316,17 @@ function DetailsEvents({
   if (buttonGroupActions.length === 1) {
     // Only one action: no dropdown, no icon
     mainButton = {
-      label: buttonGroupActions[0].label,
-      onClick: buttonGroupActions[0].onClick,
+      label: buttonGroupActions[0]?.label,
+      onClick: buttonGroupActions[0]?.onClick,
     };
     dropdownButtons = [];
     disableDropdown = true;
   } else {
     // Multiple actions: show icon and dropdown
     mainButton = {
-      label: buttonGroupActions[0].label,
-      onClick: buttonGroupActions[0].onClick,
-      startContent: buttonGroupActions[0].startContent,
+      label: buttonGroupActions[0]?.label,
+      onClick: buttonGroupActions[0]?.onClick,
+      startContent: buttonGroupActions[0]?.startContent,
     };
     dropdownButtons = buttonGroupActions
       .slice(1)
@@ -350,14 +347,6 @@ function DetailsEvents({
         <Title as="h3" className="text-xl xl:text-2xl">
           Termin Details
         </Title>
-        <ActionIcon
-          size="sm"
-          variant="text"
-          onClick={() => closeModal()}
-          className="p-0 text-gray-500 hover:!text-gray-900"
-        >
-          <PiXBold className="h-[18px] w-[18px]" />
-        </ActionIcon>
       </div>
 
       <div>
@@ -460,14 +449,16 @@ function DetailsEvents({
         </ul>
         <div className="mt-5 flex justify-end gap-4 pt-2">
           <Button variant={'outline'} onClick={() => props.closeModal()}>
-            Abbrechen
+            Schließen
           </Button>
-          <ButtonGroupComponent
-            menuClassName="max-w-[400px]"
-            mainButton={mainButton}
-            dropdownButtons={dropdownButtons}
-            disableDropdown={disableDropdown}
-          />
+          {buttonGroupActions.length > 0 && (
+            <ButtonGroupComponent
+              menuClassName="max-w-[400px]"
+              mainButton={mainButton}
+              dropdownButtons={dropdownButtons}
+              disableDropdown={disableDropdown}
+            />
+          )}
         </div>
       </div>
     </div>
