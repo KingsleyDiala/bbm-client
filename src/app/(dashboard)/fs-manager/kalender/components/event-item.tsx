@@ -16,8 +16,9 @@ const EventItem: React.FC<EventItemProps> = (props) => {
       className={`flex h-full w-full flex-col justify-start rounded-md p-3 ${
         props.event.status === TrainingAppointmentStatus.CANCELLED ||
         props.event.status === TrainingAppointmentStatus.COMPLETED ||
-        (props.event.status === TrainingAppointmentStatus.PASSED &&
-          '!bg-gray-500 line-through')
+        (props.event.status === TrainingAppointmentStatus.PASSED
+          ? '!bg-gray-500 line-through'
+          : '')
       } ${
         props.event.status === TrainingAppointmentStatus.COMPLETED
           ? 'bg-green-600'
