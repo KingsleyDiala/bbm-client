@@ -162,7 +162,7 @@ export type TTrainingAppointment = {
   student_id: string;
   instructor_notes?: string;
   signature_id?: string;
-  vehicle_millage?: string;
+  vehicle_mileage?: string;
   signature?: File;
   archived_at?: string | null;
   updated_at?: string | undefined;
