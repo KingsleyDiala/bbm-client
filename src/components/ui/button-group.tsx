@@ -67,6 +67,13 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
         disableAnimation
         startContent={props.mainButton.startContent}
         onPress={props.mainButton.onClick}
+        className={
+          !props.disableDropdown &&
+          props.dropdownButtons &&
+          props.dropdownButtons.length > 0
+            ? 'border-r border-white/30 dark:border-black/50'
+            : ''
+        }
       >
         {props.mainButton.label}
       </Button>
@@ -84,7 +91,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
             }}
           >
             <DropdownTrigger>
-              <Button disableAnimation isIconOnly className=" bg-primary-dark">
+              <Button disableAnimation isIconOnly>
                 <ChevronDownIcon />
               </Button>
             </DropdownTrigger>
