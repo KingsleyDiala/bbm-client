@@ -25,7 +25,7 @@ interface AlertComponentProps {
   secondaryButton?: AsyncButton;
   cancelButton?: AsyncButton;
   title?: string;
-  description?: string | React.JSX.Element;
+  description?: string | React.ReactNode | React.JSX.Element;
   className?: string;
 }
 const AlertComponent: React.FC<AlertComponentProps> = (props) => {
@@ -60,7 +60,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
           <p className="text-gray-600">{props.description}</p>
         </div>
       ) : (
-        props.description
+        props.description && <div className="pb-7">{props.description}</div>
       )}
       {/* FOOTER */}
       <div className="flex w-full items-center justify-end gap-3">
@@ -69,7 +69,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             isLoading={props.cancelButton.isLoading || cancelLoading}
             className="w-auto"
             color={props.cancelButton.color}
-            variant={props.cancelButton.variant || 'flat'}
+            variant={props.cancelButton.variant || 'outline'}
             type={props.cancelButton.type || 'button'}
             onClick={() =>
               handleButtonClick(

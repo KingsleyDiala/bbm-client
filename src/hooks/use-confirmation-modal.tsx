@@ -5,7 +5,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 export interface ConfirmationModalOptions {
   title: string;
   description: string;
-  onConfirm: () => void | Promise<void>;
+  onConfirm?: () => void | Promise<void>; // Now optional
   confirmLabel?: string;
   confirmColor?:
     | 'danger'
@@ -31,17 +31,21 @@ export function useConfirmationModal() {
         <AlertComponent
           title={title}
           description={description}
-          actionButton={{
-            onClick: onConfirm,
-            label: confirmLabel,
-            color: confirmColor,
-            variant: 'solid',
-          }}
-          cancelButton={{
-            onClick: closeModal,
-            label: 'Abbrechen',
-            variant: 'outline',
-          }}
+          {...(onConfirm
+            ? {
+                actionButton: {
+                  onClick: onConfirm,
+                  label: confirmLabel,
+                  color: confirmColor,
+                  variant: 'solid',
+                },
+                cancelButton: {
+                  onClick: closeModal,
+                  label: 'Abbrechen',
+                  variant: 'outline',
+                },
+              }
+            : {})}
         />
       );
     },

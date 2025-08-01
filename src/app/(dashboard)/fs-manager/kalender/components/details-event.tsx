@@ -3,7 +3,7 @@ import { PiMapPin, PiUserDuotone, PiCheckCircleBold } from 'react-icons/pi';
 import { Button, Text, Title } from 'rizzui';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
-import { format, isEqual, isFuture, parseISO } from 'date-fns';
+import { format, isEqual, isFuture } from 'date-fns';
 import de from 'date-fns/locale/de';
 import { IoCarSportOutline } from 'react-icons/io5';
 import { AiOutlineUser } from 'react-icons/ai';
@@ -23,16 +23,20 @@ import { RiRefund2Fill } from 'react-icons/ri';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import MarkCompletedWorkflow from './MarkCompletedWorkflow';
 import { useTheme } from 'next-themes';
+import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 
 function DetailsEvents({
-  event,
+  event: initialEvent,
   ...props
 }: {
   event: CalendarEvent;
   closeModal: () => void;
 }) {
   const { resolvedTheme } = useTheme();
-  const { deleteEvent, updateEvent } = useEventCalendar();
+  const { events, deleteEvent, updateEvent } = useEventCalendar();
+  // Always use the latest event data from global state
+  const event = events.find((e) => e.id === initialEvent.id) || initialEvent;
+
   const { openModal, closeModal, closeAll } = useStackedModal();
   const showConfirmationModal = useConfirmationModal();
 
@@ -57,54 +61,7 @@ function DetailsEvents({
     },
     onSuccess(data) {
       const appointment = data.data;
-      updateEvent({
-        status: appointment?.status as TrainingAppointmentStatus,
-        start: new Date(appointment.start),
-        end: new Date(appointment.end),
-        title: appointment.type,
-        allDay: false,
-        id: appointment.id,
-        product: appointment.product,
-        description: `${appointment.type} mit ${
-          appointment.student.first_name
-        } ${appointment.student.last_name} um ${format(
-          parseISO(appointment.start),
-          'HH:mm'
-        )} Uhr.`,
-        type: appointment.type,
-        participants: [
-          `${appointment.student.first_name} ${appointment.student.last_name}`,
-        ],
-        ...(appointment.vehicle && {
-          vehicles: [`${appointment.vehicle?.name}`],
-        }),
-        isDraggable:
-          isFuture(parseISO(appointment.start)) &&
-          isFuture(parseISO(appointment.end)) &&
-          (appointment.status === TrainingAppointmentStatus.PENDING ||
-            appointment.status === TrainingAppointmentStatus.PLANNED),
-        isResizable:
-          isFuture(parseISO(appointment.start)) &&
-          isFuture(parseISO(appointment.end)) &&
-          (appointment.status === TrainingAppointmentStatus.PENDING ||
-            appointment.status === TrainingAppointmentStatus.PLANNED),
-        ...(appointment.instructor_id && {
-          instructorId: appointment.instructor_id,
-          student: appointment.student,
-          ...(appointment.instructor && {
-            instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
-          }),
-          email_invoice: appointment.email_invoice,
-          ...(appointment.vehicle_id && {
-            vehicle_id: appointment.vehicle_id,
-          }),
-          student_id: appointment.student_id,
-          created_at: parseISO(appointment.created_at as string),
-          ...(appointment.updated_at && {
-            updated_at: parseISO(appointment.updated_at),
-          }),
-        }),
-      });
+      updateEvent(createCalendarEvent(appointment));
 
       toast.success('Termin erfolgreich storniert');
       closeModal();
