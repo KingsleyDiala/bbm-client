@@ -4,7 +4,6 @@ import React from 'react';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { ReactQueryDevtools } from 'react-query/devtools';
 import { HeroUIProvider } from '@heroui/react';
-import { AlertDialogProvider } from './alert-dialog-provider';
 import { QUERY_CONFIG } from '@/config/query-config';
 
 const AppProviders = ({ children }: { children: React.ReactNode }) => {
@@ -15,9 +14,7 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => {
   });
   return (
     <QueryClientProvider client={queryClient}>
-      <HeroUIProvider locale="de-De">
-        <AlertDialogProvider>{children}</AlertDialogProvider>
-      </HeroUIProvider>
+      <HeroUIProvider locale="de-De">{children}</HeroUIProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

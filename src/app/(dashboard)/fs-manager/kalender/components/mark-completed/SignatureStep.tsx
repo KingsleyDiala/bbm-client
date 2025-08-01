@@ -18,9 +18,9 @@ const SignatureStep: React.FC<SignatureStepProps> = ({
   isLoading = false,
 }) => {
   const sigCanvasRef = useRef<SignatureCanvas>(null);
-  const theme = useTheme();
-  const penColor = theme.resolvedTheme === 'dark' ? '#fff' : '#000';
-  const bgColor = theme.resolvedTheme === 'dark' ? '#222' : '#e0e0e0';
+  const { resolvedTheme } = useTheme();
+  const penColor = resolvedTheme === 'dark' ? '#fff' : '#000'; // White pen for dark mode, black for light
+  const bgColor = 'rgba(0,0,0,0)'; // Always transparent background
   const [error, setError] = useState<string | null>(null);
   const [isSigned, setIsSigned] = useState(false);
 
@@ -32,25 +32,36 @@ const SignatureStep: React.FC<SignatureStepProps> = ({
   }, [initialSignature]);
 
   const handleNext = () => {
-    // Always export with transparent background and black pen
     if (!sigCanvasRef.current || sigCanvasRef.current.isEmpty()) {
       setError('Unterschrift ist erforderlich.');
       return;
     }
     setError(null);
-    // Get trimmed canvas, but force penColor black and background transparent for export
-    const canvas = sigCanvasRef.current.getTrimmedCanvas();
-    // Create a new canvas to draw with transparent bg and black pen
+    // Get the trimmed canvas (cropped to signature)
+    const trimmedCanvas = sigCanvasRef.current.getTrimmedCanvas();
+    // Always export as 600x200
     const exportCanvas = document.createElement('canvas');
-    exportCanvas.width = canvas.width;
-    exportCanvas.height = canvas.height;
-    const ctx = exportCanvas.getContext('2d');
-    if (ctx) {
-      // Fill transparent
-      ctx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
-      // Draw the signature image, but force black
-      ctx.drawImage(canvas, 0, 0);
-      // Optionally, you could process pixels to force black, but most signature pads use black by default
+    exportCanvas.width = 600;
+    exportCanvas.height = 170;
+    const exportCtx = exportCanvas.getContext('2d', {
+      willReadFrequently: true,
+    });
+    if (exportCtx) {
+      // Fill with transparent
+      exportCtx.clearRect(0, 0, 600, 200);
+      // Draw the trimmed signature at the same position as on the pad (top-left)
+      exportCtx.drawImage(trimmedCanvas, 0, 0);
+      // Now force all pen strokes to black (as before)
+      const imgData = exportCtx.getImageData(0, 0, 600, 200);
+      for (let i = 0; i < imgData.data.length; i += 4) {
+        if (imgData.data[i + 3] > 0) {
+          imgData.data[i] = 0;
+          imgData.data[i + 1] = 0;
+          imgData.data[i + 2] = 0;
+          // alpha unchanged
+        }
+      }
+      exportCtx.putImageData(imgData, 0, 0);
     }
     const signature = exportCanvas.toDataURL('image/png');
     onNext(signature || '');
@@ -82,7 +93,7 @@ const SignatureStep: React.FC<SignatureStepProps> = ({
           Abbrechen
         </Button>
         <Button
-          variant="outline"
+          variant="flat"
           onClick={() => {
             sigCanvasRef.current?.clear();
             setIsSigned(false);

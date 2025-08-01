@@ -9,6 +9,7 @@ import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import { base64ToFile } from '@/utils/base64ToFile';
 import { CalendarEvent } from '@/types';
+import { useAlert } from '@/hooks/use-alert';
 
 interface MarkCompletedWorkflowProps {
   appointment: CalendarEvent;
@@ -30,6 +31,7 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
     signature: '',
   });
   const { updateEvent } = useEventCalendar();
+  const showAlert = useAlert();
 
   const mutation = useMutation(
     (data: { signature: File; instructor_notes: string; mileage: string }) =>
@@ -45,8 +47,23 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
         toast.success('Termin als abgeschlossen markiert!');
         onClose();
       },
-      onError: () => {
-        toast.error('Fehler beim Abschließen des Termins.');
+      onError: (error: any) => {
+        if (error?.response?.status >= 400 && error?.response?.status < 500) {
+          showAlert({
+            title:
+              error?.response?.status === 400
+                ? 'Ungültige Eingabe'
+                : 'Aktion nicht möglich',
+            description:
+              error?.response?.data?.message || 'Ein Fehler ist aufgetreten.',
+            cancelButton: {
+              label: 'Schließen',
+              onClick: onClose,
+            },
+          });
+        } else {
+          toast.error('Fehler beim Abschließen des Termins.');
+        }
       },
     }
   );
@@ -68,7 +85,6 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
           isLoading={mutation.isLoading}
           initialSignature={state.signature}
           onNext={(sig) => {
-            setState((prev) => ({ ...prev, signature: sig }));
             // Create a unique filename using appointment details
             const dateStr = appointment.start
               ? new Date(appointment.start).toISOString().replace(/[:.]/g, '-')

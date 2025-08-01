@@ -27,7 +27,6 @@ import {
   parseISO,
   startOfWeek,
 } from 'date-fns';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import { de } from 'date-fns/locale';
 import withDragAndDrop, {
   EventInteractionArgs,
@@ -44,6 +43,7 @@ import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
+import { useAlert } from '@/hooks/use-alert';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -95,8 +95,8 @@ export default function FSCalendar() {
     LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_MODE,
     'week'
   );
+  const showAlert = useAlert();
 
-  const { showDialog } = useAlertDialog();
   const [currentDate, setCurrentDate] = React.useState(
     selectedDate ? new Date(selectedDate) : new Date()
   );
@@ -189,18 +189,23 @@ export default function FSCalendar() {
             }
           );
       } else {
-        showDialog({
+        showAlert({
           title: 'Unzulässiger Zeitraum',
-          description: `Datum von ${format(start, 'd MMMM yyyy HH:mm', {
-            locale: de,
-          })} bis ${format(end, 'd MMMM yyyy HH:mm', {
-            locale: de,
-          })} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.`,
-          action: { text: 'Erneut wählen', onClick: () => null },
+          description: (
+            <>
+              Datum von {format(start, 'd MMMM yyyy HH:mm', { locale: de })} bis{' '}
+              {format(end, 'd MMMM yyyy HH:mm', { locale: de })} liegt in der
+              Vergangenheit! Wähl einen Datumsbereich in der Zukunft.
+            </>
+          ),
+          cancelButton: {
+            label: 'Schließen',
+            onClick: closeModal,
+          },
         });
       }
     },
-    [openModal, instructorId]
+    [openModal, instructorId, showAlert]
   );
 
   const handleSelectEvent = React.useCallback(
@@ -322,7 +327,7 @@ export default function FSCalendar() {
 
         const prevData = events;
 
-        showDialog({
+        showAlert({
           title: 'Termin aktualisieren?',
           description: `Der Termin wird geändert und beginnt am ${format(
             start,
@@ -333,8 +338,8 @@ export default function FSCalendar() {
           )} Uhr und endet am ${format(end, "d. MMMM yyyy 'um' HH:mm", {
             locale: de,
           })} Uhr.`,
-          action: {
-            text: 'Aktualisieren',
+          actionButton: {
+            label: 'Aktualisieren',
             onClick: async () => {
               try {
                 // Optimistically update the UI
@@ -344,11 +349,11 @@ export default function FSCalendar() {
                 return;
               }
             },
-            disabled: mutateEvent.isLoading,
+            isDisabled: mutateEvent.isLoading,
           },
-          cancel: {
-            text: 'Abbrechen',
-            disabled: mutateEvent.isLoading,
+          cancelButton: {
+            label: 'Abbrechen',
+            isDisabled: mutateEvent.isLoading,
             onClick: () => setEvents(prevData),
           },
         });
