@@ -1,12 +1,18 @@
 import { routes } from '@/config/routes';
-import BenefactorsTable from '@/app/shared/kostentraeger/benefactor-list/table';
 
 import { invoiceData } from '@/data/invoice-data';
 import { metaObject } from '@/config/site.config';
 
 // Modal components
-import CreateBenefactorModal from './create-edit';
 import TableLayout from '../table-layout';
+import dynamic from 'next/dynamic';
+const CreateBenefactorModal = dynamic(() => import('./create-edit'), {
+  ssr: false,
+});
+const BenefactorsTable = dynamic(
+  () => import('@/app/shared/kostentraeger/benefactor-list/table'),
+  { ssr: false }
+);
 
 export const metadata = {
   ...metaObject('Kostenträger'),

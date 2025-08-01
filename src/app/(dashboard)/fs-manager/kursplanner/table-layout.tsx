@@ -6,8 +6,8 @@ import ExportButton from '@/app/shared/export-button';
 import { PiPlusBold } from 'react-icons/pi';
 import React from 'react';
 import ModalButton from '@/app/shared/modal-button';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import CoursePlanContainerView from './[[...id]]/create-edit/components/container';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 type TableLayoutProps = {
   data: unknown[];
@@ -22,13 +22,18 @@ export default function TableLayout({
   children,
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
-  const { closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
 
   return (
     <>
       <PageHeader title={props.title} breadcrumb={props.breadcrumb}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
-          <ExportButton data={data} fileName={fileName} header={header} />
+          <ExportButton
+            disabled
+            data={data}
+            fileName={fileName}
+            header={header}
+          />
           <ModalButton
             title="Kurs anlegen"
             label="Kurs anlegen"

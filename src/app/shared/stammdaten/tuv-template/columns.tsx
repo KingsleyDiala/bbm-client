@@ -7,9 +7,9 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import ActionPopover from '@/app/shared/delete-popover';
 import { PiBuildingsLight } from 'react-icons/pi';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
+import TrashIcon from '@/components/icons/trash';
 
 const statusColors = {
   false: '',
@@ -168,7 +168,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Edit Branch'}
+          content={() => 'Bearbeiten'}
           placement="top"
           color="invert"
         >
@@ -176,15 +176,27 @@ export const getColumns = ({
             onClick={() => onEditItem(row)}
             size="sm"
             variant="outline"
+            className="hover:!border-primary hover:!text-primary"
           >
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <ActionPopover
-          title={`Delete Branch`}
-          description={`Are you sure you want to delete this branch?`}
-          onClick={() => onDeleteItem(row.id)}
-        />
+
+        <Tooltip
+          size="sm"
+          content={() => 'Löschen'}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDeleteItem(row.id)}
+            size="sm"
+            variant="outline"
+            className="hover:!border-danger hover:!text-danger"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

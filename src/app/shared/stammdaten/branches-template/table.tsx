@@ -16,6 +16,7 @@ import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CreateUpdateBranchForm from '../modal/branches/create-update-branch';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 const TuvTable = ({
   className,
@@ -35,6 +36,7 @@ const TuvTable = ({
   });
 
   const { openModal, closeModal } = useCustomModal();
+  const confirmationModal = useConfirmationModal();
 
   // Use to make api post request to delete branch
   const mutate = useMutation(branchesData.delete, {
@@ -60,7 +62,25 @@ const TuvTable = ({
   });
 
   const onDeleteItem = (id: string | string[]) => {
-    mutate.mutateAsync(id);
+    confirmationModal({
+      title: 'Filiale löschen',
+      description:
+        'Bist du sicher, dass du diese Filiale löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
+      confirmLabel: 'Löschen',
+      confirmColor: 'danger',
+      onConfirm: async () => {
+        try {
+          await mutate.mutateAsync(id);
+          typeof id === 'string'
+            ? store.removeBranch([id])
+            : store.removeBranch(id);
+          toast.success('Filiale gelöscht');
+          closeModal();
+        } catch (error) {
+          toast.error('Fehler beim Löschen der Filiale');
+        }
+      },
+    });
   };
 
   const onEditItem = React.useCallback(

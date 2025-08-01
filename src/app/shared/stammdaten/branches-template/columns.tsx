@@ -7,9 +7,9 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import ActionPopover from '@/app/shared/delete-popover';
 import { PiBuildingsLight } from 'react-icons/pi';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import TrashIcon from '@/components/icons/trash';
 
 const statusColors = {
   false: '',
@@ -189,6 +189,7 @@ export const getColumns = ({
           content={() => 'Edit Branch'}
           placement="top"
           color="invert"
+          className="hover:!border-primary hover:text-primary"
         >
           <ActionIcon
             onClick={() => onEditItem(row.id)}
@@ -198,11 +199,22 @@ export const getColumns = ({
             <PencilIcon className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
-        <ActionPopover
-          title={`Filiale löschen`}
-          description={`Möchten Sie die Filiale ${row.name} wirklich löschen?`}
-          onClick={() => onDeleteItem([row.id])}
-        />
+
+        <Tooltip
+          size="sm"
+          content={() => `Löschen`}
+          placement="top"
+          color="invert"
+        >
+          <ActionIcon
+            onClick={() => onDeleteItem([row.id])}
+            size="sm"
+            variant="outline"
+            className="hover:!border-danger hover:text-danger"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </ActionIcon>
+        </Tooltip>
       </div>
     ),
   },

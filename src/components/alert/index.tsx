@@ -2,57 +2,30 @@ import React from 'react';
 import { Button } from '../ui/button';
 import { cn } from '@/lib/utils';
 
+interface AsyncButton {
+  isLoading?: boolean;
+  isDisabled?: boolean;
+  onClick: (() => Promise<any>) | (() => void);
+  label?: string;
+  variant?: 'solid' | 'text' | 'flat' | 'outline' | undefined;
+  color?:
+    | 'DEFAULT'
+    | 'primary'
+    | 'secondary'
+    | 'danger'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | undefined;
+  type?: 'button' | 'submit' | 'reset';
+}
+
 interface AlertComponentProps {
-  actionButton?: {
-    isLoading?: boolean;
-    isDisabled?: boolean;
-    onClick: VoidFunction;
-    label?: string;
-    variant?: 'solid' | 'text' | 'flat' | 'outline' | undefined;
-    color?:
-      | 'DEFAULT'
-      | 'primary'
-      | 'secondary'
-      | 'danger'
-      | 'info'
-      | 'success'
-      | 'warning'
-      | undefined;
-  };
-  secondaryButton?: {
-    isLoading?: boolean;
-    isDisabled?: boolean;
-    onClick: VoidFunction;
-    label?: string;
-    variant?: 'solid' | 'text' | 'flat' | 'outline' | undefined;
-    color?:
-      | 'DEFAULT'
-      | 'primary'
-      | 'secondary'
-      | 'danger'
-      | 'info'
-      | 'success'
-      | 'warning'
-      | undefined;
-  };
-  cancelButton?: {
-    isLoading?: boolean;
-    isDisabled?: boolean;
-    label?: string;
-    onClick: VoidFunction;
-    variant?: 'solid' | 'text' | 'flat' | 'outline' | undefined;
-    color?:
-      | 'DEFAULT'
-      | 'primary'
-      | 'secondary'
-      | 'danger'
-      | 'info'
-      | 'success'
-      | 'warning'
-      | undefined;
-  };
+  actionButton?: AsyncButton;
+  secondaryButton?: AsyncButton;
+  cancelButton?: AsyncButton;
   title?: string;
-  description?: string | React.JSX.Element;
+  description?: string | React.ReactNode | React.JSX.Element;
   className?: string;
 }
 const AlertComponent: React.FC<AlertComponentProps> = (props) => {
@@ -74,7 +47,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
   }
 
   return (
-    <div className={cn('rounded-xl', props.className)}>
+    <div className={cn('rounded-lg', props.className)}>
       {/* HEADER */}
       {props.title && (
         <div className="w-full pb-3 pt-2">
@@ -87,7 +60,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
           <p className="text-gray-600">{props.description}</p>
         </div>
       ) : (
-        props.description
+        props.description && <div className="pb-7">{props.description}</div>
       )}
       {/* FOOTER */}
       <div className="flex w-full items-center justify-end gap-3">
@@ -96,7 +69,8 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             isLoading={props.cancelButton.isLoading || cancelLoading}
             className="w-auto"
             color={props.cancelButton.color}
-            variant={props.cancelButton.variant || 'flat'}
+            variant={props.cancelButton.variant || 'outline'}
+            type={props.cancelButton.type || 'button'}
             onClick={() =>
               handleButtonClick(
                 props.cancelButton ? props.cancelButton.onClick : () => null,
@@ -120,7 +94,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             variant={props.secondaryButton.variant || 'solid'}
             color={props.secondaryButton.color || 'primary'}
             isLoading={props.secondaryButton.isLoading || secondaryLoading}
-            type="submit"
+            type={props.secondaryButton.type || 'submit'}
           >
             {props.secondaryButton.label
               ? props.secondaryButton.label
@@ -138,7 +112,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             variant={props.actionButton.variant || 'solid'}
             color={props.actionButton.color || 'secondary'}
             isLoading={props.actionButton.isLoading || actionLoading}
-            type="submit"
+            type={props.actionButton.type || 'submit'}
           >
             {props.actionButton.label ? props.actionButton.label : 'Speichern'}
           </Button>

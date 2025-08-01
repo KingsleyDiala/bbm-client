@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
 import NewAppointmentView from './components/create-appointment';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns';
 import {
   areIntervalsOverlapping,
@@ -23,31 +23,27 @@ import {
   formatISO,
   getDay,
   isAfter,
-  isEqual,
-  isFuture,
   isPast,
   parseISO,
   startOfWeek,
 } from 'date-fns';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
 import { de } from 'date-fns/locale';
 import withDragAndDrop, {
   EventInteractionArgs,
 } from 'react-big-calendar/lib/addons/dragAndDrop';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
-import { toast as sonner } from 'sonner';
-import AlertComponent from '@/components/ui/alert-component';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import { isAxiosError } from 'axios';
 import { parse } from 'path';
-import { useTheme } from 'next-themes';
 import { Spinner } from '@heroui/react';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useFsManagerStore from 'store/fs-manager';
-import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
+import { useAlert } from '@/hooks/use-alert';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -87,10 +83,10 @@ const calendarToolbarClassName =
 
 export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
+  const openConfirmationModal = useConfirmationModal();
   const store = useInstructorStore();
   const vehicleStore = useVehicleStore();
-  const theme = useTheme();
   const [selectedDate, setSelectedDate] = useLocalStorage<Date>(
     LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_DATE,
     new Date()
@@ -99,8 +95,8 @@ export default function FSCalendar() {
     LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_MODE,
     'week'
   );
+  const showAlert = useAlert();
 
-  const { showDialog } = useAlertDialog();
   const [currentDate, setCurrentDate] = React.useState(
     selectedDate ? new Date(selectedDate) : new Date()
   );
@@ -146,60 +142,7 @@ export default function FSCalendar() {
     {
       onSuccess: (response) => {
         const data = response.data;
-
-        const eventData: CalendarEvent[] = data.map((appointment) => {
-          return {
-            status: appointment.status as TrainingAppointmentStatus,
-            start: new Date(appointment.start),
-            ...(appointment.class && {
-              class: appointment.class,
-            }),
-            end: new Date(appointment.end),
-            title: appointment.type,
-            allDay: false,
-            id: appointment.id,
-            product: appointment.product,
-            description: `${appointment.type} mit ${
-              appointment.student.first_name
-            } ${appointment.student.last_name} um ${format(
-              parseISO(appointment.start),
-              'HH:mm'
-            )} Uhr.`,
-            type: appointment.type,
-            participants: [
-              `${appointment.student.first_name} ${appointment.student.last_name}`,
-            ],
-            ...(appointment.vehicle && {
-              vehicles: [`${appointment.vehicle?.name}`],
-            }),
-            isDraggable:
-              isFuture(parseISO(appointment.start)) &&
-              isFuture(parseISO(appointment.end)) &&
-              (appointment.status === TrainingAppointmentStatus.PENDING ||
-                appointment.status === TrainingAppointmentStatus.PLANNED),
-            isResizable:
-              isFuture(parseISO(appointment.start)) &&
-              isFuture(parseISO(appointment.end)) &&
-              (appointment.status === TrainingAppointmentStatus.PENDING ||
-                appointment.status === TrainingAppointmentStatus.PLANNED),
-            ...(appointment.instructor_id && {
-              instructorId: appointment.instructor_id,
-              student: appointment.student,
-              ...(appointment.instructor && {
-                instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
-              }),
-              email_invoice: appointment.email_invoice,
-              ...(appointment.vehicle_id && {
-                vehicle_id: appointment.vehicle_id,
-              }),
-              student_id: appointment.student_id,
-              created_at: parseISO(appointment.created_at as string),
-              ...(appointment.updated_at && {
-                updated_at: parseISO(appointment.updated_at),
-              }),
-            }),
-          };
-        });
+        const eventData: CalendarEvent[] = data.map(createCalendarEvent);
         setEvents(eventData);
       },
       onError: () => {
@@ -232,46 +175,50 @@ export default function FSCalendar() {
 
       if (isStartValid && isEndValid) {
         instructorId &&
-          openModal({
-            view: (
-              <NewAppointmentView
-                startDate={start}
-                selectedInstructor={instructorId}
-                endDate={end}
-                onClose={closeModal}
-              />
-            ),
-            backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-            size: '5xl',
-            isDismissible: false,
-            isKeyboardDismissDisabled: true,
-            placement: 'bottom-center',
-          });
+          openModal(
+            <NewAppointmentView
+              startDate={start}
+              selectedInstructor={instructorId}
+              endDate={end}
+              onClose={closeModal}
+            />,
+            {
+              size: '5xl',
+              isDismissible: false,
+              isKeyboardDismissDisabled: true,
+            }
+          );
       } else {
-        showDialog({
+        showAlert({
           title: 'Unzulässiger Zeitraum',
-          description: `Datum von ${format(start, 'd MMMM yyyy HH:mm', {
-            locale: de,
-          })} bis ${format(end, 'd MMMM yyyy HH:mm', {
-            locale: de,
-          })} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.`,
-          action: { text: 'Erneut wählen', onClick: () => null },
+          description: (
+            <>
+              Datum von {format(start, 'd MMMM yyyy HH:mm', { locale: de })} bis{' '}
+              {format(end, 'd MMMM yyyy HH:mm', { locale: de })} liegt in der
+              Vergangenheit! Wähl einen Datumsbereich in der Zukunft.
+            </>
+          ),
+          cancelButton: {
+            label: 'Schließen',
+            onClick: closeModal,
+          },
         });
       }
     },
-    [openModal]
+    [openModal, instructorId, showAlert]
   );
 
   const handleSelectEvent = React.useCallback(
     (event: object, _: React.SyntheticEvent<HTMLElement>) => {
       const calendarEvent = event as CalendarEvent; // Type assertion
-      openModal({
-        view: <DetailsEvents closeModal={closeModal} event={calendarEvent} />,
-        isDismissible: false,
-        isKeyboardDismissDisabled: true,
-        size: '2xl',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      });
+      openModal(
+        <DetailsEvents closeModal={closeModal} event={calendarEvent} />,
+        {
+          isDismissible: false,
+          isKeyboardDismissDisabled: true,
+          size: '2xl',
+        }
+      );
     },
     [openModal, events]
   );
@@ -285,9 +232,7 @@ export default function FSCalendar() {
       const event = response.data;
       setEvents((prev) =>
         prev.map((e) =>
-          e.id === event.id
-            ? { ...e, start: parseISO(event.start), end: parseISO(event.end) }
-            : e
+          e.id === event.id ? { ...e, ...createCalendarEvent(event) } : e
         )
       );
       toast.success('Der Termin wurde aktualisiert.');
@@ -295,45 +240,22 @@ export default function FSCalendar() {
     onError: (error) => {
       if (isAxiosError(error) && error.status === 409) {
         if (!error.response?.data?.success) {
-          sonner(
-            <AlertComponent
-              description={error.response?.data?.message ?? error.message}
-              title={'Nicht verfügbar'}
-              color="warning"
-            />,
-            {
-              closeButton: true,
-              style: {
-                backgroundColor: 'transparent',
-                padding: 0,
-                margin: 0,
-                borderColor: 'transparent',
-                boxShadow: 'none',
-                border: '0px',
-              },
-            }
-          );
+          openConfirmationModal({
+            title: 'Nicht verfügbar',
+            description: error.response?.data?.message ?? error.message,
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
         } else {
-          sonner(
-            <AlertComponent
-              description={
-                'Der Termin überschneidet sich mit einem anderen Termin'
-              }
-              title={'Terminüberschneidung'}
-              color="danger"
-            />,
-            {
-              closeButton: true,
-              style: {
-                backgroundColor: 'transparent',
-                padding: 0,
-                margin: 0,
-                borderColor: 'transparent',
-                boxShadow: 'none',
-                border: '0px',
-              },
-            }
-          );
+          openConfirmationModal({
+            title: 'Terminüberschneidung',
+            description:
+              'Der Termin überschneidet sich mit einem anderen Termin',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
         }
       } else {
         toast.error(
@@ -361,123 +283,93 @@ export default function FSCalendar() {
         });
 
         if (isOverlapping) {
-          return sonner(
-            <AlertComponent
-              description={`Der Termin überschneidet sich mit einem anderen Termin`}
-              title={'Terminüberschneidung'}
-              color="danger"
-            />,
-            {
-              closeButton: true,
-              style: {
-                backgroundColor: 'transparent',
-                padding: 0,
-                margin: 0,
-                borderColor: 'transparent',
-                boxShadow: 'none',
-                border: '0px',
-              },
-            }
-          );
+          openConfirmationModal({
+            title: 'Terminüberschneidung',
+            description:
+              'Der Termin überschneidet sich mit einem anderen Termin',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
+          return;
         }
 
         if (isPast(start) || isPast(end)) {
-          sonner(
-            <AlertComponent
-              description={`Der Termin darf nicht in der Vergangenheit liegen.`}
-              title={'Vergangene Termine nicht zulässig'}
-              color="warning"
-            />,
-            {
-              closeButton: true,
-              style: {
-                backgroundColor: 'transparent',
-                padding: 0,
-                margin: 0,
-                borderColor: 'transparent',
-                boxShadow: 'none',
-                border: '0px',
-              },
-            }
-          );
-        } else {
-          if (!isEqual(start, event.start) || !isEqual(end, event.end)) {
-            if (differenceInMinutes(start, end) % 45 !== 0) {
-              return sonner(
-                <AlertComponent
-                  description="Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
-                  title={'Terminüberschneidung'}
-                  color="warning"
-                />,
-                {
-                  closeButton: true,
-                  style: {
-                    backgroundColor: 'transparent',
-                    padding: 0,
-                    margin: 0,
-                    borderColor: 'transparent',
-                    boxShadow: 'none',
-                    border: '0px',
-                  },
-                }
-              );
-            }
-            const data = {
-              id: event.id,
-              payload: {
-                start: formatISO(start),
-                end: formatISO(end),
-                instructor: event.instructorId,
-              },
-            };
-
-            const prevData = events;
-
-            showDialog({
-              title: 'Termin aktualisieren?',
-              description: `Der Termin wird geändert und beginnt am ${format(
-                start,
-                "d. MMMM yyyy 'um' HH:mm",
-                {
-                  locale: de,
-                }
-              )} Uhr und endet am ${format(end, "d. MMMM yyyy 'um' HH:mm", {
-                locale: de,
-              })} Uhr.`,
-              action: {
-                text: 'Aktualisieren',
-                onClick: async () => {
-                  try {
-                    // Optimistically update the UI
-                    await mutateEvent.mutateAsync(data);
-                  } catch (error) {
-                    setEvents(prevData);
-                    return;
-                  }
-                },
-                disabled: mutateEvent.isLoading,
-              },
-              cancel: {
-                text: 'Abbrechen',
-                disabled: mutateEvent.isLoading,
-                onClick: () => setEvents(prevData),
-              },
-            });
-
-            // Optimistically update UI
-            setEvents((prev) =>
-              prev.map((e) =>
-                e.id === data.id
-                  ? {
-                      ...e,
-                      start: parseISO(data.payload.start),
-                      end: parseISO(data.payload.end),
-                    }
-                  : e
-              )
-            );
-          }
+          openConfirmationModal({
+            title: 'Vergangene Termine nicht zulässig',
+            description: 'Der Termin darf nicht in der Vergangenheit liegen.',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
+          return;
         }
+
+        if (differenceInMinutes(start, end) % 45 !== 0) {
+          openConfirmationModal({
+            title: 'Terminüberschneidung',
+            description:
+              'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+            confirmLabel: 'Schließen',
+            confirmColor: 'danger',
+            onConfirm: closeModal,
+          });
+          return;
+        }
+        const data = {
+          id: event.id,
+          payload: {
+            start: formatISO(start),
+            end: formatISO(end),
+            instructor: event.instructorId,
+          },
+        };
+
+        const prevData = events;
+
+        showAlert({
+          title: 'Termin aktualisieren?',
+          description: `Der Termin wird geändert und beginnt am ${format(
+            start,
+            "d. MMMM yyyy 'um' HH:mm",
+            {
+              locale: de,
+            }
+          )} Uhr und endet am ${format(end, "d. MMMM yyyy 'um' HH:mm", {
+            locale: de,
+          })} Uhr.`,
+          actionButton: {
+            label: 'Aktualisieren',
+            onClick: async () => {
+              try {
+                // Optimistically update the UI
+                await mutateEvent.mutateAsync(data);
+              } catch (error) {
+                setEvents(prevData);
+                return;
+              }
+            },
+            isDisabled: mutateEvent.isLoading,
+          },
+          cancelButton: {
+            label: 'Abbrechen',
+            isDisabled: mutateEvent.isLoading,
+            onClick: () => setEvents(prevData),
+          },
+        });
+
+        // Optimistically update UI
+        setEvents((prev) =>
+          prev.map((e) =>
+            e.id === data.id
+              ? {
+                  ...e,
+                  start: parseISO(data.payload.start),
+                  end: parseISO(data.payload.end),
+                }
+              : e
+          )
+        );
       } catch (error) {
         toast.error('Bei der Anfrage ist etwas schief gegangen.');
       }

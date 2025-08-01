@@ -34,6 +34,7 @@ export const QUERY_KEYS = {
   ADDRESS_SEARCH: 'address_search',
   FILES_QUERY: 'files',
   FILES_ANALYTICS: 'files_analytics',
+  INSTRUCTOR_EVENTS: 'instructor_events',
 };
 
 // Default query config for react-query

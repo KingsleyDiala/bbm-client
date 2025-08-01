@@ -13,8 +13,9 @@ import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CreateUpdateTuvModalView from '../modal/tuvs/create-update-tuv';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 const TuvTable = ({
   className,
@@ -25,9 +26,10 @@ const TuvTable = ({
   data: any[];
   isDataLoading: boolean;
 }) => {
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const store = useTuvStore();
   const [pageSize, setPageSize] = useState(10);
+  const openConfirmationModal = useConfirmationModal();
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -38,7 +40,6 @@ const TuvTable = ({
   const mutate = useMutation(tuvsData.delete, {
     onSuccess: (data) => {
       store.removeTuv(data?.data?.records);
-      // call handleDelete function to remove deleted Tuv from table
       handleDelete(data?.data?.records);
       toast.success(
         <div>
@@ -56,18 +57,27 @@ const TuvTable = ({
     },
   });
 
+  // Refactored delete logic to use confirmation modal
   const onDeleteItem = (id: string | string[]) => {
-    if (typeof id === 'string') {
-      mutate.mutateAsync([id]);
-    } else {
-      mutate.mutateAsync(id);
-    }
+    openConfirmationModal({
+      title: 'Bist du sicher?',
+      description: Array.isArray(id)
+        ? `Möchtest du wirklich ${id.length} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden.`
+        : 'Möchtest du diesen TÜV-Eintrag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
+      confirmLabel: 'Löschen',
+      onConfirm: () => {
+        if (typeof id === 'string') {
+          mutate.mutateAsync([id]);
+        } else {
+          mutate.mutateAsync(id);
+        }
+      },
+    });
   };
   const onEditItem = React.useCallback(
     (item: TTuv) => {
-      openModal({
-        view: <CreateUpdateTuvModalView onClose={closeModal} tuv={item} />,
-        className: 'max-w-[800px] dark:bg-gray-30',
+      openModal(<CreateUpdateTuvModalView onClose={closeModal} tuv={item} />, {
+        className: 'max-w-[800px]',
       });
     },
     [store.tuvs]

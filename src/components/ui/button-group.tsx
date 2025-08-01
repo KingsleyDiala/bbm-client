@@ -44,7 +44,16 @@ interface IButtonGroupComponent {
       | 'warning'
       | 'danger';
     startContent?: React.ReactNode;
+    variant?:
+      | 'shadow'
+      | 'flat'
+      | 'solid'
+      | 'bordered'
+      | 'light'
+      | 'faded'
+      | undefined;
   }[];
+  disableDropdown?: boolean;
 }
 export default function ButtonGroupComponent(props: IButtonGroupComponent) {
   return (
@@ -58,50 +67,58 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
         disableAnimation
         startContent={props.mainButton.startContent}
         onPress={props.mainButton.onClick}
+        className={
+          !props.disableDropdown &&
+          props.dropdownButtons &&
+          props.dropdownButtons.length > 0
+            ? 'border-r border-white/30 dark:border-black/50'
+            : ''
+        }
       >
         {props.mainButton.label}
       </Button>
-      <Dropdown
-        backdrop="opaque"
-        placement="bottom-end"
-        className="rounded-lg"
-        classNames={{
-          base: 'before:bg-default-200', // change arrow background
-          content:
-            'p-1.5 border border-default-200 bg-gradient-to-br from-white to-default-200 dark:from-default-50 dark:to-black',
-        }}
-      >
-        <DropdownTrigger>
-          <Button disableAnimation isIconOnly>
-            <ChevronDownIcon />
-          </Button>
-        </DropdownTrigger>
-        <DropdownMenu
-          disallowEmptySelection
-          aria-label={props.mainButton.label}
-          className={cn('max-w-[300px]', props.menuClassName)}
-          selectionMode="single"
-        >
-          {props.dropdownButtons?.length ? (
-            props.dropdownButtons.map((button) => {
-              return (
-                <DropdownItem
-                  onPress={button.onClick}
-                  key={button.label}
-                  description={button.description}
-                  className="rounded-md py-2"
-                  startContent={button.startContent}
-                  color={button.color}
-                >
-                  {button.label}
-                </DropdownItem>
-              );
-            })
-          ) : (
-            <></>
-          )}
-        </DropdownMenu>
-      </Dropdown>
+      {!props.disableDropdown &&
+        props.dropdownButtons &&
+        props.dropdownButtons.length > 0 && (
+          <Dropdown
+            backdrop="opaque"
+            placement="bottom-end"
+            className="rounded-lg"
+            classNames={{
+              base: 'before:bg-default-200',
+              content:
+                'p-1.5 border border-default-200 bg-gradient-to-br from-white to-default-200 dark:from-default-50 dark:to-black',
+            }}
+          >
+            <DropdownTrigger>
+              <Button disableAnimation isIconOnly>
+                <ChevronDownIcon />
+              </Button>
+            </DropdownTrigger>
+            <DropdownMenu
+              disallowEmptySelection
+              aria-label={props.mainButton.label}
+              className={cn('max-w-[300px]', props.menuClassName)}
+              selectionMode="single"
+            >
+              {props.dropdownButtons.map((button) => {
+                return (
+                  <DropdownItem
+                    onPress={button.onClick}
+                    key={button.label}
+                    description={button.description}
+                    className="rounded-md py-2"
+                    startContent={button.startContent}
+                    color={button.color}
+                    variant={button.variant}
+                  >
+                    {button.label}
+                  </DropdownItem>
+                );
+              })}
+            </DropdownMenu>
+          </Dropdown>
+        )}
     </ButtonGroup>
   );
 }

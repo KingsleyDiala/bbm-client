@@ -8,9 +8,7 @@ import AvatarCard from '@/components/ui/avatar-card';
 import GetStatusBadge from '@/components/get-status-badge';
 import DateCell from '@/components/ui/date-cell';
 import { ActionIcon, Tooltip } from 'rizzui';
-import Link from 'next/link';
 import { IoEyeOutline } from 'react-icons/io5';
-import { routes } from '@/config/routes';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -50,6 +48,7 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
+  onViewStudent: (student: TStudent) => void;
 };
 
 export const getColumns = (props: Columns) => [
@@ -167,16 +166,15 @@ export const getColumns = (props: Columns) => [
           color="invert"
           className="z-50"
         >
-          <Link href={routes.fsManager.fahrschueler.details(row.id)}>
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="hover:text-gray-700"
-            >
-              <IoEyeOutline className="h-4 w-4" />
-            </ActionIcon>
-          </Link>
+          <ActionIcon
+            tag="span"
+            size="sm"
+            variant="outline"
+            className="hover:text-gray-700"
+            onClick={() => props.onViewStudent(row)}
+          >
+            <IoEyeOutline className="h-4 w-4" />
+          </ActionIcon>
         </Tooltip>
       </div>
     ),

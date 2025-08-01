@@ -82,26 +82,53 @@ class ApiCore {
 
   // Post given data to url (Create new resource)
   create = async (url: string, data: any) => {
-    try {
-      let payload = data;
-      let headers = { 'Content-Type': 'application/json' };
-      // Check if any value is a File
-      if (
-        data &&
-        typeof data === 'object' &&
-        Object.values(data).some((v) => v instanceof File)
-      ) {
-        payload = this._createFormData(data);
+    let payload = data;
+    let headers = { 'Content-Type': 'application/json' };
+    // If any value is a File, send only the file as FormData, rest as JSON in body
+    if (
+      data &&
+      typeof data === 'object' &&
+      Object.values(data).some((v) => v instanceof File)
+    ) {
+      // Separate file(s) and non-file fields
+      const formData = new FormData();
+      let hasFile = false;
+      const jsonPayload: Record<string, any> = {};
+      for (const key in data) {
+        if (data[key] instanceof File) {
+          formData.append(key, data[key]);
+          hasFile = true;
+        } else if (
+          Array.isArray(data[key]) &&
+          data[key].every((v: any) => v instanceof File)
+        ) {
+          data[key].forEach((file: File) => formData.append(key, file));
+          hasFile = true;
+        } else if (data[key] !== undefined && data[key] !== null) {
+          jsonPayload[key] = data[key];
+        }
+      }
+      if (hasFile) {
+        // Attach non-file fields directly to FormData (not as a 'payload' key)
+        for (const key in jsonPayload) {
+          formData.append(
+            key,
+            typeof jsonPayload[key] === 'object'
+              ? JSON.stringify(jsonPayload[key])
+              : jsonPayload[key]
+          );
+        }
+        payload = formData;
         headers = {
           ...axios.defaults.headers,
           'Content-Type': 'multipart/form-data',
         };
+      } else {
+        payload = jsonPayload;
       }
-      const response = await axios.post(url, payload, { headers });
-      return response;
-    } catch (error) {
-      throw error;
     }
+    const response = await axios.post(url, payload, { headers });
+    return response;
   };
 
   // Updates patch data (Partial Changes)
@@ -143,23 +170,41 @@ class ApiCore {
       typeof data === 'object' &&
       Object.values(data).some((v) => v instanceof File)
     ) {
-      payload = new FormData();
+      // Separate file(s) and non-file fields
+      const formData = new FormData();
+      let hasFile = false;
+      const jsonPayload: Record<string, any> = {};
       for (const key in data) {
         if (data[key] instanceof File) {
-          payload.append(key, data[key]);
+          formData.append(key, data[key]);
+          hasFile = true;
         } else if (
           Array.isArray(data[key]) &&
           data[key].every((v: any) => v instanceof File)
         ) {
-          data[key].forEach((file: File) => payload.append(key, file));
+          data[key].forEach((file: File) => formData.append(key, file));
+          hasFile = true;
         } else if (data[key] !== undefined && data[key] !== null) {
-          payload.append(key, data[key]);
+          jsonPayload[key] = data[key];
         }
       }
-      headers = {
-        ...axios.defaults.headers,
-        'Content-Type': 'multipart/form-data',
-      };
+      if (hasFile) {
+        for (const key in jsonPayload) {
+          formData.append(
+            key,
+            typeof jsonPayload[key] === 'object'
+              ? JSON.stringify(jsonPayload[key])
+              : jsonPayload[key]
+          );
+        }
+        payload = formData;
+        headers = {
+          ...axios.defaults.headers,
+          'Content-Type': 'multipart/form-data',
+        };
+      } else {
+        payload = jsonPayload;
+      }
     }
     return axios.put(url, payload, { headers });
   };

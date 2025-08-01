@@ -3,37 +3,21 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { IoMail, IoCall } from 'react-icons/io5';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorContainerView from '../../../[[...id]]/create-edit/components/container';
 import { HiBuildingOffice2 } from 'react-icons/hi2';
-import { BenefactorDetailsView } from '../..';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
 
   const handleUpdate = () => {
-    openModal({
-      view: (
-        <BenefactorContainerView
-          benefactor={benefactor}
-          onClose={() => {
-            openModal({
-              view: (
-                <BenefactorDetailsView
-                  onClose={closeModal}
-                  benefactor={benefactor}
-                />
-              ),
-              size: '5xl',
-              className: 'max-w-[1900px] dark:bg-gray-30',
-              isDismissible: false,
-            });
-          }}
-        />
-      ),
-      className: 'max-w-[1000px]',
-    });
+    openModal(
+      <BenefactorContainerView benefactor={benefactor} onClose={closeModal} />,
+      {
+        className: 'max-w-[1000px]',
+      }
+    );
   };
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">

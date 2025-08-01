@@ -15,10 +15,9 @@ import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-ho
 import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import { IFilterState } from '../../instructors/instructor-list/instructor-table';
 import FilterElement from './filter-element';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
-import { useAlertDialog } from '@/hooks/use-alert-dialog';
-import { useTheme } from 'next-themes';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 
 const TrainingHoursTable = (props: {
   className?: string;
@@ -29,9 +28,8 @@ const TrainingHoursTable = (props: {
   const [pageSize, setPageSize] = useState(10);
   const priceLists = store.trainingHours;
   const queryClient = useQueryClient();
-  const { openModal, closeModal } = useCustomModal();
-  const { showDialog } = useAlertDialog();
-  const theme = useTheme();
+  const confirmationModal = useConfirmationModal();
+  const { closeModal, openModal } = useStackedModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -51,78 +49,84 @@ const TrainingHoursTable = (props: {
 
   // Handles archiving record
   const onArchive = useCallback(async (id: string) => {
-    try {
-      const response = await trainingHourApi.update(id, {
-        archived_at: new Date().toISOString(),
-      });
-      queryClient.invalidateQueries(['training-details']);
-      // @ts-ignore
-      store.updateTrainingHour(response.data);
-      toast.success('Eintrag archiviert');
-    } catch (error) {
-      toast.error('Fehler bei der Archivierung');
-    }
+    confirmationModal({
+      title: 'Archivieren',
+      description: 'Möchtest du diesen Eintrag wirklich archivieren?',
+      confirmLabel: 'Archivieren',
+      confirmColor: 'warning',
+      onConfirm: async () => {
+        try {
+          const response = await trainingHourApi.update(id, {
+            archived_at: new Date().toISOString(),
+          });
+          queryClient.invalidateQueries(['training-details']);
+          // @ts-ignore
+          store.updateTrainingHour(response.data);
+          toast.success('Eintrag archiviert');
+        } catch (error) {
+          toast.error('Fehler bei der Archivierung');
+        }
+      },
+    });
   }, []);
 
   // Handle delete
   const onDelete = useCallback(async (id: string) => {
-    showDialog({
-      title: 'Bist du dir sicher?',
+    confirmationModal({
+      title: 'Löschen',
       description:
-        'Dieser Eintrag wird endgültig gelöscht. Bist du sicher, dass du fortfahren möchtest?',
-      action: {
-        text: 'Löschen',
-        onClick: () => onDeleteCallback(id),
-        variant: 'destructive',
+        'Bist du sicher, dass du diesen Eintrag endgültig löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
+      confirmLabel: 'Löschen',
+      confirmColor: 'danger',
+      onConfirm: async () => {
+        try {
+          await trainingHourApi.update(id, {
+            deleted_at: new Date().toISOString(),
+          });
+          store.removeTrainingHour(id);
+          toast.success('Eintrag wurde erfolgreich gelöscht');
+        } catch (error) {
+          toast.error('Fehler beim Löschen');
+        }
       },
-      cancel: { text: 'Abbrechen' },
-      type: 'warning',
     });
   }, []);
 
-  // Handle delete callback
-  const onDeleteCallback = useCallback(async (id: string) => {
-    try {
-      await trainingHourApi.update(id, {
-        deleted_at: new Date().toISOString(),
-      });
-      store.removeTrainingHour(id);
-      toast.success('Eintrag wurde erfolgreich gelöscht');
-    } catch (error) {
-      toast.error('Fehler beim Löschen');
-    }
+  // Handle restore
+  const onRestore = useCallback(async (id: string) => {
+    confirmationModal({
+      title: 'Wiederherstellen',
+      description: 'Möchtest du diesen Eintrag wirklich wiederherstellen?',
+      confirmLabel: 'Wiederherstellen',
+      confirmColor: 'primary',
+      onConfirm: async () => {
+        try {
+          const response = await trainingHourApi.update(id, {
+            archived_at: null,
+          });
+          queryClient.invalidateQueries(['training-details']);
+          store.updateTrainingHour(response.data);
+          toast.success('Eintrag wiederhergestellt');
+        } catch (error) {
+          toast.error('Fehler bei der Wiederherstellung');
+        }
+      },
+    });
   }, []);
 
+  // Update onEditItem to open modal directly, no confirmation
   const onEditItem = (id: string) => {
-    // Get record from store
     const record = store.getTrainingHour(id);
-
-    // Only render if record is found
     if (record) {
-      openModal({
-        view: (
-          <TrainingHoursFormModalView
-            trainingHour={record}
-            onClose={closeModal}
-          />
-        ),
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-      });
+      // Open modal for editing
+      openModal(
+        <TrainingHoursFormModalView
+          trainingHour={record}
+          onClose={closeModal}
+        />
+      );
     }
   };
-
-  const onRestore = useCallback(async (id: string) => {
-    try {
-      const response = await trainingHourApi.update(id, {
-        archived_at: null,
-      });
-      queryClient.invalidateQueries(['training-details']);
-      store.updateTrainingHour(response.data);
-      toast.success('Eintrag wiederhergestellt');
-    } catch (error) {
-      toast.error('Fehler bei der Wiederherstellung');
-    }
-  }, []);
 
   const applyFilters = (
     data: TTrainingHour[],
@@ -201,9 +205,9 @@ const TrainingHoursTable = (props: {
         onChecked: handleRowSelect,
         handleSelectAll,
         onArchive,
-        onEditItem,
         onRestore,
         onDelete,
+        onEditItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
