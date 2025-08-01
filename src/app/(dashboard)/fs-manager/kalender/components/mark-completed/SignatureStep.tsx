@@ -48,15 +48,20 @@ const SignatureStep: React.FC<SignatureStepProps> = ({
     });
     if (exportCtx) {
       // Fill with transparent
-      exportCtx.clearRect(0, 0, 600, 200);
+      exportCtx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
       // Draw the trimmed signature at the same position as on the pad (top-left)
       exportCtx.drawImage(trimmedCanvas, 0, 0);
       // Now force all pen strokes to black (as before)
-      exportCtx.clearRect(0, 0, 600, exportCanvas.height);
+      exportCtx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
       // Draw the trimmed signature at the same position as on the pad (top-left)
       exportCtx.drawImage(trimmedCanvas, 0, 0);
       // Now force all pen strokes to black (as before)
-      const imgData = exportCtx.getImageData(0, 0, 600, exportCanvas.height);
+      const imgData = exportCtx.getImageData(
+        0,
+        0,
+        exportCanvas.width,
+        exportCanvas.height
+      );
       for (let i = 0; i < imgData.data.length; i += 4) {
         if (imgData.data[i + 3] > 0) {
           imgData.data[i] = 0;
