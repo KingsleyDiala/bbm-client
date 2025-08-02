@@ -114,53 +114,53 @@ const Training: React.FC<TrainingProps> = (props) => {
                   >
                     <Tab.Group defaultIndex={0}>
                       <Tab.List className="dark:gray-200 flex space-x-1 rounded-lg bg-gray-300 p-1">
-                        {Object.values(categories).map((category) => (
-                          <Tab
-                            disabled={disabledKeys.includes(category)}
-                            key={category}
-                            className={({ selected }) =>
-                              classNames(
-                                'w-full rounded-md py-2.5 text-sm font-medium leading-5 sm:max-w-[50%]',
-                                selected
-                                  ? 'rounded-md bg-primary text-gray-100 shadow dark:text-gray-900 dark:hover:!text-gray-900'
-                                  : ' hover:bg-white/[0.40] hover:text-gray-900 dark:hover:bg-white/[0.12] dark:hover:text-white'
-                              )
-                            }
-                          >
-                            {category}
-                          </Tab>
-                        ))}
+                        {Object.entries(categories).map(
+                          ([classId, categoryName]) => (
+                            <Tab
+                              disabled={disabledKeys.includes(classId)}
+                              key={classId}
+                              className={({ selected }) =>
+                                classNames(
+                                  'w-full rounded-md py-2.5 text-sm font-medium leading-5 sm:max-w-[50%]',
+                                  selected
+                                    ? 'rounded-md bg-primary text-gray-100 shadow dark:text-gray-900 dark:hover:!text-gray-900'
+                                    : ' hover:bg-white/[0.40] hover:text-gray-900 dark:hover:bg-white/[0.12] dark:hover:text-white'
+                                )
+                              }
+                            >
+                              {categoryName}
+                            </Tab>
+                          )
+                        )}
                       </Tab.List>
                       <Tab.Panels className="mt-2 w-full">
-                        {Object.keys(trainings).map((item: string) => {
-                          return (
-                            <Tab.Panel key={item}>
-                              {({ selected }) => (
-                                <>
-                                  {selected && (
-                                    <motion.div
-                                      key={item}
-                                      initial={{
-                                        opacity: 0,
-                                        translateX: -100,
-                                      }}
-                                      animate={{ opacity: 1, translateX: 0 }}
-                                      exit={{ opacity: 0, translateX: -100 }}
-                                    >
-                                      <TrainingsTable
-                                        variant="classic"
-                                        title="Classic Table"
-                                        data={trainings[item]}
-                                        // @ts-ignore
-                                        getColumns={getColumns}
-                                      />
-                                    </motion.div>
-                                  )}
-                                </>
-                              )}
-                            </Tab.Panel>
-                          );
-                        })}
+                        {Object.entries(categories).map(([classId]) => (
+                          <Tab.Panel key={classId}>
+                            {({ selected }) => (
+                              <>
+                                {selected && (
+                                  <motion.div
+                                    key={classId}
+                                    initial={{
+                                      opacity: 0,
+                                      translateX: -100,
+                                    }}
+                                    animate={{ opacity: 1, translateX: 0 }}
+                                    exit={{ opacity: 0, translateX: -100 }}
+                                  >
+                                    <TrainingsTable
+                                      variant="classic"
+                                      title="Classic Table"
+                                      data={trainings[classId]}
+                                      // @ts-ignore
+                                      getColumns={getColumns}
+                                    />
+                                  </motion.div>
+                                )}
+                              </>
+                            )}
+                          </Tab.Panel>
+                        ))}
                       </Tab.Panels>
                     </Tab.Group>
                   </Disclosure.Panel>

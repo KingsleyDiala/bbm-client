@@ -237,7 +237,7 @@ export const getColumns = ({
     title: <HeaderCell title="Status" />,
     dataIndex: 'status',
     key: 'status',
-    width: 100,
+    width: 130,
     render: (value: string) =>
       getAppointmentStatusChip(value as TrainingAppointmentStatus),
   },
