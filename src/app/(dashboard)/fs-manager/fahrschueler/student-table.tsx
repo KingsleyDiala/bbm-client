@@ -504,7 +504,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       openModal(
         <NewStudentEntryView closeModal={closeModal} student={student} />,
         {
-          customSize: '700px',
+          size: '2xl',
+          noPadding: true,
         }
       );
     },

@@ -7,13 +7,12 @@ import {
   PiTrashSimple,
 } from 'react-icons/pi';
 import { HeaderCell } from '@/components/ui/table';
-import { Title, Text } from '@/components/ui/text';
+import { Title } from '@/components/ui/text';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
-import { format, parseISO } from 'date-fns';
 import { getFileIconByType } from '@/utils/get-file-icon-by-type';
 import { formatFileSize } from '@/utils/file-size';
 import { Tooltip } from '@heroui/react';
@@ -24,6 +23,7 @@ import Favorite from '../favorite';
 import { HiOutlineEye } from 'react-icons/hi';
 import { formatFileType } from '@/utils/format-file-type';
 import { truncate } from 'lodash';
+import DateCell from '@/components/ui/date-cell';
 
 type Columns = {
   data: any[];
@@ -129,12 +129,8 @@ export const getColumns = ({
     dataIndex: 'created_at',
     key: 'created_at',
     width: 200,
-    render: (value: string) => (
-      <>
-        <Text className="mb-1 text-gray-500">
-          {format(parseISO(value), 'dd.MM.yyyy')}
-        </Text>
-      </>
+    render: (_: string, row: TFile) => (
+      <DateCell date={new Date(row.created_at)} />
     ),
   },
   {

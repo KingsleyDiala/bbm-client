@@ -1,7 +1,7 @@
 import { CalendarEvent } from '@/types';
 import { PiMapPin, PiUserDuotone, PiCheckCircleBold } from 'react-icons/pi';
 import { Button, Text, Title } from 'rizzui';
-import { MdOutlineCalendarMonth } from 'react-icons/md';
+import { MdOutlineCalendarMonth, MdOutlineClass } from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture } from 'date-fns';
 import de from 'date-fns/locale/de';
@@ -321,6 +321,15 @@ function DetailsEvents({
         )}
 
         <ul className="mt-7 flex flex-col gap-[18px] text-gray-600">
+          {event.class && (
+            <li className="flex gap-2">
+              <MdOutlineClass className="h-5 w-5" />
+              <span>Klasse:</span>
+              <span className="font-medium text-gray-1000">
+                {event.class.name}
+              </span>
+            </li>
+          )}
           <li className="flex gap-2">
             <MdOutlineCalendarMonth className="h-5 w-5" />
             <span>Termin Start:</span>

@@ -23,7 +23,9 @@ export const uploadApi = {
   uploadFile: async (
     file: any
   ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
-    return (await api.createWithFile(`/upload/file`, [file])) as AxiosResponse<{
+    return (await api.createWithFile(`/files/upload`, [
+      file,
+    ])) as AxiosResponse<{
       fileRecord: TFile;
     }>;
   },
@@ -33,7 +35,10 @@ export const uploadApi = {
     files: File[]
   ): Promise<AxiosResponse<{ files: TFile[] }>> => {
     // createWithFile expects an object, so pass { file: files }
-    return (await api.createWithFile(`/upload/file`, files)) as AxiosResponse<{
+    return (await api.createWithFile(
+      `/files/upload/file`,
+      files
+    )) as AxiosResponse<{
       files: TFile[];
     }>;
   },
@@ -43,7 +48,7 @@ export const uploadApi = {
     id: string,
     file: File
   ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
-    return (await api.updateWithFile(`/upload/file/${id}`, {
+    return (await api.updateWithFile(`/files/upload/${id}`, {
       file,
     })) as AxiosResponse<{ fileRecord: TFile }>;
   },
@@ -52,7 +57,7 @@ export const uploadApi = {
   getFile: async (
     fileId: string
   ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
-    return await api.get(`/upload/file/${fileId}`, {});
+    return await api.get(`/files/${fileId}`, {});
   },
 
   // Get analytics
@@ -65,26 +70,34 @@ export const uploadApi = {
       s3TotalSize: number;
     }>
   > => {
-    return await api.get(`/upload/analytics`, {});
+    return await api.get(`/files/analytics`, {});
   },
 
   // List files with optional query params
   listFiles: async (
     params?: UploadFileParams
   ): Promise<AxiosResponse<{ files: TFile[] }>> => {
-    return await api.get(`/upload/file/`, params || {});
+    return await api.get(`/files`, params || {});
+  },
+
+  // get file with signed url
+  signedUrl: async (
+    fileId: string,
+    params?: Record<string, any>
+  ): Promise<AxiosResponse<{ url: string }>> => {
+    return await api.get(`/files/signed-url/${fileId}`, params || {});
   },
 
   // Delete one or more files (by body)
   deleteFiles: async (
     fileIds: string[]
   ): Promise<AxiosResponse<{ deletedFiles: TFile[] }>> => {
-    return await api.delete(`/upload/file/`, { fileIds });
+    return await api.delete(`/files/`, { fileIds });
   },
   // Delete a single file by ID
   deleteFile: async (
     fileId: string
   ): Promise<AxiosResponse<{ deletedFiles: TFile[] }>> => {
-    return await api.delete(`/upload/file/${fileId}`);
+    return await api.delete(`/files/${fileId}`);
   },
 };
