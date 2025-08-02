@@ -17,7 +17,7 @@ export const useFileUrl = (fileId: string | null) => {
     {
       enabled: !!fileId,
       refetchOnWindowFocus: false,
-      cacheTime: 0,
+      cacheTime: 30000,
     }
   );
 };
