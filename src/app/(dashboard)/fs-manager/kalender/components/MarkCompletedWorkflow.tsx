@@ -41,7 +41,7 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
     if (latest && latest.updated_at !== currentAppointment.updated_at) {
       setCurrentAppointment(latest);
     }
-  }, [events, appointment, currentAppointment.updated_at]);
+  }, [events, appointment, appointment.id]);
 
   const mutation = useMutation(
     (data: { signature: File; instructor_notes: string; mileage: string }) =>
