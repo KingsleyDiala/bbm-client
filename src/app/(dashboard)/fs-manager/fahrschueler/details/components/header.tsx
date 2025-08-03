@@ -5,10 +5,13 @@ import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TStudent } from 'store/fs-manager/types';
+import { Button } from 'rizzui';
+import { GrUpdate } from 'react-icons/gr';
 
 const StudentDetailHeader = (props: {
   student?: TStudent;
   isLoading: boolean;
+  refresh: VoidFunction;
 }) => {
   const param = useParams();
   const store = useStudentStore();
@@ -36,6 +39,17 @@ const StudentDetailHeader = (props: {
           <Skeleton className="h-9 w-80" />
           <Skeleton className="h-4 w-28" />
         </div>
+        <div className="flex gap-3">
+          <Button
+            onClick={props.refresh}
+            isLoading={props.isLoading}
+            title="Aktualisieren"
+            variant="flat"
+          >
+            <GrUpdate size={15} />
+          </Button>
+          <Skeleton className="h-10 w-44" />
+        </div>
       </div>
     );
   }
@@ -54,7 +68,15 @@ const StudentDetailHeader = (props: {
             </h1>
             <p>ID: {student.id}</p>
           </div>
-          <div>
+          <div className="flex gap-3">
+            <Button
+              onClick={props.refresh}
+              isLoading={props.isLoading}
+              title="Aktualisieren"
+              variant="flat"
+            >
+              <GrUpdate size={15} />
+            </Button>
             <NewRecord student={student} />
           </div>
         </>
