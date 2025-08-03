@@ -13,7 +13,6 @@ import { CalendarEvent } from '@/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useCallback } from 'react';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
-import useEventCalendar from '@/hooks/use-event-calendar';
 
 // Dynamically import DetailsEvents for performance
 const DetailsEvents = dynamic(
@@ -84,7 +83,6 @@ export default function AppointmentsTable({
   });
   const { openModal, closeModal } = useStackedModal();
   const [_, copyToClipboard] = useCopyToClipboard();
-  const { events } = useEventCalendar();
 
   const onDeleteItem = (id: string) => {
     handleDelete(id);
