@@ -120,7 +120,7 @@ export default function AppointmentsTable({
         size: '3xl',
       });
     },
-    [openModal, closeModal, events]
+    [openModal, closeModal]
   );
 
   const handleCopyToClipboard = (value: string) => {
