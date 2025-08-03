@@ -24,6 +24,7 @@ import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import MarkCompletedWorkflow from './MarkCompletedWorkflow';
 import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
+import React from 'react';
 
 function DetailsEvents({
   event: initialEvent,
@@ -35,7 +36,9 @@ function DetailsEvents({
   const { resolvedTheme } = useTheme();
   const { events, deleteEvent, updateEvent } = useEventCalendar();
   // Always use the latest event data from global state
-  const event = events.find((e) => e.id === initialEvent.id) || initialEvent;
+  const event = React.useMemo(() => {
+    return events.find((e) => e.id === initialEvent.id) || initialEvent;
+  }, [events, initialEvent]);
 
   const { openModal, closeModal, closeAll } = useStackedModal();
   const showConfirmationModal = useConfirmationModal();
@@ -99,157 +102,168 @@ function DetailsEvents({
     }
   }
 
-  // Button group logic
-  const buttonGroupActions: {
-    label: string;
-    description: string;
-    onClick: () => void;
-    color?:
-      | 'primary'
-      | 'danger'
-      | 'default'
-      | 'secondary'
-      | 'success'
-      | 'warning';
-    startContent?: React.ReactNode;
-    variant?:
-      | 'shadow'
-      | 'flat'
-      | 'solid'
-      | 'bordered'
-      | 'light'
-      | 'faded'
-      | undefined;
-  }[] = [];
+  // Button group logic as a function to always use latest event
+  function getButtonGroupActions() {
+    const actions: {
+      label: string;
+      description: string;
+      onClick: () => void;
+      color?:
+        | 'primary'
+        | 'danger'
+        | 'default'
+        | 'secondary'
+        | 'success'
+        | 'warning';
+      startContent?: React.ReactNode;
+      variant?:
+        | 'shadow'
+        | 'flat'
+        | 'solid'
+        | 'bordered'
+        | 'light'
+        | 'faded'
+        | undefined;
+    }[] = [];
 
-  const isCancelled = event.status === TrainingAppointmentStatus.CANCELLED;
-  const isCompleted = event.status === TrainingAppointmentStatus.COMPLETED;
+    const isCancelled = event.status === TrainingAppointmentStatus.CANCELLED;
+    const isCompleted = event.status === TrainingAppointmentStatus.COMPLETED;
 
-  // Only allow edit/cancel/refund if NOT cancelled
-  if (!isCancelled) {
-    // Edit
-    if (
-      isInFuture &&
-      event.type !== TrainingTestAppointmentTypes.Practical &&
-      event.status !== TrainingAppointmentStatus.FAILED &&
-      event.status !== TrainingAppointmentStatus.COMPLETED &&
-      event.status !== TrainingAppointmentStatus.PASSED
-    ) {
-      buttonGroupActions.push({
-        label: 'Bearbeiten',
-        description: 'Termin bearbeiten',
-        onClick: handleEditModal,
-        color: 'primary',
-      });
+    if (!isCancelled) {
+      // Edit
+      if (
+        isInFuture &&
+        event.type !== TrainingTestAppointmentTypes.Practical &&
+        event.status !== TrainingAppointmentStatus.FAILED &&
+        event.status !== TrainingAppointmentStatus.COMPLETED &&
+        event.status !== TrainingAppointmentStatus.PASSED
+      ) {
+        actions.push({
+          label: 'Bearbeiten',
+          description: 'Termin bearbeiten',
+          onClick: handleEditModal,
+          color: 'primary',
+        });
+      }
+
+      // Mark as completed
+      if (
+        !isCompleted &&
+        !isInFuture &&
+        event.type !== TrainingTestAppointmentTypes.Practical &&
+        event.status !== TrainingAppointmentStatus.FAILED &&
+        event.status !== TrainingAppointmentStatus.PASSED
+      ) {
+        actions.push({
+          label: 'Als abgeschlossen markieren',
+          description: 'Termin abschließen (Unterschrift erforderlich)',
+          color: 'success',
+          onClick: () => {
+            const latestEvent = events.find((e) => e.id === event.id) || event;
+            const key = latestEvent.updated_at
+              ? typeof latestEvent.updated_at === 'string'
+                ? latestEvent.updated_at
+                : latestEvent.updated_at.toString()
+              : latestEvent.id;
+            openModal(
+              <MarkCompletedWorkflow
+                key={key}
+                appointment={latestEvent}
+                onClose={closeModal}
+              />,
+              { size: '2xl' }
+            );
+          },
+          startContent:
+            actions.length === 0 ? undefined : <PiCheckCircleBold size={30} />,
+        });
+      }
+
+      // Cancel
+      if (
+        isInFuture &&
+        event.status !== TrainingAppointmentStatus.COMPLETED &&
+        event.status !== TrainingAppointmentStatus.FAILED &&
+        event.status !== TrainingAppointmentStatus.PASSED
+      ) {
+        // Refund
+        actions.push({
+          label: 'Stornieren mit Erstattung',
+          description: 'Termin stornieren und Gebühren erstatten',
+          onClick: () =>
+            showConfirmationModal({
+              title: 'Termin stornieren mit Erstattung',
+              description:
+                'Bist du sicher, dass du diesen Termin stornieren und die Gebühren erstatten möchtest?',
+              onConfirm: async () => {
+                await cancelMutation.mutateAsync({
+                  id: event.id as string,
+                  data: {
+                    status: TrainingAppointmentStatus.CANCELLED,
+                    refund_customer: true,
+                  },
+                });
+                closeModal();
+                return;
+              },
+              confirmLabel: 'Stornieren mit Erstattung',
+              confirmColor: 'warning',
+            }),
+          startContent: <RiRefund2Fill size={30} />,
+        });
+
+        // Without refund
+        actions.push({
+          label: 'Termin stornieren',
+          description: 'Termin stornieren (ohne Erstattung)',
+          onClick: () =>
+            showConfirmationModal({
+              title: 'Termin stornieren',
+              description:
+                'Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler nicht zurückerstattet. Willst du fortfahren?',
+              onConfirm: async () => {
+                await cancelMutation.mutateAsync({
+                  id: event.id as string,
+                  data: {
+                    status: TrainingAppointmentStatus.CANCELLED,
+                    refund_customer: false,
+                  },
+                });
+                closeModal();
+                return;
+              },
+              confirmLabel: 'Stornieren',
+              confirmColor: 'danger',
+            }),
+          color: 'danger',
+          startContent: <MdOutlineCancel size={30} />,
+        });
+      }
     }
 
-    // Mark as completed (only for drive appointments, not already completed, and not in the future)
-    if (
-      !isCompleted &&
-      !isInFuture &&
-      event.type !== TrainingTestAppointmentTypes.Practical &&
-      event.status !== TrainingAppointmentStatus.FAILED &&
-      event.status !== TrainingAppointmentStatus.PASSED
-    ) {
-      buttonGroupActions.push({
-        label: 'Als abgeschlossen markieren',
-        description: 'Termin abschließen (Unterschrift erforderlich)',
-        color: 'success',
-        onClick: () =>
-          openModal(
-            <MarkCompletedWorkflow appointment={event} onClose={closeModal} />,
-            { size: '2xl' }
-          ),
-        startContent:
-          buttonGroupActions.length === 0 ? undefined : (
-            <PiCheckCircleBold size={30} />
-          ),
-      });
-    }
-
-    // Cancel
-    if (
-      isInFuture &&
-      event.status !== TrainingAppointmentStatus.COMPLETED &&
-      event.status !== TrainingAppointmentStatus.FAILED &&
-      event.status !== TrainingAppointmentStatus.PASSED
-    ) {
-      // Refund
-      buttonGroupActions.push({
-        label: 'Stornieren mit Erstattung',
-        description: 'Termin stornieren und Gebühren erstatten',
+    // Only allow delete if cancelled
+    if (isCancelled) {
+      actions.push({
+        label: 'Löschen',
+        description: 'Termin unwiderruflich löschen',
         onClick: () =>
           showConfirmationModal({
-            title: 'Termin stornieren mit Erstattung',
+            title: 'Termin löschen',
             description:
-              'Bist du sicher, dass du diesen Termin stornieren und die Gebühren erstatten möchtest?',
-            onConfirm: async () => {
-              await cancelMutation.mutateAsync({
-                id: event.id as string,
-                data: {
-                  status: TrainingAppointmentStatus.CANCELLED,
-                  refund_customer: true,
-                },
-              });
-              closeModal();
-              return;
-            },
-            confirmLabel: 'Stornieren mit Erstattung',
-            confirmColor: 'warning',
-          }),
-        startContent: <RiRefund2Fill size={30} />,
-      });
-
-      // Without refund
-      buttonGroupActions.push({
-        label: 'Termin stornieren',
-        description: 'Termin stornieren (ohne Erstattung)',
-        onClick: () =>
-          showConfirmationModal({
-            title: 'Termin stornieren',
-            description:
-              'Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler nicht zurückerstattet. Willst du fortfahren?',
-            onConfirm: async () => {
-              await cancelMutation.mutateAsync({
-                id: event.id as string,
-                data: {
-                  status: TrainingAppointmentStatus.CANCELLED,
-                  refund_customer: false,
-                },
-              });
-              closeModal();
-              return;
-            },
-            confirmLabel: 'Stornieren',
+              'Bist du sicher, dass du diesen Termin unwiderruflich löschen möchtest?',
+            onConfirm: () => handleDelete(event.id as string),
+            confirmLabel: 'Löschen',
             confirmColor: 'danger',
           }),
         color: 'danger',
-        startContent: <MdOutlineCancel size={30} />,
+        startContent: <MdOutlineDelete size={30} />,
       });
     }
-  }
-
-  // Only allow delete if cancelled
-  if (isCancelled) {
-    buttonGroupActions.push({
-      label: 'Löschen',
-      description: 'Termin unwiderruflich löschen',
-      onClick: () =>
-        showConfirmationModal({
-          title: 'Termin löschen',
-          description:
-            'Bist du sicher, dass du diesen Termin unwiderruflich löschen möchtest?',
-          onConfirm: () => handleDelete(event.id as string),
-          confirmLabel: 'Löschen',
-          confirmColor: 'danger',
-        }),
-
-      color: 'danger',
-      startContent: <MdOutlineDelete size={30} />,
-    });
+    return actions;
   }
 
   // Prepare mainButton and dropdownButtons for ButtonGroupComponent
+  const buttonGroupActions = getButtonGroupActions();
   let mainButton: {
     label: string;
     onClick: () => void;
@@ -271,7 +285,6 @@ function DetailsEvents({
   }[] = [];
   let disableDropdown = false;
   if (buttonGroupActions.length === 1) {
-    // Only one action: no dropdown, no icon
     mainButton = {
       label: buttonGroupActions[0]?.label,
       onClick: buttonGroupActions[0]?.onClick,
@@ -279,7 +292,6 @@ function DetailsEvents({
     dropdownButtons = [];
     disableDropdown = true;
   } else {
-    // Multiple actions: show icon and dropdown
     mainButton = {
       label: buttonGroupActions[0]?.label,
       onClick: buttonGroupActions[0]?.onClick,

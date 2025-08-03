@@ -13,24 +13,31 @@ export default function StudentDetailsView(props: {
   onClose?: VoidFunction;
 }) {
   // Fetch the student from database
-  const studentQuery = useQuery(props.student?.id ?? '', {
+  const studentQuery = useQuery({
+    queryKey: ['student', props.student?.id ?? ''],
     queryFn: () => studentApi.getOne(props.student?.id ?? ''),
     onError: () => toast.error('Fehler beim Laden des Schülers.'),
     enabled: !!props.student?.id,
   });
 
+  const isLoading =
+    studentQuery.isLoading ||
+    studentQuery.isFetching ||
+    studentQuery.isRefetching;
+
   return (
     <StudentEntries>
       <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
         <StudentDetailsHeader
-          isLoading={studentQuery.isLoading}
+          isLoading={isLoading}
           student={studentQuery.data?.data}
+          refresh={studentQuery.refetch}
         />
         <StudentDetailsBody
           error={studentQuery.error}
           refetch={studentQuery.refetch}
           student={studentQuery.data?.data}
-          isLoading={studentQuery.isLoading}
+          isLoading={isLoading}
           isError={studentQuery.isError}
         />
         <Footer student={studentQuery.data?.data} onClose={props.onClose} />
