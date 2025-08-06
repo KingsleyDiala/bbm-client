@@ -13,7 +13,6 @@ import {
   updateUserSchema,
 } from '@/utils/validators/create-user.schema';
 import { Title } from '@/components/ui/text';
-import { useCustomModal } from '../modal-views/use-custom-modal';
 import { NumberInput, Password } from 'rizzui';
 import { DatePicker } from '@/components/ui/datepicker';
 import { registerLocale } from 'react-datepicker';
@@ -31,6 +30,7 @@ import { useQueryClient } from 'react-query';
 import { parseISO } from 'date-fns';
 import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
 import compareObjects from '@/utils/compare-objects';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 registerLocale('de', de);
 
 const SelectDropdown = dynamic(
@@ -44,7 +44,7 @@ const SelectDropdown = dynamic(
 const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
 
 export default function CreateUser(props: { user?: TUser }) {
-  const { closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
 
   const defaultValues = {

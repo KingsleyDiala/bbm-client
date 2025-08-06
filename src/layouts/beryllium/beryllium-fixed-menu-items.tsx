@@ -9,7 +9,6 @@ import {
   PiUserGear,
   PiUser,
   PiLayoutDuotone,
-  PiCalendarPlus,
   PiFolderLock,
   PiFileImage,
 } from 'react-icons/pi';
@@ -142,11 +141,11 @@ export const berylliumMenuItems: MenuItemsType[] = [
       //     },
       //   ],
       // },
-      {
-        name: 'Kalendar',
-        href: routes.eventCalendar,
-        icon: PiCalendarPlus,
-      },
+      // {
+      //   name: 'Kalendar',
+      //   href: routes.eventCalendar,
+      //   icon: PiCalendarPlus,
+      // },
       {
         name: 'Datei-Manager',
         description:
