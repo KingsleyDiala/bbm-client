@@ -3,7 +3,6 @@ import {
   PiUserGear,
   PiUser,
   PiFolderLock,
-  PiCalendarPlus,
   PiMagnifyingGlass,
   PiLayout,
   PiFolderNotchDuotone,
@@ -122,11 +121,11 @@ export const menuItems = [
       },
     ],
   },
-  {
-    name: 'Kalendar',
-    href: routes.eventCalendar,
-    icon: <PiCalendarPlus />,
-  },
+  // {
+  //   name: 'Kalendar',
+  //   href: routes.eventCalendar,
+  //   icon: <PiCalendarPlus />,
+  // },
   {
     name: 'Datei-Manager',
     href: routes.file.manager,

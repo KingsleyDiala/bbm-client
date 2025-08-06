@@ -1,7 +1,6 @@
 import { routes } from '@/config/routes';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import {
-  PiCalendarDuotone,
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
   PiLayoutDuotone,
@@ -114,15 +113,15 @@ export const menuItems: MenuItemsType[] = [
           },
         ],
       },
-      {
-        name: 'Kalendar',
-        href: routes.eventCalendar,
-        icon: (
-          <span>
-            <PiCalendarDuotone className="h-5 w-5" />
-          </span>
-        ),
-      },
+      // {
+      //   name: 'Kalendar',
+      //   href: routes.eventCalendar,
+      //   icon: (
+      //     <span>
+      //       <PiCalendarDuotone className="h-5 w-5" />
+      //     </span>
+      //   ),
+      // },
       {
         name: 'Datei-Manager',
         href: routes.file.manager,

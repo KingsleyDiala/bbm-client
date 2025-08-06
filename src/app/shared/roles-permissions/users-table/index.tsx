@@ -14,10 +14,9 @@ import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import ApiError from '@/components/ui/api-error';
 import CreateUser from '../create-user';
-import { useTheme } from 'next-themes';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 const FilterElement = dynamic(
   () => import('@/app/shared/roles-permissions/users-table/filter-element'),
   { ssr: false }
@@ -33,63 +32,12 @@ const filterState: IFilterState = {
 
 export default function UsersTable() {
   const [pageSize, setPageSize] = useState(10);
-  const theme = useTheme();
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const usersQuery = useQuery(QUERY_KEYS.USERS, {
     queryFn: () => userApi.getAll(),
     onError: () => toast.error(<Text as="b">Fehler beim Laden von Daten</Text>),
   });
-
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
-
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await userApi.deleteUser({ ids: [id] });
-
-      await queryClient.invalidateQueries('users');
-
-      closeModal();
-
-      toast.success(<Text as="b">Benutzer gelöscht</Text>);
-
-      handleDelete(id);
-    } catch (error) {
-      toast.error(
-        <Text as="b">Fehler beim Löschen eines Benutzers aufgetreten</Text>
-      );
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const openPromptModal = (id: string) => {
-    openModal({
-      view: (
-        <AlertComponent
-          className="p-0 dark:bg-gray-50"
-          title="Bist du dir absolut sicher?"
-          description={
-            'Dieser Benutzer wird gelöscht und diese Aktion kann nicht rückgängig gemacht werden. Möchtest du immer noch fortfahren?'
-          }
-          actionButton={{
-            onClick: async () => await onDeleteItem(id),
-            color: 'danger',
-            label: 'Löschen',
-          }}
-          cancelButton={{
-            label: 'Abbrechen',
-            onClick: () => closeModal(),
-          }}
-        />
-      ),
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-    });
-  };
 
   // Filter function
   const applyFilters = (
@@ -119,10 +67,8 @@ export default function UsersTable() {
   };
 
   const onEdit = (user: TUser) => {
-    openModal({
-      view: <CreateUser user={user} />,
+    openModal(<CreateUser user={user} />, {
       className: 'max-w-[1000px]',
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
     });
   };
 
@@ -151,6 +97,53 @@ export default function UsersTable() {
     filterState
   );
 
+  const openPromptModal = useCallback(
+    (id: string) => {
+      const handleDeleteClick = async () => {
+        try {
+          await userApi.deleteUser({ ids: [id] });
+          await queryClient.invalidateQueries('users');
+          closeModal();
+          toast.success(<Text as="b">Benutzer gelöscht</Text>);
+          handleDelete(id);
+        } catch (error) {
+          toast.error(
+            <Text as="b">Fehler beim Löschen eines Benutzers aufgetreten</Text>
+          );
+        }
+      };
+
+      openModal(
+        <AlertComponent
+          className="p-0"
+          title="Bist du dir absolut sicher?"
+          description={
+            'Dieser Benutzer wird gelöscht und diese Aktion kann nicht rückgängig gemacht werden. Möchtest du immer noch fortfahren?'
+          }
+          actionButton={{
+            onClick: handleDeleteClick,
+            color: 'danger',
+            label: 'Löschen',
+          }}
+          cancelButton={{
+            label: 'Abbrechen',
+            onClick: () => closeModal(),
+          }}
+        />
+      );
+    },
+    [openModal, closeModal, queryClient, handleDelete]
+  );
+
+  const onHeaderCellClick = useCallback(
+    (value: string) => ({
+      onClick: () => {
+        handleSort(value);
+      },
+    }),
+    [handleSort]
+  );
+
   const columns = useMemo(
     () =>
       getColumns({
@@ -169,7 +162,7 @@ export default function UsersTable() {
       onHeaderCellClick,
       sortConfig.key,
       sortConfig.direction,
-      onDeleteItem,
+      openPromptModal,
       handleRowSelect,
       handleSelectAll,
     ]
@@ -202,7 +195,7 @@ export default function UsersTable() {
         variant="modern"
         scroll={{ x: columnMinWidth }}
         data={tableData}
-        isLoading={isLoading || usersQuery.isLoading}
+        isLoading={isLoading || usersQuery.isLoading || usersQuery.isRefetching}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
