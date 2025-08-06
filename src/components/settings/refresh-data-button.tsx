@@ -116,7 +116,7 @@ export default function RefreshDataButton({
       className={cn('flex items-center gap-2', className)}
     >
       <RefreshIcon className={cn(isRefreshing && 'animate-spin')} />
-      {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
+      {isRefreshing ? 'Daten werden aktualisiert...' : 'Daten aktualisieren'}
     </Button>
   );
 }
