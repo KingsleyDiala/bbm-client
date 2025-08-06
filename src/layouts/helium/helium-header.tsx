@@ -18,10 +18,11 @@ import {
 import cn from '@/utils/class-names';
 import Sidebar from './helium-sidebar';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
+import RefreshDataButton from '@/components/settings/refresh-data-button';
 
 function HeaderMenuRight() {
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-3 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+    <div className="ms-auto grid shrink-0 grid-cols-5 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
@@ -39,6 +40,7 @@ function HeaderMenuRight() {
           />
         </ActionIcon>
       </MessagesDropdown> */}
+      <RefreshDataButton variant="icon" />
       <NotificationDropdown>
         <ActionIcon
           aria-label="Notification"
@@ -50,7 +52,6 @@ function HeaderMenuRight() {
           <PiBellSimpleRingingFill className="h-[18px] w-auto 3xl:h-5" />
           <Badge
             renderAsDot
-            color="warning"
             enableOutlineRing
             className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
           />
