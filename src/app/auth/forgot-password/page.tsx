@@ -1,5 +1,5 @@
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
-import ForgetPasswordForm from './forgot-password-form';
+import ForgotPasswordForm from './forgot-password-form';
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { routes } from '@/config/routes';
@@ -19,7 +19,7 @@ export default async function ForgotPassword() {
         </>
       }
     >
-      <ForgetPasswordForm />
+      <ForgotPasswordForm />
     </AuthWrapperFour>
   );
 }

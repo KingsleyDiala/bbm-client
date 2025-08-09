@@ -49,7 +49,9 @@ export default function CreateUser(props: { user?: TUser }) {
 
   const defaultValues = {
     active_since: props.user?.active_since
-      ? parseISO(props.user?.active_since)
+      ? typeof props.user.active_since === 'string'
+        ? parseISO(props.user.active_since)
+        : props.user.active_since
       : new Date(),
     first_name: props.user?.first_name ?? '',
     last_name: props.user?.last_name ?? '',
@@ -60,7 +62,11 @@ export default function CreateUser(props: { user?: TUser }) {
     postcode: props.user?.postcode ?? '',
     city: props.user?.city ?? '',
     country: props.user?.country ?? '',
-    birthday: props.user?.birthday ? parseISO(props.user?.birthday) : undefined,
+    birthday: props.user?.birthday
+      ? typeof props.user.birthday === 'string'
+        ? parseISO(props.user.birthday)
+        : props.user.birthday
+      : undefined,
     roles: undefined,
     temporary_password: props.user?.temporary_password,
     salutation: props.user?.salutation ?? '',

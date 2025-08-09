@@ -33,12 +33,14 @@ export default function PasswordSettingsView() {
   const { openModal } = useCustomModal();
   const theme = useTheme();
 
+  const userId = session.data?.entity_id;
+
   const user = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
+    queryKey: ['user', userId],
+    queryFn: () => userApi.getOne(userId ?? ''),
     onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
     // onSuccess: (data) => methods.reset(defaultValues(data.data)),
-    enabled: !!session.data?.user.id,
+    enabled: !!userId,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
     cacheTime: Infinity,
@@ -72,7 +74,7 @@ export default function PasswordSettingsView() {
 
         setTimeout(async () => {
           await signOut({ redirect: true, callbackUrl: '/auth/signin' });
-          await api.create('/auth/logout', {});
+          await api.post('/auth/logout', {});
         }, 3000);
       }, 1000);
     } catch (error) {

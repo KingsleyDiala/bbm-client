@@ -88,7 +88,10 @@ export default function StudentsTable() {
   return (
     <>
       {students && (
-        <StudentsList isLoading={apiRequest.isLoading} students={students} />
+        <StudentsList
+          isLoading={apiRequest.isLoading || apiRequest.isRefetching}
+          students={students}
+        />
       )}
     </>
   );

@@ -38,7 +38,11 @@ export const defaultValues = (value?: TUser): PersonalInfoFormTypes => {
     middle_name: value?.middle_name ?? '',
     email: value?.email ?? '',
     phone: value?.phone ?? '',
-    birthday: value?.birthday ? parseISO(value.birthday) : undefined,
+    birthday: value?.birthday
+      ? typeof value.birthday === 'string'
+        ? parseISO(value.birthday)
+        : value.birthday
+      : undefined,
     country: value?.country ?? '',
     salutation: value?.salutation ?? '',
     bio: value?.bio ?? '',
@@ -46,6 +50,6 @@ export const defaultValues = (value?: TUser): PersonalInfoFormTypes => {
     city: value?.city ?? '',
     address: value?.address ?? '',
     image: undefined,
-    roles: value?.roles ?? [],
+    roles: value?.roles?.map((role) => role.role?.name || role.role?.id) ?? [],
   };
 };

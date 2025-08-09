@@ -18,14 +18,14 @@ export const tuvsData = {
     return response;
   },
   create: async (data: any) => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs`,
       data
     );
     return response;
   },
   update: async (data: any) => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/tuv`,
       data
     );
@@ -33,7 +33,7 @@ export const tuvsData = {
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/delete`,
       payload
     );

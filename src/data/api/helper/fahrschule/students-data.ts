@@ -25,7 +25,7 @@ const studentApiHelper = {
   create: async (
     data: StudentCreateInput
   ): Promise<AxiosResponse<TStudent>> => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
       data
     );
@@ -35,7 +35,7 @@ const studentApiHelper = {
     id: string,
     data: Partial<StudentCreateInput>
   ): Promise<AxiosResponse<TStudent>> => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}`,
       data
     );

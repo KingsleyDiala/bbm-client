@@ -5,15 +5,14 @@ import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 
 export const metadata = {
-  ...metaObject('Sign In'),
+  ...metaObject('Anmelden'),
 };
 
 export default async function SignInPage() {
-
   const session = await getServerSession();
 
   if (session?.user) {
-    redirect('/')
+    redirect('/');
   }
   return (
     <AuthWrapperFour

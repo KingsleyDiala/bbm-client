@@ -19,6 +19,9 @@ export const env = createEnv({
       process.env.VERCEL ? z.string().min(1) : z.string().url()
     ),
 
+    // Legacy API URL (keeping for backward compatibility during migration)
+    API_URL: z.string().url().optional(),
+
     // email
     SMTP_HOST: z.string().optional(),
     SMTP_PORT: z.string().optional(),
@@ -35,6 +38,8 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_APP_NAME: z.string().optional(),
     NEXT_PUBLIC_GOOGLE_MAP_API_KEY: z.string().optional(),
+    // New Account-based API URL
+    NEXT_PUBLIC_API_URL: z.string().url().default('http://localhost:5000/api/v1'),
   },
   runtimeEnv: process.env,
 });

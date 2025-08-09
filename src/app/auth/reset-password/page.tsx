@@ -6,7 +6,12 @@ import { getServerSession } from 'next-auth';
 import { validateToken } from '@/utils/validators/validate-token';
 import ExpiredTokenPage from '@/app/(other-pages)/expired-token/page';
 
-export default async function ResetPassword({ searchParams }: { params: any, searchParams: any }) {
+export default async function ResetPassword({
+  searchParams,
+}: {
+  params: any;
+  searchParams: any;
+}) {
   const session = await getServerSession();
 
   if (!searchParams.token) {
@@ -27,8 +32,8 @@ export default async function ResetPassword({ searchParams }: { params: any, sea
     <AuthWrapperFour
       title={
         <>
-          Create new password to <br className="hidden sm:inline-block" />{' '}
-          Reset your password.
+          Neues Passwort erstellen, <br className="hidden sm:inline-block" />
+          um Ihr Passwort zurückzusetzen.
         </>
       }
     >

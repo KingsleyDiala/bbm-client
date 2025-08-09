@@ -23,9 +23,7 @@ export const uploadApi = {
   uploadFile: async (
     file: any
   ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
-    return (await api.createWithFile(`/files/upload`, [
-      file,
-    ])) as AxiosResponse<{
+    return (await api.post(`/files/upload`, [file])) as AxiosResponse<{
       fileRecord: TFile;
     }>;
   },
@@ -35,10 +33,7 @@ export const uploadApi = {
     files: File[]
   ): Promise<AxiosResponse<{ files: TFile[] }>> => {
     // createWithFile expects an object, so pass { file: files }
-    return (await api.createWithFile(
-      `/files/upload/file`,
-      files
-    )) as AxiosResponse<{
+    return (await api.post(`/files/upload/file`, files)) as AxiosResponse<{
       files: TFile[];
     }>;
   },
@@ -48,7 +43,7 @@ export const uploadApi = {
     id: string,
     file: File
   ): Promise<AxiosResponse<{ fileRecord: TFile }>> => {
-    return (await api.updateWithFile(`/files/upload/${id}`, {
+    return (await api.put(`/files/upload/${id}`, {
       file,
     })) as AxiosResponse<{ fileRecord: TFile }>;
   },

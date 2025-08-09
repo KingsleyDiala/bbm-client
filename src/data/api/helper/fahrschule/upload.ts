@@ -40,7 +40,7 @@ export const imageData = {
 
   // Create a new image
   create: async (data: Partial<TFile>): Promise<AxiosResponse<TFile>> => {
-    return await api.create(
+    return await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
       data
     );
@@ -51,7 +51,7 @@ export const imageData = {
     id: number,
     data: Partial<TFile>
   ): Promise<AxiosResponse<TFile>> => {
-    return await api.updatePatch(
+    return await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images/${id}`,
       data
     );

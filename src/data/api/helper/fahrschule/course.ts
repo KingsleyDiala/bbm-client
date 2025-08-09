@@ -26,7 +26,7 @@ export const trainingCourse = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
       data
     );
@@ -36,7 +36,7 @@ export const trainingCourse = {
     id: string,
     data: any
   ): Promise<AxiosResponse<TTrainingCourse>> => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
       data
     );

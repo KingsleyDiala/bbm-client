@@ -26,7 +26,7 @@ export type ProfileFormTypes = z.infer<typeof profileFormSchema>;
 export const defaultValues = (data?: TUser): ProfileFormTypes => {
   return {
     email: data?.email ?? '',
-    roles: data?.roles ?? [],
+    roles: data?.roles?.map((role) => role.role?.name || role.role?.id) ?? [],
     image: undefined,
     bio: data?.bio ?? '',
     alt_email: data?.alt_email ?? '',

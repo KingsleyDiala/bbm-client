@@ -8,7 +8,7 @@ import cn from '@/utils/class-names';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import SignOut from '@/app/api/auth/[...nextauth]/sign-out';
+import SignOut from '@/components/sign-out';
 import { useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
 import userApi from '@/data/api/general/user-api';
@@ -89,16 +89,23 @@ export default function ProfileMenu({
   const pathname = usePathname();
   const session = useSession();
 
+  const userId = session.data?.account.entity_id;
+
   const user = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
+    queryKey: [userId, 'user'],
+    queryFn: () => userApi.getOne(userId ?? ''),
     onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    enabled: !!session.data?.user.id,
+    enabled: !!userId && session.status === 'authenticated',
   });
 
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
+
+  // Don't render the profile menu if user is not authenticated
+  if (session.status === 'unauthenticated') {
+    return null;
+  }
 
   return (
     <Popover
@@ -117,7 +124,7 @@ export default function ProfileMenu({
           buttonClassName
         )}
       >
-        {user.isLoading ? (
+        {user.isLoading || user.isRefetching ? (
           <Skeleton
             className={cn(
               '!h-9 w-9 rounded-full sm:!h-10 sm:w-10',
