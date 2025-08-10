@@ -13,13 +13,15 @@ import { authApiHelper } from '@/data/api/helper/auth';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
-const resetPasswordSchema = z.object({
-  password: z.string().min(8, 'Passwort muss mindestens 8 Zeichen lang sein'),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: 'Passwörter stimmen nicht überein',
-  path: ['confirmPassword'],
-});
+const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, 'Passwort muss mindestens 8 Zeichen lang sein'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwörter stimmen nicht überein',
+    path: ['confirmPassword'],
+  });
 
 type ResetPasswordSchema = z.infer<typeof resetPasswordSchema>;
 
@@ -40,7 +42,9 @@ export default function ResetPasswordForm() {
   useEffect(() => {
     const resetToken = searchParams.get('token');
     if (!resetToken) {
-      setTokenError('Kein gültiger Reset-Token gefunden. Bitte fordern Sie einen neuen Reset-Link an.');
+      setTokenError(
+        'Kein gültiger Reset-Token gefunden. Bitte fordern Sie einen neuen Reset-Link an.'
+      );
     } else {
       setToken(resetToken);
     }
@@ -54,30 +58,45 @@ export default function ResetPasswordForm() {
 
     setLoading(true);
     setFieldError([]);
-    
+
     try {
-      const response = await authApiHelper.confirmPasswordReset(token, data.password);
-      
+      const response = await authApiHelper.confirmPasswordReset(
+        token,
+        data.password
+      );
+
       if (response.status === 200) {
         setIsSuccess(true);
         toast.success('Passwort erfolgreich zurückgesetzt!');
       } else {
         throw new Error('Fehler beim Zurücksetzen des Passworts');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: {
+          status?: number;
+          data?: { errors?: Record<string, string[]> };
+        };
+      };
       console.error('Password reset error:', error);
-      
-      let errorMessage = 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
-      
-      if (error.response?.status === 400) {
-        errorMessage = 'Ungültiger oder abgelaufener Reset-Token. Bitte fordern Sie einen neuen Reset-Link an.';
+
+      let errorMessage =
+        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+
+      if (axiosError.response?.status === 400) {
+        errorMessage =
+          'Ungültiger oder abgelaufener Reset-Token. Bitte fordern Sie einen neuen Reset-Link an.';
         setTokenError(errorMessage);
-      } else if (error.response?.status === 422) {
+      } else if (axiosError.response?.status === 422) {
         // Validation errors from backend
-        const validationErrors = error.response.data?.errors || {};
-        const formErrors: any[] = [];
-        
-        Object.keys(validationErrors).forEach(field => {
+        const validationErrors = axiosError.response.data?.errors || {};
+        const formErrors: Array<{
+          type: string;
+          name: string;
+          message: string;
+        }> = [];
+
+        Object.keys(validationErrors).forEach((field) => {
           if (Array.isArray(validationErrors[field])) {
             formErrors.push({
               type: 'manual',
@@ -86,17 +105,18 @@ export default function ResetPasswordForm() {
             });
           }
         });
-        
+
         if (formErrors.length > 0) {
           setFieldError(formErrors);
           errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
         }
-      } else if (error.response?.status === 429) {
-        errorMessage = 'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
-      } else if (error.message) {
+      } else if (axiosError.response?.status === 429) {
+        errorMessage =
+          'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
+      } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }
-      
+
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -110,9 +130,7 @@ export default function ResetPasswordForm() {
           <h2 className="mb-2 text-xl font-semibold text-red-600 lg:text-2xl">
             Ungültiger Reset-Link
           </h2>
-          <p className="text-gray-500 mb-4">
-            {tokenError}
-          </p>
+          <p className="mb-4 text-gray-500">{tokenError}</p>
         </div>
         <div className="space-y-4">
           <Link
@@ -140,7 +158,8 @@ export default function ResetPasswordForm() {
             Passwort erfolgreich zurückgesetzt!
           </h2>
           <p className="text-gray-500">
-            Ihr Passwort wurde erfolgreich geändert. Sie können sich jetzt mit Ihrem neuen Passwort anmelden.
+            Ihr Passwort wurde erfolgreich geändert. Sie können sich jetzt mit
+            Ihrem neuen Passwort anmelden.
           </p>
         </div>
         <Link
@@ -170,10 +189,11 @@ export default function ResetPasswordForm() {
                 Neues Passwort festlegen
               </h2>
               <p className="text-gray-500">
-                Geben Sie Ihr neues Passwort ein. Stellen Sie sicher, dass es sicher und einprägsam ist.
+                Geben Sie Ihr neues Passwort ein. Stellen Sie sicher, dass es
+                sicher und einprägsam ist.
               </p>
             </div>
-            
+
             <Password
               label="Neues Passwort"
               placeholder="Neues Passwort eingeben"
@@ -183,7 +203,7 @@ export default function ResetPasswordForm() {
               error={errors.password?.message}
               autoComplete="new-password"
             />
-            
+
             <Password
               label="Passwort bestätigen"
               placeholder="Passwort wiederholen"
@@ -193,7 +213,7 @@ export default function ResetPasswordForm() {
               error={errors.confirmPassword?.message}
               autoComplete="new-password"
             />
-            
+
             <Button
               className="w-full"
               type="submit"
@@ -201,12 +221,14 @@ export default function ResetPasswordForm() {
               isLoading={loading}
               disabled={loading}
             >
-              {loading ? 'Passwort wird zurückgesetzt...' : 'Passwort zurücksetzen'}
+              {loading
+                ? 'Passwort wird zurückgesetzt...'
+                : 'Passwort zurücksetzen'}
             </Button>
           </div>
         )}
       </Form>
-      
+
       <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8 lg:text-base">
         <Link
           href={routes.auth.signIn}

@@ -16,20 +16,25 @@ import { authApiHelper } from '@/data/api/helper/auth';
 import { EntityType } from '@/utils/api-core';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
+import { useRouter } from 'next/navigation';
 
 // Updated schema for account registration
-const signUpSchema = z.object({
-  first_name: z.string().min(1, 'Vorname ist erforderlich'),
-  last_name: z.string().min(1, 'Nachname ist erforderlich'),
-  email: z.string().email('Ungültige E-Mail-Adresse'),
-  password: z.string().min(8, 'Passwort muss mindestens 8 Zeichen lang sein'),
-  confirmPassword: z.string(),
-  entity_type: z.enum(['USER', 'STUDENT', 'INSTRUCTOR'] as const),
-  isAgreed: z.boolean().refine((val) => val === true, 'Sie müssen den Bedingungen zustimmen'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: 'Passwörter stimmen nicht überein',
-  path: ['confirmPassword'],
-});
+const signUpSchema = z
+  .object({
+    first_name: z.string().min(1, 'Vorname ist erforderlich'),
+    last_name: z.string().min(1, 'Nachname ist erforderlich'),
+    email: z.string().email('Ungültige E-Mail-Adresse'),
+    password: z.string().min(8, 'Passwort muss mindestens 8 Zeichen lang sein'),
+    confirmPassword: z.string(),
+    entity_type: z.enum(['USER', 'STUDENT', 'INSTRUCTOR'] as const),
+    isAgreed: z
+      .boolean()
+      .refine((val) => val === true, 'Sie müssen den Bedingungen zustimmen'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwörter stimmen nicht überein',
+    path: ['confirmPassword'],
+  });
 
 type SignUpSchema = z.infer<typeof signUpSchema>;
 
@@ -53,11 +58,12 @@ export default function SignUpForm() {
   const isMedium = useMedia('(max-width: 1200px)', false);
   const [loading, setLoading] = useState(false);
   const [fieldError, setFieldError] = useState<any[]>([]);
+  const router = useRouter();
 
   const onSubmit: SubmitHandler<SignUpSchema> = async (data) => {
     setLoading(true);
     setFieldError([]);
-    
+
     try {
       const registrationData = {
         email: data.email,
@@ -68,21 +74,32 @@ export default function SignUpForm() {
       };
 
       const response = await authApiHelper.register(registrationData);
-      
+
       if (response.status === 201 && response.data.success) {
-        toast.success('Registrierung erfolgreich! Sie können sich jetzt anmelden.');
+        toast.success(
+          'Registrierung erfolgreich! Sie können sich jetzt anmelden.'
+        );
         // Redirect to login page
-        window.location.href = routes.auth.signIn;
+        router.push(routes.auth.signIn);
       } else {
-        throw new Error(response.data.message || 'Registrierung fehlgeschlagen');
+        throw new Error(
+          response.data.message || 'Registrierung fehlgeschlagen'
+        );
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: {
+          status?: number;
+          data?: { errors?: Record<string, string[]> };
+        };
+      };
       console.error('Registration error:', error);
-      
-      let errorMessage = 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
-      
+
+      let errorMessage =
+        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+
       // Handle specific error cases
-      if (error.response?.status === 409) {
+      if (axiosError.response?.status === 409) {
         errorMessage = 'Ein Konto mit dieser E-Mail-Adresse existiert bereits.';
         const serverErrors = [
           {
@@ -92,12 +109,16 @@ export default function SignUpForm() {
           },
         ];
         setFieldError(serverErrors);
-      } else if (error.response?.status === 422) {
+      } else if (axiosError.response?.status === 422) {
         // Validation errors from backend
-        const validationErrors = error.response.data?.errors || {};
-        const formErrors: any[] = [];
-        
-        Object.keys(validationErrors).forEach(field => {
+        const validationErrors = axiosError.response.data?.errors || {};
+        const formErrors: Array<{
+          type: string;
+          name: string;
+          message: string;
+        }> = [];
+
+        Object.keys(validationErrors).forEach((field) => {
           if (Array.isArray(validationErrors[field])) {
             formErrors.push({
               type: 'manual',
@@ -106,17 +127,18 @@ export default function SignUpForm() {
             });
           }
         });
-        
+
         if (formErrors.length > 0) {
           setFieldError(formErrors);
           errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
         }
-      } else if (error.response?.status === 429) {
-        errorMessage = 'Zu viele Registrierungsversuche. Bitte versuchen Sie es später erneut.';
-      } else if (error.message) {
+      } else if (axiosError.response?.status === 429) {
+        errorMessage =
+          'Zu viele Registrierungsversuche. Bitte versuchen Sie es später erneut.';
+      } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }
-      
+
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -157,7 +179,7 @@ export default function SignUpForm() {
                 autoComplete="family-name"
               />
             </div>
-            
+
             <Input
               type="email"
               size={isMedium ? 'lg' : 'xl'}
@@ -175,10 +197,12 @@ export default function SignUpForm() {
               className="[&>label>span]:font-medium"
               options={entityTypeOptions}
               value={watch('entity_type')}
-              onChange={(value: string) => setValue('entity_type', value as EntityType)}
+              onChange={(value: string) =>
+                setValue('entity_type', value as EntityType)
+              }
               error={errors.entity_type?.message}
             />
-            
+
             <Password
               label="Passwort"
               placeholder="Passwort eingeben"
@@ -188,7 +212,7 @@ export default function SignUpForm() {
               error={errors.password?.message}
               autoComplete="new-password"
             />
-            
+
             <Password
               label="Passwort bestätigen"
               placeholder="Passwort wiederholen"
@@ -198,7 +222,7 @@ export default function SignUpForm() {
               error={errors.confirmPassword?.message}
               autoComplete="new-password"
             />
-            
+
             <Checkbox
               {...register('isAgreed')}
               label={
@@ -223,7 +247,7 @@ export default function SignUpForm() {
               error={errors.isAgreed?.message}
               className="[&>label>span]:font-medium"
             />
-            
+
             <Button
               className="w-full"
               type="submit"
@@ -236,7 +260,7 @@ export default function SignUpForm() {
           </div>
         )}
       </Form>
-      
+
       <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8 lg:text-base">
         Haben Sie bereits ein Konto?{' '}
         <Link

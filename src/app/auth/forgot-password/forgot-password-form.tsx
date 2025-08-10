@@ -38,13 +38,19 @@ export default function ForgotPasswordForm() {
       } else {
         throw new Error('Fehler beim Senden des Reset-Links');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: {
+          status?: number;
+          data?: { errors?: Record<string, string[]> };
+        };
+      };
       console.error('Password reset request error:', error);
 
       let errorMessage =
         'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
 
-      if (error.response?.status === 404) {
+      if (axiosError.response?.status === 404) {
         errorMessage = 'Kein Konto mit dieser E-Mail-Adresse gefunden.';
         const serverErrors = [
           {
@@ -54,10 +60,14 @@ export default function ForgotPasswordForm() {
           },
         ];
         setFieldError(serverErrors);
-      } else if (error.response?.status === 422) {
+      } else if (axiosError.response?.status === 422) {
         // Validation errors from backend
-        const validationErrors = error.response.data?.errors || {};
-        const formErrors: any[] = [];
+        const validationErrors = axiosError.response.data?.errors || {};
+        const formErrors: Array<{
+          type: string;
+          name: string;
+          message: string;
+        }> = [];
 
         Object.keys(validationErrors).forEach((field) => {
           if (Array.isArray(validationErrors[field])) {
@@ -73,10 +83,10 @@ export default function ForgotPasswordForm() {
           setFieldError(formErrors);
           errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
         }
-      } else if (error.response?.status === 429) {
+      } else if (axiosError.response?.status === 429) {
         errorMessage =
           'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
-      } else if (error.message) {
+      } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }
 

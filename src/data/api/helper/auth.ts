@@ -7,7 +7,6 @@ import {
   EntityType,
 } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
-import axios from 'axios';
 
 export const authApiHelper = {
   // Account registration
@@ -33,16 +32,7 @@ export const authApiHelper = {
     refreshToken: string;
   }> => {
     try {
-      // Use the configured API URL or fallback to localhost:8000
-      const baseURL = process.env.NEXT_PUBLIC_API_URL;
-
-      const response = await axios.post(`${baseURL}/accounts/login`, data, {
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Device-ID': 'nextjs-client', // Required by your backend
-        },
-        withCredentials: true, // Important for HTTP-only cookies
-      });
+      const response = await accountApi.post('/accounts/login', data);
 
       // Extract tokens from cookies
       const setCookieHeader = response.headers['set-cookie'];
@@ -68,34 +58,17 @@ export const authApiHelper = {
         accessToken,
         refreshToken,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Re-throw with consistent error structure
-      throw {
-        response: error.response,
-        message: error.message,
-      };
+      throw error;
     }
   },
 
   // NextAuth-specific logout method with proper headers
   logoutForNextAuth: async (): Promise<void> => {
     try {
-      // Use the configured API URL or fallback to localhost:8000
-      const baseURL =
-        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-
-      await axios.post(
-        `${baseURL}/accounts/logout`,
-        {},
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Device-ID': 'nextjs-client',
-          },
-          withCredentials: true,
-        }
-      );
-    } catch (error: any) {
+      await accountApi.post('/accounts/logout', {});
+    } catch (error: unknown) {
       // Re-throw for proper error handling
       throw error;
     }

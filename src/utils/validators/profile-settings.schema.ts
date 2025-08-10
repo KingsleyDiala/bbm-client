@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { messages } from '@/config/messages';
 import { fileSchema } from '@/utils/validators/common-rules';
 import { TUser } from '@/data/api/helper/user';
+import { extractRoleNames } from '@/utils/form-helpers';
 
 // form zod validation schema
 export const profileFormSchema = z.object({
@@ -26,7 +27,7 @@ export type ProfileFormTypes = z.infer<typeof profileFormSchema>;
 export const defaultValues = (data?: TUser): ProfileFormTypes => {
   return {
     email: data?.email ?? '',
-    roles: data?.roles?.map((role) => role.role?.name || role.role?.id) ?? [],
+    roles: extractRoleNames(data?.roles),
     image: undefined,
     bio: data?.bio ?? '',
     alt_email: data?.alt_email ?? '',

@@ -9,16 +9,18 @@ import ExpiredTokenPage from '@/app/(other-pages)/expired-token/page';
 export default async function ResetPassword({
   searchParams,
 }: {
-  params: any;
-  searchParams: any;
+  params: Record<string, string | string[] | undefined>;
+  searchParams: Record<string, string | string[] | undefined>;
 }) {
   const session = await getServerSession();
 
   if (!searchParams.token) {
     redirect(routes.auth.forgotPassword);
   } else {
-    const token = searchParams.token;
-    const isValid = await validateToken(token);
+    const token = Array.isArray(searchParams.token)
+      ? searchParams.token[0]
+      : searchParams.token;
+    const isValid = await validateToken({ token });
     if (!isValid) {
       return <ExpiredTokenPage />;
     }

@@ -11,7 +11,7 @@ import { Password } from '@/components/ui/password';
 import { signIn, getSession } from 'next-auth/react';
 import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const initialValues: LoginSchema = {
   email: '',
@@ -22,6 +22,7 @@ export default function SignInForm() {
   const [isLoading, setLoading] = useState(false);
   const searchParams = useSearchParams();
   const callbackUrl = searchParams?.get('callbackUrl');
+  const router = useRouter();
 
   return (
     <>
@@ -58,8 +59,14 @@ export default function SignInForm() {
                     message:
                       'Ihr Konto wurde deaktiviert. Bitte wenden Sie sich an den Administrator.',
                   });
-                } else if (result.error === 'INVALID_CREDENTIALS') {
+                } else if (
+                  result.error === 'INVALID_CREDENTIALS' ||
+                  result.error === 'Invalid email or password'
+                ) {
                   setError('password', {
+                    message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                  });
+                  setError('email', {
                     message: 'Ungültige E-Mail-Adresse oder Passwort.',
                   });
                 } else if (result.error === 'ACCOUNT_NOT_FOUND') {
@@ -82,9 +89,9 @@ export default function SignInForm() {
                 if (session?.user) {
                   // Redirect to callback URL or home page
                   if (callbackUrl) {
-                    window.location.href = callbackUrl;
+                    router.push(callbackUrl);
                   } else {
-                    window.location.href = routes.home;
+                    router.push(routes.home);
                   }
                 } else {
                   setError('root', {
@@ -92,7 +99,7 @@ export default function SignInForm() {
                   });
                 }
               }
-            } catch (error: any) {
+            } catch (error: unknown) {
               console.error('Login error:', error);
               setError('root', {
                 message: 'Ein unerwarteter Fehler ist aufgetreten.',

@@ -40,7 +40,7 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function ProfileSettingsView() {
   const session = useSession();
 
-  const userId = session.data?.entity_id;
+  const userId = session.data?.account.entity_id;
 
   const methods = useForm<ProfileFormTypes>({
     mode: 'onChange',

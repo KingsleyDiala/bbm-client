@@ -27,10 +27,10 @@ import { TUser, UserStatus } from '@/data/api/helper/user';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { useQueryClient } from 'react-query';
-import { parseISO } from 'date-fns';
 import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
 import compareObjects from '@/utils/compare-objects';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
+import { parseDateValue, parseDateWithFallback } from '@/utils/form-helpers';
 registerLocale('de', de);
 
 const SelectDropdown = dynamic(
@@ -48,11 +48,7 @@ export default function CreateUser(props: { user?: TUser }) {
   const queryClient = useQueryClient();
 
   const defaultValues = {
-    active_since: props.user?.active_since
-      ? typeof props.user.active_since === 'string'
-        ? parseISO(props.user.active_since)
-        : props.user.active_since
-      : new Date(),
+    active_since: parseDateWithFallback(props.user?.active_since),
     first_name: props.user?.first_name ?? '',
     last_name: props.user?.last_name ?? '',
     middle_name: props.user?.middle_name ?? '',
@@ -62,11 +58,7 @@ export default function CreateUser(props: { user?: TUser }) {
     postcode: props.user?.postcode ?? '',
     city: props.user?.city ?? '',
     country: props.user?.country ?? '',
-    birthday: props.user?.birthday
-      ? typeof props.user.birthday === 'string'
-        ? parseISO(props.user.birthday)
-        : props.user.birthday
-      : undefined,
+    birthday: parseDateValue(props.user?.birthday),
     roles: undefined,
     temporary_password: props.user?.temporary_password,
     salutation: props.user?.salutation ?? '',
