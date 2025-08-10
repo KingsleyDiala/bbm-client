@@ -20,14 +20,14 @@ export const paymentMethodApiHelper = {
     return response;
   },
   create: async (data: any) => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods`,
       data
     );
     return response;
   },
   update: async (id: string, data: any) => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/payment-methods/${id}`,
       data
     );

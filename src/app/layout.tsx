@@ -10,8 +10,9 @@ import { ThemeProvider } from '@/app/shared/theme-provider';
 import { siteConfig } from '@/config/site.config';
 import { inter, lexendDeca } from '@/app/fonts';
 import cn from '@/utils/class-names';
-import { setAuthorization } from '@/utils/api-core';
 import AppProviders from './shared/app-providers';
+import ApiAuthManager from '@/components/ApiAuthManager';
+import LogoutNotificationManager from '@/components/LogoutNotificationManager';
 import {
   ModalStackProvider,
   ModalStackContainer,
@@ -36,8 +37,6 @@ export default async function RootLayout({
 }) {
   const session: any = await getServerSession(authOptions);
 
-  // Set Authorization header
-  setAuthorization(session?.user?.apiToken);
   return (
     <html
       lang="en"
@@ -57,9 +56,11 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <AppProviders>
             <ThemeProvider>
+              <ApiAuthManager />
               <SonnerToaster richColors={true} />
               <NextProgress />
               <ModalStackProvider>
+                <LogoutNotificationManager />
                 {children}
                 <ModalStackContainer />
                 <Toaster />

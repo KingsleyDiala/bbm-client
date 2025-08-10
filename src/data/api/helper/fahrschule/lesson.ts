@@ -21,14 +21,14 @@ export const lesson = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TLesson>> => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/lessons`,
       data
     );
     return response;
   },
   update: async (id: string, data: any): Promise<AxiosResponse<TLesson>> => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/lessons/${id}`,
       data
     );

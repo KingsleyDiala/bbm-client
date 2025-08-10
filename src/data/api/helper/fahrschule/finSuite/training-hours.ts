@@ -34,7 +34,7 @@ export const trainingHourHelper = {
   create: async (
     data: createTrainingHourData
   ): Promise<AxiosResponse<TTrainingHour>> => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
       data
     );
@@ -44,7 +44,7 @@ export const trainingHourHelper = {
     id: string,
     data: Partial<TTrainingHour>
   ): Promise<AxiosResponse<TTrainingHour>> => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details/${id}`,
       data
     );

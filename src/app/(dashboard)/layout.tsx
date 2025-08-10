@@ -9,8 +9,6 @@ import { useIsMounted } from '@/hooks/use-is-mounted';
 import LithiumLayout from '@/layouts/lithium/lithium-layout';
 import { useSession } from 'next-auth/react';
 
-import { setAuthorization } from '@/utils/api-core';
-
 import OtherPagesLayout from '../(other-pages)/layout';
 
 export default function DefaultLayout({
@@ -21,10 +19,6 @@ export default function DefaultLayout({
   const { data: session }: { session?: any; data: any } = useSession();
   const { layout } = useLayout();
   const isMounted = useIsMounted();
-
-  if (session?.user) {
-    setAuthorization(session?.user?.apiToken);
-  }
 
   if (!isMounted) {
     return null;

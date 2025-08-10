@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { messages } from '@/config/messages';
 import { fileSchema } from '@/utils/validators/common-rules';
 import { TUser } from '@/data/api/helper/user';
-import { parseISO } from 'date-fns';
+import { parseDateValue, extractRoleNames } from '@/utils/form-helpers';
 
 // form zod validation schema
 export const personalInfoFormSchema = z.object({
@@ -38,7 +38,7 @@ export const defaultValues = (value?: TUser): PersonalInfoFormTypes => {
     middle_name: value?.middle_name ?? '',
     email: value?.email ?? '',
     phone: value?.phone ?? '',
-    birthday: value?.birthday ? parseISO(value.birthday) : undefined,
+    birthday: parseDateValue(value?.birthday),
     country: value?.country ?? '',
     salutation: value?.salutation ?? '',
     bio: value?.bio ?? '',
@@ -46,6 +46,6 @@ export const defaultValues = (value?: TUser): PersonalInfoFormTypes => {
     city: value?.city ?? '',
     address: value?.address ?? '',
     image: undefined,
-    roles: value?.roles ?? [],
+    roles: extractRoleNames(value?.roles),
   };
 };

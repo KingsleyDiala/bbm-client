@@ -40,21 +40,22 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function ProfileSettingsView() {
   const session = useSession();
 
-  const user: any = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
+  const userId = session.data?.account.entity_id;
+
+  const methods = useForm<ProfileFormTypes>({
+    mode: 'onChange',
+  });
+
+  const user = useQuery({
+    queryKey: ['user', userId],
+    queryFn: () => userApi.getOne(userId ?? ''),
     onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
     onSuccess: (data) => methods.reset(defaultValues(data.data)),
-    enabled: !!session.data?.user.id,
+    enabled: !!userId,
     refetchOnWindowFocus: false,
     refetchOnMount: true,
     staleTime: Infinity,
     cacheTime: Infinity,
-  });
-
-  const methods = useForm<ProfileFormTypes>({
-    defaultValues: defaultValues(user.data?.data),
-    mode: 'onChange',
   });
 
   const onSubmit: SubmitHandler<ProfileFormTypes> = async (data) => {

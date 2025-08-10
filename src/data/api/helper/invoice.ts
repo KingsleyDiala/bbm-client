@@ -35,19 +35,19 @@ export const invoiceApi = {
     return api.get(`${API_BASE}/${id}`, params);
   },
 
-  getPdf: async (id: string): Promise<AxiosResponse<ArrayBuffer>> => {
-    return api.getFile(`${API_BASE}/${id}/pdf`, undefined);
+  getPdf: async (id: string): Promise<AxiosResponse<Blob>> => {
+    return api.downloadFile(`${API_BASE}/${id}/pdf`);
   },
 
   create: async (data: CreateInvoiceDto): Promise<AxiosResponse<any>> => {
-    return api.create(API_BASE, data);
+    return api.post(API_BASE, data);
   },
 
   update: async (
     id: string,
     data: UpdateInvoiceDto
   ): Promise<AxiosResponse<any>> => {
-    return api.update(`${API_BASE}/${id}`, data);
+    return api.put(`${API_BASE}/${id}`, data);
   },
 
   delete: async (

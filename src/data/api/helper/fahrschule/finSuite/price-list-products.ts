@@ -49,7 +49,7 @@ export const priceListProductData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await api.create(
+      return await api.post(
         `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products`,
         data
       );
@@ -65,7 +65,7 @@ export const priceListProductData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await api.updatePatch(
+      return await api.patch(
         `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products/${id}`,
         data
       );

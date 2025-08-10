@@ -1,9 +1,6 @@
 import { invoiceData } from '@/data/invoice-data';
 import TableLayout from '../table-layout';
 import { metaObject } from '@/config/site.config';
-import { setAuthorization } from '@/utils/api-core';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 import dynamic from 'next/dynamic';
 
 export const metadata = {
@@ -38,11 +35,6 @@ const CreateEditInstructorModal = dynamic(() => import('../create-edit'), {
 });
 
 export default async function FahrlehrerPage() {
-  const session: any = await getServerSession(authOptions);
-
-  // Set Authorization header
-  setAuthorization(session?.user?.apiToken);
-
   return (
     <TableLayout
       title={pageHeader.title}

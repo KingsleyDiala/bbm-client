@@ -3,13 +3,13 @@ import SignUpForm from './sign-up-form';
 import { metaObject } from '@/config/site.config';
 
 export const metadata = {
-  ...metaObject('Sign Up 4'),
+  ...metaObject('Registrieren'),
 };
 
 export default function SignUpPage() {
   return (
     <AuthWrapperFour
-      title="Join us today! Get special benefits and stay up-to-date."
+      title="Werden Sie heute Mitglied! Profitieren Sie von besonderen Vorteilen und bleiben Sie auf dem Laufenden."
       isSocialLoginActive={true}
     >
       <SignUpForm />

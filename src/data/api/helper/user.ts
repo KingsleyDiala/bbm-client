@@ -1,104 +1,118 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi, AccountRole } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
-import { TFile } from './fahrschule/upload';
 import { TAvailability, TInstructor, TStudent } from 'store/fs-manager/types';
+import { TFile } from './fahrschule/upload';
 
-const api = new ApiCore();
+const api = accountApi;
 
 const userApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TUser[]>> => {
-    return api.get(`${process.env.NEXT_PUBLIC_API_URL}/users`, params);
+    return api.get(`/users`, params);
   },
   getOne: async (id: string, params?: any): Promise<AxiosResponse<TUser>> => {
-    return api.get(`${process.env.NEXT_PUBLIC_API_URL}/users/${id}`, params);
+    return api.get(`/users/${id}`, params);
   },
   create: async (data: UserCreateInput): Promise<AxiosResponse<TUser>> => {
-    return api.create(`${process.env.NEXT_PUBLIC_API_URL}/users`, data);
+    return api.post(`/users`, data);
   },
   update: async (
     id: string,
     data: Partial<UserCreateInput>
   ): Promise<AxiosResponse<TUser>> => {
-    return api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/users/${id}`,
-      data
-    );
+    return api.patch(`/users/${id}`, data);
   },
   delete: async (ids: { ids: string | string[] }): Promise<AxiosResponse> => {
-    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    return api.delete(`${process.env.NEXT_PUBLIC_API_URL}/users`, payload);
+    const payload = Array.isArray(ids.ids)
+      ? { ids: ids.ids }
+      : { ids: [ids.ids] };
+    return api.delete(`/users`, payload);
   },
   getStudents: async (
     id: string,
     params?: Record<string, any>
   ): Promise<AxiosResponse<TUser[]>> => {
-    return api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/users/${id}/students`,
-      params
-    );
+    return api.get(`/users/${id}/students`, params);
   },
   getInstructors: async (
     id: string,
     params?: Record<string, any>
   ): Promise<AxiosResponse<TUser[]>> => {
-    return api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/users/${id}/instructors`,
-      params
-    );
+    return api.get(`/users/${id}/instructors`, params);
   },
   resetPassword: async (data: {
     current_password: string;
     new_password: string;
   }): Promise<AxiosResponse<TUser>> => {
-    return api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password`,
-      data
-    );
+    return api.post(`/accounts/password-reset/request`, data);
   },
 };
 
 export default userApiHelper;
-
-export type TUser = {
-  first_name: string;
-  last_name: string;
-  middle_name: string | null;
-  email: string | null;
-  alt_email: string | null;
-  email_verified: string | null;
-  phone: string | null;
-  active_since?: string;
-  status?: UserStatus;
-  alt_phone: string | null;
-  birthday: string | null;
-  country: string | null;
-  salutation: string | null;
-  bio: string | null;
-  postcode: string | null;
-  city: string | null;
-  address: string | null;
-  id: string;
-  created_at: string;
-  deleted_at: string | null;
-  archived_at: string | null;
-  accounts: Account[];
-  sessions: Session[];
-  audit_logs: [];
-  temporary_password?: string;
-  availability: TAvailability[];
-  roles: [];
-  image_id: string | null;
-  image: TFile | null;
-  verificationTokens: VerificationToken[];
-  students: TStudent[];
-  instructors: TInstructor[];
-};
 
 export enum UserStatus {
   ACTIVE = 'AKTIV',
   PENDING = 'AUSSTEHEND',
   DEACTIVATED = 'DEAKTIVIERT',
 }
+
+// Base User type (without relations)
+export interface TUser {
+  id: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string | null;
+  email: string | null;
+  email_verified: Date | null;
+  password: string | null;
+  created_at: Date;
+  deleted_at: Date | null;
+  archived_at: Date | null;
+  image_id: string | null;
+  address: string | null;
+  alt_email: string | null;
+  alt_phone: string | null;
+  bio: string | null;
+  birthday: Date | null;
+  country: string | null;
+  phone: string | null;
+  salutation: string | null;
+  city: string | null;
+  postcode: string | null;
+  updated_at: Date | null;
+  active_since: Date | null;
+  status: UserStatus | null;
+  temporary_password: string | null;
+  availability: TAvailability[];
+  instructors: TInstructor | null;
+  students: TStudent | null;
+  roles: AccountRole[];
+  accounts: Account[];
+  image: TFile | null;
+}
+
+// Partial types for different use cases
+export type CreateUserInput = Omit<
+  TUser,
+  'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'archived_at'
+> & {
+  first_name: string;
+  last_name: string;
+};
+
+export type UpdateUserInput = Partial<
+  Omit<TUser, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'archived_at'>
+>;
+
+// Utility types
+export type UserWithoutSensitiveData = Omit<
+  TUser,
+  'password' | 'temporary_password'
+>;
+
+export type UserSummary = Pick<
+  TUser,
+  'id' | 'first_name' | 'last_name' | 'email' | 'status'
+>;
 
 export type UserCreateInput = {
   first_name: string;

@@ -55,21 +55,22 @@ export default function PersonalInfoView() {
   const session = useSession();
   const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
 
-  const user: any = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    onSuccess: (data) => methods.reset(defaultValues(data.data)),
-    enabled: !!session.data?.user.id,
-    refetchOnWindowFocus: false,
-    staleTime: Infinity,
-    cacheTime: Infinity,
-  });
+  const userId = session.data?.entity_id;
 
   const methods = useForm<PersonalInfoFormTypes>({
     resolver: zodResolver(personalInfoFormSchema),
-    defaultValues: user.data?.data ? defaultValues(user.data.data) : undefined,
     mode: 'all',
+  });
+
+  const user = useQuery({
+    queryKey: ['user', userId],
+    queryFn: () => userApi.getOne(userId ?? ''),
+    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    onSuccess: (data) => methods.reset(defaultValues(data.data)),
+    enabled: !!userId,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+    cacheTime: Infinity,
   });
 
   const onSubmit: SubmitHandler<PersonalInfoFormTypes> = async (data) => {
