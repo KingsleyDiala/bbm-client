@@ -20,36 +20,7 @@ export class ValidationError extends Error {
 
 // Account-based API core class
 export class AccountApiCore {
-  // Internal flag to track refresh in progress
-  private refreshPromise: Promise<void> | null = null;
-
-  // Helper to trigger middleware session check before API requests, with queuing
-  private async ensureSessionValidQueued() {
-    if (this.refreshPromise) {
-      // Wait for any ongoing refresh to complete
-      await this.refreshPromise;
-      return;
-    }
-    if (typeof window !== 'undefined') {
-      // Start refresh and queue subsequent requests
-      this.refreshPromise = fetch('/api/auth/session', {
-        credentials: 'include',
-      })
-        .then(() => {
-          this.refreshPromise = null;
-        })
-        .catch(() => {
-          this.refreshPromise = null;
-        });
-      await this.refreshPromise;
-    }
-  }
   private api: AxiosInstance;
-  private isRefreshing = false;
-  private failedQueue: Array<{
-    resolve: (value?: any) => void;
-    reject: (error?: any) => void;
-  }> = [];
 
   constructor() {
     this.api = apiClient;
@@ -181,12 +152,11 @@ export class AccountApiCore {
     },
   };
 
-  // Generic CRUD operations with session check
+  // Generic CRUD operations
   get = async <T = any>(
     url: string,
     params?: any
   ): Promise<AxiosResponse<T>> => {
-    await this.ensureSessionValidQueued();
     return this.api.get(url, { params });
   };
 
@@ -194,12 +164,10 @@ export class AccountApiCore {
     url: string,
     data?: any
   ): Promise<AxiosResponse<T>> => {
-    await this.ensureSessionValidQueued();
     return this.handleFileUpload(url, data, 'POST');
   };
 
   put = async <T = any>(url: string, data?: any): Promise<AxiosResponse<T>> => {
-    await this.ensureSessionValidQueued();
     return this.handleFileUpload(url, data, 'PUT');
   };
 
@@ -207,7 +175,6 @@ export class AccountApiCore {
     url: string,
     data?: any
   ): Promise<AxiosResponse<T>> => {
-    await this.ensureSessionValidQueued();
     return this.handleFileUpload(url, data, 'PATCH');
   };
 
@@ -215,7 +182,6 @@ export class AccountApiCore {
     url: string,
     data?: any
   ): Promise<AxiosResponse<T>> => {
-    await this.ensureSessionValidQueued();
     return this.api.delete(url, { data });
   };
 
@@ -303,9 +269,7 @@ export class AccountApiCore {
     console.log('Base URL:', this.api.defaults.baseURL);
     console.log('With Credentials:', this.api.defaults.withCredentials);
     console.log('Timeout:', this.api.defaults.timeout);
-    console.log('Is Refreshing:', this.isRefreshing);
-    console.log('Failed Queue Length:', this.failedQueue.length);
-    console.log('Auth Method: NextAuth token decryption on backend');
+    console.log('Auth Method: NextAuth token refresh via JWT callback');
 
     if (typeof document !== 'undefined') {
       console.log('Current Cookies:', document.cookie);

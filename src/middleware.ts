@@ -5,11 +5,32 @@ export default withAuth({
   pages: {
     ...pagesOptions,
   },
+  callbacks: {
+    authorized: ({ token, req }) => {
+      // Allow access to public routes
+      const publicRoutes = [
+        '/welcome',
+        '/auth/signin',
+        '/auth/signup',
+        '/auth/forgot-password',
+        '/auth/reset-password',
+      ];
+      const { pathname } = req.nextUrl;
+
+      if (publicRoutes.some((route) => pathname.startsWith(route))) {
+        return true;
+      }
+
+      // For protected routes, require authentication
+      return !!token;
+    },
+  },
 });
 
 export const config = {
   // restricted routes
   matcher: [
+    '/',
     '/analytics',
     '/logistics/:path*',
     '/event-calendar',

@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { validateToken } from '@/utils/validators/validate-token';
 import ExpiredTokenPage from '@/app/(other-pages)/expired-token/page';
+import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 
 export default async function ResetPassword({
   searchParams,
@@ -12,7 +13,7 @@ export default async function ResetPassword({
   params: Record<string, string | string[] | undefined>;
   searchParams: Record<string, string | string[] | undefined>;
 }) {
-  const session = await getServerSession();
+  const session = await getServerSession(authOptions);
 
   if (!searchParams.token) {
     redirect(routes.auth.forgotPassword);

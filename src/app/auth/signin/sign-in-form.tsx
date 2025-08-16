@@ -39,18 +39,16 @@ export default function SignInForm() {
           const actualSubmit = async (data: LoginSchema) => {
             setLoading(true);
             try {
-              await signIn('credentials', {
+              const result = await signIn('credentials', {
                 email: data.email,
                 password: data.password,
                 redirect: false,
               });
 
-              // Always get updated session after signIn
-              const session = await getSession();
-
-              if (session?.error) {
-                // Set field-specific errors based on session.error
-                switch (session.error) {
+              // Check if signIn returned an error
+              if (result?.error) {
+                // Map error codes to user-friendly messages
+                switch (result.error) {
                   case 'RATE_LIMITED':
                     setError('root', {
                       message:
@@ -64,7 +62,6 @@ export default function SignInForm() {
                     });
                     break;
                   case 'INVALID_CREDENTIALS':
-                  case 'Invalid email or password':
                     setError('password', {
                       message: 'Ungültige E-Mail-Adresse oder Passwort.',
                     });
@@ -77,6 +74,21 @@ export default function SignInForm() {
                       message: 'Kein Konto mit dieser E-Mail-Adresse gefunden.',
                     });
                     break;
+                  case 'AUTHENTICATION_FAILED':
+                    setError('root', {
+                      message:
+                        'Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Eingaben.',
+                    });
+                    break;
+                  case 'CredentialsSignin':
+                    // Default NextAuth error - treat as invalid credentials
+                    setError('password', {
+                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                    });
+                    setError('email', {
+                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                    });
+                    break;
                   default:
                     setError('root', {
                       message:
@@ -86,16 +98,26 @@ export default function SignInForm() {
                 return;
               }
 
-              if (session?.user) {
-                // Redirect to callback URL or home page
-                if (callbackUrl) {
-                  router.push(callbackUrl);
+              // If successful, check the session
+              if (result?.ok) {
+                const session = await getSession();
+
+                if (session?.user) {
+                  // Redirect to callback URL or home page
+                  if (callbackUrl) {
+                    router.push(callbackUrl);
+                  } else {
+                    router.push(routes.home);
+                  }
                 } else {
-                  router.push(routes.home);
+                  setError('root', {
+                    message: 'Sitzung konnte nicht erstellt werden.',
+                  });
                 }
               } else {
                 setError('root', {
-                  message: 'Sitzung konnte nicht erstellt werden.',
+                  message:
+                    'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
                 });
               }
             } catch {
