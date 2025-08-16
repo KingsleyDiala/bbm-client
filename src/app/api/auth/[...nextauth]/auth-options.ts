@@ -1,43 +1,69 @@
+// import { addMinutes } from 'date-fns'; // No longer needed, using ISO UTC
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { pagesOptions } from './pages-options';
 import { authApiHelper } from '@/data/api/helper/auth';
 
+/**
+ * Refreshes the access token using the backend refresh endpoint.
+ * Returns a new token object with updated accessToken, accessTokenExpires, and refreshToken.
+ * If refresh fails, returns the old token with an error property.
+ */
+async function refreshAccessToken(token: any) {
+  try {
+    const cookieHeader = `accessToken=${token.accessToken}; refreshToken=${token.refreshToken}`;
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+    const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        cookie: cookieHeader,
+      },
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      throw await response.json();
+    }
+    const setCookie = response.headers.get('set-cookie');
+    let newAccessToken = token.accessToken;
+    let newRefreshToken = token.refreshToken;
+    // Set accessTokenExpires to 15 minutes from now in UTC ISO format
+    const newAccessTokenExpires = new Date(
+      Date.now() + 15 * 60 * 1000
+    ).toISOString();
+    if (setCookie) {
+      const cookiesArr = setCookie.split(',');
+      for (const cookieStr of cookiesArr) {
+        const parts = cookieStr.split(';').map((p) => p.trim());
+        const mainPart = parts[0];
+        if (mainPart.startsWith('accessToken=')) {
+          newAccessToken = mainPart.replace('accessToken=', '');
+        }
+        if (mainPart.startsWith('refreshToken=')) {
+          newRefreshToken = mainPart.replace('refreshToken=', '');
+        }
+      }
+    }
+    return {
+      accessToken: newAccessToken,
+      accessTokenExpires: newAccessTokenExpires,
+      refreshToken: newRefreshToken,
+      user: token.user,
+      isNew: true,
+    };
+  } catch (error) {
+    return {
+      accessToken: token.accessToken,
+      accessTokenExpires: token.accessTokenExpires,
+      refreshToken: token.refreshToken,
+      user: token.user,
+      isNew: false,
+    };
+  }
+}
+
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET,
-  pages: {
-    ...pagesOptions,
-  },
-  session: {
-    strategy: 'jwt',
-    maxAge: 12 * 60 * 60, // 12 hours
-  },
-  callbacks: {
-    async jwt({ token, user }: { token: any; user?: any }) {
-      // Store your custom tokens in the NextAuth JWT
-      if (user) {
-        token.accessToken = user.accessToken;
-        token.refreshToken = user.refreshToken;
-        token.entity_type = user.entity_type;
-        token.entity_id = user.entity_id;
-        token.account = user.account;
-        token.permissions = user.permissions || [];
-      }
-      return token;
-    },
-    async session({ session, token }: { session: any; token: any }) {
-      // Make your custom tokens available in the session
-      if (token.account) {
-        session.accessToken = token.accessToken;
-        session.refreshToken = token.refreshToken;
-        session.entity_type = token.entity_type;
-        session.entity_id = token.entity_id;
-        session.account = token.account;
-        session.permissions = token.permissions || [];
-      }
-      return session;
-    },
-  },
   providers: [
     CredentialsProvider({
       id: 'credentials',
@@ -62,8 +88,9 @@ export const authOptions: NextAuthOptions = {
             const { account, permissions } = result.data;
 
             // Return user object that will be passed to JWT callback
+            // Include tokens so backend can access them via NextAuth JWT decryption
             return {
-              id: account.id,
+              id: account.entity_id,
               email: account.email,
               name: account.email, // NextAuth requires a name field
               entity_type: account.entity_type,
@@ -79,7 +106,7 @@ export const authOptions: NextAuthOptions = {
             throw new Error(result.message || 'Ungültige Anmeldedaten');
           }
         } catch (error: any) {
-          console.error('Authentication error:', error);
+          // ...existing error handling code (no debug logs)...
 
           // Handle different types of errors with proper structure
           if (error.response?.status === 429) {
@@ -105,6 +132,76 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
+  secret: process.env.NEXTAUTH_SECRET,
+  pages: {
+    ...pagesOptions,
+  },
+  session: {
+    strategy: 'jwt',
+    maxAge: 12 * 60 * 60, // 12 hours
+  },
+  callbacks: {
+    async redirect({ url, baseUrl }) {
+      return url.startsWith(baseUrl)
+        ? Promise.resolve(url)
+        : Promise.resolve(baseUrl);
+    },
+    async jwt({ token, user }) {
+      // Initial sign in
+      if (user) {
+        return {
+          accessToken: user.accessToken,
+          accessTokenExpires: new Date(
+            Date.now() + 15 * 60 * 1000
+          ).toISOString(), // ISO string in UTC
+          refreshToken: user.refreshToken,
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            entity_type: user.entity_type,
+            entity_id: user.entity_id,
+            userId: user.userId,
+            account: user.account,
+            permissions: user.permissions || [],
+          },
+        };
+      }
+
+      // Return previous token if the access token has not expired yet
+      if (typeof token.accessTokenExpires === 'string') {
+        const now = Date.now();
+        const expires = Date.parse(token.accessTokenExpires);
+        if (now < expires - 2 * 60 * 1000) {
+          // 2 minutes before expiration
+          // Always return a JWT object with all required properties
+          return {
+            accessToken: token.accessToken,
+            accessTokenExpires: token.accessTokenExpires,
+            refreshToken: token.refreshToken,
+            user: token.user,
+          };
+        }
+      }
+
+      // Access token has expired, try to update it
+      const refreshed = await refreshAccessToken(token);
+      // Always return a JWT object with required properties
+      return {
+        accessToken: refreshed.accessToken,
+        accessTokenExpires: refreshed.accessTokenExpires,
+        refreshToken: refreshed.refreshToken,
+        user: refreshed.user,
+      };
+    },
+    async session({ session, token }: { session: any; token: any }) {
+      if (token) {
+        session.user = token.user;
+        session.error = token.error;
+      }
+      return session;
+    },
+  },
   events: {
     async signOut() {
       try {

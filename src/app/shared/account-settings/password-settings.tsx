@@ -33,7 +33,7 @@ export default function PasswordSettingsView() {
   const { openModal } = useCustomModal();
   const theme = useTheme();
 
-  const userId = session.data?.entity_id;
+  const userId = session.data?.user.id;
 
   const user = useQuery({
     queryKey: ['user', userId],

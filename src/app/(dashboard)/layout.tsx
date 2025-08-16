@@ -16,7 +16,7 @@ export default function DefaultLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { data: session }: { session?: any; data: any } = useSession();
+  const { data: session } = useSession();
   const { layout } = useLayout();
   const isMounted = useIsMounted();
 

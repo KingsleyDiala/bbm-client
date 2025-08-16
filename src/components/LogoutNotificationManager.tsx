@@ -22,12 +22,12 @@ export default function LogoutNotificationManager() {
             <div className="flex items-center gap-3">
               <Spinner size="sm" variant="dots" />
               <span>
-                Ihre Sitzung ist abgelaufen und Sie werden automatisch
+                Hey, deine Sitzung ist abgelaufen und du wirst automatisch
                 abgemeldet.
               </span>
             </div>
             <p className="text-sm text-gray-600">
-              Bitte melden Sie sich erneut an, um fortzufahren.
+              Melde dich einfach nochmal an, um weiterzumachen.
             </p>
           </div>
         ),

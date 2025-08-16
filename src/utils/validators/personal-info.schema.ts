@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { messages } from '@/config/messages';
-import { fileSchema } from '@/utils/validators/common-rules';
 import { TUser } from '@/data/api/helper/user';
 import { parseDateValue, extractRoleNames } from '@/utils/form-helpers';
 
@@ -24,7 +23,6 @@ export const personalInfoFormSchema = z.object({
   postcode: z.string().max(10).optional(),
   city: z.string().max(50).optional(),
   address: z.string().max(100).optional(),
-  image: fileSchema.optional(),
   roles: z.array(z.string()).optional(),
 });
 
@@ -45,7 +43,6 @@ export const defaultValues = (value?: TUser): PersonalInfoFormTypes => {
     postcode: value?.postcode ?? '',
     city: value?.city ?? '',
     address: value?.address ?? '',
-    image: undefined,
     roles: extractRoleNames(value?.roles),
   };
 };

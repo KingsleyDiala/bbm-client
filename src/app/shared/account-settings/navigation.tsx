@@ -14,12 +14,12 @@ import { routes } from '@/config/routes';
 
 const menuItems = [
   {
-    label: 'Meine Details',
-    value: routes.account.profileSettings,
-  },
-  {
     label: 'Profil',
     value: routes.account.personalInformation,
+  },
+  {
+    label: 'Meine Details',
+    value: routes.account.profileSettings,
   },
   {
     label: 'Passwort',
