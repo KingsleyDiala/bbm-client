@@ -65,11 +65,14 @@ export const authApiHelper = {
   },
 
   // NextAuth-specific logout method with proper headers
-  logoutForNextAuth: async (): Promise<void> => {
+  logoutForNextAuth: async (): Promise<any> => {
     try {
-      await accountApi.post('/accounts/logout', {});
-    } catch (error: unknown) {
-      // Re-throw for proper error handling
+      await accountApi.auth.logout();
+    } catch (error: any) {
+      // Treat 401 as success (session already gone)
+      if (error?.response?.status === 401) {
+        return;
+      }
       throw error;
     }
   },

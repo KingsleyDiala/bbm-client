@@ -1,17 +1,14 @@
 import FileDashboard from '@/app/shared/file/dashboard';
+import { routes } from '@/config/routes';
 import { metaObject } from '@/config/site.config';
-import WelcomePage from '../(other-pages)/welcome/page';
-import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
+
 export const metadata = {
   ...metaObject(),
 };
 
 export default async function FileDashboardPage() {
-  const session = await getServerSession();
-
-  if (!session?.user) {
-    return <WelcomePage />;
-  } else {
-    return <FileDashboard />;
-  }
-};
+  // Server-side redirect
+  redirect(routes.fsManager.fahrschule);
+  return <FileDashboard />;
+}

@@ -5,53 +5,77 @@ import { pagesOptions } from './pages-options';
 import { authApiHelper } from '@/data/api/helper/auth';
 
 /**
+ * Global refresh lock to prevent race conditions
+ */
+let refreshPromise: Promise<any> | null = null;
+
+/**
  * Refreshes the access token using the backend refresh endpoint.
  * Returns a new token object with updated accessToken, accessTokenExpires, and refreshToken.
  * If refresh fails, returns the old token with an error property.
  */
 async function refreshAccessToken(token: any) {
+  // If a refresh is already in progress, wait for it and return the current token
+  if (refreshPromise) {
+    await refreshPromise;
+    // Return the original token and let the other refresh handle the update
+    return {
+      accessToken: token.accessToken,
+      accessTokenExpires: token.accessTokenExpires,
+      refreshToken: token.refreshToken,
+      user: token.user,
+      isNew: false,
+    };
+  }
+
   try {
-    const cookieHeader = `accessToken=${token.accessToken}; refreshToken=${token.refreshToken}`;
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
-    const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        cookie: cookieHeader,
-      },
-      credentials: 'include',
-    });
-    if (!response.ok) {
-      throw await response.json();
-    }
-    const setCookie = response.headers.get('set-cookie');
-    let newAccessToken = token.accessToken;
-    let newRefreshToken = token.refreshToken;
-    // Set accessTokenExpires to 15 minutes from now in UTC ISO format
-    const newAccessTokenExpires = new Date(
-      Date.now() + 15 * 60 * 1000
-    ).toISOString();
-    if (setCookie) {
-      const cookiesArr = setCookie.split(',');
-      for (const cookieStr of cookiesArr) {
-        const parts = cookieStr.split(';').map((p) => p.trim());
-        const mainPart = parts[0];
-        if (mainPart.startsWith('accessToken=')) {
-          newAccessToken = mainPart.replace('accessToken=', '');
-        }
-        if (mainPart.startsWith('refreshToken=')) {
-          newRefreshToken = mainPart.replace('refreshToken=', '');
+    // Set the refresh promise to prevent concurrent refreshes
+    refreshPromise = (async () => {
+      const cookieHeader = `accessToken=${token.accessToken}; refreshToken=${token.refreshToken}`;
+      const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+      const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          cookie: cookieHeader,
+        },
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw await response.json();
+      }
+      const setCookie = response.headers.get('set-cookie');
+      let newAccessToken = token.accessToken;
+      let newRefreshToken = token.refreshToken;
+      // Set accessTokenExpires to 15 minutes from now in UTC ISO format
+      const newAccessTokenExpires = new Date(
+        Date.now() + 15 * 60 * 1000
+      ).toISOString();
+      if (setCookie) {
+        const cookiesArr = setCookie.split(',');
+        for (const cookieStr of cookiesArr) {
+          const parts = cookieStr.split(';').map((p) => p.trim());
+          const mainPart = parts[0];
+          if (mainPart.startsWith('accessToken=')) {
+            newAccessToken = mainPart.replace('accessToken=', '');
+          }
+          if (mainPart.startsWith('refreshToken=')) {
+            newRefreshToken = mainPart.replace('refreshToken=', '');
+          }
         }
       }
-    }
-    return {
-      accessToken: newAccessToken,
-      accessTokenExpires: newAccessTokenExpires,
-      refreshToken: newRefreshToken,
-      user: token.user,
-      isNew: true,
-    };
+      return {
+        accessToken: newAccessToken,
+        accessTokenExpires: newAccessTokenExpires,
+        refreshToken: newRefreshToken,
+        user: token.user,
+        isNew: true,
+      };
+    })();
+
+    const result = await refreshPromise;
+    return result;
   } catch (error) {
     return {
       accessToken: token.accessToken,
@@ -60,6 +84,9 @@ async function refreshAccessToken(token: any) {
       user: token.user,
       isNew: false,
     };
+  } finally {
+    // Clear the refresh promise
+    refreshPromise = null;
   }
 }
 
@@ -106,27 +133,50 @@ export const authOptions: NextAuthOptions = {
             throw new Error(result.message || 'Ungültige Anmeldedaten');
           }
         } catch (error: any) {
-          // ...existing error handling code (no debug logs)...
-
-          // Handle different types of errors with proper structure
+          // Map errors to codes that the frontend expects
           if (error.response?.status === 429) {
-            throw new Error(
-              'Zu viele Anmeldeversuche. Bitte versuchen Sie es später erneut.'
-            );
+            const customError = new Error('RATE_LIMITED');
+            customError.name = 'RATE_LIMITED';
+            throw customError;
           } else if (error.response?.status === 401) {
-            throw new Error('Ungültige E-Mail oder Passwort');
+            const customError = new Error('INVALID_CREDENTIALS');
+            customError.name = 'INVALID_CREDENTIALS';
+            throw customError;
           } else if (error.response?.status === 403) {
-            throw new Error(
-              'Ihr Konto ist deaktiviert. Wenden Sie sich an den Administrator.'
-            );
+            const customError = new Error('ACCOUNT_DEACTIVATED');
+            customError.name = 'ACCOUNT_DEACTIVATED';
+            throw customError;
           } else if (error.response?.data?.message) {
-            throw new Error(error.response.data.message);
+            // Check for specific backend error messages
+            const message = error.response.data.message.toLowerCase();
+            if (
+              message.includes('not found') ||
+              message.includes('keine konto')
+            ) {
+              const customError = new Error('ACCOUNT_NOT_FOUND');
+              customError.name = 'ACCOUNT_NOT_FOUND';
+              throw customError;
+            } else if (
+              message.includes('deactivated') ||
+              message.includes('deaktiviert')
+            ) {
+              const customError = new Error('ACCOUNT_DEACTIVATED');
+              customError.name = 'ACCOUNT_DEACTIVATED';
+              throw customError;
+            } else {
+              const customError = new Error('AUTHENTICATION_FAILED');
+              customError.name = 'AUTHENTICATION_FAILED';
+              throw customError;
+            }
           } else if (error.message) {
-            throw new Error(error.message);
+            // For generic errors from result.message
+            const customError = new Error('INVALID_CREDENTIALS');
+            customError.name = 'INVALID_CREDENTIALS';
+            throw customError;
           } else {
-            throw new Error(
-              'Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.'
-            );
+            const customError = new Error('UNKNOWN_ERROR');
+            customError.name = 'UNKNOWN_ERROR';
+            throw customError;
           }
         }
       },
@@ -172,8 +222,10 @@ export const authOptions: NextAuthOptions = {
       if (typeof token.accessTokenExpires === 'string') {
         const now = Date.now();
         const expires = Date.parse(token.accessTokenExpires);
-        if (now < expires - 2 * 60 * 1000) {
-          // 2 minutes before expiration
+
+        if (now < expires - 5 * 60 * 1000) {
+          // 5 minute before expiration for testing
+
           // Always return a JWT object with all required properties
           return {
             accessToken: token.accessToken,
@@ -208,8 +260,6 @@ export const authOptions: NextAuthOptions = {
         // Add timeout to prevent hanging
         await authApiHelper.logoutForNextAuth();
       } catch (error: any) {
-        // Don't throw the error to prevent NextAuth signOut from failing
-        // The frontend logout should still work even if backend logout fails
         if (error.message === 'Backend logout timeout') {
           console.log(
             '⏰ Backend logout timed out - continuing with frontend logout'

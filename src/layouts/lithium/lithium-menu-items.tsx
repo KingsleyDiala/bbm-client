@@ -43,7 +43,7 @@ export const menuItems: MenuItemsType[] = [
     dropdownItems: [
       {
         name: 'Fahrschule',
-        href: routes.executive.dashboard,
+        href: routes.fsManager.fahrschule,
         icon: (
           <span>
             <GiOverdrive className="h-5 w-5" />

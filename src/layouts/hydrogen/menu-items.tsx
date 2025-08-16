@@ -19,7 +19,7 @@ export const menuItems = [
   // label end
   {
     name: 'Fahrschule',
-    href: routes.executive.dashboard,
+    href: routes.fsManager.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
   },

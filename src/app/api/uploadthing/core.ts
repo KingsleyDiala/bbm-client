@@ -1,11 +1,12 @@
 import { getServerSession } from 'next-auth/next';
 import { createUploadthing, type FileRouter } from 'uploadthing/next';
+import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 
 const f = createUploadthing();
 
 // Authentication middleware
 const auth = async () => {
-  const session = await getServerSession();
+  const session = await getServerSession(authOptions);
 
   if (!session || !session.user?.email) {
     throw new Error('Unauthorized');
