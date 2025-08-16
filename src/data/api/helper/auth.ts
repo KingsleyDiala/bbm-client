@@ -21,7 +21,7 @@ export const authApiHelper = {
     return accountApi.auth.login(data);
   },
 
-  // NextAuth-specific login method with proper headers and cookie extraction
+  // NextAuth login with token extraction for backend access
   loginForNextAuth: async (
     data: LoginData
   ): Promise<{
@@ -34,7 +34,7 @@ export const authApiHelper = {
     try {
       const response = await accountApi.post('/accounts/login', data);
 
-      // Extract tokens from cookies
+      // Extract tokens from cookies for backend access
       const setCookieHeader = response.headers['set-cookie'];
       let accessToken = '';
       let refreshToken = '';

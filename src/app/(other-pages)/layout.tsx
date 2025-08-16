@@ -7,6 +7,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { routes } from '@/config/routes';
 import Logo from '@/components/logo';
+import { signOut, useSession } from 'next-auth/react';
+import React from 'react';
 
 const ignoreBackButtonRoutes = [routes.accessDenied, routes.notFound];
 
@@ -18,6 +20,16 @@ export default function OtherPagesLayout({
   const { push } = useRouter();
   const pathName = usePathname();
   let notIn = !ignoreBackButtonRoutes.includes(pathName);
+  const session = useSession();
+
+  console.log({ session });
+
+  React.useEffect(() => {
+    if (session?.data?.error === 'RefreshAccessTokenError') {
+      signOut();
+    }
+  }, [session]);
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] dark:bg-gray-50">
       {/* sticky top header  */}

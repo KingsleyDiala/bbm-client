@@ -1,6 +1,4 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { getSession } from 'next-auth/react';
-import { logoutNotificationService } from './logout-notification';
 
 // Configure default axios settings for the new API
 const apiClient = axios.create({
@@ -12,15 +10,6 @@ const apiClient = axios.create({
   },
 });
 
-// Utility function to get CSRF token (if implemented)
-function getCsrfToken(): string | null {
-  if (typeof document !== 'undefined') {
-    const meta = document.querySelector('meta[name="csrf-token"]');
-    return meta?.getAttribute('content') || null;
-  }
-  return null;
-}
-
 // Custom error class for validation errors
 export class ValidationError extends Error {
   constructor(public errors: Record<string, string[]>) {
@@ -31,6 +20,30 @@ export class ValidationError extends Error {
 
 // Account-based API core class
 export class AccountApiCore {
+  // Internal flag to track refresh in progress
+  private refreshPromise: Promise<void> | null = null;
+
+  // Helper to trigger middleware session check before API requests, with queuing
+  private async ensureSessionValidQueued() {
+    if (this.refreshPromise) {
+      // Wait for any ongoing refresh to complete
+      await this.refreshPromise;
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      // Start refresh and queue subsequent requests
+      this.refreshPromise = fetch('/api/auth/session', {
+        credentials: 'include',
+      })
+        .then(() => {
+          this.refreshPromise = null;
+        })
+        .catch(() => {
+          this.refreshPromise = null;
+        });
+      await this.refreshPromise;
+    }
+  }
   private api: AxiosInstance;
   private isRefreshing = false;
   private failedQueue: Array<{
@@ -43,135 +56,24 @@ export class AccountApiCore {
     this.setupInterceptors();
   }
 
-  // Method to set session token manually (called from components using useSession)
-  setSessionToken(token: string | null) {
-    if (token) {
-      this.api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    } else {
-      delete this.api.defaults.headers.common['Authorization'];
-    }
-  }
-
-  // Method to get current auth token for debugging
-  getCurrentAuthToken(): string | undefined {
-    return this.api.defaults.headers.common['Authorization'] as string;
-  }
-
   private setupInterceptors() {
     // Request interceptor to handle authentication
     this.api.interceptors.request.use(
       async (config) => {
-        // Skip automatic session checking - let components handle auth tokens
-        // This eliminates excessive getSession() calls on every request
-
-        // Add user agent for device tracking
+        config.withCredentials = true;
         if (typeof navigator !== 'undefined') {
           config.headers['X-Client-User-Agent'] = navigator.userAgent;
         }
-
-        // Add device ID header as required by backend
         config.headers['X-Device-ID'] = 'nextjs-client';
-
-        // Add CSRF protection if needed
-        const csrfToken = getCsrfToken();
-        if (csrfToken) {
-          config.headers['X-CSRF-Token'] = csrfToken;
-        }
-
         return config;
       },
-      (error) => {
-        return Promise.reject(error);
-      }
+      (error) => Promise.reject(error)
     );
 
-    // Response interceptor to handle token refresh and errors
+    // Response interceptor to handle errors only (no token refresh)
     this.api.interceptors.response.use(
       (response) => response,
-      async (error) => {
-        const originalRequest = error.config;
-
-        // Handle 401 Unauthorized - attempt token refresh
-        if (error.response?.status === 401 && !originalRequest._retry) {
-          if (this.isRefreshing) {
-            return new Promise((resolve, reject) => {
-              this.failedQueue.push({ resolve, reject });
-            })
-              .then(() => {
-                return this.api(originalRequest);
-              })
-              .catch((err) => {
-                return Promise.reject(err);
-              });
-          }
-
-          originalRequest._retry = true;
-          this.isRefreshing = true;
-
-          try {
-            // Get current session to check for refresh token (use fresh session for refresh)
-            const session = await getSession();
-
-            if (session?.refreshToken) {
-              // Attempt to refresh token using the refresh token from session
-              await this.api.post(
-                '/accounts/refresh-token',
-                {},
-                {
-                  headers: {
-                    Authorization: `Bearer ${session.refreshToken}`,
-                    'X-Device-ID': 'nextjs-client',
-                  },
-                }
-              );
-
-              // If refresh is successful, the new tokens should be in cookies
-              // NextAuth will handle the session update on the next getSession call
-              console.log('✅ Token refresh successful');
-
-              // Get the new session with updated tokens
-              const newSession = await getSession();
-              if (newSession?.accessToken) {
-                // Update the API client with the new access token
-                this.setSessionToken(newSession.accessToken);
-              }
-
-              // Process queued requests
-              this.processQueue(null);
-
-              // Retry the original request
-              return this.api(originalRequest);
-            } else {
-              // No refresh token available, redirect to login
-              throw new Error('No refresh token available');
-            }
-          } catch (refreshError) {
-            console.error('❌ Token refresh failed:', refreshError);
-
-            // Show logout notification to user after a brief delay
-            setTimeout(() => {
-              logoutNotificationService.showLogoutNotification();
-            }, 500);
-
-            // Clear any existing auth token
-            this.setSessionToken(null);
-
-            // Process queued requests with error
-            this.processQueue(refreshError);
-
-            // Refresh failed, redirect to login
-            if (typeof window !== 'undefined') {
-              // Use NextAuth signOut to properly clear session
-              import('next-auth/react').then(({ signOut }) => {
-                signOut({ callbackUrl: '/auth/signin' });
-              });
-            }
-            return Promise.reject(refreshError);
-          } finally {
-            this.isRefreshing = false;
-          }
-        }
-
+      (error) => {
         // Handle rate limiting
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers['retry-after'] || 60;
@@ -191,17 +93,9 @@ export class AccountApiCore {
     );
   }
 
-  private processQueue(error: any) {
-    this.failedQueue.forEach(({ resolve, reject }) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve(null);
-      }
-    });
+  // Token refresh is now handled server-side in API routes or getServerSideProps.
+  // See /api/auth/refresh-tokens.ts for the secure refresh implementation.
 
-    this.failedQueue = [];
-  }
   // Authentication endpoints
   auth = {
     register: async (
@@ -287,11 +181,12 @@ export class AccountApiCore {
     },
   };
 
-  // Generic CRUD operations with proper typing
+  // Generic CRUD operations with session check
   get = async <T = any>(
     url: string,
     params?: any
   ): Promise<AxiosResponse<T>> => {
+    await this.ensureSessionValidQueued();
     return this.api.get(url, { params });
   };
 
@@ -299,10 +194,12 @@ export class AccountApiCore {
     url: string,
     data?: any
   ): Promise<AxiosResponse<T>> => {
+    await this.ensureSessionValidQueued();
     return this.handleFileUpload(url, data, 'POST');
   };
 
   put = async <T = any>(url: string, data?: any): Promise<AxiosResponse<T>> => {
+    await this.ensureSessionValidQueued();
     return this.handleFileUpload(url, data, 'PUT');
   };
 
@@ -310,6 +207,7 @@ export class AccountApiCore {
     url: string,
     data?: any
   ): Promise<AxiosResponse<T>> => {
+    await this.ensureSessionValidQueued();
     return this.handleFileUpload(url, data, 'PATCH');
   };
 
@@ -317,6 +215,7 @@ export class AccountApiCore {
     url: string,
     data?: any
   ): Promise<AxiosResponse<T>> => {
+    await this.ensureSessionValidQueued();
     return this.api.delete(url, { data });
   };
 
@@ -406,6 +305,7 @@ export class AccountApiCore {
     console.log('Timeout:', this.api.defaults.timeout);
     console.log('Is Refreshing:', this.isRefreshing);
     console.log('Failed Queue Length:', this.failedQueue.length);
+    console.log('Auth Method: NextAuth token decryption on backend');
 
     if (typeof document !== 'undefined') {
       console.log('Current Cookies:', document.cookie);

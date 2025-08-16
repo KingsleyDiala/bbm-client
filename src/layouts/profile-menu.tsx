@@ -89,13 +89,13 @@ export default function ProfileMenu({
   const pathname = usePathname();
   const session = useSession();
 
-  const userId = session.data?.account.entity_id;
+  const userId = session.data?.user.id;
 
   const user = useQuery({
     queryKey: [userId, 'user'],
     queryFn: () => userApi.getOne(userId ?? ''),
     onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    enabled: !!userId && session.status === 'authenticated',
+    enabled: !!userId,
   });
 
   useEffect(() => {

@@ -31,5 +31,6 @@ export const config = {
     '/widgets/:path*',
     '/multi-step/:path*',
     '/fs-manager/:path*',
+    '/api/auth/session',
   ],
 };

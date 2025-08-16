@@ -39,68 +39,66 @@ export default function SignInForm() {
           const actualSubmit = async (data: LoginSchema) => {
             setLoading(true);
             try {
-              const result = await signIn('credentials', {
+              await signIn('credentials', {
                 email: data.email,
                 password: data.password,
                 redirect: false,
               });
 
-              if (result?.error) {
-                console.error('Login error:', result.error);
+              // Always get updated session after signIn
+              const session = await getSession();
 
-                // Set field-specific errors instead of toasts
-                if (result.error === 'RATE_LIMITED') {
-                  setError('root', {
-                    message:
-                      'Zu viele Login-Versuche. Bitte versuchen Sie es später erneut.',
-                  });
-                } else if (result.error === 'ACCOUNT_DEACTIVATED') {
-                  setError('root', {
-                    message:
-                      'Ihr Konto wurde deaktiviert. Bitte wenden Sie sich an den Administrator.',
-                  });
-                } else if (
-                  result.error === 'INVALID_CREDENTIALS' ||
-                  result.error === 'Invalid email or password'
-                ) {
-                  setError('password', {
-                    message: 'Ungültige E-Mail-Adresse oder Passwort.',
-                  });
-                  setError('email', {
-                    message: 'Ungültige E-Mail-Adresse oder Passwort.',
-                  });
-                } else if (result.error === 'ACCOUNT_NOT_FOUND') {
-                  setError('email', {
-                    message: 'Kein Konto mit dieser E-Mail-Adresse gefunden.',
-                  });
-                } else {
-                  setError('root', {
-                    message:
-                      'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
-                  });
+              if (session?.error) {
+                // Set field-specific errors based on session.error
+                switch (session.error) {
+                  case 'RATE_LIMITED':
+                    setError('root', {
+                      message:
+                        'Zu viele Login-Versuche. Bitte versuchen Sie es später erneut.',
+                    });
+                    break;
+                  case 'ACCOUNT_DEACTIVATED':
+                    setError('root', {
+                      message:
+                        'Ihr Konto wurde deaktiviert. Bitte wenden Sie sich an den Administrator.',
+                    });
+                    break;
+                  case 'INVALID_CREDENTIALS':
+                  case 'Invalid email or password':
+                    setError('password', {
+                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                    });
+                    setError('email', {
+                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                    });
+                    break;
+                  case 'ACCOUNT_NOT_FOUND':
+                    setError('email', {
+                      message: 'Kein Konto mit dieser E-Mail-Adresse gefunden.',
+                    });
+                    break;
+                  default:
+                    setError('root', {
+                      message:
+                        'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+                    });
                 }
                 return;
               }
 
-              if (result?.ok) {
-                // Get updated session to ensure user data is available
-                const session = await getSession();
-
-                if (session?.user) {
-                  // Redirect to callback URL or home page
-                  if (callbackUrl) {
-                    router.push(callbackUrl);
-                  } else {
-                    router.push(routes.home);
-                  }
+              if (session?.user) {
+                // Redirect to callback URL or home page
+                if (callbackUrl) {
+                  router.push(callbackUrl);
                 } else {
-                  setError('root', {
-                    message: 'Sitzung konnte nicht erstellt werden.',
-                  });
+                  router.push(routes.home);
                 }
+              } else {
+                setError('root', {
+                  message: 'Sitzung konnte nicht erstellt werden.',
+                });
               }
-            } catch (error: unknown) {
-              console.error('Login error:', error);
+            } catch {
               setError('root', {
                 message: 'Ein unerwarteter Fehler ist aufgetreten.',
               });

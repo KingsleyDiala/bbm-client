@@ -14,9 +14,9 @@ export function useAuth() {
 
   const isLoading = status === 'loading';
   const isAuthenticated = status === 'authenticated' && !!session;
-  const account = session?.account || null;
+  const account = session?.user.account || null;
   const user = session?.user || null;
-  const permissions = session?.permissions || [];
+  const permissions = session?.user.permissions || [];
 
   // Role checking helper functions
   const isSuperAdmin = useMemo(

@@ -8,15 +8,16 @@ declare module 'next-auth' {
     user: {
       id: string;
       email: string;
-      name: string; // Required by NextAuth
-      userId: string; // entity_id from account
-    } & DefaultSession['user'];
-    account: AccountProfile;
-    permissions: string[];
+      name: string;
+      entity_type: EntityType;
+      entity_id: string;
+      userId: string;
+      account: AccountProfile;
+      permissions: string[];
+    };
     accessToken: string;
     refreshToken: string;
-    entity_type: EntityType;
-    entity_id: string;
+    error?: string;
   }
 
   interface User {
@@ -35,13 +36,19 @@ declare module 'next-auth' {
 
 declare module 'next-auth/jwt' {
   interface JWT {
-    /** OpenID ID Token */
-    idToken?: string;
-    account: AccountProfile;
-    permissions: string[];
     accessToken: string;
+    accessTokenExpires: string;
     refreshToken: string;
-    entity_type: EntityType;
-    entity_id: string;
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      entity_type: string;
+      entity_id: string;
+      userId: string;
+      account: any;
+      permissions: string[];
+    };
+    error?: string;
   }
 }

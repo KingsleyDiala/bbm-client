@@ -19,12 +19,11 @@ const SignOut = () => {
       title: 'Abmelden',
       description: (
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <Spinner color="primary" />
-            <span>Sie werden abgemeldet...</span>
+          <div className="flex items-center justify-center gap-3">
+            <Spinner size="lg" color="primary" />
           </div>
-          <p className="text-sm text-gray-600">
-            Bitte warten Sie einen Moment.
+          <p className="mt-3 text-sm text-gray-600">
+            <span>Du wirst abgemeldet.</span> Einen Moment bitte.
           </p>
         </div>
       ),
@@ -38,7 +37,9 @@ const SignOut = () => {
         callbackUrl: previousUrl,
       });
     } catch (error: any) {
-      toast.error('Fehler beim Abmelden. Sie werden trotzdem abgemeldet.');
+      toast.error(
+        'Oops, da ist was schiefgelaufen beim Abmelden. Du wirst trotzdem abgemeldet.'
+      );
     } finally {
       setIsLoading(false);
     }
