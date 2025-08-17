@@ -67,7 +67,7 @@ export default function PasswordSettingsView() {
     } catch (error) {
       console.error('Error during logout:', error);
       // If NextAuth signOut fails, force reload to clear everything
-      window.location.href = routes.welcome;
+      window.location.href = routes.signIn;
     }
   };
 
