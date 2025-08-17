@@ -40,37 +40,43 @@ export default function UsersTable() {
   });
 
   // Filter function
-  const applyFilters = (
-    data: TUser[],
-    filters: FilterState,
-    searchTerm: string
-  ) => {
-    return data.filter((item) => {
-      // Filter by status
-      if (filters?.status?.value) {
-        if (filters.status.value !== (item.status as any)) return false;
-      }
+  const applyFilters = useCallback(
+    (data: TUser[], filters: FilterState, searchTerm: string) => {
+      return data.filter((item) => {
+        // Filter by status
+        if (filters?.status?.value) {
+          if (filters.status.value !== (item.status as any)) return false;
+        }
 
-      // Filter by search term
-      if (searchTerm) {
-        filters;
-        const searchTermLower = searchTerm.toLowerCase();
-        const itemMatchesSearch = Object.values(item).some(
-          (value) =>
-            value && String(value).toLowerCase().includes(searchTermLower)
-        );
-        if (!itemMatchesSearch) return false;
-      }
+        // Filter by search term
+        if (searchTerm) {
+          filters;
+          const searchTermLower = searchTerm.toLowerCase();
+          const itemMatchesSearch = Object.values(item).some(
+            (value) =>
+              value && String(value).toLowerCase().includes(searchTermLower)
+          );
+          if (!itemMatchesSearch) return false;
+        }
 
-      return true;
-    });
-  };
+        return true;
+      });
+    },
+    []
+  );
 
-  const onEdit = (user: TUser) => {
-    openModal(<CreateUser user={user} />, {
-      className: 'max-w-[1000px]',
-    });
-  };
+  const onEdit = useCallback(
+    (user: TUser) => {
+      openModal(<CreateUser user={user} />, {
+        className: 'max-w-[1000px]',
+      });
+    },
+    [openModal]
+  );
+
+  const tableDataSource = useMemo(() => {
+    return usersQuery.data?.data ?? [];
+  }, [usersQuery.data?.data]);
 
   const {
     isLoading,
@@ -90,12 +96,7 @@ export default function UsersTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(
-    usersQuery.data?.data ?? [],
-    pageSize,
-    applyFilters,
-    filterState
-  );
+  } = useTable(tableDataSource, pageSize, applyFilters, filterState);
 
   const openPromptModal = useCallback(
     (id: string) => {
@@ -147,7 +148,7 @@ export default function UsersTable() {
   const columns = useMemo(
     () =>
       getColumns({
-        data: usersQuery.data?.data ?? [],
+        data: tableDataSource,
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
@@ -156,8 +157,8 @@ export default function UsersTable() {
         handleSelectAll,
         onEdit,
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
+      tableDataSource,
       selectedRowKeys,
       onHeaderCellClick,
       sortConfig.key,
@@ -165,6 +166,7 @@ export default function UsersTable() {
       openPromptModal,
       handleRowSelect,
       handleSelectAll,
+      onEdit,
     ]
   );
 
