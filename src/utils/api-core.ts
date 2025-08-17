@@ -117,6 +117,12 @@ export class AccountApiCore {
       return this.api.post('/accounts/verify-email', { token });
     },
 
+    changePassword: async (
+      data: ChangePasswordData
+    ): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/change-password', data);
+    },
+
     getSessions: async (): Promise<AxiosResponse<SessionInfo[]>> => {
       return this.api.get('/accounts/sessions');
     },
@@ -313,6 +319,12 @@ export interface TokenResponse {
 export interface PasswordResetData {
   token: string;
   new_password: string;
+}
+
+export interface ChangePasswordData {
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
 }
 
 export interface EntityAccountData {

@@ -21,17 +21,24 @@ import { signOut, useSession } from 'next-auth/react';
 import { TUser } from '@/data/api/helper/user';
 import { useCustomModal } from '../modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
-import { useTheme } from 'next-themes';
-import { ApiCore } from '@/utils/api-core';
+import { authApiHelper } from '@/data/api/helper/auth';
+import { routes } from '@/config/routes';
 
-const api = new ApiCore();
+interface PasswordChangeError {
+  field: string;
+  message: string;
+}
+
+interface PasswordChangeResponse {
+  status: string;
+  message: string;
+  errors?: PasswordChangeError[];
+}
 
 export default function PasswordSettingsView() {
-  // @ts-ignore
   const [reset, setReset] = useState({});
   const session = useSession();
-  const { openModal } = useCustomModal();
-  const theme = useTheme();
+  const { openModal, closeModal } = useCustomModal();
 
   const userId = session.data?.user.id;
 
@@ -39,46 +46,86 @@ export default function PasswordSettingsView() {
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
     onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    // onSuccess: (data) => methods.reset(defaultValues(data.data)),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
     cacheTime: Infinity,
   });
 
+  const handleLogoutAfterPasswordChange = async () => {
+    try {
+      // Clear any stored tokens
+      if (typeof window !== 'undefined') {
+        sessionStorage.clear();
+      }
+
+      // Use NextAuth's built-in redirect - much more reliable
+      await signOut({
+        redirect: true,
+        callbackUrl: routes.signIn,
+      });
+    } catch (error) {
+      console.error('Error during logout:', error);
+      // If NextAuth signOut fails, force reload to clear everything
+      window.location.href = routes.welcome;
+    }
+  };
+
   const onSubmit: SubmitHandler<PasswordFormTypes> = async (data) => {
     try {
-      await userApi.resetPassword({
-        current_password: data.currentPassword,
-        new_password: data.newPassword,
+      await authApiHelper.changePassword(
+        data.currentPassword,
+        data.newPassword
+      );
+
+      // Show logout notification modal
+      openModal({
+        view: (
+          <AlertComponent
+            className="p-0"
+            title="Passwort erfolgreich geändert"
+            description="Deine Sitzung wird aus Sicherheitsgründen beendet. Bitte meld dich mit deinem neuen Passwort wieder an."
+          />
+        ),
       });
 
-      toast.success(<Text as="b">Erfolgreich geändert!</Text>);
-
+      // Auto-logout after 3 seconds
       setTimeout(() => {
-        openModal({
-          view: (
-            <>
-              <AlertComponent
-                className="p-0"
-                title="Wir loggen dich aus"
-                description={
-                  'Du wirst in Kürze abgemeldet werden. Bitte melde dich mit deinem neuen Passwort wieder an'
-                }
-              />
-            </>
-          ),
-          isKeyboardDismissDisabled: true,
-          backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        });
+        closeModal();
+        handleLogoutAfterPasswordChange();
+      }, 3000);
+    } catch (error: any) {
+      console.error('Password change error:', error);
 
-        setTimeout(async () => {
-          await signOut({ redirect: true, callbackUrl: '/auth/signin' });
-          await api.post('/auth/logout', {});
-        }, 3000);
-      }, 1000);
-    } catch (error) {
-      toast.error('Fehler bei der Änderung des Passworts');
+      // Handle different types of errors
+      if (error?.response?.status === 429) {
+        toast.error(
+          'Zu viele Passwort-Änderungsversuche. Bitte versuch es später erneut.'
+        );
+      } else if (error?.response?.status === 401) {
+        toast.error(
+          'Aktuelles Passwort ist falsch. Bitte überprüf deine Eingabe.'
+        );
+      } else if (error?.response?.status === 400) {
+        // Handle validation errors
+        const responseData: PasswordChangeResponse = error.response.data;
+        if (responseData.errors && responseData.errors.length > 0) {
+          // Show specific validation errors
+          responseData.errors.forEach((err) => {
+            toast.error(`${err.field}: ${err.message}`);
+          });
+        } else {
+          toast.error(
+            responseData.message || 'Validierungsfehler aufgetreten.'
+          );
+        }
+      } else if (error?.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error(
+          'Fehler beim Ändern des Passworts. Bitte versuch es erneut.'
+        );
+      }
     }
   };
 
@@ -90,13 +137,18 @@ export default function PasswordSettingsView() {
         onSubmit={onSubmit}
         className="@container"
         useFormProps={{
-          mode: 'onChange',
+          mode: 'all',
+          defaultValues: {
+            confirmedPassword: '',
+            currentPassword: '',
+            newPassword: '',
+          },
         }}
       >
         {({
           register,
           control,
-          formState: { errors, isSubmitting, isDirty, isValid },
+          formState: { errors, isDirty, isValid, isSubmitting },
           getValues,
           reset,
         }) => {
@@ -119,9 +171,9 @@ export default function PasswordSettingsView() {
                   titleClassName="text-base font-medium"
                 >
                   <Password
-                    autoComplete="off"
+                    autoComplete="current-password"
                     {...register('currentPassword')}
-                    placeholder="Gib dein aktuelles Passwort ein"
+                    placeholder="Geben Sie Ihr aktuelles Passwort ein"
                     error={errors.currentPassword?.message}
                   />
                 </HorizontalFormBlockWrapper>
@@ -129,24 +181,88 @@ export default function PasswordSettingsView() {
                 <HorizontalFormBlockWrapper
                   title="Neues Passwort"
                   titleClassName="text-base font-medium"
+                  description="Ihr neues Passwort muss folgende Anforderungen erfüllen:"
                 >
-                  <Controller
-                    control={control}
-                    name="newPassword"
-                    render={({ field: { onChange } }) => (
-                      <Password
-                        autoComplete="off"
-                        placeholder="Gib dein neues Passwort ein"
-                        helperText={
-                          getValues('newPassword') &&
-                          getValues('newPassword')?.length < 8 &&
-                          'Dein aktuelles Passwort muss mehr als 8 Zeichen lang sein'
-                        }
-                        onChange={onChange}
-                        error={errors.newPassword?.message}
-                      />
-                    )}
-                  />
+                  <div className="space-y-3">
+                    <Controller
+                      control={control}
+                      name="newPassword"
+                      render={({ field: { onChange, value } }) => (
+                        <Password
+                          autoComplete="new-password"
+                          placeholder="Geben Sie Ihr neues Passwort ein"
+                          value={value}
+                          onChange={onChange}
+                          error={errors.newPassword?.message}
+                        />
+                      )}
+                    />
+
+                    {/* Password Requirements Display */}
+                    <div className="rounded-md bg-gray-50 p-3 text-sm">
+                      <Text className="mb-2 font-medium text-gray-700 dark:text-gray-300">
+                        Passwort-Anforderungen:
+                      </Text>
+                      <ul className="space-y-1 text-gray-600 dark:text-gray-400">
+                        <li className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              getValues('newPassword')?.length >= 8 &&
+                                getValues('newPassword')?.length <= 128
+                                ? 'bg-green-500'
+                                : 'bg-gray-300'
+                            )}
+                          />
+                          8-128 Zeichen lang
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              /[A-Z]/.test(getValues('newPassword') || '')
+                                ? 'bg-green-500'
+                                : 'bg-gray-300'
+                            )}
+                          />
+                          Mindestens ein Großbuchstabe (A-Z)
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              /[a-z]/.test(getValues('newPassword') || '')
+                                ? 'bg-green-500'
+                                : 'bg-gray-300'
+                            )}
+                          />
+                          Mindestens ein Kleinbuchstabe (a-z)
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              /\d/.test(getValues('newPassword') || '')
+                                ? 'bg-green-500'
+                                : 'bg-gray-300'
+                            )}
+                          />
+                          Mindestens eine Zahl (0-9)
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              /[@$!%*?&]/.test(getValues('newPassword') || '')
+                                ? 'bg-green-500'
+                                : 'bg-gray-300'
+                            )}
+                          />
+                          Mindestens ein Sonderzeichen (@$!%*?&)
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 </HorizontalFormBlockWrapper>
 
                 <HorizontalFormBlockWrapper
@@ -156,10 +272,11 @@ export default function PasswordSettingsView() {
                   <Controller
                     control={control}
                     name="confirmedPassword"
-                    render={({ field: { onChange } }) => (
+                    render={({ field: { onChange, value } }) => (
                       <Password
-                        autoComplete="off"
+                        autoComplete="new-password"
                         placeholder="Neues Passwort bestätigen"
+                        value={value}
                         onChange={onChange}
                         error={errors.confirmedPassword?.message}
                       />
@@ -170,8 +287,12 @@ export default function PasswordSettingsView() {
                 <div className="mt-6 flex w-auto items-center justify-end gap-3">
                   <Button
                     type="button"
-                    onClick={() => reset()}
+                    onClick={() => {
+                      reset();
+                      setReset({});
+                    }}
                     variant="outline"
+                    disabled={isSubmitting || !isDirty}
                   >
                     Abbrechen
                   </Button>
@@ -180,9 +301,9 @@ export default function PasswordSettingsView() {
                     color="primary"
                     type="submit"
                     variant="solid"
-                    disabled={!Boolean(isDirty && isValid)}
+                    disabled={!Boolean(isDirty && isValid) || isSubmitting}
                   >
-                    Passwort ändern
+                    {isSubmitting ? 'Wird geändert...' : 'Passwort ändern'}
                   </Button>
                 </div>
               </div>
