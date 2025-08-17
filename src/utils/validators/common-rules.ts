@@ -18,7 +18,7 @@ export const validatePassword = z
   .string()
   .min(1, { message: messages.passwordRequired })
   .min(8, { message: messages.passwordLengthMin })
-  .max(128, { message: 'Passwort darf maximal 128 Zeichen lang sein' });
+  .max(128, { message: messages.passwordLengthMax });
 
 export const validateNewPassword = z
   .string()
