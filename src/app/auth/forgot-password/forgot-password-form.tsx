@@ -14,6 +14,7 @@ import {
   forgetPasswordSchema,
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
+import { Text } from 'rizzui';
 
 const initialValues: ForgetPasswordSchema = {
   email: '',
@@ -34,7 +35,6 @@ export default function ForgotPasswordForm() {
 
       if (response.status === 200) {
         setIsSuccess(true);
-        toast.success('Reset-Link wurde an Ihre E-Mail-Adresse gesendet!');
       } else {
         throw new Error('Fehler beim Senden des Reset-Links');
       }
@@ -99,13 +99,16 @@ export default function ForgotPasswordForm() {
   if (isSuccess) {
     return (
       <div className="text-center">
+        <div className="mb-6 rounded-md border border-success-200 bg-success-50 px-4 py-3">
+          <Text className="text-sm text-success">
+            Link zum Zurücksetzen erfolgreich gesendet
+          </Text>
+        </div>
+
         <div className="mb-6 lg:mb-8">
-          <h2 className="mb-2 text-xl font-semibold text-green-600 lg:text-2xl">
-            E-Mail gesendet!
-          </h2>
           <p className="text-gray-500">
-            Wir haben einen Reset-Link an Ihre E-Mail-Adresse gesendet. Bitte
-            prüfen Sie Ihren Posteingang und folgen Sie den Anweisungen.
+            Wir haben einen Reset-Link an deine E-Mail-Adresse gesendet. Bitte
+            prüf deinen Posteingang und folg den Anweisungen.
           </p>
         </div>
         <div className="space-y-4">
@@ -139,12 +142,9 @@ export default function ForgotPasswordForm() {
         {({ register, formState: { errors } }) => (
           <div className="space-y-5 lg:space-y-6">
             <div className="mb-6 lg:mb-8">
-              <h2 className="mb-2 text-xl font-semibold text-gray-900 lg:text-2xl">
-                Passwort vergessen?
-              </h2>
-              <p className="text-gray-500">
-                Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen
-                Link zum Zurücksetzen Ihres Passworts.
+              <p className="text-center text-gray-500">
+                Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum
+                Zurücksetzen deines Passworts.
               </p>
             </div>
 

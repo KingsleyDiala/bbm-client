@@ -15,7 +15,7 @@ export default async function ForgotPassword() {
     <AuthWrapperFour
       title={
         <>
-          Hast du Probleme, dich anzumelden?
+          Probleme, dich anzumelden?
           <br className="hidden sm:inline-block" /> Dein Passwort zurücksetzen.
         </>
       }

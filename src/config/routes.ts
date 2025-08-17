@@ -201,5 +201,5 @@ export const routes = {
     // OTP
     otp: '/auth/otp',
   },
-  signIn: '/signin',
+  signIn: '/auth/signin',
 };

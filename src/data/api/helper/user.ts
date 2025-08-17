@@ -2,6 +2,7 @@ import { accountApi, AccountRole } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import { TAvailability, TInstructor, TStudent } from 'store/fs-manager/types';
 import { TFile } from './fahrschule/upload';
+import { authApiHelper } from './auth';
 
 const api = accountApi;
 
@@ -42,8 +43,11 @@ const userApiHelper = {
   resetPassword: async (data: {
     current_password: string;
     new_password: string;
-  }): Promise<AxiosResponse<TUser>> => {
-    return api.post(`/accounts/password-reset/request`, data);
+  }): Promise<AxiosResponse<any>> => {
+    return authApiHelper.changePassword(
+      data.current_password,
+      data.new_password
+    );
   },
 };
 

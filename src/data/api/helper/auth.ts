@@ -125,6 +125,18 @@ export const authApiHelper = {
     return accountApi.auth.verifyEmail(token);
   },
 
+  // Change password for authenticated user
+  changePassword: async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<AxiosResponse<void>> => {
+    return accountApi.auth.changePassword({
+      current_password: currentPassword,
+      new_password: newPassword,
+      confirm_password: newPassword,
+    });
+  },
+
   // Get active sessions
   getSessions: async () => {
     return accountApi.auth.getSessions();
