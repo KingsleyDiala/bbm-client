@@ -31,6 +31,7 @@ export const config = {
   // restricted routes
   matcher: [
     '/',
+    '/fahrschule',
     '/analytics',
     '/logistics/:path*',
     '/event-calendar',

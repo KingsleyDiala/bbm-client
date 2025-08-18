@@ -142,7 +142,7 @@ export default function SignInForm() {
 
               {/* Display redirect message if redirecting */}
               {isRedirecting && (
-                <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3">
+                <div className="rounded-md border border-green-600 bg-green-200 px-4 py-3 dark:bg-green-50">
                   <Text className="text-sm text-green-600">
                     Anmeldung erfolgreich! Sie werden weitergeleitet...
                   </Text>
@@ -158,7 +158,6 @@ export default function SignInForm() {
                 inputClassName="text-sm"
                 {...register('email')}
                 error={errors.email?.message}
-                disabled={isLoading || isRedirecting}
               />
               <Password
                 label="Passwort"
@@ -168,7 +167,6 @@ export default function SignInForm() {
                 inputClassName="text-sm"
                 {...register('password')}
                 error={errors.password?.message}
-                disabled={isLoading || isRedirecting}
               />
               <div className="flex items-center justify-between pb-2">
                 <Link
@@ -187,7 +185,6 @@ export default function SignInForm() {
                 type="submit"
                 size="lg"
                 isLoading={isLoading || isRedirecting}
-                disabled={isLoading || isRedirecting}
                 onClick={handleSubmit(actualSubmit)}
               >
                 {isRedirecting ? (
