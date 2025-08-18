@@ -1,13 +1,12 @@
 import { useTranslation as useI18nTranslation } from 'react-i18next';
-import { TranslationKeys } from '@/types/i18n';
 
 export function useTranslation(namespace?: string) {
   return useI18nTranslation(namespace);
 }
 
-export function useTypedTranslation<T extends string = TranslationKeys>() {
+export function useTypedTranslation<T extends string = string>() {
   const { t, i18n } = useI18nTranslation();
-  
+
   return {
     t: (key: T, options?: any) => t(key, options),
     i18n,

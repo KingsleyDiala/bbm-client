@@ -15,7 +15,7 @@ export interface NavigationTranslations {
   userMenu: string;
   mainNavigation: string;
   subNavigation: string;
-  
+
   sections: {
     overview: string;
     appsKit: string;
@@ -23,7 +23,7 @@ export interface NavigationTranslations {
     account: string;
     settings: string;
   };
-  
+
   menu: {
     fahrschule: string;
     fsManager: string;
@@ -35,7 +35,7 @@ export interface NavigationTranslations {
     colors: string;
     appearance: string;
   };
-  
+
   fsManager: {
     fahrschueler: string;
     fahrlehrer: string;
@@ -47,7 +47,7 @@ export interface NavigationTranslations {
     finSuite: string;
     stammdaten: string;
   };
-  
+
   actions: {
     refresh: string;
     save: string;
@@ -74,11 +74,24 @@ export interface CommonTranslations {
   close: string;
 }
 
-export interface AuthTranslations {
+// Shared interface for common form fields used across different contexts
+export interface CommonFormFields {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  address: string;
+  submit: string;
+  reset: string;
+  required: string;
+  optional: string;
+}
+
+export interface AuthTranslations
+  extends Pick<CommonFormFields, 'email' | 'submit'> {
   login: string;
   logout: string;
   signup: string;
-  email: string;
   password: string;
   confirmPassword: string;
   forgotPassword: string;
@@ -94,15 +107,13 @@ export interface DashboardTranslations {
   analytics: string;
 }
 
-export interface FormsTranslations {
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  address: string;
-  submit: string;
-  reset: string;
-  required: string;
-  optional: string;
+export interface FormsTranslations extends CommonFormFields {
+  // Additional form-specific fields can be added here
+  dateOfBirth?: string;
+  streetAddress?: string;
+  postalCode?: string;
+  city?: string;
+  country?: string;
 }
 
 export interface TranslationResources {
@@ -118,7 +129,8 @@ export type TranslationKeys = {
   [K in keyof TranslationResources]: {
     [P in keyof TranslationResources[K]]: TranslationResources[K][P] extends object
       ? {
-          [Q in keyof TranslationResources[K][P]]: `${K & string}.${P & string}.${Q & string}`;
+          [Q in keyof TranslationResources[K][P]]: `${K & string}.${P &
+            string}.${Q & string}`;
         }[keyof TranslationResources[K][P]]
       : `${K & string}.${P & string}`;
   }[keyof TranslationResources[K]];

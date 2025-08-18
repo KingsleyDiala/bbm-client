@@ -3,7 +3,7 @@
 import React from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useTranslation } from 'react-i18next';
-import { languages } from '@/lib/i18n';
+import { defaultLanguage, languages } from '@/lib/i18n';
 import cn from '@/utils/class-names';
 import DropdownMenuComponent from './ui/dropdown-menu';
 
@@ -40,7 +40,7 @@ export default function LanguageSwitcher({ className }: LanguageSwitcherProps) {
     i18n.language
   );
   // Ensure currentLanguage is always a valid key
-  const fallbackLanguage = 'de';
+  const fallbackLanguage = defaultLanguage;
   const isValidLanguage = (
     lang: string | undefined
   ): lang is keyof typeof languageLabels =>
