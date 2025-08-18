@@ -176,9 +176,6 @@ importers:
       next-auth:
         specifier: ^4.24.11
         version: 4.24.11(next@14.2.6(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(nodemailer@6.9.14)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      next-i18next:
-        specifier: ^15.4.2
-        version: 15.4.2(@types/react@18.3.4)(i18next@25.3.6(typescript@5.2.2))(next@14.2.6(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-i18next@15.6.1(i18next@25.3.6(typescript@5.2.2))(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(typescript@5.2.2))(react@18.2.0)
       next-themes:
         specifier: ^0.2.1
         version: 0.2.1(next@14.2.6(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -2476,11 +2473,6 @@ packages:
   '@types/google.maps@3.55.12':
     resolution: {integrity: sha512-Q8MsLE+YYIrE1H8wdN69YHHAF8h7ApvF5MiMXh/zeCpP9Ut745mV9M0F4X4eobZ2WJe9k8tW2ryYjLa87IO2Sg==}
 
-  '@types/hoist-non-react-statics@3.3.7':
-    resolution: {integrity: sha512-PQTyIulDkIDro8P+IHbKCsw7U2xxBYflVzW/FgWdCAePD9xGSidgA76/GeJ6lBKoblyhf9pBY763gbrN+1dI8g==}
-    peerDependencies:
-      '@types/react': '*'
-
   '@types/js-cookie@2.2.7':
     resolution: {integrity: sha512-aLkWa0C0vO5b4Sr798E26QgOkss68Un0bLjs7u9qxzPT5CG+8DuNTffWES58YzJs3hrVAOs1wonycqEBqNJubA==}
 
@@ -2955,9 +2947,6 @@ packages:
 
   copy-to-clipboard@3.3.3:
     resolution: {integrity: sha512-2KV8NhB5JqC3ky0r9PMCAZKbUHSwtEo4CwCs0KXgruG43gX5PMqDEBbVU4OUzw2MuAWUfsuFmWvEKG5QRfSnJA==}
-
-  core-js@3.45.0:
-    resolution: {integrity: sha512-c2KZL9lP4DjkN3hk/an4pWn5b5ZefhRJnAc42n6LJ19kSnbeRbdQZE5dSeE2LBol1OwJD3X1BQvFTAsa8ReeDA==}
 
   core-util-is@1.0.3:
     resolution: {integrity: sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ==}
@@ -3721,9 +3710,6 @@ packages:
   i18next-browser-languagedetector@8.2.0:
     resolution: {integrity: sha512-P+3zEKLnOF0qmiesW383vsLdtQVyKtCNA9cjSoKCppTKPQVfKd2W8hbVo5ZhNJKDqeM7BOcvNoKJOjpHh4Js9g==}
 
-  i18next-fs-backend@2.6.0:
-    resolution: {integrity: sha512-3ZlhNoF9yxnM8pa8bWp5120/Ob6t4lVl1l/tbLmkml/ei3ud8IWySCHt2lrY5xWRlSU5D9IV2sm5bEbGuTqwTw==}
-
   i18next-resources-to-backend@1.2.1:
     resolution: {integrity: sha512-okHbVA+HZ7n1/76MsfhPqDou0fptl2dAlhRDu2ideXloRRduzHsqDOznJBef+R3DFZnbvWoBW+KxJ7fnFjd6Yw==}
 
@@ -4283,15 +4269,6 @@ packages:
         optional: true
       nodemailer:
         optional: true
-
-  next-i18next@15.4.2:
-    resolution: {integrity: sha512-zgRxWf7kdXtM686ecGIBQL+Bq0+DqAhRlasRZ3vVF0TmrNTWkVhs52n//oU3Fj5O7r/xOKkECDUwfOuXVwTK/g==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      i18next: '>= 23.7.13'
-      next: '>= 12.0.0'
-      react: '>= 17.0.2'
-      react-i18next: '>= 13.5.0'
 
   next-themes@0.2.1:
     resolution: {integrity: sha512-B+AKNfYNIzh0vqQQKqQItTS8evEouKD7H5Hj3kmuPERwddR2TxvDSFZuTj6T7Jfn1oyeUyJMydPl1Bkxkh0W7A==}
@@ -8687,11 +8664,6 @@ snapshots:
 
   '@types/google.maps@3.55.12': {}
 
-  '@types/hoist-non-react-statics@3.3.7(@types/react@18.3.4)':
-    dependencies:
-      '@types/react': 18.3.4
-      hoist-non-react-statics: 3.3.2
-
   '@types/js-cookie@2.2.7': {}
 
   '@types/json5@0.0.29': {}
@@ -9232,8 +9204,6 @@ snapshots:
   copy-to-clipboard@3.3.3:
     dependencies:
       toggle-selection: 1.0.6
-
-  core-js@3.45.0: {}
 
   core-util-is@1.0.3: {}
 
@@ -10193,8 +10163,6 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.26.0
 
-  i18next-fs-backend@2.6.0: {}
-
   i18next-resources-to-backend@1.2.1:
     dependencies:
       '@babel/runtime': 7.26.0
@@ -10730,20 +10698,6 @@ snapshots:
       uuid: 8.3.2
     optionalDependencies:
       nodemailer: 6.9.14
-
-  next-i18next@15.4.2(@types/react@18.3.4)(i18next@25.3.6(typescript@5.2.2))(next@14.2.6(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-i18next@15.6.1(i18next@25.3.6(typescript@5.2.2))(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(typescript@5.2.2))(react@18.2.0):
-    dependencies:
-      '@babel/runtime': 7.26.0
-      '@types/hoist-non-react-statics': 3.3.7(@types/react@18.3.4)
-      core-js: 3.45.0
-      hoist-non-react-statics: 3.3.2
-      i18next: 25.3.6(typescript@5.2.2)
-      i18next-fs-backend: 2.6.0
-      next: 14.2.6(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-      react: 18.2.0
-      react-i18next: 15.6.1(i18next@25.3.6(typescript@5.2.2))(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(typescript@5.2.2)
-    transitivePeerDependencies:
-      - '@types/react'
 
   next-themes@0.2.1(next@14.2.6(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
