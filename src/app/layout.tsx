@@ -12,6 +12,7 @@ import { inter, lexendDeca } from '@/app/fonts';
 import cn from '@/utils/class-names';
 import AppProviders from './shared/app-providers';
 import LogoutNotificationManager from '@/components/LogoutNotificationManager';
+import I18nProvider from '@/components/providers/i18n-provider';
 import {
   ModalStackProvider,
   ModalStackContainer,
@@ -55,17 +56,19 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <AppProviders>
             <ThemeProvider>
-              <SonnerToaster richColors={true} />
-              <NextProgress />
-              <ModalStackProvider>
-                <LogoutNotificationManager />
-                {children}
-                <ModalStackContainer />
-                <Toaster />
-                <GlobalDrawer />
-                <GlobalModal />
-                <CustomGlobalModal />
-              </ModalStackProvider>
+              <I18nProvider>
+                <SonnerToaster richColors={true} />
+                <NextProgress />
+                <ModalStackProvider>
+                  <LogoutNotificationManager />
+                  {children}
+                  <ModalStackContainer />
+                  <Toaster />
+                  <GlobalDrawer />
+                  <GlobalModal />
+                  <CustomGlobalModal />
+                </ModalStackProvider>
+              </I18nProvider>
             </ThemeProvider>
           </AppProviders>
         </AuthProvider>

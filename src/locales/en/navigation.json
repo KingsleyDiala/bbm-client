@@ -1,0 +1,62 @@
+{
+  "dashboard": "Dashboard",
+  "home": "Home",
+  "navigation": "Navigation",
+  "menuLabel": "Menu",
+  "sidebar": "Sidebar",
+  "header": "Header",
+  "footer": "Footer",
+  "breadcrumb": "Breadcrumb",
+  "tabs": "Tabs",
+  "dropdown": "Dropdown",
+  "modal": "Modal",
+  "notifications": "Notifications",
+  "messages": "Messages",
+  "userMenu": "User Menu",
+  "mainNavigation": "Main Navigation",
+  "subNavigation": "Sub Navigation",
+  
+  "sections": {
+    "overview": "Overview",
+    "appsKit": "Apps Kit",
+    "searchFilter": "Search & Filter",
+    "account": "Account",
+    "settings": "Settings"
+  },
+  
+  "menu": {
+    "fahrschule": "Driving School",
+    "fsManager": "FS Manager",
+    "fileManager": "File Manager",
+    "search": "Search",
+    "accountSettings": "Account Settings",
+    "rolesPermissions": "Roles & Permissions",
+    "layout": "Layout",
+    "colors": "Colors",
+    "appearance": "Appearance"
+  },
+  
+  "fsManager": {
+    "fahrschueler": "Students",
+    "fahrlehrer": "Instructors",
+    "fahrzeuge": "Vehicles",
+    "kalender": "Calendar",
+    "kostentraeger": "Cost Centers",
+    "pruefungsplaner": "Exam Planner",
+    "kursplanner": "Course Planner",
+    "finSuite": "FinSuite",
+    "stammdaten": "Master Data"
+  },
+  
+  "actions": {
+    "refresh": "Refresh",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "create": "Create",
+    "view": "View",
+    "export": "Export",
+    "import": "Import"
+  }
+}
