@@ -51,7 +51,7 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
   const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
   const isActive = item.subMenuItems?.some((subMenuItem) =>
     pathname.startsWith(subMenuItem.href as string)
-  const isActive = item.subMenuItems?.some((subMenuItem) => pathname.startsWith(subMenuItem.href as string));
+  );
 
   const Icon = item.icon;
 
