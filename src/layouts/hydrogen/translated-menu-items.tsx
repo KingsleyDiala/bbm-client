@@ -11,7 +11,7 @@ import {
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { IoColorPaletteOutline } from 'react-icons/io5';
 import { MdOutlineLightMode } from 'react-icons/md';
-import { useNavigationTranslation } from '@/hooks/use-translation';
+import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
 
 export interface MenuItem {
   name: string;
@@ -32,7 +32,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
   return [
     // Overview section
     {
-      name: t('sections.overview'),
+      name: t('sectionLabels.overview'),
     },
     {
       name: t('menu.fahrschule'),
@@ -43,7 +43,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
 
     // Apps Kit section
     {
-      name: t('sections.appsKit'),
+      name: t('sectionLabels.appsKit'),
     },
     {
       name: t('menu.fsManager'),
@@ -105,7 +105,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
 
     // Search & Filter section
     {
-      name: t('sections.searchFilter'),
+      name: t('sectionLabels.searchFilter'),
     },
     {
       name: t('menu.search'),
@@ -116,7 +116,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
 
     // Account section
     {
-      name: t('sections.account'),
+      name: t('sectionLabels.account'),
     },
     {
       name: t('menu.accountSettings'),
@@ -131,7 +131,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
 
     // Settings section
     {
-      name: t('sections.settings'),
+      name: t('sectionLabels.settings'),
     },
     {
       name: t('menu.layout'),

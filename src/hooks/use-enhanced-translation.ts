@@ -1,17 +1,30 @@
 import { useTranslation } from 'react-i18next';
-import { 
+import {
   DateFormatUtils,
   NumberFormatUtils,
   PluralizationUtils,
   DynamicTranslationUtils,
   TranslationValidationUtils,
-  type SupportedLocale 
+  type SupportedLocale,
 } from '@/utils/translation-helpers';
+import {
+  type NavigationKeys,
+  type CommonKeys,
+  type AuthKeys,
+  type DashboardKeys,
+  type FormsKeys,
+  type ErrorKeys,
+  type PagesKeys,
+} from '@/types/i18n';
 
 // Common translations hook
 export const useCommonTranslation = () => {
-  const { t, i18n } = useTranslation('common');
+  const { t: originalT, i18n } = useTranslation('common');
   const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const t = (key: CommonKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
 
   const formatDate = (date: Date, format?: string) => {
     return DateFormatUtils.formatDate(date, format, locale);
@@ -37,8 +50,12 @@ export const useCommonTranslation = () => {
 
 // Navigation translations hook
 export const useNavigationTranslation = () => {
-  const { t, i18n } = useTranslation('navigation');
+  const { t: originalT, i18n } = useTranslation('navigation');
   const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const t = (key: NavigationKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
 
   return {
     t,
@@ -48,8 +65,12 @@ export const useNavigationTranslation = () => {
 
 // Forms translations hook
 export const useFormsTranslation = () => {
-  const { t, i18n } = useTranslation('forms');
+  const { t: originalT, i18n } = useTranslation('forms');
   const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const t = (key: FormsKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
 
   const formatDate = (date: Date, format?: string) => {
     return DateFormatUtils.formatDate(date, format, locale);
@@ -64,15 +85,24 @@ export const useFormsTranslation = () => {
   };
 
   const pluralize = (key: string, count: number, formatNumber?: boolean) => {
-    return PluralizationUtils.formatPlural(t, key, count, locale, formatNumber);
+    return PluralizationUtils.formatPlural(
+      originalT,
+      key,
+      count,
+      locale,
+      formatNumber
+    );
   };
 
-  const interpolate = (template: string, variables: Record<string, string | number>) => {
+  const interpolate = (
+    template: string,
+    variables: Record<string, string | number>
+  ) => {
     return DynamicTranslationUtils.interpolate(template, variables, locale);
   };
 
   const hasTranslation = (key: string) => {
-    return TranslationValidationUtils.hasTranslation(t, key);
+    return TranslationValidationUtils.hasTranslation(originalT, key);
   };
 
   return {
@@ -89,15 +119,23 @@ export const useFormsTranslation = () => {
 
 // Error translations hook
 export const useErrorTranslation = () => {
-  const { t, i18n } = useTranslation('errors');
+  const { t: originalT, i18n } = useTranslation('errors');
   const locale = (i18n.language || 'de') as SupportedLocale;
 
+  const t = (key: ErrorKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
+
   const hasTranslation = (key: string) => {
-    return TranslationValidationUtils.hasTranslation(t, key);
+    return TranslationValidationUtils.hasTranslation(originalT, key);
   };
 
   const getTranslationFallback = (keys: string[], defaultValue?: string) => {
-    return TranslationValidationUtils.getTranslationFallback(t, keys, defaultValue);
+    return TranslationValidationUtils.getTranslationFallback(
+      originalT,
+      keys,
+      defaultValue
+    );
   };
 
   return {
@@ -110,8 +148,12 @@ export const useErrorTranslation = () => {
 
 // Auth translations hook
 export const useAuthTranslation = () => {
-  const { t, i18n } = useTranslation('auth');
+  const { t: originalT, i18n } = useTranslation('auth');
   const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const t = (key: AuthKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
 
   return {
     t,
@@ -121,8 +163,27 @@ export const useAuthTranslation = () => {
 
 // Dashboard translations hook
 export const useDashboardTranslation = () => {
-  const { t, i18n } = useTranslation('dashboard');
+  const { t: originalT, i18n } = useTranslation('dashboard');
   const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const t = (key: DashboardKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
+
+  return {
+    t,
+    locale,
+  };
+};
+
+// Pages translations hook
+export const usePagesTranslation = () => {
+  const { t: originalT, i18n } = useTranslation('pages');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const t = (key: PagesKeys, options?: any): string => {
+    return originalT(key, options) as string;
+  };
 
   return {
     t,
@@ -151,7 +212,10 @@ export const useDynamicTranslation = () => {
   const { i18n } = useTranslation();
   const locale = (i18n.language || 'de') as SupportedLocale;
 
-  const interpolate = (template: string, variables: Record<string, string | number>) => {
+  const interpolate = (
+    template: string,
+    variables: Record<string, string | number>
+  ) => {
     return DynamicTranslationUtils.interpolate(template, variables, locale);
   };
 
@@ -187,8 +251,17 @@ export const useLocaleFormatting = () => {
     return NumberFormatUtils.formatCurrency(amount, currency, locale);
   };
 
-  const formatPercentage = (value: number, minimumFractionDigits?: number, maximumFractionDigits?: number) => {
-    return NumberFormatUtils.formatPercentage(value, locale, minimumFractionDigits, maximumFractionDigits);
+  const formatPercentage = (
+    value: number,
+    minimumFractionDigits?: number,
+    maximumFractionDigits?: number
+  ) => {
+    return NumberFormatUtils.formatPercentage(
+      value,
+      locale,
+      minimumFractionDigits,
+      maximumFractionDigits
+    );
   };
 
   return {
@@ -204,9 +277,10 @@ export const useTranslationValidation = () => {
   const { t: tCommon } = useTranslation('common');
   const { t: tErrors } = useTranslation('errors');
   const { i18n } = useTranslation();
-  
+
   // Get stored locale from localStorage if available
-  const storedLocale = typeof window !== 'undefined' ? localStorage.getItem('i18nextLng') : null;
+  const storedLocale =
+    typeof window !== 'undefined' ? localStorage.getItem('i18nextLng') : null;
   const locale = (i18n.language || storedLocale || 'de') as SupportedLocale;
 
   const hasTranslation = (key: string, namespace?: string) => {
@@ -219,9 +293,17 @@ export const useTranslationValidation = () => {
     return TranslationValidationUtils.validateTranslations(tFunc, keys);
   };
 
-  const getTranslationFallback = (keys: string[], defaultValue?: string, namespace?: string) => {
+  const getTranslationFallback = (
+    keys: string[],
+    defaultValue?: string,
+    namespace?: string
+  ) => {
     const tFunc = namespace === 'errors' ? tErrors : tCommon;
-    return TranslationValidationUtils.getTranslationFallback(tFunc, keys, defaultValue);
+    return TranslationValidationUtils.getTranslationFallback(
+      tFunc,
+      keys,
+      defaultValue
+    );
   };
 
   return {

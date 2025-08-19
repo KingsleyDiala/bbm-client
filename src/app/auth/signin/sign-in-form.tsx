@@ -13,6 +13,7 @@ import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
 import { useSearchParams } from 'next/navigation';
 import cn from '@/utils/class-names';
+import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
 
 const initialValues: LoginSchema = {
   email: '',
@@ -20,6 +21,7 @@ const initialValues: LoginSchema = {
 };
 
 export default function SignInForm() {
+  const { t } = useAuthTranslation();
   const [isLoading, setLoading] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const searchParams = useSearchParams();
@@ -54,48 +56,44 @@ export default function SignInForm() {
                 switch (result.error) {
                   case 'RATE_LIMITED':
                     setError('root', {
-                      message:
-                        'Zu viele Login-Versuche. Bitte versuchen Sie es später erneut.',
+                      message: t('pages.signIn.errors.rateLimited'),
                     });
                     break;
                   case 'ACCOUNT_DEACTIVATED':
                     setError('root', {
-                      message:
-                        'Ihr Konto wurde deaktiviert. Bitte wenden Sie sich an den Administrator.',
+                      message: t('pages.signIn.errors.accountDeactivated'),
                     });
                     break;
                   case 'INVALID_CREDENTIALS':
                     setError('password', {
-                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                      message: t('pages.signIn.errors.invalidCredentials'),
                     });
                     setError('email', {
-                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                      message: t('pages.signIn.errors.invalidCredentials'),
                     });
                     break;
                   case 'ACCOUNT_NOT_FOUND':
                     setError('email', {
-                      message: 'Kein Konto mit dieser E-Mail-Adresse gefunden.',
+                      message: t('pages.signIn.errors.accountNotFound'),
                     });
                     break;
                   case 'AUTHENTICATION_FAILED':
                     setError('root', {
-                      message:
-                        'Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Eingaben.',
+                      message: t('pages.signIn.errors.authenticationFailed'),
                     });
                     break;
                   case 'CredentialsSignin':
                     // Default NextAuth error - treat as invalid credentials
                     setError('password', {
-                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                      message: t('pages.signIn.errors.invalidCredentials'),
                     });
                     setError('email', {
-                      message: 'Ungültige E-Mail-Adresse oder Passwort.',
+                      message: t('pages.signIn.errors.invalidCredentials'),
                     });
                     break;
                   default:
                     setError('root', {
-                      message:
-                        'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+                      message: t('pages.signIn.errors.loginFailed'),
                     });
                 }
                 setLoading(false);
@@ -116,14 +114,13 @@ export default function SignInForm() {
                 });
               } else {
                 setError('root', {
-                  message:
-                    'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+                  message: t('pages.signIn.errors.loginFailed'),
                 });
                 setLoading(false);
               }
             } catch {
               setError('root', {
-                message: 'Ein unerwarteter Fehler ist aufgetreten.',
+                message: t('pages.signIn.errors.unexpectedError'),
               });
               setLoading(false);
             }
@@ -144,7 +141,7 @@ export default function SignInForm() {
               {isRedirecting && (
                 <div className="rounded-md border border-green-600 bg-green-200 px-4 py-3 dark:bg-green-50">
                   <Text className="text-sm text-green-600">
-                    Anmeldung erfolgreich! Sie werden weitergeleitet...
+                    {t('pages.signIn.messages.redirecting')}
                   </Text>
                 </div>
               )}
@@ -152,20 +149,22 @@ export default function SignInForm() {
               <Input
                 type="email"
                 size="lg"
-                label="E-Mail"
-                placeholder="E-Mail-Adresse eingeben"
+                label={t('pages.signIn.fields.email.label')}
+                placeholder={t('pages.signIn.fields.email.placeholder')}
                 className="[&>label>span]:font-medium"
                 inputClassName="text-sm"
                 {...register('email')}
+                readOnly={isLoading || isRedirecting}
                 error={errors.email?.message}
               />
               <Password
-                label="Passwort"
-                placeholder="Passwort eingeben"
+                label={t('pages.signIn.fields.password.label')}
+                placeholder={t('pages.signIn.fields.password.placeholder')}
                 size="lg"
                 className="[&>label>span]:font-medium"
                 inputClassName="text-sm"
                 {...register('password')}
+                readOnly={isLoading || isRedirecting}
                 error={errors.password?.message}
               />
               <div className="flex items-center justify-between pb-2">
@@ -177,7 +176,7 @@ export default function SignInForm() {
                       'pointer-events-none opacity-50'
                   )}
                 >
-                  Passwort vergessen?
+                  {t('pages.signIn.links.forgotPassword')}
                 </Link>
               </div>
               <Button
@@ -188,10 +187,10 @@ export default function SignInForm() {
                 onClick={handleSubmit(actualSubmit)}
               >
                 {isRedirecting ? (
-                  <span>Weiterleitung...</span>
+                  <span>{t('pages.signIn.buttons.redirecting')}</span>
                 ) : (
                   <>
-                    <span>Anmelden</span>
+                    <span>{t('pages.signIn.buttons.signIn')}</span>
                     <PiArrowRightBold className="ms-2 mt-0.5 h-5 w-5" />
                   </>
                 )}
@@ -201,12 +200,12 @@ export default function SignInForm() {
         }}
       </Form>
       <Text className="mt-6 text-center leading-loose text-gray-500 lg:mt-8 lg:text-start">
-        Haben Sie noch kein Konto?{' '}
+        {t('pages.signIn.footer.noAccount')}{' '}
         <Link
           href={routes.auth.signUp}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          Registrieren
+          {t('pages.signIn.footer.signUpLink')}
         </Link>
       </Text>
     </>

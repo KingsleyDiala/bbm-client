@@ -1,5 +1,4 @@
-import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
-import SignUpForm from './sign-up-form';
+import SignUpPageContent from './sign-up-page-content';
 import { metaObject } from '@/config/site.config';
 
 export const metadata = {
@@ -7,12 +6,5 @@ export const metadata = {
 };
 
 export default function SignUpPage() {
-  return (
-    <AuthWrapperFour
-      title="Werden Sie heute Mitglied! Profitieren Sie von besonderen Vorteilen und bleiben Sie auf dem Laufenden."
-      isSocialLoginActive={true}
-    >
-      <SignUpForm />
-    </AuthWrapperFour>
-  );
+  return <SignUpPageContent />;
 }

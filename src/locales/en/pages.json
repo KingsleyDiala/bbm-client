@@ -1,0 +1,26 @@
+{
+  "notFound": {
+    "title": "Sorry, page not found",
+    "backToHome": "Back to Home"
+  },
+  "comingSoon": {
+    "title": "Our website is developing. Keep patience, we are coming soon",
+    "subtitle": "We have been spending long hours in order to launch our new website. Join our mailing list or follow us on Facebook for get latest update.",
+    "subscribeTitle": "Don't want to miss update? Subscribe now"
+  },
+  "maintenance": {
+    "title": "Our website is under construction. Please keep patience, we are coming soon",
+    "subtitle": "We have been spending long hours in order to launch our new website. Join our mailing list or follow us on Facebook for get latest update.",
+    "subscribeTitle": "Don't want to miss update? Subscribe now"
+  },
+  "accessDenied": {
+    "title": "Access Denied",
+    "subtitle": "You don't have permission to access this page.",
+    "backToHome": "Back to Home"
+  },
+  "expiredToken": {
+    "title": "Token Expired",
+    "subtitle": "Your session has expired. Please sign in again.",
+    "signIn": "Sign In"
+  }
+}

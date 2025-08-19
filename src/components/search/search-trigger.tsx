@@ -1,7 +1,7 @@
 import { PiCommand, PiMagnifyingGlassBold } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { useOs } from '@/hooks/use-os';
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
 
 type SearchTriggerProps = {
   icon?: React.ReactNode;
