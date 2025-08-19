@@ -21,6 +21,7 @@ import {
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { GiTakeMyMoney } from 'react-icons/gi';
 import { parseISO } from 'date-fns';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface ViewProps {
   closeModal?: VoidFunction;
@@ -30,6 +31,7 @@ interface ViewProps {
 const PaymentView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const studentStore = useStudentStore();
+  const { t } = useCommonTranslation();
   const transaction = props.credit_transaction;
 
   const defaultValues = {
@@ -129,7 +131,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
           <div className="flex w-full items-center justify-end pb-0">
             <Button
               className="dark:text-primary-900"
-              title="Abbrechen"
+              title={t('cancel')}
               variant="text"
               onClick={() =>
                 props.closeModal ? props.closeModal() : safeBack()
@@ -163,13 +165,13 @@ const PaymentView: React.FC<ViewProps> = (props) => {
           {/* Footer */}
           <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 pt-5">
             <Button
-              title="Abbrechen"
+              title={t('cancel')}
               variant="flat"
               onClick={() =>
                 props.closeModal ? props.closeModal() : safeBack()
               }
             >
-              Abbrechen
+              {t('cancel')}
             </Button>
             <Button
               title={'Buchen'}
@@ -189,7 +191,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
                 } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
               )}
             >
-              Speichern
+              {t('save')}
             </Button>
           </div>
         </div>

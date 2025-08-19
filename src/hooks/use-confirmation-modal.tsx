@@ -1,6 +1,7 @@
 import React from 'react';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
 
 export interface ConfirmationModalOptions {
   title: string;
@@ -19,12 +20,14 @@ export interface ConfirmationModalOptions {
 
 export function useConfirmationModal() {
   const { openModal, closeModal } = useStackedModal();
+  const { t } = useCommonTranslation();
+
   return React.useCallback(
     ({
       title,
       description,
       onConfirm,
-      confirmLabel = 'Bestätigen',
+      confirmLabel,
       confirmColor = 'primary',
     }: ConfirmationModalOptions) => {
       openModal(
@@ -35,13 +38,13 @@ export function useConfirmationModal() {
             ? {
                 actionButton: {
                   onClick: onConfirm,
-                  label: confirmLabel,
+                  label: confirmLabel || t('dialogs.buttons.confirm'),
                   color: confirmColor,
                   variant: 'solid',
                 },
                 cancelButton: {
                   onClick: closeModal,
-                  label: 'Abbrechen',
+                  label: t('dialogs.buttons.cancel'),
                   variant: 'outline',
                 },
               }
@@ -49,6 +52,6 @@ export function useConfirmationModal() {
         />
       );
     },
-    [openModal, closeModal]
+    [openModal, closeModal, t]
   );
 }

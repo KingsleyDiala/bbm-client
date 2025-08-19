@@ -23,6 +23,7 @@ import {
 } from 'date-fns';
 import cn from '@/utils/class-names';
 import { useQuery } from 'react-query';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import studentApi from '@/data/api/fs-manager/students-api';
 import {
   TrainingAppointmentStatus,
@@ -54,6 +55,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   ]);
   const { updateEvent, createEvent } = useEventCalendar();
   const { openModal, closeModal } = useModal();
+  const { t } = useCommonTranslation();
 
   // Difference in minutes between initial start and end times
   const duration = differenceInMinutes(props.endDate, props.startDate);
@@ -267,7 +269,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                   variant: 'solid',
                   color: 'primary',
                   onClick: () => closeModal(),
-                  label: 'Schließen',
+                  label: t('dialogs.buttons.close'),
                 }}
               />
             ),
@@ -285,7 +287,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                   variant: 'solid',
                   color: 'primary',
                   onClick: () => closeModal(),
-                  label: 'Schließen',
+                  label: t('dialogs.buttons.close'),
                 }}
               />
             ),
@@ -402,7 +404,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                   variant: 'solid',
                   color: 'primary',
                   onClick: () => closeModal(),
-                  label: 'Schließen',
+                  label: t('dialogs.buttons.close'),
                 }}
               />
             ),
@@ -420,7 +422,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                   variant: 'solid',
                   color: 'primary',
                   onClick: () => closeModal(),
-                  label: 'Schließen',
+                  label: t('dialogs.buttons.close'),
                 }}
               />
             ),
@@ -450,7 +452,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           <div className="flex w-full items-center justify-end pb-0">
             <Button
               className="dark:text-primary-900"
-              title="Abbrechen"
+              title={t('cancel')}
               variant="text"
               onClick={props.onClose}
             >
@@ -485,8 +487,8 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           </SimpleBar>
           {/* Footer */}
           <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6 pb-3">
-            <Button title="Abbrechen" variant="flat" onClick={props.onClose}>
-              Abbrechen
+            <Button title={t('cancel')} variant="flat" onClick={props.onClose}>
+              {t('cancel')}
             </Button>
             <Button
               className={cn(

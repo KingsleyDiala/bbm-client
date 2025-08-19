@@ -24,6 +24,7 @@ type Columns = {
   onCopy: (id: string) => void;
   onEdit: (data: TCreditTransaction) => void;
   onInvoicePdfView: (id: TCreditTransaction) => void;
+  t: (key: string) => string;
 };
 
 function getPaymentType(type: CreditTransactionType): string {
@@ -47,8 +48,12 @@ const formatNumber = (num: number): string =>
 
 export const getColumns = ({
   sortConfig,
+  onDeleteItem,
   onHeaderCellClick,
-  ...props
+  onCopy,
+  onEdit,
+  onInvoicePdfView,
+  t,
 }: Columns) => [
   {
     title: <HeaderCell title="Betreff" />,
@@ -155,20 +160,20 @@ export const getColumns = ({
                   description: 'Zahlungsdetails aktualisieren',
                   startContent: <LuPencil size={20} />,
                   color: 'primary',
-                  onClick: () => props.onEdit(row),
+                  onClick: () => onEdit(row),
                 },
                 {
                   title: 'Rechnung',
                   description: 'Rechnung für die Zahlung anzeigen',
                   startContent: <FaRegFilePdf size={25} />,
                   color: 'primary',
-                  onClick: () => row.invoice_id && props.onInvoicePdfView(row),
+                  onClick: () => row.invoice_id && onInvoicePdfView(row),
                 },
                 {
                   title: 'ID kopieren',
                   description: 'Zahlungs-ID kopieren',
                   startContent: <PiCopySimpleLight size={25} />,
-                  onClick: () => props.onCopy(row.id),
+                  onClick: () => onCopy(row.id),
                   color: 'primary',
                 },
               ],
@@ -177,10 +182,10 @@ export const getColumns = ({
               title: 'Gefahrenzone',
               dropdownItems: [
                 {
-                  title: 'Löschen',
+                  title: t('dialogs.buttons.delete'),
                   description: 'Diesen Schüler dauerhaft löschen.',
                   startContent: <IoTrashOutline size={25} />,
-                  onClick: () => props.onDeleteItem(row.id, row.student_id),
+                  onClick: () => onDeleteItem(row.id, row.student_id),
                   className: 'text-danger',
                   color: 'danger',
                 },

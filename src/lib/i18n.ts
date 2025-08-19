@@ -33,6 +33,10 @@ i18n
     // Load translation files dynamically
     ns: ['common', 'navigation', 'auth', 'dashboard', 'forms', 'errors'],
     defaultNS: 'common',
+    // Important: Ensure consistent rendering
+    initImmediate: false,
+    // Preload resources to prevent hydration mismatches
+    preload: languages,
   });
 
 export default i18n;

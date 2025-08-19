@@ -23,6 +23,7 @@ import useInvalidateQuery from '@/hooks/use-invalidate-query';
 import { routes } from '@/config/routes';
 import { cleanObject } from '@/utils/clean-object';
 import combineDateAndTime from '@/utils/combine-date-time';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { toast as sonner } from 'sonner';
 import { TStudent } from 'store/fs-manager/types';
 import useStudentStore from 'store/fs-manager/students';
@@ -62,6 +63,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const studentStore = useStudentStore();
   const { openModal, closeModal } = useStackedModal();
   const refetchAppointments = useInvalidateQuery([QUERY_KEYS.STUDENTS]);
+  const { t } = useCommonTranslation();
   const studentId = props.student ? props.student.id : params.id?.[0];
 
   const [stepIndex, setStepIndex] = React.useState(0);
@@ -189,7 +191,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         <AlertComponent
           cancelButton={{
             onClick: () => closeModal(),
-            label: 'schließen',
+            label: t('dialogs.buttons.close'),
             variant: 'solid',
           }}
           description={
@@ -224,7 +226,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
     <div className="flex w-full items-center justify-end p-6 pb-0">
       <Button
         className="text-gray-900"
-        title="Abbrechen"
+        title={t('cancel')}
         variant="text"
         onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
         aria-label="Close modal"
@@ -278,16 +280,26 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const renderFooter = () => (
     <div className="flex w-full items-center justify-end gap-4 border-t border-gray-300 p-6">
       <Button
-        title={stepIndex === 0 ? 'Abbrechen' : 'Zurück'}
+        title={
+          stepIndex === 0
+            ? t('dialogs.buttons.cancel')
+            : t('dialogs.buttons.back')
+        }
         variant="outline"
         onClick={handleBackOrCancel}
         aria-label={stepIndex === 0 ? 'Cancel' : 'Go back'}
       >
-        {stepIndex === 0 ? 'Abbrechen' : 'Zurück'}
+        {stepIndex === 0
+          ? t('dialogs.buttons.cancel')
+          : t('dialogs.buttons.back')}
       </Button>
       <Button
         className=" text-white"
-        title={stepIndex === 0 ? 'Weiter' : 'Buchen'}
+        title={
+          stepIndex === 0
+            ? t('dialogs.buttons.next')
+            : t('dialogs.buttons.book')
+        }
         variant="solid"
         color="primary"
         type={stepIndex === 0 ? 'button' : 'submit'}
@@ -296,7 +308,9 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         onClick={stepIndex === 0 ? handleNext : undefined}
         aria-label={stepIndex === 0 ? 'Next step' : 'Book appointment'}
       >
-        {stepIndex === 0 ? 'Weiter' : 'Buchen'}
+        {stepIndex === 0
+          ? t('dialogs.buttons.next')
+          : t('dialogs.buttons.book')}
       </Button>
     </div>
   );

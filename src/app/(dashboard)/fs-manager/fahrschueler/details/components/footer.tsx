@@ -9,6 +9,7 @@ import { TStudent } from 'store/fs-manager/types';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const CreateStudentFormView = dynamic(
   () => import('../../create-edit/components/container'),
@@ -24,6 +25,7 @@ export default function Footer(props: {
   const safeBack = useSafeBack();
   const { openModal, closeModal } = useCustomModal();
   const theme = useTheme();
+  const { t } = useCommonTranslation();
 
   const handleUpdate = () => {
     openModal({
@@ -44,7 +46,7 @@ export default function Footer(props: {
           variant="outline"
           onClick={() => (props.onClose ? props.onClose() : safeBack())}
         >
-          Schließen
+          {t('dialogs.buttons.close')}
         </Button>
 
         {props.student && (
@@ -56,7 +58,7 @@ export default function Footer(props: {
                 : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
             }
           >
-            Bearbeiten
+            {t('edit')}
           </Button>
         )}
       </div>

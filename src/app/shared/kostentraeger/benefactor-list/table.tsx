@@ -25,6 +25,7 @@ import { BsTrash3 } from 'react-icons/bs';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
 import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -47,6 +48,7 @@ export default function CourseTable() {
   const store = useBenefactorStore();
   const { closeModal, openModal } = useStackedModal();
   const [_, copyToClipboard] = useCopyToClipboard();
+  const { t } = useCommonTranslation();
 
   const benefactorQuery = useQuery(
     QUERY_KEYS.BENEFACTORS,
@@ -201,7 +203,7 @@ export default function CourseTable() {
       closeModal();
       toast.success('kostenträger gelöscht');
     } catch (error) {
-      toast.error('Fehler beim Löschen des kostenträgers');
+      toast.error(t('dialogs.errors.deleteError'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -222,7 +224,7 @@ export default function CourseTable() {
       closeModal();
       toast.success('kostenträger erfolgreich archiviert');
     } catch (error) {
-      toast.error('Fehler beim Archivieren des kostenträgers');
+      toast.error(t('dialogs.errors.archiveError'));
       throw error;
     }
   }, []);
@@ -240,7 +242,7 @@ export default function CourseTable() {
       closeModal();
       toast.success('kostenträger erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des kostenträgers');
+      toast.error(t('dialogs.errors.restoreError'));
     }
   }, []);
 
@@ -263,9 +265,8 @@ export default function CourseTable() {
     if (id) {
       openModal(
         <ActionConfirmationBody
-          heading="Kostenträger archiveiern"
-          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-      Der Kostenträger mit der ID ${id} wird archiviert.`}
+          heading={t('dialogs.titles.archive')}
+          description={t('dialogs.confirmations.archiveWithId', { id })}
           icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
           className="bg-warning-50 bg-opacity-50 p-5"
         />,
@@ -277,8 +278,8 @@ export default function CourseTable() {
           header: <></>,
           footer: (
             <ActionConfirmationFooter
-              acceptTitle="Archivieren"
-              rejectTitle="Abbrechen"
+              acceptTitle={t('dialogs.buttons.archive')}
+              rejectTitle={t('dialogs.buttons.cancel')}
               onAccept={async () => {
                 await onArchiveItem(id);
               }}
@@ -295,9 +296,8 @@ export default function CourseTable() {
     if (id) {
       openModal(
         <ActionConfirmationBody
-          heading="Kostenträger wiederherstellen"
-          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-          Der Kostenträger mit der ID ${id} wird wiederhergestellt.`}
+          heading={t('dialogs.titles.restore')}
+          description={t('dialogs.confirmations.restoreWithId', { id })}
           icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
           className="bg-warning-50 bg-opacity-50 p-5"
         />,
@@ -309,8 +309,8 @@ export default function CourseTable() {
           header: <></>,
           footer: (
             <ActionConfirmationFooter
-              acceptTitle="Wiederherstellen"
-              rejectTitle="Abbrechen"
+              acceptTitle={t('dialogs.buttons.restore')}
+              rejectTitle={t('dialogs.buttons.cancel')}
               onAccept={() => onRestoreItem(id)}
               onReject={() => closeModal()}
               color="warning"
@@ -325,11 +325,10 @@ export default function CourseTable() {
     if (id) {
       openModal(
         <ActionConfirmationBody
-          heading="Kostenträger löschen"
-          description={`Diese Aktion kann nicht rückgängig
-          gemacht werden. Der Kostenträger mit der ID
-          ${id}
-          wird dauerhaft gelöscht.`}
+          heading={t('dialogs.titles.delete')}
+          description={`${t('dialogs.confirmations.deletePermanentWithId', {
+            id,
+          })} ${t('dialogs.confirmations.actionCannotBeUndone')}`}
           className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
           icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
         />,
@@ -342,8 +341,8 @@ export default function CourseTable() {
           header: <></>,
           footer: (
             <ActionConfirmationFooter
-              acceptTitle="Löschen"
-              rejectTitle="Abbrechen"
+              acceptTitle={t('dialogs.buttons.delete')}
+              rejectTitle={t('dialogs.buttons.cancel')}
               onAccept={() => onDeleteItem(id)}
               onReject={() => closeModal()}
               color="danger"

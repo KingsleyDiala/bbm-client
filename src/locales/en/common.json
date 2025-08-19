@@ -45,9 +45,8 @@
   "noData": "No data available",
   "page": "Page",
   "of": "of",
-  "items": "items",
+  "items": "Items",
   "total": "Total",
-  
   "notifications": "Notifications",
   "messages": "Messages",
   "refresh": "Refresh",
@@ -68,5 +67,69 @@
   "today": "Today",
   "yesterday": "Yesterday",
   "thisWeek": "This week",
-  "thisMonth": "This month"
+  "thisMonth": "This month",
+
+  "dialogs": {
+    "buttons": {
+      "delete": "Delete",
+      "archive": "Archive",
+      "restore": "Restore",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "save": "Save",
+      "close": "Close",
+      "back": "Back",
+      "next": "Next",
+      "book": "Book"
+    },
+    "titles": {
+      "delete": "Delete Item",
+      "archive": "Archive Item",
+      "restore": "Restore Item",
+      "confirm": "Confirm Action",
+      "warning": "Warning",
+      "error": "Error",
+      "success": "Success",
+      "info": "Information"
+    },
+    "confirmations": {
+      "delete": "Are you sure you want to delete this item?",
+      "deleteWithId": "Are you sure you want to delete the item with ID {{id}}?",
+      "deletePermanent": "This action cannot be undone. The item will be permanently deleted.",
+      "deletePermanentWithId": "This action cannot be undone. The item with ID {{id}} will be permanently deleted.",
+      "archive": "Are you sure you want to archive this item?",
+      "archiveWithId": "The item with ID {{id}} will be archived. Are you sure you want to continue?",
+      "restore": "Are you sure you want to restore this item?",
+      "restoreWithId": "The item with ID {{id}} will be restored. Are you sure you want to continue?",
+      "continueAction": "Are you sure you want to continue with this action?",
+      "proceedWithCaution": "Please proceed with caution.",
+      "actionCannotBeUndone": "This action cannot be undone."
+    },
+    "errors": {
+      "deleteError": "Error deleting item",
+      "archiveError": "Error archiving item",
+      "restoreError": "Error restoring item",
+      "generalError": "An error occurred while processing your request"
+    }
+  },
+
+  "toast": {
+    "success": {
+      "deleted": "Deleted",
+      "archived": "Successfully archived",
+      "restored": "Successfully restored",
+      "saved": "Successfully saved",
+      "updated": "Successfully updated",
+      "created": "Successfully created",
+      "booked": "Successfully booked"
+    },
+    "errors": {
+      "deleteError": "Error deleting",
+      "archiveError": "Error archiving",
+      "restoreError": "Error restoring",
+      "saveError": "Error saving data",
+      "loadError": "Error loading data",
+      "generalError": "An error occurred"
+    }
+  }
 }
