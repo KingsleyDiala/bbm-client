@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useAddQuery } from '@/hooks/use-add-query';
 import React, { useCallback } from 'react';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import dynamic from 'next/dynamic';
 
 // Dynamically import heavy entry view components
@@ -32,6 +33,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const { addQuery } = useAddQuery();
   const { openModal, closeModal } = useCustomModal();
+  const { t } = useCommonTranslation();
 
   // Memoized modal openers for performance
   const openDrive = useCallback(() => {
@@ -144,11 +146,11 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       <div className="flex w-full items-center justify-end border-t border-solid border-gray-300 p-6">
         <Button
           className="bg-primary hover:bg-primary-dark active:bg-primary-dark dark:text-primary-900"
-          title="Abbrechen"
+          title={t('dialogs.buttons.cancel')}
           variant="solid"
           onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
         >
-          Abbrechen
+          {t('dialogs.buttons.cancel')}
         </Button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '../ui/button';
 import { cn } from '@/lib/utils';
+import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
 
 interface AsyncButton {
   isLoading?: boolean;
@@ -29,6 +30,7 @@ interface AlertComponentProps {
   className?: string;
 }
 const AlertComponent: React.FC<AlertComponentProps> = (props) => {
+  const { t } = useCommonTranslation();
   // Local loading state for each button
   const [actionLoading, setActionLoading] = React.useState(false);
   const [secondaryLoading, setSecondaryLoading] = React.useState(false);
@@ -78,7 +80,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
               )
             }
           >
-            {props.cancelButton.label ? props.cancelButton.label : 'Abbrechen'}
+            {props.cancelButton.label || t('dialogs.buttons.cancel')}
           </Button>
         )}
         {props.secondaryButton && (
@@ -96,9 +98,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             isLoading={props.secondaryButton.isLoading || secondaryLoading}
             type={props.secondaryButton.type || 'submit'}
           >
-            {props.secondaryButton.label
-              ? props.secondaryButton.label
-              : 'Aux Button'}
+            {props.secondaryButton.label || t('dialogs.buttons.confirm')}
           </Button>
         )}
         {props.actionButton && (
@@ -114,7 +114,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
             isLoading={props.actionButton.isLoading || actionLoading}
             type={props.actionButton.type || 'submit'}
           >
-            {props.actionButton.label ? props.actionButton.label : 'Speichern'}
+            {props.actionButton.label || t('dialogs.buttons.save')}
           </Button>
         )}
       </div>

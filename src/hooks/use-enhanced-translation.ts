@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
 import {
   DateFormatUtils,
   NumberFormatUtils,
@@ -21,8 +22,28 @@ import {
 export const useCommonTranslation = () => {
   const { t: originalT, i18n } = useTranslation('common');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: CommonKeys, options?: any): string => {
+    // Handle hydration mismatches by providing fallbacks during SSR/hydration
+    if (!isHydrated || !i18n.isInitialized) {
+      const fallbacks: Record<string, string> = {
+        'cancel': 'Abbrechen',
+        'save': 'Speichern',
+        'edit': 'Bearbeiten',
+        'delete': 'Löschen',
+        'close': 'Schließen',
+        'loading': 'Laden...',
+        'error': 'Fehler',
+      };
+      
+      return (fallbacks[key] || key) as string;
+    }
+    
     return originalT(key, options) as string;
   };
 
@@ -45,6 +66,7 @@ export const useCommonTranslation = () => {
     formatCurrency,
     locale,
     changeLanguage: i18n.changeLanguage,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
@@ -52,14 +74,23 @@ export const useCommonTranslation = () => {
 export const useNavigationTranslation = () => {
   const { t: originalT, i18n } = useTranslation('navigation');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: NavigationKeys, options?: any): string => {
+    if (!isHydrated || !i18n.isInitialized) {
+      return key as string;
+    }
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
@@ -67,8 +98,16 @@ export const useNavigationTranslation = () => {
 export const useFormsTranslation = () => {
   const { t: originalT, i18n } = useTranslation('forms');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: FormsKeys, options?: any): string => {
+    if (!isHydrated || !i18n.isInitialized) {
+      return key as string;
+    }
     return originalT(key, options) as string;
   };
 
@@ -114,6 +153,7 @@ export const useFormsTranslation = () => {
     interpolate,
     hasTranslation,
     locale,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
@@ -121,8 +161,16 @@ export const useFormsTranslation = () => {
 export const useErrorTranslation = () => {
   const { t: originalT, i18n } = useTranslation('errors');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: ErrorKeys, options?: any): string => {
+    if (!isHydrated || !i18n.isInitialized) {
+      return key as string;
+    }
     return originalT(key, options) as string;
   };
 
@@ -143,6 +191,7 @@ export const useErrorTranslation = () => {
     hasTranslation,
     getTranslationFallback,
     locale,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
@@ -150,14 +199,35 @@ export const useErrorTranslation = () => {
 export const useAuthTranslation = () => {
   const { t: originalT, i18n } = useTranslation('auth');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: AuthKeys, options?: any): string => {
+    // Handle hydration mismatches by providing fallbacks during SSR/hydration
+    if (!isHydrated || !i18n.isInitialized) {
+      const fallbacks: Record<string, string> = {
+        'pages.signIn.subtitle':
+          'Willkommen zurück! Bitte melden Sie sich in Ihrem Konto an',
+        'pages.signUp.subtitle': 'Erstellen Sie Ihr Konto',
+        'pages.forgotPassword.subtitle': 'Passwort zurücksetzen',
+        'signIn.title': 'Anmelden',
+        'signUp.title': 'Registrieren',
+        'forgotPassword.title': 'Passwort vergessen',
+      };
+
+      return (fallbacks[key] || key) as string;
+    }
+
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
@@ -165,14 +235,23 @@ export const useAuthTranslation = () => {
 export const useDashboardTranslation = () => {
   const { t: originalT, i18n } = useTranslation('dashboard');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: DashboardKeys, options?: any): string => {
+    if (!isHydrated || !i18n.isInitialized) {
+      return key as string;
+    }
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
@@ -180,14 +259,23 @@ export const useDashboardTranslation = () => {
 export const usePagesTranslation = () => {
   const { t: originalT, i18n } = useTranslation('pages');
   const locale = (i18n.language || 'de') as SupportedLocale;
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const t = (key: PagesKeys, options?: any): string => {
+    if (!isHydrated || !i18n.isInitialized) {
+      return key as string;
+    }
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
+    isReady: isHydrated && i18n.isInitialized,
   };
 };
 

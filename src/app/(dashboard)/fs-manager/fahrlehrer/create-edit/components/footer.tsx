@@ -5,6 +5,7 @@ import cn from '@/utils/class-names';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useFormContext } from 'react-hook-form';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface FooterProps {
   isLoading: boolean;
@@ -13,6 +14,7 @@ interface FooterProps {
 
 export default function InstructorCreateEditFooter(props: FooterProps) {
   const router = useRouter();
+  const { t } = useCommonTranslation();
   const {
     formState: { isSubmitting, isDirty, isValid },
   } = useFormContext();
@@ -28,7 +30,7 @@ export default function InstructorCreateEditFooter(props: FooterProps) {
               : router.push(routes.fsManager.fahrlehrer.index)
           }
         >
-          Abbrechen
+          {t('dialogs.buttons.cancel')}
         </Button>
         <Button
           variant="solid"
@@ -38,7 +40,7 @@ export default function InstructorCreateEditFooter(props: FooterProps) {
           className={cn(`w-auto`)}
           type="submit"
         >
-          Speichern
+          {t('save')}
         </Button>
       </div>
     </div>

@@ -224,6 +224,76 @@ export interface CommonTranslations {
   yesterday: string;
   thisWeek: string;
   thisMonth: string;
+
+  // Dialog and Modal translations
+  dialogs: {
+    // Action buttons
+    buttons: {
+      delete: string;
+      archive: string;
+      restore: string;
+      cancel: string;
+      confirm: string;
+      save: string;
+      close: string;
+    };
+
+    // Common titles
+    titles: {
+      delete: string;
+      archive: string;
+      restore: string;
+      confirm: string;
+      warning: string;
+      error: string;
+      success: string;
+      info: string;
+    };
+
+    // Common confirmation messages
+    confirmations: {
+      delete: string;
+      deleteWithId: string;
+      deletePermanent: string;
+      deletePermanentWithId: string;
+      archive: string;
+      archiveWithId: string;
+      restore: string;
+      restoreWithId: string;
+      continueAction: string;
+      proceedWithCaution: string;
+      actionCannotBeUndone: string;
+    };
+
+    // Error messages for operations
+    errors: {
+      deleteError: string;
+      archiveError: string;
+      restoreError: string;
+      generalError: string;
+    };
+  };
+
+  // Toast messages
+  toast: {
+    success: {
+      deleted: string;
+      archived: string;
+      restored: string;
+      saved: string;
+      updated: string;
+      created: string;
+      booked: string;
+    };
+    errors: {
+      deleteError: string;
+      archiveError: string;
+      restoreError: string;
+      saveError: string;
+      loadError: string;
+      generalError: string;
+    };
+  };
 }
 
 // Shared interface for common form fields used across different contexts
@@ -433,6 +503,14 @@ export interface AuthTranslations
         verificationFailed: string;
       };
     };
+  };
+
+  // Social login translations
+  socialLogin: {
+    google: string;
+    facebook: string;
+    separatorSignIn: string;
+    separatorSignUp: string;
   };
 }
 

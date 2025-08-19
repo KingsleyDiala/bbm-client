@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { TStudent } from 'store/fs-manager/types';
 import SelectDropdown from '@/components/ui/select-dropdown';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy table component for performance
 const LessonTable = dynamic(
@@ -30,6 +31,7 @@ interface AddToTheoryClassViewProps {
 }
 
 const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
+  const { t } = useCommonTranslation();
   const [selectedCourse, setSelectedCourse] = React.useState<
     TTrainingCourse | undefined
   >(
@@ -96,7 +98,7 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
       </div>
       <div className="flex w-full justify-end border-t-1 border-gray-200 pt-3">
         <Button variant={'outline'} onClick={handleClose}>
-          Abbrechen
+          {t('dialogs.buttons.cancel')}
         </Button>
       </div>
     </div>

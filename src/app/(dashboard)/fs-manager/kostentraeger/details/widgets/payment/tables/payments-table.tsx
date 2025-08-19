@@ -18,6 +18,7 @@ import useBenefactorStore from 'store/fs-manager/benefactors';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import InvoicePdfModal from '@/components/invoice/transaction-payment';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -55,6 +56,7 @@ export default function PaymentTable({
   const benefactorStore = useBenefactorStore();
   const invalidateQuery = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
+  const { t } = useCommonTranslation();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -76,7 +78,7 @@ export default function PaymentTable({
         closeModal();
         toast.success('Gelöscht');
       } catch (error) {
-        toast.error('Fehler beim Löschen');
+        toast.error(t('dialogs.errors.deleteError'));
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -105,7 +107,7 @@ export default function PaymentTable({
               }),
           }}
           cancelButton={{
-            label: 'Abbrechen',
+            label: t('dialogs.buttons.cancel'),
             onClick: () => closeModal(),
           }}
         />
@@ -200,6 +202,7 @@ export default function PaymentTable({
         onEdit: onEdit,
         onCopy,
         onInvoicePdfView,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

@@ -28,6 +28,7 @@ import {
   SubmitHandler,
   useForm,
 } from 'react-hook-form';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
 import { useQuery, useQueryClient } from 'react-query';
@@ -57,6 +58,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure({
     isOpen: props.isOpen,
   });
+  const { t } = useCommonTranslation();
   const { openModal, closeModal } = useModal();
   const instructorStore = useInstructorStore();
   const courseStore = useTrainingCourseStore();
@@ -128,7 +130,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
             <AlertComponent
               cancelButton={{
                 onClick: () => closeModal(),
-                label: 'schließen',
+                label: t('dialogs.buttons.close'),
                 variant: 'solid',
                 color: 'primary',
               }}
@@ -273,7 +275,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                       )}
                     </p>
                   )}
-                  <Tooltip content="Schließen">
+                  <Tooltip content={t('dialogs.buttons.close')}>
                     <Button
                       variant="flat"
                       className="text-default-400"
@@ -538,7 +540,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                   onClick={() => onClose()}
                   variant="outline"
                 >
-                  Abbrechen
+                  {t('dialogs.buttons.cancel')}
                 </Button>
                 <Button
                   disabled={
@@ -552,7 +554,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                   onClick={() => methods.handleSubmit(onSubmit)()}
                   color="primary"
                 >
-                  Speichern
+                  {t('save')}
                 </Button>
               </DrawerFooter>
             </>

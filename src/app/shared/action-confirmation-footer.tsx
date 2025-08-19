@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import React from 'react';
+import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
 
 /**
  * Props for the ActionConfirmationFooter component.
@@ -8,12 +9,12 @@ interface IActionConfirmationFooter {
   /**
    * The title for the accept button.
    */
-  acceptTitle: string;
+  acceptTitle?: string;
 
   /**
    * The title for the reject button.
    */
-  rejectTitle: string;
+  rejectTitle?: string;
 
   /**
    * Callback function to be called when the accept button is clicked.
@@ -51,6 +52,7 @@ const ActionConfirmationFooter: React.FC<IActionConfirmationFooter> = (
   props
 ) => {
   const [isLoading, setIsLoading] = React.useState(false);
+  const { t } = useCommonTranslation();
 
   const handleAccept = async () => {
     setIsLoading(true);
@@ -63,10 +65,10 @@ const ActionConfirmationFooter: React.FC<IActionConfirmationFooter> = (
   return (
     <div className="flex h-[70px] w-full items-center justify-end gap-3 border-t-1  py-3">
       <Button onClick={props.onReject} variant="flat">
-        {props.rejectTitle}
+        {props.rejectTitle || t('dialogs.buttons.cancel')}
       </Button>
       <Button isLoading={isLoading} onClick={handleAccept} color={props.color}>
-        {props.acceptTitle}
+        {props.acceptTitle || t('dialogs.buttons.confirm')}
       </Button>
     </div>
   );
