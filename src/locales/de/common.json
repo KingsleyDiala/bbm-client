@@ -128,7 +128,7 @@
       "deleteError": "Fehler beim Löschen",
       "deleteFailed": "Fehler beim Löschvorgang",
       "archiveError": "Fehler beim Archivieren",
-      "archiveFailed": "Fehler beim Archivieren",
+      "archiveFailed": "Fehler beim Archivierungsvorgang",
       "restoreError": "Fehler beim Wiederherstellen",
       "restoreFailed": "Fehler beim Wiederherstellen",
       "saveError": "Fehler bei der Datenspeicherung",
