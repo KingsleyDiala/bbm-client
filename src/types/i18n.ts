@@ -7,7 +7,7 @@ export interface NavigationTranslations {
   header: string;
   footer: string;
   breadcrumb: string;
-  tabs: string;
+  tabsLabel: string;
   dropdown: string;
   modal: string;
   notifications: string;
@@ -16,12 +16,15 @@ export interface NavigationTranslations {
   mainNavigation: string;
   subNavigation: string;
 
-  sections: {
+  sectionLabels: {
     overview: string;
     appsKit: string;
     searchFilter: string;
     account: string;
     settings: string;
+    masterData: string;
+    reports: string;
+    analytics: string;
   };
 
   menu: {
@@ -58,6 +61,73 @@ export interface NavigationTranslations {
     view: string;
     export: string;
     import: string;
+  };
+
+  breadcrumbs: {
+    home: string;
+    dashboard: string;
+    account: string;
+    settings: string;
+    profile: string;
+    profileSettings: string;
+    personalInformation: string;
+    password: string;
+    notification: string;
+    billing: string;
+    team: string;
+    integration: string;
+    users: string;
+  };
+
+  pageHeaders: {
+    dashboard: string;
+    analytics: string;
+    fileManager: string;
+    welcome: string;
+    comingSoon: string;
+    maintenance: string;
+    accessDenied: string;
+    pageNotFound: string;
+    serverError: string;
+    expiredToken: string;
+    createNew: string;
+    editItem: string;
+    viewDetails: string;
+    addNew: string;
+  };
+
+  tabs: {
+    overview: string;
+    details: string;
+    settings: string;
+    history: string;
+    activity: string;
+    permissions: string;
+    configuration: string;
+    general: string;
+    advanced: string;
+    security: string;
+  };
+
+  modals: {
+    createNew: string;
+    editItem: string;
+    confirmDelete: string;
+    settings: string;
+    filters: string;
+    export: string;
+    import: string;
+    upload: string;
+    preview: string;
+  };
+
+  drawers: {
+    navigation: string;
+    settings: string;
+    filters: string;
+    notifications: string;
+    messages: string;
+    help: string;
   };
 }
 
