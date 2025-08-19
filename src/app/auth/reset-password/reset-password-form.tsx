@@ -48,7 +48,7 @@ export default function ResetPasswordForm() {
     } else {
       setToken(resetToken);
     }
-  }, [searchParams, t]);
+  }, [searchParams]);
 
   const onSubmit: SubmitHandler<ResetPasswordSchema> = async (data) => {
     if (!token) {
