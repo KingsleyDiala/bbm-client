@@ -126,7 +126,7 @@
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
-      "deleteFailed": "Fehler beim Löschen",
+      "deleteFailed": "Fehler beim Löschvorgang",
       "archiveError": "Fehler beim Archivieren",
       "archiveFailed": "Fehler beim Archivieren",
       "restoreError": "Fehler beim Wiederherstellen",
