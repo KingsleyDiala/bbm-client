@@ -11,9 +11,6 @@ import { Button } from '@/components/ui/button';
 import { FcGoogle } from 'react-icons/fc';
 import { BsFacebook } from 'react-icons/bs';
 import Logo from '@/components/logo';
-import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
-import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
 
 function AuthNavLink({
   href,
@@ -55,27 +52,6 @@ export default function AuthWrapperFour({
   isSignIn?: boolean;
   className?: string;
 }) {
-  const { t } = useAuthTranslation();
-  const { ready } = useTranslation();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Use fallback text during SSR or when translations aren't ready
-  const googleSignInText = (isClient && ready) 
-    ? t('socialLogin.google')
-    : 'Anmeldung mit Google';
-    
-  const facebookSignInText = (isClient && ready) 
-    ? t('socialLogin.facebook')
-    : 'Anmeldung mit Facebook';
-    
-  const separatorText = (isClient && ready) 
-    ? (isSignIn ? t('socialLogin.separatorSignIn') : t('socialLogin.separatorSignUp'))
-    : (isSignIn ? 'Einloggen und loslegen' : 'Registrieren und loslegen');
-
   return (
     <div className="flex min-h-screen w-full flex-col justify-between">
       <AuthHeader />
@@ -103,15 +79,19 @@ export default function AuthWrapperFour({
               <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
                 <Button className="h-11 w-full">
                   <FcGoogle className="me-2 h-4 w-4 shrink-0" />
-                  <span className="truncate">{googleSignInText}</span>
+                  <span className="truncate">Anmeldung mit Google</span>
                 </Button>
                 <Button className="h-11 w-full" color="info">
                   <BsFacebook className="me-2 h-4 w-4 shrink-0 md:h-5 md:w-5" />
-                  <span className="truncate">{facebookSignInText}</span>
+                  <span className="truncate">Anmeldung mit Facebook</span>
                 </Button>
               </div>
               <OrSeparation
-                title={separatorText}
+                title={
+                  isSignIn
+                    ? `Einloggen und loslegen`
+                    : 'Registrieren und loslegen'
+                }
                 isCenter
                 className="mb-5 2xl:mb-7"
               />
