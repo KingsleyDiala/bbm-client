@@ -114,6 +114,149 @@ export interface FormsTranslations extends CommonFormFields {
   postalCode?: string;
   city?: string;
   country?: string;
+
+  // Validation messages
+  validation: {
+    required: string;
+    invalidEmail: string;
+    minLength: string;
+    maxLength: string;
+    invalidFormat: string;
+    passwordMismatch: string;
+    invalidPhone: string;
+    invalidDate: string;
+    futureDate: string;
+    pastDate: string;
+    minValue: string;
+    maxValue: string;
+    invalidUrl: string;
+    invalidPostalCode: string;
+  };
+
+  // Placeholders
+  placeholders: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber: string;
+    address: string;
+    streetAddress: string;
+    postalCode: string;
+    city: string;
+    search: string;
+    searchByName: string;
+    searchByEmail: string;
+    selectOption: string;
+    selectDate: string;
+    enterValue: string;
+    enterDescription: string;
+    enterNotes: string;
+  };
+
+  // Pluralization
+  plurals: {
+    item_one: string;
+    item_other: string;
+    file_one: string;
+    file_other: string;
+    user_one: string;
+    user_other: string;
+    record_one: string;
+    record_other: string;
+    result_one: string;
+    result_other: string;
+    day_one: string;
+    day_other: string;
+    hour_one: string;
+    hour_other: string;
+    minute_one: string;
+    minute_other: string;
+    second_one: string;
+    second_other: string;
+  };
+}
+
+export interface ErrorTranslations {
+  api: {
+    400: string;
+    401: string;
+    403: string;
+    404: string;
+    405: string;
+    408: string;
+    409: string;
+    422: string;
+    429: string;
+    500: string;
+    502: string;
+    503: string;
+    504: string;
+    unknown: string;
+  };
+
+  validation: {
+    required: string;
+    invalid: string;
+    tooShort: string;
+    tooLong: string;
+    notMatching: string;
+    alreadyExists: string;
+    notFound: string;
+    expired: string;
+    weakPassword: string;
+    invalidCharacters: string;
+  };
+
+  network: {
+    offline: string;
+    timeout: string;
+    connectionFailed: string;
+    serverUnavailable: string;
+    requestFailed: string;
+  };
+
+  file: {
+    uploadFailed: string;
+    downloadFailed: string;
+    fileTooLarge: string;
+    invalidFileType: string;
+    fileNotFound: string;
+    accessDenied: string;
+  };
+
+  auth: {
+    invalidCredentials: string;
+    accountLocked: string;
+    sessionExpired: string;
+    tokenInvalid: string;
+    permissionDenied: string;
+    accountNotVerified: string;
+    passwordExpired: string;
+  };
+
+  database: {
+    connectionFailed: string;
+    queryFailed: string;
+    constraintViolation: string;
+    recordNotFound: string;
+    duplicateEntry: string;
+  };
+
+  business: {
+    insufficientFunds: string;
+    quotaExceeded: string;
+    operationNotAllowed: string;
+    resourceBusy: string;
+    dependencyExists: string;
+  };
+
+  generic: {
+    somethingWentWrong: string;
+    tryAgainLater: string;
+    contactSupport: string;
+    unexpectedError: string;
+    operationFailed: string;
+  };
 }
 
 export interface TranslationResources {
@@ -122,6 +265,7 @@ export interface TranslationResources {
   auth: AuthTranslations;
   dashboard: DashboardTranslations;
   forms: FormsTranslations;
+  errors: ErrorTranslations;
 }
 
 // Type-safe translation key paths
