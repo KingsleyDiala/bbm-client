@@ -31,7 +31,7 @@ i18n
       caches: ['localStorage', 'cookie'],
     },
     // Load translation files dynamically
-    ns: ['common', 'navigation', 'auth', 'dashboard', 'forms'],
+    ns: ['common', 'navigation', 'auth', 'dashboard', 'forms', 'errors'],
     defaultNS: 'common',
   });
 
