@@ -130,7 +130,7 @@
       "archiveError": "Fehler beim Archivieren",
       "archiveFailed": "Fehler beim Archivierungsvorgang",
       "restoreError": "Fehler beim Wiederherstellen",
-      "restoreFailed": "Fehler beim Wiederherstellen",
+      "restoreFailed": "Fehler beim Wiederherstellungsvorgang",
       "saveError": "Fehler bei der Datenspeicherung",
       "updateFailed": "Fehler beim Aktualisieren",
       "createFailed": "Fehler beim Erstellen",
