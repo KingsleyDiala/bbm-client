@@ -11,7 +11,7 @@ import {
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { IoColorPaletteOutline } from 'react-icons/io5';
 import { MdOutlineLightMode } from 'react-icons/md';
-import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export interface MenuItem {
   name: string;

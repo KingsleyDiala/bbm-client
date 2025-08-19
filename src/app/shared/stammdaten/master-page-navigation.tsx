@@ -11,7 +11,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { routes } from '@/config/routes';
-import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export default function MasterPageNavigation() {
   const pathname = usePathname();

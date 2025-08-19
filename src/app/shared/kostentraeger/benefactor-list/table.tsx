@@ -25,7 +25,7 @@ import { BsTrash3 } from 'react-icons/bs';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
 import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
-import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -201,7 +201,7 @@ export default function CourseTable() {
       store.removeBenefactor(id);
       handleDelete(id);
       closeModal();
-      toast.success('kostenträger gelöscht');
+      toast.success(t('toast.success.deleted'));
     } catch (error) {
       toast.error(t('dialogs.errors.deleteError'));
     }
@@ -222,7 +222,7 @@ export default function CourseTable() {
         handleDelete(id);
       }
       closeModal();
-      toast.success('kostenträger erfolgreich archiviert');
+      toast.success(t('toast.success.archived'));
     } catch (error) {
       toast.error(t('dialogs.errors.archiveError'));
       throw error;

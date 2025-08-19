@@ -12,7 +12,7 @@ import { routes } from '@/config/routes';
 import { authApiHelper } from '@/data/api/helper/auth';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
-import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
 export default function ResetPasswordForm() {
   const { t } = useAuthTranslation();

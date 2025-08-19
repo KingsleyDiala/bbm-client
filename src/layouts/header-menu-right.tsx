@@ -7,7 +7,7 @@ import RingBellSolidIcon from '@/components/icons/ring-bell-solid';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
-import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
+import { useCommonTranslation } from '@/hooks/use-translation';
 // import ChatSolidIcon from '@/components/icons/chat-solid';
 
 export default function HeaderMenuRight() {

@@ -2,7 +2,7 @@
 
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import ForgotPasswordForm from './forgot-password-form';
-import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
 export default function ForgotPasswordPageContent() {
   const { t } = useAuthTranslation();

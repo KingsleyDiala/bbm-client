@@ -21,6 +21,7 @@ import ExamPlannerContainerView from '@/app/(dashboard)/fs-manager/pruefungsplan
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/preufungen/test-list/filter-element'),
@@ -49,6 +50,7 @@ const filterState: IFilterState = {
 };
 
 export default function TestsPlansTable() {
+  const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
 
@@ -58,7 +60,7 @@ export default function TestsPlansTable() {
       store.setTests(data.data);
     },
     onError: () => {
-      toast.error('Fehler beim Abrufen von Daten.');
+      toast.error(t('toast.errors.loadError'));
     },
   });
 
@@ -161,10 +163,10 @@ export default function TestsPlansTable() {
       await testsPlanApi.deleteTestPlan(id);
       store.removeTest(id);
       handleDelete(id);
-      toast.success('Prüfung gelöscht');
+      toast.success(t('toast.success.deleted'));
       closeModal();
     } catch (error) {
-      toast.error('Fehler beim Löschen der Prüfung');
+      toast.error(t('toast.errors.deleteFailed'));
     }
   }, []);
 
@@ -177,20 +179,18 @@ export default function TestsPlansTable() {
       if (!filters['status']?.value?.includes(DrivingTestPlanStatus.Archived)) {
         handleDelete(id);
       }
-      toast.success('Prüfung erfolgreich archiviert');
+      toast.success(t('toast.success.archived'));
       closeModal();
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (isArray(error.response?.data)) {
           error?.response?.data?.map((err) => {
             toast.error(
-              err.msg ||
-                err.message ||
-                'Fehler beim Wiederherstellen der Prüfung'
+              err.msg || err.message || t('toast.errors.archiveFailed')
             );
           });
         }
-      } else toast.error('Fehler beim Wiederherstellen der Prüfung');
+      } else toast.error(t('toast.errors.archiveFailed'));
     }
   }, []);
 
@@ -201,20 +201,18 @@ export default function TestsPlansTable() {
         status: DrivingTestPlanStatus.Scheduled,
       });
       store.updateTest(response.data);
-      toast.success('Prüfung erfolgreich wiederhergestellt');
+      toast.success(t('toast.success.restored'));
       closeModal();
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (isArray(error.response?.data)) {
           error?.response?.data?.map((err) => {
             toast.error(
-              err.msg ||
-                err.message ||
-                'Fehler beim Wiederherstellen der Prüfung'
+              err.msg || err.message || t('toast.errors.restoreFailed')
             );
           });
         }
-      } else toast.error('Fehler beim Wiederherstellen der Prüfung');
+      } else toast.error(t('toast.errors.restoreFailed'));
     }
   }, []);
 

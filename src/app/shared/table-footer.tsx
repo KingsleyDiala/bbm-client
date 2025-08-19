@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Text, Title } from '@/components/ui/text';
 import { Popover } from '@/components/ui/popover';
 import { PiTrashFill } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface TableFooterProps {
   checkedItems: string[];
@@ -15,6 +16,8 @@ export default function TableFooter({
   handleDelete,
   children,
 }: React.PropsWithChildren<TableFooterProps>) {
+  const { t } = useCommonTranslation();
+
   if (checkedItems.length === 0) {
     return null;
   }
@@ -22,7 +25,7 @@ export default function TableFooter({
   return (
     <div className="sticky bottom-0 left-0 z-10 mt-2.5 flex w-full items-center justify-between rounded-md border border-gray-300 bg-gray-0 px-5 py-3.5 text-gray-900 shadow-sm dark:border-gray-300 dark:bg-gray-50 dark:text-white dark:active:bg-gray-100">
       <div>
-        <Text as="strong">{checkedItems.length}</Text> ausgewählt{' '}
+        <Text as="strong">{checkedItems.length}</Text> {t('table.selected')}{' '}
         {handleDelete && (
           <Popover
             placement="left"
@@ -33,11 +36,11 @@ export default function TableFooter({
                   as="h6"
                   className="mb-0.5 flex items-start text-sm text-gray-700 sm:items-center"
                 >
-                  <PiTrashFill className="me-1 h-[17px] w-[17px]" /> Löschen
+                  <PiTrashFill className="me-1 h-[17px] w-[17px]" />{' '}
+                  {t('dialogs.buttons.delete')}
                 </Title>
                 <Text className="mb-2 leading-relaxed text-gray-500">
-                  Diese Aktion kann nicht rückgängig gemacht werden. Bitte mit
-                  Vorsicht vorgehen.
+                  {t('table.deleteWarning')}
                 </Text>
                 <div className="flex items-center justify-end">
                   <Button
@@ -47,7 +50,7 @@ export default function TableFooter({
                       handleDelete(checkedItems);
                     }}
                   >
-                    Ja
+                    {t('yes')}
                   </Button>
                   <Button
                     size="sm"
@@ -55,7 +58,7 @@ export default function TableFooter({
                     className="h-7"
                     onClick={() => setOpen(false)}
                   >
-                    Nein
+                    {t('no')}
                   </Button>
                 </div>
               </div>
@@ -67,7 +70,7 @@ export default function TableFooter({
               className="underline"
               color="danger"
             >
-              Löschen
+              {t('dialogs.buttons.delete')}
             </Button>
           </Popover>
         )}

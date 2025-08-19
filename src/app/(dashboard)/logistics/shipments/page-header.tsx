@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { shipmentData } from '@/data/shipment-data';
 import PageHeader from '@/app/shared/page-header';
 import ExportButton from '@/app/shared/export-button';
-import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 interface HeaderProps {
   className?: string;

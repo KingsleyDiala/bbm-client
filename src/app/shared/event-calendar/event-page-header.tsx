@@ -6,7 +6,7 @@ import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { eventData } from '@/data/event-data';
 import EventForm from '@/app/shared/event-calendar/event-form';
-import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 function EventPageHeader() {
   const { t } = useNavigationTranslation();

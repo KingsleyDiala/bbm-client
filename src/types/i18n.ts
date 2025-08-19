@@ -236,6 +236,9 @@ export interface CommonTranslations {
       confirm: string;
       save: string;
       close: string;
+      back: string;
+      next: string;
+      book: string;
     };
 
     // Common titles
@@ -287,11 +290,40 @@ export interface CommonTranslations {
     };
     errors: {
       deleteError: string;
+      deleteFailed: string;
       archiveError: string;
+      archiveFailed: string;
       restoreError: string;
+      restoreFailed: string;
       saveError: string;
+      updateFailed: string;
+      createFailed: string;
+      saveFailed: string;
       loadError: string;
       generalError: string;
+    };
+  };
+
+  // Table component translations
+  table: {
+    selected: string;
+    deleteWarning: string;
+    actions: {
+      edit: string;
+      delete: string;
+      archive: string;
+      restore: string;
+      view: string;
+      duplicate: string;
+      export: string;
+    };
+    status: {
+      active: string;
+      inactive: string;
+      archived: string;
+      pending: string;
+      approved: string;
+      rejected: string;
     };
   };
 }
