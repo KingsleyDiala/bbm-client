@@ -12,25 +12,10 @@ import { routes } from '@/config/routes';
 import { authApiHelper } from '@/data/api/helper/auth';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
-
-const resetPasswordSchema = z
-  .object({
-    password: z.string().min(8, 'Passwort muss mindestens 8 Zeichen lang sein'),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwörter stimmen nicht überein',
-    path: ['confirmPassword'],
-  });
-
-type ResetPasswordSchema = z.infer<typeof resetPasswordSchema>;
-
-const initialValues: ResetPasswordSchema = {
-  password: '',
-  confirmPassword: '',
-};
+import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
 
 export default function ResetPasswordForm() {
+  const { t } = useAuthTranslation();
   const isMedium = useMedia('(max-width: 1200px)', false);
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -39,12 +24,27 @@ export default function ResetPasswordForm() {
   const [token, setToken] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
 
+  const resetPasswordSchema = z
+    .object({
+      password: z.string().min(8, t('pages.resetPassword.passwordMinLength')),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t('passwordsDoNotMatch'),
+      path: ['confirmPassword'],
+    });
+
+  type ResetPasswordSchema = z.infer<typeof resetPasswordSchema>;
+
+  const initialValues: ResetPasswordSchema = {
+    password: '',
+    confirmPassword: '',
+  };
+
   useEffect(() => {
     const resetToken = searchParams.get('token');
     if (!resetToken) {
-      setTokenError(
-        'Kein gültiger Reset-Token gefunden. Bitte fordern Sie einen neuen Reset-Link an.'
-      );
+      setTokenError(t('pages.resetPassword.noValidToken'));
     } else {
       setToken(resetToken);
     }
@@ -52,7 +52,7 @@ export default function ResetPasswordForm() {
 
   const onSubmit: SubmitHandler<ResetPasswordSchema> = async (data) => {
     if (!token) {
-      toast.error('Kein gültiger Reset-Token gefunden.');
+      toast.error(t('pages.resetPassword.noValidToken'));
       return;
     }
 
@@ -67,9 +67,9 @@ export default function ResetPasswordForm() {
 
       if (response.status === 200) {
         setIsSuccess(true);
-        toast.success('Passwort erfolgreich zurückgesetzt!');
+        toast.success(t('pages.resetPassword.passwordResetSuccess'));
       } else {
-        throw new Error('Fehler beim Zurücksetzen des Passworts');
+        throw new Error(t('pages.resetPassword.passwordResetError'));
       }
     } catch (error: unknown) {
       const axiosError = error as {
@@ -80,12 +80,10 @@ export default function ResetPasswordForm() {
       };
       console.error('Password reset error:', error);
 
-      let errorMessage =
-        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+      let errorMessage = t('pages.resetPassword.errorOccurred');
 
       if (axiosError.response?.status === 400) {
-        errorMessage =
-          'Ungültiger oder abgelaufener Reset-Token. Bitte fordern Sie einen neuen Reset-Link an.';
+        errorMessage = t('pages.resetPassword.invalidOrExpiredToken');
         setTokenError(errorMessage);
       } else if (axiosError.response?.status === 422) {
         // Validation errors from backend
@@ -128,7 +126,7 @@ export default function ResetPasswordForm() {
       <div className="text-center">
         <div className="mb-6 lg:mb-8">
           <h2 className="mb-2 text-xl font-semibold text-red-600 lg:text-2xl">
-            Ungültiger Reset-Link
+            {t('pages.resetPassword.invalidResetLinkTitle')}
           </h2>
           <p className="mb-4 text-gray-500">{tokenError}</p>
         </div>
@@ -137,13 +135,13 @@ export default function ResetPasswordForm() {
             href={routes.auth.forgotPassword}
             className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
           >
-            Neuen Reset-Link anfordern
+            {t('pages.resetPassword.requestNewResetLink')}
           </Link>
           <Link
             href={routes.auth.signIn}
             className="inline-block font-medium text-gray-700 transition-colors hover:text-blue"
           >
-            ← Zurück zur Anmeldung
+            ← {t('pages.resetPassword.backToSignIn')}
           </Link>
         </div>
       </div>
@@ -155,18 +153,17 @@ export default function ResetPasswordForm() {
       <div className="text-center">
         <div className="mb-6 lg:mb-8">
           <h2 className="mb-2 text-xl font-semibold text-green-600 lg:text-2xl">
-            Passwort erfolgreich zurückgesetzt!
+            {t('pages.resetPassword.successTitle')}
           </h2>
           <p className="text-gray-500">
-            Ihr Passwort wurde erfolgreich geändert. Sie können sich jetzt mit
-            Ihrem neuen Passwort anmelden.
+            {t('pages.resetPassword.successMessage')}
           </p>
         </div>
         <Link
           href={routes.auth.signIn}
           className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
         >
-          Zur Anmeldung
+          {t('pages.resetPassword.backToSignIn')}
         </Link>
       </div>
     );
@@ -186,17 +183,16 @@ export default function ResetPasswordForm() {
           <div className="space-y-5 lg:space-y-6">
             <div className="mb-6 lg:mb-8">
               <h2 className="mb-2 text-xl font-semibold text-gray-900 lg:text-2xl">
-                Neues Passwort festlegen
+                {t('pages.resetPassword.title')}
               </h2>
               <p className="text-gray-500">
-                Geben Sie Ihr neues Passwort ein. Stellen Sie sicher, dass es
-                sicher und einprägsam ist.
+                {t('pages.resetPassword.subtitle')}
               </p>
             </div>
 
             <Password
-              label="Neues Passwort"
-              placeholder="Neues Passwort eingeben"
+              label={t('pages.resetPassword.newPassword')}
+              placeholder={t('pages.resetPassword.newPassword')}
               size={isMedium ? 'lg' : 'xl'}
               className="[&>label>span]:font-medium"
               {...register('password')}
@@ -205,8 +201,8 @@ export default function ResetPasswordForm() {
             />
 
             <Password
-              label="Passwort bestätigen"
-              placeholder="Passwort wiederholen"
+              label={t('pages.resetPassword.confirmNewPassword')}
+              placeholder={t('pages.resetPassword.confirmNewPassword')}
               size={isMedium ? 'lg' : 'xl'}
               className="[&>label>span]:font-medium"
               {...register('confirmPassword')}
@@ -222,8 +218,8 @@ export default function ResetPasswordForm() {
               disabled={loading}
             >
               {loading
-                ? 'Passwort wird zurückgesetzt...'
-                : 'Passwort zurücksetzen'}
+                ? t('pages.resetPassword.resetting')
+                : t('pages.resetPassword.resetButton')}
             </Button>
           </div>
         )}
@@ -234,7 +230,7 @@ export default function ResetPasswordForm() {
           href={routes.auth.signIn}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          ← Zurück zur Anmeldung
+          ← {t('pages.resetPassword.backToSignIn')}
         </Link>
       </div>
     </>

@@ -63,6 +63,12 @@ export interface NavigationTranslations {
     import: string;
   };
 
+  buttons: {
+    createShipment: string;
+    createEvent: string;
+    addCategory: string;
+  };
+
   breadcrumbs: {
     home: string;
     dashboard: string;
@@ -77,6 +83,12 @@ export interface NavigationTranslations {
     team: string;
     integration: string;
     users: string;
+    apps: string;
+    fsManager: string;
+    fahrschueler: string;
+    fahrlehrer: string;
+    shipmentList: string;
+    eventCalendar: string;
   };
 
   pageHeaders: {
@@ -94,6 +106,17 @@ export interface NavigationTranslations {
     editItem: string;
     viewDetails: string;
     addNew: string;
+    allShipments: string;
+    eventCalendar: string;
+    niederlassungen: string;
+    klassen: string;
+    zahlungsarten: string;
+    vertragsarten: string;
+    allgemein: string;
+    klassenKategorien: string;
+    fahrzeuge: string;
+    fahrschueler: string;
+    fahrlehrer: string;
   };
 
   tabs: {
@@ -132,16 +155,75 @@ export interface NavigationTranslations {
 }
 
 export interface CommonTranslations {
+  welcome: string;
   loading: string;
   error: string;
   success: string;
-  warning: string;
-  info: string;
-  confirm: string;
+  save: string;
+  cancel: string;
+  delete: string;
+  edit: string;
+  create: string;
+  update: string;
+  search: string;
+  filter: string;
+  clear: string;
+  submit: string;
+  back: string;
+  next: string;
+  previous: string;
+  close: string;
+  open: string;
   yes: string;
   no: string;
-  ok: string;
-  close: string;
+  select: string;
+  upload: string;
+  download: string;
+  print: string;
+  copy: string;
+  share: string;
+  view: string;
+  preview: string;
+  settings: string;
+  profile: string;
+  account: string;
+  logout: string;
+  language: string;
+  theme: string;
+  help: string;
+  support: string;
+  contact: string;
+  about: string;
+  version: string;
+  confirm: string;
+  confirmDelete: string;
+  confirmDeleteMessage: string;
+  noData: string;
+  page: string;
+  of: string;
+  items: string;
+  total: string;
+  notifications: string;
+  messages: string;
+  refresh: string;
+  darkMode: string;
+  lightMode: string;
+  myProfile: string;
+  accountSettings: string;
+  activityLog: string;
+  personalInformation: string;
+  security: string;
+  preferences: string;
+  signOut: string;
+  userLoadError: string;
+  all: string;
+  unread: string;
+  markAllAsRead: string;
+  viewAll: string;
+  today: string;
+  yesterday: string;
+  thisWeek: string;
+  thisMonth: string;
 }
 
 // Shared interface for common form fields used across different contexts
@@ -159,6 +241,9 @@ export interface CommonFormFields {
 
 export interface AuthTranslations
   extends Pick<CommonFormFields, 'email' | 'submit'> {
+  signIn: string;
+  signUp: string;
+  signOut: string;
   login: string;
   logout: string;
   signup: string;
@@ -167,6 +252,188 @@ export interface AuthTranslations
   forgotPassword: string;
   resetPassword: string;
   rememberMe: string;
+  fullName: string;
+  username: string;
+  gender: string;
+  createAccount: string;
+  alreadyHaveAccount: string;
+  dontHaveAccount: string;
+  termsAndConditions: string;
+  privacyPolicy: string;
+  acceptTerms: string;
+  loginSuccess: string;
+  loginError: string;
+  registrationSuccess: string;
+  registrationError: string;
+  invalidCredentials: string;
+  passwordTooShort: string;
+  passwordsDoNotMatch: string;
+  emailRequired: string;
+  passwordRequired: string;
+  invalidEmail: string;
+
+  pages: {
+    signIn: {
+      title: string;
+      subtitle: string;
+      formTitle: string;
+      fields: {
+        email: {
+          label: string;
+          placeholder: string;
+        };
+        password: {
+          label: string;
+          placeholder: string;
+        };
+      };
+      buttons: {
+        signIn: string;
+        redirecting: string;
+      };
+      links: {
+        forgotPassword: string;
+      };
+      footer: {
+        noAccount: string;
+        signUpLink: string;
+      };
+      messages: {
+        redirecting: string;
+      };
+      errors: {
+        rateLimited: string;
+        accountDeactivated: string;
+        invalidCredentials: string;
+        accountNotFound: string;
+        authenticationFailed: string;
+        loginFailed: string;
+        unexpectedError: string;
+      };
+    };
+    signUp: {
+      title: string;
+      subtitle: string;
+      formTitle: string;
+      fields: {
+        firstName: {
+          label: string;
+          placeholder: string;
+        };
+        lastName: {
+          label: string;
+          placeholder: string;
+        };
+        email: {
+          label: string;
+          placeholder: string;
+        };
+        password: {
+          label: string;
+          placeholder: string;
+        };
+        confirmPassword: {
+          label: string;
+          placeholder: string;
+        };
+      };
+      buttons: {
+        signUp: string;
+        creating: string;
+      };
+      footer: {
+        haveAccount: string;
+        signInLink: string;
+      };
+      terms: {
+        agreement: string;
+        termsLink: string;
+        and: string;
+        privacyLink: string;
+      };
+      messages: {
+        success: string;
+        redirecting: string;
+      };
+      errors: {
+        emailExists: string;
+        passwordsDoNotMatch: string;
+        registrationFailed: string;
+        unexpectedError: string;
+      };
+    };
+    forgotPassword: {
+      title: string;
+      subtitle: string;
+      fields: {
+        email: {
+          label: string;
+          placeholder: string;
+        };
+      };
+      buttons: {
+        sendReset: string;
+        sending: string;
+      };
+      links: {
+        backToSignIn: string;
+      };
+      messages: {
+        success: string;
+        emailSent: string;
+      };
+      errors: {
+        emailNotFound: string;
+        sendFailed: string;
+        unexpectedError: string;
+      };
+    };
+    resetPassword: {
+      title: string;
+      subtitle: string;
+      newPassword: string;
+      confirmNewPassword: string;
+      passwordMinLength: string;
+      resetButton: string;
+      resetting: string;
+      noValidToken: string;
+      passwordResetSuccess: string;
+      passwordResetError: string;
+      errorOccurred: string;
+      invalidOrExpiredToken: string;
+      invalidResetLinkTitle: string;
+      requestNewResetLink: string;
+      backToSignIn: string;
+      successTitle: string;
+      successMessage: string;
+    };
+    otp: {
+      title: string;
+      subtitle: string;
+      fields: {
+        code: {
+          label: string;
+          placeholder: string;
+        };
+      };
+      buttons: {
+        verify: string;
+        verifying: string;
+        resend: string;
+      };
+      messages: {
+        codeSent: string;
+        codeResent: string;
+        success: string;
+      };
+      errors: {
+        invalidCode: string;
+        expiredCode: string;
+        resendFailed: string;
+        verificationFailed: string;
+      };
+    };
+  };
 }
 
 export interface DashboardTranslations {
@@ -329,6 +596,33 @@ export interface ErrorTranslations {
   };
 }
 
+export interface PagesTranslations {
+  notFound: {
+    title: string;
+    backToHome: string;
+  };
+  comingSoon: {
+    title: string;
+    subtitle: string;
+    subscribeTitle: string;
+  };
+  maintenance: {
+    title: string;
+    subtitle: string;
+    subscribeTitle: string;
+  };
+  accessDenied: {
+    title: string;
+    subtitle: string;
+    backToHome: string;
+  };
+  expiredToken: {
+    title: string;
+    subtitle: string;
+    signIn: string;
+  };
+}
+
 export interface TranslationResources {
   navigation: NavigationTranslations;
   common: CommonTranslations;
@@ -336,16 +630,25 @@ export interface TranslationResources {
   dashboard: DashboardTranslations;
   forms: FormsTranslations;
   errors: ErrorTranslations;
+  pages: PagesTranslations;
 }
 
-// Type-safe translation key paths
-export type TranslationKeys = {
-  [K in keyof TranslationResources]: {
-    [P in keyof TranslationResources[K]]: TranslationResources[K][P] extends object
-      ? {
-          [Q in keyof TranslationResources[K][P]]: `${K & string}.${P &
-            string}.${Q & string}`;
-        }[keyof TranslationResources[K][P]]
-      : `${K & string}.${P & string}`;
-  }[keyof TranslationResources[K]];
-}[keyof TranslationResources];
+// Helper type to create nested key paths
+type NestedKeyOf<ObjectType extends object> = {
+  [Key in keyof ObjectType & (string | number)]: ObjectType[Key] extends object
+    ? `${Key}` | `${Key}.${NestedKeyOf<ObjectType[Key]>}`
+    : `${Key}`;
+}[keyof ObjectType & (string | number)];
+
+// Type-safe translation key paths for each namespace
+export type NavigationKeys = NestedKeyOf<NavigationTranslations>;
+export type CommonKeys = NestedKeyOf<CommonTranslations>;
+export type AuthKeys = NestedKeyOf<AuthTranslations>;
+export type DashboardKeys = NestedKeyOf<DashboardTranslations>;
+export type FormsKeys = NestedKeyOf<FormsTranslations>;
+export type ErrorKeys = NestedKeyOf<ErrorTranslations>;
+export type PagesKeys = NestedKeyOf<PagesTranslations>;
+
+// Generic type-safe translation function
+export type TypeSafeTranslationFunction<T extends keyof TranslationResources> =
+  (key: NestedKeyOf<TranslationResources[T]>, options?: any) => string;

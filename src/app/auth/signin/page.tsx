@@ -1,5 +1,4 @@
-import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
-import SignInForm from './sign-in-form';
+import SignInPageContent from './sign-in-page-content';
 import { metaObject } from '@/config/site.config';
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
@@ -15,17 +14,5 @@ export default async function SignInPage() {
   if (session?.user) {
     redirect('/');
   }
-  return (
-    <AuthWrapperFour
-      title={
-        <>
-          Willkommen zurück! <br /> Mit Zugangsdaten anmelden.
-        </>
-      }
-      isSignIn
-      isSocialLoginActive={false}
-    >
-      <SignInForm />
-    </AuthWrapperFour>
-  );
+  return <SignInPageContent />;
 }

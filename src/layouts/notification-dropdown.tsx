@@ -12,7 +12,7 @@ import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
 import { PiCheck } from 'react-icons/pi';
 import { EmptyBoxIcon } from 'rizzui';
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
 
 dayjs.extend(relativeTime);
 
@@ -80,7 +80,7 @@ function NotificationsList({
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { t } = useCommonTranslation();
-  
+
   return (
     <div className="w-[320px] text-left sm:w-[360px] 2xl:w-[420px] rtl:text-right">
       <div className="mb-3 flex items-center justify-between ps-6">

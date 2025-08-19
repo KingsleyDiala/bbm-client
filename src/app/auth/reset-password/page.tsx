@@ -1,5 +1,4 @@
-import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
-import ForgetPasswordForm from './reset-password-form';
+import ResetPasswordPageContent from './reset-password-page-content';
 import { routes } from '@/config/routes';
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
@@ -31,16 +30,5 @@ export default async function ResetPassword({
     // redirect(routes.home);
   }
 
-  return (
-    <AuthWrapperFour
-      title={
-        <>
-          Neues Passwort erstellen, <br className="hidden sm:inline-block" />
-          um Ihr Passwort zurückzusetzen.
-        </>
-      }
-    >
-      <ForgetPasswordForm />
-    </AuthWrapperFour>
-  );
+  return <ResetPasswordPageContent />;
 }
