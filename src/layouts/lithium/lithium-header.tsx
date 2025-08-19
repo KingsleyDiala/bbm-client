@@ -26,6 +26,7 @@ import { useIsMounted } from '@/hooks/use-is-mounted';
 import { useWindowScroll } from '@/hooks/use-window-scroll';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
+import LanguageSwitcher from '@/components/language-switcher';
 
 function HeaderMenusLeft() {
   const pathname = usePathname();
@@ -71,6 +72,7 @@ function HeaderMenuRight() {
         </ActionIcon>
       </MessagesDropdown> */}
       <RefreshDataButton variant="icon" />
+      <LanguageSwitcher />
       <NotificationDropdown>
         <ActionIcon
           aria-label="Notification"

@@ -1,0 +1,62 @@
+{
+  "dashboard": "Dashboard",
+  "home": "Startseite",
+  "navigation": "Navigation",
+  "menuLabel": "Menü",
+  "sidebar": "Seitenleiste",
+  "header": "Kopfzeile",
+  "footer": "Fußzeile",
+  "breadcrumb": "Breadcrumb",
+  "tabs": "Registerkarten",
+  "dropdown": "Dropdown",
+  "modal": "Modal",
+  "notifications": "Benachrichtigungen",
+  "messages": "Nachrichten",
+  "userMenu": "Benutzermenü",
+  "mainNavigation": "Hauptnavigation",
+  "subNavigation": "Unternavigation",
+  
+  "sections": {
+    "overview": "Übersicht",
+    "appsKit": "Apps Kit",
+    "searchFilter": "Suchen & Filtern",
+    "account": "Konto",
+    "settings": "Einstellungen"
+  },
+  
+  "menu": {
+    "fahrschule": "Fahrschule",
+    "fsManager": "FS Manager",
+    "fileManager": "Datei-Manager",
+    "search": "Suche",
+    "accountSettings": "Kontoeinstellungen",
+    "rolesPermissions": "Rollen & Berechtigungen",
+    "layout": "Layout",
+    "colors": "Farben",
+    "appearance": "Erscheinungsbild"
+  },
+  
+  "fsManager": {
+    "fahrschueler": "Fahrschüler",
+    "fahrlehrer": "Fahrlehrer",
+    "fahrzeuge": "Fahrzeuge",
+    "kalender": "Kalender",
+    "kostentraeger": "Kostenträger",
+    "pruefungsplaner": "Prüfungsplaner",
+    "kursplanner": "Kursplanner",
+    "finSuite": "FinSuite",
+    "stammdaten": "Stammdaten"
+  },
+  
+  "actions": {
+    "refresh": "Aktualisieren",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "create": "Erstellen",
+    "view": "Anzeigen",
+    "export": "Exportieren",
+    "import": "Importieren"
+  }
+}

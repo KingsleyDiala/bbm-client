@@ -7,19 +7,12 @@ import { Popover } from '@/components/ui/popover';
 import { Title } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-// import TruckSolidIcon from '@/components/icons/truck-solid';
-// import BrushSolidIcon from '@/components/icons/brush-solid';
-// import CubeSolidIcon from '@/components/icons/cube-solid';
-// import FileStackIcon from '@/components/icons/file-stack';
-// import CloudTaskIcon from '@/components/icons/cloud-task';
-// import ShoppingBagSolidIcon from '@/components/icons/shopping-bag-solid';
-// import BulbSolidIcon from '@/components/icons/bulb-solid';
-// import ParcelMapIcon from '@/components/icons/parcel-map';
 import Link from 'next/link';
 import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
 import { PiCheck } from 'react-icons/pi';
 import { EmptyBoxIcon } from 'rizzui';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 dayjs.extend(relativeTime);
 
@@ -86,11 +79,13 @@ function NotificationsList({
 }: {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const { t } = useCommonTranslation();
+  
   return (
     <div className="w-[320px] text-left sm:w-[360px] 2xl:w-[420px] rtl:text-right">
       <div className="mb-3 flex items-center justify-between ps-6">
-        <Title as="h5">Benachrichtigungen</Title>
-        <Checkbox disabled={!data.length} label="Als gelesen markieren" />
+        <Title as="h5">{t('notifications')}</Title>
+        <Checkbox disabled={!data.length} label={t('markAllAsRead')} />
       </div>
       <SimpleBar className="max-h-[420px]">
         <div className="grid cursor-pointer grid-cols-1 gap-1 ps-4">
@@ -136,7 +131,7 @@ function NotificationsList({
           ) : (
             <div className="w-full, flex flex-col items-center justify-center gap-3 py-16">
               <EmptyBoxIcon />
-              <p>Keine Benachrichtigung</p>
+              <p>{t('noData')}</p>
             </div>
           )}
         </div>
@@ -147,7 +142,7 @@ function NotificationsList({
           onClick={() => setIsOpen(false)}
           className="-me-6 block px-6 pb-0.5 pt-3 text-center hover:underline"
         >
-          Alle Aktivitäten anzeigen
+          {t('viewAll')}
         </Link>
       )}
     </div>
