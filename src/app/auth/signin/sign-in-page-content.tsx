@@ -9,7 +9,7 @@ export default function SignInPageContent() {
 
   return (
     <AuthWrapperFour
-      title={<>{t('pages.signIn.subtitle')}</>}
+      title={t('pages.signIn.subtitle')}
       isSignIn
       isSocialLoginActive={false}
     >
