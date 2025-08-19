@@ -15,11 +15,11 @@ import { MdOutlineLightMode } from 'react-icons/md';
 export const menuItems = [
   // label start
   {
-    name: 'Übersicht',
+    name: 'navigation:sectionLabels.overview',
   },
   // label end
   {
-    name: 'Fahrschule',
+    name: 'navigation:menu.fahrschule',
     href: routes.fsManager.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
@@ -27,7 +27,7 @@ export const menuItems = [
 
   // label start
   {
-    name: 'Apps Kit',
+    name: 'navigation:sectionLabels.appsKit',
   },
   // label end
 
@@ -55,22 +55,22 @@ export const menuItems = [
   //   ],
   // },
   {
-    name: 'FS Manager',
+    name: 'navigation:menu.fsManager',
     href: '#',
     icon: <GiSteeringWheel />,
     dropdownItems: [
       {
-        name: 'Fahrschüler',
+        name: 'navigation:fsManager.fahrschueler',
         href: routes.fsManager.fahrschueler.index,
         badge: '',
       },
       {
-        name: 'Fahrlehrer',
+        name: 'navigation:fsManager.fahrlehrer',
         href: routes.fsManager.fahrlehrer.index,
         badge: '',
       },
       {
-        name: 'Fahrzeuge',
+        name: 'navigation:fsManager.fahrzeuge',
         href: routes.fsManager.fahrzeuge.index,
         badge: '',
       },
@@ -80,17 +80,17 @@ export const menuItems = [
         badge: '',
       },
       {
-        name: 'Kostenträger',
+        name: 'navigation:fsManager.kostentraeger',
         href: routes.fsManager.kostentraeger.index,
         badge: '',
       },
       {
-        name: 'Prüfungsplaner',
+        name: 'navigation:fsManager.pruefungsplaner',
         href: routes.fsManager.pruefungsplaner.index,
         badge: '',
       },
       {
-        name: 'Kursplanner',
+        name: 'navigation:fsManager.kursplanner',
         href: routes.fsManager.kursplanner.index,
         badge: '',
       },
@@ -110,12 +110,12 @@ export const menuItems = [
         badge: '',
       },
       {
-        name: 'FinSuite',
+        name: 'navigation:fsManager.finSuite',
         href: routes.fsManager.finSuite.index,
         badge: '',
       },
       {
-        name: 'Stammdaten',
+        name: 'navigation:fsManager.stammdaten',
         href: routes.fsManager.stammdaten.index,
         badge: '',
       },
@@ -127,7 +127,7 @@ export const menuItems = [
   //   icon: <PiCalendarPlus />,
   // },
   {
-    name: 'Datei-Manager',
+    name: 'navigation:menu.fileManager',
     href: routes.file.manager,
     icon: <PiFolderNotchDuotone />,
   },
@@ -139,10 +139,10 @@ export const menuItems = [
 
   // label start
   {
-    name: 'Suchen & Filtern',
+    name: 'navigation:sectionLabels.searchFilter',
   },
   {
-    name: 'Suche',
+    name: 'navigation:menu.search',
     href: routes.searchAndFilter.realEstate,
     icon: <PiMagnifyingGlass />,
     index: 'search',
@@ -150,40 +150,40 @@ export const menuItems = [
   // label end
   // label start
   {
-    name: 'Konto',
+    name: 'navigation:sectionLabels.account',
   },
   {
-    name: 'Persönliche Informationen',
+    name: 'navigation:breadcrumbs.personalInformation',
     href: routes.searchAndFilter.realEstate,
     icon: <PiUser />,
   },
   {
-    name: 'Kontoeinstellungen',
+    name: 'navigation:menu.accountSettings',
     href: routes.searchAndFilter.realEstate,
     icon: <PiUserGear />,
   },
   {
-    name: 'Rollen und Berechtigungen',
+    name: 'navigation:menu.rolesPermissions',
     href: routes.rolesPermissions,
     icon: <PiFolderLock />,
   },
   // label end
   // label start
   {
-    name: 'Einstellungen',
+    name: 'navigation:sectionLabels.settings',
   },
   {
-    name: 'Layout',
+    name: 'navigation:menu.layout',
     href: routes.searchAndFilter.realEstate,
     icon: <PiLayout />,
   },
   {
-    name: 'Farben',
+    name: 'navigation:menu.colors',
     href: routes.searchAndFilter.realEstate,
     icon: <IoColorPaletteOutline />,
   },
   {
-    name: 'Erscheinungsbild',
+    name: 'navigation:menu.appearance',
     href: routes.searchAndFilter.realEstate,
     icon: <MdOutlineLightMode />,
   },

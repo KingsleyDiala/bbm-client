@@ -1,0 +1,233 @@
+import { useTranslation } from 'react-i18next';
+import { 
+  DateFormatUtils,
+  NumberFormatUtils,
+  PluralizationUtils,
+  DynamicTranslationUtils,
+  TranslationValidationUtils,
+  type SupportedLocale 
+} from '@/utils/translation-helpers';
+
+// Common translations hook
+export const useCommonTranslation = () => {
+  const { t, i18n } = useTranslation('common');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const formatDate = (date: Date, format?: string) => {
+    return DateFormatUtils.formatDate(date, format, locale);
+  };
+
+  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
+    return NumberFormatUtils.formatNumber(number, locale, options);
+  };
+
+  const formatCurrency = (amount: number, currency = 'EUR') => {
+    return NumberFormatUtils.formatCurrency(amount, currency, locale);
+  };
+
+  return {
+    t,
+    formatDate,
+    formatNumber,
+    formatCurrency,
+    locale,
+    changeLanguage: i18n.changeLanguage,
+  };
+};
+
+// Navigation translations hook
+export const useNavigationTranslation = () => {
+  const { t, i18n } = useTranslation('navigation');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  return {
+    t,
+    locale,
+  };
+};
+
+// Forms translations hook
+export const useFormsTranslation = () => {
+  const { t, i18n } = useTranslation('forms');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const formatDate = (date: Date, format?: string) => {
+    return DateFormatUtils.formatDate(date, format, locale);
+  };
+
+  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
+    return NumberFormatUtils.formatNumber(number, locale, options);
+  };
+
+  const formatCurrency = (amount: number, currency = 'EUR') => {
+    return NumberFormatUtils.formatCurrency(amount, currency, locale);
+  };
+
+  const pluralize = (key: string, count: number, formatNumber?: boolean) => {
+    return PluralizationUtils.formatPlural(t, key, count, locale, formatNumber);
+  };
+
+  const interpolate = (template: string, variables: Record<string, string | number>) => {
+    return DynamicTranslationUtils.interpolate(template, variables, locale);
+  };
+
+  const hasTranslation = (key: string) => {
+    return TranslationValidationUtils.hasTranslation(t, key);
+  };
+
+  return {
+    t,
+    formatDate,
+    formatNumber,
+    formatCurrency,
+    pluralize,
+    interpolate,
+    hasTranslation,
+    locale,
+  };
+};
+
+// Error translations hook
+export const useErrorTranslation = () => {
+  const { t, i18n } = useTranslation('errors');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const hasTranslation = (key: string) => {
+    return TranslationValidationUtils.hasTranslation(t, key);
+  };
+
+  const getTranslationFallback = (keys: string[], defaultValue?: string) => {
+    return TranslationValidationUtils.getTranslationFallback(t, keys, defaultValue);
+  };
+
+  return {
+    t,
+    hasTranslation,
+    getTranslationFallback,
+    locale,
+  };
+};
+
+// Auth translations hook
+export const useAuthTranslation = () => {
+  const { t, i18n } = useTranslation('auth');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  return {
+    t,
+    locale,
+  };
+};
+
+// Dashboard translations hook
+export const useDashboardTranslation = () => {
+  const { t, i18n } = useTranslation('dashboard');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  return {
+    t,
+    locale,
+  };
+};
+
+// Specialized hooks for utilities
+export const usePluralization = () => {
+  const { t, i18n } = useTranslation('forms');
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const pluralize = (key: string, count: number, formatNumber?: boolean) => {
+    return PluralizationUtils.formatPlural(t, key, count, locale, formatNumber);
+  };
+
+  const getPluralKey = (baseKey: string, count: number) => {
+    return PluralizationUtils.getPluralKey(baseKey, count, locale);
+  };
+
+  return { pluralize, getPluralKey };
+};
+
+export const useDynamicTranslation = () => {
+  const { t } = useTranslation('common');
+  const { i18n } = useTranslation();
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const interpolate = (template: string, variables: Record<string, string | number>) => {
+    return DynamicTranslationUtils.interpolate(template, variables, locale);
+  };
+
+  const buildTranslationKey = (...parts: (string | number | undefined)[]) => {
+    return DynamicTranslationUtils.buildTranslationKey(...parts);
+  };
+
+  const getNestedTranslation = (keyPath: string[], fallback?: string) => {
+    return DynamicTranslationUtils.getNestedTranslation(t, keyPath, fallback);
+  };
+
+  return {
+    interpolate,
+    buildTranslationKey,
+    getNestedTranslation,
+    locale,
+  };
+};
+
+export const useLocaleFormatting = () => {
+  const { i18n } = useTranslation();
+  const locale = (i18n.language || 'de') as SupportedLocale;
+
+  const formatDate = (date: Date, format?: string) => {
+    return DateFormatUtils.formatDate(date, format, locale);
+  };
+
+  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
+    return NumberFormatUtils.formatNumber(number, locale, options);
+  };
+
+  const formatCurrency = (amount: number, currency = 'EUR') => {
+    return NumberFormatUtils.formatCurrency(amount, currency, locale);
+  };
+
+  const formatPercentage = (value: number, minimumFractionDigits?: number, maximumFractionDigits?: number) => {
+    return NumberFormatUtils.formatPercentage(value, locale, minimumFractionDigits, maximumFractionDigits);
+  };
+
+  return {
+    formatDate,
+    formatNumber,
+    formatCurrency,
+    formatPercentage,
+    locale,
+  };
+};
+
+export const useTranslationValidation = () => {
+  const { t: tCommon } = useTranslation('common');
+  const { t: tErrors } = useTranslation('errors');
+  const { i18n } = useTranslation();
+  
+  // Get stored locale from localStorage if available
+  const storedLocale = typeof window !== 'undefined' ? localStorage.getItem('i18nextLng') : null;
+  const locale = (i18n.language || storedLocale || 'de') as SupportedLocale;
+
+  const hasTranslation = (key: string, namespace?: string) => {
+    const tFunc = namespace === 'errors' ? tErrors : tCommon;
+    return TranslationValidationUtils.hasTranslation(tFunc, key);
+  };
+
+  const validateTranslations = (keys: string[], namespace?: string) => {
+    const tFunc = namespace === 'errors' ? tErrors : tCommon;
+    return TranslationValidationUtils.validateTranslations(tFunc, keys);
+  };
+
+  const getTranslationFallback = (keys: string[], defaultValue?: string, namespace?: string) => {
+    const tFunc = namespace === 'errors' ? tErrors : tCommon;
+    return TranslationValidationUtils.getTranslationFallback(tFunc, keys, defaultValue);
+  };
+
+  return {
+    hasTranslation,
+    validateTranslations,
+    getTranslationFallback,
+    locale,
+  };
+};

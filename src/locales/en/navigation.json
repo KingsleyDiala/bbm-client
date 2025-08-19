@@ -2,12 +2,39 @@
   "dashboard": "Dashboard",
   "home": "Home",
   "navigation": "Navigation",
-  "menuLabel": "Menu",
+  
+  "breadcrumbs": {
+    "home": "Home",
+    "dashboard": "Dashboard", 
+    "account": "Account",
+    "settings": "Settings",
+    "profile": "Profile",
+    "profileSettings": "Profile Settings",
+    "personalInformation": "Personal Information",
+    "password": "Password",
+    "notification": "Notifications",
+    "billing": "Billing",
+    "team": "Team",
+    "integration": "Integration",
+    "users": "Users",
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "fahrschueler": "Students",
+    "fahrlehrer": "Instructors",
+    "shipmentList": "Shipment List",
+    "eventCalendar": "Event Calendar"
+  },
+  
+  "buttons": {
+    "createShipment": "Create Shipment",
+    "createEvent": "Create Event", 
+    "addCategory": "Add Category"
+  },"menuLabel": "Menu",
   "sidebar": "Sidebar",
   "header": "Header",
   "footer": "Footer",
   "breadcrumb": "Breadcrumb",
-  "tabs": "Tabs",
+  "tabsLabel": "Tabs",
   "dropdown": "Dropdown",
   "modal": "Modal",
   "notifications": "Notifications",
@@ -16,12 +43,15 @@
   "mainNavigation": "Main Navigation",
   "subNavigation": "Sub Navigation",
   
-  "sections": {
+  "sectionLabels": {
     "overview": "Overview",
     "appsKit": "Apps Kit",
     "searchFilter": "Search & Filter",
     "account": "Account",
-    "settings": "Settings"
+    "settings": "Settings",
+    "masterData": "Master Data",
+    "reports": "Reports",
+    "analytics": "Analytics"
   },
   
   "menu": {
@@ -58,5 +88,67 @@
     "view": "View",
     "export": "Export",
     "import": "Import"
+  },
+  
+  "pageHeaders": {
+    "dashboard": "Dashboard",
+    "analytics": "Analytics",
+    "fileManager": "File Manager",
+    "welcome": "Welcome",
+    "comingSoon": "Coming Soon",
+    "maintenance": "Maintenance",
+    "accessDenied": "Access Denied",
+    "pageNotFound": "Page Not Found",
+    "serverError": "Server Error",
+    "expiredToken": "Expired Token",
+    "createNew": "Create New",
+    "editItem": "Edit Item",
+    "viewDetails": "View Details",
+    "addNew": "Add New",
+    "allShipments": "All Shipments",
+    "eventCalendar": "Event Calendar",
+    "niederlassungen": "Branches",
+    "klassen": "Classes",
+    "zahlungsarten": "Payment Methods",
+    "vertragsarten": "Contract Types",
+    "allgemein": "General",
+    "klassenKategorien": "Class Categories",
+    "fahrzeuge": "Vehicles",
+    "fahrschueler": "Students",
+    "fahrlehrer": "Instructors"
+  },
+  
+  "tabs": {
+    "overview": "Overview",
+    "details": "Details",
+    "settings": "Settings",
+    "history": "History",
+    "activity": "Activity",
+    "permissions": "Permissions",
+    "configuration": "Configuration",
+    "general": "General",
+    "advanced": "Advanced",
+    "security": "Security"
+  },
+  
+  "modals": {
+    "createNew": "Create New",
+    "editItem": "Edit Item",
+    "confirmDelete": "Confirm Delete",
+    "settings": "Settings",
+    "filters": "Filters",
+    "export": "Export",
+    "import": "Import",
+    "upload": "Upload",
+    "preview": "Preview"
+  },
+  
+  "drawers": {
+    "navigation": "Navigation",
+    "settings": "Settings",
+    "filters": "Filters",
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "help": "Help"
   }
 }
