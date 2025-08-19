@@ -12,7 +12,7 @@ import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
 import { PiCheck } from 'react-icons/pi';
 import { EmptyBoxIcon } from 'rizzui';
-import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 dayjs.extend(relativeTime);
 

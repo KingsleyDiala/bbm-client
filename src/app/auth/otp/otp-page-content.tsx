@@ -3,7 +3,7 @@
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import { Text } from '@/components/ui/text';
 import OtpForm from './otp-form';
-import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
 export default function OtpPageContent() {
   const { t } = useAuthTranslation();

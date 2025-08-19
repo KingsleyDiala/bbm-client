@@ -125,11 +125,39 @@
     },
     "errors": {
       "deleteError": "Error deleting",
+      "deleteFailed": "Error while deleting",
       "archiveError": "Error archiving",
+      "archiveFailed": "Error while archiving",
       "restoreError": "Error restoring",
+      "restoreFailed": "Error while restoring",
       "saveError": "Error saving data",
+      "updateFailed": "Error while updating",
+      "createFailed": "Error while creating",
+      "saveFailed": "Error while saving",
       "loadError": "Error loading data",
       "generalError": "An error occurred"
+    }
+  },
+
+  "table": {
+    "selected": "selected",
+    "deleteWarning": "This action cannot be undone. Please proceed with caution.",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "archive": "Archive",
+      "restore": "Restore",
+      "view": "View",
+      "duplicate": "Duplicate",
+      "export": "Export"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
     }
   }
 }

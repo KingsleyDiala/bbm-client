@@ -7,7 +7,7 @@ import SubscriptionForm from '@/app/shared/subscription-form';
 import { PiPlusBold } from 'react-icons/pi';
 import ComingSoonImg from '@public/coming-soon.png';
 import ComingSoonTwoImg from '@public/coming-soon-2.png';
-import { usePagesTranslation } from '@/hooks/use-enhanced-translation';
+import { usePagesTranslation } from '@/hooks/use-translation';
 
 export default function ComingSoonPage() {
   const { t } = usePagesTranslation();

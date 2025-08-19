@@ -17,6 +17,7 @@ import { useMutation } from 'react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/lesson-list/filter-element'),
@@ -48,6 +49,7 @@ interface LessonTableProps {
   isLoading?: boolean;
 }
 export default function LessonTable(props: LessonTableProps) {
+  const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
   const { openModal, closeModal } = useModal();
   const store = useTrainingCourseStore();
@@ -144,9 +146,9 @@ export default function LessonTable(props: LessonTableProps) {
         store.updateCourse(course.data);
         // close prompt
         closeModal();
-        toast.success('Gelöscht');
+        toast.success(t('toast.success.deleted'));
       } catch (error) {
-        toast.error('Fehler beim Löschen');
+        toast.error(t('toast.errors.deleteFailed'));
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -176,7 +178,7 @@ export default function LessonTable(props: LessonTableProps) {
                 }),
             }}
             cancelButton={{
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
               onClick: () => closeModal(),
             }}
           />
@@ -204,9 +206,9 @@ export default function LessonTable(props: LessonTableProps) {
       // Close dialog modal
       closeModal();
 
-      toast.success('Erfolgreich archiviert');
+      toast.success(t('toast.success.archived'));
     } catch (error) {
-      toast.error('Fehler beim Archivieren');
+      toast.error(t('toast.errors.archiveFailed'));
     }
   };
 
@@ -232,7 +234,7 @@ export default function LessonTable(props: LessonTableProps) {
                 }),
             }}
             cancelButton={{
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
               onClick: () => closeModal(),
             }}
           />
@@ -257,9 +259,9 @@ export default function LessonTable(props: LessonTableProps) {
 
         // Close dialog modal
         closeModal();
-        toast.success('Erfolgreich wiederhergestellt');
+        toast.success(t('toast.success.restored'));
       } catch (error) {
-        toast.error('Fehler beim Wiederherstellen');
+        toast.error(t('toast.errors.restoreFailed'));
       }
     },
     []
@@ -287,7 +289,7 @@ export default function LessonTable(props: LessonTableProps) {
                 }),
             }}
             cancelButton={{
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
               onClick: () => closeModal(),
             }}
           />
@@ -312,9 +314,9 @@ export default function LessonTable(props: LessonTableProps) {
 
         // Close dialog modal
         closeModal();
-        toast.success('Erfolgreich aktualisiert');
+        toast.success(t('toast.success.updated'));
       } catch (error) {
-        toast.error('Fehler beim Aktualisieren');
+        toast.error(t('toast.errors.updateFailed'));
       }
     },
     []
@@ -342,7 +344,7 @@ export default function LessonTable(props: LessonTableProps) {
                 }),
             }}
             cancelButton={{
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
               onClick: () => closeModal(),
             }}
           />

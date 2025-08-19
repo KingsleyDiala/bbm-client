@@ -16,7 +16,10 @@ import { IoTrashOutline } from 'react-icons/io5';
 import { LuPencil } from 'react-icons/lu';
 import { PiCopySimpleLight } from 'react-icons/pi';
 
-type Columns = {
+import { type CommonKeys } from '@/types/i18n';
+
+interface Columns {
+  data: TCreditTransaction[];
   sortConfig?: any;
   onDeleteItem: (transaction_id: string, student_id: string) => void;
   onHeaderCellClick: (value: string) => void;
@@ -24,8 +27,8 @@ type Columns = {
   onCopy: (id: string) => void;
   onEdit: (data: TCreditTransaction) => void;
   onInvoicePdfView: (id: TCreditTransaction) => void;
-  t: (key: string) => string;
-};
+  t: (key: CommonKeys, options?: any) => string;
+}
 
 function getPaymentType(type: CreditTransactionType): string {
   switch (type) {

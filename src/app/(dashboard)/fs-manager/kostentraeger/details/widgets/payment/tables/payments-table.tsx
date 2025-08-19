@@ -195,6 +195,7 @@ export default function PaymentTable({
   const columns = React.useMemo(
     () =>
       getColumns({
+        data: tableData,
         sortConfig,
         onHeaderCellClick,
         onDeleteItem: deletePrompt,

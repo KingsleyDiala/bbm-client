@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Title, Text } from '@/components/ui/text';
 import SubscriptionForm from '@/app/shared/subscription-form';
 import MaintananceImg from '@public/maintanance.png';
-import { usePagesTranslation } from '@/hooks/use-enhanced-translation';
+import { usePagesTranslation } from '@/hooks/use-translation';
 
 export default function MaintenancePage() {
   const { t } = usePagesTranslation();

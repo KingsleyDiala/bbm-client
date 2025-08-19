@@ -8,7 +8,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import CreateCategory from '@/app/shared/ecommerce/category/create-category';
 import { PiPlusBold, PiXBold } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 function CreateCategoryModalView() {
   const { closeModal } = useModal();

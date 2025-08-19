@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from '../ui/button';
 import { cn } from '@/lib/utils';
-import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface AsyncButton {
   isLoading?: boolean;

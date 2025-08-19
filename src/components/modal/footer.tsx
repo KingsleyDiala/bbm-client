@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
-import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface FooterProps {
   // Array of button elements to be rendered in the footer

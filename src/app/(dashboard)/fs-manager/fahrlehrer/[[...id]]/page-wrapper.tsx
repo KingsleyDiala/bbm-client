@@ -2,7 +2,7 @@
 
 import { invoiceData } from '@/data/invoice-data';
 import dynamic from 'next/dynamic';
-import { useNavigationTranslation } from '@/hooks/use-enhanced-translation';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy UI components for performance
 const TableLayout = dynamic(() => import('../table-layout'), { ssr: false });

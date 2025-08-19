@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { PiHouseLineBold } from 'react-icons/pi';
 import NotFoundImg from '@public/not-found.png';
 import Logo from '@/components/logo';
-import { usePagesTranslation } from '@/hooks/use-enhanced-translation';
+import { usePagesTranslation } from '@/hooks/use-translation';
 
 export default function NotFound() {
   const { t } = usePagesTranslation();

@@ -15,7 +15,7 @@ import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { TUser } from '@/data/api/helper/user';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCommonTranslation } from '@/hooks/use-enhanced-translation';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 function useTranslatedMenuItems() {
   const { t } = useCommonTranslation();

@@ -13,7 +13,7 @@ import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
 import { useSearchParams } from 'next/navigation';
 import cn from '@/utils/class-names';
-import { useAuthTranslation } from '@/hooks/use-enhanced-translation';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
 const initialValues: LoginSchema = {
   email: '',

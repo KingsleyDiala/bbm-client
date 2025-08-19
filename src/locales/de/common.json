@@ -126,11 +126,39 @@
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
+      "deleteFailed": "Fehler beim Löschen",
       "archiveError": "Fehler beim Archivieren",
+      "archiveFailed": "Fehler beim Archivieren",
       "restoreError": "Fehler beim Wiederherstellen",
+      "restoreFailed": "Fehler beim Wiederherstellen",
       "saveError": "Fehler bei der Datenspeicherung",
+      "updateFailed": "Fehler beim Aktualisieren",
+      "createFailed": "Fehler beim Erstellen",
+      "saveFailed": "Fehler beim Speichern",
       "loadError": "Fehler beim Laden der Daten",
       "generalError": "Ein Fehler ist aufgetreten"
+    }
+  },
+
+  "table": {
+    "selected": "ausgewählt",
+    "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Bitte mit Vorsicht vorgehen.",
+    "actions": {
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "archive": "Archivieren",
+      "restore": "Wiederherstellen",
+      "view": "Anzeigen",
+      "duplicate": "Duplizieren",
+      "export": "Exportieren"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "archived": "Archiviert",
+      "pending": "Ausstehend",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt"
     }
   }
 }

@@ -25,6 +25,7 @@ import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/fahrlehrer/
 import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -112,6 +113,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   instructors,
   ...props
 }) => {
+  const { t } = useCommonTranslation();
   const store = useInstructorStore();
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
@@ -218,21 +220,24 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     },
   });
 
-  const onArchiveItem = useCallback(async (id: string) => {
-    try {
-      const response = await instructorApi.update(id, {
-        archived_at: new Date().toISOString() as unknown as Date,
-        status: 'Archiviert',
-      });
-      store.updateInstructor(response.data);
-      // Filter out the archived instructor from the list
-      tableData.filter((instructor) => instructor.id !== id);
-      closeModal();
-      toast.success('Lehrer erfolgreich archiviert');
-    } catch (error) {
-      toast.error('Fehler beim Archivieren des Schülers');
-    }
-  }, []);
+  const onArchiveItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await instructorApi.update(id, {
+          archived_at: new Date().toISOString() as unknown as Date,
+          status: 'Archiviert',
+        });
+        store.updateInstructor(response.data);
+        // Filter out the archived instructor from the list
+        tableData.filter((instructor) => instructor.id !== id);
+        closeModal();
+        toast.success(t('toast.success.archived'));
+      } catch (error) {
+        toast.error(t('toast.errors.archiveFailed'));
+      }
+    },
+    [t, closeModal, store]
+  );
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
@@ -244,9 +249,9 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       // Remove the instructor from the list
       tableData.filter((instructor) => instructor.id !== id);
       closeModal();
-      toast.success('Fahrlehrer erfolgreich wiederhergestellt');
+      toast.success(t('toast.success.restored'));
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Fahrlehrers');
+      toast.error(t('toast.errors.restoreFailed'));
     }
   }, []);
 
@@ -258,7 +263,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       closeModal();
       toast.success('gelöscht');
     } catch (error) {
-      toast.error('Fehler bei der Löschung');
+      toast.error(t('toast.errors.deleteFailed'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -279,8 +284,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({
           header: <></>,
           footer: (
             <ActionConfirmationFooter
-              acceptTitle="Archivieren"
-              rejectTitle="Abbrechen"
+              acceptTitle={t('table.actions.archive')}
+              rejectTitle={t('dialogs.buttons.cancel')}
               onAccept={() => onArchiveItem(id)}
               onReject={() => closeModal()}
               color="warning"
@@ -295,8 +300,11 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal(
         <ActionConfirmationBody
-          heading="Fahrlehrer wiederherstellen"
-          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?\nDer Fahrlehrer mit der ID ${id} wird wiederhergestellt.`}
+          heading={t('table.actions.restore')}
+          description={`${t('dialogs.confirmations.continueAction')}\n${t(
+            'dialogs.confirmations.restoreWithId',
+            { id }
+          )}`}
           icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
           className="bg-warning-50 bg-opacity-50 p-5"
         />,
@@ -307,8 +315,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({
           header: <></>,
           footer: (
             <ActionConfirmationFooter
-              acceptTitle="Wiederherstellen"
-              rejectTitle="Abbrechen"
+              acceptTitle={t('table.actions.restore')}
+              rejectTitle={t('dialogs.buttons.cancel')}
               onAccept={() => onRestoreItem(id)}
               onReject={() => closeModal()}
               color="warning"
@@ -323,8 +331,11 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     if (id) {
       openModal(
         <ActionConfirmationBody
-          heading="Fahrlehrer löschen"
-          description={`Diese Aktion kann nicht rückgängig\ngemacht werden. Der Fahrlehrer mit der ID\n${id}\nwird dauerhaft gelöscht.`}
+          heading={t('dialogs.buttons.delete')}
+          description={`${t('dialogs.confirmations.actionCannotBeUndone')}\n${t(
+            'dialogs.confirmations.deletePermanentWithId',
+            { id }
+          )}`}
           className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
           icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
         />,
@@ -335,8 +346,8 @@ const InstructorsList: React.FC<IInstructorsList> = ({
           header: <></>,
           footer: (
             <ActionConfirmationFooter
-              acceptTitle="Löschen"
-              rejectTitle="Abbrechen"
+              acceptTitle={t('dialogs.buttons.delete')}
+              rejectTitle={t('dialogs.buttons.cancel')}
               onAccept={() => onDeleteItem(id)}
               onReject={() => closeModal()}
               color="danger"
