@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import { Title } from '@/components/ui/text';
 import CountdownTimer from './countdown-timer';
@@ -5,8 +7,11 @@ import SubscriptionForm from '@/app/shared/subscription-form';
 import { PiPlusBold } from 'react-icons/pi';
 import ComingSoonImg from '@public/coming-soon.png';
 import ComingSoonTwoImg from '@public/coming-soon-2.png';
+import { usePagesTranslation } from '@/hooks/use-translation';
 
 export default function ComingSoonPage() {
+  const { t } = usePagesTranslation();
+
   return (
     <div className="relative flex grow flex-col-reverse items-center justify-center gap-y-5 px-6 pt-10 lg:flex-row lg:pt-0 xl:px-10">
       <div className="z-10 mx-auto w-full max-w-[1536px] text-center lg:text-start">
@@ -14,19 +19,16 @@ export default function ComingSoonPage() {
           as="h1"
           className="mb-3 text-2xl font-bold text-gray-1000 md:mb-5 md:text-3xl md:leading-snug xl:text-4xl xl:leading-normal 2xl:text-5xl 2xl:leading-normal"
         >
-          Our website is developing. Keep{' '}
-          <br className="hidden sm:inline-block" /> patience, we are coming soon
+          {t('comingSoon.title')}
         </Title>
         <p className="mb-6 text-sm leading-loose text-gray-500 md:mb-8 xl:mb-10 xl:text-base xl:leading-loose">
-          We have been spending long hours in order to launch our new website.
-          Join our <br className="hidden sm:inline-block" /> mailing list or
-          follow us on Facebook for get latest update.
+          {t('comingSoon.subtitle')}
         </p>
         <div className="flex justify-center lg:justify-start">
           <CountdownTimer />
         </div>
         <p className="mb-4 mt-8 text-sm font-semibold leading-normal text-gray-800 md:mt-10 xl:mb-6 xl:mt-12 xl:text-base">
-          Don’t want to miss update? Subscribe now
+          {t('comingSoon.subscribeTitle')}
         </p>
         <SubscriptionForm />
       </div>

@@ -1,291 +1,468 @@
-import axios from 'axios';
+import axios, { AxiosInstance, AxiosResponse } from 'axios';
+import { Session } from 'next-auth';
+import { signOut } from 'next-auth/react';
 
-// Content types
-axios.defaults.headers.post['Content-Type'] = 'application/json';
-// Remove default Content-Type header
-delete axios.defaults.headers.post['Content-Type'];
-// Set content type for JSON requests
-axios.defaults.headers['Content-Type'] = 'application/json';
-axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL as string;
-axios.defaults.withCredentials = true;
-axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
-axios.defaults.headers.common['Access-Control-Allow-Methods'] =
-  'GET,PUT,POST,DELETE,PATCH,OPTIONS';
-axios.defaults.headers.common['Access-Control-Allow-Headers'] =
-  'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Client-User-Agent';
-axios.defaults.headers.common['Access-Control-Allow-Credentials'] = 'true';
+// Configure default axios settings for the new API
+const apiClient = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  withCredentials: true, // Important for HTTP-only cookies
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  },
+});
 
-// Confidential
-const AUTH_SESSION_KEY = process.env.NEXTAUTH_SECRET as string;
+// Custom error class for validation errors
+export class ValidationError extends Error {
+  constructor(public errors: Record<string, string[]>) {
+    super('Validation Error');
+    this.name = 'ValidationError';
+  }
+}
 
-// Sets the Authorization
-const setAuthorization = (token: string | null) => {
-  if (token) {
-    // Add token to cookie
-    axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
-    axios.defaults.headers.common['Accept'] = 'application/json';
-  } else delete axios.defaults.headers.common['Authorization'];
-};
+// Account-based API core class
+export class AccountApiCore {
+  private api: AxiosInstance;
 
-// Get user with session key
-export const getUserFromCookie = async () => {
-  const user =
-    typeof window != 'undefined' ? await fetch('/api/auth/session') : null;
-  return user ? (typeof user == 'object' ? user : JSON.parse(user)) : null;
-};
+  constructor() {
+    this.api = apiClient;
+    this.setupInterceptors();
+  }
 
-class ApiCore {
-  // Fetches data from given url
-  get = async (url: string, params: any) => {
-    let response;
-    if (params) {
-      var queryString = params
-        ? Object.keys(params)
-            .map((key) => key + '=' + params[key])
-            .join('&')
-        : '';
-      response = await axios.get(`${url}?${queryString}`, params);
-    } else response = await axios.get(`${url}`, params);
+  private setupInterceptors() {
+    // Request interceptor to handle authentication
+    this.api.interceptors.request.use(
+      async (config) => {
+        config.withCredentials = true;
+        if (typeof navigator !== 'undefined') {
+          config.headers['X-Client-User-Agent'] = navigator.userAgent;
+        }
+        config.headers['X-Device-ID'] = 'nextjs-client';
+        return config;
+      },
+      (error) => Promise.reject(error)
+    );
 
-    return response;
+    // Response interceptor to handle errors and authentication
+    this.api.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        const originalRequest = error.config;
+
+        // Handle 401 errors (unauthorized) - cookies might be expired
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          originalRequest._retry = true;
+
+          if (typeof window !== 'undefined') {
+            try {
+              // Force NextAuth to refresh the session/cookies
+              const response = await fetch('/api/auth/session', {
+                method: 'GET',
+                credentials: 'include',
+              });
+
+              if (response.ok) {
+                const session = (await response.json()) as Session;
+                // Check if the session is valid (no error)
+                if (session && !session.error) {
+                  console.log('🔄 Session/cookies refreshed successfully');
+                  // Retry the original request with refreshed cookies
+                  return this.api(originalRequest);
+                }
+              }
+
+              // If we reach here, refresh failed - redirect to login
+              console.log('🔄 Session refresh failed, redirecting to login');
+              await signOut({ callbackUrl: '/auth/sign-in' });
+            } catch (refreshError) {
+              console.error('❌ Authentication refresh failed:', refreshError);
+              await signOut({ callbackUrl: '/auth/sign-in' });
+            }
+          }
+        }
+
+        // Handle rate limiting
+        if (error.response?.status === 429) {
+          const retryAfter = error.response.headers['retry-after'] || 60;
+          throw new Error(
+            `Rate limited. Please wait ${retryAfter} seconds before trying again.`
+          );
+        }
+
+        // Handle validation errors
+        if (error.response?.status === 422) {
+          const validationErrors = error.response.data?.errors || {};
+          throw new ValidationError(validationErrors);
+        }
+
+        // Handle forbidden access
+        if (error.response?.status === 403) {
+          console.error('🚫 Access forbidden:', error.response.data);
+        }
+
+        // Handle server errors
+        if (error.response?.status >= 500) {
+          console.error('🔥 Server error:', error.response.data);
+        }
+
+        return Promise.reject(error);
+      }
+    );
+  }
+
+  // Token refresh is now handled server-side in API routes or getServerSideProps.
+  // See /api/auth/refresh-tokens.ts for the secure refresh implementation.
+
+  // Authentication endpoints
+  auth = {
+    register: async (
+      data: RegisterData
+    ): Promise<AxiosResponse<AuthResponse>> => {
+      return this.api.post('/accounts/register', data);
+    },
+
+    login: async (data: LoginData): Promise<AxiosResponse<AuthResponse>> => {
+      return this.api.post('/accounts/login', data);
+    },
+
+    logout: async (): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/logout');
+    },
+
+    logoutAll: async (): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/logout-all');
+    },
+
+    refreshToken: async (): Promise<AxiosResponse<TokenResponse>> => {
+      return this.api.post('/accounts/refresh-token');
+    },
+
+    profile: async (): Promise<AxiosResponse<AccountProfile>> => {
+      return this.api.get('/accounts/profile');
+    },
+
+    updateProfile: async (
+      data: Partial<AccountProfile>
+    ): Promise<AxiosResponse<AccountProfile>> => {
+      return this.api.put('/accounts/profile', data);
+    },
+
+    requestPasswordReset: async (
+      email: string
+    ): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/password-reset/request', { email });
+    },
+
+    confirmPasswordReset: async (
+      data: PasswordResetData
+    ): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/password-reset/confirm', data);
+    },
+
+    verifyEmail: async (token: string): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/verify-email', { token });
+    },
+
+    changePassword: async (
+      data: ChangePasswordData
+    ): Promise<AxiosResponse<void>> => {
+      return this.api.post('/accounts/change-password', data);
+    },
+
+    getSessions: async (): Promise<AxiosResponse<SessionInfo[]>> => {
+      return this.api.get('/accounts/sessions');
+    },
+
+    createEntityAccount: async (
+      data: EntityAccountData
+    ): Promise<AxiosResponse<AuthResponse>> => {
+      return this.api.post('/accounts/entity', data);
+    },
+
+    getEntityAccount: async (
+      type: EntityType,
+      id: string
+    ): Promise<AxiosResponse<AccountProfile>> => {
+      return this.api.get(`/accounts/entity/${type}/${id}`);
+    },
   };
 
-  // Fetches file from given url
-  getFile = async (url: string, params: any) => {
-    let response: any;
-    if (params) {
-      var queryString: string = Object.keys(params)
-        .map((key) => key + '=' + params[key])
-        .join('&');
+  // Admin endpoints
+  admin = {
+    getAccounts: async (
+      params?: PaginationParams
+    ): Promise<AxiosResponse<PaginatedResponse<AccountProfile>>> => {
+      return this.api.get('/accounts/admin/accounts', { params });
+    },
 
-      response = await axios.get(`${url}?${queryString}`, {
-        responseType: 'blob',
+    deleteAccounts: async (
+      accountIds: string[]
+    ): Promise<AxiosResponse<void>> => {
+      return this.api.delete('/accounts/admin/accounts', {
+        data: { account_ids: accountIds },
       });
-    } else response = await axios.get(`${url}`, { responseType: 'blob' });
-
-    return response;
+    },
   };
 
-  // Make multiple api requests
-  getMultiple = (urls: string, params: any) => {
-    const reqs: Promise<any>[] = [];
-    var queryString = Object.keys(params)
-      .map((key) => key + '=' + params[key])
-      .join('&');
-
-    for (const url of urls) {
-      return reqs.push(axios.get(`${url}?${queryString}`));
-    }
-
-    return axios.all(reqs);
+  // Generic CRUD operations
+  get = async <T = any>(
+    url: string,
+    params?: any
+  ): Promise<AxiosResponse<T>> => {
+    return this.api.get(url, { params });
   };
 
-  // Post given data to url (Create new resource)
-  create = async (url: string, data: any) => {
+  post = async <T = any>(
+    url: string,
+    data?: any
+  ): Promise<AxiosResponse<T>> => {
+    return this.handleFileUpload(url, data, 'POST');
+  };
+
+  put = async <T = any>(url: string, data?: any): Promise<AxiosResponse<T>> => {
+    return this.handleFileUpload(url, data, 'PUT');
+  };
+
+  patch = async <T = any>(
+    url: string,
+    data?: any
+  ): Promise<AxiosResponse<T>> => {
+    return this.handleFileUpload(url, data, 'PATCH');
+  };
+
+  delete = async <T = any>(
+    url: string,
+    data?: any
+  ): Promise<AxiosResponse<T>> => {
+    return this.api.delete(url, { data });
+  };
+
+  // File download with proper headers
+  downloadFile = async (
+    url: string,
+    params?: any
+  ): Promise<AxiosResponse<Blob>> => {
+    return this.api.get(url, {
+      params,
+      responseType: 'blob',
+      headers: {
+        Accept: 'application/octet-stream',
+      },
+    });
+  };
+
+  // Handle file uploads with FormData
+  private handleFileUpload = async <T = any>(
+    url: string,
+    data: any,
+    method: 'POST' | 'PUT' | 'PATCH'
+  ): Promise<AxiosResponse<T>> => {
     let payload = data;
-    let headers = { 'Content-Type': 'application/json' };
-    // If any value is a File, send only the file as FormData, rest as JSON in body
-    if (
-      data &&
-      typeof data === 'object' &&
-      Object.values(data).some((v) => v instanceof File)
-    ) {
-      // Separate file(s) and non-file fields
+    let headers: Record<string, string> = {};
+
+    // Check if data contains files
+    if (data && typeof data === 'object' && this.hasFiles(data)) {
       const formData = new FormData();
-      let hasFile = false;
       const jsonPayload: Record<string, any> = {};
+
+      // Separate files from other data
       for (const key in data) {
         if (data[key] instanceof File) {
           formData.append(key, data[key]);
-          hasFile = true;
         } else if (
           Array.isArray(data[key]) &&
           data[key].every((v: any) => v instanceof File)
         ) {
           data[key].forEach((file: File) => formData.append(key, file));
-          hasFile = true;
         } else if (data[key] !== undefined && data[key] !== null) {
           jsonPayload[key] = data[key];
         }
       }
-      if (hasFile) {
-        // Attach non-file fields directly to FormData (not as a 'payload' key)
-        for (const key in jsonPayload) {
-          formData.append(
-            key,
-            typeof jsonPayload[key] === 'object'
-              ? JSON.stringify(jsonPayload[key])
-              : jsonPayload[key]
-          );
-        }
-        payload = formData;
-        headers = {
-          ...axios.defaults.headers,
-          'Content-Type': 'multipart/form-data',
-        };
-      } else {
-        payload = jsonPayload;
+
+      // Add non-file fields to FormData
+      for (const key in jsonPayload) {
+        formData.append(
+          key,
+          typeof jsonPayload[key] === 'object'
+            ? JSON.stringify(jsonPayload[key])
+            : jsonPayload[key]
+        );
       }
+
+      payload = formData;
+      headers['Content-Type'] = 'multipart/form-data';
     }
-    const response = await axios.post(url, payload, { headers });
-    return response;
-  };
 
-  // Updates patch data (Partial Changes)
-  updatePatch = (url: string, data: any) => {
-    let payload = data;
-    let headers = { 'Content-Type': 'application/json' };
-    if (
-      data &&
-      typeof data === 'object' &&
-      Object.values(data).some((v) => v instanceof File)
-    ) {
-      payload = new FormData();
-      for (const key in data) {
-        if (data[key] instanceof File) {
-          payload.append(key, data[key]);
-        } else if (
-          Array.isArray(data[key]) &&
-          data[key].every((v: any) => v instanceof File)
-        ) {
-          data[key].forEach((file: File) => payload.append(key, file));
-        } else if (data[key] !== undefined && data[key] !== null) {
-          payload.append(key, data[key]);
-        }
-      }
-      headers = {
-        ...axios.defaults.headers,
-        'Content-Type': 'multipart/form-data',
-      };
-    }
-    return axios.patch(url, payload, { headers });
-  };
-
-  // Update Data (replace resource)
-  update = (url: string, data: any) => {
-    let payload = data;
-    let headers = { 'Content-Type': 'application/json' };
-    if (
-      data &&
-      typeof data === 'object' &&
-      Object.values(data).some((v) => v instanceof File)
-    ) {
-      // Separate file(s) and non-file fields
-      const formData = new FormData();
-      let hasFile = false;
-      const jsonPayload: Record<string, any> = {};
-      for (const key in data) {
-        if (data[key] instanceof File) {
-          formData.append(key, data[key]);
-          hasFile = true;
-        } else if (
-          Array.isArray(data[key]) &&
-          data[key].every((v: any) => v instanceof File)
-        ) {
-          data[key].forEach((file: File) => formData.append(key, file));
-          hasFile = true;
-        } else if (data[key] !== undefined && data[key] !== null) {
-          jsonPayload[key] = data[key];
-        }
-      }
-      if (hasFile) {
-        for (const key in jsonPayload) {
-          formData.append(
-            key,
-            typeof jsonPayload[key] === 'object'
-              ? JSON.stringify(jsonPayload[key])
-              : jsonPayload[key]
-          );
-        }
-        payload = formData;
-        headers = {
-          ...axios.defaults.headers,
-          'Content-Type': 'multipart/form-data',
-        };
-      } else {
-        payload = jsonPayload;
-      }
-    }
-    return axios.put(url, payload, { headers });
-  };
-
-  // Delete resource
-  delete = (url: string, data?: any) => {
-    return axios.delete(url, { data: data });
-  };
-
-  // Create new data with file
-  createWithFile = (url: string, data: File[]) => {
-    const formData = new FormData();
-
-    for (const file of data) {
-      formData.append('file', file);
-    }
-    const config: any = {
-      headers: {
-        ...axios.defaults.headers,
-        'content-type': 'multipart/form-data',
-      },
-    };
-    return axios.post(url, formData, config);
-  };
-
-  // Patch/Update data in given url
-  updateWithFile = (url: string, data: any) => {
-    const formData = new FormData();
-
-    for (const x in data) {
-      return formData.append(x, data[x]);
-    }
-    const config: any = {
-      headers: {
-        ...axios.defaults.headers,
-        'content-type': 'multipart/form-data',
-      },
-    };
-
-    return axios.patch(url, formData, config);
-  };
-
-  // Set Logged in user
-  setLoggedInUser = (session: string) => {
-    if (session && typeof window != 'undefined') {
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
-    } else {
-      typeof window != 'undefined' &&
-        sessionStorage.removeItem(AUTH_SESSION_KEY);
+    switch (method) {
+      case 'POST':
+        return this.api.post(url, payload, { headers });
+      case 'PUT':
+        return this.api.put(url, payload, { headers });
+      case 'PATCH':
+        return this.api.patch(url, payload, { headers });
+      default:
+        throw new Error(`Unsupported method: ${method}`);
     }
   };
 
-  // Get logged in user
-  getLoggedInUser = () => {
-    return getUserFromCookie();
+  private hasFiles = (data: any): boolean => {
+    if (!data || typeof data !== 'object') return false;
+
+    return Object.values(data).some(
+      (value) =>
+        value instanceof File ||
+        (Array.isArray(value) && value.every((v) => v instanceof File))
+    );
   };
 
-  // Helper to create FormData from data object
-  _createFormData = (data: any) => {
-    const formData = new FormData();
-    for (const key in data) {
-      if (data[key] instanceof File) {
-        formData.append(key, data[key]);
-      } else if (
-        Array.isArray(data[key]) &&
-        data[key].every((v: any) => v instanceof File)
-      ) {
-        data[key].forEach((file: File) => formData.append(key, file));
-      } else if (data[key] !== undefined && data[key] !== null) {
-        formData.append(key, data[key]);
-      }
+  // Debug method
+  debug() {
+    console.log('🔍 API Service Debug Info:');
+    console.log('Base URL:', this.api.defaults.baseURL);
+    console.log('With Credentials:', this.api.defaults.withCredentials);
+    console.log('Timeout:', this.api.defaults.timeout);
+    console.log('Auth Method: NextAuth token refresh via JWT callback');
+
+    if (typeof document !== 'undefined') {
+      console.log('Current Cookies:', document.cookie);
     }
-    return formData;
+  }
+}
+
+// Types for the new API
+export interface RegisterData {
+  email: string;
+  password: string;
+  entity_type: EntityType;
+  entity_id?: string;
+  first_name?: string;
+  last_name?: string;
+}
+
+export interface LoginData {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  data: {
+    account: AccountProfile;
+    entity?: any;
+    access_token?: string;
+    permissions: string[];
+  };
+  message: string;
+}
+
+export interface TokenResponse {
+  success: boolean;
+  data: {
+    access_token: string;
   };
 }
 
-// Check if token available in session
-const user: any = getUserFromCookie();
-if (user) {
-  const { refreshToken } = user;
-  if (refreshToken) setAuthorization(refreshToken);
+export interface PasswordResetData {
+  token: string;
+  new_password: string;
 }
 
-export { ApiCore, setAuthorization };
+export interface ChangePasswordData {
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
+}
+
+export interface EntityAccountData {
+  entity_type: EntityType;
+  entity_id: string;
+  email: string;
+  password?: string;
+}
+
+export interface AccountProfile {
+  id: string;
+  email: string;
+  entity_type: EntityType;
+  entity_id: string;
+  is_active: boolean;
+  email_verified: boolean;
+  email_verified_at?: string;
+  last_login_at?: string;
+  provider: string;
+  created_at: string;
+  updated_at: string;
+  roles: AccountRole[];
+  entity?: any; // The actual User/Student/Instructor data
+}
+
+export interface AccountRole {
+  role: {
+    id: string;
+    name: string;
+    german_name: string;
+    permissions: RolePermission[];
+  };
+}
+
+export interface RolePermission {
+  permission: {
+    id: string;
+    name: string;
+    german_name: string;
+    description: string;
+  };
+}
+
+export interface SessionInfo {
+  id: string;
+  device_id: string;
+  ip_address: string;
+  user_agent: string;
+  created_at: string;
+  expires_at: string;
+  device_info: {
+    device: string;
+    browser: string;
+    os: string;
+    city?: string;
+    country?: string;
+  };
+}
+
+export interface PaginationParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  sort_by?: string;
+  sort_order?: 'asc' | 'desc';
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    total_pages: number;
+    has_next_page: boolean;
+    has_prev_page: boolean;
+  };
+}
+
+export type EntityType = 'USER' | 'STUDENT' | 'INSTRUCTOR';
+
+// Health check endpoint
+export const checkApiHealth = async (): Promise<
+  AxiosResponse<{ status: string; timestamp: string }>
+> => {
+  return apiClient.get('/accounts/health');
+};
+
+// Export singleton instance
+export const accountApi = new AccountApiCore();
+
+// Legacy compatibility exports
+export const ApiCore = AccountApiCore;
+
+export default accountApi;

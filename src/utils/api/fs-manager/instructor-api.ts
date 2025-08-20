@@ -18,11 +18,14 @@ export const InstructorData = {
     return response;
   },
   create: async (data: any) => {
-    const response = await api.create(`${process.env.API_URL}/fahrschule/instructors`, data);
+    const response = await api.post(
+      `${process.env.API_URL}/fahrschule/instructors`,
+      data
+    );
     return response;
   },
   update: async (id: string, data: any) => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.API_URL}/fahrschule/instructors/${id}`,
       data
     );

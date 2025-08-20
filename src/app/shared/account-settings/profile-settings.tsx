@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import {
@@ -27,7 +28,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useSession } from 'next-auth/react';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import userApi from '@/data/api/general/user-api';
 import ApiError from '@/components/ui/api-error';
 import { NumberInput } from 'rizzui';
@@ -39,23 +40,32 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 
 export default function ProfileSettingsView() {
   const session = useSession();
+  const queryClient = useQueryClient();
+  const userId = session.data?.user.id;
 
-  const user: any = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    onSuccess: (data) => methods.reset(defaultValues(data.data)),
-    enabled: !!session.data?.user.id,
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    staleTime: Infinity,
-    cacheTime: Infinity,
-  });
-
+  // Initialize form methods first with empty/default values
   const methods = useForm<ProfileFormTypes>({
-    defaultValues: defaultValues(user.data?.data),
-    mode: 'onChange',
+    mode: 'all',
+    defaultValues: defaultValues(undefined),
   });
+
+  // Fetch user data
+  const user = useQuery({
+    queryKey: ['user', userId],
+    queryFn: () => userApi.getOne(userId ?? ''),
+    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    enabled: !!userId,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false, // Don't refetch if cached data is fresh
+    staleTime: 1000 * 60 * 5, // 5 minutes freshness
+  });
+
+  // Update form values when user data changes
+  React.useEffect(() => {
+    if (user.data?.data) {
+      methods.reset(defaultValues(user.data.data));
+    }
+  }, [user.data?.data, methods]);
 
   const onSubmit: SubmitHandler<ProfileFormTypes> = async (data) => {
     try {
@@ -67,6 +77,10 @@ export default function ProfileSettingsView() {
       );
 
       const response = await userApi.update(userId, comparedObj);
+
+      await queryClient.invalidateQueries(userId);
+
+      user.refetch();
 
       await session.update({
         user: {
@@ -83,7 +97,7 @@ export default function ProfileSettingsView() {
     }
   };
 
-  if (user.isLoading) {
+  if (user.isLoading || user.isRefetching) {
     return (
       <LoadingSpinner
         className="h-full w-full"
@@ -122,13 +136,14 @@ export default function ProfileSettingsView() {
 
         <div className="mx-auto mb-10 grid w-full max-w-screen-2xl gap-7 divide-y divide-dashed divide-gray-200 @2xl:gap-9 @3xl:gap-11">
           <FormGroup
-            title="Benutzername/E-Mail Adresse"
+            title="Login-E-Mail-Adresse"
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Input
               className="col-span-full"
+              readOnly
               prefix={<PiEnvelopeSimple className="h-6 w-6 text-gray-500" />}
-              placeholder="Email"
+              placeholder="E-Mail"
               prefixClassName="relative pe-2.5 before:w-[1px] before:h-[38px] before:absolute before:bg-gray-300 before:-top-[9px] before:right-0"
               {...methods.register('email')}
               error={methods.formState.errors.email?.message}
@@ -140,14 +155,23 @@ export default function ProfileSettingsView() {
             description="Dies wird in deinem Profil angezeigt."
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
-            <div className="col-span-2 flex flex-col items-center gap-4 @xl:flex-row">
-              <AvatarUpload
-                name="image"
-                setValue={methods.setValue}
-                getValues={methods.getValues}
-                error={methods.formState.errors?.image?.message}
-              />
-            </div>
+            <Controller
+              control={methods.control}
+              name="image"
+              render={({ field: { onChange, value } }) => (
+                <div className="col-span-2 flex flex-col items-center gap-4 @xl:flex-row">
+                  <AvatarUpload
+                    value={
+                      typeof value === 'string'
+                        ? value
+                        : value?.url ?? undefined
+                    }
+                    onChange={onChange}
+                    error={methods.formState.errors?.image?.message}
+                  />
+                </div>
+              )}
+            />
           </FormGroup>
 
           <FormGroup

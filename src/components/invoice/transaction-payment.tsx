@@ -1,4 +1,4 @@
-import { useInvoicePdf } from '@/hooks/api/use-invoice-pdf';
+import { useFileUrl } from '@/hooks/api/use-file-url';
 import ApiError from '../ui/api-error';
 import { LoadingSpinner } from '../ui/file-upload/upload-zone';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
@@ -25,13 +25,7 @@ const InvoicePdfModal: React.FC<{
   benefactor?: TBenefactor;
   student?: TStudent;
 }> = ({ id, ...props }) => {
-  const {
-    data: arrayBuffer,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useInvoicePdf(id);
+  const { data, isLoading, isError, error, refetch } = useFileUrl(id);
 
   if (isLoading) {
     return (
@@ -41,7 +35,7 @@ const InvoicePdfModal: React.FC<{
     );
   }
 
-  if (isError || !arrayBuffer) {
+  if (isError || !data?.url) {
     return (
       <>
         <ApiError
@@ -54,15 +48,12 @@ const InvoicePdfModal: React.FC<{
     );
   }
 
-  const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
-  const pdfUrl = URL.createObjectURL(blob);
-
   return (
     <div className="flex w-full flex-col items-center">
       <div className="flex w-full flex-col items-center">
         <h3 className="mb-4 text-lg font-semibold">Rechnung PDF Vorschau</h3>
         <iframe
-          src={pdfUrl}
+          src={data.url}
           title="Rechnung PDF"
           width="100%"
           height="1000px"

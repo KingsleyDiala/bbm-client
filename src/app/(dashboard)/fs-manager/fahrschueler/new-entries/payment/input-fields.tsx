@@ -45,39 +45,46 @@ export default function InputFields(props: {
   const paymentMethodsQuery = useQuery({
     queryKey: [QUERY_KEYS.PAYMENT_METHODS],
     queryFn: () => paymentMethodApi.getAll(),
-    onSuccess: (response) =>
-      paymentMethodStore.setPaymentMethods(response.data),
-    onError: () => toast.error('Fehler beim Laden von Daten.'),
+    onSuccess: (response) => {
+      paymentMethodStore.setPaymentMethods(response.data);
+    },
+    onError: () => toast.error('Fehler beim Laden von Zahlungsarten.'),
   });
 
   // Student options
   const studentOption = React.useMemo(() => {
-    const student = store.getStudent(studentId) as TStudent;
-    // Return all instructors as options
+    const student = store.getStudent(studentId) as TStudent | undefined;
     return student
-      ? [student]?.map((student) => ({
-          name: `${student.first_name} ${student.last_name}`,
-          label: `${student.first_name} ${student.last_name}`,
-          value: student.id,
-          id: student.id,
-          key: student.id,
-          avatar: student.image?.url ?? '',
-          email: student.email,
-        }))
+      ? [
+          {
+            name: `${student.first_name} ${student.last_name}`,
+            label: `${student.first_name} ${student.last_name}`,
+            value: student.id,
+            id: student.id,
+            key: student.id,
+            avatar: student.image?.url ?? '',
+            email: student.email,
+          },
+        ]
       : [];
-  }, [store.students, props.student]);
+  }, [store.students, studentId]);
 
   // Payment method options
   const paymentMethodOptions = React.useMemo(() => {
-    return paymentMethodStore.paymentMethods
-      .filter((x) => x.is_active)
-      .map((pm) => {
-        return {
+    if (
+      paymentMethodsQuery.data?.data &&
+      !paymentMethodsQuery.isLoading &&
+      !paymentMethodsQuery.isError
+    ) {
+      return paymentMethodsQuery.data.data
+        .filter((x: any) => x.is_active)
+        .map((pm: any) => ({
           name: pm.name,
           value: pm.id,
-        };
-      });
-  }, [props.student, paymentMethodStore]);
+        }));
+    }
+    return [];
+  }, [paymentMethodsQuery]);
 
   return (
     <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">

@@ -13,7 +13,6 @@ import {
   updateUserSchema,
 } from '@/utils/validators/create-user.schema';
 import { Title } from '@/components/ui/text';
-import { useCustomModal } from '../modal-views/use-custom-modal';
 import { NumberInput, Password } from 'rizzui';
 import { DatePicker } from '@/components/ui/datepicker';
 import { registerLocale } from 'react-datepicker';
@@ -28,9 +27,10 @@ import { TUser, UserStatus } from '@/data/api/helper/user';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { useQueryClient } from 'react-query';
-import { parseISO } from 'date-fns';
 import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
 import compareObjects from '@/utils/compare-objects';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
+import { parseDateValue, parseDateWithFallback } from '@/utils/form-helpers';
 registerLocale('de', de);
 
 const SelectDropdown = dynamic(
@@ -44,13 +44,11 @@ const SelectDropdown = dynamic(
 const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
 
 export default function CreateUser(props: { user?: TUser }) {
-  const { closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
 
   const defaultValues = {
-    active_since: props.user?.active_since
-      ? parseISO(props.user?.active_since)
-      : new Date(),
+    active_since: parseDateWithFallback(props.user?.active_since),
     first_name: props.user?.first_name ?? '',
     last_name: props.user?.last_name ?? '',
     middle_name: props.user?.middle_name ?? '',
@@ -60,7 +58,7 @@ export default function CreateUser(props: { user?: TUser }) {
     postcode: props.user?.postcode ?? '',
     city: props.user?.city ?? '',
     country: props.user?.country ?? '',
-    birthday: props.user?.birthday ? parseISO(props.user?.birthday) : undefined,
+    birthday: parseDateValue(props.user?.birthday),
     roles: undefined,
     temporary_password: props.user?.temporary_password,
     salutation: props.user?.salutation ?? '',

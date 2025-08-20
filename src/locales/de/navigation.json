@@ -1,0 +1,155 @@
+{
+  "dashboard": "Dashboard",
+  "home": "Startseite",
+  "navigation": "Navigation",
+  "menuLabel": "Menü",
+  "sidebar": "Seitenleiste",
+  "header": "Kopfzeile",
+  "footer": "Fußzeile",
+  "breadcrumb": "Brotkrümel",
+  "tabsLabel": "Registerkarten",
+  "dropdown": "Dropdown",
+  "modal": "Modal",
+  "notifications": "Benachrichtigungen",
+  "messages": "Nachrichten",
+  "userMenu": "Benutzermenü",
+  "mainNavigation": "Hauptnavigation",
+  "subNavigation": "Unternavigation",
+
+  "sectionLabels": {
+    "overview": "Übersicht",
+    "appsKit": "Apps Kit",
+    "searchFilter": "Suche & Filter",
+    "account": "Konto",
+    "settings": "Einstellungen",
+    "masterData": "Stammdaten",
+    "reports": "Berichte",
+    "analytics": "Analytics"
+  },
+
+  "pageHeaders": {
+    "dashboard": "Dashboard",
+    "analytics": "Analytics",
+    "fileManager": "Datei-Manager",
+    "welcome": "Willkommen",
+    "comingSoon": "Demnächst verfügbar",
+    "maintenance": "Wartung",
+    "accessDenied": "Zugriff verweigert",
+    "pageNotFound": "Seite nicht gefunden",
+    "serverError": "Serverfehler",
+    "expiredToken": "Abgelaufenes Token",
+    "createNew": "Neu erstellen",
+    "editItem": "Element bearbeiten",
+    "viewDetails": "Details anzeigen",
+    "addNew": "Neu hinzufügen",
+    "allShipments": "Alle Sendungen",
+    "eventCalendar": "Ereigniskalender",
+    "niederlassungen": "Niederlassungen",
+    "klassen": "Klassen",
+    "zahlungsarten": "Zahlungsarten",
+    "vertragsarten": "Vertragsarten",
+    "allgemein": "Allgemein",
+    "klassenKategorien": "Klassen-Kategorien",
+    "fahrzeuge": "Fahrzeuge",
+    "fahrschueler": "Fahrschüler",
+    "fahrlehrer": "Fahrlehrer"
+  },
+
+  "menu": {
+    "fahrschule": "Fahrschule",
+    "fsManager": "FS Manager",
+    "fileManager": "Datei-Manager",
+    "search": "Suche",
+    "accountSettings": "Kontoeinstellungen",
+    "rolesPermissions": "Rollen & Berechtigungen",
+    "layout": "Layout",
+    "colors": "Farben",
+    "appearance": "Erscheinungsbild"
+  },
+
+  "fsManager": {
+    "fahrschueler": "Fahrschüler",
+    "fahrlehrer": "Fahrlehrer",
+    "fahrzeuge": "Fahrzeuge",
+    "kalender": "Kalender",
+    "kostentraeger": "Kostenträger",
+    "pruefungsplaner": "Prüfungsplaner",
+    "kursplanner": "Kursplanner",
+    "finSuite": "FinSuite",
+    "stammdaten": "Stammdaten"
+  },
+
+  "actions": {
+    "refresh": "Aktualisieren",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "create": "Erstellen",
+    "view": "Anzeigen",
+    "export": "Exportieren",
+    "import": "Importieren"
+  },
+
+  "breadcrumbs": {
+    "home": "Startseite",
+    "dashboard": "Dashboard",
+    "account": "Konto",
+    "settings": "Einstellungen",
+    "profile": "Profil",
+    "profileSettings": "Profileinstellungen",
+    "personalInformation": "Persönliche Informationen",
+    "password": "Passwort",
+    "notification": "Benachrichtigungen",
+    "billing": "Abrechnung",
+    "team": "Team",
+    "integration": "Integration",
+    "users": "Benutzer",
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "fahrschueler": "Fahrschüler",
+    "fahrlehrer": "Fahrlehrer",
+    "shipmentList": "Sendungsliste",
+    "eventCalendar": "Ereigniskalender"
+  },
+
+  "buttons": {
+    "createShipment": "Sendung erstellen",
+    "createEvent": "Ereignis erstellen",
+    "addCategory": "Kategorie hinzufügen"
+  },
+
+  "tabs": {
+    "overview": "Übersicht",
+    "details": "Details",
+    "settings": "Einstellungen",
+    "history": "Verlauf",
+    "activity": "Aktivität",
+    "permissions": "Berechtigungen",
+    "configuration": "Konfiguration",
+    "general": "Allgemein",
+    "advanced": "Erweitert",
+    "security": "Sicherheit"
+  },
+
+  "modals": {
+    "createNew": "Neu erstellen",
+    "editItem": "Element bearbeiten",
+    "confirmDelete": "Löschen bestätigen",
+    "settings": "Einstellungen",
+    "filters": "Filter",
+    "export": "Exportieren",
+    "import": "Importieren",
+    "upload": "Hochladen",
+    "preview": "Vorschau"
+  },
+
+  "drawers": {
+    "navigation": "Navigation",
+    "settings": "Einstellungen",
+    "filters": "Filter",
+    "notifications": "Benachrichtigungen",
+    "messages": "Nachrichten",
+    "help": "Hilfe"
+  }
+}

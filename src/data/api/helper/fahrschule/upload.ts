@@ -22,7 +22,7 @@ export const imageData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TFile[]>> => {
     return await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
       params
     );
   },
@@ -33,15 +33,15 @@ export const imageData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TFile>> => {
     return await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images/${id}`,
       params
     );
   },
 
   // Create a new image
   create: async (data: Partial<TFile>): Promise<AxiosResponse<TFile>> => {
-    return await api.create(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
+    return await api.post(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
       data
     );
   },
@@ -51,8 +51,8 @@ export const imageData = {
     id: number,
     data: Partial<TFile>
   ): Promise<AxiosResponse<TFile>> => {
-    return await api.updatePatch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images/${id}`,
+    return await api.patch(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images/${id}`,
       data
     );
   },
@@ -64,7 +64,7 @@ export const imageData = {
 
     const payload = { [column]: ids };
     return await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/upload/images`,
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
       payload
     );
   },

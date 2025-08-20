@@ -1,0 +1,26 @@
+{
+  "notFound": {
+    "title": "Entschuldigung, die Seite wurde nicht gefunden",
+    "backToHome": "Zurück zur Startseite"
+  },
+  "comingSoon": {
+    "title": "Unsere Website wird entwickelt. Haben Sie Geduld, wir kommen bald",
+    "subtitle": "Wir haben lange Stunden verbracht, um unsere neue Website zu starten. Treten Sie unserer Mailingliste bei oder folgen Sie uns auf Facebook für das neueste Update.",
+    "subscribeTitle": "Möchten Sie kein Update verpassen? Jetzt abonnieren"
+  },
+  "maintenance": {
+    "title": "Unsere Website befindet sich im Aufbau. Bitte haben Sie Geduld, wir kommen bald",
+    "subtitle": "Wir haben lange Stunden verbracht, um unsere neue Website zu starten. Treten Sie unserer Mailingliste bei oder folgen Sie uns auf Facebook für das neueste Update.",
+    "subscribeTitle": "Möchten Sie kein Update verpassen? Jetzt abonnieren"
+  },
+  "accessDenied": {
+    "title": "Zugriff verweigert",
+    "subtitle": "Sie haben keine Berechtigung, auf diese Seite zuzugreifen.",
+    "backToHome": "Zurück zur Startseite"
+  },
+  "expiredToken": {
+    "title": "Token abgelaufen",
+    "subtitle": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "signIn": "Anmelden"
+  }
+}

@@ -1,42 +1,13 @@
-import TableLayout from '../../../tables/table-layout';
+import dynamic from 'next/dynamic';
 import { metaObject } from '@/config/site.config';
-import StudentsTable from '../student-table';
-import { setAuthorization } from '@/utils/api-core';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
-import StudentDetailView from '../details';
-import CreateEditStudentModal from '../create-edit';
 
 export const metadata = {
   ...metaObject('Daten der Schüler'),
 };
 
-const pageHeader = {
-  title: 'Fahrschüler',
-  breadcrumb: [
-    {
-      name: 'Apps',
-    },
-    {
-      name: 'FS Manager',
-    },
-    {
-      name: 'Fahrschüler',
-    },
-  ],
-};
+// Dynamically import the page wrapper
+const PageWrapper = dynamic(() => import('./page-wrapper'), { ssr: false });
 
-export default async function FahrschuelerPage() {
-  const session: any = await getServerSession(authOptions);
-
-  // Set Authorization header
-  setAuthorization(session?.user?.apiToken);
-
-  return (
-    <TableLayout title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
-      <StudentsTable />
-      <StudentDetailView />
-      <CreateEditStudentModal />
-    </TableLayout>
-  );
+export default function FahrschuelerPage() {
+  return <PageWrapper />;
 }

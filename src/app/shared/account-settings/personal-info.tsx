@@ -19,10 +19,9 @@ import {
   personalInfoFormSchema,
   PersonalInfoFormTypes,
 } from '@/utils/validators/personal-info.schema';
-import AvatarUpload from '@/components/ui/file-upload/avatar-upload';
 import { NumberInput } from 'rizzui';
 import { useSession } from 'next-auth/react';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import userApi from '@/data/api/general/user-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
@@ -54,23 +53,33 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 export default function PersonalInfoView() {
   const session = useSession();
   const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
+  const queryClient = useQueryClient();
+  const userId = session.data?.user.id;
 
-  const user: any = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    onSuccess: (data) => methods.reset(defaultValues(data.data)),
-    enabled: !!session.data?.user.id,
-    refetchOnWindowFocus: false,
-    staleTime: Infinity,
-    cacheTime: Infinity,
-  });
-
+  // Initialize form methods first with empty/default values
   const methods = useForm<PersonalInfoFormTypes>({
     resolver: zodResolver(personalInfoFormSchema),
-    defaultValues: user.data?.data ? defaultValues(user.data.data) : undefined,
+    defaultValues: defaultValues(undefined),
     mode: 'all',
   });
+
+  // Fetch user data
+  const user = useQuery({
+    queryKey: ['user', userId],
+    queryFn: () => userApi.getOne(userId ?? ''),
+    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    enabled: !!userId,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false, // Don't refetch if cached data is fresh
+    staleTime: 1000 * 60 * 5, // 5 minutes fresh
+  });
+
+  // Update form values when user data changes
+  React.useEffect(() => {
+    if (user.data?.data) {
+      methods.reset(defaultValues(user.data.data));
+    }
+  }, [user.data?.data, methods]);
 
   const onSubmit: SubmitHandler<PersonalInfoFormTypes> = async (data) => {
     try {
@@ -85,6 +94,9 @@ export default function PersonalInfoView() {
         user.data?.data.id as string,
         payload
       );
+
+      await queryClient.invalidateQueries(userId);
+      user.refetch();
 
       await session.update({
         user: {
@@ -107,7 +119,7 @@ export default function PersonalInfoView() {
     'value'
   );
 
-  if (user.isLoading) {
+  if (user.isLoading || user.isFetching || user.isRefetching) {
     return (
       <LoadingSpinner
         className={'h-full w-full'}
@@ -172,21 +184,6 @@ export default function PersonalInfoView() {
               error={methods.formState.errors.last_name?.message}
               className="flex-grow"
             />
-          </FormGroup>
-
-          <FormGroup
-            title="Dein Foto"
-            description="Dies wird in deinem Profil angezeigt."
-            className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-          >
-            <div className="flex flex-col gap-6 @container @3xl:col-span-2">
-              <AvatarUpload
-                name="image"
-                setValue={methods.setValue}
-                getValues={methods.getValues}
-                error={methods.formState.errors?.image?.message as string}
-              />
-            </div>
           </FormGroup>
 
           <FormGroup
@@ -358,7 +355,7 @@ export default function PersonalInfoView() {
         </div>
         <FormFooter
           isDisabled={
-            !Boolean(methods.formState.isDirty && methods.formState.isValid)
+            !Boolean(methods.formState.isValid && methods.formState.isDirty)
           }
           isLoading={methods.formState.isSubmitting}
           altBtnText="Abbrechen"

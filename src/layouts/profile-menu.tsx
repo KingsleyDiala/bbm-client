@@ -8,30 +8,37 @@ import cn from '@/utils/class-names';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import SignOut from '@/app/api/auth/[...nextauth]/sign-out';
+import SignOut from '@/components/sign-out';
 import { useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { TUser } from '@/data/api/helper/user';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
-const menuItems = [
-  {
-    name: 'Mein Profil',
-    href: routes.account.personalInformation,
-  },
-  {
-    name: 'Kontoeinstellungen',
-    href: routes.account.profileSettings,
-  },
-  {
-    name: 'Aktivitätsprotokoll',
-    href: '#',
-  },
-];
+function useTranslatedMenuItems() {
+  const { t } = useCommonTranslation();
+  
+  return [
+    {
+      name: t('myProfile'),
+      href: routes.account.personalInformation,
+    },
+    {
+      name: t('accountSettings'),
+      href: routes.account.profileSettings,
+    },
+    {
+      name: t('activityLog'),
+      href: '#',
+    },
+  ];
+}
 
 function DropdownMenu(props: { user?: TUser; isLoading: boolean }) {
+  const translatedMenuItems = useTranslatedMenuItems();
+  
   return (
     <div className="w-full text-left rtl:text-right">
       <div className="flex items-center border-b border-gray-300 px-6 pb-5 pt-6">
@@ -61,7 +68,7 @@ function DropdownMenu(props: { user?: TUser; isLoading: boolean }) {
         </div>
       </div>
       <div className="grid px-3.5 py-3.5 font-medium text-gray-700">
-        {menuItems.map((item) => (
+        {translatedMenuItems.map((item) => (
           <Link
             key={item.name}
             href={item.href}
@@ -88,17 +95,25 @@ export default function ProfileMenu({
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const session = useSession();
+  const { t } = useCommonTranslation();
+
+  const userId = session.data?.user.id;
 
   const user = useQuery({
-    queryKey: session.data?.user.id,
-    queryFn: () => userApi.getOne(session.data?.user.id ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
-    enabled: !!session.data?.user.id,
+    queryKey: [userId, 'user'],
+    queryFn: () => userApi.getOne(userId ?? ''),
+    onError: () => toast.error(t('userLoadError')),
+    enabled: !!userId,
   });
 
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
+
+  // Don't render the profile menu if user is not authenticated
+  if (session.status === 'unauthenticated') {
+    return null;
+  }
 
   return (
     <Popover
@@ -117,7 +132,7 @@ export default function ProfileMenu({
           buttonClassName
         )}
       >
-        {user.isLoading ? (
+        {user.isLoading || user.isRefetching ? (
           <Skeleton
             className={cn(
               '!h-9 w-9 rounded-full sm:!h-10 sm:w-10',

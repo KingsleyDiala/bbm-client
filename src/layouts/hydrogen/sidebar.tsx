@@ -8,7 +8,7 @@ import { Collapse } from '@/components/ui/collapse';
 import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
-import { menuItems } from './menu-items';
+import { useTranslatedMenuItems, MenuItem } from './translated-menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import { Modal } from '@/components/ui/modal';
 import SearchList from '@/components/search/search-list';
@@ -17,6 +17,7 @@ import BALogo from '@/components/logo';
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
+  const menuItems = useTranslatedMenuItems();
 
   return (
     <aside
@@ -42,9 +43,9 @@ export default function Sidebar({ className }: { className?: string }) {
           <SearchList onClose={() => setOpen(false)} />
         </Modal>
         <div className="mt-4 pb-3 3xl:mt-6">
-          {menuItems.map((item, index) => {
+          {menuItems.map((item: MenuItem, index: number) => {
             const isActive = pathname.startsWith(item?.href as string);
-            const pathnameExistInDropdowns: any = item?.dropdownItems?.filter(
+            const pathnameExistInDropdowns = item?.dropdownItems?.filter(
               (dropdownItem) => pathname.startsWith(dropdownItem.href)
             );
             const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
@@ -91,7 +92,7 @@ export default function Sidebar({ className }: { className?: string }) {
                           </div>
                         )}
                       >
-                        {item?.dropdownItems?.map((dropdownItem, index) => {
+                        {item?.dropdownItems?.map((dropdownItem, index: number) => {
                           const isChildActive = pathname.startsWith(
                             dropdownItem?.href
                           );

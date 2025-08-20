@@ -2,7 +2,7 @@ import dynamic from 'next/dynamic';
 import { Toaster } from 'react-hot-toast';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
-import AuthProvider from '@/app/api/auth/[...nextauth]/auth-provider';
+import AuthProvider from '@/providers/auth-provider';
 import GlobalDrawer from '@/app/shared/drawer-views/container';
 import GlobalModal from '@/app/shared/modal-views/container';
 import CustomGlobalModal from '@/app/shared/modal-views/container-custom';
@@ -10,8 +10,9 @@ import { ThemeProvider } from '@/app/shared/theme-provider';
 import { siteConfig } from '@/config/site.config';
 import { inter, lexendDeca } from '@/app/fonts';
 import cn from '@/utils/class-names';
-import { setAuthorization } from '@/utils/api-core';
 import AppProviders from './shared/app-providers';
+import LogoutNotificationManager from '@/components/LogoutNotificationManager';
+import I18nProvider from '@/components/providers/i18n-provider';
 import {
   ModalStackProvider,
   ModalStackContainer,
@@ -36,8 +37,6 @@ export default async function RootLayout({
 }) {
   const session: any = await getServerSession(authOptions);
 
-  // Set Authorization header
-  setAuthorization(session?.user?.apiToken);
   return (
     <html
       lang="en"
@@ -57,16 +56,19 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <AppProviders>
             <ThemeProvider>
-              <SonnerToaster richColors={true} />
-              <NextProgress />
-              <ModalStackProvider>
-                {children}
-                <ModalStackContainer />
-                <Toaster />
-                <GlobalDrawer />
-                <GlobalModal />
-                <CustomGlobalModal />
-              </ModalStackProvider>
+              <I18nProvider>
+                <SonnerToaster richColors={true} />
+                <NextProgress />
+                <ModalStackProvider>
+                  <LogoutNotificationManager />
+                  {children}
+                  <ModalStackContainer />
+                  <Toaster />
+                  <GlobalDrawer />
+                  <GlobalModal />
+                  <CustomGlobalModal />
+                </ModalStackProvider>
+              </I18nProvider>
             </ThemeProvider>
           </AppProviders>
         </AuthProvider>

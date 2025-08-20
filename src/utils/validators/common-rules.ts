@@ -18,34 +18,36 @@ export const validatePassword = z
   .string()
   .min(1, { message: messages.passwordRequired })
   .min(8, { message: messages.passwordLengthMin })
-  .regex(new RegExp('.*[A-Z].*'), {
-    message: messages.passwordOneUppercase,
-  })
-  .regex(new RegExp('.*[a-z].*'), {
-    message: messages.passwordOneLowercase,
-  })
-  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric });
+  .max(128, { message: messages.passwordLengthMax });
 
 export const validateNewPassword = z
   .string()
   .min(1, { message: messages.passwordRequired })
   .min(8, { message: messages.passwordLengthMin })
+  .max(128, { message: 'Passwort darf maximal 128 Zeichen lang sein' })
   .regex(new RegExp('.*[A-Z].*'), {
     message: messages.passwordOneUppercase,
   })
   .regex(new RegExp('.*[a-z].*'), {
     message: messages.passwordOneLowercase,
   })
-  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric });
+  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric })
+  .regex(new RegExp('.*[@$!%*?&].*'), {
+    message: 'Passwort muss mindestens ein Sonderzeichen (@$!%*?&) enthalten',
+  });
 
 export const validateConfirmPassword = z
   .string()
   .min(1, { message: messages.confirmPasswordRequired })
   .min(8, { message: messages.passwordLengthMin })
+  .max(128, { message: 'Passwort darf maximal 128 Zeichen lang sein' })
   .regex(new RegExp('.*[A-Z].*'), {
     message: messages.passwordOneUppercase,
   })
   .regex(new RegExp('.*[a-z].*'), {
     message: messages.passwordOneLowercase,
   })
-  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric });
+  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric })
+  .regex(new RegExp('.*[@$!%*?&].*'), {
+    message: 'Passwort muss mindestens ein Sonderzeichen (@$!%*?&) enthalten',
+  });

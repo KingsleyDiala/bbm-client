@@ -17,6 +17,7 @@ import { IoArchiveOutline } from 'react-icons/io5';
 import { BsTrash3 } from 'react-icons/bs';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { useQuery } from 'react-query';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -88,7 +89,10 @@ export default function StudentsTable() {
   return (
     <>
       {students && (
-        <StudentsList isLoading={apiRequest.isLoading} students={students} />
+        <StudentsList
+          isLoading={apiRequest.isLoading || apiRequest.isRefetching}
+          students={students}
+        />
       )}
     </>
   );
@@ -130,6 +134,7 @@ interface IStudentList {
 
 const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
+  const { t } = useCommonTranslation();
 
   const [pageSize, setPageSize] = useState<number>(15);
 
@@ -333,10 +338,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       store.updateStudent(response.data);
       // Filter out the archived student from the list
       tableData.filter((student) => student.id !== id);
-      toast.success('Schüler erfolgreich archiviert');
+      toast.success(t('toast.success.archived'));
       closeModal();
     } catch (error) {
-      toast.error('Fehler beim Archivieren des Schülers');
+      toast.error(t('toast.errors.archiveError'));
     }
   }, []);
 
@@ -349,10 +354,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       store.updateStudent(response.data);
       // Remove the student from the list
       tableData.filter((student) => student.id !== id);
-      toast.success('Schüler erfolgreich wiederhergestellt');
+      toast.success(t('toast.success.restored'));
       closeModal();
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Schülers');
+      toast.error(t('toast.errors.restoreError'));
     }
   }, []);
 
@@ -362,9 +367,9 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       store.removeStudent(id);
       handleDelete(id);
       closeModal();
-      toast.success('Schüler gelöscht');
+      toast.success(t('toast.success.deleted'));
     } catch (error) {
-      toast.error('Fehler beim Löschen des Schülers');
+      toast.error(t('toast.errors.deleteError'));
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -380,11 +385,9 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       if (id) {
         openModal(
           <ActionConfirmationBody
-            heading="Schüler archiveiern"
-            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-          Der Schüler mit der ID ${id} wird archiviert.`}
-            icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
-            className="bg-warning-50 bg-opacity-50 p-5"
+            heading={t('dialogs.titles.archive')}
+            description={t('dialogs.confirmations.archiveWithId', { id })}
+            icon={<IoArchiveOutline size={'70px'} className="text-info mt-3" />}
           />,
           {
             size: 'lg',
@@ -394,8 +397,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             header: <></>,
             footer: (
               <ActionConfirmationFooter
-                acceptTitle="Archivieren"
-                rejectTitle="Abbrechen"
+                acceptTitle={t('dialogs.buttons.archive')}
+                rejectTitle={t('dialogs.buttons.cancel')}
                 onAccept={() => onArchiveItem(id)}
                 onReject={() => closeModal()}
                 color="warning"
@@ -405,17 +408,15 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         );
       }
     },
-    [openModal, closeModal, onArchiveItem]
+    [t]
   );
-
   const handleConfirmRestore = useCallback(
     (id: string) => {
       if (id) {
         openModal(
           <ActionConfirmationBody
-            heading="Schüler wiederherstellen"
-            description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?
-          Der Schüler mit der ID ${id} wird wiederhergestellt.`}
+            heading={t('dialogs.titles.restore')}
+            description={t('dialogs.confirmations.restoreWithId', { id })}
             icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
             className="bg-warning-50 bg-opacity-50 p-5"
           />,
@@ -427,8 +428,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             header: <></>,
             footer: (
               <ActionConfirmationFooter
-                acceptTitle="Wiederherstellen"
-                rejectTitle="Abbrechen"
+                acceptTitle={t('dialogs.buttons.restore')}
+                rejectTitle={t('dialogs.buttons.cancel')}
                 onAccept={() => onRestoreItem(id)}
                 onReject={() => closeModal()}
                 color="warning"
@@ -438,7 +439,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         );
       }
     },
-    [openModal, closeModal, onRestoreItem]
+    [openModal, closeModal, onRestoreItem, t]
   );
 
   const handleConfirmDelete = useCallback(
@@ -446,11 +447,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       if (id) {
         openModal(
           <ActionConfirmationBody
-            heading="Schüler löschen"
-            description={`Diese Aktion kann nicht rückgängig
-          gemacht werden. Der Schüler mit der ID
-          ${id}
-          wird dauerhaft gelöscht.`}
+            heading={t('dialogs.titles.delete')}
+            description={t('dialogs.confirmations.deletePermanentWithId', {
+              id,
+            })}
             className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
             icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
           />,
@@ -462,8 +462,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             header: <></>,
             footer: (
               <ActionConfirmationFooter
-                acceptTitle="Löschen"
-                rejectTitle="Abbrechen"
+                acceptTitle={t('dialogs.buttons.delete')}
+                rejectTitle={t('dialogs.buttons.cancel')}
                 onAccept={() => onDeleteItem(id)}
                 onReject={() => closeModal()}
                 color="danger"
@@ -473,7 +473,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         );
       }
     },
-    [openModal, closeModal, onDeleteItem]
+    [openModal, closeModal, onDeleteItem, t]
   );
 
   const onViewStudent = useCallback(
@@ -504,7 +504,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       openModal(
         <NewStudentEntryView closeModal={closeModal} student={student} />,
         {
-          customSize: '700px',
+          size: '2xl',
+          noPadding: true,
         }
       );
     },

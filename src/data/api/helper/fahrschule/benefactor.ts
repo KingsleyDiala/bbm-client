@@ -23,14 +23,14 @@ export const benefactorApi = {
     return response;
   },
   create: async (data: any) => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors`,
       data
     );
     return response;
   },
   update: async (data: any, id: string) => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/benefactors/${id}`,
       data
     );

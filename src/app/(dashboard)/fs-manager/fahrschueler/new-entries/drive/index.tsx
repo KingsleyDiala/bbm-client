@@ -23,6 +23,7 @@ import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { isPast } from 'date-fns';
 import StudentDetailsView from '../../details/student-details-view';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
@@ -37,6 +38,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
   const { openModal, closeModal } = useModal();
   const modal = useCustomModal();
   const studentStore = useStudentStore();
+  const { t } = useCommonTranslation();
   const id = props.student?.id ?? params?.id?.[0];
 
   const student = useStudentStore().getStudent(id);
@@ -133,7 +135,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
                 variant: 'solid',
                 color: 'primary',
                 onClick: () => closeModal(),
-                label: 'Schließen',
+                label: t('dialogs.buttons.close'),
               }}
             />
           ),
@@ -153,7 +155,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
                 variant: 'solid',
                 color: 'primary',
                 onClick: () => closeModal(),
-                label: 'Schließen',
+                label: t('dialogs.buttons.close'),
               }}
             />
           ),
@@ -181,7 +183,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
           <div className="flex w-full items-center justify-end p-6 pb-0">
             <Button
               className="dark:text-primary-900"
-              title="Abbrechen"
+              title={t('dialogs.buttons.cancel')}
               variant="text"
               onClick={() =>
                 props.closeModal ? props.closeModal() : safeBack()
@@ -207,16 +209,16 @@ const DriveView: React.FC<ViewProps> = (props) => {
           {/* Footer */}
           <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6">
             <Button
-              title="Abbrechen"
+              title={t('dialogs.buttons.cancel')}
               variant="flat"
               onClick={() =>
                 props.closeModal ? props.closeModal() : safeBack()
               }
             >
-              Abbrechen
+              {t('dialogs.buttons.cancel')}
             </Button>
             <Button
-              title={'Buchen'}
+              title={t('dialogs.buttons.book')}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
               disabled={!methods.formState.isValid}
@@ -231,7 +233,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
                 } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
               )}
             >
-              Buchen
+              {t('dialogs.buttons.book')}
             </Button>
           </div>
         </div>

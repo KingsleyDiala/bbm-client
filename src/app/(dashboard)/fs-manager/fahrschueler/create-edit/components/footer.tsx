@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useFormContext } from 'react-hook-form';
 import { useSafeBack } from '@/hooks/use-safe-back';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface FooterProps {
   isLoading: boolean;
@@ -14,9 +15,9 @@ export default function StudentCreateFooter({
   ...props
 }: FooterProps) {
   const safeBack = useSafeBack();
-
+  const { t } = useCommonTranslation();
   const {
-    formState: { isSubmitting, isDirty, isValid },
+    formState: { isDirty, isValid, isSubmitting },
   } = useFormContext();
   const isDisabled = Boolean(isDirty && isValid);
   return (
@@ -26,7 +27,7 @@ export default function StudentCreateFooter({
           variant="flat"
           onClick={() => (props.onClose ? props.onClose() : safeBack())}
         >
-          Abbrechen
+          {t('cancel')}
         </Button>
         <Button
           color="primary"
@@ -34,7 +35,7 @@ export default function StudentCreateFooter({
           disabled={!isDisabled}
           type="submit"
         >
-          Speichern
+          {t('save')}
         </Button>
       </div>
     </div>

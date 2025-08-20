@@ -11,29 +11,12 @@ import { useLayout } from '@/hooks/use-layout';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { routes } from '@/config/routes';
-
-const menuItems = [
-  {
-    label: 'Niederlassungen',
-    value: routes.fsManager.stammdaten.branches.index,
-  },
-  {
-    label: 'Klassen',
-    value: routes.fsManager.stammdaten.classes.index,
-  },
-  {
-    label: 'Zahlungsarten',
-    value: routes.fsManager.stammdaten.paymentMethods.index,
-  },
-  {
-    label: 'TÜV Branches',
-    value: routes.fsManager.stammdaten.tuv.index,
-  },
-];
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export default function MasterPageNavigation() {
   const pathname = usePathname();
   const { layout } = useLayout();
+  const { t } = useNavigationTranslation();
   const {
     sliderEl,
     sliderPrevBtn,
@@ -42,6 +25,22 @@ export default function MasterPageNavigation() {
     scrollToTheLeft,
   } = useScrollableSlider();
   const { expandedLeft } = useBerylliumSidebars();
+
+  const menuItems = [
+    {
+      label: t('pageHeaders.niederlassungen'),
+      value: routes.fsManager.stammdaten.branches.index,
+    },
+    {
+      label: t('pageHeaders.klassen'),
+      value: routes.fsManager.stammdaten.classes.index,
+    },
+    {
+      label: t('pageHeaders.zahlungsarten'),
+      value: routes.fsManager.stammdaten.paymentMethods.index,
+    },
+  ];
+
   return (
     <div
       className={cn(

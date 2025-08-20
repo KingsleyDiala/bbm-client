@@ -8,20 +8,21 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import CreateCategory from '@/app/shared/ecommerce/category/create-category';
 import { PiPlusBold, PiXBold } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 function CreateCategoryModalView() {
   const { closeModal } = useModal();
   return (
     <div className="m-auto px-5 pb-8 pt-5 @lg:pt-6 @2xl:px-7">
       <div className="mb-7 flex items-center justify-between">
-        <Title as="h4" className="font-semibold">
-          Add Category
+        <Title as="h3" className="text-lg">
+          Add New Category
         </Title>
         <ActionIcon size="sm" variant="text" onClick={() => closeModal()}>
           <PiXBold className="h-auto w-5" />
         </ActionIcon>
       </div>
-      <CreateCategory isModalView={false} />
+      <CreateCategory />
     </div>
   );
 }
@@ -38,6 +39,8 @@ export default function CategoryPageHeader({
   className,
 }: PageHeaderTypes) {
   const { openModal } = useModal();
+  const { t } = useNavigationTranslation();
+
   return (
     <>
       <PageHeader title={title} breadcrumb={breadcrumb} className={className}>
@@ -52,7 +55,7 @@ export default function CategoryPageHeader({
           }
         >
           <PiPlusBold className="me-1 h-4 w-4" />
-          Add Category
+          {t('buttons.addCategory')}
         </Button>
       </PageHeader>
     </>

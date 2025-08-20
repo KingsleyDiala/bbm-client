@@ -199,9 +199,6 @@ const monthlyData = [
   },
 ];
 
-console.log('dailyData', dailyData);
-console.log('monthlyData', monthlyData);
-
 const bars = [
   { name: 'New Sales', value: 'newSales', color: '#2563eb' }, // cyan-600
   { name: 'Upgrades', value: 'upgrades', color: '#60a5fa' }, // cyan-500

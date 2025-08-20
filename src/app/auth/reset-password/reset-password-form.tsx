@@ -1,105 +1,238 @@
 'use client';
 
 import Link from 'next/link';
-import toast from 'react-hot-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { SubmitHandler } from 'react-hook-form';
+import { Password } from '@/components/ui/password';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { Form } from '@/components/ui/form';
-import { Text } from '@/components/ui/text';
 import { routes } from '@/config/routes';
-import { Password } from '@/components/ui/password';
-import { resetPasswordSchema, ResetPasswordSchema } from '@/utils/validators/reset-password.schema';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { setAuthorization, ApiCore } from '@/utils/api-core';
+import { authApiHelper } from '@/data/api/helper/auth';
+import toast from 'react-hot-toast';
+import { z } from 'zod';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
-import { useModal } from '@/app/shared/modal-views/use-modal';
-import dynamic from 'next/dynamic';
-const ModalView = dynamic(() => import('@/components/success-modal'), { ssr: false });
-
-const initialValues = {
-  password: '',
-  confirmPassword: '',
-};
-
-const api = new ApiCore();
-
-export default function ForgetPasswordForm() {
+export default function ResetPasswordForm() {
+  const { t } = useAuthTranslation();
   const isMedium = useMedia('(max-width: 1200px)', false);
-  const [reset, setReset] = useState({});
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
-  const params = useSearchParams();
-  const token = params.get('token');
-  const router = useRouter();
-  const { openModal } = useModal();
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [fieldError, setFieldError] = useState<any[]>([]);
+  const [token, setToken] = useState<string | null>(null);
+  const [tokenError, setTokenError] = useState<string | null>(null);
+
+  const resetPasswordSchema = z
+    .object({
+      password: z.string().min(8, t('pages.resetPassword.passwordMinLength')),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t('passwordsDoNotMatch'),
+      path: ['confirmPassword'],
+    });
+
+  type ResetPasswordSchema = z.infer<typeof resetPasswordSchema>;
+
+  const initialValues: ResetPasswordSchema = {
+    password: '',
+    confirmPassword: '',
+  };
+
+  useEffect(() => {
+    const resetToken = searchParams.get('token');
+    if (!resetToken) {
+      setTokenError(t('pages.resetPassword.noValidToken'));
+    } else {
+      setToken(resetToken);
+    }
+  }, [searchParams]);
 
   const onSubmit: SubmitHandler<ResetPasswordSchema> = async (data) => {
+    if (!token) {
+      toast.error(t('pages.resetPassword.noValidToken'));
+      return;
+    }
+
     setLoading(true);
-    // Set Header before making request to server
-    setAuthorization(token);
+    setFieldError([]);
+
     try {
-      await api.create('/auth/reset-password', { new_password: data.password });
-      toast.success(<Text>Password reset successfully</Text>);
-      setReset(initialValues);
-      setLoading(false);
-      // router.push(routes.auth.signIn);
-      openModal({ view: <ModalView message={`Password reset successfully`} buttonActon={() => router.push(routes.auth.signIn)} /> });
-    } catch (error: any) {
-      console.log(error);
-      toast.error(error.response?.data?.message || error.message);
+      const response = await authApiHelper.confirmPasswordReset(
+        token,
+        data.password
+      );
+
+      if (response.status === 200) {
+        setIsSuccess(true);
+        toast.success(t('pages.resetPassword.passwordResetSuccess'));
+      } else {
+        throw new Error(t('pages.resetPassword.passwordResetError'));
+      }
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: {
+          status?: number;
+          data?: { errors?: Record<string, string[]> };
+        };
+      };
+      console.error('Password reset error:', error);
+
+      let errorMessage = t('pages.resetPassword.errorOccurred');
+
+      if (axiosError.response?.status === 400) {
+        errorMessage = t('pages.resetPassword.invalidOrExpiredToken');
+        setTokenError(errorMessage);
+      } else if (axiosError.response?.status === 422) {
+        // Validation errors from backend
+        const validationErrors = axiosError.response.data?.errors || {};
+        const formErrors: Array<{
+          type: string;
+          name: string;
+          message: string;
+        }> = [];
+
+        Object.keys(validationErrors).forEach((field) => {
+          if (Array.isArray(validationErrors[field])) {
+            formErrors.push({
+              type: 'manual',
+              name: field === 'new_password' ? 'password' : field,
+              message: validationErrors[field][0],
+            });
+          }
+        });
+
+        if (formErrors.length > 0) {
+          setFieldError(formErrors);
+          errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
+        }
+      } else if (axiosError.response?.status === 429) {
+        errorMessage =
+          'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
+      } else if (error instanceof Error && error.message) {
+        errorMessage = error.message;
+      }
+
+      toast.error(errorMessage);
+    } finally {
       setLoading(false);
     }
   };
+
+  if (tokenError) {
+    return (
+      <div className="text-center">
+        <div className="mb-6 lg:mb-8">
+          <h2 className="mb-2 text-xl font-semibold text-red-600 lg:text-2xl">
+            {t('pages.resetPassword.invalidResetLinkTitle')}
+          </h2>
+          <p className="mb-4 text-gray-500">{tokenError}</p>
+        </div>
+        <div className="space-y-4">
+          <Link
+            href={routes.auth.forgotPassword}
+            className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
+          >
+            {t('pages.resetPassword.requestNewResetLink')}
+          </Link>
+          <Link
+            href={routes.auth.signIn}
+            className="inline-block font-medium text-gray-700 transition-colors hover:text-blue"
+          >
+            ← {t('pages.resetPassword.backToSignIn')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isSuccess) {
+    return (
+      <div className="text-center">
+        <div className="mb-6 lg:mb-8">
+          <h2 className="mb-2 text-xl font-semibold text-green-600 lg:text-2xl">
+            {t('pages.resetPassword.successTitle')}
+          </h2>
+          <p className="text-gray-500">
+            {t('pages.resetPassword.successMessage')}
+          </p>
+        </div>
+        <Link
+          href={routes.auth.signIn}
+          className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
+        >
+          {t('pages.resetPassword.backToSignIn')}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <>
       <Form<ResetPasswordSchema>
         validationSchema={resetPasswordSchema}
-        resetValues={reset}
         onSubmit={onSubmit}
+        fieldErrors={fieldError}
         useFormProps={{
           defaultValues: initialValues,
         }}
       >
         {({ register, formState: { errors } }) => (
-          <div className="space-y-6">
+          <div className="space-y-5 lg:space-y-6">
+            <div className="mb-6 lg:mb-8">
+              <h2 className="mb-2 text-xl font-semibold text-gray-900 lg:text-2xl">
+                {t('pages.resetPassword.title')}
+              </h2>
+              <p className="text-gray-500">
+                {t('pages.resetPassword.subtitle')}
+              </p>
+            </div>
+
             <Password
-              label="Password"
-              placeholder="Enter new password"
+              label={t('pages.resetPassword.newPassword')}
+              placeholder={t('pages.resetPassword.newPassword')}
               size={isMedium ? 'lg' : 'xl'}
               className="[&>label>span]:font-medium"
               {...register('password')}
               error={errors.password?.message}
+              autoComplete="new-password"
             />
+
             <Password
-              label="Repeat Password"
-              placeholder="Retype Password"
+              label={t('pages.resetPassword.confirmNewPassword')}
+              placeholder={t('pages.resetPassword.confirmNewPassword')}
               size={isMedium ? 'lg' : 'xl'}
               className="[&>label>span]:font-medium"
-              {...register(`confirmPassword`)}
+              {...register('confirmPassword')}
               error={errors.confirmPassword?.message}
+              autoComplete="new-password"
             />
+
             <Button
-              isLoading={loading}
               className="w-full"
               type="submit"
               size={isMedium ? 'lg' : 'xl'}
+              isLoading={loading}
+              disabled={loading}
             >
-              Reset Password
+              {loading
+                ? t('pages.resetPassword.resetting')
+                : t('pages.resetPassword.resetButton')}
             </Button>
           </div>
         )}
       </Form>
-      <Text className="mt-6 text-center text-[15px] leading-loose text-gray-500 md:mt-7 lg:mt-9 lg:text-base">
-        Don’t want to reset?{' '}
+
+      <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8 lg:text-base">
         <Link
           href={routes.auth.signIn}
-          className="font-semibold text-gray-700 transition-colors hover:text-primary"
+          className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          Sign In
+          ← {t('pages.resetPassword.backToSignIn')}
         </Link>
-      </Text>
+      </div>
     </>
   );
 }

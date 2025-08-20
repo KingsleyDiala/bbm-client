@@ -16,6 +16,7 @@ import dynamic from 'next/dynamic';
 import { useCallback } from 'react';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { TStudent } from 'store/fs-manager/types';
+import ApiError from '@/components/ui/api-error';
 
 // Dynamically import heavy modal/view components for performance
 const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
@@ -118,12 +119,22 @@ export default function PaymentTable({
   const onInvoicePdfView = useCallback(
     (data: TCreditTransaction) => {
       const student = studentStore.getStudent(data.student_id) as TStudent;
-      openModal(
-        <InvoicePdfModal student={student} id={data.invoice_id as string} />,
-        {
+      if (data.invoice?.file_id) {
+        openModal(
+          <InvoicePdfModal
+            student={student}
+            id={data.invoice?.file_id as string}
+          />,
+          {
+            size: '5xl',
+          }
+        );
+      } else {
+        openModal(<ApiError error={{ status: 404 }} />, {
           size: '5xl',
-        }
-      );
+          isDismissible: true,
+        });
+      }
     },
     [openModal, studentStore]
   );

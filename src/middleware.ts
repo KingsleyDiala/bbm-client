@@ -1,15 +1,86 @@
-import { pagesOptions } from '@/app/api/auth/[...nextauth]/pages-options';
 import { withAuth } from 'next-auth/middleware';
+import { NextResponse } from 'next/server';
 
-export default withAuth({
-  pages: {
-    ...pagesOptions,
+export default withAuth(
+  function middleware(_) {
+    // Add security headers for production
+    const response = NextResponse.next();
+
+    if (process.env.NODE_ENV === 'production') {
+      response.headers.set('X-Frame-Options', 'DENY');
+      response.headers.set('X-Content-Type-Options', 'nosniff');
+      response.headers.set(
+        'Referrer-Policy',
+        'strict-origin-when-cross-origin'
+      );
+      response.headers.set('X-XSS-Protection', '1; mode=block');
+      response.headers.set(
+        'Strict-Transport-Security',
+        'max-age=31536000; includeSubDomains'
+      );
+    }
+
+    return response;
   },
-});
+  {
+    callbacks: {
+      authorized: ({ token, req }) => {
+        const { pathname } = req.nextUrl;
+
+        // Public routes that don't require authentication
+        const publicRoutes = [
+          '/welcome',
+          '/auth/signin',
+          '/auth/signup',
+          '/auth/forgot-password',
+          '/auth/reset-password',
+          '/auth/sign-in',
+          '/auth/sign-up',
+          '/auth/error',
+          '/privacy',
+          '/terms',
+          '/api/auth',
+          '/_next',
+          '/favicon.ico',
+          '/public',
+        ];
+
+        // Check if the route is public
+        const isPublicRoute = publicRoutes.some((route) =>
+          pathname.startsWith(route)
+        );
+
+        if (isPublicRoute) {
+          return true;
+        }
+
+        // For protected routes, check if user has a valid token
+        if (!token) {
+          console.log(`🚫 No token for protected route: ${pathname}`);
+          return false;
+        }
+
+        // Check for token errors
+        if (token.error === 'RefreshAccessTokenError') {
+          console.log(`❌ Token refresh error for route: ${pathname}`);
+          return false;
+        }
+
+        return true;
+      },
+    },
+    pages: {
+      signIn: '/auth/sign-in',
+      error: '/auth/error',
+    },
+  }
+);
 
 export const config = {
-  // restricted routes
   matcher: [
+    // Protected routes
+    '/',
+    '/fahrschule',
     '/analytics',
     '/logistics/:path*',
     '/event-calendar',
@@ -26,10 +97,10 @@ export const config = {
     '/roles-permissions',
     '/search/:path*',
     '/settings/:path*',
-    '/support/:path*',
     '/tables/:path*',
     '/widgets/:path*',
     '/multi-step/:path*',
     '/fs-manager/:path*',
+    '/api/auth/session',
   ],
 };

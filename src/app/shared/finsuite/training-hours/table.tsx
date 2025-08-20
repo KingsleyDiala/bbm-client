@@ -18,12 +18,14 @@ import FilterElement from './filter-element';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const TrainingHoursTable = (props: {
   className?: string;
   data: TTrainingHour[];
   isLoading?: boolean;
 }) => {
+  const { t } = useCommonTranslation();
   const store = useTrainingHoursStore();
   const [pageSize, setPageSize] = useState(10);
   const priceLists = store.trainingHours;
@@ -73,10 +75,9 @@ const TrainingHoursTable = (props: {
   // Handle delete
   const onDelete = useCallback(async (id: string) => {
     confirmationModal({
-      title: 'Löschen',
-      description:
-        'Bist du sicher, dass du diesen Eintrag endgültig löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
-      confirmLabel: 'Löschen',
+      title: t('dialogs.buttons.delete'),
+      description: t('dialogs.confirmations.deletePermanent'),
+      confirmLabel: t('dialogs.buttons.delete'),
       confirmColor: 'danger',
       onConfirm: async () => {
         try {
@@ -84,9 +85,9 @@ const TrainingHoursTable = (props: {
             deleted_at: new Date().toISOString(),
           });
           store.removeTrainingHour(id);
-          toast.success('Eintrag wurde erfolgreich gelöscht');
+          toast.success(t('toast.success.deleted'));
         } catch (error) {
-          toast.error('Fehler beim Löschen');
+          toast.error(t('toast.errors.deleteFailed'));
         }
       },
     });
@@ -95,9 +96,9 @@ const TrainingHoursTable = (props: {
   // Handle restore
   const onRestore = useCallback(async (id: string) => {
     confirmationModal({
-      title: 'Wiederherstellen',
-      description: 'Möchtest du diesen Eintrag wirklich wiederherstellen?',
-      confirmLabel: 'Wiederherstellen',
+      title: t('table.actions.restore'),
+      description: t('dialogs.confirmations.restore'),
+      confirmLabel: t('table.actions.restore'),
       confirmColor: 'primary',
       onConfirm: async () => {
         try {
@@ -106,9 +107,9 @@ const TrainingHoursTable = (props: {
           });
           queryClient.invalidateQueries(['training-details']);
           store.updateTrainingHour(response.data);
-          toast.success('Eintrag wiederhergestellt');
+          toast.success(t('toast.success.restored'));
         } catch (error) {
-          toast.error('Fehler bei der Wiederherstellung');
+          toast.error(t('toast.errors.restoreFailed'));
         }
       },
     });

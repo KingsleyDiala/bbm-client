@@ -5,11 +5,16 @@ import ProfileMenu from '@/layouts/profile-menu';
 import SettingsButton from '@/components/settings/settings-button';
 import RingBellSolidIcon from '@/components/icons/ring-bell-solid';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
+import RefreshDataButton from '@/components/settings/refresh-data-button';
+import LanguageSwitcher from '@/components/language-switcher';
+import { useCommonTranslation } from '@/hooks/use-translation';
 // import ChatSolidIcon from '@/components/icons/chat-solid';
 
 export default function HeaderMenuRight() {
+  const { t } = useCommonTranslation();
+
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-4 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+    <div className="ms-auto grid shrink-0 grid-cols-6 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
@@ -25,9 +30,11 @@ export default function HeaderMenuRight() {
           />
         </ActionIcon>
       </MessagesDropdown> */}
+      <RefreshDataButton variant="icon" />
+      <LanguageSwitcher />
       <NotificationDropdown>
         <ActionIcon
-          aria-label="Notification"
+          aria-label={t('notifications')}
           variant="text"
           className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9"
         >

@@ -1,6 +1,5 @@
 import { routes } from '@/config/routes';
 import {
-  PiCalendarPlusDuotone,
   PiMagnifyingGlassDuotone,
   PiUserDuotone,
   PiLayoutDuotone,
@@ -20,7 +19,7 @@ export const menuItems = [
   // label end
   {
     name: 'Fahrschule',
-    href: routes.executive.dashboard,
+    href: routes.fsManager.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
   },
@@ -126,11 +125,11 @@ export const menuItems = [
       },
     ],
   },
-  {
-    name: 'Kalendar',
-    href: routes.eventCalendar,
-    icon: <PiCalendarPlusDuotone />,
-  },
+  // {
+  //   name: 'Kalendar',
+  //   href: routes.eventCalendar,
+  //   icon: <PiCalendarPlusDuotone />,
+  // },
   {
     name: 'Datei-Manager',
     href: routes.file.manager,

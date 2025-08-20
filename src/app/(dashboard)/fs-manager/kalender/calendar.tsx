@@ -6,6 +6,7 @@ import { Calendar, dateFnsLocalizer, View } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
@@ -87,6 +88,7 @@ export default function FSCalendar() {
   const openConfirmationModal = useConfirmationModal();
   const store = useInstructorStore();
   const vehicleStore = useVehicleStore();
+  const { t } = useCommonTranslation();
   const [selectedDate, setSelectedDate] = useLocalStorage<Date>(
     LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_DATE,
     new Date()
@@ -199,7 +201,7 @@ export default function FSCalendar() {
             </>
           ),
           cancelButton: {
-            label: 'Schließen',
+            label: t('dialogs.buttons.close'),
             onClick: closeModal,
           },
         });
@@ -235,7 +237,7 @@ export default function FSCalendar() {
           e.id === event.id ? { ...e, ...createCalendarEvent(event) } : e
         )
       );
-      toast.success('Der Termin wurde aktualisiert.');
+      toast.success(t('toast.success.updated'));
     },
     onError: (error) => {
       if (isAxiosError(error) && error.status === 409) {
@@ -243,7 +245,7 @@ export default function FSCalendar() {
           openConfirmationModal({
             title: 'Nicht verfügbar',
             description: error.response?.data?.message ?? error.message,
-            confirmLabel: 'Schließen',
+            confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
           });
@@ -252,7 +254,7 @@ export default function FSCalendar() {
             title: 'Terminüberschneidung',
             description:
               'Der Termin überschneidet sich mit einem anderen Termin',
-            confirmLabel: 'Schließen',
+            confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
           });
@@ -287,7 +289,7 @@ export default function FSCalendar() {
             title: 'Terminüberschneidung',
             description:
               'Der Termin überschneidet sich mit einem anderen Termin',
-            confirmLabel: 'Schließen',
+            confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
           });
@@ -298,7 +300,7 @@ export default function FSCalendar() {
           openConfirmationModal({
             title: 'Vergangene Termine nicht zulässig',
             description: 'Der Termin darf nicht in der Vergangenheit liegen.',
-            confirmLabel: 'Schließen',
+            confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
           });
@@ -310,7 +312,7 @@ export default function FSCalendar() {
             title: 'Terminüberschneidung',
             description:
               'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
-            confirmLabel: 'Schließen',
+            confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
           });
@@ -352,7 +354,7 @@ export default function FSCalendar() {
             isDisabled: mutateEvent.isLoading,
           },
           cancelButton: {
-            label: 'Abbrechen',
+            label: t('dialogs.buttons.cancel'),
             isDisabled: mutateEvent.isLoading,
             onClick: () => setEvents(prevData),
           },

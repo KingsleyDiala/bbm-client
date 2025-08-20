@@ -32,14 +32,14 @@ export const testsPlanApiHelper = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TestPlan>> => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans`,
       data
     );
     return response;
   },
   update: async (id: string, data: any): Promise<AxiosResponse<TestPlan>> => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/test-plans/${id}`,
       data
     );

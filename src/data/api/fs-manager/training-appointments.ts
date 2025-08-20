@@ -65,7 +65,7 @@ export const trainingAppointmentsApi = {
   create: (
     data: TrainingAppointmentApiBody
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.create(
+    api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/tests`,
       data
     ),
@@ -74,7 +74,7 @@ export const trainingAppointmentsApi = {
   createNewDriveAppointment: (
     data: CreateDriveAppointment
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.create(
+    api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical`,
       data
     ),
@@ -84,7 +84,7 @@ export const trainingAppointmentsApi = {
     id: string,
     data: Partial<CreateDriveAppointment>
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.create(
+    api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
       data
     ),
@@ -94,7 +94,7 @@ export const trainingAppointmentsApi = {
     id: string,
     data: Partial<TrainingAppointmentApiBody>
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.updatePatch(
+    api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/${id}`,
       data
     ),

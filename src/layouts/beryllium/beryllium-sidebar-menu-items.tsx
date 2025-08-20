@@ -15,19 +15,19 @@ import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 export const berylliumSidebarMenuItems = [
   // label start
   {
-    name: 'Übersicht',
+    name: 'navigation:sectionLabels.overview',
   },
   // label end
   {
-    name: 'Fahrschule',
-    href: routes.executive.dashboard,
+    name: 'navigation:menu.fahrschule',
+    href: routes.fsManager.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
   },
 
   // label start
   {
-    name: 'Apps Kit',
+    name: 'navigation:sectionLabels.appsKit',
   },
   // label end
 
@@ -60,22 +60,22 @@ export const berylliumSidebarMenuItems = [
   //   icon: <PiFolderNotchDuotone />,
   // },
   {
-    name: 'FS Manager',
+    name: 'navigation:menu.fsManager',
     href: '#',
     icon: <GiSteeringWheel />,
     dropdownItems: [
       {
-        name: 'Fahrschüler',
+        name: 'navigation:fsManager.fahrschueler',
         href: routes.fsManager.fahrschueler.index,
         badge: '',
       },
       {
-        name: 'Fahrlehrer',
+        name: 'navigation:fsManager.fahrlehrer',
         href: routes.fsManager.fahrlehrer.index,
         badge: '',
       },
       {
-        name: 'Fahrzeuge',
+        name: 'navigation:fsManager.fahrzeuge',
         href: routes.fsManager.fahrzeuge.index,
         badge: '',
       },
@@ -85,17 +85,17 @@ export const berylliumSidebarMenuItems = [
         badge: '',
       },
       {
-        name: 'Kostenträger',
+        name: 'navigation:fsManager.kostentraeger',
         href: routes.fsManager.kostentraeger.index,
         badge: '',
       },
       {
-        name: 'Prüfungsplaner',
+        name: 'navigation:fsManager.pruefungsplaner',
         href: routes.fsManager.pruefungsplaner.index,
         badge: '',
       },
       {
-        name: 'Kursplanner',
+        name: 'navigation:fsManager.kursplanner',
         href: routes.fsManager.kursplanner.index,
         badge: '',
       },
@@ -115,19 +115,19 @@ export const berylliumSidebarMenuItems = [
         badge: '',
       },
       {
-        name: 'FinSuite',
+        name: 'navigation:fsManager.finSuite',
         href: routes.fsManager.finSuite.index,
         badge: '',
       },
       {
-        name: 'Stammdaten',
+        name: 'navigation:fsManager.stammdaten',
         href: routes.fsManager.stammdaten.index,
         badge: '',
       },
     ],
   },
   {
-    name: 'Kalendar',
+    name: 'navigation:fsManager.kalender',
     href: routes.eventCalendar,
     icon: <PiCalendarPlus />,
   },
@@ -139,51 +139,51 @@ export const berylliumSidebarMenuItems = [
 
   // label start
   {
-    name: 'Suchen & Filtern',
+    name: 'navigation:sectionLabels.searchFilter',
   },
   // label end
   {
-    name: 'Suche',
+    name: 'navigation:menu.search',
     icon: <PiMagnifyingGlass />,
     index: 'search',
     href: routes.eventCalendar,
   },
   // label start
   {
-    name: 'Konto',
+    name: 'navigation:sectionLabels.account',
   },
   {
-    name: 'Persönliche Informationen',
+    name: 'navigation:breadcrumbs.personalInformation',
     href: routes.account.personalInformation,
     icon: <PiUser />,
   },
   {
-    name: 'Kontoeinstellungen',
+    name: 'navigation:menu.accountSettings',
     href: routes.account.profileSettings,
     icon: <PiUserGear />,
   },
   {
-    name: 'Benutzer & Berechtigungen',
+    name: 'navigation:menu.rolesPermissions',
     href: routes.account.rolePermission,
     icon: <PiFolderLock />,
   },
   // label end
   // label start
   {
-    name: 'Einstellungen',
+    name: 'navigation:sectionLabels.settings',
   },
   {
-    name: 'Layout',
+    name: 'navigation:menu.layout',
     href: routes.settings.layout,
     icon: <PiLayout />,
   },
   {
-    name: 'Farben',
+    name: 'navigation:menu.colors',
     href: routes.settings.colors,
     icon: <IoColorPaletteOutline />,
   },
   {
-    name: 'Erscheinungsbild',
+    name: 'navigation:menu.appearance',
     href: routes.settings.appearance,
     icon: <MdOutlineLightMode />,
   },

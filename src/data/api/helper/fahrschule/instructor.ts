@@ -23,7 +23,7 @@ const InstructorApiHelper = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TInstructor>> => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors`,
       data
     );
@@ -33,7 +33,7 @@ const InstructorApiHelper = {
     id: string,
     data: any
   ): Promise<AxiosResponse<TInstructor>> => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/${id}`,
       data
     );

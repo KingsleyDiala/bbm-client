@@ -1,0 +1,75 @@
+{
+  "api": {
+    "400": "Ungültige Anfrage",
+    "401": "Nicht autorisiert",
+    "403": "Zugriff verweigert",
+    "404": "Nicht gefunden",
+    "405": "Methode nicht erlaubt",
+    "408": "Anfrage-Timeout",
+    "409": "Konflikt",
+    "422": "Unverarbeitbare Anfrage",
+    "429": "Zu viele Anfragen",
+    "500": "Interner Serverfehler",
+    "502": "Bad Gateway",
+    "503": "Service nicht verfügbar",
+    "504": "Gateway-Timeout",
+    "unknown": "Unbekannter Fehler aufgetreten"
+  },
+  "validation": {
+    "required": "{{field}} ist erforderlich",
+    "invalid": "{{field}} ist ungültig",
+    "tooShort": "{{field}} ist zu kurz",
+    "tooLong": "{{field}} ist zu lang",
+    "notMatching": "{{field}} stimmt nicht überein",
+    "alreadyExists": "{{field}} existiert bereits",
+    "notFound": "{{field}} wurde nicht gefunden",
+    "expired": "{{field}} ist abgelaufen",
+    "weakPassword": "Passwort ist zu schwach",
+    "invalidCharacters": "{{field}} enthält ungültige Zeichen"
+  },
+  "network": {
+    "offline": "Keine Internetverbindung",
+    "timeout": "Verbindung unterbrochen",
+    "connectionFailed": "Verbindung fehlgeschlagen",
+    "serverUnavailable": "Server nicht erreichbar",
+    "requestFailed": "Anfrage fehlgeschlagen"
+  },
+  "file": {
+    "uploadFailed": "Datei-Upload fehlgeschlagen",
+    "downloadFailed": "Datei-Download fehlgeschlagen",
+    "fileTooLarge": "Datei ist zu groß",
+    "invalidFileType": "Ungültiger Dateityp",
+    "fileNotFound": "Datei nicht gefunden",
+    "accessDenied": "Zugriff auf Datei verweigert"
+  },
+  "auth": {
+    "invalidCredentials": "Ungültige Anmeldedaten",
+    "accountLocked": "Konto gesperrt",
+    "sessionExpired": "Sitzung abgelaufen",
+    "tokenInvalid": "Ungültiger Token",
+    "permissionDenied": "Berechtigung verweigert",
+    "accountNotVerified": "Konto nicht verifiziert",
+    "passwordExpired": "Passwort abgelaufen"
+  },
+  "database": {
+    "connectionFailed": "Datenbankverbindung fehlgeschlagen",
+    "queryFailed": "Datenbankabfrage fehlgeschlagen",
+    "constraintViolation": "Datenbank-Constraint verletzt",
+    "recordNotFound": "Datensatz nicht gefunden",
+    "duplicateEntry": "Doppelter Eintrag"
+  },
+  "business": {
+    "insufficientFunds": "Unzureichende Mittel",
+    "quotaExceeded": "Kontingent überschritten",
+    "operationNotAllowed": "Vorgang nicht erlaubt",
+    "resourceBusy": "Ressource ist belegt",
+    "dependencyExists": "Abhängigkeit existiert"
+  },
+  "generic": {
+    "somethingWentWrong": "Etwas ist schief gelaufen",
+    "tryAgainLater": "Versuchen Sie es später erneut",
+    "contactSupport": "Support kontaktieren",
+    "unexpectedError": "Unerwarteter Fehler",
+    "operationFailed": "Vorgang fehlgeschlagen"
+  }
+}

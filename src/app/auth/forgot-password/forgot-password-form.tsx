@@ -1,99 +1,185 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import toast from 'react-hot-toast';
 import { useState } from 'react';
 import { SubmitHandler } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useMedia } from '@/hooks/use-media';
 import { Form } from '@/components/ui/form';
-import { Text } from '@/components/ui/text';
 import { routes } from '@/config/routes';
+import { authApiHelper } from '@/data/api/helper/auth';
+import toast from 'react-hot-toast';
 import {
   forgetPasswordSchema,
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
-const ModalView = dynamic(() => import('@/components/success-modal'), {
-  ssr: false,
-});
-import { useModal } from '@/app/shared/modal-views/use-modal';
+import { Text } from 'rizzui';
 
-const initialValues = {
+const initialValues: ForgetPasswordSchema = {
   email: '',
 };
-import { ApiCore } from '@/utils/api-core';
 
-const api = new ApiCore();
-
-export default function ForgetPasswordForm() {
+export default function ForgotPasswordForm() {
   const isMedium = useMedia('(max-width: 1200px)', false);
-  const [reset, setReset] = useState({});
   const [loading, setLoading] = useState(false);
-  const { openModal, closeModal } = useModal();
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [fieldError, setFieldError] = useState<any[]>([]);
 
   const onSubmit: SubmitHandler<ForgetPasswordSchema> = async (data) => {
     setLoading(true);
+    setFieldError([]);
+
     try {
-      await api.create('/auth/forgot-password', data);
-      setReset(initialValues);
-      setLoading(false);
-      openModal({
-        view: (
-          <ModalView
-            message={`Reset Password link sent to ${data.email}`}
-            buttonActon={closeModal}
-          />
-        ),
-      });
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || error.message);
+      const response = await authApiHelper.requestPasswordReset(data.email);
+
+      if (response.status === 200) {
+        setIsSuccess(true);
+      } else {
+        throw new Error('Fehler beim Senden des Reset-Links');
+      }
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: {
+          status?: number;
+          data?: { errors?: Record<string, string[]> };
+        };
+      };
+      console.error('Password reset request error:', error);
+
+      let errorMessage =
+        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+
+      if (axiosError.response?.status === 404) {
+        errorMessage = 'Kein Konto mit dieser E-Mail-Adresse gefunden.';
+        const serverErrors = [
+          {
+            type: 'manual',
+            name: 'email',
+            message: errorMessage,
+          },
+        ];
+        setFieldError(serverErrors);
+      } else if (axiosError.response?.status === 422) {
+        // Validation errors from backend
+        const validationErrors = axiosError.response.data?.errors || {};
+        const formErrors: Array<{
+          type: string;
+          name: string;
+          message: string;
+        }> = [];
+
+        Object.keys(validationErrors).forEach((field) => {
+          if (Array.isArray(validationErrors[field])) {
+            formErrors.push({
+              type: 'manual',
+              name: field,
+              message: validationErrors[field][0],
+            });
+          }
+        });
+
+        if (formErrors.length > 0) {
+          setFieldError(formErrors);
+          errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
+        }
+      } else if (axiosError.response?.status === 429) {
+        errorMessage =
+          'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
+      } else if (error instanceof Error && error.message) {
+        errorMessage = error.message;
+      }
+
+      toast.error(errorMessage);
+    } finally {
       setLoading(false);
     }
   };
+
+  if (isSuccess) {
+    return (
+      <div className="text-center">
+        <div className="mb-6 rounded-md border border-success-200 bg-success-50 px-4 py-3">
+          <Text className="text-sm text-success">
+            Link zum Zurücksetzen erfolgreich gesendet
+          </Text>
+        </div>
+
+        <div className="mb-6 lg:mb-8">
+          <p className="text-gray-500">
+            Wir haben einen Reset-Link an deine E-Mail-Adresse gesendet. Bitte
+            prüf deinen Posteingang und folg den Anweisungen.
+          </p>
+        </div>
+        <div className="space-y-4">
+          <Link
+            href={routes.auth.signIn}
+            className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
+          >
+            Zur Anmeldung
+          </Link>
+          <button
+            onClick={() => setIsSuccess(false)}
+            className="inline-block font-medium text-gray-700 transition-colors hover:text-blue"
+          >
+            ← Erneut versuchen
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
       <Form<ForgetPasswordSchema>
         validationSchema={forgetPasswordSchema}
-        resetValues={reset}
         onSubmit={onSubmit}
+        fieldErrors={fieldError}
         useFormProps={{
           defaultValues: initialValues,
         }}
       >
         {({ register, formState: { errors } }) => (
-          <div className="space-y-6">
+          <div className="space-y-5 lg:space-y-6">
+            <div className="mb-6 lg:mb-8">
+              <p className="text-center text-gray-500">
+                Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum
+                Zurücksetzen deines Passworts.
+              </p>
+            </div>
+
             <Input
               type="email"
               size={isMedium ? 'lg' : 'xl'}
               label="E-Mail"
-              placeholder="Deine E-Mail eingeben"
+              placeholder="E-Mail-Adresse eingeben"
               className="[&>label>span]:font-medium"
               {...register('email')}
               error={errors.email?.message}
+              autoComplete="email"
             />
+
             <Button
-              isLoading={loading}
               className="w-full"
               type="submit"
               size={isMedium ? 'lg' : 'xl'}
+              isLoading={loading}
+              disabled={loading}
             >
-              Passwort vergessen
+              {loading ? 'Reset-Link wird gesendet...' : 'Reset-Link senden'}
             </Button>
           </div>
         )}
       </Form>
-      <Text className="mt-6 text-center text-[15px] leading-loose text-gray-500 md:mt-7 lg:mt-9 lg:text-base">
-        Du willst nicht zurücksetzen?{' '}
+
+      <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8 lg:text-base">
         <Link
           href={routes.auth.signIn}
-          className="font-semibold text-gray-700 transition-colors hover:text-primary"
+          className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          Einlogen
+          ← Zurück zur Anmeldung
         </Link>
-      </Text>
+      </div>
     </>
   );
 }

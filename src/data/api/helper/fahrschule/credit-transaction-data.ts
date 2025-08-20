@@ -1,6 +1,7 @@
 import { ApiCore } from '@/utils/api-core';
 import type { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
 import { TBenefactor } from './benefactor';
+import { InvoiceStatus, PaymentType } from '../invoice';
 
 const api = new ApiCore();
 
@@ -20,14 +21,14 @@ export const creditTransactionApiHelper = {
     return response;
   },
   create: async (data: CreateCreditTransactionType) => {
-    const response = await api.create(
+    const response = await api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions`,
       data
     );
     return response;
   },
   update: async (id: string, data: any) => {
-    const response = await api.updatePatch(
+    const response = await api.patch(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions/${id}`,
       data
     );
@@ -78,7 +79,7 @@ export type TCreditTransaction = {
   benefactor?: TBenefactor;
   appointment?: TTrainingAppointment;
   payment_method?: TPaymentMethod;
-  invoice?: {};
+  invoice?: TTrainingInvoice;
 };
 
 export type TPaymentMethod = {
@@ -89,4 +90,25 @@ export type TPaymentMethod = {
   created_at: Date;
   deleted_at?: Date;
   archived_at?: Date;
+};
+
+export type TTrainingInvoice = {
+  id: string;
+  issue_date: Date;
+  due_date: Date;
+  student_id?: string | null;
+  created_at: Date;
+  deleted_at?: Date | null;
+  status: InvoiceStatus;
+  payment_type: PaymentType;
+  note?: string | null;
+  archived_at?: Date | null;
+  invoice_number: number;
+  updated_at?: Date | null;
+  benefactor_id?: string | null;
+  credit_transactions: TCreditTransaction[];
+  benefactor?: TBenefactor | null;
+  student?: TStudent | null;
+  file_id?: string | null;
+  file?: File | null;
 };

@@ -23,7 +23,7 @@ export const featuredImageApi = {
   create: async (
     data: CreateFeaturedImageDto
   ): Promise<AxiosResponse<TFeaturedImage>> => {
-    return await api.create('/fahrschule/featured-images', data);
+    return await api.post('/fahrschule/featured-images', data);
   },
 
   // List all featured images
@@ -41,7 +41,7 @@ export const featuredImageApi = {
     id: string,
     data: UpdateFeaturedImageDto
   ): Promise<AxiosResponse<TFeaturedImage>> => {
-    return await api.updatePatch(`/fahrschule/featured-images/${id}`, data);
+    return await api.patch(`/fahrschule/featured-images/${id}`, data);
   },
 
   // Delete a featured image by ID

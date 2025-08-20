@@ -72,22 +72,11 @@ export default function EditProfileForm({}: EditProfileFormProps) {
         }}
         className="mt-7 grid gap-4 md:grid-cols-2 md:gap-7"
       >
-        {({
-          register,
-          control,
-          setValue,
-          getValues,
-          formState: { errors },
-        }) => {
+        {({ register, control, formState: { errors } }) => {
           console.log('errors', errors);
           return (
             <>
-              <AvatarUpload
-                name="avatar"
-                setValue={setValue}
-                getValues={getValues}
-                className="col-span-full"
-              />
+              <AvatarUpload className="col-span-full" />
               {/* <UploadZone
                 label="Cover Photo"
                 name="coverPhoto"

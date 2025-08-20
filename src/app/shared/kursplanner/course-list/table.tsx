@@ -20,6 +20,7 @@ import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -41,6 +42,7 @@ export default function CourseTable() {
   const store = useTrainingCourseStore();
   const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
+  const { t } = useCommonTranslation();
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
@@ -137,7 +139,7 @@ export default function CourseTable() {
       handleDelete(id);
       toast.success('Kurs gelöscht');
     } catch (error) {
-      toast.error('Fehler beim Löschen des Kurses');
+      toast.error(t('dialogs.errors.deleteError'));
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +154,7 @@ export default function CourseTable() {
       store.updateCourse(response.data);
       toast.success('Kurs erfolgreich archiviert');
     } catch (error) {
-      toast.error('Fehler beim Archivieren des Kurses');
+      toast.error(t('dialogs.errors.archiveError'));
     }
   }, []);
 
@@ -165,7 +167,7 @@ export default function CourseTable() {
       store.updateCourse(response.data);
       toast.success('Kurs erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Kurses');
+      toast.error(t('dialogs.errors.restoreError'));
     }
   }, []);
 
@@ -199,32 +201,46 @@ export default function CourseTable() {
     [store.courses]
   );
 
-  const handleConfirmArchive = useCallback(async (id: string) => {
-    confirmationModal({
-      title: `Kurs archivieren`,
-      description: `Dieser Kurs mit der ID: ${id} wird archiviert. Bist du sicher, dass du fortfahren möchtest?`,
-      onConfirm: async () => await onArchiveItem(id),
-      confirmColor: 'warning',
-    });
-  }, []);
+  const handleConfirmArchive = useCallback(
+    async (id: string) => {
+      confirmationModal({
+        title: t('dialogs.titles.archive'),
+        description: t('dialogs.confirmations.archiveWithId', { id }),
+        onConfirm: async () => await onArchiveItem(id),
+        confirmColor: 'warning',
+        confirmLabel: t('dialogs.buttons.archive'),
+      });
+    },
+    [confirmationModal, onArchiveItem, t]
+  );
 
-  const handleConfirmDelete = useCallback(async (id: string) => {
-    confirmationModal({
-      title: `Kurs löschen`,
-      description: `Dieser Kurs mit der ID: ${id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`,
-      onConfirm: async () => await onDeleteItem(id),
-      confirmColor: 'danger',
-    });
-  }, []);
+  const handleConfirmDelete = useCallback(
+    async (id: string) => {
+      confirmationModal({
+        title: t('dialogs.titles.delete'),
+        description: `${t('dialogs.confirmations.deleteWithId', { id })} ${t(
+          'dialogs.confirmations.proceedWithCaution'
+        )}`,
+        onConfirm: async () => await onDeleteItem(id),
+        confirmColor: 'danger',
+        confirmLabel: t('dialogs.buttons.delete'),
+      });
+    },
+    [confirmationModal, onDeleteItem, t]
+  );
 
-  const handleConfirmRestore = useCallback(async (id: string) => {
-    confirmationModal({
-      title: `Kurs wiederherstellen`,
-      description: `Dieser Kurs mit der ID: ${id} wird wiederhergestellt. Bist du sicher, dass du fortfahren möchtest?`,
-      onConfirm: async () => await onRestoreItem(id),
-      confirmColor: 'warning',
-    });
-  }, []);
+  const handleConfirmRestore = useCallback(
+    async (id: string) => {
+      confirmationModal({
+        title: t('dialogs.titles.restore'),
+        description: t('dialogs.confirmations.restoreWithId', { id }),
+        onConfirm: async () => await onRestoreItem(id),
+        confirmColor: 'warning',
+        confirmLabel: t('dialogs.buttons.restore'),
+      });
+    },
+    [confirmationModal, onRestoreItem, t]
+  );
 
   const columns = React.useMemo(
     () =>

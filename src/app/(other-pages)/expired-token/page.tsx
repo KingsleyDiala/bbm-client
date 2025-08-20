@@ -30,12 +30,13 @@ export default function ExpiredTokenPage() {
           as="h1"
           className="text-2xl font-bold leading-normal text-gray-1000 lg:text-3xl"
         >
-          Expired Token
+          Token abgelaufen
         </Title>
         <p className="mt-3 text-sm leading-loose text-gray-500 lg:mt-6 lg:text-base lg:leading-loose">
-          You do not have permission to access this page.
+          Sie haben keine Berechtigung, auf diese Seite zuzugreifen.
           <br className="hidden xs:inline-block" />
-          Please make a new request or contact administration.
+          Bitte stellen Sie eine neue Anfrage oder wenden Sie sich an die
+          Administration.
         </p>
         <Button
           color="primary"
@@ -44,7 +45,7 @@ export default function ExpiredTokenPage() {
           onClick={() => push(routes.home)}
         >
           <PiHouseLineBold className="mr-1.5 text-lg" />
-          Back to home
+          Zurück zur Startseite
         </Button>
       </div>
     </div>
