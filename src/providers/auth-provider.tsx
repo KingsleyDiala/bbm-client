@@ -21,9 +21,6 @@ function SessionErrorHandler({ children }: { children: ReactNode }) {
       status === 'authenticated' &&
       session?.error === 'RefreshAccessTokenError'
     ) {
-      console.error(
-        '❌ Authentication error detected, redirecting to login...'
-      );
       router.push('/auth/sign-in');
     }
   }, [session, status, router]);

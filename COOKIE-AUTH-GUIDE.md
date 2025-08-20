@@ -1,6 +1,7 @@
 # 🍪 Cookie-Based Authentication Setup
 
 ## ✅ **Current Configuration**
+
 ### ✅ API Client (`api-core.ts`)
 
 ```typescript
@@ -54,7 +55,7 @@ const response = await accountApi.get('/protected-endpoint');
 // 🔒 Backend receives authentication via HTTP-only cookies
 ````
 
-```
+```bash
 
 ## 🍪 **Cookie Flow**
 
@@ -76,7 +77,7 @@ const response = await accountApi.get('/protected-endpoint');
    ├── Sets new accessToken cookie
    └── Retry original request
 
-````
+````bash
 
 ## ⚙️ **Configuration Verification**
 

@@ -52,7 +52,7 @@ Replace your current auth provider with the enhanced version:
 
 ```typescript
 // In your layout.tsx or main app component:
-import AuthProvider from '@/providers/auth-provider-enhanced';
+import AuthProvider from '@/providers/auth-provider';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -81,7 +81,7 @@ mv src/middleware-enhanced.ts src/middleware.ts
 
 ## 🔍 What's Fixed
 
-### ✅ Authentication Issues Resolved:
+### ✅ Authentication Issues Resolved
 
 1. **"Not authorized. No Access Token" Error**
 
