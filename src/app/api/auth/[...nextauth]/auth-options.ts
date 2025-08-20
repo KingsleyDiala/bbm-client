@@ -1,92 +1,75 @@
-// import { addMinutes } from 'date-fns'; // No longer needed, using ISO UTC
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { pagesOptions } from './pages-options';
 import { authApiHelper } from '@/data/api/helper/auth';
 
 /**
- * Global refresh lock to prevent race conditions
- */
-let refreshPromise: Promise<any> | null = null;
-
-/**
- * Refreshes the access token using the backend refresh endpoint.
- * Returns a new token object with updated accessToken, accessTokenExpires, and refreshToken.
- * If refresh fails, returns the old token with an error property.
+ * Enhanced refresh token handling with proper error management and debugging
  */
 async function refreshAccessToken(token: any) {
-  // If a refresh is already in progress, wait for it and return the current token
-  if (refreshPromise) {
-    await refreshPromise;
-    // Return the original token and let the other refresh handle the update
-    return {
-      accessToken: token.accessToken,
-      accessTokenExpires: token.accessTokenExpires,
-      refreshToken: token.refreshToken,
-      user: token.user,
-      isNew: false,
-    };
-  }
-
   try {
-    // Set the refresh promise to prevent concurrent refreshes
-    refreshPromise = (async () => {
-      const cookieHeader = `accessToken=${token.accessToken}; refreshToken=${token.refreshToken}`;
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL;
-      const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          cookie: cookieHeader,
-        },
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw await response.json();
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+
+    // Check if backend URL is configured
+    if (!backendUrl) {
+      throw new Error('Backend URL not configured');
+    }
+
+    // Check if we have the required tokens
+    if (!token.accessToken || !token.refreshToken) {
+      throw new Error('Missing tokens for refresh');
+    }
+
+    const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Cookie: `accessToken=${token.accessToken}; refreshToken=${token.refreshToken}`,
+      },
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      // If it's a 401, the refresh token is invalid, mark for re-login
+      if (response.status === 401) {
+        throw new Error('RefreshTokenExpired');
       }
-      const setCookie = response.headers.get('set-cookie');
-      let newAccessToken = token.accessToken;
-      let newRefreshToken = token.refreshToken;
-      // Set accessTokenExpires to 15 minutes from now in UTC ISO format
-      const newAccessTokenExpires = new Date(
-        Date.now() + 15 * 60 * 1000
-      ).toISOString();
-      if (setCookie) {
-        const cookiesArr = setCookie.split(',');
-        for (const cookieStr of cookiesArr) {
-          const parts = cookieStr.split(';').map((p) => p.trim());
-          const mainPart = parts[0];
-          if (mainPart.startsWith('accessToken=')) {
-            newAccessToken = mainPart.replace('accessToken=', '');
-          }
-          if (mainPart.startsWith('refreshToken=')) {
-            newRefreshToken = mainPart.replace('refreshToken=', '');
-          }
+
+      throw new Error(
+        `Token refresh failed: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const setCookieHeader = response.headers.get('set-cookie');
+    let newAccessToken = token.accessToken;
+    let newRefreshToken = token.refreshToken;
+
+    if (setCookieHeader) {
+      const cookies = setCookieHeader.split(',').map((cookie) => cookie.trim());
+
+      for (const cookie of cookies) {
+        if (cookie.startsWith('accessToken=')) {
+          newAccessToken = cookie.split('accessToken=')[1].split(';')[0];
+        }
+        if (cookie.startsWith('refreshToken=')) {
+          newRefreshToken = cookie.split('refreshToken=')[1].split(';')[0];
         }
       }
-      return {
-        accessToken: newAccessToken,
-        accessTokenExpires: newAccessTokenExpires,
-        refreshToken: newRefreshToken,
-        user: token.user,
-        isNew: true,
-      };
-    })();
+    }
 
-    const result = await refreshPromise;
-    return result;
-  } catch (error) {
     return {
-      accessToken: token.accessToken,
-      accessTokenExpires: token.accessTokenExpires,
-      refreshToken: token.refreshToken,
-      user: token.user,
-      isNew: false,
+      ...token,
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      accessTokenExpires: Date.now() + 15 * 60 * 1000, // 15 minutes
+      error: null,
     };
-  } finally {
-    // Clear the refresh promise
-    refreshPromise = null;
+  } catch (error: any) {
+    return {
+      ...token,
+      error: 'RefreshAccessTokenError',
+    };
   }
 }
 
@@ -188,7 +171,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 12 * 60 * 60, // 12 hours
+    maxAge: 7 * 24 * 60 * 60, // 7 days to match backend refresh token duration
   },
   callbacks: {
     async redirect({ url, baseUrl }) {
@@ -196,61 +179,102 @@ export const authOptions: NextAuthOptions = {
         ? Promise.resolve(url)
         : Promise.resolve(baseUrl);
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       // Initial sign in
-      if (user) {
-        return {
-          accessToken: user.accessToken,
+      if (user && account) {
+        const newToken = {
+          ...token,
+          accessToken: (user as any).accessToken,
           accessTokenExpires: new Date(
             Date.now() + 15 * 60 * 1000
-          ).toISOString(), // ISO string in UTC
-          refreshToken: user.refreshToken,
+          ).toISOString(), // 15 minutes to match backend
+          refreshToken: (user as any).refreshToken,
           user: {
             id: user.id,
             email: user.email,
             name: user.name,
-            entity_type: user.entity_type,
-            entity_id: user.entity_id,
-            userId: user.userId,
-            account: user.account,
-            permissions: user.permissions || [],
+            entity_type: (user as any).entity_type,
+            entity_id: (user as any).entity_id,
+            userId: (user as any).userId,
+            account: (user as any).account,
+            permissions: (user as any).permissions || [],
           },
+        };
+        return newToken;
+      }
+
+      // Check if token has expired
+      const now = Date.now();
+      const expires =
+        typeof token.accessTokenExpires === 'string'
+          ? Date.parse(token.accessTokenExpires)
+          : token.accessTokenExpires;
+
+      // Return previous token if still valid (with 2 minute buffer before expiration)
+      if (expires && now < expires - 2 * 60 * 1000) {
+        return token;
+      }
+
+      // Access token has expired, try to refresh it
+      try {
+        const refreshed = await refreshAccessToken(token);
+
+        if (refreshed.error) {
+          return {
+            ...token,
+            error: 'RefreshAccessTokenError',
+          };
+        }
+
+        return refreshed;
+      } catch (error: any) {
+        // If refresh token is expired, clear the session
+        if (error.message === 'RefreshTokenExpired') {
+          return {
+            ...token,
+            accessToken: null,
+            refreshToken: null,
+            user: null,
+            error: 'RefreshTokenExpired',
+          };
+        }
+
+        return {
+          ...token,
+          error: 'RefreshAccessTokenError',
+        };
+      }
+    },
+    async session({ session, token }: { session: any; token: any }) {
+      // Debug logging for development
+      // if (process.env.NODE_ENV === 'development') {
+      //   console.log('🔍 Session callback - token status:', {
+      //     hasToken: !!token,
+      //     hasError: !!token?.error,
+      //     error: token?.error,
+      //     hasAccessToken: !!token?.accessToken,
+      //     hasUser: !!token?.user,
+      //   });
+      // }
+
+      // Handle refresh errors - force re-login
+      if (
+        token?.error === 'RefreshAccessTokenError' ||
+        token?.error === 'RefreshTokenExpired'
+      ) {
+        return {
+          ...session,
+          error: token.error,
         };
       }
 
-      // Return previous token if the access token has not expired yet
-      if (typeof token.accessTokenExpires === 'string') {
-        const now = Date.now();
-        const expires = Date.parse(token.accessTokenExpires);
-
-        if (now < expires - 5 * 60 * 1000) {
-          // 5 minute before expiration for testing
-
-          // Always return a JWT object with all required properties
-          return {
-            accessToken: token.accessToken,
-            accessTokenExpires: token.accessTokenExpires,
-            refreshToken: token.refreshToken,
-            user: token.user,
-          };
-        }
-      }
-
-      // Access token has expired, try to update it
-      const refreshed = await refreshAccessToken(token);
-      // Always return a JWT object with required properties
-      return {
-        accessToken: refreshed.accessToken,
-        accessTokenExpires: refreshed.accessTokenExpires,
-        refreshToken: refreshed.refreshToken,
-        user: refreshed.user,
-      };
-    },
-    async session({ session, token }: { session: any; token: any }) {
+      // Pass token data to session
       if (token) {
-        session.user = token.user;
+        session.user = token.user || session.user;
+        session.accessToken = token.accessToken;
         session.error = token.error;
       }
+
       return session;
     },
   },
@@ -260,15 +284,7 @@ export const authOptions: NextAuthOptions = {
         // Add timeout to prevent hanging
         await authApiHelper.logoutForNextAuth();
       } catch (error: any) {
-        if (error.message === 'Backend logout timeout') {
-          console.log(
-            '⏰ Backend logout timed out - continuing with frontend logout'
-          );
-        } else {
-          console.log(
-            'ℹ️ Backend logout failed - continuing with frontend logout'
-          );
-        }
+        // Continue with frontend logout even if backend logout fails
       }
     },
   },
