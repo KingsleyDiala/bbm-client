@@ -1,4 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
+import { Session } from 'next-auth';
+import { signOut } from 'next-auth/react';
 
 // Configure default axios settings for the new API
 const apiClient = axios.create({
@@ -41,10 +43,44 @@ export class AccountApiCore {
       (error) => Promise.reject(error)
     );
 
-    // Response interceptor to handle errors only (no token refresh)
+    // Response interceptor to handle errors and authentication
     this.api.interceptors.response.use(
       (response) => response,
-      (error) => {
+      async (error) => {
+        const originalRequest = error.config;
+
+        // Handle 401 errors (unauthorized) - cookies might be expired
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          originalRequest._retry = true;
+
+          if (typeof window !== 'undefined') {
+            try {
+              // Force NextAuth to refresh the session/cookies
+              const response = await fetch('/api/auth/session', {
+                method: 'GET',
+                credentials: 'include',
+              });
+
+              if (response.ok) {
+                const session = (await response.json()) as Session;
+                // Check if the session is valid (no error)
+                if (session && !session.error) {
+                  console.log('🔄 Session/cookies refreshed successfully');
+                  // Retry the original request with refreshed cookies
+                  return this.api(originalRequest);
+                }
+              }
+
+              // If we reach here, refresh failed - redirect to login
+              console.log('🔄 Session refresh failed, redirecting to login');
+              await signOut({ callbackUrl: '/auth/sign-in' });
+            } catch (refreshError) {
+              console.error('❌ Authentication refresh failed:', refreshError);
+              await signOut({ callbackUrl: '/auth/sign-in' });
+            }
+          }
+        }
+
         // Handle rate limiting
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers['retry-after'] || 60;
@@ -57,6 +93,16 @@ export class AccountApiCore {
         if (error.response?.status === 422) {
           const validationErrors = error.response.data?.errors || {};
           throw new ValidationError(validationErrors);
+        }
+
+        // Handle forbidden access
+        if (error.response?.status === 403) {
+          console.error('🚫 Access forbidden:', error.response.data);
+        }
+
+        // Handle server errors
+        if (error.response?.status >= 500) {
+          console.error('🔥 Server error:', error.response.data);
         }
 
         return Promise.reject(error);

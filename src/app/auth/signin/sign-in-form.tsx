@@ -137,15 +137,6 @@ export default function SignInForm() {
                 </div>
               )}
 
-              {/* Display redirect message if redirecting */}
-              {isRedirecting && (
-                <div className="rounded-md border border-green-600 bg-green-200 px-4 py-3 dark:bg-green-50">
-                  <Text className="text-sm text-green-600">
-                    {t('pages.signIn.messages.redirecting')}
-                  </Text>
-                </div>
-              )}
-
               <Input
                 type="email"
                 size="lg"
@@ -153,6 +144,7 @@ export default function SignInForm() {
                 placeholder={t('pages.signIn.fields.email.placeholder')}
                 className="[&>label>span]:font-medium"
                 inputClassName="text-sm"
+                autoFocus={false}
                 {...register('email')}
                 readOnly={isLoading || isRedirecting}
                 error={errors.email?.message}
