@@ -236,7 +236,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         // Force refetch
         refetchAppointments();
 
-        toast.success('Erfolgreich aktualisiert');
+        toast.success(t('toast.success.updated'));
 
         sonner.success('Benachrichtigung gesendet', {
           description: 'Der Schüler wurde über die Terminänderung informiert.',
@@ -295,7 +295,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         }
         // Fallback
         else {
-          toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
+          toast.error(t('toast.errors.bookingProblem'));
         }
       }
     } else {
@@ -372,7 +372,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         createEvent(newEvent);
 
         // Display success message
-        toast.success('Der Fahrtermin wurde gebucht');
+        toast.success(t('toast.success.appointmentBooked'));
 
         sonner.success('Email gesendet', {
           description: 'Der Schüler wurde über den Termin informiert.',
@@ -430,7 +430,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         }
         // Fallback
         else {
-          toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
+          toast.error(t('toast.errors.bookingProblem'));
         }
       }
     }

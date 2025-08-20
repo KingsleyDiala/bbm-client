@@ -28,6 +28,7 @@ import {
 import { getSelectOptions } from '@/utils/format-select-options';
 import { cn } from '@/lib/utils';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -53,6 +54,7 @@ interface SelectFieldsProps {
   student?: TStudent;
 }
 export default function FormFields(props: SelectFieldsProps) {
+  const { t } = useCommonTranslation();
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
     []
   );
@@ -124,7 +126,7 @@ export default function FormFields(props: SelectFieldsProps) {
         setUnavailableVehicle(selectOptions);
       },
       onError: () => {
-        toast.error('Fehler beim Abrufen von Fahrzeugen');
+        toast.error(t('toast.errors.loadVehicles'));
       },
       enabled: Boolean(props.instructorId && props.start && props.end),
     }
@@ -138,7 +140,7 @@ export default function FormFields(props: SelectFieldsProps) {
         instructorStore.setInstructor(data.data);
       },
       onError: () => {
-        toast.error('Fehler beim Laden von Fahrlehrer');
+        toast.error(t('toast.errors.loadInstructors'));
       },
       enabled: !instructorStore.instructors.length,
     }
@@ -155,7 +157,7 @@ export default function FormFields(props: SelectFieldsProps) {
         ],
       }),
     onError: () => {
-      toast.error('Fehler beim Laden von Termintypen');
+      toast.error(t('toast.errors.loadAppointmentTypes'));
     },
   });
 

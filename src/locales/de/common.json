@@ -127,7 +127,17 @@
       "booked": "Erfolgreich gebucht",
       "bookingSuccessful": "Erfolgreich gebucht",
       "creditUpdated": "Gutschrift wurde erfolgreich aktualisiert",
-      "copiedToClipboard": "ID kopiert"
+      "copiedToClipboard": "ID kopiert",
+      "appointmentCancelled": "Termin erfolgreich storniert",
+      "appointmentCompleted": "Termin als abgeschlossen markiert!",
+      "appointmentBooked": "Der Fahrtermin wurde gebucht",
+      "creditProcessed": "Gutschrift wurde erfolgreich bearbeitet",
+      "accountCredited": "Konto wurde erfolgreich gutgeschrieben",
+      "fileDeleted": "Datei erfolgreich gelöscht",
+      "fileDownloading": "Datei wird heruntergeladen",
+      "linkCopied": "Link wurde in die Zwischenablage kopiert",
+      "addedToFeatured": "Bild wurde zu den angezeigten Bildern hinzugefügt",
+      "removedFromFeatured": "Datei wurde aus Featured Images entfernt"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
@@ -155,7 +165,25 @@
       "completingAppointment": "Fehler beim Abschließen des Termins.",
       "generalError": "Fehler aufgetreten",
       "loadInstructors": "Fehler beim Laden der Fahrlehrer",
-      "loadCourse": "Fehler beim Laden des Kurses"
+      "loadCourse": "Fehler beim Laden des Kurses",
+      "loadVehicles": "Fehler beim Abrufen von Fahrzeugen",
+      "loadAppointmentTypes": "Fehler beim Laden von Termintypen",
+      "loadStudent": "Fehler beim Laden des Schülers",
+      "loadPaymentTypes": "Fehler beim Laden von Zahlungsarten",
+      "loadStatistics": "Fehler beim Laden der statistics",
+      "deleteFile": "Fehler beim Löschen der Datei! Versuch es noch einmal",
+      "downloadFile": "Fehler beim Herunterladen der Datei!",
+      "addToFeatured": "Fehler beim Hinzufügen als angezeigten Bildern!",
+      "removeFromFeatured": "Fehler beim Entfernen aus Featured Images!",
+      "saveChanges": "Fehler beim Speichern von Änderungen",
+      "createVehicle": "Fehler beim Erstellen des fahrzeugs!",
+      "loadResources": "Fehler beim Abrufen von Ressourcen",
+      "loadAppointments": "Fehler beim Laden von Terminen. Versuch es noch einmal",
+      "requestFailed": "Bei der Anfrage ist etwas schief gegangen",
+      "saveDataError": "Es ist ein Fehler beim Speichern der Daten aufgetreten",
+      "fileTypeNotSupported": "Dateityp kann nicht angezeigt werden",
+      "heicConversionFailed": "HEIC-Datei konnte nicht konvertiert werden",
+      "imageNotDisplayed": "Dieses Bild wird nicht angezeigt"
     }
   },
 
