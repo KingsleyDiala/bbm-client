@@ -1,6 +1,7 @@
 # 🍪 Cookie-Based Authentication Setup
 
-## ✅ \*\*Current Configuration ### ✅ API Client (`api-core.ts`)
+## ✅ **Current Configuration**
+### ✅ API Client (`api-core.ts`)
 
 ```typescript
 export const ApiClient = axios.create({
