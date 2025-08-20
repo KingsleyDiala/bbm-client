@@ -25,7 +25,10 @@ fi
 
 # Step 2: Check for required environment variables
 echo -e "${BLUE}📋 Step 2: Validating required environment variables...${NC}"
-source .env.local 2>/dev/null || true
+# Safely extract required environment variables from .env.local
+NEXTAUTH_SECRET=$(grep -E '^NEXTAUTH_SECRET=' .env.local | sed -E 's/^NEXTAUTH_SECRET=//;s/^["'\'']//;s/["'\'']$//')
+NEXTAUTH_URL=$(grep -E '^NEXTAUTH_URL=' .env.local | sed -E 's/^NEXTAUTH_URL=//;s/^["'\'']//;s/["'\'']$//')
+NEXT_PUBLIC_API_URL=$(grep -E '^NEXT_PUBLIC_API_URL=' .env.local | sed -E 's/^NEXT_PUBLIC_API_URL=//;s/^["'\'']//;s/["'\'']$//')
 
 if [ -z "$NEXTAUTH_SECRET" ]; then
     echo -e "${RED}❌ NEXTAUTH_SECRET is not set${NC}"
