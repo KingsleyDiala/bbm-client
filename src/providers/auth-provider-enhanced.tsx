@@ -44,7 +44,7 @@ export function AuthProvider({ children, session }: AuthProviderProps) {
   return (
     <SessionProvider
       session={session}
-      refetchInterval={5 * 60} // Refetch session every 5 minutes
+      refetchInterval={Number(process.env.SESSION_REFETCH_INTERVAL_SECONDS)}
       refetchOnWindowFocus={true}
       refetchWhenOffline={false}
     >

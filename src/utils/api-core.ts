@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
+import { Session } from 'next-auth';
 import { signOut } from 'next-auth/react';
 
 // Configure default axios settings for the new API
@@ -61,7 +62,7 @@ export class AccountApiCore {
               });
 
               if (response.ok) {
-                const session = (await response.json()) as any;
+                const session = (await response.json()) as Session;
                 // Check if the session is valid (no error)
                 if (session && !session.error) {
                   console.log('🔄 Session/cookies refreshed successfully');
