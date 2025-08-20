@@ -14,6 +14,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import { CreateStudentInput } from '@/utils/validators/create-student.schema';
 import { isArray } from 'lodash';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface ProductMediaProps {
   className?: string;
@@ -24,6 +25,7 @@ export default function StudentMedia({
   className,
   ...props
 }: ProductMediaProps) {
+  const { t } = useCommonTranslation();
   const { control, setValue } = useFormContext<CreateStudentInput>();
   const students = useStudentStore();
   const params = useParams();
@@ -40,7 +42,7 @@ export default function StudentMedia({
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
     queryFn: () => featuredImageApi.list(),
-    onError: () => toast.error('Fehler beim Laden der Bilder!'),
+    onError: () => toast.error(t('toast.errors.loadImages')),
     select: (data) => data?.data?.map((item) => item.file) ?? [],
   });
 

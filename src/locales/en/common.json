@@ -121,7 +121,12 @@
       "saved": "Successfully saved",
       "updated": "Successfully updated",
       "created": "Successfully created",
-      "booked": "Successfully booked"
+      "createdSuccessfully": "Successfully created",
+      "updatedSuccessfully": "{{item}} successfully updated",
+      "booked": "Successfully booked",
+      "bookingSuccessful": "Successfully booked",
+      "creditUpdated": "Credit was successfully updated",
+      "copiedToClipboard": "ID copied"
     },
     "errors": {
       "deleteError": "Error deleting",
@@ -135,7 +140,61 @@
       "createFailed": "Error while creating",
       "saveFailed": "Error while saving",
       "loadError": "Error loading data",
+      "loadImages": "Error loading images!",
+      "loadingError": "Error loading {{item}}",
+      "fetchError": "Error fetching {{item}}",
+      "fetchingError": "Error fetching {{item}}.",
+      "fetchAvailableTimes": "Error fetching available times",
+      "fetchAvailableDays": "Error fetching available days.",
+      "fetchAvailableAppointments": "Error fetching available appointments.",
+      "loadFormData": "Error loading form data dependencies",
+      "appointmentBooking": "Error booking appointment. Please try again.",
+      "bookingProblem": "Problem with appointment booking. Try again.",
+      "deleteAppointment": "Error deleting appointment. Try again.",
+      "completingAppointment": "Error completing appointment.",
+      "loadInstructors": "Error loading instructors",
+      "loadCourse": "Error loading course",
+      "bookingError": "Error booking appointment. Please try again.",
       "generalError": "An error occurred"
+    }
+  },
+
+  "entities": {
+    "student": "Student",
+    "students": "Students",
+    "benefactor": "Benefactor",
+    "benefactors": "Benefactors",
+    "course": "Course",
+    "courses": "Courses",
+    "instructor": "Instructor",
+    "instructors": "Instructors",
+    "appointment": "Appointment",
+    "appointments": "Appointments",
+    "exam": "Exam",
+    "exams": "Exams",
+    "payment": "Payment",
+    "payments": "Payments",
+    "credit": "Credit",
+    "credits": "Credits"
+  },
+
+  "operations": {
+    "benefactor": {
+      "createSuccess": "Benefactor successfully created",
+      "updateSuccess": "Benefactor successfully updated",
+      "createError": "Error creating benefactor!",
+      "selectPlaceholder": "Select benefactor"
+    },
+    "student": {
+      "archivedSuccess": "Student successfully archived"
+    },
+    "course": {
+      "restoreError": "Error restoring course"
+    },
+    "file": {
+      "deleteFiles": "Delete {{count}} files",
+      "uploadFiles": "Upload {{count}} files",
+      "uploadPlaceholder": "Drop files here or click to select"
     }
   },
 

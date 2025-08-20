@@ -122,7 +122,12 @@
       "saved": "Erfolgreich gespeichert",
       "updated": "Erfolgreich aktualisiert",
       "created": "Erfolgreich erstellt",
-      "booked": "Erfolgreich gebucht"
+      "createdSuccessfully": "Erfolgreich angelegt",
+      "updatedSuccessfully": "{{item}} erfolgreich aktualisiert",
+      "booked": "Erfolgreich gebucht",
+      "bookingSuccessful": "Erfolgreich gebucht",
+      "creditUpdated": "Gutschrift wurde erfolgreich aktualisiert",
+      "copiedToClipboard": "ID kopiert"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
@@ -136,7 +141,60 @@
       "createFailed": "Fehler beim Erstellen",
       "saveFailed": "Fehler beim Speichern",
       "loadError": "Fehler beim Laden der Daten",
-      "generalError": "Ein Fehler ist aufgetreten"
+      "loadImages": "Fehler beim Laden der Bilder!",
+      "loadingError": "Fehler beim Laden von {{item}}",
+      "fetchError": "Fehler beim Abrufen von {{item}}",
+      "fetchingError": "Fehler beim Abrufen von {{item}}.",
+      "fetchAvailableTimes": "Fehler beim Abrufen verfügbarer Zeiten",
+      "fetchAvailableDays": "Fehler beim Abrufen verfügbarer Tage.",
+      "fetchAvailableAppointments": "Fehler beim Abrufen verfügbarer Termine.",
+      "loadFormData": "Fehler beim Laden von Formulardaten-Abhängigkeiten",
+      "appointmentBooking": "Fehler bei der Terminbuchung. Bitte erneut versuchen.",
+      "bookingProblem": "Problem bei der Terminbuchung. Erneut versuchen.",
+      "deleteAppointment": "Fehler beim Löschen des Termins. Versuch es noch einmal.",
+      "completingAppointment": "Fehler beim Abschließen des Termins.",
+      "generalError": "Fehler aufgetreten",
+      "loadInstructors": "Fehler beim Laden der Fahrlehrer",
+      "loadCourse": "Fehler beim Laden des Kurses"
+    }
+  },
+
+  "entities": {
+    "student": "Schüler",
+    "students": "Schüler",
+    "benefactor": "Kostenträger",
+    "benefactors": "Kostenträger",
+    "course": "Kurs",
+    "courses": "Kurse",
+    "instructor": "Fahrlehrer",
+    "instructors": "Fahrlehrer",
+    "appointment": "Termin",
+    "appointments": "Termine",
+    "exam": "Prüfung",
+    "exams": "Prüfungen",
+    "payment": "Zahlung",
+    "payments": "Zahlungen",
+    "credit": "Gutschrift",
+    "credits": "Gutschriften"
+  },
+
+  "operations": {
+    "benefactor": {
+      "createSuccess": "Kostenträger erfolgreich angelegt",
+      "updateSuccess": "Kostenträger erfolgreich bearbeitet",
+      "createError": "Fehler beim Erstellen des Kostenträgers!",
+      "selectPlaceholder": "Kostenträger auswählen"
+    },
+    "student": {
+      "archivedSuccess": "Schüler erfolgreich archiviert"
+    },
+    "course": {
+      "restoreError": "Fehler beim Wiederherstellen des Kurses"
+    },
+    "file": {
+      "deleteFiles": "Dateien {{count}} löschen",
+      "uploadFiles": "Dateien {{count}} hochladen",
+      "uploadPlaceholder": "Datei ablegen oder auswählen"
     }
   },
 

@@ -286,7 +286,12 @@ export interface CommonTranslations {
       saved: string;
       updated: string;
       created: string;
+      createdSuccessfully: string;
+      updatedSuccessfully: string;
       booked: string;
+      bookingSuccessful: string;
+      creditUpdated: string;
+      copiedToClipboard: string;
     };
     errors: {
       deleteError: string;
@@ -300,7 +305,59 @@ export interface CommonTranslations {
       createFailed: string;
       saveFailed: string;
       loadError: string;
+      loadImages: string;
+      loadingError: string;
+      fetchError: string;
+      fetchingError: string;
+      fetchAvailableTimes: string;
+      fetchAvailableDays: string;
+      fetchAvailableAppointments: string;
+      loadFormData: string;
+      loadInstructors: string;
+      loadCourse: string;
+      bookingError: string;
       generalError: string;
+    };
+  };
+
+  // Entity names
+  entities: {
+    student: string;
+    students: string;
+    benefactor: string;
+    benefactors: string;
+    course: string;
+    courses: string;
+    instructor: string;
+    instructors: string;
+    appointment: string;
+    appointments: string;
+    exam: string;
+    exams: string;
+    payment: string;
+    payments: string;
+    credit: string;
+    credits: string;
+  };
+
+  // Entity operations
+  operations: {
+    benefactor: {
+      createSuccess: string;
+      updateSuccess: string;
+      createError: string;
+      selectPlaceholder: string;
+    };
+    student: {
+      archivedSuccess: string;
+    };
+    course: {
+      restoreError: string;
+    };
+    file: {
+      deleteFiles: string;
+      uploadFiles: string;
+      uploadPlaceholder: string;
     };
   };
 
