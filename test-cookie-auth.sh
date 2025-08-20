@@ -52,7 +52,10 @@ fi
 echo -e "${BLUE}📋 Checking environment configuration...${NC}"
 
 if [ -f ".env.local" ]; then
-    source .env.local 2>/dev/null || true
+    # Safely parse required environment variables from .env.local
+    NEXTAUTH_SECRET=$(grep -E '^NEXTAUTH_SECRET=' .env.local | sed -E 's/^NEXTAUTH_SECRET=//')
+    NEXTAUTH_URL=$(grep -E '^NEXTAUTH_URL=' .env.local | sed -E 's/^NEXTAUTH_URL=//')
+    NEXT_PUBLIC_API_URL=$(grep -E '^NEXT_PUBLIC_API_URL=' .env.local | sed -E 's/^NEXT_PUBLIC_API_URL=//')
     
     if [ ! -z "$NEXTAUTH_SECRET" ]; then
         echo -e "${GREEN}✅ NEXTAUTH_SECRET is set${NC}"
