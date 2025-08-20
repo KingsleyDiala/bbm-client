@@ -16,7 +16,13 @@ echo -e "${BLUE}📋 Step 1: Checking environment configuration...${NC}"
 
 # Check environment variables
 if [ -f ".env.local" ]; then
-    source .env.local 2>/dev/null || true
+    # Safely load environment variables from .env.local (ignore lines that are not simple KEY=VALUE)
+    while IFS='=' read -r key value; do
+        # Skip lines that are comments or do not contain '='
+        if [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -n "$value" ]; then
+            export "$key=$value"
+        fi
+    done < <(grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env.local | grep -v '^#')
     echo -e "${GREEN}✅ .env.local found${NC}"
     
     if [ ! -z "$NEXT_PUBLIC_API_URL" ]; then
