@@ -22,6 +22,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { convertHeicToJpeg } from '@/utils/heic-to-jpeg';
 import FilePreviewModal from './file-preview-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
@@ -42,6 +43,7 @@ export default function FileListTable({
   error: any;
   refetch: VoidFunction;
 }) {
+  const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
   const { openModal, closeModal } = useCustomModal();
   const queryClient = useQueryClient();
@@ -83,9 +85,9 @@ export default function FileListTable({
       await uploadApi.deleteFile(file.id);
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
       closeModal();
-      toast.success('Datei erfolgreich gelöscht');
+      toast.success(t('toast.success.fileDeleted'));
     } catch (error) {
-      toast.error('Fehler beim Löschen der Datei! Versuch es noch einmal.');
+      toast.error(t('toast.errors.deleteFile'));
     }
   };
 
@@ -94,9 +96,9 @@ export default function FileListTable({
     try {
       await featuredImageApi.create({ file_id: file.id });
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-      toast.success('Bild wurde zu den angezeigten Bildern hinzugefügt');
+      toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
-      toast.error('Fehler beim Hinzufügen als angezeigten Bildern!');
+      toast.error(t('toast.errors.addToFeatured'));
     }
   };
 
@@ -220,7 +222,7 @@ export default function FileListTable({
 
   const handleCopyToClipboard = (url: string) => {
     copyToClipboard(url);
-    toast.success('Url kopiert');
+    toast.success(t('toast.success.linkCopied'));
   };
 
   const {

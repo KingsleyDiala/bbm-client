@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Spinner from '@/components/ui/spinner';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface FilePreviewModalProps {
   file: {
@@ -26,6 +27,7 @@ const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
   isHeic,
   isLoading = false,
 }) => {
+  const { t } = useCommonTranslation();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
     <div className="flex h-fit min-h-[300px] flex-col items-center justify-center">
       {(loading || isLoading) && (
         <div className="absolute z-10 flex h-[70vh] w-full items-center justify-center">
-          <Spinner title="Vorschau laden..." size="xl" />
+          <Spinner title={t('loadingStates.loading')} size="xl" />
         </div>
       )}
       {file.type.startsWith('image/') || isHeic ? (

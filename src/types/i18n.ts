@@ -184,6 +184,7 @@ export interface CommonTranslations {
   share: string;
   view: string;
   preview: string;
+  loadMore: string;
   settings: string;
   profile: string;
   account: string;
@@ -224,6 +225,123 @@ export interface CommonTranslations {
   yesterday: string;
   thisWeek: string;
   thisMonth: string;
+
+  // Loading states
+  loadingStates: {
+    loading: string;
+    loadingData: string;
+    loadingContent: string;
+    processing: string;
+    saving: string;
+    uploading: string;
+    downloading: string;
+    initializing: string;
+    fetchingData: string;
+    refreshing: string;
+    searching: string;
+    filtering: string;
+    preparing: string;
+    validating: string;
+    submitting: string;
+  };
+
+  // Empty states
+  emptyStates: {
+    noData: string;
+    noResults: string;
+    noResultsFound: string;
+    noItemsFound: string;
+    emptyList: string;
+    noContent: string;
+    noFiles: string;
+    noNotifications: string;
+    noMessages: string;
+    noStudents: string;
+    noInstructors: string;
+    noAppointments: string;
+    noCourses: string;
+    noVehicles: string;
+    noPayments: string;
+    noBenefactors: string;
+    createFirst: string;
+    getStarted: string;
+    addItems: string;
+    uploadFiles: string;
+    tryDifferentSearch: string;
+    clearFilters: string;
+  };
+
+  // Status messages
+  statusMessages: {
+    active: string;
+    inactive: string;
+    pending: string;
+    completed: string;
+    cancelled: string;
+    scheduled: string;
+    inProgress: string;
+    approved: string;
+    rejected: string;
+    draft: string;
+    published: string;
+    archived: string;
+    enabled: string;
+    disabled: string;
+    online: string;
+    offline: string;
+    available: string;
+    unavailable: string;
+    connected: string;
+    disconnected: string;
+    synchronized: string;
+    syncing: string;
+    failed: string;
+    success: string;
+    warning: string;
+    error: string;
+    info: string;
+  };
+
+  // Help texts
+  helpTexts: {
+    selectOption: string;
+    requiredField: string;
+    optionalField: string;
+    chooseFile: string;
+    dragDropFiles: string;
+    maxFileSize: string;
+    allowedFormats: string;
+    searchPlaceholder: string;
+    filterPlaceholder: string;
+    selectDate: string;
+    selectTime: string;
+    enterValue: string;
+    clickToEdit: string;
+    doubleClickToEdit: string;
+    unsavedChanges: string;
+    saveChanges: string;
+    discardChanges: string;
+    confirmAction: string;
+    cannotUndo: string;
+  };
+
+  // Information banners
+  informationBanners: {
+    welcome: string;
+    beta: string;
+    maintenance: string;
+    newFeature: string;
+    updateAvailable: string;
+    offlineMode: string;
+    connectionLost: string;
+    connectionRestored: string;
+    dataOutdated: string;
+    refreshRecommended: string;
+    lowStorage: string;
+    backupReminder: string;
+    sessionExpiring: string;
+    sessionExpired: string;
+  };
 
   // Dialog and Modal translations
   dialogs: {

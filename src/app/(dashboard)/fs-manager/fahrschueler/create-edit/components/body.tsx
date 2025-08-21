@@ -103,7 +103,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
         <LoadingSpinner
           height={50}
           width={50}
-          label="Daten werden geladen..."
+          label={t('loadingStates.loadingData')}
         />
       </div>
     );

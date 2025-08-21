@@ -18,6 +18,7 @@ import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { useEffect, useState } from 'react';
 import { AddressAutofill } from '@mapbox/search-js-react';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -45,6 +46,7 @@ export default function PersonalInfoSection({
   className?: string;
   countries?: CountryInfo[];
 }) {
+  const { t } = useCommonTranslation();
   const {
     register,
     control,
@@ -125,7 +127,7 @@ export default function PersonalInfoSection({
 
       <Input
         label="Vorname *"
-        placeholder="Vorname"
+        placeholder={t('helpTexts.enterValue')}
         {...register('first_name')}
         error={errors.first_name?.message as string}
         autoComplete="none"
@@ -134,7 +136,7 @@ export default function PersonalInfoSection({
       <Input
         autoComplete="none"
         label="Nachname *"
-        placeholder="Nachname"
+        placeholder={t('helpTexts.enterValue')}
         {...register('last_name')}
         error={errors.last_name?.message as string}
       />
@@ -151,7 +153,7 @@ export default function PersonalInfoSection({
       <Input
         autoComplete="none"
         label="E-Mail *"
-        placeholder="E-Mail"
+        placeholder={t('helpTexts.enterValue')}
         {...register('email')}
         error={errors.email?.message as string}
       />
@@ -185,7 +187,7 @@ export default function PersonalInfoSection({
         <Input
           autoComplete="street-address"
           label="Straße *"
-          placeholder="Suchen..."
+          placeholder={t('helpTexts.searchPlaceholder')}
           {...register('address')}
           error={errors.address?.message as string}
         />

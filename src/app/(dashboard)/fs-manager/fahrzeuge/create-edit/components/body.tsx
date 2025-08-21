@@ -7,6 +7,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import dynamic from 'next/dynamic';
 
 const SelectDropdown = dynamic(
@@ -48,6 +49,7 @@ const Body: React.FC<BodyProps> = ({
   utils,
   trigger,
 }) => {
+  const { t } = useCommonTranslation();
   // Instantiate store
   const classStore = useClassStore();
 
@@ -58,7 +60,7 @@ const Body: React.FC<BodyProps> = ({
   if (isDataLoading) {
     return (
       <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
-        <LoadingSpinner />
+        <LoadingSpinner label={t('loadingStates.loading')} />
       </div>
     );
   }
