@@ -280,6 +280,17 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
     const fetchData = async () => {
       if (!mounted) return;
       
+      // Check if we need to fetch any data
+      const needsFetch = isEmpty(branchStore.branches) ||
+                        isEmpty(classStore.classes) ||
+                        isEmpty(paymentMethodStore.paymentMethods) ||
+                        isEmpty(tuvStore.tuvs) ||
+                        isEmpty(trainingCourseStore.courses) ||
+                        isEmpty(instructorStore.instructors) ||
+                        isEmpty(benefactorStore.benefactors);
+      
+      if (!needsFetch) return; // Skip if all data is already loaded
+      
       setLoading(true);
       try {
         // Fetch data from the server on component mount if the data is not already in the store
@@ -308,7 +319,22 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
     return () => {
       mounted = false;
     };
-  }, []); // Empty dependency array since we only want this to run once on mount
+  }, [
+    refreshBranches,
+    refreshClasses,
+    refreshPaymentMethods,
+    refreshTuvs,
+    refreshTrainingCourse,
+    refreshInstructor,
+    refreshBenefactor,
+    branchStore.branches,
+    classStore.classes,
+    paymentMethodStore.paymentMethods,
+    tuvStore.tuvs,
+    trainingCourseStore.courses,
+    instructorStore.instructors,
+    benefactorStore.benefactors
+  ]); // Include refresh functions and store state to ensure proper reactivity
 
   // Memoize modal openers for performance
   const openStudentDetailsModal = React.useCallback(

@@ -166,17 +166,23 @@ const CreateUpdateInstructorView = ({
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
     let mounted = true;
-    
+
     const fetchData = async () => {
       if (!mounted) return;
-      
+
+      // Check if we need to fetch any data
+      const needsFetch =
+        !classStore.classes.length || !vehicleStore.vehicles.length;
+
+      if (!needsFetch) return; // Skip if all data is already loaded
+
       try {
         // Fetch data from the server on component mount if the data is not already in the store
         const promises = [];
-        
+
         if (!classStore.classes.length) promises.push(refreshClasses());
         if (!vehicleStore.vehicles.length) promises.push(refreshVehicles());
-        
+
         await Promise.allSettled(promises);
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -184,11 +190,16 @@ const CreateUpdateInstructorView = ({
     };
 
     fetchData();
-    
+
     return () => {
       mounted = false;
     };
-  }, []); // Empty dependency array since we only want this to run once on mount
+  }, [
+    refreshClasses,
+    refreshVehicles,
+    classStore.classes.length,
+    vehicleStore.vehicles.length,
+  ]); // Include refresh functions and store state to ensure proper reactivity
 
   return (
     <>
