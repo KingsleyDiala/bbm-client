@@ -5,6 +5,26 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
+// Network Information API types
+interface NetworkConnection extends EventTarget {
+  readonly effectiveType: '2g' | '3g' | '4g' | 'slow-2g';
+  readonly rtt: number;
+  readonly downlink: number;
+  readonly saveData: boolean;
+  readonly type: 'bluetooth' | 'cellular' | 'ethernet' | 'none' | 'wifi' | 'wimax' | 'other' | 'unknown';
+  addEventListener(type: 'change', listener: () => void): void;
+  removeEventListener(type: 'change', listener: () => void): void;
+}
+
+// Extend Navigator interface to include connection property
+declare global {
+  interface Navigator {
+    connection?: NetworkConnection;
+    mozConnection?: NetworkConnection;
+    webkitConnection?: NetworkConnection;
+  }
+}
+
 // Network status types
 type NetworkStatus = 'offline' | 'weak' | 'good' | 'excellent';
 
@@ -90,10 +110,7 @@ export default function NetworkStatus() {
     }
 
     // Check if Network Information API is available
-    const connection =
-      (navigator as any).connection ||
-      (navigator as any).mozConnection ||
-      (navigator as any).webkitConnection;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
     if (connection) {
       const { effectiveType, rtt, downlink } = connection;
@@ -120,10 +137,7 @@ export default function NetworkStatus() {
   // Update network status
   const updateNetworkStatus = () => {
     const status = determineNetworkStatus();
-    const connection =
-      (navigator as any).connection ||
-      (navigator as any).mozConnection ||
-      (navigator as any).webkitConnection;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
     setNetworkInfo({
       status,
@@ -145,10 +159,7 @@ export default function NetworkStatus() {
     window.addEventListener('offline', handleOffline);
 
     // Listen for connection changes (if supported)
-    const connection =
-      (navigator as any).connection ||
-      (navigator as any).mozConnection ||
-      (navigator as any).webkitConnection;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
     if (connection) {
       connection.addEventListener('change', updateNetworkStatus);
