@@ -110,6 +110,7 @@ export default function NetworkStatus() {
   const [networkInfo, setNetworkInfo] = useState<NetworkInfo>({
     status: 'excellent',
   });
+  const [isVisible, setIsVisible] = useState(true);
 
   // Function to determine network status based on connection info
   const determineNetworkStatus = (): NetworkStatus => {
@@ -161,6 +162,27 @@ export default function NetworkStatus() {
     });
   };
 
+  // Get appropriate interval based on current status and visibility
+  const getCheckInterval = (
+    status: NetworkStatus,
+    visible: boolean
+  ): number => {
+    if (!visible) return 0; // Don't check when app is not visible
+
+    switch (status) {
+      case 'offline':
+        return 10000; // Check every 10 seconds when offline (to detect reconnection)
+      case 'weak':
+        return 60000; // Check every minute for weak connections
+      case 'good':
+        return 120000; // Check every 2 minutes for good connections
+      case 'excellent':
+        return 300000; // Check every 5 minutes for excellent connections
+      default:
+        return 120000; // Default to 2 minutes
+    }
+  };
+
   useEffect(() => {
     // Initial status check
     updateNetworkStatus();
@@ -169,8 +191,20 @@ export default function NetworkStatus() {
     const handleOnline = () => updateNetworkStatus();
     const handleOffline = () => updateNetworkStatus();
 
+    // Handle visibility changes (app active/inactive)
+    const handleVisibilityChange = () => {
+      const visible = !document.hidden;
+      setIsVisible(visible);
+
+      // Immediately update when app becomes visible
+      if (visible) {
+        updateNetworkStatus();
+      }
+    };
+
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Listen for connection changes (if supported)
     const connection =
@@ -182,18 +216,43 @@ export default function NetworkStatus() {
       connection.addEventListener('change', updateNetworkStatus);
     }
 
-    // Periodic status check (every 30 seconds)
-    const interval = setInterval(updateNetworkStatus, 30000);
+    // Set up intelligent interval checking
+    let intervalId: NodeJS.Timeout | null = null;
+
+    const setupInterval = () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+
+      const interval = getCheckInterval(networkInfo.status, isVisible);
+
+      if (interval > 0) {
+        intervalId = setInterval(() => {
+          // Only check if the app is still visible
+          if (!document.hidden) {
+            updateNetworkStatus();
+          }
+        }, interval);
+      }
+    };
+
+    // Initial interval setup
+    setupInterval();
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+
       if (connection) {
         connection.removeEventListener('change', updateNetworkStatus);
       }
-      clearInterval(interval);
+
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
     };
-  }, []);
+  }, [networkInfo.status, isVisible, getCheckInterval]); // Re-run when status or visibility changes
 
   // Generate tooltip content
   const getTooltipContent = () => {
