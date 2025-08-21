@@ -11,7 +11,15 @@ interface NetworkConnection extends EventTarget {
   readonly rtt: number;
   readonly downlink: number;
   readonly saveData: boolean;
-  readonly type: 'bluetooth' | 'cellular' | 'ethernet' | 'none' | 'wifi' | 'wimax' | 'other' | 'unknown';
+  readonly type:
+    | 'bluetooth'
+    | 'cellular'
+    | 'ethernet'
+    | 'none'
+    | 'wifi'
+    | 'wimax'
+    | 'other'
+    | 'unknown';
   addEventListener(type: 'change', listener: () => void): void;
   removeEventListener(type: 'change', listener: () => void): void;
 }
@@ -110,7 +118,10 @@ export default function NetworkStatus() {
     }
 
     // Check if Network Information API is available
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
 
     if (connection) {
       const { effectiveType, rtt, downlink } = connection;
@@ -137,7 +148,10 @@ export default function NetworkStatus() {
   // Update network status
   const updateNetworkStatus = () => {
     const status = determineNetworkStatus();
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
 
     setNetworkInfo({
       status,
@@ -159,7 +173,10 @@ export default function NetworkStatus() {
     window.addEventListener('offline', handleOffline);
 
     // Listen for connection changes (if supported)
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
 
     if (connection) {
       connection.addEventListener('change', updateNetworkStatus);
