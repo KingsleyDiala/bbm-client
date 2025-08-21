@@ -437,6 +437,13 @@
   },
 
   "notifications": "Benachrichtigungen",
+  "networkStatus": {
+    "title": "Netzwerkstatus",
+    "offline": "Offline",
+    "weak": "Schwache Verbindung",
+    "good": "Gute Verbindung",
+    "excellent": "Ausgezeichnete Verbindung"
+  },
   "messages": "Nachrichten",
   "refresh": "Aktualisieren",
   "darkMode": "Dunkler Modus",
