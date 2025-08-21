@@ -96,9 +96,9 @@ const Body: React.FC<BodyProps> = ({
               maxLength={100}
               autoComplete="off"
               type="text"
-              label="Name"
+              label={t('forms.labels.vehicleName')}
               labelClassName="text-sm font-medium"
-              placeholder="Fahrzeug Name"
+              placeholder={t('forms.placeholders.enterVehicleName')}
               className="col-span-full"
               onChange={onChange}
               value={value}
@@ -112,9 +112,9 @@ const Body: React.FC<BodyProps> = ({
           maxLength={20}
           autoComplete="off"
           type="text"
-          label="Kennzeichnen"
+          label={t('forms.labels.licensePlate')}
           labelClassName="text-sm font-medium"
-          placeholder="Fahrzeug Kennzeichnen"
+          placeholder={t('forms.placeholders.enterLicensePlate')}
           className="col-span-full"
           {...register('license_plate')}
           onBlur={() => trigger('license_plate')}
@@ -123,8 +123,8 @@ const Body: React.FC<BodyProps> = ({
 
         <Input
           maxLength={20}
-          label="Fahrgestell Nr."
-          placeholder="Fahrgestell Nr"
+          label={t('forms.labels.chassisNumber')}
+          placeholder={t('forms.placeholders.enterChassisNumber')}
           {...register('chassis_no')}
           onBlur={() => trigger('chassis_no')}
           type="number"
@@ -139,7 +139,7 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="status"
-              label="Status"
+              label={t('forms.labels.status')}
               options={utils.statusOptions}
               selectedKeys={[value]}
               value={value}

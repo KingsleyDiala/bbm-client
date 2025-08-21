@@ -116,21 +116,16 @@ const CreateUpdateInstructorView = ({
     } catch (error) {
       if (axios.isAxiosError(error) && error.status === 409) {
         if (error.response?.data.message.toLowerCase() === 'email') {
-          toast.error(
-            'Diese E-Mail-Adresse ist bereits in der Datenbank vorhanden.'
-          );
+          toast.error(t('forms.validation.emailAddressExists'));
           methods.setError(
             'email',
             {
               type: 'manual',
-              message: 'E-Mail existiert bereits.',
+              message: t('forms.validation.emailAlreadyExists'),
             },
             { shouldFocus: true }
           );
-        } else
-          toast.error(
-            'Es gibt einen Konflikt mit den Daten. Prüfst du, ob die E-Mail-Adresse oder Telefonnummer schon in der Datenbank ist.'
-          );
+        } else toast.error(t('forms.validation.dataConflict'));
       } else {
         toast.error(t('toast.errors.generalError'));
       }
@@ -218,7 +213,7 @@ const CreateUpdateInstructorView = ({
               title={
                 instructor
                   ? `${instructor?.first_name} ${instructor?.middle_name} ${instructor?.last_name}`
-                  : 'Fahrlehrer anlegen'
+                  : t('forms.buttons.add') + ' ' + t('forms.labels.instructor')
               }
             />
             <CreateInstructorBody instructor={instructor as TInstructor} />
