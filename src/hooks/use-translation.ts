@@ -9,12 +9,12 @@ import {
   type SupportedLocale,
 } from '@/utils/translation-helpers';
 import {
-  type NavigationKeys,
   type CommonKeys,
-  type AuthKeys,
-  type DashboardKeys,
+  type NavigationKeys,
   type FormsKeys,
   type ErrorKeys,
+  type AuthKeys,
+  type DashboardKeys,
   type PagesKeys,
 } from '@/types/i18n';
 
@@ -86,7 +86,6 @@ export const useNavigationTranslation = () => {
     }
     return originalT(key, options) as string;
   };
-
   return {
     t,
     locale,

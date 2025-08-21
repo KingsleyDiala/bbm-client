@@ -13,6 +13,7 @@ import { IoCalendarNumberOutline, IoCalendarOutline } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface RoleCardProps {
   className?: string;
@@ -20,6 +21,7 @@ interface RoleCardProps {
 }
 
 export default function NewRecord(props: RoleCardProps) {
+  const { t } = useCommonTranslation();
   const { addQuery } = useAddQuery();
   const { openModal, closeModal } = useStackedModal();
 
@@ -71,7 +73,7 @@ export default function NewRecord(props: RoleCardProps) {
             props.student
               ? openNewStudentEntryView()
               : addQuery('newStudentEntry', 'true', { replaceAll: true }),
-          label: 'Neuer Eintrag',
+          label: t('forms.buttons.add'),
           startContent: <PiPlusBold />,
         }}
         dropdownButtons={[
@@ -80,9 +82,9 @@ export default function NewRecord(props: RoleCardProps) {
               props.student
                 ? openExam()
                 : addQuery('newTestEntry', 'true', { replaceAll: true }),
-            label: 'Prüfung',
+            label: t('entities.exam'),
             color: 'primary',
-            description: 'Einen Prüfungstermin buchen oder protokollieren',
+            description: t('forms.messages.bookOrRecordExam'),
             startContent: <IoCalendarOutline size={30} />,
           },
           {
@@ -90,9 +92,9 @@ export default function NewRecord(props: RoleCardProps) {
               props.student
                 ? openPayment()
                 : addQuery('newPaymentEntry', 'true', { replaceAll: true }),
-            label: 'Gutschrift',
+            label: t('entities.credit'),
             color: 'primary',
-            description: 'Schüler Konto mit Gutschrift aufladen',
+            description: t('forms.messages.creditStudentAccount'),
             startContent: <RiMoneyEuroCircleLine size={30} />,
           },
           {
@@ -100,9 +102,9 @@ export default function NewRecord(props: RoleCardProps) {
               props.student
                 ? openDrive()
                 : addQuery('newDriveEntry', 'true', { replaceAll: true }),
-            label: 'Fahrtermin',
+            label: t('entities.drivingAppointment'),
             color: 'primary',
-            description: 'Fahrtermin buchen oder protokollieren ',
+            description: t('forms.messages.bookOrRecordDriving'),
             startContent: <IoCalendarNumberOutline size={30} />,
           },
           {
@@ -110,9 +112,9 @@ export default function NewRecord(props: RoleCardProps) {
               props.student
                 ? openTheoryClasses()
                 : addQuery('newTheoryEntry', 'true', { replaceAll: true }),
-            label: 'Theorieunterricht',
+            label: t('entities.theoryClass'),
             color: 'primary',
-            description: 'Themen für den Theorieunterricht eintragen',
+            description: t('forms.messages.addTheoryTopics'),
             startContent: <MdOutlinePlayLesson size={30} />,
           },
         ]}

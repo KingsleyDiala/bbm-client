@@ -259,7 +259,7 @@ export default function FormFields(props: SelectFieldsProps) {
                   defaultValue={value}
                   name="units"
                   onBlur={onBlur}
-                  label="Fahrstunden"
+                  label={t('forms.labels.practicalLessons')}
                   error={errors?.units?.message as string}
                 />
               );
@@ -267,7 +267,7 @@ export default function FormFields(props: SelectFieldsProps) {
           />
           <Input
             type="text"
-            label="Minuten"
+            label={t('forms.labels.minutes')}
             value={`${watch('units') * 45}`}
             readOnly
           />

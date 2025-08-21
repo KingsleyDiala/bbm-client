@@ -13,6 +13,7 @@ import QuillLoader from '@/components/loader/quill-loader';
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -50,6 +51,7 @@ const Body: React.FC<BodyProps> = ({
   errors,
   utils: formUtilities,
 }) => {
+  const { t } = useCommonTranslation();
   // Instantiate store
   const classStore = useClassStore();
 
@@ -101,9 +103,9 @@ const Body: React.FC<BodyProps> = ({
                 locale={'de'}
                 selected={value}
                 inputProps={{
-                  label: 'Prüfungsdatum *',
+                  label: t('forms.labels.date'),
                 }}
-                placeholderText="Datum & Uhrzeit auswählen"
+                placeholderText={t('forms.placeholders.selectDate')}
                 dateFormat="dd.MM.yyyy, HH:mm aa"
                 onChange={onChange}
                 onBlur={onBlur}
@@ -123,9 +125,9 @@ const Body: React.FC<BodyProps> = ({
           maxLength={100}
           autoComplete="off"
           type="number"
-          label="Anzahl eingeben *"
+          label={t('forms.labels.seats')}
           labelClassName="text-sm font-medium"
-          placeholder="Plätze"
+          placeholder={t('forms.placeholders.enterSeats')}
           {...register('seats_available')}
           error={errors?.seats_available?.message}
         />
@@ -137,7 +139,7 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="type"
-              label="Prüfungsart *"
+              label={t('forms.labels.examType')}
               options={utils.typeOptions}
               selectedKeys={[value]}
               value={value}
@@ -157,7 +159,7 @@ const Body: React.FC<BodyProps> = ({
               return (
                 <SelectDropdown
                   name="classes"
-                  label="Klassen *"
+                  label={t('forms.labels.classes')}
                   options={utils.classOptions}
                   value={value}
                   onChange={onChange}
@@ -182,7 +184,7 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="status"
-              label="Status"
+              label={t('forms.labels.status')}
               options={utils.statusOptions}
               selectedKeys={[value]}
               value={value}
@@ -201,7 +203,7 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="test_center"
-              label="TÜV *"
+              label={t('forms.labels.tuv')}
               options={utils.tuvOptions}
               selectedKeys={[value]}
               value={value}
@@ -221,7 +223,7 @@ const Body: React.FC<BodyProps> = ({
               value={value}
               onChange={onChange}
               onBlur={onBlur}
-              label="Zusätzliche Informationen (optional)"
+              label={t('forms.sections.additionalInfo')}
               className="col-span-full [&_.ql-editor]:min-h-[100px]"
               labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
             />

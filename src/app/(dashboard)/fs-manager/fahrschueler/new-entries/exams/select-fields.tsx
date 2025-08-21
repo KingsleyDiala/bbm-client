@@ -11,6 +11,7 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -21,6 +22,7 @@ const SelectDropdown = dynamic(
 );
 
 export default function SelectFields(props: { student?: TStudent }) {
+  const { t } = useCommonTranslation();
   const {
     control,
     watch,
@@ -37,7 +39,7 @@ export default function SelectFields(props: { student?: TStudent }) {
     {
       queryFn: () => instructorApi.getAll(),
       onSuccess: (data) => instructorStore.setInstructor(data.data),
-      onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
+      onError: () => toast.error(t('toast.errors.loadInstructors')),
       enabled: !!selectedInstructorId,
     }
   );
@@ -88,7 +90,7 @@ export default function SelectFields(props: { student?: TStudent }) {
               options={trainingTypeOptions}
               value={value}
               onChange={onChange}
-              label="Prüfungsart *"
+              label={`${t('forms.labels.examType')} *`}
               selectedKeys={value}
               errorMessage={errors?.type?.message as string}
               className="w-full"
@@ -112,7 +114,7 @@ export default function SelectFields(props: { student?: TStudent }) {
                   value={value}
                   onChange={onChange}
                   isLoading={instructorQuery.isLoading}
-                  label="Fahrlehrer *"
+                  label={`${t('forms.labels.instructor')} *`}
                   selectedKeys={value}
                   errorMessage={errors?.instructor?.message as string}
                   className="w-full"
@@ -137,7 +139,7 @@ export default function SelectFields(props: { student?: TStudent }) {
                   options={availableVehicles}
                   value={value}
                   onChange={onChange}
-                  label="Fahrzeug *"
+                  label={`${t('forms.labels.vehicle')} *`}
                   selectedKeys={value}
                   errorMessage={errors?.vehicle?.message as string}
                   className="w-full"

@@ -16,6 +16,7 @@ import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-s
 import toast from 'react-hot-toast';
 import MoneyInput from '@/components/ui/money-input';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -29,6 +30,7 @@ export default function InputFields(props: {
   student?: TStudent;
   isEdit: boolean;
 }) {
+  const { t } = useCommonTranslation();
   const {
     control,
     formState: { errors },
@@ -48,7 +50,7 @@ export default function InputFields(props: {
     onSuccess: (response) => {
       paymentMethodStore.setPaymentMethods(response.data);
     },
-    onError: () => toast.error('Fehler beim Laden von Zahlungsarten.'),
+    onError: () => toast.error(t('toast.errors.loadPaymentTypes')),
   });
 
   // Student options
@@ -101,7 +103,7 @@ export default function InputFields(props: {
                 isDisabled
                 value={value}
                 onChange={onChange}
-                label="Schüler *"
+                label={t('forms.labels.student')} // Schüler *
                 defaultSelectedKey={value}
                 errorMessage={errors.student_id?.message as string}
               />
@@ -118,8 +120,8 @@ export default function InputFields(props: {
             <Input
               className="col-span-full"
               type="text"
-              label="Betreff *"
-              placeholder="Betreff eingeben"
+              label={t('forms.labels.description')} // Betreff *
+              placeholder={t('forms.placeholders.enterDescription')} // Betreff eingeben
               onChange={onChange}
               value={value}
               onBlur={onBlur}
@@ -138,8 +140,8 @@ export default function InputFields(props: {
             onValueChange={onChange}
             onBlur={onBlur}
             labelPlacement="outside"
-            label="Betrag * (€)"
-            placeholder="Betrag eingeben"
+            label={t('forms.labels.amount')} // Betrag * (€)
+            placeholder={t('forms.placeholders.enterAmount')} // Betrag eingeben
             min={1}
             errorMessage={errors.amount?.message as string | undefined}
           />
@@ -152,11 +154,11 @@ export default function InputFields(props: {
         render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
-            label="Datum *"
+            label={t('forms.labels.date')} // Datum *
             onChange={onChange}
             selectsStart
             startDate={value}
-            placeholderText="Datum auswählen"
+            placeholderText={t('forms.placeholders.selectDate')} // Datum auswählen
             onBlur={onBlur}
             dateFormat="dd. MMMM yyyy"
             error={errors?.start?.message as string}
@@ -172,14 +174,14 @@ export default function InputFields(props: {
             <SelectDropdown
               returnType="string"
               onBlur={onBlur}
-              placeholder="Zahlungsart auswählen"
+              placeholder={t('forms.placeholders.selectPaymentMethod')}
               isLoading={paymentMethodsQuery.isLoading}
               name="payment_method_id"
               options={paymentMethodOptions}
               value={value}
               onChange={onChange}
               className="col-span-full"
-              label="Zahlungsart *"
+              label={t('forms.labels.paymentMethod')} // Zahlungsart *
               selectedKeys={value}
               errorMessage={errors?.payment_method_id?.message as string}
             />
@@ -195,7 +197,7 @@ export default function InputFields(props: {
               <div className="flex items-center gap-3">
                 <Checkbox checked={value} value={value} onChange={onChange} />
                 <span className=" flex items-center gap-1">
-                  Rechnung per E-Mail senden
+                  {t('forms.labels.sendInvoiceByEmail')}
                   <PiEnvelopeSimple className="h-4 w-4" />
                 </span>
               </div>

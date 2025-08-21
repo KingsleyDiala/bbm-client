@@ -48,7 +48,7 @@ export default function StudentMedia({
 
   return (
     <FormGroup
-      title="Schülerbild hochladen"
+      title={t('forms.sections.media')}
       description="Läd hier ein Schülerbild hoch"
       className={cn(className)}
     >
@@ -57,7 +57,7 @@ export default function StudentMedia({
         control={control}
         render={({ field, fieldState }) => (
           <UploadZone
-            placeholder="Foto ablegen oder auswählen"
+            placeholder={t('forms.placeholders.dropFile')}
             className="col-span-full"
             value={field.value}
             onChange={(file) => {
