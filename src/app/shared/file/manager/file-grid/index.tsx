@@ -288,7 +288,7 @@ export default function FileGrid(props: FileGridProps) {
             color="primary"
             variant="solid"
           >
-            Mehr laden
+            {t('loadMore')}
           </Button>
         </div>
       )}

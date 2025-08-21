@@ -14,40 +14,60 @@ import AvatarCard from '@/components/ui/avatar-card';
 import { PiArchiveBoxLight } from 'react-icons/pi';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 import TrashIcon from '@/components/icons/trash';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy subcomponents for performance
 
-function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'inaktiv':
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
-    case 'aktiv':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-        </div>
-      );
-    case 'beschädigt':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-  }
+function StatusBadge({ status }: { status: string }) {
+  const { t } = useCommonTranslation();
+  
+  const getStatusConfig = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'inaktiv':
+        return { 
+          color: undefined, 
+          className: 'bg-gray-400', 
+          textClass: 'text-gray-600',
+          translatedStatus: t('statusMessages.inactive')
+        };
+      case 'aktiv':
+        return { 
+          color: 'success' as const, 
+          className: '', 
+          textClass: 'text-green-dark',
+          translatedStatus: t('statusMessages.active')
+        };
+      case 'beschädigt':
+        return { 
+          color: 'danger' as const, 
+          className: '', 
+          textClass: 'text-red-dark',
+          translatedStatus: t('statusMessages.error')
+        };
+      default:
+        return { 
+          color: 'warning' as const, 
+          className: '', 
+          textClass: 'text-orange-dark',
+          translatedStatus: status
+        };
+    }
+  };
+  
+  const config = getStatusConfig(status);
+  
+  return (
+    <div className="flex items-center">
+      <Badge 
+        renderAsDot 
+        color={config.color}
+        className={config.className}
+      />
+      <Text className={`ms-2 font-medium ${config.textClass}`}>
+        {config.translatedStatus}
+      </Text>
+    </div>
+  );
 }
 
 function GetStatusBadge(status: string) {
@@ -225,7 +245,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('status'),
     key: 'status',
     width: 140,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => <StatusBadge status={value} />,
   },
   {
     title: <></>,
