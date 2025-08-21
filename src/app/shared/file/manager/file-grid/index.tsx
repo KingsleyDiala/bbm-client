@@ -18,6 +18,7 @@ import { uploadApi } from '@/data/api/upload-api';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import toast from 'react-hot-toast';
 import AlertComponent from '@/components/alert';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 const tableDataPerPage = 30;
@@ -35,6 +36,7 @@ interface FileGridProps {
   refetch: VoidFunction;
 }
 export default function FileGrid(props: FileGridProps) {
+  const { t } = useCommonTranslation();
   const [filterState, setFilterState] =
     React.useState<Partial<Record<string, IFilterCriteria>>>(
       defaultFilterState
@@ -112,9 +114,9 @@ export default function FileGrid(props: FileGridProps) {
       handleDelete(file.id);
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
       closeModal();
-      toast.success('Datei erfolgreich gelöscht');
+      toast.success(t('toast.success.fileDeleted'));
     } catch (error) {
-      toast.error('Fehler beim Löschen der Datei! Versuch es noch einmal.');
+      toast.error(t('toast.errors.deleteFile'));
     }
   };
 
@@ -132,9 +134,9 @@ export default function FileGrid(props: FileGridProps) {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(link.href);
-      toast.success('Datei wird heruntergeladen');
+      toast.success(t('toast.success.fileDownloading'));
     } catch (error) {
-      toast.error('Fehler beim Herunterladen der Datei!');
+      toast.error(t('toast.errors.downloadFile'));
     }
   };
 
@@ -142,7 +144,7 @@ export default function FileGrid(props: FileGridProps) {
   const handleCopyLink = (url: string) => {
     if (!url) return;
     copyToClipboard(url);
-    toast.success('Link wurde in die Zwischenablage kopiert');
+    toast.success(t('toast.success.linkCopied'));
   };
 
   // Add file to featured image handler
@@ -150,9 +152,9 @@ export default function FileGrid(props: FileGridProps) {
     try {
       await featuredImageApi.create({ file_id: file.id });
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-      toast.success('Bild wurde zu den angezeigten Bildern hinzugefügt');
+      toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
-      toast.error('Fehler beim Hinzufügen als angezeigten Bildern!');
+      toast.error(t('toast.errors.addToFeatured'));
     }
   };
 
@@ -165,14 +167,14 @@ export default function FileGrid(props: FileGridProps) {
           ? file.feat_images[0]
           : null;
       if (!featured || !featured.id) {
-        toast.error('Dieses Bild wird nicht angezeigt');
+        toast.error(t('toast.errors.imageNotDisplayed'));
         return;
       }
       await featuredImageApi.delete(featured.id as string);
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-      toast.success('Datei wurde aus Featured Images entfernt');
+      toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
-      toast.error('Fehler beim Entfernen aus Featured Images!');
+      toast.error(t('toast.errors.removeFromFeatured'));
     }
   };
 
@@ -195,7 +197,7 @@ export default function FileGrid(props: FileGridProps) {
       'application/vnd.ms-powerpoint',
     ];
     if (!file.url || !previewTypes.includes(file.type)) {
-      toast.error('Dateityp kann nicht angezeigt werden.');
+      toast.error(t('toast.errors.fileTypeNotSupported'));
       return;
     }
     let previewUrl = file.url;
@@ -221,7 +223,7 @@ export default function FileGrid(props: FileGridProps) {
       previewUrl = (await convertHeicToJpeg(file.url)) || '';
       isLoading = false;
       if (!previewUrl) {
-        toast.error('HEIC-Datei konnte nicht konvertiert werden.');
+        toast.error(t('toast.errors.heicConversionFailed'));
         return;
       }
     }

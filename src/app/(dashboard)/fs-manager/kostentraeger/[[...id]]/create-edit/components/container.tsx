@@ -18,6 +18,7 @@ import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
@@ -46,6 +47,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const { t } = useCommonTranslation();
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     branchOption: [],
@@ -68,21 +70,21 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.kostentraeger.index);
-        toast.success('Kostenträger erfolgreich angelegt');
+        toast.success(t('operations.benefactor.createSuccess'));
       } else {
         const response = await benefactorApi.update(
           cleanObject(data),
           benefactor.id
         );
         benefactorStore.updateBenefactor(response.data);
-        toast.success('Kostenträger erfolgreich bearbeitet');
+        toast.success(t('operations.benefactor.updateSuccess'));
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.kostentraeger.index);
       }
     } catch (error) {
       console.error(error);
-      toast.error('Fehler beim Erstellen des Kostenträgers!');
+      toast.error(t('operations.benefactor.createError'));
     } finally {
       setIsLoading(false);
     }

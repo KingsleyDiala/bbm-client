@@ -156,7 +156,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
       onSuccess: (data) => {
         instructorStore.setInstructor(data.data);
       },
-      onError: () => toast.error('Fehler beim Laden von Fahrlehrerdaten.'),
+      onError: () => toast.error(t('toast.errors.loadInstructors')),
       refetchOnMount: true,
       refetchInterval: 60 * 1000,
       enabled: !!!instructorStore.instructors.length,
@@ -167,7 +167,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     onSuccess: (data) => {
       studentsStore.setStudents(data.data);
     },
-    onError: () => toast.error('Fehler beim Laden von Schülerdaten.'),
+    onError: () => toast.error(t('toast.errors.fetchingError', { item: 'Schülerdaten' })),
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!studentsStore.students.length,

@@ -31,6 +31,7 @@ import { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // View component Props
 interface IView {
@@ -45,6 +46,7 @@ const CreateUpdateInstructorView = ({
   className,
   ...props
 }: IView) => {
+  const { t } = useCommonTranslation();
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
 
@@ -87,7 +89,11 @@ const CreateUpdateInstructorView = ({
           closeModal(); // Close modal after update instead of opening a new one
         }
 
-        toast.success('Fahrlehrer erfolgreich aktualisiert');
+        toast.success(
+          t('toast.success.updatedSuccessfully', {
+            item: t('entities.instructor'),
+          })
+        );
       } else {
         // Create instructor record
         const payload: Partial<CreateInstructorInput> = {
@@ -105,7 +111,7 @@ const CreateUpdateInstructorView = ({
         } else {
           closeModal(); // Close modal after create instead of opening a new one
         }
-        toast.success('Erfolgreich erstellt');
+        toast.success(t('toast.success.created'));
       }
     } catch (error) {
       if (axios.isAxiosError(error) && error.status === 409) {
@@ -126,7 +132,7 @@ const CreateUpdateInstructorView = ({
             'Es gibt einen Konflikt mit den Daten. Prüfst du, ob die E-Mail-Adresse oder Telefonnummer schon in der Datenbank ist.'
           );
       } else {
-        toast.error('Fehler aufgetreten');
+        toast.error(t('toast.errors.generalError'));
       }
     } finally {
       setLoading(false);
@@ -159,10 +165,41 @@ const CreateUpdateInstructorView = ({
 
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
-    // Fetch data from the server on component mount if the data is not already in the store
-    !classStore.classes.length && refreshClasses();
-    !vehicleStore.vehicles.length && refreshVehicles();
-  }, []);
+    let mounted = true;
+
+    const fetchData = async () => {
+      if (!mounted) return;
+
+      // Check if we need to fetch any data
+      const needsFetch =
+        !classStore.classes.length || !vehicleStore.vehicles.length;
+
+      if (!needsFetch) return; // Skip if all data is already loaded
+
+      try {
+        // Fetch data from the server on component mount if the data is not already in the store
+        const promises = [];
+
+        if (!classStore.classes.length) promises.push(refreshClasses());
+        if (!vehicleStore.vehicles.length) promises.push(refreshVehicles());
+
+        await Promise.allSettled(promises);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      mounted = false;
+    };
+  }, [
+    refreshClasses,
+    refreshVehicles,
+    classStore.classes.length,
+    vehicleStore.vehicles.length,
+  ]); // Include refresh functions and store state to ensure proper reactivity
 
   return (
     <>

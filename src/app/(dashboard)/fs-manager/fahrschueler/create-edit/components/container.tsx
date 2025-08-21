@@ -17,6 +17,7 @@ import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { toast as sonner } from 'sonner';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Stores
 import useStudentStore from 'store/fs-manager/students';
@@ -66,6 +67,7 @@ interface IView {
 
 // Modal View Component
 const CreateStudentFormView = ({ student, className, onClose }: IView) => {
+  const { t } = useCommonTranslation();
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
   const { openModal, closeModal } = useStackedModal();
@@ -120,7 +122,11 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         studentStore.updateStudent(response.data);
 
         // Notify user
-        toast.success('Schüler erfolgreich aktualisiert');
+        toast.success(
+          t('toast.success.updatedSuccessfully', {
+            item: t('entities.student'),
+          })
+        );
 
         // Send user to student details page accordingly
         if (pathname === routes.fsManager.fahrschueler.create) {
@@ -170,7 +176,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         studentStore.addStudent(response.data);
 
         // Notify user
-        toast.success('Schüler erfolgreich angelegt');
+        toast.success(t('toast.success.createdSuccessfully'));
 
         // Send user to student details page accordingly
         if (pathname === routes.fsManager.fahrschueler.create) {
@@ -269,17 +275,66 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
 
   // Check if the data is already in the store and fetch it if it's not
   useEffect(() => {
-    setLoading(true);
-    // Fetch data from the server on component mount if the data is not already in the store
-    isEmpty(branchStore.branches) && refreshBranches();
-    isEmpty(classStore.classes) && refreshClasses();
-    isEmpty(paymentMethodStore.paymentMethods) && refreshPaymentMethods();
-    isEmpty(tuvStore.tuvs) && refreshTuvs();
-    isEmpty(trainingCourseStore.courses) && refreshTrainingCourse();
-    isEmpty(instructorStore.instructors) && refreshInstructor();
-    isEmpty(benefactorStore.benefactors) && refreshBenefactor();
-    setLoading(false);
-  }, []);
+    let mounted = true;
+    
+    const fetchData = async () => {
+      if (!mounted) return;
+      
+      // Check if we need to fetch any data
+      const needsFetch = isEmpty(branchStore.branches) ||
+                        isEmpty(classStore.classes) ||
+                        isEmpty(paymentMethodStore.paymentMethods) ||
+                        isEmpty(tuvStore.tuvs) ||
+                        isEmpty(trainingCourseStore.courses) ||
+                        isEmpty(instructorStore.instructors) ||
+                        isEmpty(benefactorStore.benefactors);
+      
+      if (!needsFetch) return; // Skip if all data is already loaded
+      
+      setLoading(true);
+      try {
+        // Fetch data from the server on component mount if the data is not already in the store
+        const promises = [];
+        
+        if (isEmpty(branchStore.branches)) promises.push(refreshBranches());
+        if (isEmpty(classStore.classes)) promises.push(refreshClasses());
+        if (isEmpty(paymentMethodStore.paymentMethods)) promises.push(refreshPaymentMethods());
+        if (isEmpty(tuvStore.tuvs)) promises.push(refreshTuvs());
+        if (isEmpty(trainingCourseStore.courses)) promises.push(refreshTrainingCourse());
+        if (isEmpty(instructorStore.instructors)) promises.push(refreshInstructor());
+        if (isEmpty(benefactorStore.benefactors)) promises.push(refreshBenefactor());
+        
+        await Promise.allSettled(promises);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+    
+    return () => {
+      mounted = false;
+    };
+  }, [
+    refreshBranches,
+    refreshClasses,
+    refreshPaymentMethods,
+    refreshTuvs,
+    refreshTrainingCourse,
+    refreshInstructor,
+    refreshBenefactor,
+    branchStore.branches,
+    classStore.classes,
+    paymentMethodStore.paymentMethods,
+    tuvStore.tuvs,
+    trainingCourseStore.courses,
+    instructorStore.instructors,
+    benefactorStore.benefactors
+  ]); // Include refresh functions and store state to ensure proper reactivity
 
   // Memoize modal openers for performance
   const openStudentDetailsModal = React.useCallback(
