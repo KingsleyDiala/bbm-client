@@ -20,10 +20,11 @@ import Sidebar from './helium-sidebar';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
+import NetworkStatus from '@/components/network-status/network-status';
 
 function HeaderMenuRight() {
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-6 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+    <div className="ms-auto grid shrink-0 grid-cols-7 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
@@ -41,6 +42,7 @@ function HeaderMenuRight() {
           />
         </ActionIcon>
       </MessagesDropdown> */}
+      <NetworkStatus />
       <RefreshDataButton variant="icon" />
       <LanguageSwitcher />
       <NotificationDropdown>

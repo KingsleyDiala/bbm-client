@@ -27,6 +27,7 @@ import { useWindowScroll } from '@/hooks/use-window-scroll';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
+import NetworkStatus from '@/components/network-status/network-status';
 
 function HeaderMenusLeft() {
   const pathname = usePathname();
@@ -71,6 +72,7 @@ function HeaderMenuRight() {
           />
         </ActionIcon>
       </MessagesDropdown> */}
+      <NetworkStatus />
       <RefreshDataButton variant="icon" />
       <LanguageSwitcher />
       <NotificationDropdown>

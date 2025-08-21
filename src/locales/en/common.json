@@ -437,6 +437,13 @@
   },
 
   "notifications": "Notifications",
+  "networkStatus": {
+    "title": "Network Status",
+    "offline": "Offline",
+    "weak": "Weak Connection",
+    "good": "Good Connection",
+    "excellent": "Excellent Connection"
+  },
   "messages": "Messages",
   "refresh": "Refresh",
   "darkMode": "Dark Mode",
