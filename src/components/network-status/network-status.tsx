@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -147,7 +147,7 @@ export default function NetworkStatus() {
   };
 
   // Update network status
-  const updateNetworkStatus = () => {
+  const updateNetworkStatus = useCallback(() => {
     const status = determineNetworkStatus();
     const connection =
       navigator.connection ||
@@ -160,28 +160,28 @@ export default function NetworkStatus() {
       downlink: connection?.downlink,
       effectiveType: connection?.effectiveType,
     });
-  };
+  }, []); // No dependencies needed since determineNetworkStatus uses only navigator
 
   // Get appropriate interval based on current status and visibility
-  const getCheckInterval = (
-    status: NetworkStatus,
-    visible: boolean
-  ): number => {
-    if (!visible) return 0; // Don't check when app is not visible
+  const getCheckInterval = useCallback(
+    (status: NetworkStatus, visible: boolean): number => {
+      if (!visible) return 0; // Don't check when app is not visible
 
-    switch (status) {
-      case 'offline':
-        return 10000; // Check every 10 seconds when offline (to detect reconnection)
-      case 'weak':
-        return 60000; // Check every minute for weak connections
-      case 'good':
-        return 120000; // Check every 2 minutes for good connections
-      case 'excellent':
-        return 300000; // Check every 5 minutes for excellent connections
-      default:
-        return 120000; // Default to 2 minutes
-    }
-  };
+      switch (status) {
+        case 'offline':
+          return 10000; // Check every 10 seconds when offline (to detect reconnection)
+        case 'weak':
+          return 60000; // Check every minute for weak connections
+        case 'good':
+          return 120000; // Check every 2 minutes for good connections
+        case 'excellent':
+          return 300000; // Check every 5 minutes for excellent connections
+        default:
+          return 120000; // Default to 2 minutes
+      }
+    },
+    []
+  ); // No dependencies needed since it's a pure function
 
   useEffect(() => {
     // Initial status check
@@ -216,29 +216,6 @@ export default function NetworkStatus() {
       connection.addEventListener('change', updateNetworkStatus);
     }
 
-    // Set up intelligent interval checking
-    let intervalId: NodeJS.Timeout | null = null;
-
-    const setupInterval = () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
-
-      const interval = getCheckInterval(networkInfo.status, isVisible);
-
-      if (interval > 0) {
-        intervalId = setInterval(() => {
-          // Only check if the app is still visible
-          if (!document.hidden) {
-            updateNetworkStatus();
-          }
-        }, interval);
-      }
-    };
-
-    // Initial interval setup
-    setupInterval();
-
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
@@ -247,12 +224,30 @@ export default function NetworkStatus() {
       if (connection) {
         connection.removeEventListener('change', updateNetworkStatus);
       }
+    };
+  }, [updateNetworkStatus]); // Only depends on the memoized updateNetworkStatus function
 
+  // Separate effect for managing the interval based on current status and visibility
+  useEffect(() => {
+    let intervalId: NodeJS.Timeout | null = null;
+
+    const interval = getCheckInterval(networkInfo.status, isVisible);
+
+    if (interval > 0) {
+      intervalId = setInterval(() => {
+        // Only check if the app is still visible
+        if (!document.hidden) {
+          updateNetworkStatus();
+        }
+      }, interval);
+    }
+
+    return () => {
       if (intervalId) {
         clearInterval(intervalId);
       }
     };
-  }, [networkInfo.status, isVisible, getCheckInterval]); // Re-run when status or visibility changes
+  }, [networkInfo.status, isVisible, getCheckInterval, updateNetworkStatus]); // This effect handles interval updates
 
   // Generate tooltip content
   const getTooltipContent = () => {
