@@ -1,7 +1,5 @@
 'use client';
 
-'use client';
-
 import React from 'react';
 import { TbServerOff } from 'react-icons/tb';
 import { Text } from 'rizzui';
