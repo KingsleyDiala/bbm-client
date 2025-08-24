@@ -1,8 +1,10 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
+import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
+import { languages } from './lib/i18n-server';
 
 export default withAuth(
-  function middleware(_) {
+  function middleware(req) {
     // Add security headers for production
     const response = NextResponse.next();
 
@@ -18,6 +20,18 @@ export default withAuth(
         'Strict-Transport-Security',
         'max-age=31536000; includeSubDomains'
       );
+    }
+
+    // Handle locale cookie initialization
+    const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
+    if (!locale || !languages.includes(locale)) {
+      // Set default locale cookie if not present or invalid
+      response.cookies.set(LOCALE_COOKIE_NAME, 'de', {
+        path: '/',
+        maxAge: 365 * 24 * 60 * 60, // 1 year
+        sameSite: 'lax',
+        httpOnly: false, // Allow client-side access
+      });
     }
 
     return response;

@@ -1,11 +1,9 @@
-'use client';
-
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import ForgetPasswordForm from './reset-password-form';
-import { useAuthTranslation } from '@/hooks/use-translation';
+import { getAuthTranslation } from '@/lib/server-translations';
 
-export default function ResetPasswordPageContent() {
-  const { t } = useAuthTranslation();
+export default async function ResetPasswordPageContent() {
+  const { t } = await getAuthTranslation();
 
   return (
     <AuthWrapperFour title={<>{t('pages.resetPassword.subtitle')}</>}>

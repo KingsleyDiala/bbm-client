@@ -1,3 +1,5 @@
+'use client';
+
 import { ActionIcon } from '@/components/ui/action-icon';
 // import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';

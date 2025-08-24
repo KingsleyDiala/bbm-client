@@ -1,11 +1,9 @@
-'use client';
-
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import SignUpForm from './sign-up-form';
-import { useAuthTranslation } from '@/hooks/use-translation';
+import { getAuthTranslation } from '@/lib/server-translations';
 
-export default function SignUpPageContent() {
-  const { t } = useAuthTranslation();
+export default async function SignUpPageContent() {
+  const { t } = await getAuthTranslation();
 
   return (
     <AuthWrapperFour

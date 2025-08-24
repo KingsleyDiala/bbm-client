@@ -1,3 +1,5 @@
+'use client';
+
 import { IoCreateOutline } from 'react-icons/io5';
 import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';

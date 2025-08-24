@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import UploadZone from '@/components/ui/file-upload/upload-zone';
 import FormGroup from '@/app/shared/form-group';

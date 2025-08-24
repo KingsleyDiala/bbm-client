@@ -1,3 +1,5 @@
+'use client';
+
 import { PiCommand, PiMagnifyingGlassBold } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { useOs } from '@/hooks/use-os';

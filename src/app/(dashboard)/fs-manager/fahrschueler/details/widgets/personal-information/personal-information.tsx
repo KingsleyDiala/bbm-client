@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';

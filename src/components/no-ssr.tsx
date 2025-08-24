@@ -5,5 +5,5 @@ const NoSSR = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 
 export default dynamic(() => Promise.resolve(NoSSR), {
   ssr: false,
-  loading: () => <Spinner size="lg" />,
+  loading: () => <Spinner color="primary" size="lg" />,
 });

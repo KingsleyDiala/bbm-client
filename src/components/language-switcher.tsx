@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useLocalStorage } from '@/hooks/use-local-storage';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/hooks/use-locale';
 import { defaultLanguage, languages } from '@/lib/i18n';
 import cn from '@/utils/class-names';
 import DropdownMenuComponent from './ui/dropdown-menu';
@@ -34,27 +33,23 @@ interface LanguageSwitcherProps {
 }
 
 export default function LanguageSwitcher({ className }: LanguageSwitcherProps) {
-  const { i18n } = useTranslation();
-  const [selectedLanguage, setSelectedLanguage] = useLocalStorage<string>(
-    'i18nextLng',
-    i18n.language
-  );
+  const { currentLocale, changeLanguage: setLocale } = useLocale();
+  
   // Ensure currentLanguage is always a valid key
   const fallbackLanguage = defaultLanguage;
   const isValidLanguage = (
     lang: string | undefined
   ): lang is keyof typeof languageLabels =>
     !!lang && Object.prototype.hasOwnProperty.call(languageLabels, lang);
-  const currentLanguage = isValidLanguage(selectedLanguage)
-    ? selectedLanguage
-    : isValidLanguage(i18n.language)
-    ? i18n.language
+  
+  const currentLanguage = isValidLanguage(currentLocale)
+    ? currentLocale
     : fallbackLanguage;
 
-  const handleLanguageChange = (language: string) => {
-    setSelectedLanguage(language);
-    i18n.changeLanguage(language);
-    // useLocalStorage automatically persists
+  const handleLanguageChange = async (language: string) => {
+    if (language === 'de' || language === 'en') {
+      await setLocale(language);
+    }
   };
 
   return (
