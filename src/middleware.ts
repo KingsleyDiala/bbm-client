@@ -1,6 +1,7 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
 import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
+import { languages } from './lib/i18n-server';
 
 export default withAuth(
   function middleware(req) {
@@ -23,7 +24,7 @@ export default withAuth(
 
     // Handle locale cookie initialization
     const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-    if (!locale || !['de', 'en'].includes(locale)) {
+    if (!locale || !languages.includes(locale)) {
       // Set default locale cookie if not present or invalid
       response.cookies.set(LOCALE_COOKIE_NAME, 'de', {
         path: '/',

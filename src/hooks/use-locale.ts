@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useTranslation } from 'react-i18next';
-import { defaultLanguage } from '@/lib/i18n';
+import { defaultLanguage, languages } from '@/lib/i18n';
 import { localeCookies } from '@/utils/cookies';
 import { setLocaleCookie } from '@/lib/server-actions/locale';
 import { type SupportedLocale } from '@/utils/translation-helpers';
@@ -23,7 +23,7 @@ export function useLocale() {
   // Sync cookie with localStorage on mount and language changes
   useEffect(() => {
     const currentLocale = i18n.language as SupportedLocale;
-    if (currentLocale && ['de', 'en'].includes(currentLocale)) {
+    if (currentLocale && languages.includes(currentLocale)) {
       localeCookies.setLocale(currentLocale);
     }
   }, [i18n.language]);
@@ -50,7 +50,7 @@ export function useLocale() {
   // Get current locale with validation
   const getCurrentLocale = (): SupportedLocale => {
     const currentLang = i18n.language;
-    if (currentLang && ['de', 'en'].includes(currentLang)) {
+    if (currentLang && languages.includes(currentLang)) {
       return currentLang as SupportedLocale;
     }
     return defaultLanguage as SupportedLocale;
@@ -59,6 +59,6 @@ export function useLocale() {
   return {
     currentLocale: getCurrentLocale(),
     changeLanguage,
-    availableLocales: ['de', 'en'] as SupportedLocale[],
+    availableLocales: languages,
   };
 }

@@ -18,6 +18,7 @@ import {
   type DashboardKeys,
   type PagesKeys,
 } from '@/types/i18n';
+import { languages } from './i18n-server';
 
 // ============================================================================
 // SERVER-SIDE TRANSLATION UTILITIES (use in Server Components)
@@ -47,7 +48,7 @@ const initI18next = async (lng: SupportedLocale, ns: string) => {
     .init({
       lng,
       fallbackLng: 'de',
-      supportedLngs: ['de', 'en'],
+      supportedLngs: languages,
       ns: [ns], // Explicitly set only the namespace we want
       defaultNS: ns,
       fallbackNS: false, // Disable fallback to prevent loading unwanted namespaces
@@ -267,14 +268,53 @@ export async function getServerLocaleFormatting(
 }
 
 // Helper function to get user's preferred locale (from headers, cookies, etc.)
-export function getUserLocale(request?: Request): SupportedLocale {
-  // Try to get locale from cookie first
-  if (request) {
+export function getUserLocale(request?: Request): SupportedLocale;
+export function getUserLocale(headers?: Headers): SupportedLocale;
+export function getUserLocale(
+  requestOrHeaders?: Request | Headers
+): SupportedLocale {
+  // Handle Headers object directly
+  if (
+    requestOrHeaders &&
+    'get' in requestOrHeaders &&
+    !('url' in requestOrHeaders)
+  ) {
+    const headers = requestOrHeaders as Headers;
+
+    // Try to get locale from cookie
+    const cookieHeader = headers.get('cookie');
+    if (cookieHeader) {
+      const cookies = cookieHeader.split(';');
+      const localeEQ = 'bbm-locale=';
+
+      for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.indexOf(localeEQ) === 0) {
+          const locale = cookie.substring(localeEQ.length);
+          if (languages.includes(locale)) {
+            return locale as SupportedLocale;
+          }
+        }
+      }
+    }
+
+    // Fallback to Accept-Language header
+    const acceptLanguage = headers.get('accept-language');
+    if (acceptLanguage?.includes('en')) {
+      return 'en';
+    }
+
+    return 'de';
+  }
+
+  // Handle Request object
+  if (requestOrHeaders && 'headers' in requestOrHeaders) {
+    const request = requestOrHeaders as Request;
     const cookieLocale = localeCookies.getLocaleFromRequest(request);
-    if (cookieLocale && ['de', 'en'].includes(cookieLocale)) {
+    if (cookieLocale && languages.includes(cookieLocale)) {
       return cookieLocale;
     }
-    
+
     // Fallback to Accept-Language header
     const acceptLanguage = request.headers.get('accept-language');
     if (acceptLanguage?.includes('en')) {

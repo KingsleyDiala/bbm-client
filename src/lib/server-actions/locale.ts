@@ -3,12 +3,13 @@
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE } from '@/utils/cookies';
 import { type SupportedLocale } from '@/utils/translation-helpers';
+import { languages } from '../i18n-server';
 
 /**
  * Server action to set the user's locale preference
  */
 export async function setLocaleCookie(locale: SupportedLocale) {
-  if (!['de', 'en'].includes(locale)) {
+  if (!languages.includes(locale)) {
     throw new Error('Invalid locale');
   }
 
@@ -29,7 +30,7 @@ export async function getLocaleCookie(): Promise<SupportedLocale> {
   const cookieStore = cookies();
   const locale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
 
-  if (locale && ['de', 'en'].includes(locale)) {
+  if (locale && languages.includes(locale)) {
     return locale as SupportedLocale;
   }
 

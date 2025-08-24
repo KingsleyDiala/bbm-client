@@ -19,10 +19,7 @@ export default async function SignInPage() {
 
   // Get user's locale from cookies for server-side rendering
   const headersList = headers();
-  const request = new Request('', {
-    headers: headersList,
-  });
-  const userLocale = getUserLocale(request);
+  const userLocale = getUserLocale(headersList);
 
   return <SignInPageContent locale={userLocale} />;
 }
