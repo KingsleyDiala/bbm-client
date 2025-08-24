@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import Spinner from '@/components/ui/spinner';
 import { useCommonTranslation } from '@/hooks/use-translation';

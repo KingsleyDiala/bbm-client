@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';

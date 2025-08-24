@@ -1,3 +1,5 @@
+'use client';
+
 import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';

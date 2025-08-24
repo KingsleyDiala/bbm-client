@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';

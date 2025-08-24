@@ -1,0 +1,37 @@
+'use server';
+
+import { cookies } from 'next/headers';
+import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE } from '@/utils/cookies';
+import { type SupportedLocale } from '@/utils/translation-helpers';
+
+/**
+ * Server action to set the user's locale preference
+ */
+export async function setLocaleCookie(locale: SupportedLocale) {
+  if (!['de', 'en'].includes(locale)) {
+    throw new Error('Invalid locale');
+  }
+
+  const cookieStore = cookies();
+
+  cookieStore.set(LOCALE_COOKIE_NAME, locale, {
+    path: '/',
+    maxAge: LOCALE_COOKIE_MAX_AGE,
+    sameSite: 'lax',
+    httpOnly: false, // Allow client-side access
+  });
+}
+
+/**
+ * Server action to get the user's locale preference
+ */
+export async function getLocaleCookie(): Promise<SupportedLocale> {
+  const cookieStore = cookies();
+  const locale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
+
+  if (locale && ['de', 'en'].includes(locale)) {
+    return locale as SupportedLocale;
+  }
+
+  return 'de'; // Default fallback
+}

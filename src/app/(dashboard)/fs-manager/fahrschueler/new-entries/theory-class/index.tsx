@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { SelectOption } from '@/components/ui/select';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';

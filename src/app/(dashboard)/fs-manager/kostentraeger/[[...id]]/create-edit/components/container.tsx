@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import ModalHeader from '@/components/modal/header';
 import ModalFooter from '@/components/modal/footer';
