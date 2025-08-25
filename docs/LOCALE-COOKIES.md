@@ -35,7 +35,11 @@ export default function MyComponent() {
 
   const handleLanguageChange = async (locale: 'de' | 'en') => {
     await changeLanguage(locale);
-    // Cookie is automatically updated for server access
+    // Automatically updates:
+    // ✅ localStorage for client persistence
+    // ✅ i18next for immediate UI updates
+    // ✅ Client & server cookies for server access
+    // ✅ API request headers for backend communication
   };
 
   return (
@@ -48,6 +52,24 @@ export default function MyComponent() {
 }
 ```
 
+### API Requests (Automatic Headers)
+
+```tsx
+import { accountApi, updateApiLocale, getApiLocale } from '@/utils/api-core';
+
+// All API requests automatically include language headers
+const response = await accountApi.get('/some-endpoint');
+// Headers sent:
+// Accept-Language: de (or en)
+// X-User-Locale: de (or en)
+
+// Manually update API locale if needed
+updateApiLocale('en');
+
+// Check current API locale
+const currentApiLocale = getApiLocale(); // 'de' or 'en'
+```
+
 ### Server Components (Reading Locale)
 
 ```tsx
@@ -57,8 +79,7 @@ import { headers } from 'next/headers';
 export default async function MyServerComponent() {
   // Get user's locale from cookies
   const headersList = headers();
-  const request = new Request('', { headers: headersList });
-  const userLocale = getUserLocale(request);
+  const userLocale = getUserLocale(headersList);
 
   const { t } = await getAuthTranslation(userLocale);
 
@@ -157,26 +178,44 @@ The system automatically:
 Your backend can now:
 
 1. **Read locale from cookies** in API requests
-2. **Return localized data** based on user preference
-3. **Send emails** in user's preferred language
-4. **Log events** with locale context
-5. **Customize responses** per language
+2. **Read locale from headers** for immediate detection
+3. **Return localized data** based on user preference
+4. **Send emails** in user's preferred language
+5. **Log events** with locale context
+6. **Customize responses** per language
+
+### Headers Sent to Backend
+
+Every API request automatically includes:
+
+```http
+Cookie: language=de
+Accept-Language: de
+X-User-Locale: de
+X-Client-User-Agent: Mozilla/5.0...
+X-Device-ID: nextjs-client
+```
 
 ### Example API Integration
 
-```typescript
+````typescript
 // In your API routes
 export async function GET(request: Request) {
-  const locale = getUserLocale(request); // 'de' or 'en'
+  // Method 1: Read from headers
+  const locale = request.headers.get('X-User-Locale'); // 'de' or 'en'
+
+  // Method 2: Read from cookies
+  const getUserLocale = (request: Request) => {
+    const cookieHeader = request.headers.get('cookie');
+    // Parse language cookie...
+  };
 
   // Return data in user's language
   const localizedData = await fetchDataInLanguage(locale);
 
   return Response.json(localizedData);
 }
-```
-
-## 📝 Migration Notes
+```## 📝 Migration Notes
 
 If you had localStorage-only locale storage:
 
@@ -186,3 +225,4 @@ If you had localStorage-only locale storage:
 4. **Gradual adoption** - users get cookies as they interact with language switcher
 
 The system is production-ready and requires no additional configuration! 🚀
+````

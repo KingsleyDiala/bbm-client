@@ -5,7 +5,7 @@
 import { type SupportedLocale } from '@/utils/translation-helpers';
 
 // Cookie configuration
-export const LOCALE_COOKIE_NAME = 'bbm-locale';
+export const LOCALE_COOKIE_NAME = 'language';
 export const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60; // 1 year in seconds
 
 /**
@@ -17,10 +17,10 @@ export const clientCookies = {
    */
   set: (name: string, value: string, maxAge = LOCALE_COOKIE_MAX_AGE): void => {
     if (typeof document === 'undefined') return;
-    
+
     const expires = new Date();
     expires.setTime(expires.getTime() + maxAge * 1000);
-    
+
     document.cookie = `${name}=${value}; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
   },
 
@@ -29,17 +29,17 @@ export const clientCookies = {
    */
   get: (name: string): string | null => {
     if (typeof document === 'undefined') return null;
-    
+
     const nameEQ = `${name}=`;
     const cookies = document.cookie.split(';');
-    
+
     for (let cookie of cookies) {
       cookie = cookie.trim();
       if (cookie.indexOf(nameEQ) === 0) {
         return cookie.substring(nameEQ.length);
       }
     }
-    
+
     return null;
   },
 
@@ -48,7 +48,7 @@ export const clientCookies = {
    */
   remove: (name: string): void => {
     if (typeof document === 'undefined') return;
-    
+
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
   },
 };
@@ -63,17 +63,17 @@ export const serverCookies = {
   get: (request: Request, name: string): string | null => {
     const cookieHeader = request.headers.get('cookie');
     if (!cookieHeader) return null;
-    
+
     const cookies = cookieHeader.split(';');
     const nameEQ = `${name}=`;
-    
+
     for (let cookie of cookies) {
       cookie = cookie.trim();
       if (cookie.indexOf(nameEQ) === 0) {
         return cookie.substring(nameEQ.length);
       }
     }
-    
+
     return null;
   },
 
@@ -81,13 +81,13 @@ export const serverCookies = {
    * Create a Set-Cookie header value
    */
   createSetCookieHeader: (
-    name: string, 
-    value: string, 
+    name: string,
+    value: string,
     maxAge = LOCALE_COOKIE_MAX_AGE
   ): string => {
     const expires = new Date();
     expires.setTime(expires.getTime() + maxAge * 1000);
-    
+
     return `${name}=${value}; expires=${expires.toUTCString()}; path=/; SameSite=Lax; HttpOnly=false`;
   },
 };

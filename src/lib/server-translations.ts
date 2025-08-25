@@ -285,7 +285,7 @@ export function getUserLocale(
     const cookieHeader = headers.get('cookie');
     if (cookieHeader) {
       const cookies = cookieHeader.split(';');
-      const localeEQ = 'bbm-locale=';
+      const localeEQ = 'language=';
 
       for (let cookie of cookies) {
         cookie = cookie.trim();

@@ -1,6 +1,40 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { Session } from 'next-auth';
 import { signOut } from 'next-auth/react';
+import { localeCookies } from '@/utils/cookies';
+import { languages } from '@/lib/i18n-constants';
+import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
+
+/**
+ * Get the user's current locale for API requests
+ * This function checks multiple sources in order of preference
+ */
+export function getCurrentLocale(): string {
+  // Check if we're in a browser environment
+  if (typeof window === 'undefined') {
+    return 'de'; // Default for server-side
+  }
+
+  // 1. Check cookies first (most reliable)
+  const cookieLocale = localeCookies.getLocale();
+  if (cookieLocale) {
+    return cookieLocale;
+  }
+
+  // 2. Check localStorage (fallback for existing users)
+  try {
+    const storedLocale = localStorage.getItem(LOCAL_STORAGE_KEYS.LOCALE);
+    if (storedLocale && languages.includes(storedLocale)) {
+      return storedLocale;
+    }
+  } catch (error) {
+    // localStorage might not be available
+  }
+
+  // 3. Check browser language (fallback)
+  const browserLang = navigator.language?.startsWith('en') ? 'en' : 'de';
+  return browserLang;
+}
 
 // Configure default axios settings for the new API
 const apiClient = axios.create({
@@ -38,6 +72,12 @@ export class AccountApiCore {
           config.headers['X-Client-User-Agent'] = navigator.userAgent;
         }
         config.headers['X-Device-ID'] = 'nextjs-client';
+
+        // Add user's preferred language to headers
+        const userLocale = getCurrentLocale();
+        config.headers['Accept-Language'] = userLocale;
+        config.headers['X-User-Locale'] = userLocale;
+
         return config;
       },
       (error) => Promise.reject(error)
@@ -107,6 +147,27 @@ export class AccountApiCore {
 
         return Promise.reject(error);
       }
+    );
+  }
+
+  /**
+   * Update the default locale headers for all subsequent requests
+   * This should be called when the user changes their language preference
+   */
+  public updateLocaleHeaders(locale?: string): void {
+    const userLocale = locale || getCurrentLocale();
+
+    // Update default headers for all future requests
+    this.api.defaults.headers.common['Accept-Language'] = userLocale;
+    this.api.defaults.headers.common['X-User-Locale'] = userLocale;
+  }
+
+  /**
+   * Get the current locale being sent in API requests
+   */
+  public getCurrentLocaleHeader(): string {
+    return (
+      (this.api.defaults.headers.common['X-User-Locale'] as string) || 'de'
     );
   }
 
@@ -464,5 +525,21 @@ export const accountApi = new AccountApiCore();
 
 // Legacy compatibility exports
 export const ApiCore = AccountApiCore;
+
+/**
+ * Update API locale headers globally
+ * This function can be called from anywhere to update the locale headers
+ */
+export const updateApiLocale = (locale?: string): void => {
+  const userLocale = locale || getCurrentLocale();
+  accountApi.updateLocaleHeaders(userLocale);
+};
+
+/**
+ * Get the current locale being used in API requests
+ */
+export const getApiLocale = (): string => {
+  return accountApi.getCurrentLocaleHeader();
+};
 
 export default accountApi;

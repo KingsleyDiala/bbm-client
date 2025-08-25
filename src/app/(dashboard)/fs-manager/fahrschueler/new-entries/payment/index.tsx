@@ -4,7 +4,7 @@ import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import React from 'react';
-import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import InputFields from './input-fields';
 import SelectFieldsSchema, { AddCreditInput } from './validatorSchema';
@@ -53,7 +53,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
     defaultValues: defaultValues,
   });
 
-  const handleSubmit: SubmitHandler<AddCreditInput> = async (data) => {
+  const handleSubmit = async (data: AddCreditInput) => {
     // UPDATE DATA
     if (!!props.credit_transaction) {
       try {
@@ -124,7 +124,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={methods.handleSubmit(handleSubmit)}
+        onSubmit={methods.handleSubmit(handleSubmit as any)}
         autoComplete="none"
         autoSave="off"
       >

@@ -1,4 +1,5 @@
-import i18n, { languages } from '@/lib/i18n';
+import i18n from '@/lib/i18n';
+import { languages } from '@/lib/i18n-constants';
 
 /**
  * Get current language
@@ -24,7 +25,7 @@ export function getAvailableLanguages(): string[] {
       (lng): lng is string => typeof lng === 'string' && lng !== 'cimode'
     );
   }
-  return languages; // fallback to our configured languages
+  return [...languages]; // fallback to our configured languages
 }
 
 /**
