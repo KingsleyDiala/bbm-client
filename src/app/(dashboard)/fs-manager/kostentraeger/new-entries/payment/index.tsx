@@ -129,7 +129,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={methods.handleSubmit(handleSubmit)}
+        onSubmit={methods.handleSubmit(handleSubmit as any)}
         autoComplete="none"
         autoSave="off"
       >

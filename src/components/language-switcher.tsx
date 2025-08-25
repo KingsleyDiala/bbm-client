@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useLocale } from '@/hooks/use-locale';
-import { defaultLanguage, languages } from '@/lib/i18n';
+import { defaultLanguage, languages } from '@/lib/i18n-constants';
 import cn from '@/utils/class-names';
 import DropdownMenuComponent from './ui/dropdown-menu';
 

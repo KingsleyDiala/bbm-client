@@ -6,9 +6,10 @@
 import { useEffect } from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useTranslation } from 'react-i18next';
-import { defaultLanguage, languages } from '@/lib/i18n';
+import { defaultLanguage, languages } from '@/lib/i18n-constants';
 import { localeCookies } from '@/utils/cookies';
 import { setLocaleCookie } from '@/lib/server-actions/locale';
+import { updateApiLocale } from '@/utils/api-core';
 import { type SupportedLocale } from '@/utils/translation-helpers';
 
 export function useLocale() {
@@ -25,6 +26,8 @@ export function useLocale() {
     const currentLocale = i18n.language as SupportedLocale;
     if (currentLocale && languages.includes(currentLocale)) {
       localeCookies.setLocale(currentLocale);
+      // Also ensure API headers are synced on mount
+      updateApiLocale(currentLocale);
     }
   }, [i18n.language]);
 
@@ -42,6 +45,13 @@ export function useLocale() {
 
       // Update server-side cookie via server action
       await setLocaleCookie(locale);
+
+      // Update API headers for immediate API requests
+      updateApiLocale(locale);
+
+      console.log(
+        `🌍 Locale changed to: ${locale} (localStorage, i18n, cookies, and API headers updated)`
+      );
     } catch (error) {
       console.error('Failed to change language:', error);
     }
