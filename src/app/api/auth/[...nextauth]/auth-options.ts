@@ -8,7 +8,7 @@ import { authApiHelper } from '@/data/api/helper/auth';
  */
 async function refreshAccessToken(token: any) {
   if (!token.refreshToken) {
-    throw new TypeError("Missing refreshToken");
+    throw new TypeError("refreshAccessToken: Missing refreshToken in token object. This may indicate the user session has expired or was not properly initialized. Please ensure the user is authenticated and try again.");
   }
 
   try {
