@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import FormGroup from '@/app/shared/form-group';
@@ -8,6 +10,7 @@ import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { issueTypeOption } from './form-select-data';
 import { Switch } from '@/components/ui/switch';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Translations
 import { registerLocale } from 'react-datepicker';
@@ -77,6 +80,7 @@ export default function TrainingInfoSection({
   priceList,
   ...props
 }: Props) {
+  const { t } = useCommonTranslation();
   // Form context
   const {
     register,
@@ -151,7 +155,7 @@ export default function TrainingInfoSection({
 
   return (
     <FormGroup
-      title="Informationen zur Ausbildung"
+      title={t('forms.sections.trainingInfo')}
       description="Füg hier die erforderlichen Ausbildungsinformationen hinzu"
       className={cn(className)}
     >
@@ -162,7 +166,7 @@ export default function TrainingInfoSection({
           <SelectDropdown
             onBlur={onBlur}
             options={branchOption}
-            label="Filiale *"
+            label={t('forms.labels.branch')}
             name="branch"
             value={value}
             onChange={onChange}
@@ -179,8 +183,8 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: 'Anmeldedatum *' }}
-              placeholderText="Datum auswählen"
+              inputProps={{ label: t('forms.labels.startDate') }}
+              placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}
@@ -202,7 +206,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={classOption}
-            label="Klasse *"
+            label={t('forms.labels.class')}
             name="classes"
             onBlur={onBlur}
             value={value}
@@ -226,7 +230,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={issueTypeOption}
-            label="Erteilung *"
+            label={`${t('forms.labels.issuance')} *`}
             name="issue_type"
             onBlur={onBlur}
             value={value}
@@ -244,7 +248,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value, onBlur } }) => (
           <SelectDropdown
             options={courseOption}
-            label="Kurs"
+            label={t('forms.labels.course')}
             onBlur={onBlur}
             name="courses"
             value={value}
@@ -265,7 +269,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={priceListOption}
-              label="Preisliste *"
+              label={t('forms.labels.price')}
               name="price_list_id"
               onBlur={onBlur}
               value={value}
@@ -285,7 +289,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={paymentOption}
-              label="Zahlungsmethode *"
+              label={t('forms.labels.paymentMethod')}
               name="payment_methods"
               value={value}
               onBlur={onBlur}
@@ -309,7 +313,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={benefactorOption}
-              label="Kostenträger"
+              label={t('forms.labels.costCenter')}
               name="benefactors"
               onBlur={onBlur}
               value={value}
@@ -328,7 +332,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={instructorOption}
-              label="Fahrlehrer"
+              label={t('forms.labels.instructor')}
               name="instructors"
               value={value}
               withCheckBox
@@ -351,8 +355,8 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: 'Antragsdatum' }}
-              placeholderText="Datum auswählen"
+              inputProps={{ label: t('forms.labels.date') }}
+              placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}
@@ -370,9 +374,9 @@ export default function TrainingInfoSection({
       />
 
       <Input
-        label="Rücklauf Nr:"
+        label={t('forms.labels.returnNumber')}
         autoComplete="off"
-        placeholder="Rücklauf Nr:"
+        placeholder={t('forms.placeholders.enterReturnNumber')}
         type="number"
         {...register('return_number')}
         error={errors?.return_number?.message as string}
@@ -380,7 +384,7 @@ export default function TrainingInfoSection({
       />
 
       <Input
-        label="Test Center"
+        label={t('forms.labels.testCenter')}
         autoComplete="off"
         placeholder="Test Center"
         type="text"
@@ -395,7 +399,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={tuvOption}
-              label="TÜV"
+              label={t('forms.labels.tuv')}
               name="tuvs"
               onBlur={onBlur}
               value={value}
@@ -415,7 +419,7 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { value, onChange, onBlur } }) => (
           <Switch
-            label="Sehhilfe?"
+            label={t('forms.labels.visualAid')}
             value={value}
             onBlur={onBlur}
             checked={value}
@@ -435,7 +439,7 @@ export default function TrainingInfoSection({
             value={value}
             onBlur={onBlur}
             onChange={onChange}
-            label="Zusätzliche Informationen (optional)"
+            label={t('forms.labels.notes')}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />

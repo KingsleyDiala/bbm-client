@@ -1,4 +1,5 @@
 import toast from 'react-hot-toast';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import {
   useQuery,
   UseQueryResult,
@@ -29,25 +30,21 @@ export const useGlobalFetch = <T, R>({
   updateFunction,
   onSuccess,
   onError,
-  cacheTime = 10 * 60 * 1000, // Default 10 minutes
-  staleTime = 5 * 60 * 1000, // Default 5 minutes
-  retry = 1,
-  refetchInterval = 10 * 60 * 1000, // Default 1 minute
 }: UseGlobalFetchOptions<T, R>) => {
+  const { t } = useCommonTranslation();
+
   // Fetch Data
-  const useFetchData = (id?: string | number): UseQueryResult<R | R[]> => {
+  const useFetchData = (
+    id?: string | number
+  ): UseQueryResult<R | R[], unknown> => {
     return useQuery([queryKey, id], () => fetchFunction(id), {
-      staleTime,
-      cacheTime,
-      retry,
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000),
-      refetchInterval,
       onSuccess: (data) => {
         if (onSuccess) onSuccess(data);
       },
       onError: (error) => {
         const errorMessage =
-          (error as Error).message || `Fehler beim Abrufen von ${queryKey}.`;
+          (error as Error).message ||
+          t('toast.errors.fetchError', { item: queryKey });
         if (onError) {
           onError(error);
         } else {
@@ -62,12 +59,12 @@ export const useGlobalFetch = <T, R>({
   const useCreateData = (): UseMutationResult<R, unknown, T> =>
     useMutation((data: T) => createFunction(data), {
       onSuccess: (data) => {
-        toast.success(`Erfolgreich angelegt.`);
+        toast.success(t('toast.success.createdSuccessfully'));
         if (onSuccess) onSuccess(data);
       },
       onError: (error) => {
         const errorMessage =
-          (error as Error).message || `Fehler beim Erstellen von ${queryKey}.`;
+          (error as Error).message || t('toast.errors.createFailed');
         if (onError) {
           onError(error);
         } else {
@@ -83,13 +80,14 @@ export const useGlobalFetch = <T, R>({
       ({ data, id }: UpdateInput<T>) => updateFunction({ data, id }),
       {
         onSuccess: (data) => {
-          toast.success(`${queryKey} erfolgreich aktualisiert.`);
+          toast.success(
+            t('toast.success.updatedSuccessfully', { item: queryKey })
+          );
           if (onSuccess) onSuccess(data);
         },
         onError: (error) => {
           const errorMessage =
-            (error as Error).message ||
-            `Fehler beim Aktualisieren von ${queryKey}.`;
+            (error as Error).message || t('toast.errors.updateFailed');
           if (onError) {
             onError(error);
           } else {

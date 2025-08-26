@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
@@ -7,6 +9,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import dynamic from 'next/dynamic';
 
 const SelectDropdown = dynamic(
@@ -48,6 +51,7 @@ const Body: React.FC<BodyProps> = ({
   utils,
   trigger,
 }) => {
+  const { t } = useCommonTranslation();
   // Instantiate store
   const classStore = useClassStore();
 
@@ -58,7 +62,7 @@ const Body: React.FC<BodyProps> = ({
   if (isDataLoading) {
     return (
       <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
-        <LoadingSpinner />
+        <LoadingSpinner label={t('loadingStates.loading')} />
       </div>
     );
   }
@@ -94,9 +98,9 @@ const Body: React.FC<BodyProps> = ({
               maxLength={100}
               autoComplete="off"
               type="text"
-              label="Name"
+              label={t('forms.labels.vehicleName')}
               labelClassName="text-sm font-medium"
-              placeholder="Fahrzeug Name"
+              placeholder={t('forms.placeholders.enterVehicleName')}
               className="col-span-full"
               onChange={onChange}
               value={value}
@@ -110,9 +114,9 @@ const Body: React.FC<BodyProps> = ({
           maxLength={20}
           autoComplete="off"
           type="text"
-          label="Kennzeichnen"
+          label={t('forms.labels.licensePlate')}
           labelClassName="text-sm font-medium"
-          placeholder="Fahrzeug Kennzeichnen"
+          placeholder={t('forms.placeholders.enterLicensePlate')}
           className="col-span-full"
           {...register('license_plate')}
           onBlur={() => trigger('license_plate')}
@@ -121,8 +125,8 @@ const Body: React.FC<BodyProps> = ({
 
         <Input
           maxLength={20}
-          label="Fahrgestell Nr."
-          placeholder="Fahrgestell Nr"
+          label={t('forms.labels.chassisNumber')}
+          placeholder={t('forms.placeholders.enterChassisNumber')}
           {...register('chassis_no')}
           onBlur={() => trigger('chassis_no')}
           type="number"
@@ -137,7 +141,7 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="status"
-              label="Status"
+              label={t('forms.labels.status')}
               options={utils.statusOptions}
               selectedKeys={[value]}
               value={value}

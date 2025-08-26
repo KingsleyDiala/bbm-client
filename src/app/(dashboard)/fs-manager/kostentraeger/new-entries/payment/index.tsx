@@ -1,3 +1,5 @@
+'use client';
+
 import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
@@ -127,7 +129,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={methods.handleSubmit(handleSubmit)}
+        onSubmit={methods.handleSubmit(handleSubmit as any)}
         autoComplete="none"
         autoSave="off"
       >

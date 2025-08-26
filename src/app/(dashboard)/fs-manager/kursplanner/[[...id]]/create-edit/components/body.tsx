@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
@@ -13,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import SelectLoader from '@/components/loader/select-loader';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import dynamic from 'next/dynamic';
 
 const SelectDropdown = dynamic(
@@ -91,6 +94,7 @@ const Body: React.FC<BodyProps> = ({
   watch,
   getValues,
 }) => {
+  const { t } = useCommonTranslation();
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
@@ -192,7 +196,7 @@ const Body: React.FC<BodyProps> = ({
   if (apiRequest.isLoading) {
     return (
       <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
-        <LoadingSpinner label="Daten werden geladen..." />
+        <LoadingSpinner label={t('loadingStates.loadingData')} />
       </div>
     );
   }

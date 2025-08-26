@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
@@ -10,6 +12,7 @@ import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 import { PhoneNumber } from '@/components/ui/phone-input';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -52,6 +55,7 @@ const Body: React.FC<BodyProps> = ({
   utils,
   trigger,
 }) => {
+  const { t } = useCommonTranslation();
   // Instantiate store
   const classStore = useClassStore();
 
@@ -97,8 +101,8 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="branch_id"
-              label="Filiale"
-              placeholder="Auswählen"
+              label={t('forms.labels.branch')}
+              placeholder={t('forms.placeholders.selectBranch')}
               options={utils.branchOption}
               selectedKeys={value}
               value={value}
@@ -115,8 +119,8 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="payment_method_id"
-              label="Zahlungsmethode"
-              placeholder="Auswählen"
+              label={t('forms.labels.paymentMethod')}
+              placeholder={t('forms.placeholders.selectPaymentMethod')}
               options={utils.paymentOption}
               selectedKeys={value}
               value={value}
@@ -130,10 +134,10 @@ const Body: React.FC<BodyProps> = ({
           maxLength={50}
           autoComplete="off"
           type="text"
-          label="Firma/Name"
+          label={t('forms.labels.fullName')}
           labelClassName="text-sm font-medium"
           className="col-span-full"
-          placeholder="Vollständiger Name"
+          placeholder={t('forms.placeholders.enterFullName')}
           {...register('name')}
           error={errors?.name?.message}
           onBlur={() => trigger('name')}
@@ -142,8 +146,8 @@ const Body: React.FC<BodyProps> = ({
         <Input
           maxLength={50}
           autoComplete="off"
-          label="E-Mail Adresse"
-          placeholder="Email eingeben"
+          label={t('forms.labels.email')}
+          placeholder={t('forms.placeholders.enterEmail')}
           {...register('email')}
           onBlur={() => trigger('email')}
           error={errors.email?.message as string}
@@ -155,7 +159,7 @@ const Body: React.FC<BodyProps> = ({
           control={control}
           render={({ field: { value, onChange } }) => (
             <PhoneNumber
-              label="Telefonnummer"
+              label={t('forms.labels.phone')}
               country="de"
               value={value}
               onChange={onChange}
@@ -185,8 +189,8 @@ const Body: React.FC<BodyProps> = ({
         <Input
           maxLength={80}
           autoComplete="off"
-          label="Straße, Nr."
-          placeholder="Straße und Hausnummer eingeben"
+          label={t('forms.labels.address')}
+          placeholder={t('forms.placeholders.searchAddress')}
           {...register('address')}
           onBlur={() => trigger('address')}
           error={errors.address?.message as string}

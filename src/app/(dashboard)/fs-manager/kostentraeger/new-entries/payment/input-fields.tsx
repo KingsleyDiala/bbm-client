@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
@@ -16,6 +18,7 @@ import MoneyInput from '@/components/ui/money-input';
 import { QUERY_KEYS } from '@/config/query-config';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -29,6 +32,7 @@ export default function InputFields(props: {
   benefactor?: TBenefactor;
   isEdit: boolean;
 }) {
+  const { t } = useCommonTranslation();
   const {
     control,
     formState: { errors },
@@ -47,7 +51,7 @@ export default function InputFields(props: {
     queryFn: () => paymentMethodApi.getAll(),
     onSuccess: (response) =>
       paymentMethodStore.setPaymentMethods(response.data),
-    onError: () => toast.error('Fehler beim Laden von Daten.'),
+    onError: () => toast.error(t('toast.errors.loadError')),
   });
 
   // Benefactor options
@@ -94,7 +98,7 @@ export default function InputFields(props: {
                 options={benefactorOption}
                 value={value}
                 onChange={onChange}
-                label="Kostenträger *"
+                label={t('forms.labels.name')}
                 defaultSelectedKey={value}
                 errorMessage={errors.student_id?.message as string}
               />
@@ -111,8 +115,8 @@ export default function InputFields(props: {
             <Input
               className="col-span-full"
               type="text"
-              label="Betreff *"
-              placeholder="Betreff eingeben"
+              label={t('forms.labels.description')}
+              placeholder={t('forms.placeholders.enterDescription')}
               onChange={onChange}
               value={value}
               onBlur={onBlur}
@@ -131,8 +135,8 @@ export default function InputFields(props: {
             onValueChange={onChange}
             onBlur={onBlur}
             labelPlacement="outside"
-            label="Betrag * (€)"
-            placeholder="Betrag eingeben"
+            label={t('forms.labels.amount')}
+            placeholder={t('forms.placeholders.enterAmount')}
             min={1}
             errorMessage={errors.amount?.message as string | undefined}
           />
@@ -145,11 +149,11 @@ export default function InputFields(props: {
         render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
-            label="Datum *"
+            label={t('forms.labels.date')}
             onChange={onChange}
             selectsStart
             startDate={value}
-            placeholderText="Datum auswählen"
+            placeholderText={t('forms.placeholders.selectDate')}
             onBlur={onBlur}
             dateFormat="dd. MMMM yyyy"
             error={errors?.start?.message as string}
@@ -165,14 +169,14 @@ export default function InputFields(props: {
             <SelectDropdown
               returnType="string"
               onBlur={onBlur}
-              placeholder="Zahlungsart auswählen"
+              placeholder={t('forms.placeholders.selectPaymentMethod')}
               isLoading={paymentMethodsQuery.isLoading}
               name="payment_method_id"
               options={paymentMethodOptions}
               value={value}
               onChange={onChange}
               className="col-span-full"
-              label="Zahlungsart *"
+              label={t('forms.labels.paymentMethod') + ' *'}
               selectedKeys={value}
               errorMessage={errors?.payment_method_id?.message as string}
             />
@@ -188,7 +192,7 @@ export default function InputFields(props: {
               <div className="flex items-center gap-3">
                 <Checkbox checked={value} value={value} onChange={onChange} />
                 <span className=" flex items-center gap-1">
-                  Rechnung per E-Mail senden
+                  {t('forms.labels.sendInvoiceByEmail')}
                   <PiEnvelopeSimple className="h-4 w-4" />
                 </span>
               </div>

@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
@@ -18,6 +20,7 @@ import { toast as sonner } from 'sonner';
 import { addMinutes, differenceInMilliseconds } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { getSelectOptions } from '@/utils/format-select-options';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import {
   priceListProductData,
   PriceListProductsCategory,
@@ -38,6 +41,7 @@ const QuantityInput = dynamic(() => import('@/components/ui/quantity-input'), {
 });
 
 export default function SelectFields(props: { student?: TStudent }) {
+  const { t } = useCommonTranslation();
   const { fetchInstructors } = useFetchInstructors();
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
     []
@@ -91,8 +95,8 @@ export default function SelectFields(props: { student?: TStudent }) {
       }
     },
     onError: () => {
-      sonner.error('Api Fehler', {
-        description: 'Fehler beim Abrufen von verfügbaren Fahrlehrern!',
+      sonner.error(t('forms.validation.apiError'), {
+        description: t('forms.validation.fetchAvailableInstructors'),
       });
     },
   });
@@ -120,8 +124,8 @@ export default function SelectFields(props: { student?: TStudent }) {
       setUnavailableVehicle(selectOptions);
     },
     onError: () => {
-      sonner.error('Api Fehler', {
-        description: 'Fehler beim Abrufen von verfügbaren Fahrzeugen!',
+      sonner.error(t('forms.validation.apiError'), {
+        description: t('forms.validation.fetchAvailableVehicles'),
       });
     },
   });
@@ -137,8 +141,8 @@ export default function SelectFields(props: { student?: TStudent }) {
         ],
       }),
     onError: () => {
-      sonner.error('Api Fehler', {
-        description: 'Fehler beim Laden von Termintypen',
+      sonner.error(t('forms.validation.apiError'), {
+        description: t('forms.validation.fetchAppointmentTypes'),
       });
     },
   });
@@ -239,8 +243,8 @@ export default function SelectFields(props: { student?: TStudent }) {
                   selectedKeys={[value]}
                   value={value}
                   onChange={onChange}
-                  label="Klasse *"
-                  placeholder="Eine Klasse auswählen"
+                  label={`${t('forms.labels.class')} *`}
+                  placeholder={t('forms.placeholders.selectClass')}
                   errorMessage={errors?.class?.message as string}
                 />
               );
@@ -254,12 +258,12 @@ export default function SelectFields(props: { student?: TStudent }) {
         render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
-            label="Datum"
+            label={t('forms.labels.date')}
             onChange={onChange}
             selectsStart
             onBlur={onBlur}
             minDate={new Date()}
-            placeholderText="Datum auswählen"
+            placeholderText={t('forms.placeholders.selectDate')}
             dateFormat="d MMMM, yyyy"
             error={errors?.date?.message as string}
           />
@@ -272,13 +276,13 @@ export default function SelectFields(props: { student?: TStudent }) {
           render={({ field: { value, onChange, onBlur } }) => (
             <DatePicker
               selected={value}
-              label="Uhrzeit von"
+              label={t('forms.labels.timeFrom')}
               onChange={onChange}
               selectsStart
               showTimeSelectOnly
               startDate={value}
               minDate={new Date()}
-              placeholderText="Uhrzeit auswählen"
+              placeholderText={t('forms.placeholders.selectTime')}
               showTimeSelect
               timeIntervals={15}
               onBlur={onBlur}
@@ -302,9 +306,9 @@ export default function SelectFields(props: { student?: TStudent }) {
               onBlur={onBlur}
               minDate={selectedStart}
               startDate={selectedStart}
-              placeholderText="Uhrzeit auswählen"
+              placeholderText={t('forms.placeholders.selectTime')}
               endDate={value}
-              label="Uhrzeit bis"
+              label={t('forms.labels.timeTo')}
               showTimeSelect
               dateFormat="HH:mm 'Uhr'"
               error={errors?.end?.message as string}
@@ -324,7 +328,7 @@ export default function SelectFields(props: { student?: TStudent }) {
                 isDisabled={areOtherFieldsDisabled}
                 defaultValue={value}
                 name="units"
-                label="Fahrstunden"
+                label={t('forms.labels.practicalLessons')}
                 error={errors?.units?.message as string}
               />
             );
@@ -333,7 +337,7 @@ export default function SelectFields(props: { student?: TStudent }) {
         <Input
           type="text"
           disabled={areOtherFieldsDisabled}
-          label="Minuten"
+          label={t('forms.labels.minutes')}
           value={minutes}
           readOnly
         />
@@ -356,7 +360,7 @@ export default function SelectFields(props: { student?: TStudent }) {
                   onChange(e);
                   setValue('vehicle', undefined);
                 }}
-                label="Fahrlehrer *"
+                label={`${t('forms.labels.instructor')} *`}
                 defaultSelectedKey={value}
                 errorMessage={errors.instructor?.message as string}
               />
@@ -378,7 +382,7 @@ export default function SelectFields(props: { student?: TStudent }) {
               options={trainingTypeOptions}
               value={value}
               onChange={onChange}
-              label="Fahrt *"
+              label={`${t('forms.labels.drive')} *`}
               selectedKeys={value}
               errorMessage={errors?.product_id?.message as string}
             />
@@ -393,7 +397,7 @@ export default function SelectFields(props: { student?: TStudent }) {
         render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
-              emptyMessage="Wähl einen Fahrlehrer aus"
+              emptyMessage={t('forms.placeholders.selectInstructorFirst')}
               returnType="string"
               name="vehicle"
               onBlur={onBlur}
@@ -402,7 +406,7 @@ export default function SelectFields(props: { student?: TStudent }) {
               disabledKeys={unavailableVehicle}
               value={value}
               onChange={onChange}
-              label="Fahrzeug *"
+              label={`${t('forms.labels.vehicle')} *`}
               errorMessage={errors?.vehicle?.message as string}
             />
           );
@@ -421,7 +425,7 @@ export default function SelectFields(props: { student?: TStudent }) {
                 onChange={onChange}
               />
               <span className=" flex items-center gap-1">
-                Rechnung per E-Mail senden
+                {t('forms.labels.sendInvoiceByEmail')}
                 <PiEnvelopeSimple className="h-4 w-4" />
               </span>
             </div>

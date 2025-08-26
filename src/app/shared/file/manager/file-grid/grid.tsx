@@ -21,6 +21,7 @@ import { HiOutlineEye } from 'react-icons/hi';
 import { formatFileType } from '@/utils/format-file-type';
 import { truncate } from 'lodash';
 import { getFileIconByType } from '@/utils/get-file-icon-by-type';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 export default function Grid({
   data,
@@ -39,12 +40,14 @@ export default function Grid({
   onRemoveFeaturedImage: (file: TFile) => void;
   onPreview: (file: TFile) => void;
 }) {
+  const { t } = useCommonTranslation();
+  
   if (!data.length) {
     return (
       <Empty
         className="mt-10 md:mt-20"
         textClassName="mt-3"
-        text="Keine Datei gefunden"
+        text={t('emptyStates.noFiles')}
       />
     );
   }

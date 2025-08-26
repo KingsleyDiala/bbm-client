@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import UploadZone from '@/components/ui/file-upload/upload-zone';
 import FormGroup from '@/app/shared/form-group';
@@ -14,6 +16,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import { CreateStudentInput } from '@/utils/validators/create-student.schema';
 import { isArray } from 'lodash';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface ProductMediaProps {
   className?: string;
@@ -24,6 +27,7 @@ export default function StudentMedia({
   className,
   ...props
 }: ProductMediaProps) {
+  const { t } = useCommonTranslation();
   const { control, setValue } = useFormContext<CreateStudentInput>();
   const students = useStudentStore();
   const params = useParams();
@@ -40,13 +44,13 @@ export default function StudentMedia({
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
     queryFn: () => featuredImageApi.list(),
-    onError: () => toast.error('Fehler beim Laden der Bilder!'),
+    onError: () => toast.error(t('toast.errors.loadImages')),
     select: (data) => data?.data?.map((item) => item.file) ?? [],
   });
 
   return (
     <FormGroup
-      title="Schülerbild hochladen"
+      title={t('forms.sections.media')}
       description="Läd hier ein Schülerbild hoch"
       className={cn(className)}
     >
@@ -55,7 +59,7 @@ export default function StudentMedia({
         control={control}
         render={({ field, fieldState }) => (
           <UploadZone
-            placeholder="Foto ablegen oder auswählen"
+            placeholder={t('forms.placeholders.dropFile')}
             className="col-span-full"
             value={field.value}
             onChange={(file) => {

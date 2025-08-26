@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
 import {
   DateFormatUtils,
   NumberFormatUtils,
@@ -9,41 +8,25 @@ import {
   type SupportedLocale,
 } from '@/utils/translation-helpers';
 import {
-  type NavigationKeys,
   type CommonKeys,
-  type AuthKeys,
-  type DashboardKeys,
+  type NavigationKeys,
   type FormsKeys,
   type ErrorKeys,
+  type AuthKeys,
+  type DashboardKeys,
   type PagesKeys,
 } from '@/types/i18n';
 
-// Common translations hook
+// ============================================================================
+// CLIENT-ONLY TRANSLATION HOOKS (use only in 'use client' components)
+// ============================================================================
+
+// Common translations hook - CLIENT ONLY
 export const useCommonTranslation = () => {
   const { t: originalT, i18n } = useTranslation('common');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: CommonKeys, options?: any): string => {
-    // Handle hydration mismatches by providing fallbacks during SSR/hydration
-    if (!isHydrated || !i18n.isInitialized) {
-      const fallbacks: Record<string, string> = {
-        cancel: 'Abbrechen',
-        save: 'Speichern',
-        edit: 'Bearbeiten',
-        delete: 'Löschen',
-        close: 'Schließen',
-        loading: 'Laden...',
-        error: 'Fehler',
-      };
-
-      return (fallbacks[key] || key) as string;
-    }
-
     return originalT(key, options) as string;
   };
 
@@ -66,48 +49,30 @@ export const useCommonTranslation = () => {
     formatCurrency,
     locale,
     changeLanguage: i18n.changeLanguage,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Navigation translations hook
+// Navigation translations hook - CLIENT ONLY
 export const useNavigationTranslation = () => {
   const { t: originalT, i18n } = useTranslation('navigation');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: NavigationKeys, options?: any): string => {
-    if (!isHydrated || !i18n.isInitialized) {
-      return key as string;
-    }
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Forms translations hook
+// Forms translations hook - CLIENT ONLY
 export const useFormsTranslation = () => {
   const { t: originalT, i18n } = useTranslation('forms');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: FormsKeys, options?: any): string => {
-    if (!isHydrated || !i18n.isInitialized) {
-      return key as string;
-    }
     return originalT(key, options) as string;
   };
 
@@ -153,24 +118,15 @@ export const useFormsTranslation = () => {
     interpolate,
     hasTranslation,
     locale,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Error translations hook
+// Error translations hook - CLIENT ONLY
 export const useErrorTranslation = () => {
   const { t: originalT, i18n } = useTranslation('errors');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: ErrorKeys, options?: any): string => {
-    if (!isHydrated || !i18n.isInitialized) {
-      return key as string;
-    }
     return originalT(key, options) as string;
   };
 
@@ -191,95 +147,55 @@ export const useErrorTranslation = () => {
     hasTranslation,
     getTranslationFallback,
     locale,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Auth translations hook
+// Auth translations hook - CLIENT ONLY
 export const useAuthTranslation = () => {
   const { t: originalT, i18n } = useTranslation('auth');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: AuthKeys, options?: any): string => {
-    // Handle hydration mismatches by providing fallbacks during SSR/hydration
-    if (!isHydrated || !i18n.isInitialized) {
-      const fallbacks: Record<string, string> = {
-        'pages.signIn.subtitle':
-          'Willkommen zurück! Bitte melden Sie sich in Ihrem Konto an',
-        'pages.signUp.subtitle': 'Erstellen Sie Ihr Konto',
-        'pages.forgotPassword.subtitle': 'Passwort zurücksetzen',
-        'signIn.title': 'Anmelden',
-        'signUp.title': 'Registrieren',
-        'forgotPassword.title': 'Passwort vergessen',
-      };
-
-      return (fallbacks[key] || key) as string;
-    }
-
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Dashboard translations hook
+// Dashboard translations hook - CLIENT ONLY
 export const useDashboardTranslation = () => {
   const { t: originalT, i18n } = useTranslation('dashboard');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: DashboardKeys, options?: any): string => {
-    if (!isHydrated || !i18n.isInitialized) {
-      return key as string;
-    }
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Pages translations hook
+// Pages translations hook - CLIENT ONLY
 export const usePagesTranslation = () => {
   const { t: originalT, i18n } = useTranslation('pages');
   const locale = (i18n.language || 'de') as SupportedLocale;
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const t = (key: PagesKeys, options?: any): string => {
-    if (!isHydrated || !i18n.isInitialized) {
-      return key as string;
-    }
     return originalT(key, options) as string;
   };
 
   return {
     t,
     locale,
-    isReady: isHydrated && i18n.isInitialized,
   };
 };
 
-// Specialized hooks for utilities
+// Specialized hooks for utilities - CLIENT ONLY
 export const usePluralization = () => {
   const { t, i18n } = useTranslation('forms');
   const locale = (i18n.language || 'de') as SupportedLocale;
@@ -365,11 +281,7 @@ export const useTranslationValidation = () => {
   const { t: tCommon } = useTranslation('common');
   const { t: tErrors } = useTranslation('errors');
   const { i18n } = useTranslation();
-
-  // Get stored locale from localStorage if available
-  const storedLocale =
-    typeof window !== 'undefined' ? localStorage.getItem('i18nextLng') : null;
-  const locale = (i18n.language || storedLocale || 'de') as SupportedLocale;
+  const locale = (i18n.language || 'de') as SupportedLocale;
 
   const hasTranslation = (key: string, namespace?: string) => {
     const tFunc = namespace === 'errors' ? tErrors : tCommon;

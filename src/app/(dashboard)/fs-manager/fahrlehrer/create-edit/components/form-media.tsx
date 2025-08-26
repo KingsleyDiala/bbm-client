@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import UploadZone from '@/components/ui/file-upload/upload-zone';
 import FormGroup from '@/app/shared/form-group';
@@ -13,6 +15,7 @@ import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import { isArray } from 'lodash';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface ProductMediaProps {
   className?: string;
@@ -23,6 +26,7 @@ export default function InstructorMedia({
   className,
   ...props
 }: ProductMediaProps) {
+  const { t } = useCommonTranslation();
   const { getValues, setValue, control } = useFormContext();
   const instructors = useInstructorStore();
   const params = useParams();
@@ -40,7 +44,7 @@ export default function InstructorMedia({
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
     queryFn: () => featuredImageApi.list(),
-    onError: () => toast.error('Fehler beim Laden der Bilder!'),
+    onError: () => toast.error(t('toast.errors.loadImages')),
     select: (data) => data.data.map((img) => img.file),
   });
 

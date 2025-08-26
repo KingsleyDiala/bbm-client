@@ -9,6 +9,7 @@ import MetricCard from '@/components/cards/metric-card';
 import CircleProgressBar from '@/components/charts/circle-progressbar';
 import { useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { uploadApi } from '@/data/api/upload-api';
 import toast from 'react-hot-toast';
 import React from 'react';
@@ -34,6 +35,7 @@ type FileStatsType = {
 
 // @md:grid-cols-2 @2xl:grid-cols-3 @3xl:grid-cols-4 @7xl:grid-cols-5
 export default function FileStats({ className }: FileStatsType) {
+  const { t } = useCommonTranslation();
   const {
     sliderEl,
     sliderPrevBtn,
@@ -44,7 +46,7 @@ export default function FileStats({ className }: FileStatsType) {
 
   const fileStatsQuery = useQuery(QUERY_KEYS.FILES_ANALYTICS, {
     queryFn: () => uploadApi.getAnalytics(),
-    onError: () => toast.error('Fehler beim Laden der statistics.'),
+    onError: () => toast.error(t('toast.errors.loadStatistics')),
     select: (data) => data.data,
   });
 

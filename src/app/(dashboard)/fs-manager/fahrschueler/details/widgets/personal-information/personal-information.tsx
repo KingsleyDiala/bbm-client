@@ -1,9 +1,12 @@
+'use client';
+
 import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import type { TStudent } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface PersonalInformationProps {
   student: TStudent | undefined;
@@ -12,6 +15,7 @@ interface PersonalInformationProps {
 const PersonalInformation: React.FC<PersonalInformationProps> = ({
   student,
 }) => {
+  const { t } = useCommonTranslation();
   const disclosureName = 'personal-information';
   const localStorageKey = 'student-detail-view';
 
@@ -30,7 +34,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Persönliche Informationen</h2>
+              <h2>{t('forms.labels.personalInformation')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -48,7 +52,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                   <div className="relative flex flex-wrap justify-between gap-6 px-5 py-6">
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Vorname:
+                        {t('forms.labels.firstName')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.first_name || '------'}
@@ -56,7 +60,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Mittlerer Name:
+                        {t('forms.labels.middleName')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.middle_name || '------'}
@@ -64,7 +68,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Nachname:
+                        {t('forms.labels.lastName')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.last_name || '------'}
@@ -72,7 +76,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Geburtstag:
+                        {t('forms.labels.birthday')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {new Date(
@@ -82,7 +86,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Geburtsort:
+                        {t('forms.labels.birthPlace')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.place_of_birth || '------'}
@@ -90,7 +94,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        E-Mail:
+                        {t('forms.labels.email')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         <a href="mailto:diala@gmail.com">{student?.email}</a>
@@ -98,7 +102,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Telefon:
+                        {t('forms.labels.telephone')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         <a href="tel:1234567890">+{student?.telephone}</a>
@@ -106,7 +110,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Anmeldedatum:
+                        {t('forms.labels.registrationDate')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {new Date(
@@ -116,8 +120,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {' '}
-                        Adresse:
+                        {t('forms.labels.address')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.address || '------'}
@@ -125,7 +128,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Postleitzahl:
+                        {t('forms.labels.postalCode')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.postcode || '------'}
@@ -133,8 +136,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {' '}
-                        Stadt:
+                        {t('forms.labels.city')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.city || '------'}
@@ -142,8 +144,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {' '}
-                        Land:
+                        {t('forms.labels.country')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.country || '------'}
@@ -151,8 +152,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {' '}
-                        Sprache:
+                        {t('forms.labels.language')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.language || '------'}
@@ -160,7 +160,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Ablauf Nr:
+                        {t('forms.labels.expirationNumber')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.return_number || '------'}
@@ -168,7 +168,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Ablaufdatum:
+                        {t('forms.labels.expirationDate')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.expiration_date || '------'}
@@ -176,29 +176,31 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Prüfungszentrum:
+                        {t('forms.labels.examCenter')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.test_center || '------' || '------'}
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">TÜV:</h5>
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.tuv')}:
+                      </h5>
                       <p className="text-sm text-gray-700">
                         {student?.tuvs?.map((tuv) => tuv.name)}
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Sehhilfe:
+                        {t('forms.labels.visualAid')}:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        {student?.visual_aid ? 'Ja' : 'Nein'}
+                        {student?.visual_aid ? t('yes') : t('no')}
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Info 1:
+                        {t('forms.labels.additionalInfo1')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.extra_personal_info || '------'}
@@ -206,7 +208,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Info 2:
+                        {t('forms.labels.additionalInfo2')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {student?.extra_training_info || '------'}

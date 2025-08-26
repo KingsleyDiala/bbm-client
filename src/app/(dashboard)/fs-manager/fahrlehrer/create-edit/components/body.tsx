@@ -16,8 +16,10 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TInstructor } from 'store/fs-manager/types';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
+  const { t } = useCommonTranslation();
   const classStore = useClassStore();
   const trainingCourseStore = useTrainingCourseStore();
   const vehicleStore = useVehicleStore();
@@ -47,7 +49,7 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
 
   // Error handling
   if (error) {
-    toast.error('Error loading form data dependencies');
+    toast.error(t('toast.errors.loadFormData'));
   }
 
   // Loading handling

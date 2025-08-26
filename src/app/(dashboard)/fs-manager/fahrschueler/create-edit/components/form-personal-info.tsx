@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import FormGroup from '@/app/shared/form-group';
@@ -18,6 +20,7 @@ import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { useEffect, useState } from 'react';
 import { AddressAutofill } from '@mapbox/search-js-react';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -45,6 +48,7 @@ export default function PersonalInfoSection({
   className?: string;
   countries?: CountryInfo[];
 }) {
+  const { t } = useCommonTranslation();
   const {
     register,
     control,
@@ -82,7 +86,7 @@ export default function PersonalInfoSection({
 
   return (
     <FormGroup
-      title="Persönliche Informationen"
+      title={t('forms.sections.personalInfo')}
       description="Füg hier die erforderlichen persönlichen Informationen hinzu"
       className={cn(className)}
     >
@@ -97,7 +101,7 @@ export default function PersonalInfoSection({
               options={salutationOption}
               value={value}
               onChange={onChange}
-              label="Anrede *"
+              label={t('forms.labels.salutation')}
               selectedKeys={value}
               errorMessage={errors?.salutation?.message as string}
               className="col-span-[1/2]"
@@ -116,7 +120,7 @@ export default function PersonalInfoSection({
             options={titleOption}
             value={value}
             onChange={onChange}
-            label="Titel"
+            label={t('forms.labels.title')}
             selectedKeys={[value]}
             errorMessage={errors?.title?.message as string}
           />
@@ -124,8 +128,8 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="Vorname *"
-        placeholder="Vorname"
+        label={t('forms.labels.firstName')}
+        placeholder={t('forms.placeholders.enterFirstName')}
         {...register('first_name')}
         error={errors.first_name?.message as string}
         autoComplete="none"
@@ -133,16 +137,16 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Nachname *"
-        placeholder="Nachname"
+        label={t('forms.labels.lastName')}
+        placeholder={t('forms.placeholders.enterLastName')}
         {...register('last_name')}
         error={errors.last_name?.message as string}
       />
 
       <Input
         autoComplete="none"
-        label="Mittlerer Name"
-        placeholder="Mittlerer Name"
+        label={t('forms.labels.middleName')}
+        placeholder={t('forms.placeholders.enterMiddleName')}
         {...register('middle_name')}
         error={errors.middle_name?.message as string}
         className="col-span-full"
@@ -150,8 +154,8 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="E-Mail *"
-        placeholder="E-Mail"
+        label={t('forms.labels.email')}
+        placeholder={t('forms.placeholders.enterEmail')}
         {...register('email')}
         error={errors.email?.message as string}
       />
@@ -161,7 +165,7 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { value, onChange } }) => (
           <PhoneNumber
-            label="Telefonnummer *"
+            label={t('forms.labels.phone')}
             country="de"
             value={value}
             onChange={onChange}
@@ -184,8 +188,8 @@ export default function PersonalInfoSection({
       >
         <Input
           autoComplete="street-address"
-          label="Straße *"
-          placeholder="Suchen..."
+          label={t('forms.labels.address')}
+          placeholder={t('forms.placeholders.searchAddress')}
           {...register('address')}
           error={errors.address?.message as string}
         />
@@ -193,9 +197,9 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Postleitzahl *"
+        label={t('forms.labels.postalCode')}
         readOnly
-        placeholder="Postleitzahl"
+        placeholder={t('forms.placeholders.enterPostalCode')}
         {...register('postcode')}
         type="number"
         error={errors.postcode?.message as string}
@@ -203,18 +207,18 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Stadt *"
+        label={t('forms.labels.city')}
         readOnly
-        placeholder="Stadt"
+        placeholder={t('forms.placeholders.enterCity')}
         {...register('city')}
         error={errors.city?.message as string}
       />
 
       <Input
         autoComplete="none"
-        label="Land *"
+        label={t('forms.labels.country')}
         readOnly
-        placeholder="Land"
+        placeholder={t('forms.placeholders.enterCountry')}
         {...register('country')}
         error={errors.country?.message as string}
       />
@@ -227,8 +231,8 @@ export default function PersonalInfoSection({
             <DatePicker
               locale={'de'}
               selected={value}
-              inputProps={{ label: 'Geburtsdatum *' }}
-              placeholderText="Datum auswählen"
+              inputProps={{ label: t('forms.labels.birthDate') }}
+              placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}
@@ -248,9 +252,9 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="Geburtsort *"
+        label={t('forms.labels.birthPlace')}
         autoComplete="none"
-        placeholder="Geburtsort eingegeben"
+        placeholder={t('forms.placeholders.enterBirthPlace')}
         {...register('place_of_birth')}
         error={errors.place_of_birth?.message as string}
       />
@@ -283,7 +287,7 @@ export default function PersonalInfoSection({
             options={countriesOptions}
             value={value}
             onInputChange={onChange}
-            label="Staatsbürgerschaft *"
+            label={t('forms.labels.nationality')}
             defaultInputValue={value}
             errorMessage={errors?.citizenship?.message as string}
             returnType="string"
@@ -298,7 +302,7 @@ export default function PersonalInfoSection({
           <QuillEditor
             value={value}
             onChange={onChange}
-            label="Zusätzliche Informationen (Optional)"
+            label={t('forms.labels.notes')}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />

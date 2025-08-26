@@ -28,8 +28,10 @@ import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { TStudent } from 'store/fs-manager/types';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const CreateStudentBody = (props: { student?: TStudent }) => {
+  const { t } = useCommonTranslation();
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const paymentMethodStore = usePaymentMethodStore();
@@ -91,7 +93,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
 
   // Error handling
   if (error) {
-    toast.error('Fehler beim Laden von Formulardaten-Abhängigkeiten');
+    toast.error(t('toast.errors.loadFormData'));
   }
 
   // Loading handling
@@ -101,7 +103,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
         <LoadingSpinner
           height={50}
           width={50}
-          label="Daten werden geladen..."
+          label={t('loadingStates.loadingData')}
         />
       </div>
     );

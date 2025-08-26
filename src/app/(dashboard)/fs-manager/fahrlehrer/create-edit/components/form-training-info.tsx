@@ -1,9 +1,12 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Translations
 import { registerLocale } from 'react-datepicker';
@@ -47,6 +50,7 @@ export default function TrainingInfoSection({
   vehicles,
   classes,
 }: Props) {
+  const { t } = useCommonTranslation();
   const [classOptions, setClassOptions] = useState<SelectOption[]>([]);
   const [vehicleOptions, setVehicleOptions] = useState<SelectOption[]>([]);
 
@@ -74,7 +78,7 @@ export default function TrainingInfoSection({
 
   return (
     <FormGroup
-      title="Informationen zur Ausbildung"
+      title={t('forms.sections.trainingInfo')}
       description="Füg hier die erforderlichen Ausbildungsinformationen die sich auf den Fahrlehrer bezieht hinzu"
       className={cn(className)}
     >
@@ -85,7 +89,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={classOptions}
-              label="Klasse"
+              label={t('forms.labels.class')}
               name="classes"
               withCheckBox
               withChips
@@ -110,7 +114,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value } }) => (
           <SelectDropdown
             options={vehicleOptions}
-            label="Fahrzeug"
+            label={t('forms.labels.vehicle')}
             name="vehicles"
             withCheckBox
             withChips
@@ -132,7 +136,7 @@ export default function TrainingInfoSection({
           <QuillEditor
             value={value}
             onChange={onChange}
-            label="Zusätzliche Informationen (optional)"
+            label={t('forms.labels.notes')}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />

@@ -1,3 +1,5 @@
+'use client';
+
 import { ActionIcon } from '@/components/ui/action-icon';
 // import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';
@@ -8,13 +10,14 @@ import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import NetworkStatus from '@/components/network-status/network-status';
 // import ChatSolidIcon from '@/components/icons/chat-solid';
 
 export default function HeaderMenuRight() {
   const { t } = useCommonTranslation();
 
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-6 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+    <div className="ms-auto grid shrink-0 grid-cols-7 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
@@ -30,6 +33,7 @@ export default function HeaderMenuRight() {
           />
         </ActionIcon>
       </MessagesDropdown> */}
+      <NetworkStatus />
       <RefreshDataButton variant="icon" />
       <LanguageSwitcher />
       <NotificationDropdown>

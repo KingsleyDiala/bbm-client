@@ -377,7 +377,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
-    toast.success('ID kopiert');
+    toast.success(t('toast.success.copiedToClipboard'));
   };
 
   const handleConfirmArchive = useCallback(

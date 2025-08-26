@@ -3,6 +3,8 @@ import { metaObject } from '@/config/site.config';
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
+import { getUserLocale } from '@/lib/server-translations';
+import { headers } from 'next/headers';
 
 export const metadata = {
   ...metaObject('Anmelden'),
@@ -14,5 +16,10 @@ export default async function SignInPage() {
   if (session?.user) {
     redirect('/');
   }
-  return <SignInPageContent />;
+
+  // Get user's locale from cookies for server-side rendering
+  const headersList = headers();
+  const userLocale = getUserLocale(headersList);
+
+  return <SignInPageContent locale={userLocale} />;
 }

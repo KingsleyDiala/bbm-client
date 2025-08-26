@@ -1,3 +1,5 @@
+'use client';
+
 import { Controller, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import FormGroup from '@/app/shared/form-group';
@@ -11,6 +13,7 @@ import { salutationOption } from './form-select-data';
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -34,6 +37,7 @@ export default function PersonalInfoSection({
   className?: string;
   countries?: CountryInfo[];
 }) {
+  const { t } = useCommonTranslation();
   const {
     register,
     control,
@@ -59,7 +63,7 @@ export default function PersonalInfoSection({
 
   return (
     <FormGroup
-      title="Persönliche Informationen"
+      title={t('forms.sections.personalInfo')}
       description="Füg hier die erforderlichen persönlichen Informationen die sich auf den Fahrlehrer bezieht hinzu"
       className={cn(className)}
     >
@@ -73,7 +77,7 @@ export default function PersonalInfoSection({
             options={salutationOption}
             value={value}
             onChange={onChange}
-            label="Anrede *"
+            label={t('forms.labels.salutation')}
             selectedKeys={[value]}
             errorMessage={errors?.salutation?.message as string}
             className="col-span-[1/2]"
@@ -82,8 +86,8 @@ export default function PersonalInfoSection({
       />
 
       <Input
-        label="Vorname *"
-        placeholder="Vorname"
+        label={t('forms.labels.firstName')}
+        placeholder={t('forms.placeholders.enterFirstName')}
         {...register('first_name')}
         error={errors.first_name?.message as string}
         autoFocus
@@ -92,16 +96,16 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Nachname *"
-        placeholder="Nachname"
+        label={t('forms.labels.lastName')}
+        placeholder={t('forms.placeholders.enterLastName')}
         {...register('last_name')}
         error={errors.last_name?.message as string}
       />
 
       <Input
         autoComplete="none"
-        label="Mittlerer Name"
-        placeholder="Mittlerer Name"
+        label={t('forms.labels.middleName')}
+        placeholder={t('forms.placeholders.enterMiddleName')}
         {...register('middle_name')}
         error={errors.middle_name?.message as string}
         className="col-span-[1/2]"
@@ -109,8 +113,8 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="E-Mail"
-        placeholder="E-Mail *"
+        label={t('forms.labels.email')}
+        placeholder={t('forms.placeholders.enterEmail')}
         {...register('email')}
         error={errors.email?.message as string}
         onBlur={() => trigger('email', { shouldFocus: true })}
@@ -121,7 +125,7 @@ export default function PersonalInfoSection({
         control={control}
         render={({ field: { value, onChange, onBlur } }) => (
           <PhoneNumber
-            label="Telefonnummer *"
+            label={t('forms.labels.phone')}
             country="de"
             onBlur={onBlur}
             value={value}
@@ -134,8 +138,8 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Straße"
-        placeholder="Straße *"
+        label={t('forms.labels.address')}
+        placeholder={t('forms.placeholders.searchAddress')}
         {...register('address')}
         error={errors.address?.message as string}
         className="col-span-full"
@@ -143,8 +147,8 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Postleitzahl"
-        placeholder="Postleitzahl *"
+        label={t('forms.labels.postalCode')}
+        placeholder={t('forms.placeholders.enterPostalCode')}
         {...register('postcode')}
         type="number"
         onBlur={() => trigger('postcode', { shouldFocus: true })}
@@ -153,8 +157,8 @@ export default function PersonalInfoSection({
 
       <Input
         autoComplete="none"
-        label="Stadt"
-        placeholder="Stadt *"
+        label={t('forms.labels.city')}
+        placeholder={t('forms.placeholders.enterCity')}
         {...register('city')}
         error={errors.city?.message as string}
       />
@@ -168,7 +172,7 @@ export default function PersonalInfoSection({
             options={countriesOptions}
             value={value}
             onInputChange={onChange}
-            label="Land *"
+            label={t('forms.labels.country')}
             defaultInputValue={value}
             errorMessage={errors?.country?.message as string}
             returnType="string"
@@ -184,8 +188,8 @@ export default function PersonalInfoSection({
             <DatePicker
               locale={'de'}
               selected={value}
-              inputProps={{ label: 'Geburtsdatum *' }}
-              placeholderText="Datum auswählen"
+              inputProps={{ label: t('forms.labels.birthDate') }}
+              placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
               onBlur={onBlur}

@@ -15,6 +15,7 @@ import {
   EventFormInput,
   eventFormSchema,
 } from '@/utils/validators/create-event.schema';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface CreateEventProps {
   startDate?: Date;
@@ -27,6 +28,7 @@ export default function EventForm({
   endDate,
   event,
 }: CreateEventProps) {
+  const { t } = useCommonTranslation();
   const { closeModal } = useModal();
   const { createEvent, updateEvent } = useEventCalendar();
 
@@ -39,7 +41,9 @@ export default function EventForm({
 
     toast.success(
       <Text as="b">
-        Event {isNewEvent ? 'Created' : 'Updated'} Successfully
+        {isNewEvent
+          ? t('forms.messages.eventCreated')
+          : t('forms.messages.eventUpdated')}
       </Text>
     );
 
@@ -66,7 +70,9 @@ export default function EventForm({
     <div className="m-auto p-4 md:px-7 md:py-10">
       <div className="mb-6 flex items-center justify-between">
         <Title as="h3" className="text-lg">
-          {isUpdateEvent ? 'Update Event' : 'Create a new event'}
+          {isUpdateEvent
+            ? t('forms.messages.updateEvent')
+            : t('forms.messages.createNewEvent')}
         </Title>
         <ActionIcon
           size="sm"
@@ -99,24 +105,24 @@ export default function EventForm({
             <>
               <input type="hidden" {...register('id')} value={event?.id} />
               <Input
-                label="Event Name"
-                placeholder="Enter a name of event"
+                label={t('forms.labels.eventName')}
+                placeholder={t('forms.placeholders.enterEventName')}
                 {...register('title')}
                 className="col-span-full"
                 error={errors.title?.message}
               />
 
               <Textarea
-                label="Event Description"
-                placeholder="Enter your event description"
+                label={t('forms.labels.eventDescription')}
+                placeholder={t('forms.placeholders.enterEventDescription')}
                 {...register('description')}
                 error={errors.description?.message}
                 textareaClassName="h-20"
                 className="col-span-full"
               />
               <Input
-                label="Event Location"
-                placeholder="Enter your location"
+                label={t('forms.labels.eventLocation')}
+                placeholder={t('forms.placeholders.enterEventLocation')}
                 {...register('location')}
                 error={errors.location?.message}
                 className="col-span-full"
@@ -159,13 +165,13 @@ export default function EventForm({
                   className="w-full @xl:w-auto dark:hover:border-gray-400"
                   onClick={() => closeModal()}
                 >
-                  Cancel
+                  {t('cancel')}
                 </Button>
                 <Button
                   type="submit"
                   className="hover:gray-700 w-full hover:bg-gray-700 @xl:w-auto dark:bg-gray-200 dark:text-white dark:hover:bg-gray-300 dark:active:enabled:bg-gray-300"
                 >
-                  Save
+                  {t('save')}
                 </Button>
               </div>
             </>

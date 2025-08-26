@@ -2,9 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import resourcesToBackend from 'i18next-resources-to-backend';
-
-const languages = ['de', 'en'];
-const defaultLanguage = 'de';
+import { languages, defaultLanguage } from './i18n-constants';
 
 i18n
   .use(
@@ -16,6 +14,7 @@ i18n
   .use(initReactI18next)
   .init({
     debug: false,
+    // Don't set lng, let the detector handle it
     fallbackLng: defaultLanguage,
     supportedLngs: languages,
     interpolation: {
@@ -24,6 +23,7 @@ i18n
     react: {
       useSuspense: false,
     },
+    // Enable language detection
     detection: {
       order: ['localStorage', 'cookie', 'navigator', 'htmlTag'],
       lookupLocalStorage: 'i18nextLng',
@@ -40,4 +40,4 @@ i18n
   });
 
 export default i18n;
-export { languages, defaultLanguage };
+export { languages, defaultLanguage } from './i18n-constants';
