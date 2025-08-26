@@ -15,14 +15,15 @@ export function getCurrentLocale(): string {
     return 'de'; // Default for server-side
   }
 
-  // 1. Check cookies first (most reliable)
-  const cookieLocale = localeCookies.getLocale();
-  if (cookieLocale) {
-    return cookieLocale;
-  }
-
-  // 2. Check localStorage (fallback for existing users)
+  // 1. Check localStorage first (where i18next stores the current language)
   try {
+    // Check the key that i18next actually uses
+    const i18nextLocale = localStorage.getItem('i18nextLng');
+    if (i18nextLocale && languages.includes(i18nextLocale)) {
+      return i18nextLocale;
+    }
+
+    // Fallback to our custom locale key
     const storedLocale = localStorage.getItem(LOCAL_STORAGE_KEYS.LOCALE);
     if (storedLocale && languages.includes(storedLocale)) {
       return storedLocale;
@@ -31,7 +32,13 @@ export function getCurrentLocale(): string {
     // localStorage might not be available
   }
 
-  // 3. Check browser language (fallback)
+  // 2. Check cookies (fallback)
+  const cookieLocale = localeCookies.getLocale();
+  if (cookieLocale) {
+    return cookieLocale;
+  }
+
+  // 3. Check browser language (final fallback)
   const browserLang = navigator.language?.startsWith('en') ? 'en' : 'de';
   return browserLang;
 }
@@ -61,6 +68,11 @@ export class AccountApiCore {
   constructor() {
     this.api = apiClient;
     this.setupInterceptors();
+
+    // Initialize locale headers on construction
+    if (typeof window !== 'undefined') {
+      this.updateLocaleHeaders();
+    }
   }
 
   private setupInterceptors() {
@@ -73,7 +85,7 @@ export class AccountApiCore {
         }
         config.headers['X-Device-ID'] = 'nextjs-client';
 
-        // Add user's preferred language to headers
+        // Always get the most current locale for each request
         const userLocale = getCurrentLocale();
         config.headers['Accept-Language'] = userLocale;
         config.headers['X-User-Locale'] = userLocale;

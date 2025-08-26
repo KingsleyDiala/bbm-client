@@ -4,20 +4,18 @@ import { pagesOptions } from './pages-options';
 import { authApiHelper } from '@/data/api/helper/auth';
 
 /**
- * Enhanced refresh token handling with proper error management and debugging
+ * Refresh access token following NextAuth's official recommended approach
  */
 async function refreshAccessToken(token: any) {
+  if (!token.refreshToken) {
+    throw new TypeError("Missing refreshToken");
+  }
+
   try {
     const backendUrl = process.env.NEXT_PUBLIC_API_URL;
-
-    // Check if backend URL is configured
+    
     if (!backendUrl) {
       throw new Error('Backend URL not configured');
-    }
-
-    // Check if we have the required tokens
-    if (!token.accessToken || !token.refreshToken) {
-      throw new Error('Missing tokens for refresh');
     }
 
     const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
@@ -30,17 +28,13 @@ async function refreshAccessToken(token: any) {
       credentials: 'include',
     });
 
-    if (!response.ok) {
-      // If it's a 401, the refresh token is invalid, mark for re-login
-      if (response.status === 401) {
-        throw new Error('RefreshTokenExpired');
-      }
+    const tokensOrError = await response.json();
 
-      throw new Error(
-        `Token refresh failed: ${response.status} ${response.statusText}`
-      );
+    if (!response.ok) {
+      throw tokensOrError;
     }
 
+    // Parse new tokens from response
     const setCookieHeader = response.headers.get('set-cookie');
     let newAccessToken = token.accessToken;
     let newRefreshToken = token.refreshToken;
@@ -61,14 +55,16 @@ async function refreshAccessToken(token: any) {
     return {
       ...token,
       accessToken: newAccessToken,
-      refreshToken: newRefreshToken,
-      accessTokenExpires: Date.now() + 15 * 60 * 1000, // 15 minutes
-      error: null,
+      expiresAt: Math.floor(Date.now() / 1000 + 15 * 60), // 15 minutes in seconds
+      // Some providers only issue refresh tokens once, so preserve if we did not get a new one
+      refreshToken: newRefreshToken ? newRefreshToken : token.refreshToken,
     };
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Error refreshing access_token", error);
+    // If we fail to refresh the token, return an error so we can handle it on the page
     return {
       ...token,
-      error: 'RefreshAccessTokenError',
+      error: "RefreshTokenError"
     };
   }
 }
@@ -103,8 +99,8 @@ export const authOptions: NextAuthOptions = {
               id: account.entity_id,
               email: account.email,
               name: account.email, // NextAuth requires a name field
-              entity_type: account.entity_type,
-              entity_id: account.entity_id,
+              entityType: account.entity_type,
+              entityId: account.entity_id,
               userId: account.entity_id, // Required by User type
               accessToken: result.accessToken,
               refreshToken: result.refreshToken,
@@ -180,92 +176,37 @@ export const authOptions: NextAuthOptions = {
         : Promise.resolve(baseUrl);
     },
     async jwt({ token, user, account }) {
-      // Initial sign in
-      if (user && account) {
-        const newToken = {
+      if (account && user) {
+        // First-time login, save the access_token, its expiry and the refresh_token
+        return {
           ...token,
           accessToken: (user as any).accessToken,
-          accessTokenExpires: new Date(
-            Date.now() + 15 * 60 * 1000
-          ).toISOString(), // 15 minutes to match backend
+          expiresAt: Math.floor(Date.now() / 1000 + 15 * 60), // 15 minutes in seconds
           refreshToken: (user as any).refreshToken,
           user: {
             id: user.id,
             email: user.email,
             name: user.name,
-            entity_type: (user as any).entity_type,
-            entity_id: (user as any).entity_id,
+            entityType: (user as any).entityType,
+            entityId: (user as any).entityId,
             userId: (user as any).userId,
             account: (user as any).account,
             permissions: (user as any).permissions || [],
           },
         };
-        return newToken;
-      }
-
-      // Check if token has expired
-      const now = Date.now();
-      const expires =
-        typeof token.accessTokenExpires === 'string'
-          ? Date.parse(token.accessTokenExpires)
-          : token.accessTokenExpires;
-
-      // Return previous token if still valid (with 2 minute buffer before expiration)
-      if (expires && now < expires - 2 * 60 * 1000) {
+      } else if (token.expiresAt && Date.now() < token.expiresAt * 1000) {
+        // Subsequent logins, but the access_token is still valid
         return token;
-      }
-
-      // Access token has expired, try to refresh it
-      try {
-        const refreshed = await refreshAccessToken(token);
-
-        if (refreshed.error) {
-          return {
-            ...token,
-            error: 'RefreshAccessTokenError',
-          };
-        }
-
-        return refreshed;
-      } catch (error: any) {
-        // If refresh token is expired, clear the session
-        if (error.message === 'RefreshTokenExpired') {
-          return {
-            ...token,
-            accessToken: null,
-            refreshToken: null,
-            user: null,
-            error: 'RefreshTokenExpired',
-          };
-        }
-
-        return {
-          ...token,
-          error: 'RefreshAccessTokenError',
-        };
+      } else {
+        // Subsequent logins, but the access_token has expired, try to refresh it
+        return await refreshAccessToken(token);
       }
     },
     async session({ session, token }: { session: any; token: any }) {
-      // Debug logging for development
-      // if (process.env.NODE_ENV === 'development') {
-      //   console.log('🔍 Session callback - token status:', {
-      //     hasToken: !!token,
-      //     hasError: !!token?.error,
-      //     error: token?.error,
-      //     hasAccessToken: !!token?.accessToken,
-      //     hasUser: !!token?.user,
-      //   });
-      // }
-
-      // Handle refresh errors - force re-login
-      if (
-        token?.error === 'RefreshAccessTokenError' ||
-        token?.error === 'RefreshTokenExpired'
-      ) {
-        return {
-          ...session,
-          error: token.error,
-        };
+      // Handle refresh errors - force re-login by setting session error
+      if (token?.error === 'RefreshTokenError') {
+        session.error = token.error;
+        return session;
       }
 
       // Pass token data to session
