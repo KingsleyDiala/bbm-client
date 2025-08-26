@@ -194,8 +194,8 @@ export const authOptions: NextAuthOptions = {
             permissions: (user as any).permissions || [],
           },
         };
-      } else if (token.expiresAt && Date.now() < token.expiresAt * 1000) {
-        // Subsequent logins, but the access_token is still valid
+      } else if (token.expiresAt && Date.now() < (token.expiresAt - 120) * 1000) {
+        // Subsequent logins, but the access_token is still valid (with 2-minute buffer)
         return token;
       } else {
         // Subsequent logins, but the access_token has expired, try to refresh it
