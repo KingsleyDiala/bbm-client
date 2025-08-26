@@ -9,15 +9,14 @@ declare module 'next-auth' {
       id: string;
       email: string;
       name: string;
-      entity_type: EntityType;
-      entity_id: string;
+      entityType: EntityType;
+      entityId: string;
       userId: string;
       account: AccountProfile;
       permissions: string[];
     };
-    accessToken: string;
-    refreshToken: string;
-    error?: string;
+    accessToken?: string;
+    error?: 'RefreshTokenError';
   }
 
   interface User {
@@ -29,26 +28,26 @@ declare module 'next-auth' {
     permissions: string[];
     accessToken: string;
     refreshToken: string;
-    entity_type: EntityType;
-    entity_id: string;
+    entityType: EntityType;
+    entityId: string;
   }
 }
 
 declare module 'next-auth/jwt' {
   interface JWT {
-    accessToken: string;
-    accessTokenExpires: string;
-    refreshToken: string;
-    user: {
+    accessToken?: string;
+    expiresAt?: number;
+    refreshToken?: string;
+    error?: 'RefreshTokenError';
+    user?: {
       id: string;
       email: string;
       name: string;
-      entity_type: string;
-      entity_id: string;
+      entityType: string;
+      entityId: string;
       userId: string;
       account: any;
       permissions: string[];
     };
-    error?: string;
   }
 }

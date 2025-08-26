@@ -17,10 +17,7 @@ function SessionErrorHandler({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Handle session errors
-    if (
-      status === 'authenticated' &&
-      session?.error === 'RefreshAccessTokenError'
-    ) {
+    if (status === 'authenticated' && session?.error === 'RefreshTokenError') {
       router.push('/auth/sign-in');
     }
   }, [session, status, router]);

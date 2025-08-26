@@ -22,10 +22,10 @@ export default withAuth(
       );
     }
 
-    // Handle locale cookie initialization
+    // Handle locale cookie validation only
     const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-    if (!locale || !languages.includes(locale)) {
-      // Set default locale cookie if not present or invalid
+    if (locale && !languages.includes(locale)) {
+      // Only override if the cookie contains an invalid language
       response.cookies.set(LOCALE_COOKIE_NAME, 'de', {
         path: '/',
         maxAge: 365 * 24 * 60 * 60, // 1 year
@@ -33,6 +33,7 @@ export default withAuth(
         httpOnly: false, // Allow client-side access
       });
     }
+    // Don't set default cookies - let client-side detection handle initial setup
 
     return response;
   },
@@ -75,7 +76,7 @@ export default withAuth(
         }
 
         // Check for token errors
-        if (token.error === 'RefreshAccessTokenError') {
+        if (token.error === 'RefreshTokenError') {
           console.log(`❌ Token refresh error for route: ${pathname}`);
           return false;
         }

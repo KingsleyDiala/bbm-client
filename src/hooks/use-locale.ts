@@ -48,10 +48,6 @@ export function useLocale() {
 
       // Update API headers for immediate API requests
       updateApiLocale(locale);
-
-      console.log(
-        `🌍 Locale changed to: ${locale} (localStorage, i18n, cookies, and API headers updated)`
-      );
     } catch (error) {
       console.error('Failed to change language:', error);
     }
