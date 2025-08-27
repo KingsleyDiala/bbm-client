@@ -47,6 +47,7 @@ export function getCurrentLocale(): string {
 const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   withCredentials: true, // Important for HTTP-only cookies
+  timeout: 30000, // 30 second timeout
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -79,7 +80,9 @@ export class AccountApiCore {
     // Request interceptor to handle authentication
     this.api.interceptors.request.use(
       async (config) => {
+        // Ensure cookies are always sent with requests
         config.withCredentials = true;
+
         if (typeof navigator !== 'undefined') {
           config.headers['X-Client-User-Agent'] = navigator.userAgent;
         }
@@ -89,6 +92,16 @@ export class AccountApiCore {
         const userLocale = getCurrentLocale();
         config.headers['Accept-Language'] = userLocale;
         config.headers['X-User-Locale'] = userLocale;
+
+        // Debug: Log cookie information in development
+        if (
+          process.env.NODE_ENV === 'development' &&
+          typeof window !== 'undefined'
+        ) {
+          console.log('🍪 Cookies being sent:', document.cookie);
+          console.log('🌐 Request URL:', config.url);
+          console.log('🔧 withCredentials:', config.withCredentials);
+        }
 
         return config;
       },

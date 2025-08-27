@@ -7,7 +7,9 @@ interface SignInPageContentProps {
   locale?: SupportedLocale;
 }
 
-export default async function SignInPageContent({ locale }: SignInPageContentProps) {
+export default async function SignInPageContent({
+  locale,
+}: SignInPageContentProps) {
   const { t } = await getAuthTranslation(locale);
 
   return (
