@@ -35,7 +35,7 @@ export default withAuth(
 
     // Handle locale cookie validation only
     const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-    if (locale && !languages.includes(locale as any)) {
+    if (locale && !languages.includes(locale)) {
       // Only override if the cookie contains an invalid language
       response.cookies.set(LOCALE_COOKIE_NAME, 'de', {
         path: '/',

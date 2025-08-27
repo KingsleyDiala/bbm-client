@@ -15,17 +15,10 @@ import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/request';
 
 // ============================================================================
-// TYPE-SAFE SERVER TRANSLATION FUNCTIONS
+// SHARED FORMATTING UTILITIES
 // ============================================================================
 
-export async function getCommonTranslation(locale?: Locale) {
-  const t = await getTranslations({
-    locale: locale || 'de',
-    namespace: 'common',
-  });
-
-  const currentLocale = locale || 'de';
-
+function createLocaleFormatters(locale: Locale) {
   const formatDate = (date: Date, format?: string) => {
     const options: Intl.DateTimeFormatOptions = {};
 
@@ -48,25 +41,60 @@ export async function getCommonTranslation(locale?: Locale) {
         options.day = 'numeric';
     }
 
-    return new Intl.DateTimeFormat(currentLocale, options).format(date);
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  };
+
+  // Flexible date formatting with custom options
+  const formatDateCustom = (
+    date: Date,
+    options?: Intl.DateTimeFormatOptions
+  ) => {
+    return new Intl.DateTimeFormat(locale, options).format(date);
   };
 
   const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return new Intl.NumberFormat(currentLocale, options).format(number);
+    return new Intl.NumberFormat(locale, options).format(number);
   };
 
   const formatCurrency = (amount: number, currency = 'EUR') => {
-    return new Intl.NumberFormat(currentLocale, {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
     }).format(amount);
   };
 
+  const formatRelativeTime = (
+    value: number,
+    unit: Intl.RelativeTimeFormatUnit
+  ) => {
+    return new Intl.RelativeTimeFormat(locale).format(value, unit);
+  };
+
   return {
-    t,
     formatDate,
+    formatDateCustom,
     formatNumber,
     formatCurrency,
+    formatRelativeTime,
+  };
+}
+
+// ============================================================================
+// TYPE-SAFE SERVER TRANSLATION FUNCTIONS
+// ============================================================================
+
+export async function getCommonTranslation(locale?: Locale) {
+  const currentLocale = locale || 'de';
+  const t = await getTranslations({
+    locale: currentLocale,
+    namespace: 'common',
+  });
+
+  const formatters = createLocaleFormatters(currentLocale);
+
+  return {
+    t,
+    ...formatters,
     locale: currentLocale,
   };
 }
@@ -80,59 +108,20 @@ export async function getNavigationTranslation(locale?: Locale) {
 }
 
 export async function getFormsTranslation(locale?: Locale) {
+  const currentLocale = locale || 'de';
   const t = await getTranslations({
-    locale: locale || 'de',
+    locale: currentLocale,
     namespace: 'forms',
   });
 
-  const currentLocale = locale || 'de';
+  const formatters = createLocaleFormatters(currentLocale);
 
-  const formatDate = (date: Date, format?: string) => {
-    const options: Intl.DateTimeFormatOptions = {};
-
-    switch (format) {
-      case 'short':
-        options.dateStyle = 'short';
-        break;
-      case 'medium':
-        options.dateStyle = 'medium';
-        break;
-      case 'long':
-        options.dateStyle = 'long';
-        break;
-      case 'full':
-        options.dateStyle = 'full';
-        break;
-      default:
-        options.year = 'numeric';
-        options.month = 'long';
-        options.day = 'numeric';
-    }
-
-    return new Intl.DateTimeFormat(currentLocale, options).format(date);
-  };
-
-  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return new Intl.NumberFormat(currentLocale, options).format(number);
-  };
-
-  const formatCurrency = (amount: number, currency = 'EUR') => {
-    return new Intl.NumberFormat(currentLocale, {
-      style: 'currency',
-      currency,
-    }).format(amount);
-  };
-
-  const pluralize = async (
-    key: string,
-    count: number,
-    formatNumber?: boolean
-  ) => {
+  const pluralize = (key: string, count: number, formatNumber?: boolean) => {
     const formattedCount = formatNumber
-      ? new Intl.NumberFormat(currentLocale).format(count)
+      ? formatters.formatNumber(count)
       : count.toString();
 
-    return t(key as any, { count, formattedCount });
+    return t(key, { count, formattedCount });
   };
 
   const interpolate = (
@@ -146,9 +135,7 @@ export async function getFormsTranslation(locale?: Locale) {
 
   return {
     t,
-    formatDate,
-    formatNumber,
-    formatCurrency,
+    ...formatters,
     pluralize,
     interpolate,
     locale: currentLocale,
@@ -161,22 +148,19 @@ export async function getErrorTranslation(locale?: Locale) {
     namespace: 'errors',
   });
 
-  const hasTranslation = async (key: string) => {
+  const hasTranslation = (key: string) => {
     try {
-      const translation = t(key as any);
+      const translation = t(key);
       return translation !== key;
     } catch {
       return false;
     }
   };
 
-  const getTranslationFallback = async (
-    keys: string[],
-    defaultValue?: string
-  ) => {
+  const getTranslationFallback = (keys: string[], defaultValue?: string) => {
     for (const key of keys) {
       try {
-        const translation = t(key as any);
+        const translation = t(key);
         if (translation !== key) {
           return translation;
         }
@@ -225,19 +209,10 @@ export async function getPagesTranslation(locale?: Locale) {
 
 export async function getServerLocaleFormatting(locale?: Locale) {
   const currentLocale = locale || 'de';
+  const formatters = createLocaleFormatters(currentLocale);
 
   return {
-    formatDate: (date: Date, options?: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(currentLocale, options).format(date),
-    formatNumber: (number: number, options?: Intl.NumberFormatOptions) =>
-      new Intl.NumberFormat(currentLocale, options).format(number),
-    formatCurrency: (amount: number, currency = 'EUR') =>
-      new Intl.NumberFormat(currentLocale, {
-        style: 'currency',
-        currency,
-      }).format(amount),
-    formatRelativeTime: (value: number, unit: Intl.RelativeTimeFormatUnit) =>
-      new Intl.RelativeTimeFormat(currentLocale).format(value, unit),
+    ...formatters,
     locale: currentLocale,
   };
 }
@@ -269,47 +244,3 @@ export function getUserLocale(requestOrHeaders?: Request | Headers): Locale {
 
   return 'de'; // fallback
 }
-
-/*
-// USAGE EXAMPLES:
-
-// In a Server Component:
-export default async function MyServerComponent() {
-  const { t } = await getCommonTranslation('de');
-  
-  return (
-    <div>
-      <h1>{t('title')}</h1>
-      <p>{t('description')}</p>
-    </div>
-  );
-}
-
-// With dynamic locale:
-export default async function MyServerComponent({ 
-  params: { locale } 
-}: { 
-  params: { locale: Locale } 
-}) {
-  const { t, formatDate } = await getCommonTranslation(locale);
-  
-  return (
-    <div>
-      <h1>{t('title')}</h1>
-      <time>{formatDate(new Date())}</time>
-    </div>
-  );
-}
-
-// Using specific namespace:
-export default async function AuthPage() {
-  const { t } = await getAuthTranslation('en');
-  
-  return (
-    <form>
-      <input placeholder={t('email')} />
-      <button>{t('signIn')}</button>
-    </form>
-  );
-}
-*/
