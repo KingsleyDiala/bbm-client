@@ -93,16 +93,6 @@ export class AccountApiCore {
         config.headers['Accept-Language'] = userLocale;
         config.headers['X-User-Locale'] = userLocale;
 
-        // Debug: Log cookie information in development
-        if (
-          process.env.NODE_ENV === 'development' &&
-          typeof window !== 'undefined'
-        ) {
-          console.log('🍪 Cookies being sent:', document.cookie);
-          console.log('🌐 Request URL:', config.url);
-          console.log('🔧 withCredentials:', config.withCredentials);
-        }
-
         return config;
       },
       (error) => Promise.reject(error)

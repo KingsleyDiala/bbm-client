@@ -1,108 +1,65 @@
-import { createInstance } from 'i18next';
-import resourcesToBackend from 'i18next-resources-to-backend';
-import { localeCookies } from '@/utils/cookies';
-import {
-  DateFormatUtils,
-  NumberFormatUtils,
-  PluralizationUtils,
-  DynamicTranslationUtils,
-  TranslationValidationUtils,
-  type SupportedLocale,
-} from '@/utils/translation-helpers';
-import {
-  type CommonKeys,
-  type NavigationKeys,
-  type FormsKeys,
-  type ErrorKeys,
-  type AuthKeys,
-  type DashboardKeys,
-  type PagesKeys,
-} from '@/types/i18n';
-import { languages } from './i18n-server';
-
 // ============================================================================
 // SERVER-SIDE TRANSLATION UTILITIES (use in Server Components)
 // ============================================================================
 //
-// This module provides type-safe translation functions for Server Components.
-// Server Components can use these async functions to get translations without
-// needing React hooks or client-side state management.
+// This module provides type-safe translation functions for Server Components
+// using next-intl's optimized getTranslations function.
 //
 // Architecture:
-// - Server Components: Use these async functions (getCommonTranslation, etc.)
-// - Client Components: Use hooks from @/hooks/use-translation (useCommonTranslation, etc.)
-// - i18n Provider: Simplified client-only provider for React Context
+// - Server Components: Use these functions (getCommonTranslation, etc.)
+// - Client Components: Use hooks from @/hooks/use-translation
+// - next-intl: Handles i18n for both server and client
 // ============================================================================
 
-// Initialize i18n instance for server-side usage
-const initI18next = async (lng: SupportedLocale, ns: string) => {
-  const i18nInstance = createInstance();
-
-  await i18nInstance
-    .use(
-      resourcesToBackend((language: string, namespace: string) => {
-        // Make sure the path matches the actual file structure
-        return import(`../locales/${language}/${namespace}.json`);
-      })
-    )
-    .init({
-      lng,
-      fallbackLng: 'de',
-      supportedLngs: languages,
-      ns: [ns], // Explicitly set only the namespace we want
-      defaultNS: ns,
-      fallbackNS: false, // Disable fallback to prevent loading unwanted namespaces
-      interpolation: {
-        escapeValue: false,
-      },
-      debug: false,
-      // Prevent loading default translation namespace
-      load: 'currentOnly',
-      initImmediate: false,
-    });
-
-  // Wait for resources to load
-  await i18nInstance.loadLanguages([lng]);
-  await i18nInstance.loadNamespaces([ns]);
-
-  return i18nInstance;
-};
-
-// Generic server translation function
-async function getServerTranslation<T extends string>(
-  namespace: string,
-  locale: SupportedLocale = 'de'
-) {
-  const i18nextInstance = await initI18next(locale, namespace);
-
-  return {
-    t: (key: T, options?: any): string => {
-      return i18nextInstance.t(key, options) as string;
-    },
-    locale,
-  };
-}
+import { getTranslations } from 'next-intl/server';
+import type { Locale } from '@/i18n/request';
 
 // ============================================================================
 // TYPE-SAFE SERVER TRANSLATION FUNCTIONS
 // ============================================================================
 
-export async function getCommonTranslation(locale: SupportedLocale = 'de') {
-  const { t, locale: currentLocale } = await getServerTranslation<CommonKeys>(
-    'common',
-    locale
-  );
+export async function getCommonTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'common',
+  });
+
+  const currentLocale = locale || 'de';
 
   const formatDate = (date: Date, format?: string) => {
-    return DateFormatUtils.formatDate(date, format, currentLocale);
+    const options: Intl.DateTimeFormatOptions = {};
+
+    switch (format) {
+      case 'short':
+        options.dateStyle = 'short';
+        break;
+      case 'medium':
+        options.dateStyle = 'medium';
+        break;
+      case 'long':
+        options.dateStyle = 'long';
+        break;
+      case 'full':
+        options.dateStyle = 'full';
+        break;
+      default:
+        options.year = 'numeric';
+        options.month = 'long';
+        options.day = 'numeric';
+    }
+
+    return new Intl.DateTimeFormat(currentLocale, options).format(date);
   };
 
   const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return NumberFormatUtils.formatNumber(number, currentLocale, options);
+    return new Intl.NumberFormat(currentLocale, options).format(number);
   };
 
   const formatCurrency = (amount: number, currency = 'EUR') => {
-    return NumberFormatUtils.formatCurrency(amount, currency, currentLocale);
+    return new Intl.NumberFormat(currentLocale, {
+      style: 'currency',
+      currency,
+    }).format(amount);
   };
 
   return {
@@ -114,26 +71,56 @@ export async function getCommonTranslation(locale: SupportedLocale = 'de') {
   };
 }
 
-export async function getNavigationTranslation(locale: SupportedLocale = 'de') {
-  return await getServerTranslation<NavigationKeys>('navigation', locale);
+export async function getNavigationTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'navigation',
+  });
+  return { t, locale: locale || 'de' };
 }
 
-export async function getFormsTranslation(locale: SupportedLocale = 'de') {
-  const { t, locale: currentLocale } = await getServerTranslation<FormsKeys>(
-    'forms',
-    locale
-  );
+export async function getFormsTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'forms',
+  });
+
+  const currentLocale = locale || 'de';
 
   const formatDate = (date: Date, format?: string) => {
-    return DateFormatUtils.formatDate(date, format, currentLocale);
+    const options: Intl.DateTimeFormatOptions = {};
+
+    switch (format) {
+      case 'short':
+        options.dateStyle = 'short';
+        break;
+      case 'medium':
+        options.dateStyle = 'medium';
+        break;
+      case 'long':
+        options.dateStyle = 'long';
+        break;
+      case 'full':
+        options.dateStyle = 'full';
+        break;
+      default:
+        options.year = 'numeric';
+        options.month = 'long';
+        options.day = 'numeric';
+    }
+
+    return new Intl.DateTimeFormat(currentLocale, options).format(date);
   };
 
   const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return NumberFormatUtils.formatNumber(number, currentLocale, options);
+    return new Intl.NumberFormat(currentLocale, options).format(number);
   };
 
   const formatCurrency = (amount: number, currency = 'EUR') => {
-    return NumberFormatUtils.formatCurrency(amount, currency, currentLocale);
+    return new Intl.NumberFormat(currentLocale, {
+      style: 'currency',
+      currency,
+    }).format(amount);
   };
 
   const pluralize = async (
@@ -141,25 +128,20 @@ export async function getFormsTranslation(locale: SupportedLocale = 'de') {
     count: number,
     formatNumber?: boolean
   ) => {
-    const i18nextInstance = await initI18next(currentLocale, 'forms');
-    return PluralizationUtils.formatPlural(
-      i18nextInstance.t.bind(i18nextInstance),
-      key,
-      count,
-      currentLocale,
-      formatNumber
-    );
+    const formattedCount = formatNumber
+      ? new Intl.NumberFormat(currentLocale).format(count)
+      : count.toString();
+
+    return t(key as any, { count, formattedCount });
   };
 
   const interpolate = (
     template: string,
     variables: Record<string, string | number>
   ) => {
-    return DynamicTranslationUtils.interpolate(
-      template,
-      variables,
-      currentLocale
-    );
+    return template.replace(/\{\{(\w+)\}\}/g, (match, key) => {
+      return variables[key]?.toString() || match;
+    });
   };
 
   return {
@@ -173,159 +155,124 @@ export async function getFormsTranslation(locale: SupportedLocale = 'de') {
   };
 }
 
-export async function getErrorTranslation(locale: SupportedLocale = 'de') {
-  const { t, locale: currentLocale } = await getServerTranslation<ErrorKeys>(
-    'errors',
-    locale
-  );
+export async function getErrorTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'errors',
+  });
 
   const hasTranslation = async (key: string) => {
-    const i18nextInstance = await initI18next(currentLocale, 'errors');
-    return TranslationValidationUtils.hasTranslation(
-      i18nextInstance.t.bind(i18nextInstance),
-      key
-    );
+    try {
+      const translation = t(key as any);
+      return translation !== key;
+    } catch {
+      return false;
+    }
   };
 
   const getTranslationFallback = async (
     keys: string[],
     defaultValue?: string
   ) => {
-    const i18nextInstance = await initI18next(currentLocale, 'errors');
-    return TranslationValidationUtils.getTranslationFallback(
-      i18nextInstance.t.bind(i18nextInstance),
-      keys,
-      defaultValue
-    );
+    for (const key of keys) {
+      try {
+        const translation = t(key as any);
+        if (translation !== key) {
+          return translation;
+        }
+      } catch {
+        continue;
+      }
+    }
+    return defaultValue || keys[keys.length - 1];
   };
 
   return {
     t,
     hasTranslation,
     getTranslationFallback,
-    locale: currentLocale,
+    locale: locale || 'de',
   };
 }
 
-export async function getAuthTranslation(locale?: SupportedLocale) {
-  // If no locale specified, use the default that matches client configuration
-  const selectedLocale = locale || 'de';
-  const { t, locale: currentLocale } = await getServerTranslation<AuthKeys>(
-    'auth',
-    selectedLocale
-  );
-
-  return { t, locale: currentLocale };
+export async function getAuthTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'auth',
+  });
+  return { t, locale: locale || 'de' };
 }
 
-export async function getDashboardTranslation(locale: SupportedLocale = 'de') {
-  return await getServerTranslation<DashboardKeys>('dashboard', locale);
+export async function getDashboardTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'dashboard',
+  });
+  return { t, locale: locale || 'de' };
 }
 
-export async function getPagesTranslation(locale: SupportedLocale = 'de') {
-  return await getServerTranslation<PagesKeys>('pages', locale);
+export async function getPagesTranslation(locale?: Locale) {
+  const t = await getTranslations({
+    locale: locale || 'de',
+    namespace: 'pages',
+  });
+  return { t, locale: locale || 'de' };
 }
 
 // ============================================================================
 // UTILITY FUNCTIONS FOR SERVER COMPONENTS
 // ============================================================================
 
-export async function getServerLocaleFormatting(
-  locale: SupportedLocale = 'de'
-) {
-  const formatDate = (date: Date, format?: string) => {
-    return DateFormatUtils.formatDate(date, format, locale);
-  };
-
-  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return NumberFormatUtils.formatNumber(number, locale, options);
-  };
-
-  const formatCurrency = (amount: number, currency = 'EUR') => {
-    return NumberFormatUtils.formatCurrency(amount, currency, locale);
-  };
-
-  const formatPercentage = (
-    value: number,
-    minimumFractionDigits?: number,
-    maximumFractionDigits?: number
-  ) => {
-    return NumberFormatUtils.formatPercentage(
-      value,
-      locale,
-      minimumFractionDigits,
-      maximumFractionDigits
-    );
-  };
+export async function getServerLocaleFormatting(locale?: Locale) {
+  const currentLocale = locale || 'de';
 
   return {
-    formatDate,
-    formatNumber,
-    formatCurrency,
-    formatPercentage,
-    locale,
+    formatDate: (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(currentLocale, options).format(date),
+    formatNumber: (number: number, options?: Intl.NumberFormatOptions) =>
+      new Intl.NumberFormat(currentLocale, options).format(number),
+    formatCurrency: (amount: number, currency = 'EUR') =>
+      new Intl.NumberFormat(currentLocale, {
+        style: 'currency',
+        currency,
+      }).format(amount),
+    formatRelativeTime: (value: number, unit: Intl.RelativeTimeFormatUnit) =>
+      new Intl.RelativeTimeFormat(currentLocale).format(value, unit),
+    locale: currentLocale,
   };
 }
 
 // Helper function to get user's preferred locale (from headers, cookies, etc.)
-export function getUserLocale(request?: Request): SupportedLocale;
-export function getUserLocale(headers?: Headers): SupportedLocale;
-export function getUserLocale(
-  requestOrHeaders?: Request | Headers
-): SupportedLocale {
-  // Handle Headers object directly
-  if (
-    requestOrHeaders &&
-    'get' in requestOrHeaders &&
-    !('url' in requestOrHeaders)
-  ) {
-    const headers = requestOrHeaders as Headers;
+export function getUserLocale(request?: Request): Locale;
+export function getUserLocale(headers?: Headers): Locale;
+export function getUserLocale(requestOrHeaders?: Request | Headers): Locale {
+  if (!requestOrHeaders) return 'de';
 
-    // Try to get locale from cookie
-    const cookieHeader = headers.get('cookie');
-    if (cookieHeader) {
-      const cookies = cookieHeader.split(';');
-      const localeEQ = 'language=';
+  const headers =
+    requestOrHeaders instanceof Request
+      ? requestOrHeaders.headers
+      : requestOrHeaders;
 
-      for (let cookie of cookies) {
-        cookie = cookie.trim();
-        if (cookie.indexOf(localeEQ) === 0) {
-          const locale = cookie.substring(localeEQ.length);
-          if (languages.includes(locale)) {
-            return locale as SupportedLocale;
-          }
-        }
-      }
-    }
+  // Check Accept-Language header
+  const acceptLanguage = headers.get('accept-language');
+  if (acceptLanguage) {
+    // Simple parsing - check if 'en' appears before 'de'
+    const languages = acceptLanguage
+      .split(',')
+      .map((lang) => lang.split(';')[0].trim().substring(0, 2));
 
-    // Fallback to Accept-Language header
-    const acceptLanguage = headers.get('accept-language');
-    if (acceptLanguage?.includes('en')) {
-      return 'en';
-    }
-
-    return 'de';
-  }
-
-  // Handle Request object
-  if (requestOrHeaders && 'headers' in requestOrHeaders) {
-    const request = requestOrHeaders as Request;
-    const cookieLocale = localeCookies.getLocaleFromRequest(request);
-    if (cookieLocale && languages.includes(cookieLocale)) {
-      return cookieLocale;
-    }
-
-    // Fallback to Accept-Language header
-    const acceptLanguage = request.headers.get('accept-language');
-    if (acceptLanguage?.includes('en')) {
-      return 'en';
+    const supportedLang = languages.find((lang) => ['de', 'en'].includes(lang));
+    if (supportedLang === 'en' || supportedLang === 'de') {
+      return supportedLang as Locale;
     }
   }
 
-  // Default fallback to match client
-  return 'de';
-} // Example usage in Server Components:
+  return 'de'; // fallback
+}
+
 /*
+// USAGE EXAMPLES:
+
 // In a Server Component:
 export default async function MyServerComponent() {
   const { t } = await getCommonTranslation('de');
@@ -342,7 +289,7 @@ export default async function MyServerComponent() {
 export default async function MyServerComponent({ 
   params: { locale } 
 }: { 
-  params: { locale: SupportedLocale } 
+  params: { locale: Locale } 
 }) {
   const { t, formatDate } = await getCommonTranslation(locale);
   
@@ -351,6 +298,18 @@ export default async function MyServerComponent({
       <h1>{t('title')}</h1>
       <time>{formatDate(new Date())}</time>
     </div>
+  );
+}
+
+// Using specific namespace:
+export default async function AuthPage() {
+  const { t } = await getAuthTranslation('en');
+  
+  return (
+    <form>
+      <input placeholder={t('email')} />
+      <button>{t('signIn')}</button>
+    </form>
   );
 }
 */
