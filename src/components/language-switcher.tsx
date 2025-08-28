@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useLocale } from '@/hooks/use-locale';
+import React, { useState, useEffect } from 'react';
+import { useLanguageSwitcher } from '@/hooks/use-translation';
 import { defaultLanguage, languages } from '@/lib/i18n-constants';
 import cn from '@/utils/class-names';
 import DropdownMenuComponent from './ui/dropdown-menu';
@@ -30,25 +30,40 @@ const languageIcons: Record<string, React.ReactNode> = {
 
 interface LanguageSwitcherProps {
   className?: string;
+  initialLocale?: string; // Allow parent to pass server-detected locale
 }
 
-export default function LanguageSwitcher({ className }: LanguageSwitcherProps) {
-  const { currentLocale, changeLanguage: setLocale } = useLocale();
-  
+export default function LanguageSwitcher({
+  className,
+  initialLocale,
+}: LanguageSwitcherProps) {
+  const { currentLocale, changeLanguage } = useLanguageSwitcher();
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Ensure hydration safety - use server-provided locale during SSR
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  // Use server-provided initial locale during SSR, actual locale after hydration
+  const displayLocale = isHydrated
+    ? currentLocale
+    : initialLocale || defaultLanguage;
+
   // Ensure currentLanguage is always a valid key
   const fallbackLanguage = defaultLanguage;
   const isValidLanguage = (
     lang: string | undefined
   ): lang is keyof typeof languageLabels =>
     !!lang && Object.prototype.hasOwnProperty.call(languageLabels, lang);
-  
-  const currentLanguage = isValidLanguage(currentLocale)
-    ? currentLocale
+
+  const currentLanguage = isValidLanguage(displayLocale)
+    ? displayLocale
     : fallbackLanguage;
 
-  const handleLanguageChange = async (language: string) => {
+  const handleLanguageChange = (language: string) => {
     if (language === 'de' || language === 'en') {
-      await setLocale(language);
+      changeLanguage(language);
     }
   };
 

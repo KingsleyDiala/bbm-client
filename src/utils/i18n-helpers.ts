@@ -1,38 +1,17 @@
-import i18n from '@/lib/i18n';
 import { languages } from '@/lib/i18n-constants';
-
-/**
- * Get current language
- */
-export function getCurrentLanguage(): string {
-  return i18n.language;
-}
-
-/**
- * Change language programmatically
- */
-export async function changeLanguage(language: string): Promise<void> {
-  await i18n.changeLanguage(language);
-}
 
 /**
  * Get available languages
  */
 export function getAvailableLanguages(): string[] {
-  const supportedLngs = i18n.options.supportedLngs;
-  if (Array.isArray(supportedLngs)) {
-    return supportedLngs.filter(
-      (lng): lng is string => typeof lng === 'string' && lng !== 'cimode'
-    );
-  }
-  return [...languages]; // fallback to our configured languages
+  return [...languages];
 }
 
 /**
  * Check if language is RTL
  */
 export function isRTL(language?: string): boolean {
-  const lng = language || getCurrentLanguage();
+  const lng = language || 'de'; // Default fallback
   const rtlLanguages = ['ar', 'he', 'fa', 'ur'];
   return rtlLanguages.includes(lng);
 }
@@ -48,12 +27,25 @@ export function getLanguageDirection(language?: string): 'ltr' | 'rtl' {
  * Format number according to current locale
  */
 export function formatNumber(
-  number: number,
-  options?: Intl.NumberFormatOptions,
-  language?: string
+  value: number,
+  locale = 'de',
+  options?: Intl.NumberFormatOptions
 ): string {
-  const lng = language || getCurrentLanguage();
-  return new Intl.NumberFormat(lng, options).format(number);
+  return new Intl.NumberFormat(locale, options).format(value);
+}
+
+/**
+ * Format currency according to current locale
+ */
+export function formatCurrency(
+  value: number,
+  locale = 'de',
+  currency = 'EUR'
+): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+  }).format(value);
 }
 
 /**
@@ -61,24 +53,39 @@ export function formatNumber(
  */
 export function formatDate(
   date: Date,
-  options?: Intl.DateTimeFormatOptions,
-  language?: string
+  locale = 'de',
+  options?: Intl.DateTimeFormatOptions
 ): string {
-  const lng = language || getCurrentLanguage();
-  return new Intl.DateTimeFormat(lng, options).format(date);
+  return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
 /**
- * Format currency according to current locale
+ * Check if a locale is supported
  */
-export function formatCurrency(
-  amount: number,
-  currency: string = 'EUR',
-  language?: string
+export function isLocaleSupported(locale: string): boolean {
+  return languages.includes(locale);
+}
+
+/**
+ * Get normalized locale (fallback to default if not supported)
+ */
+export function getNormalizedLocale(locale?: string): string {
+  if (!locale) return 'de';
+  return isLocaleSupported(locale) ? locale : 'de';
+}
+
+/**
+ * Format percentage according to current locale
+ */
+export function formatPercentage(
+  value: number,
+  locale = 'de',
+  minimumFractionDigits = 0,
+  maximumFractionDigits = 2
 ): string {
-  const lng = language || getCurrentLanguage();
-  return new Intl.NumberFormat(lng, {
-    style: 'currency',
-    currency,
-  }).format(amount);
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
+    minimumFractionDigits,
+    maximumFractionDigits,
+  }).format(value / 100);
 }

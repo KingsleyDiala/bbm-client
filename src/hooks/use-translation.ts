@@ -1,65 +1,28 @@
-import { useTranslation } from 'react-i18next';
-import {
-  DateFormatUtils,
-  NumberFormatUtils,
-  PluralizationUtils,
-  DynamicTranslationUtils,
-  TranslationValidationUtils,
-  type SupportedLocale,
-} from '@/utils/translation-helpers';
-import {
-  type CommonKeys,
-  type NavigationKeys,
-  type FormsKeys,
-  type ErrorKeys,
-  type AuthKeys,
-  type DashboardKeys,
-  type PagesKeys,
-} from '@/types/i18n';
+'use client';
+
+import { useTranslations, useLocale } from 'next-intl';
+import { useState, useEffect } from 'react';
+import type { Locale } from '@/i18n/request';
 
 // ============================================================================
-// CLIENT-ONLY TRANSLATION HOOKS (use only in 'use client' components)
+// CLIENT-SIDE TRANSLATION HOOKS USING NEXT-INTL
 // ============================================================================
 
 // Common translations hook - CLIENT ONLY
 export const useCommonTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('common');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: CommonKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
-
-  const formatDate = (date: Date, format?: string) => {
-    return DateFormatUtils.formatDate(date, format, locale);
-  };
-
-  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return NumberFormatUtils.formatNumber(number, locale, options);
-  };
-
-  const formatCurrency = (amount: number, currency = 'EUR') => {
-    return NumberFormatUtils.formatCurrency(amount, currency, locale);
-  };
+  const t = useTranslations('common');
+  const locale = useLocale() as Locale;
 
   return {
     t,
-    formatDate,
-    formatNumber,
-    formatCurrency,
     locale,
-    changeLanguage: i18n.changeLanguage,
   };
 };
 
 // Navigation translations hook - CLIENT ONLY
 export const useNavigationTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('navigation');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: NavigationKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
+  const t = useTranslations('navigation');
+  const locale = useLocale() as Locale;
 
   return {
     t,
@@ -69,95 +32,30 @@ export const useNavigationTranslation = () => {
 
 // Forms translations hook - CLIENT ONLY
 export const useFormsTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('forms');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: FormsKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
-
-  const formatDate = (date: Date, format?: string) => {
-    return DateFormatUtils.formatDate(date, format, locale);
-  };
-
-  const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return NumberFormatUtils.formatNumber(number, locale, options);
-  };
-
-  const formatCurrency = (amount: number, currency = 'EUR') => {
-    return NumberFormatUtils.formatCurrency(amount, currency, locale);
-  };
-
-  const pluralize = (key: string, count: number, formatNumber?: boolean) => {
-    return PluralizationUtils.formatPlural(
-      originalT,
-      key,
-      count,
-      locale,
-      formatNumber
-    );
-  };
-
-  const interpolate = (
-    template: string,
-    variables: Record<string, string | number>
-  ) => {
-    return DynamicTranslationUtils.interpolate(template, variables, locale);
-  };
-
-  const hasTranslation = (key: string) => {
-    return TranslationValidationUtils.hasTranslation(originalT, key);
-  };
+  const t = useTranslations('forms');
+  const locale = useLocale() as Locale;
 
   return {
     t,
-    formatDate,
-    formatNumber,
-    formatCurrency,
-    pluralize,
-    interpolate,
-    hasTranslation,
     locale,
   };
 };
 
 // Error translations hook - CLIENT ONLY
 export const useErrorTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('errors');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: ErrorKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
-
-  const hasTranslation = (key: string) => {
-    return TranslationValidationUtils.hasTranslation(originalT, key);
-  };
-
-  const getTranslationFallback = (keys: string[], defaultValue?: string) => {
-    return TranslationValidationUtils.getTranslationFallback(
-      originalT,
-      keys,
-      defaultValue
-    );
-  };
+  const t = useTranslations('errors');
+  const locale = useLocale() as Locale;
 
   return {
     t,
-    hasTranslation,
-    getTranslationFallback,
     locale,
   };
 };
 
 // Auth translations hook - CLIENT ONLY
 export const useAuthTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('auth');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: AuthKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
+  const t = useTranslations('auth');
+  const locale = useLocale() as Locale;
 
   return {
     t,
@@ -167,12 +65,8 @@ export const useAuthTranslation = () => {
 
 // Dashboard translations hook - CLIENT ONLY
 export const useDashboardTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('dashboard');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: DashboardKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
+  const t = useTranslations('dashboard');
+  const locale = useLocale() as Locale;
 
   return {
     t,
@@ -182,12 +76,8 @@ export const useDashboardTranslation = () => {
 
 // Pages translations hook - CLIENT ONLY
 export const usePagesTranslation = () => {
-  const { t: originalT, i18n } = useTranslation('pages');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const t = (key: PagesKeys, options?: any): string => {
-    return originalT(key, options) as string;
-  };
+  const t = useTranslations('pages');
+  const locale = useLocale() as Locale;
 
   return {
     t,
@@ -195,77 +85,35 @@ export const usePagesTranslation = () => {
   };
 };
 
-// Specialized hooks for utilities - CLIENT ONLY
-export const usePluralization = () => {
-  const { t, i18n } = useTranslation('forms');
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const pluralize = (key: string, count: number, formatNumber?: boolean) => {
-    return PluralizationUtils.formatPlural(t, key, count, locale, formatNumber);
-  };
-
-  const getPluralKey = (baseKey: string, count: number) => {
-    return PluralizationUtils.getPluralKey(baseKey, count, locale);
-  };
-
-  return { pluralize, getPluralKey };
-};
-
-export const useDynamicTranslation = () => {
-  const { t } = useTranslation('common');
-  const { i18n } = useTranslation();
-  const locale = (i18n.language || 'de') as SupportedLocale;
-
-  const interpolate = (
-    template: string,
-    variables: Record<string, string | number>
-  ) => {
-    return DynamicTranslationUtils.interpolate(template, variables, locale);
-  };
-
-  const buildTranslationKey = (...parts: (string | number | undefined)[]) => {
-    return DynamicTranslationUtils.buildTranslationKey(...parts);
-  };
-
-  const getNestedTranslation = (keyPath: string[], fallback?: string) => {
-    return DynamicTranslationUtils.getNestedTranslation(t, keyPath, fallback);
-  };
-
-  return {
-    interpolate,
-    buildTranslationKey,
-    getNestedTranslation,
-    locale,
-  };
-};
-
+// Locale formatting utilities
 export const useLocaleFormatting = () => {
-  const { i18n } = useTranslation();
-  const locale = (i18n.language || 'de') as SupportedLocale;
+  const locale = useLocale() as Locale;
 
-  const formatDate = (date: Date, format?: string) => {
-    return DateFormatUtils.formatDate(date, format, locale);
+  const formatDate = (date: Date, options?: Intl.DateTimeFormatOptions) => {
+    return new Intl.DateTimeFormat(locale, options).format(date);
   };
 
   const formatNumber = (number: number, options?: Intl.NumberFormatOptions) => {
-    return NumberFormatUtils.formatNumber(number, locale, options);
+    return new Intl.NumberFormat(locale, options).format(number);
   };
 
   const formatCurrency = (amount: number, currency = 'EUR') => {
-    return NumberFormatUtils.formatCurrency(amount, currency, locale);
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+    }).format(amount);
   };
 
   const formatPercentage = (
     value: number,
-    minimumFractionDigits?: number,
-    maximumFractionDigits?: number
+    minimumFractionDigits = 0,
+    maximumFractionDigits = 2
   ) => {
-    return NumberFormatUtils.formatPercentage(
-      value,
-      locale,
+    return new Intl.NumberFormat(locale, {
+      style: 'percent',
       minimumFractionDigits,
-      maximumFractionDigits
-    );
+      maximumFractionDigits,
+    }).format(value / 100);
   };
 
   return {
@@ -277,39 +125,35 @@ export const useLocaleFormatting = () => {
   };
 };
 
-export const useTranslationValidation = () => {
-  const { t: tCommon } = useTranslation('common');
-  const { t: tErrors } = useTranslation('errors');
-  const { i18n } = useTranslation();
-  const locale = (i18n.language || 'de') as SupportedLocale;
+// Language switching functionality
+export const useLanguageSwitcher = () => {
+  // For cookie-based locale without URL routing, we need to get the current locale differently
+  const [currentLocale, setCurrentLocale] = useState<Locale>('de');
 
-  const hasTranslation = (key: string, namespace?: string) => {
-    const tFunc = namespace === 'errors' ? tErrors : tCommon;
-    return TranslationValidationUtils.hasTranslation(tFunc, key);
-  };
+  useEffect(() => {
+    // Get current locale from cookie
+    const cookieLocale = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith('language='))
+      ?.split('=')[1];
 
-  const validateTranslations = (keys: string[], namespace?: string) => {
-    const tFunc = namespace === 'errors' ? tErrors : tCommon;
-    return TranslationValidationUtils.validateTranslations(tFunc, keys);
-  };
+    if (cookieLocale && (cookieLocale === 'de' || cookieLocale === 'en')) {
+      setCurrentLocale(cookieLocale);
+    }
+  }, []);
 
-  const getTranslationFallback = (
-    keys: string[],
-    defaultValue?: string,
-    namespace?: string
-  ) => {
-    const tFunc = namespace === 'errors' ? tErrors : tCommon;
-    return TranslationValidationUtils.getTranslationFallback(
-      tFunc,
-      keys,
-      defaultValue
-    );
+  const changeLanguage = (newLocale: Locale) => {
+    // Set cookie
+    document.cookie = `language=${newLocale}; path=/; max-age=${
+      365 * 24 * 60 * 60
+    }; SameSite=lax`;
+
+    // Reload the page to apply the new locale
+    window.location.reload();
   };
 
   return {
-    hasTranslation,
-    validateTranslations,
-    getTranslationFallback,
-    locale,
+    currentLocale,
+    changeLanguage,
   };
 };
