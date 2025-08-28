@@ -6,4 +6,4 @@
 export const languages = ['de', 'en'] as const;
 export const defaultLanguage = 'de' as const;
 
-export type Language = typeof languages[number];
+export type Language = (typeof languages)[number];

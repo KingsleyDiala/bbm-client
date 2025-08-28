@@ -195,11 +195,11 @@ export const routes = {
   auth: {
     signUp: '/auth/signup',
     // sign in
-    signIn: '/auth/signin',
+    signIn: '/auth/sign-in',
     // forgot password
     forgotPassword: '/auth/forgot-password',
     // OTP
     otp: '/auth/otp',
   },
-  signIn: '/auth/signin',
+  signIn: '/auth/sign-in',
 };

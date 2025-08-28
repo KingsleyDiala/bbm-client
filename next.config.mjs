@@ -1,12 +1,10 @@
 import './src/env.mjs';
-/** @type {import('next').NextConfig} */
+import createNextIntlPlugin from 'next-intl/plugin';
 
+const withNextIntl = createNextIntlPlugin();
+
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  i18n: {
-    locales: ['de', 'en'],
-    defaultLocale: 'de',
-    localeDetection: false,
-  },
   images: {
     remotePatterns: [
       {
@@ -62,4 +60,4 @@ const nextConfig = {
   reactStrictMode: false,
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

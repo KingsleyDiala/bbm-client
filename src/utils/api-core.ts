@@ -15,27 +15,20 @@ export function getCurrentLocale(): string {
     return 'de'; // Default for server-side
   }
 
-  // 1. Check localStorage first (where i18next stores the current language)
-  try {
-    // Check the key that i18next actually uses
-    const i18nextLocale = localStorage.getItem('i18nextLng');
-    if (i18nextLocale && languages.includes(i18nextLocale)) {
-      return i18nextLocale;
-    }
+  // 1. Check cookies first (primary source of truth with next-intl)
+  const cookieLocale = localeCookies.getLocale();
+  if (cookieLocale) {
+    return cookieLocale;
+  }
 
-    // Fallback to our custom locale key
+  // 2. Check localStorage as fallback
+  try {
     const storedLocale = localStorage.getItem(LOCAL_STORAGE_KEYS.LOCALE);
     if (storedLocale && languages.includes(storedLocale)) {
       return storedLocale;
     }
   } catch (error) {
     // localStorage might not be available
-  }
-
-  // 2. Check cookies (fallback)
-  const cookieLocale = localeCookies.getLocale();
-  if (cookieLocale) {
-    return cookieLocale;
   }
 
   // 3. Check browser language (final fallback)
@@ -47,6 +40,7 @@ export function getCurrentLocale(): string {
 const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   withCredentials: true, // Important for HTTP-only cookies
+  timeout: 30000, // 30 second timeout
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -79,7 +73,9 @@ export class AccountApiCore {
     // Request interceptor to handle authentication
     this.api.interceptors.request.use(
       async (config) => {
+        // Ensure cookies are always sent with requests
         config.withCredentials = true;
+
         if (typeof navigator !== 'undefined') {
           config.headers['X-Client-User-Agent'] = navigator.userAgent;
         }

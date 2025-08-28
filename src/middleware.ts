@@ -1,13 +1,14 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
+import { languages } from './lib/i18n-constants';
 import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
-import { languages } from './lib/i18n-server';
 
 export default withAuth(
   function middleware(req) {
-    // Add security headers for production
+    // Create a standard response
     const response = NextResponse.next();
 
+    // Add security headers for production
     if (process.env.NODE_ENV === 'production') {
       response.headers.set('X-Frame-Options', 'DENY');
       response.headers.set('X-Content-Type-Options', 'nosniff');
@@ -22,18 +23,28 @@ export default withAuth(
       );
     }
 
-    // Handle locale cookie validation only
+    // Set locale cookie for i18n (without affecting routing)
     const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-    if (locale && !languages.includes(locale)) {
-      // Only override if the cookie contains an invalid language
-      response.cookies.set(LOCALE_COOKIE_NAME, 'de', {
+    if (!locale || !languages.includes(locale)) {
+      // Detect browser language preference from Accept-Language header
+      const acceptLanguage = req.headers.get('accept-language') || '';
+      const browserLang = acceptLanguage.split(',')[0]?.split('-')[0]; // Get primary language
+      const defaultLocale = languages.includes(browserLang)
+        ? browserLang
+        : 'de';
+
+      // Set locale cookie based on browser preference, fallback to 'de'
+      response.cookies.set(LOCALE_COOKIE_NAME, defaultLocale, {
         path: '/',
         maxAge: 365 * 24 * 60 * 60, // 1 year
         sameSite: 'lax',
         httpOnly: false, // Allow client-side access
       });
     }
-    // Don't set default cookies - let client-side detection handle initial setup
+
+    // Set locale header for next-intl (this is key for server-side rendering)
+    const currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value || 'de';
+    response.headers.set('x-locale', currentLocale);
 
     return response;
   },
@@ -44,8 +55,9 @@ export default withAuth(
 
         // Public routes that don't require authentication
         const publicRoutes = [
+          '/',
           '/welcome',
-          '/auth/signin',
+          '/auth/sign-in',
           '/auth/signup',
           '/auth/forgot-password',
           '/auth/reset-password',
@@ -93,29 +105,9 @@ export default withAuth(
 
 export const config = {
   matcher: [
-    // Protected routes
-    '/',
-    '/fahrschule',
-    '/analytics',
-    '/logistics/:path*',
-    '/event-calendar',
-    '/chat',
-    '/executive',
-    '/ecommerce/:path*',
-    '/support/:path*',
-    '/file/:path*',
-    '/file-manager',
-    '/invoice/:path*',
-    '/forms/profile-settings/:path*',
-    '/profile/:path*',
-    '/account/:path*',
-    '/roles-permissions',
-    '/search/:path*',
-    '/settings/:path*',
-    '/tables/:path*',
-    '/widgets/:path*',
-    '/multi-step/:path*',
-    '/fs-manager/:path*',
-    '/api/auth/session',
+    // Skip all internal Next.js paths and static files
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*$).*)',
+    // Include API auth routes for session management
+    '/api/auth/:path*',
   ],
 };

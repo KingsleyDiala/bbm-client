@@ -4,38 +4,60 @@ import { useLayout } from '@/hooks/use-layout';
 import HydrogenLayout from '@/layouts/hydrogen/layout';
 import HeliumLayout from '@/layouts/helium/helium-layout';
 import BerylLiumLayout from '@/layouts/beryllium/beryllium-layout';
-
-import { useIsMounted } from '@/hooks/use-is-mounted';
 import LithiumLayout from '@/layouts/lithium/lithium-layout';
+import { useIsMounted } from '@/hooks/use-is-mounted';
 import { useSession } from 'next-auth/react';
-
-import OtherPagesLayout from '../(other-pages)/layout';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { routes } from '@/config/routes';
+import { Spinner } from '@heroui/react';
 
 export default function DefaultLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const { layout } = useLayout();
   const isMounted = useIsMounted();
+  const router = useRouter();
 
-  if (!isMounted) {
-    return null;
+  // Handle authentication redirect
+  useEffect(() => {
+    if (isMounted && status === 'unauthenticated') {
+      router.replace(routes.auth.signIn);
+    }
+  }, [isMounted, status, router]);
+
+  // Show loading state while checking authentication or not mounted
+  if (!isMounted || status === 'loading') {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Spinner color="primary" size="lg" variant="dots" />
+      </div>
+    );
   }
-  if (layout === LAYOUT_OPTIONS.HELIUM && session?.user) {
+
+  // If no session after loading, show loading (redirect should happen via useEffect)
+  if (status === 'unauthenticated' || !session?.user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Spinner size="lg" variant="dots" />
+      </div>
+    );
+  }
+
+  // Render appropriate layout based on user preferences
+  if (layout === LAYOUT_OPTIONS.HELIUM) {
     return <HeliumLayout>{children}</HeliumLayout>;
   }
-  if (layout === LAYOUT_OPTIONS.LITHIUM && session?.user) {
+  if (layout === LAYOUT_OPTIONS.LITHIUM) {
     return <LithiumLayout>{children}</LithiumLayout>;
   }
-  if (layout === LAYOUT_OPTIONS.BERYLLIUM && session?.user) {
+  if (layout === LAYOUT_OPTIONS.BERYLLIUM) {
     return <BerylLiumLayout>{children}</BerylLiumLayout>;
   }
 
-  if (session?.user) {
-    return <HydrogenLayout>{children}</HydrogenLayout>;
-  } else {
-    return <OtherPagesLayout>{children}</OtherPagesLayout>;
-  }
+  // Default to Hydrogen layout for authenticated users
+  return <HydrogenLayout>{children}</HydrogenLayout>;
 }

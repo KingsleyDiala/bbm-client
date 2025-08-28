@@ -11,6 +11,11 @@ import { Button } from '@/components/ui/button';
 import { FcGoogle } from 'react-icons/fc';
 import { BsFacebook } from 'react-icons/bs';
 import Logo from '@/components/logo';
+import {
+  useAuthTranslation,
+  useCommonTranslation,
+} from '@/hooks/use-translation';
+import LanguageSwitcher from '@/components/language-switcher';
 
 function AuthNavLink({
   href,
@@ -42,19 +47,37 @@ function AuthNavLink({
 export default function AuthWrapperFour({
   children,
   title,
+  pageType,
   isSocialLoginActive = false,
   isSignIn = false,
   className = '',
+  serverLocale,
 }: {
   children: React.ReactNode;
-  title: React.ReactNode;
+  title?: React.ReactNode;
+  pageType?: 'signIn' | 'signUp' | 'forgotPassword' | 'resetPassword' | 'otp';
   isSocialLoginActive?: boolean;
   isSignIn?: boolean;
   className?: string;
+  serverLocale?: string;
 }) {
+  const { t } = useAuthTranslation();
+
+  // Dynamic title based on pageType, fallback to prop title
+  const getPageTitle = () => {
+    if (pageType) {
+      // Special case for OTP page which uses 'title' instead of 'subtitle'
+      if (pageType === 'otp') {
+        return t(`pages.${pageType}.title`);
+      }
+      return t(`pages.${pageType}.subtitle`);
+    }
+    return title;
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col justify-between">
-      <AuthHeader />
+      <AuthHeader serverLocale={serverLocale} />
 
       <div className="flex w-full flex-col justify-center px-5">
         <div
@@ -71,7 +94,7 @@ export default function AuthWrapperFour({
               as="h2"
               className="mb-7 text-center text-[28px] font-bold leading-snug md:text-3xl md:!leading-normal lg:mb-10 lg:text-4xl"
             >
-              {title}
+              {getPageTitle()}
             </Title>
           </div>
           {isSocialLoginActive && (
@@ -79,18 +102,16 @@ export default function AuthWrapperFour({
               <div className="flex flex-col gap-4 pb-6 md:flex-row md:gap-6 xl:pb-7">
                 <Button className="h-11 w-full">
                   <FcGoogle className="me-2 h-4 w-4 shrink-0" />
-                  <span className="truncate">Anmeldung mit Google</span>
+                  <span className="truncate">{t('signInWithGoogle')}</span>
                 </Button>
                 <Button className="h-11 w-full" color="info">
                   <BsFacebook className="me-2 h-4 w-4 shrink-0 md:h-5 md:w-5" />
-                  <span className="truncate">Anmeldung mit Facebook</span>
+                  <span className="truncate">{t('signInWithFacebook')}</span>
                 </Button>
               </div>
               <OrSeparation
                 title={
-                  isSignIn
-                    ? `Einloggen und loslegen`
-                    : 'Registrieren und loslegen'
+                  isSignIn ? t('signInAndGetStarted') : t('signUpAndGetStarted')
                 }
                 isCenter
                 className="mb-5 2xl:mb-7"
@@ -102,58 +123,65 @@ export default function AuthWrapperFour({
         </div>
       </div>
 
-      <AuthFooter />
+      <AuthFooter serverLocale={serverLocale} />
     </div>
   );
 }
 
-function AuthHeader() {
+function AuthHeader({ serverLocale }: { serverLocale?: string }) {
+  const { t } = useAuthTranslation();
+
   return (
     <header className="flex items-center justify-between p-4 lg:px-16 lg:py-6 2xl:px-24">
       <Link href={'/'}>
         <Logo className="max-w-40" />
       </Link>
-      <div className="flex items-center space-x-2 md:space-x-4">
-        <AuthNavLink href={routes.auth.signIn}>
-          <PiArrowLineRight className="h-4 w-4" />
-          <span>Einloggen</span>
-        </AuthNavLink>
-        {/* <AuthNavLink href={routes.auth.signUp}>
+      <div className="flex gap-2 md:gap-4">
+        <LanguageSwitcher initialLocale={serverLocale} />
+        <div className="flex items-center space-x-2 md:space-x-4">
+          <AuthNavLink href={routes.auth.signIn}>
+            <PiArrowLineRight className="h-4 w-4" />
+            <span>{t('signIn')}</span>
+          </AuthNavLink>
+          {/* <AuthNavLink href={routes.auth.signUp}>
           <PiUserCirclePlus className="h-4 w-4" />
           <span>Sign Up</span>
         </AuthNavLink> */}
+        </div>
       </div>
     </header>
   );
 }
 
-const footerMenu = [
-  {
-    name: 'Hilfe',
-    href: '/',
-  },
-  {
-    name: 'Datenschutz',
-    href: '/',
-  },
-  {
-    name: 'Terms',
-    href: '/',
-  },
-];
+function AuthFooter({}: { serverLocale?: string }) {
+  const { t } = useCommonTranslation();
 
-function AuthFooter() {
+  const footerMenu = [
+    {
+      name: t('help'),
+      href: '/',
+    },
+    {
+      name: t('privacy'),
+      href: '/',
+    },
+    {
+      name: t('terms'),
+      href: '/',
+    },
+  ];
+
   return (
     <footer className="flex flex-col-reverse items-center justify-between px-4 py-5 lg:flex-row lg:px-16 lg:py-6 2xl:px-24 2xl:py-10">
       <div className="text-center leading-relaxed text-gray-500 lg:text-start">
-        © Copyright {new Date().getFullYear()}. by{' '}
+        © Copyright {new Date().getFullYear()}. {t('copyrightBy')}{' '}
         <Link
           href="https://www.ba-bildungsaakademie.vercel.app/startseite"
           className="font-medium transition-colors hover:text-primary"
         >
           BA Bildungsakademie GmbH
         </Link>
-        , all rights reserved.
+        , {t('allRightsReserved')}.
       </div>
       <div className="-mx-2.5 flex items-center justify-end pb-3 font-medium text-gray-700 lg:w-1/2 lg:pb-0">
         {footerMenu.map((item) => (

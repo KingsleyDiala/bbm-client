@@ -6,9 +6,5 @@ export const metadata = {
 };
 
 export default function ExecutiveDashboardPage() {
-  return (
-    <>
-      <ExecutiveDashboard />
-    </>
-  );
+  return <ExecutiveDashboard />;
 }

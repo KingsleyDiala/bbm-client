@@ -1,20 +1,21 @@
+'use client';
+
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import SignInForm from './sign-in-form';
-import { getAuthTranslation } from '@/lib/server-translations';
-import { type SupportedLocale } from '@/utils/translation-helpers';
 
 interface SignInPageContentProps {
-  locale?: SupportedLocale;
+  serverLocale: string;
 }
 
-export default async function SignInPageContent({ locale }: SignInPageContentProps) {
-  const { t } = await getAuthTranslation(locale);
-
+export default function SignInPageContent({
+  serverLocale,
+}: SignInPageContentProps) {
   return (
     <AuthWrapperFour
-      title={t('pages.signIn.subtitle')}
+      pageType="signIn"
       isSignIn
       isSocialLoginActive={false}
+      serverLocale={serverLocale}
     >
       <SignInForm />
     </AuthWrapperFour>
