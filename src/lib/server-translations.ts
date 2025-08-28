@@ -12,6 +12,8 @@
 // ============================================================================
 
 import { getTranslations } from 'next-intl/server';
+import { cookies } from 'next/headers';
+import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 import type { Locale } from '@/i18n/request';
 
 // ============================================================================
@@ -217,30 +219,19 @@ export async function getServerLocaleFormatting(locale?: Locale) {
   };
 }
 
-// Helper function to get user's preferred locale (from headers, cookies, etc.)
-export function getUserLocale(request?: Request): Locale;
-export function getUserLocale(headers?: Headers): Locale;
-export function getUserLocale(requestOrHeaders?: Request | Headers): Locale {
-  if (!requestOrHeaders) return 'de';
+// Helper function to get user's preferred locale using Next.js cookies API
+export function getUserLocale(): Locale {
+  try {
+    const cookieStore = cookies();
+    const localeCookie = cookieStore.get(LOCALE_COOKIE_NAME);
 
-  const headers =
-    requestOrHeaders instanceof Request
-      ? requestOrHeaders.headers
-      : requestOrHeaders;
-
-  // Check Accept-Language header
-  const acceptLanguage = headers.get('accept-language');
-  if (acceptLanguage) {
-    // Simple parsing - check if 'en' appears before 'de'
-    const languages = acceptLanguage
-      .split(',')
-      .map((lang) => lang.split(';')[0].trim().substring(0, 2));
-
-    const supportedLang = languages.find((lang) => ['de', 'en'].includes(lang));
-    if (supportedLang === 'en' || supportedLang === 'de') {
-      return supportedLang as Locale;
+    if (localeCookie?.value && ['de', 'en'].includes(localeCookie.value)) {
+      return localeCookie.value as Locale;
     }
+  } catch (error) {
+    // Fallback if cookies() fails
+    console.warn('Failed to read locale cookie:', error);
   }
 
-  return 'de'; // fallback
+  return 'de'; // Default fallback
 }

@@ -1,25 +1,86 @@
 'use client';
 
-import { I18nextProvider } from 'react-i18next';
-import i18n from '@/lib/i18n';
+import { NextIntlClientProvider } from 'next-intl';
+import { ReactNode, useState, useEffect } from 'react';
+import { languages, defaultLanguage } from '@/lib/i18n-constants';
 
 interface I18nProviderProps {
-  children: React.ReactNode;
+  children: ReactNode;
+  messages?: any;
+  locale?: string;
 }
 
 /**
- * Simplified i18n Provider for Client Components
- * 
- * This provider only handles client-side translation context.
- * Server Components use their own translation utilities from @/lib/server-translations
- * which don't require this provider or React context.
- * 
- * Architecture:
- * - Client Components: Use translation hooks (useCommonTranslation, etc.) via this provider
- * - Server Components: Use async translation functions (getCommonTranslation, etc.) directly
+ * Next-Intl Provider for Client Components
+ *
+ * This provider handles client-side translation context using next-intl.
+ * It works with cookie-based locale detection without URL routing.
  */
-export default function I18nProvider({ children }: I18nProviderProps) {
-  // Simple provider - no need for complex initialization since server components
-  // handle their own translations independently
-  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+export default function I18nProvider({
+  children,
+  messages,
+  locale: initialLocale,
+}: I18nProviderProps) {
+  const [currentLocale, setCurrentLocale] = useState(
+    initialLocale || defaultLanguage
+  );
+  const [clientMessages, setClientMessages] = useState(messages);
+
+  useEffect(() => {
+    // If messages are already provided from server, use them
+    if (messages) {
+      setCurrentLocale(initialLocale || defaultLanguage);
+      setClientMessages(messages);
+      return;
+    }
+
+    // Only load messages dynamically if not provided from server
+    const cookieLocale = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith('language='))
+      ?.split('=')[1];
+    const detectedLocale =
+      cookieLocale && languages.includes(cookieLocale)
+        ? cookieLocale
+        : defaultLanguage;
+
+    setCurrentLocale(detectedLocale);
+
+    // Load all translation namespaces for the detected locale
+    Promise.all([
+      import(`@/locales/${detectedLocale}/common.json`),
+      import(`@/locales/${detectedLocale}/navigation.json`),
+      import(`@/locales/${detectedLocale}/auth.json`),
+      import(`@/locales/${detectedLocale}/dashboard.json`),
+      import(`@/locales/${detectedLocale}/forms.json`),
+      import(`@/locales/${detectedLocale}/errors.json`),
+      import(`@/locales/${detectedLocale}/pages.json`),
+    ])
+      .then(([common, navigation, auth, dashboard, forms, errors, pages]) => {
+        setClientMessages({
+          common: common.default,
+          navigation: navigation.default,
+          auth: auth.default,
+          dashboard: dashboard.default,
+          forms: forms.default,
+          errors: errors.default,
+          pages: pages.default,
+        });
+      })
+      .catch((error) => console.warn('Failed to load translations:', error));
+  }, [messages, initialLocale]);
+
+  if (!clientMessages) {
+    return <div>{children}</div>; // Fallback while loading
+  }
+
+  return (
+    <NextIntlClientProvider
+      locale={currentLocale}
+      messages={clientMessages}
+      timeZone="Europe/Berlin"
+    >
+      {children}
+    </NextIntlClientProvider>
+  );
 }

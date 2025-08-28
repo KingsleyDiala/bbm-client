@@ -1,0 +1,81 @@
+import { cookies } from 'next/headers';
+import {
+  defaultLanguage,
+  languages,
+  type Language,
+} from '@/lib/i18n-constants';
+import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
+
+/**
+ * Get the current locale from cookies on the server side
+ */
+export function getServerSideLocale(): Language {
+  const cookieStore = cookies();
+  const locale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
+
+  if (locale && languages.includes(locale as Language)) {
+    return locale as Language;
+  }
+
+  return defaultLanguage;
+}
+
+/**
+ * Load messages for a specific locale on the server side
+ */
+export async function getServerSideMessages(locale: Language) {
+  try {
+    const [auth, common, dashboard, errors, forms, navigation, pages] =
+      await Promise.all([
+        import(`../locales/${locale}/auth.json`).then(
+          (module) => module.default
+        ),
+        import(`../locales/${locale}/common.json`).then(
+          (module) => module.default
+        ),
+        import(`../locales/${locale}/dashboard.json`).then(
+          (module) => module.default
+        ),
+        import(`../locales/${locale}/errors.json`).then(
+          (module) => module.default
+        ),
+        import(`../locales/${locale}/forms.json`).then(
+          (module) => module.default
+        ),
+        import(`../locales/${locale}/navigation.json`).then(
+          (module) => module.default
+        ),
+        import(`../locales/${locale}/pages.json`).then(
+          (module) => module.default
+        ),
+      ]);
+
+    return {
+      auth,
+      common,
+      dashboard,
+      errors,
+      forms,
+      navigation,
+      pages,
+    };
+  } catch (error) {
+    console.warn(`Failed to load messages for locale ${locale}:`, error);
+
+    // Fallback to default language
+    if (locale !== defaultLanguage) {
+      return getServerSideMessages(defaultLanguage);
+    }
+
+    // If default language also fails, return empty object
+    return {
+      auth: {},
+      common: {},
+      dashboard: {},
+      errors: {},
+      forms: {},
+      navigation: {},
+      pages: {},
+    };
+  }
+}

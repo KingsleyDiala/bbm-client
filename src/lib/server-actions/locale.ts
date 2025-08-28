@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE } from '@/utils/cookies';
 import { type SupportedLocale } from '@/utils/translation-helpers';
-import { languages } from '../i18n-server';
+import { languages } from '../i18n-constants';
 
 /**
  * Server action to set the user's locale preference

@@ -1,39 +1,48 @@
-import { notFound } from 'next/navigation';
 import { getRequestConfig } from 'next-intl/server';
-import { languages } from '@/lib/i18n-constants';
+import { headers } from 'next/headers';
+import { languages, defaultLanguage } from '@/lib/i18n-constants';
 
 export type Locale = (typeof languages)[number];
 
-export default getRequestConfig(async ({ locale }) => {
-  // Validate that the incoming `locale` parameter is valid
-  if (!locale || !languages.includes(locale as Locale)) notFound();
+export default getRequestConfig(async () => {
+  // Get locale from middleware header or fallback to default
+  const headersList = headers();
+  const locale = headersList.get('x-locale') || defaultLanguage;
+
+  // Validate that the locale is valid
+  const validLocale = languages.includes(locale as Locale)
+    ? locale
+    : defaultLanguage;
 
   // Load all translation namespaces for the locale
   const [auth, common, dashboard, errors, forms, navigation, pages] =
     await Promise.all([
-      import(`../locales/${locale}/auth.json`).then((module) => module.default),
-      import(`../locales/${locale}/common.json`).then(
+      import(`../locales/${validLocale}/auth.json`).then(
         (module) => module.default
       ),
-      import(`../locales/${locale}/dashboard.json`).then(
+      import(`../locales/${validLocale}/common.json`).then(
         (module) => module.default
       ),
-      import(`../locales/${locale}/errors.json`).then(
+      import(`../locales/${validLocale}/dashboard.json`).then(
         (module) => module.default
       ),
-      import(`../locales/${locale}/forms.json`).then(
+      import(`../locales/${validLocale}/errors.json`).then(
         (module) => module.default
       ),
-      import(`../locales/${locale}/navigation.json`).then(
+      import(`../locales/${validLocale}/forms.json`).then(
         (module) => module.default
       ),
-      import(`../locales/${locale}/pages.json`).then(
+      import(`../locales/${validLocale}/navigation.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${validLocale}/pages.json`).then(
         (module) => module.default
       ),
     ]);
 
   return {
-    locale: locale as string,
+    locale: validLocale as string,
+    timeZone: 'Europe/Berlin', // Set default timezone to prevent hydration mismatches
     messages: {
       auth,
       common,

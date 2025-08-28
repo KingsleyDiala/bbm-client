@@ -1,17 +1,27 @@
+'use client';
+
 import AuthWrapperFour from '@/app/shared/auth-layout/auth-wrapper';
 import { Text } from '@/components/ui/text';
 import OtpForm from './otp-form';
-import { getAuthTranslation } from '@/lib/server-translations';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
-export default async function OtpPageContent() {
-  const { t } = await getAuthTranslation();
+function OtpContent() {
+  const { t } = useAuthTranslation();
 
   return (
-    <AuthWrapperFour title={t('pages.otp.title')} className="md:px-14 lg:px-20">
+    <>
       <Text className="pb-7 text-center text-[15px] leading-[1.85] text-gray-700 md:text-base md:!leading-loose lg:-mt-5">
         {t('pages.otp.subtitle')}
       </Text>
       <OtpForm />
+    </>
+  );
+}
+
+export default function OtpPageContent() {
+  return (
+    <AuthWrapperFour pageType="otp" className="md:px-14 lg:px-20">
+      <OtpContent />
     </AuthWrapperFour>
   );
 }

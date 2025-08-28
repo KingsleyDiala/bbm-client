@@ -13,6 +13,7 @@ import cn from '@/utils/class-names';
 import AppProviders from './shared/app-providers';
 import LogoutNotificationManager from '@/components/LogoutNotificationManager';
 import I18nProvider from '@/components/providers/i18n-provider';
+import { getServerSideLocale, getServerSideMessages } from '@/lib/server-i18n';
 import {
   ModalStackProvider,
   ModalStackContainer,
@@ -37,6 +38,10 @@ export default async function RootLayout({
 }) {
   const session: any = await getServerSession(authOptions);
 
+  // Get locale and messages on the server side
+  const locale = getServerSideLocale();
+  const messages = await getServerSideMessages(locale);
+
   return (
     <html
       lang="en"
@@ -56,7 +61,7 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <AppProviders>
             <ThemeProvider>
-              <I18nProvider>
+              <I18nProvider messages={messages} locale={locale}>
                 <SonnerToaster richColors={true} />
                 <NextProgress />
                 <ModalStackProvider>

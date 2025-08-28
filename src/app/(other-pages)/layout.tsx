@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import SocialItems from '@/components/ui/social-shares';
+// import SocialItems from '@/components/ui/social-shares';
 import { usePathname, useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { routes } from '@/config/routes';
@@ -46,7 +46,7 @@ export default function OtherPagesLayout({
         </div>
       </div>
       {children}
-      <SocialItems />
+      {/* <SocialItems /> */}
     </div>
   );
 }
