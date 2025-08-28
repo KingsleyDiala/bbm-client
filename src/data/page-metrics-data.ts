@@ -141,7 +141,7 @@ export const pageMetricData = [
   },
   {
     id: '0654',
-    pages: '/app/signin',
+    pages: '/app/sign-in',
     trafficShare: 2.29,
     uniquePreviews: 610701486,
     chart: [
@@ -561,7 +561,7 @@ export const pageMetricData = [
   },
   {
     id: '2872',
-    pages: '/app/signin',
+    pages: '/app/sign-in',
     trafficShare: 92.84,
     uniquePreviews: 604454004,
     chart: [
@@ -701,7 +701,7 @@ export const pageMetricData = [
   },
   {
     id: '9588',
-    pages: '/app/signin',
+    pages: '/app/sign-in',
     trafficShare: 55.4,
     uniquePreviews: 207828543,
     chart: [
@@ -1121,7 +1121,7 @@ export const pageMetricData = [
   },
   {
     id: '7822',
-    pages: '/app/signin',
+    pages: '/app/sign-in',
     trafficShare: 44.65,
     uniquePreviews: 292831673,
     chart: [
@@ -1401,7 +1401,7 @@ export const pageMetricData = [
   },
   {
     id: '3561',
-    pages: '/app/signin',
+    pages: '/app/sign-in',
     trafficShare: 64.46,
     uniquePreviews: 302477976,
     chart: [

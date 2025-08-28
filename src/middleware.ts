@@ -1,10 +1,21 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
+// import createIntlMiddleware from 'next-intl/middleware';
 import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
-import { languages } from './lib/i18n-server';
+import { languages } from './lib/i18n-constants';
+
+// Create the next-intl middleware
+// const intlMiddleware = createIntlMiddleware({
+//   locales: languages,
+//   defaultLocale: 'de',
+//   localePrefix: 'never', // Don't add locale prefix to URLs
+// });
 
 export default withAuth(
   function middleware(req) {
+    // Skip intl middleware for now to debug
+    // const intlResponse = intlMiddleware(req);
+
     // Add security headers for production
     const response = NextResponse.next();
 
@@ -44,8 +55,9 @@ export default withAuth(
 
         // Public routes that don't require authentication
         const publicRoutes = [
+          '/',
           '/welcome',
-          '/auth/signin',
+          '/auth/sign-in',
           '/auth/signup',
           '/auth/forgot-password',
           '/auth/reset-password',
