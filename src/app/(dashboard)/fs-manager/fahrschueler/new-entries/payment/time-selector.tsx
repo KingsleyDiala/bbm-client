@@ -5,10 +5,11 @@ import {
   VisuallyHidden,
   RadioProps,
   cn,
-} from "@heroui/react";
+} from '@heroui/react';
 import addTimeSuffix from '@/utils/add-time-surfix';
 import { isEmpty } from 'lodash';
 import { Empty } from 'rizzui';
+import { useLocale } from 'next-intl';
 
 const CustomRadio = (props: RadioProps) => {
   const {
@@ -68,6 +69,8 @@ interface TimeSelectorProps {
 }
 
 const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
+  const locale = useLocale();
+
   return (
     <RadioGroup
       value={props.selectedTime ?? ''}
@@ -85,7 +88,7 @@ const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
             value={item.value}
           >
             <p className="text-center text-[1rem] font-[400]">
-              {addTimeSuffix(item.value, 'Uhr')}
+              {addTimeSuffix(item.value, locale === 'de' ? 'Uhr' : '')}
             </p>
           </CustomRadio>
         ))

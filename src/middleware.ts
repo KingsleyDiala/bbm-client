@@ -55,10 +55,9 @@ export default withAuth(
 
         // Public routes that don't require authentication
         const publicRoutes = [
-          '/',
           '/welcome',
           '/auth/sign-in',
-          '/auth/signup',
+          '/auth/signup', 
           '/auth/forgot-password',
           '/auth/reset-password',
           '/auth/sign-in',

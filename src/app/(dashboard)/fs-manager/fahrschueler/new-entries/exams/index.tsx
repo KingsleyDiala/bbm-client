@@ -162,7 +162,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
       await trainingAppointmentsApi.create(cleanObject(payload));
       await refetchAppointments();
-      toast.success('Erfolgreich gebucht');
+      toast.success(t('studentEntries.successfullyBooked'));
 
       if (props.closeModal) {
         props.closeModal();
@@ -171,13 +171,14 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
       }
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 409) {
-        sonner.warning('Terminkonflikt', {
+        sonner.warning(t('studentEntries.appointmentConflictTitle'), {
           description:
-            error.response?.data.message ?? 'Konflikt bei der Terminbuchung',
+            error.response?.data.message ??
+            t('studentEntries.appointmentConflictMessage'),
           closeButton: true,
         });
       } else {
-        toast.error('Fehler bei der Terminbuchung. Bitte erneut versuchen.');
+        toast.error(t('studentEntries.bookingError'));
         console.error('Booking error:', error);
       }
     }
@@ -196,10 +197,8 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
             label: t('dialogs.buttons.close'),
             variant: 'solid',
           }}
-          description={
-            'Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.'
-          }
-          title={'Ungelöste Prüfung'}
+          description={t('studentEntries.pendingExamDescription')}
+          title={t('studentEntries.pendingExamTitle')}
           className="dark:bg-30 p-0"
         />,
         {
@@ -242,10 +241,9 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const renderBody = () => (
     <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
       <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
-      <h3 className="text-lg font-semibold">Prüfungstermin buchen</h3>
+      <h3 className="text-lg font-semibold">{t('studentEntries.bookExam')}</h3>
       <p className="text-sm text-gray-600">
-        Nur verfügbare Termine können gebucht werden. Nicht verfügbare Termine
-        werden durchgestrichen.
+        {t('studentEntries.examBookingDescription')}
       </p>
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div

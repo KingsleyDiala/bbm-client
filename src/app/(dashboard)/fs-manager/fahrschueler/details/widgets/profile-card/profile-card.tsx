@@ -13,9 +13,11 @@ import type { TStudent } from 'store/fs-manager/types';
 import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useTranslations } from 'next-intl';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   const { openModal, closeModal } = useStackedModal();
+  const t = useTranslations('dashboard');
 
   // Memoized modal opener for performance
   const handleUpdateStudent = useCallback(() => {
@@ -46,11 +48,11 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
           {student?.first_name + ' ' + student?.last_name}
         </h3>
         <p className="text-sm">ID: {student?.id}</p>
-        <h5 className="text-sm">Fahrschüler</h5>
+        <h5 className="text-sm">{t('profile.studentRole')}</h5>
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
-            content={() => 'Send Email'}
+            content={() => t('profile.sendEmail')}
             placement="top"
             color="invert"
           >
@@ -68,7 +70,7 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
           </Tooltip>
           <Tooltip
             size="sm"
-            content={() => 'Call TStudent'}
+            content={() => t('profile.callStudent')}
             placement="top"
             color="invert"
           >
@@ -94,7 +96,7 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
           onClick={handleUpdateStudent}
           className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"
         >
-          Schüler bearbeiten
+          {t('profile.editStudent')}
         </Button>
       )}
     </div>

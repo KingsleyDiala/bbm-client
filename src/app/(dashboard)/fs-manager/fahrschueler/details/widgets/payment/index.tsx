@@ -6,9 +6,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
+import { useTranslations } from 'next-intl';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const Payments: React.FC<{ student?: TStudent }> = (props) => {
   const coursesStore = useTrainingCourseStore();
+  const t = useTranslations('dashboard');
+  const { t: commonT } = useCommonTranslation();
 
   const disclosureName = 'payment';
   const localStorageKey = 'student-detail-view';
@@ -36,7 +40,7 @@ const Payments: React.FC<{ student?: TStudent }> = (props) => {
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Zahlungen</h2>
+              <h2>{commonT('forms.labels.payments')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -58,7 +62,7 @@ const Payments: React.FC<{ student?: TStudent }> = (props) => {
                   >
                     <PaymentTable
                       variant="classic"
-                      title="Zahlungsliste"
+                      title={t('studentWidgets.payments.listTitle')}
                       data={transactions}
                     />
                   </Disclosure.Panel>

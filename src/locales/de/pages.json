@@ -21,6 +21,8 @@
   "expiredToken": {
     "title": "Token abgelaufen",
     "subtitle": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
-    "signIn": "Anmelden"
+    "signIn": "Anmelden",
+    "accessDeniedSubtitle": "Sie haben keine Berechtigung, auf diese Seite zuzugreifen. Bitte stellen Sie eine neue Anfrage oder wenden Sie sich an die Administration.",
+    "backToHome": "Zurück zur Startseite"
   }
 }

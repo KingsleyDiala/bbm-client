@@ -14,20 +14,22 @@ export default async function ResetPassword({
 }) {
   const session = await getServerSession(authOptions);
 
-  if (!searchParams.token) {
-    redirect(routes.auth.forgotPassword);
-  } else {
-    const token = Array.isArray(searchParams.token)
-      ? searchParams.token[0]
-      : searchParams.token;
-    const isValid = await validateToken({ token });
-    if (!isValid) {
-      return <ExpiredTokenPage />;
-    }
-  }
   // Redirect to home if user is authenticated
   if (session?.user) {
-    // redirect(routes.home);
+    redirect(routes.home);
+  }
+
+  if (!searchParams.token) {
+    redirect(routes.auth.forgotPassword);
+  }
+
+  const token = Array.isArray(searchParams.token)
+    ? searchParams.token[0]
+    : searchParams.token;
+
+  const isValid = await validateToken({ token });
+  if (!isValid) {
+    return <ExpiredTokenPage />;
   }
 
   return <ResetPasswordPageContent />;

@@ -8,12 +8,14 @@ import { authApiHelper } from '@/data/api/helper/auth';
  */
 async function refreshAccessToken(token: any) {
   if (!token.refreshToken) {
-    throw new TypeError("refreshAccessToken: Missing refreshToken in token object. This may indicate the user session has expired or was not properly initialized. Please ensure the user is authenticated and try again.");
+    throw new TypeError(
+      'refreshAccessToken: Missing refreshToken in token object. This may indicate the user session has expired or was not properly initialized. Please ensure the user is authenticated and try again.'
+    );
   }
 
   try {
     const backendUrl = process.env.NEXT_PUBLIC_API_URL;
-    
+
     if (!backendUrl) {
       throw new Error('Backend URL not configured');
     }
@@ -60,11 +62,11 @@ async function refreshAccessToken(token: any) {
       refreshToken: newRefreshToken ? newRefreshToken : token.refreshToken,
     };
   } catch (error) {
-    console.error("Error refreshing access_token", error);
+    console.error('Error refreshing access_token', error);
     // If we fail to refresh the token, return an error so we can handle it on the page
     return {
       ...token,
-      error: "RefreshTokenError"
+      error: 'RefreshTokenError',
     };
   }
 }
@@ -171,9 +173,18 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async redirect({ url, baseUrl }) {
-      return url.startsWith(baseUrl)
-        ? Promise.resolve(url)
-        : Promise.resolve(baseUrl);
+      // If it's a sign-in page, always allow it
+      if (url.includes('/auth/sign-in')) {
+        return url.startsWith(baseUrl) ? url : `${baseUrl}/auth/sign-in`;
+      }
+
+      // For other URLs, only allow URLs from same origin
+      if (url.startsWith(baseUrl)) {
+        return url;
+      }
+
+      // Default to base URL for external URLs
+      return baseUrl;
     },
     async jwt({ token, user, account }) {
       if (account && user) {
@@ -194,7 +205,10 @@ export const authOptions: NextAuthOptions = {
             permissions: (user as any).permissions || [],
           },
         };
-      } else if (token.expiresAt && Date.now() < (token.expiresAt - 120) * 1000) {
+      } else if (
+        token.expiresAt &&
+        Date.now() < (token.expiresAt - 120) * 1000
+      ) {
         // Subsequent logins, but the access_token is still valid (with 2-minute buffer)
         return token;
       } else {
@@ -231,9 +245,10 @@ export const authOptions: NextAuthOptions = {
   },
   cookies: {
     sessionToken: {
-      name: process.env.NODE_ENV === 'production' 
-        ? '__Secure-next-auth.session-token' 
-        : 'next-auth.session-token',
+      name:
+        process.env.NODE_ENV === 'production'
+          ? '__Secure-next-auth.session-token'
+          : 'next-auth.session-token',
       options: {
         httpOnly: true,
         sameSite: 'lax',
@@ -242,9 +257,10 @@ export const authOptions: NextAuthOptions = {
       },
     },
     callbackUrl: {
-      name: process.env.NODE_ENV === 'production'
-        ? '__Secure-next-auth.callback-url'
-        : 'next-auth.callback-url',
+      name:
+        process.env.NODE_ENV === 'production'
+          ? '__Secure-next-auth.callback-url'
+          : 'next-auth.callback-url',
       options: {
         sameSite: 'lax',
         path: '/',
@@ -252,9 +268,10 @@ export const authOptions: NextAuthOptions = {
       },
     },
     csrfToken: {
-      name: process.env.NODE_ENV === 'production'
-        ? '__Host-next-auth.csrf-token'
-        : 'next-auth.csrf-token',
+      name:
+        process.env.NODE_ENV === 'production'
+          ? '__Host-next-auth.csrf-token'
+          : 'next-auth.csrf-token',
       options: {
         httpOnly: true,
         sameSite: 'lax',

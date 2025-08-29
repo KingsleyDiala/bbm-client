@@ -78,28 +78,28 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   // Button definitions for entry types
   const buttons: { name: string; callback: () => void }[] = [
     {
-      name: 'Prüfung',
+      name: t('studentEntries.exam'),
       callback: () =>
         props.student
           ? openExam()
           : addQuery('newTestEntry', 'true', { replaceAll: true }),
     },
     {
-      name: 'Zahlung',
+      name: t('studentEntries.payment'),
       callback: () =>
         props.student
           ? openPayment()
           : addQuery('newPaymentEntry', 'true', { replaceAll: true }),
     },
     {
-      name: 'Fahrtermin',
+      name: t('studentEntries.driveAppointment'),
       callback: () =>
         props.student
           ? openDrive()
           : addQuery('newDriveEntry', 'true', { replaceAll: true }),
     },
     {
-      name: 'Theorieunterricht',
+      name: t('studentEntries.theoryClass'),
       callback: () =>
         props.student
           ? openTheoryClasses()
@@ -113,7 +113,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       <div className="flex w-full items-center justify-end p-6 pb-0">
         <Button
           className="dark:text-primary-900"
-          title="Abbrechen"
+          title={t('cancel')}
           variant="text"
           onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
         >
@@ -124,10 +124,10 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       {/* Body */}
       <div className="flex w-full flex-col items-center justify-center gap-4 pb-6 text-center">
         <IoCreateOutline className="text-[3.5rem] text-gray-400" />
-        <h3>Neuen Eintrag anlegen.</h3>
+        <h3>{t('studentEntries.title')}</h3>
         <p>
-          Einen neuen Eintrag für den ausgewählten Fahrschüler erfassen. <br />
-          Wähle den zu aktualisierenden Eintrag.
+          {t('studentEntries.description')} <br />
+          {t('studentEntries.selectEntry')}
         </p>
         <div className="flex w-[300px] flex-col items-center justify-center gap-2 py-4 sm:w-[400px]">
           {buttons.map((item, index) => (
@@ -148,11 +148,11 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       <div className="flex w-full items-center justify-end border-t border-solid border-gray-300 p-6">
         <Button
           className="bg-primary hover:bg-primary-dark active:bg-primary-dark dark:text-primary-900"
-          title={t('dialogs.buttons.cancel')}
+          title={t('cancel')}
           variant="solid"
           onClick={() => (props.closeModal ? props.closeModal() : safeBack())}
         >
-          {t('dialogs.buttons.cancel')}
+          {t('cancel')}
         </Button>
       </div>
     </div>

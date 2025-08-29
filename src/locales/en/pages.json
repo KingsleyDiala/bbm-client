@@ -21,6 +21,8 @@
   "expiredToken": {
     "title": "Token Expired",
     "subtitle": "Your session has expired. Please sign in again.",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "accessDeniedSubtitle": "You do not have permission to access this page. Please make a new request or contact the administration.",
+    "backToHome": "Back to Home"
   }
 }

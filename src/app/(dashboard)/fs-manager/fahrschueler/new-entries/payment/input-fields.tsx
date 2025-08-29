@@ -163,6 +163,7 @@ export default function InputFields(props: {
             placeholderText={t('forms.placeholders.selectDate')} // Datum auswählen
             onBlur={onBlur}
             dateFormat="dd. MMMM yyyy"
+            maxDate={new Date()}
             error={errors?.start?.message as string}
           />
         )}

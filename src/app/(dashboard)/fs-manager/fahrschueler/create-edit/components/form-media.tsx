@@ -51,7 +51,7 @@ export default function StudentMedia({
   return (
     <FormGroup
       title={t('forms.sections.media')}
-      description="Läd hier ein Schülerbild hoch"
+      description={t('forms.descriptions.media')}
       className={cn(className)}
     >
       <Controller

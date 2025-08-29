@@ -2,6 +2,61 @@
   "overview": "Übersicht",
   "analytics": "Analysen",
   "reports": "Berichte",
+  "studentWidgets": {
+    "appointments": {
+      "title": "Termine",
+      "listTitle": "Terminliste",
+      "loadingError": "Fehler beim Laden von Kursen"
+    },
+    "payments": {
+      "title": "Zahlungen",
+      "listTitle": "Zahlungsliste"
+    },
+    "exams": {
+      "title": "Prüfungen",
+      "listTitle": "Prüfungsliste"
+    }
+  },
+  "table": {
+    "columns": {
+      "selectAll": "Alle auswählen",
+      "studentId": "Schüler ID",
+      "student": "Schüler",
+      "registrationDate": "Anmeldedatum",
+      "birthDate": "Geburtsdatum",
+      "class": "Klasse",
+      "branch": "Filiale",
+      "balance": "Saldo",
+      "status": "Status",
+      "phone": "Telefon",
+      "gender": "Geschlecht",
+      "language": "Sprache",
+      "birthPlace": "Geburtsort",
+      "visualAid": "Sehhilfe"
+    },
+    "badges": {
+      "new": "Neu",
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "actions": {
+      "view": "Ansehen",
+      "actions": "Aktionen",
+      "newEntry": "Neuer Eintrag",
+      "newEntryDesc": "Einen neuen Eintrag erstellen",
+      "edit": "Bearbeiten",
+      "editDesc": "Schülerinformationen aktualisieren",
+      "copyId": "ID kopieren",
+      "copyIdDesc": "Schüler-ID kopieren",
+      "archive": "Archivieren",
+      "archiveDesc": "Diesen Schüler archivieren",
+      "restore": "Wiederherstellen",
+      "restoreDesc": "Diesen Schüler wiederherstellen",
+      "delete": "Löschen",
+      "deleteDesc": "Diesen Schüler dauerhaft löschen",
+      "dangerZone": "Gefahrenzone"
+    }
+  },
   "statistics": "Statistiken",
   "charts": "Diagramme",
   "tables": "Tabellen",
@@ -31,5 +86,37 @@
   "lastYear": "Letztes Jahr",
   "thisWeek": "Diese Woche",
   "thisMonth": "Dieser Monat",
-  "thisYear": "Dieses Jahr"
+  "thisYear": "Dieses Jahr",
+  "students": {
+    "create": "Schüler anlegen",
+    "dataExport": "Fahrschülerdaten"
+  },
+  "export": {
+    "button": "Exportieren",
+    "title": "Daten exportieren",
+    "description": "Die ausgewählten Daten ({count}) werden in den Standardspeicher des Browsers exportiert. Möchten Sie fortfahren?",
+    "confirmButton": "Exportieren",
+    "cancelButton": "Abbrechen"
+  },
+  "actions": {
+    "refresh": "Aktualisieren",
+    "update": "Aktualisieren"
+  },
+  "profile": {
+    "studentRole": "Fahrschüler",
+    "editStudent": "Schüler bearbeiten",
+    "sendEmail": "E-Mail senden",
+    "callStudent": "Schüler anrufen"
+  },
+  "loading": {
+    "loadingData": "Daten werden geladen..."
+  },
+  "training": {
+    "title": "Ausbildung",
+    "classA": "Klasse A",
+    "classB": "Klasse B",
+    "classC": "Klasse C",
+    "classD": "Klasse D",
+    "theoryLesson": "Theoriestunde"
+  }
 }

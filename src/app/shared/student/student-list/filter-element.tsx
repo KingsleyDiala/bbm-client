@@ -10,6 +10,7 @@ import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { useTranslations } from 'next-intl';
 
 import useClassStore from 'store/fs-manager/class-store';
 import { IFilterCriteria } from '@/hooks/use-table';
@@ -45,48 +46,6 @@ interface FilterElementProps {
 }
 
 type StatusOption = { value: string; name: string; label: React.ReactNode };
-const statusOptions: StatusOption[] = [
-  {
-    value: 'Aktiv',
-    name: 'Aktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Entwurf',
-    name: 'Entwurf',
-    label: (
-      <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Entwurf</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Inaktiv',
-    name: 'Inaktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">Inaktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Archiviert',
-    name: 'Archiviert',
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
-      </div>
-    ),
-  },
-];
 
 export default function FilterElement({
   isFiltered,
@@ -96,6 +55,7 @@ export default function FilterElement({
   limitFilters = false,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const t = useTranslations('common');
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
@@ -104,16 +64,68 @@ export default function FilterElement({
   const courseStore = useTrainingCourseStore();
   const paymentMethodStore = usePaymentMethodStore();
 
+  // Status options with translations
+  const statusOptions: StatusOption[] = [
+    {
+      value: 'Aktiv',
+      name: t('forms.options.active'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="success" renderAsDot />
+          <Text className="ms-2 font-medium text-green-dark">
+            {t('forms.options.active')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'Entwurf',
+      name: t('forms.options.draft'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">
+            {t('forms.options.draft')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'Inaktiv',
+      name: t('forms.options.inactive'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">
+            {t('forms.options.inactive')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'Archiviert',
+      name: t('forms.options.archived'),
+      label: (
+        <div className="flex items-center">
+          <Badge className="bg-gray-400" renderAsDot />
+          <Text className="ms-2 font-medium text-gray-600">
+            {t('forms.options.archived')}
+          </Text>
+        </div>
+      ),
+    },
+  ];
+
   // Individual queries for each data type
   const branchQuery = useQuery(QUERY_KEYS.BRANCHES, () => branchApi.getAll(), {
     onSuccess: (data) => branchStore.setBranches(data.data ?? []),
-    onError: () => toast.error('Fehler beim Laden der Filialen'),
+    onError: () => toast.error(t('errors.loadingBranches')),
     enabled: !branchStore.branches.length,
   });
 
   const classQuery = useQuery(QUERY_KEYS.CLASSES, () => classApi.getAll(), {
     onSuccess: (data) => classStore.setClasses(data.data ?? []),
-    onError: () => toast.error('Fehler beim Laden der Klassen'),
+    onError: () => toast.error(t('errors.loadingClasses')),
     enabled: !classStore.classes.length,
   });
 
@@ -122,7 +134,7 @@ export default function FilterElement({
     () => benefactorApi.getAll(),
     {
       onSuccess: (data) => benefactorStore.setBenefactors(data.data ?? []),
-      onError: () => toast.error('Fehler beim Laden der Kostenträger'),
+      onError: () => toast.error(t('errors.loadingBenefactors')),
       enabled: !benefactorStore.benefactors.length,
     }
   );
@@ -132,7 +144,7 @@ export default function FilterElement({
     () => instructorApi.getAll(),
     {
       onSuccess: (data) => instructorStore.setInstructor(data.data ?? []),
-      onError: () => toast.error('Fehler beim Laden der Fahrlehrer'),
+      onError: () => toast.error(t('errors.loadingInstructors')),
       enabled: !instructorStore.instructors.length,
     }
   );
@@ -142,7 +154,7 @@ export default function FilterElement({
     () => priceListApi.getAll(),
     {
       onSuccess: (data) => priceListStore.setPriceLists(data.data ?? []),
-      onError: () => toast.error('Fehler beim Laden der Preislisten'),
+      onError: () => toast.error(t('errors.loadingPriceLists')),
       enabled: !priceListStore.priceLists.length,
     }
   );
@@ -152,7 +164,7 @@ export default function FilterElement({
     () => trainingCourseApi.getAll(),
     {
       onSuccess: (data) => courseStore.setCourses(data.data ?? []),
-      onError: () => toast.error('Fehler beim Laden der Kurse'),
+      onError: () => toast.error(t('errors.loadingCourses')),
       enabled: !courseStore.courses.length,
     }
   );
@@ -163,7 +175,7 @@ export default function FilterElement({
     {
       onSuccess: (data) =>
         paymentMethodStore.setPaymentMethods(data.data ?? []),
-      onError: () => toast.error('Fehler beim Laden der Zahlungsarten'),
+      onError: () => toast.error(t('errors.loadingPaymentMethods')),
       enabled: !paymentMethodStore.paymentMethods.length,
     }
   );
@@ -316,7 +328,7 @@ export default function FilterElement({
           />
           <DateRangePicker
             labelPlacement="outside-left"
-            aria-label="Anmeldedatum"
+            aria-label={t('forms.labels.registrationDate')}
             onChange={(date) =>
               updateFilter(
                 'registration_date',
@@ -328,14 +340,14 @@ export default function FilterElement({
             visibleMonths={2}
             className="min-w-[250px]"
             {...(isMediumScreen && {
-              label: 'Anmeldedatum',
+              label: t('forms.labels.registrationDate'),
               className: 'w-full',
             })}
           />
           {renderFilter(
             'instructor',
             '',
-            'Fahrlehrer auswählen',
+            t('forms.placeholders.selectInstructor'),
             instructorOptions,
             instructorQuery.isLoading
           )}
@@ -347,7 +359,7 @@ export default function FilterElement({
               variant="flat"
             >
               <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
-              Zurücksetzen
+              {t('actions.reset')}
             </Button>
           )}
         </>
@@ -357,13 +369,13 @@ export default function FilterElement({
     return (
       <>
         <PriceField
-          label="Saldo"
+          label={t('forms.labels.balance')}
           value={filters['balance']}
           onChange={(data) => updateFilter('balance', data, 'range')}
         />
         <DateRangePicker
-          label="Anmeldedatum"
-          aria-label="Anmeldedatum"
+          label={t('forms.labels.registrationDate')}
+          aria-label={t('forms.labels.registrationDate')}
           onChange={(date) =>
             updateFilter('registration_date', [date?.start, date?.end], 'date')
           }
@@ -374,22 +386,22 @@ export default function FilterElement({
         />
         {renderFilter(
           'instructor',
-          'Fahrlehrer',
-          'Fahrlehrer auswählen',
+          t('forms.labels.instructor'),
+          t('forms.placeholders.selectInstructor'),
           instructorOptions,
           instructorQuery.isLoading
         )}
         {renderFilter(
           'branch',
-          'Filiale',
-          'Filiale auswählen',
+          t('forms.labels.branch'),
+          t('forms.placeholders.selectBranch'),
           branchOptions,
           branchQuery.isLoading
         )}
         {renderFilter(
           'class',
-          'Klasse',
-          'Klasse auswählen',
+          t('forms.labels.class'),
+          t('forms.placeholders.selectClass'),
           classOptions,
           classQuery.isLoading,
           'class',
@@ -397,23 +409,23 @@ export default function FilterElement({
         )}
         {renderFilter(
           'status',
-          'Status',
-          'Status auswählen',
+          t('forms.labels.status'),
+          t('forms.placeholders.selectStatus'),
           statusOptions,
           false // Static, no loading
         )}
         {renderFilter(
           'priceList',
-          'Preisliste',
-          'Preisliste auswählen',
+          t('forms.labels.priceList'),
+          t('forms.placeholders.selectPriceList'),
           priceListOptions,
           priceListQuery.isLoading
         )}
         <BenefactorField
           {...getSelectProps(isMediumScreen)}
-          label={isMediumScreen ? 'Kostenträger' : undefined}
-          placeholder="Kostenträger auswählen"
-          aria-label="Kostenträger-filter"
+          label={isMediumScreen ? t('forms.labels.benefactor') : undefined}
+          placeholder={t('forms.placeholders.selectBenefactor')}
+          aria-label={`${t('forms.labels.benefactor')}-filter`}
           name="benefactor-filter"
           options={benefactorOptions}
           isLoading={benefactorQuery.isLoading}
@@ -425,15 +437,15 @@ export default function FilterElement({
         />
         {renderFilter(
           'course',
-          'Kurs',
-          'Kurs auswählen',
+          t('forms.labels.course'),
+          t('forms.placeholders.selectCourse'),
           courseOptions,
           courseQuery.isLoading
         )}
         {renderFilter(
           'paymentMethod',
-          'Zahlungsart',
-          'Zahlungsart auswählen',
+          t('forms.labels.paymentMethod'),
+          t('forms.placeholders.selectPaymentMethod'),
           paymentMethodOptions,
           paymentMethodQuery.isLoading
         )}
@@ -445,7 +457,7 @@ export default function FilterElement({
             variant="flat"
           >
             <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
-            Zurücksetzen
+            {t('actions.reset')}
           </Button>
         )}
       </>

@@ -88,7 +88,7 @@ function getBalanceBadge(value: string) {
   }
 }
 
-function GetStatusBadge(status: string) {
+function GetStatusBadge(status: string, newText: string) {
   switch (status.toLowerCase()) {
     case 'neu':
       return (
@@ -101,7 +101,7 @@ function GetStatusBadge(status: string) {
             ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
           )}
         >
-          {status}
+          {newText}
         </Badge>
       );
     default:
@@ -116,7 +116,7 @@ function GetStatusBadge(status: string) {
             'bg-opacity-50'
           )}
         >
-          {status}
+          {newText}
         </Badge>
       );
   }
@@ -136,6 +136,7 @@ type Columns = {
   onViewStudent: (student: TStudent) => void;
   onUpdateStudent: (student: TStudent) => void;
   onNewEntry: (student: TStudent) => void;
+  t: any; // Translation function
 };
 
 // getColumns must be a plain function, not a hook!
@@ -146,13 +147,14 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  t,
   ...props
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Select All'}
+          title={t('table.columns.selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === students.length}
           className="cursor-pointer"
@@ -176,7 +178,7 @@ export const getColumns = ({
     fixed: 'left',
   },
   {
-    title: <HeaderCell title="Schüler ID" />,
+    title: <HeaderCell title={t('table.columns.studentId')} />,
     dataIndex: 'id',
     key: 'id',
     width: 120,
@@ -189,7 +191,7 @@ export const getColumns = ({
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'first_name'
         }
-        title="Schüler"
+        title={t('table.columns.student')}
       />
     ),
     dataIndex: 'student',
@@ -204,7 +206,8 @@ export const getColumns = ({
         // Render badge if created within the last 5 days
         badge={
           new Date(row.created_at) >
-            new Date(Date.now() - 120 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+            new Date(Date.now() - 120 * 60 * 60 * 1000) &&
+          GetStatusBadge('Neu', t('table.badges.new'))
         }
       />
     ),
@@ -212,7 +215,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Anmeldedatum"
+        title={t('table.columns.registrationDate')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' &&
@@ -229,7 +232,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Geburtsdatum"
+        title={t('table.columns.birthDate')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'birthday'
@@ -243,7 +246,7 @@ export const getColumns = ({
     render: (value: Date) => <DateCell hideTime date={value} />,
   },
   {
-    title: <HeaderCell title="Klasse" />,
+    title: <HeaderCell title={t('table.columns.class')} />,
     dataIndex: 'class',
     key: 'class',
     width: 170,
@@ -257,7 +260,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Filiale" />,
+    title: <HeaderCell title={t('table.columns.branch')} />,
     dataIndex: 'branch',
     key: 'branch',
     width: 200,
@@ -272,7 +275,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Saldo"
+        title={t('table.columns.balance')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'balance'
@@ -286,14 +289,14 @@ export const getColumns = ({
     render: (value: string) => getBalanceBadge(value),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t('table.columns.status')} />,
     dataIndex: 'status',
     key: 'status',
     width: 120,
     render: (value: string) => getStatusBadge(value),
   },
   {
-    title: <HeaderCell title="Telefon" />,
+    title: <HeaderCell title={t('table.columns.phone')} />,
     dataIndex: 'telephone',
     key: 'telephone',
     hidden: true,
@@ -307,7 +310,7 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Geschlecht" />,
+    title: <HeaderCell title={t('table.columns.gender')} />,
     dataIndex: 'gender',
     key: 'gender',
     hidden: true,
@@ -321,7 +324,7 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Sprache" />,
+    title: <HeaderCell title={t('table.columns.language')} />,
     dataIndex: 'language',
     key: 'language',
     width: 150,
@@ -335,7 +338,7 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Geburtsort" />,
+    title: <HeaderCell title={t('table.columns.birthPlace')} />,
     dataIndex: 'place_of_birth',
     key: 'place_of_birth',
     width: 150,
@@ -349,15 +352,15 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Sehhilfe" />,
+    title: <HeaderCell title={t('table.columns.visualAid')} />,
     dataIndex: 'visual_aid',
     key: 'visual_aid',
-    width: 80,
+    width: 110,
     hidden: true,
     render: (value: any) => {
       return (
         <Text className="font-medium text-gray-700 dark:text-gray-600">
-          {value ? 'Ja' : 'Nein'}
+          {value ? t('table.badges.yes') : t('table.badges.no')}
         </Text>
       );
     },
@@ -372,7 +375,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
-          content={() => 'Ansehen'}
+          content={() => t('table.actions.view')}
           placement="top"
           color="invert"
         >
@@ -390,7 +393,7 @@ export const getColumns = ({
           button={
             <Tooltip
               size="sm"
-              content={() => 'Aktionen'}
+              content={() => t('table.actions.actions')}
               placement="top"
               color="invert"
             >
@@ -406,11 +409,11 @@ export const getColumns = ({
           }
           section={[
             {
-              title: 'Aktionen',
+              title: t('table.actions.actions'),
               dropdownItems: [
                 {
-                  title: 'Neuer Eintrag',
-                  description: 'Einen neuen Eintrag erstellen',
+                  title: t('table.actions.newEntry'),
+                  description: t('table.actions.newEntryDesc'),
                   startContent: (
                     <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
                   ),
@@ -418,15 +421,15 @@ export const getColumns = ({
                   color: 'primary',
                 },
                 {
-                  title: 'Bearbeiten',
-                  description: 'Schülerinformationen aktualisieren',
+                  title: t('table.actions.edit'),
+                  description: t('table.actions.editDesc'),
                   startContent: <LuPencil className={cn(iconClasses)} />,
                   onClick: () => props.onUpdateStudent(row),
                   color: 'primary',
                 },
                 {
-                  title: 'ID kopieren',
-                  description: 'Schüler-ID kopieren',
+                  title: t('table.actions.copyId'),
+                  description: t('table.actions.copyIdDesc'),
                   startContent: (
                     <PiCopySimpleLight className={`${iconClasses}`} />
                   ),
@@ -441,12 +444,12 @@ export const getColumns = ({
                   color: 'warning',
                   title:
                     row.status !== 'Archiviert'
-                      ? 'Archivieren'
-                      : 'Wiederherstellen',
+                      ? t('table.actions.archive')
+                      : t('table.actions.restore'),
                   description:
                     row.status !== 'Archiviert'
-                      ? 'Diesen Schüler archivieren'
-                      : 'Diesen Schüler wiederherstellen',
+                      ? t('table.actions.archiveDesc')
+                      : t('table.actions.restoreDesc'),
                   startContent:
                     row.status !== 'Archiviert' ? (
                       <IoArchiveOutline className={iconClasses} />
@@ -457,11 +460,11 @@ export const getColumns = ({
               ],
             },
             {
-              title: 'Gefahrenzone',
+              title: t('table.actions.dangerZone'),
               dropdownItems: [
                 {
-                  title: 'Löschen',
-                  description: 'Diesen Schüler dauerhaft löschen.',
+                  title: t('table.actions.delete'),
+                  description: t('table.actions.deleteDesc'),
                   startContent: (
                     <DeleteIcon className={cn(iconClasses, 'text-danger')} />
                   ),

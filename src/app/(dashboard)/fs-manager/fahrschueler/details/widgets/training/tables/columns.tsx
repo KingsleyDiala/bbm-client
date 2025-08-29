@@ -6,28 +6,38 @@ import { Text } from '@/components/ui/text';
 import { Progress } from '@heroui/react';
 import { TrainingProgressType } from 'store/fs-manager/stammdaten/types';
 import { number, min, multiply, divide, max } from 'mathjs';
+import { TableTranslationFn } from '@/hooks/use-translation';
 
-function getStatusBadge(status: string) {
+function getStatusBadge(status: string, translate: TableTranslationFn) {
   switch (status.toLowerCase()) {
     case 'unvollständig':
+    case 'incomplete':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {translate('table.training.incomplete')}
+          </Text>
         </div>
       );
     case 'vollständig':
+    case 'complete':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {translate('table.training.complete')}
+          </Text>
         </div>
       );
     case 'abgesagt':
+    case 'cancelled':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">
+            {translate('table.training.cancelled')}
+          </Text>
         </div>
       );
     default:
@@ -61,11 +71,12 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
+  translate: TableTranslationFn;
 };
 
-export const getColumns = ({}: Columns) => [
+export const getColumns = ({ translate }: Columns) => [
   {
-    title: <HeaderCell title="Fahrt" />,
+    title: <HeaderCell title={translate('table.training.ride')} />,
     dataIndex: 'type',
     key: 'id',
     width: 70,
@@ -74,7 +85,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Obligatorisch" />,
+    title: <HeaderCell title={translate('table.training.mandatory')} />,
     dataIndex: 'mandatory_hours',
     key: 'id',
     width: 50,
@@ -83,7 +94,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Gefahren" />,
+    title: <HeaderCell title={translate('table.training.completed')} />,
     dataIndex: 'completed_hours',
     key: 'id',
     width: 50,
@@ -92,18 +103,18 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={translate('table.training.status')} />,
     dataIndex: 'class_id',
     key: 'id',
     width: 80,
     render: (_: string, row: TrainingProgressType) =>
       row.mandatory_hours > row.completed_hours
-        ? getStatusBadge('Unvollständig')
-        : getStatusBadge('Vollständig'),
+        ? getStatusBadge('incomplete', translate)
+        : getStatusBadge('complete', translate),
   },
 
   {
-    title: <HeaderCell title="Fortschritt" />,
+    title: <HeaderCell title={translate('table.training.progress')} />,
     dataIndex: 'action',
     key: 'action',
     width: 100,

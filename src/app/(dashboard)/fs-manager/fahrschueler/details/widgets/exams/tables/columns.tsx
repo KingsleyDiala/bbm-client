@@ -6,7 +6,9 @@ import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import { TTrainingAppointment } from 'store/fs-manager/types';
 import { format, parseISO } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
+import { Language } from '@/lib/i18n-constants';
+import { TableTranslationFn } from '@/hooks/use-translation';
 
 interface DateCellProps {
   date: Date;
@@ -15,6 +17,7 @@ interface DateCellProps {
   dateClassName?: string;
   timeFormat?: string;
   timeClassName?: string;
+  locale?: Language;
 }
 
 function DateCell({
@@ -22,14 +25,16 @@ function DateCell({
   className,
   dateClassName,
   dateFormat = 'd. MMMM yyyy',
+  locale = 'de',
 }: DateCellProps) {
+  const localeObj = locale === 'de' ? de : enUS;
   return (
     <div className={cn(className, 'grid gap-1')}>
       <time
-        dateTime={format(date, dateFormat, { locale: de })}
+        dateTime={format(date, dateFormat, { locale: localeObj })}
         className={cn('font-medium text-gray-700', dateClassName)}
       >
-        {format(date, dateFormat, { locale: de })}
+        {format(date, dateFormat, { locale: localeObj })}
       </time>
     </div>
   );
@@ -64,27 +69,33 @@ function DateCell({
 //   );
 // }
 
-function getStatusBadge(status: string) {
+function getStatusBadge(status: string, t: TableTranslationFn) {
   switch (status.toLowerCase()) {
     case 'ausstehend':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {t('table.exams.statusPending')}
+          </Text>
         </div>
       );
     case 'bestanden':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {t('table.exams.statusPassed')}
+          </Text>
         </div>
       );
     case 'nicht bestanden':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">
+            {t('table.exams.statusFailed')}
+          </Text>
         </div>
       );
     default:
@@ -102,13 +113,20 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
+  t: TableTranslationFn;
+  locale?: Language;
 };
 
-export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
+export const getColumns = ({
+  sortConfig,
+  onHeaderCellClick,
+  t,
+  locale = 'de',
+}: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Datum"
+        title={t('table.exams.date')}
         key="start"
         sortable
         ascending={
@@ -120,10 +138,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     dataIndex: 'start',
     key: 'start',
     width: 100,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: Date) => <DateCell date={value} locale={locale} />,
   },
   {
-    title: <HeaderCell title="Prüfung" />,
+    title: <HeaderCell title={t('table.exams.exam')} />,
     dataIndex: 'type',
     key: 'type',
     width: 100,
@@ -134,7 +152,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
   {
     title: (
       <HeaderCell
-        title="Start"
+        title={t('table.exams.start')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'start'
@@ -147,14 +165,14 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     width: 70,
     render: (value: string) => (
       <Text className="font-medium text-gray-700">
-        {format(parseISO(value), 'HH:mm')} Uhr
+        {format(parseISO(value), 'HH:mm')} {locale === 'de' ? 'Uhr' : ''}
       </Text>
     ),
   },
   {
     title: (
       <HeaderCell
-        title="Ende"
+        title={t('table.exams.end')}
         sortable
         ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
       />
@@ -166,13 +184,13 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     render: (value: string) => {
       return (
         <Text className="font-medium text-gray-700">
-          {format(parseISO(value), 'HH:mm')} Uhr
+          {format(parseISO(value), 'HH:mm')} {locale === 'de' ? 'Uhr' : ''}
         </Text>
       );
     },
   },
   {
-    title: <HeaderCell title="Klasse" />,
+    title: <HeaderCell title={t('table.exams.class')} />,
     dataIndex: 'class',
     key: 'id',
     width: 60,
@@ -181,10 +199,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t('table.exams.status')} />,
     dataIndex: 'status',
     key: 'id',
     width: 70,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => getStatusBadge(value, t),
   },
 ];

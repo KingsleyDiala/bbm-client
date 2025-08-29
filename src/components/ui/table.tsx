@@ -9,6 +9,7 @@ import { Popover } from '@/components/ui/popover';
 import { addSpacesToCamelCase } from '@/utils/add-spaces-to-camel-case';
 import { Title, Text } from '@/components/ui/text';
 import { PiTextColumns } from 'react-icons/pi';
+import { useTranslations } from 'next-intl';
 
 import cn from '@/utils/class-names';
 
@@ -186,13 +187,15 @@ export function ToggleColumns<T>({
   setCheckedColumns,
   hideIndex,
 }: ToggleColumnsTypes<T>) {
+  const t = useTranslations('common');
+
   return (
     <div className="">
       <Popover
         content={() => (
           <div className="px-0.5 pt-2 text-left rtl:text-right">
             <Title as="h6" className="mb-1 px-0.5 text-sm font-semibold">
-              Spalten umschalten
+              {t('tableFilter.toggleColumns')}
             </Title>
             <CheckboxGroup
               values={checkedColumns}
@@ -224,7 +227,7 @@ export function ToggleColumns<T>({
         placement="bottom-end"
         className="dark:bg-gray-50 [&>svg]:dark:fill-gray-100"
       >
-        <ActionIcon variant="outline" title={'Spalten umschalten'}>
+        <ActionIcon variant="outline" title={t('tableFilter.toggleColumns')}>
           <PiTextColumns strokeWidth={3} className=" h-6 w-6" />
         </ActionIcon>
       </Popover>

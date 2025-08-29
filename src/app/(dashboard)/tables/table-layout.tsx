@@ -13,6 +13,7 @@ import { parseISO } from 'date-fns';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
 
 const CreateStudentFormView = dynamic(
   () => import('../fs-manager/fahrschueler/create-edit/components/container'),
@@ -32,6 +33,7 @@ export default function TableLayout({
   const { openModal, closeModal } = useCustomModal();
   const studentStore = useStudentStore();
   const theme = useTheme();
+  const t = useTranslations('dashboard');
 
   const data: any[] = React.useMemo(() => {
     return props.data
@@ -161,18 +163,18 @@ export default function TableLayout({
             fileName={
               props.fileName
                 ? props.fileName
-                : `Fahrschülerdaten_${new Date().getTime()}`
+                : `${t('students.dataExport')}_${new Date().getTime()}`
             }
             header={props.header ? props.header : header}
           />
           {/* <ImportButton title={'Import File'} /> */}
           <Button
-            title="Schüler anlegen"
+            title={t('students.create')}
             className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
             onClick={handleCreateStudent}
           >
             <PiPlusBold className="me-1.5 " />
-            Schüler anlegen
+            {t('students.create')}
           </Button>
         </div>
       </PageHeader>

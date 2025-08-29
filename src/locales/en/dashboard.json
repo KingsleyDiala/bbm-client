@@ -31,5 +31,92 @@
   "lastYear": "Last Year",
   "thisWeek": "This Week",
   "thisMonth": "This Month",
-  "thisYear": "This Year"
+  "thisYear": "This Year",
+  "students": {
+    "create": "Create Student",
+    "dataExport": "Student Data"
+  },
+  "export": {
+    "button": "Export",
+    "title": "Export Data",
+    "description": "The selected data ({count}) will be exported to the browser's default storage. Do you want to continue?",
+    "confirmButton": "Export",
+    "cancelButton": "Cancel"
+  },
+  "actions": {
+    "refresh": "Refresh",
+    "update": "Update"
+  },
+  "profile": {
+    "studentRole": "Student",
+    "editStudent": "Edit Student",
+    "sendEmail": "Send Email",
+    "callStudent": "Call Student"
+  },
+  "loading": {
+    "loadingData": "Loading data..."
+  },
+  "training": {
+    "title": "Training",
+    "classA": "Class A",
+    "classB": "Class B",
+    "classC": "Class C",
+    "classD": "Class D",
+    "theoryLesson": "Theory Lesson"
+  },
+  "studentWidgets": {
+    "appointments": {
+      "title": "Appointments",
+      "listTitle": "Appointment List",
+      "loadingError": "Error loading courses"
+    },
+    "payments": {
+      "title": "Payments",
+      "listTitle": "Payment List"
+    },
+    "exams": {
+      "title": "Exams",
+      "listTitle": "Exam List"
+    }
+  },
+  "table": {
+    "columns": {
+      "selectAll": "Select All",
+      "studentId": "Student ID",
+      "student": "Student",
+      "registrationDate": "Registration Date",
+      "birthDate": "Birth Date",
+      "class": "Class",
+      "branch": "Branch",
+      "balance": "Balance",
+      "status": "Status",
+      "phone": "Phone",
+      "gender": "Gender",
+      "language": "Language",
+      "birthPlace": "Place of Birth",
+      "visualAid": "Visual Aid"
+    },
+    "badges": {
+      "new": "New",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "actions": {
+      "view": "View",
+      "actions": "Actions",
+      "newEntry": "New Entry",
+      "newEntryDesc": "Create a new entry",
+      "edit": "Edit",
+      "editDesc": "Update student information",
+      "copyId": "Copy ID",
+      "copyIdDesc": "Copy student ID",
+      "archive": "Archive",
+      "archiveDesc": "Archive this student",
+      "restore": "Restore",
+      "restoreDesc": "Restore this student",
+      "delete": "Delete",
+      "deleteDesc": "Permanently delete this student",
+      "dangerZone": "Danger Zone"
+    }
+  }
 }

@@ -4,6 +4,10 @@ import { getLocalTimeZone, fromDate } from '@internationalized/date';
 import cn from '@/utils/class-names';
 import { I18nProvider } from '@react-aria/i18n';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import {
+  useCommonTranslation,
+  useFormsTranslation,
+} from '@/hooks/use-translation';
 
 interface TestBookingCalendarProps {
   availableDates: Date[];
@@ -14,9 +18,24 @@ interface TestBookingCalendarProps {
 }
 
 const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
+  const { locale } = useCommonTranslation();
+  const { t: formsT } = useFormsTranslation();
   const [value, setValue] = React.useState(
     props.value ? fromDate(props.value, getLocalTimeZone()) : null
   );
+
+  // Create dynamic locale objects based on current locale
+  const currentIntlLocale = React.useMemo(() => {
+    return new Intl.Locale(locale === 'de' ? 'de' : 'en', {
+      region: locale === 'de' ? 'DE' : 'US',
+      hourCycle: 'h23',
+      calendar: 'gregory',
+    });
+  }, [locale]);
+
+  const calendarLang = React.useMemo(() => {
+    return locale === 'de' ? 'de-DE' : 'en-US';
+  }, [locale]);
 
   const calendarAvailableDates = React.useMemo(
     () =>
@@ -68,14 +87,17 @@ const ExamBookingCalendar: React.FC<TestBookingCalendarProps> = (props) => {
   }
 
   return (
-    <I18nProvider locale="DE-de">
+    <I18nProvider locale={currentIntlLocale.toString()}>
       <Calendar
+        lang={calendarLang}
         aria-label="Date"
         isDateUnavailable={isDateUnavailable}
         showMonthAndYearPickers
         value={value}
         onChange={setValue}
-        errorMessage={props.errorMessage ?? 'Ausgewählter Termin unverfügbar'}
+        errorMessage={
+          props.errorMessage ?? formsT('validation.selectedDateUnavailable')
+        }
         classNames={{
           base: cn(
             'relative w-[calc(100%)] block overflow-y-hidden dark:bg-gray-50 rounded-sm !max-w-[calc(100%)] bg-transparent h-[calc(100%)] m-0 shadow-none'
