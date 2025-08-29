@@ -93,7 +93,7 @@ export default function I18nProvider({
       messages={providerProps.messages}
       timeZone={providerProps.timeZone}
     >
-      {isLoading ? <div>{children}</div> : children}
+      {children}
     </NextIntlClientProvider>
   );
 }
