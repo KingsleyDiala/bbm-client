@@ -10,6 +10,8 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
+import { DashboardTranslationFn } from '@/types/i18n';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
@@ -64,25 +66,31 @@ function getStatusBadge(status: string) {
 
 function getBalanceBadge(value: string) {
   // Round the amount to 2 decimal places
-  const amount: any = parseFloat(value).toFixed(2);
+  const amount: number = parseFloat(value);
 
   switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
     case 'plus':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-green-dark">€ {amount}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            € {amount.toFixed(2)}
+          </Text>
         </div>
       );
     case 'overdue':
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-red-dark">€ {amount}</Text>
+          <Text className="ms-2 font-medium text-red-dark">
+            € {amount.toFixed(2)}
+          </Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
-          <Text className="ms-2 font-medium text-gray-600">€ {amount}</Text>
+          <Text className="ms-2 font-medium text-gray-600">
+            € {amount.toFixed(2)}
+          </Text>
         </div>
       );
   }
@@ -136,7 +144,7 @@ type Columns = {
   onViewStudent: (student: TStudent) => void;
   onUpdateStudent: (student: TStudent) => void;
   onNewEntry: (student: TStudent) => void;
-  t: any; // Translation function
+  t: DashboardTranslationFn; // Translation function with proper typing
 };
 
 // getColumns must be a plain function, not a hook!
@@ -164,7 +172,7 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 60,
-    render: (_: any, row: any) => {
+    render: (_: unknown, row: TStudent) => {
       return (
         <div className="inline-flex ps-2">
           <Checkbox
@@ -264,7 +272,7 @@ export const getColumns = ({
     dataIndex: 'branch',
     key: 'branch',
     width: 200,
-    render: (value: any) => {
+    render: (_: string, value: TBranch) => {
       return (
         <Text className="font-medium text-gray-700 dark:text-gray-600">
           {value?.name}
@@ -301,7 +309,7 @@ export const getColumns = ({
     key: 'telephone',
     hidden: true,
     width: 200,
-    render: (value: any) => {
+    render: (value: string | undefined) => {
       return (
         <Text className="font-medium text-gray-800 dark:text-gray-800">
           +{value}

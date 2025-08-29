@@ -196,6 +196,7 @@ export default function TableFilter({
             checkedColumns={checkedColumns}
             setCheckedColumns={setCheckedColumns}
             hideIndex={hideIndex}
+            t={t}
           />
         )}
       </div>

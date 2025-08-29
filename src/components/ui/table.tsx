@@ -9,7 +9,6 @@ import { Popover } from '@/components/ui/popover';
 import { addSpacesToCamelCase } from '@/utils/add-spaces-to-camel-case';
 import { Title, Text } from '@/components/ui/text';
 import { PiTextColumns } from 'react-icons/pi';
-import { useTranslations } from 'next-intl';
 
 import cn from '@/utils/class-names';
 
@@ -179,6 +178,8 @@ type ToggleColumnsTypes<T> = {
   checkedColumns: string[];
   setCheckedColumns: React.Dispatch<React.SetStateAction<string[]>>;
   hideIndex?: number;
+  /** Translation function for toggle columns text */
+  t: (key: string) => string;
 };
 
 export function ToggleColumns<T>({
@@ -186,9 +187,8 @@ export function ToggleColumns<T>({
   checkedColumns,
   setCheckedColumns,
   hideIndex,
+  t,
 }: ToggleColumnsTypes<T>) {
-  const t = useTranslations('common');
-
   return (
     <div className="">
       <Popover
