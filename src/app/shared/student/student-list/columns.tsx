@@ -272,7 +272,7 @@ export const getColumns = ({
     dataIndex: 'branch',
     key: 'branch',
     width: 200,
-    render: (_: string, value: TBranch) => {
+    render: (value: TBranch) => {
       return (
         <Text className="font-medium text-gray-700 dark:text-gray-600">
           {value?.name}

@@ -14,24 +14,38 @@ import { authApiHelper } from '@/data/api/helper/auth';
 import { EntityType } from '@/utils/api-core';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
-import { useAuthTranslation } from '@/hooks/use-translation';
+import { useTranslations } from 'next-intl';
 import { Checkbox } from '@heroui/react';
 import {
   createSignUpSchema,
   SignUpSchema,
-  signUpInitialValues,
-  createEntityTypeOptions,
-} from './sign-up-schema';
+} from '@/utils/validators/signup.schema';
 
 export default function SignUpForm() {
-  const { t } = useAuthTranslation();
+  const t = useTranslations('forms');
+  const authT = useTranslations('auth');
   const [loading, setLoading] = useState(false);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const router = useRouter();
 
   // Create schema with translations
   const signUpSchema = createSignUpSchema(t);
-  const entityTypeOptions = createEntityTypeOptions(t);
+
+  const entityTypeOptions = [
+    { name: authT('pages.signUp.fields.entityTypes.user'), value: 'USER' },
+    { name: authT('pages.signUp.fields.entityTypes.student'), value: 'STUDENT' },
+    { name: authT('pages.signUp.fields.entityTypes.instructor'), value: 'INSTRUCTOR' },
+  ];
+
+  const signUpInitialValues: SignUpSchema = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    entityType: 'USER' as const,
+    isAgreed: false,
+  };
 
   const onSubmit: SubmitHandler<SignUpSchema> = async (data) => {
     setLoading(true);
@@ -41,9 +55,9 @@ export default function SignUpForm() {
       const registrationData = {
         email: data.email,
         password: data.password,
-        entity_type: data.entity_type as EntityType,
-        first_name: data.first_name,
-        last_name: data.last_name,
+        entity_type: data.entityType as EntityType,
+        first_name: data.firstName,
+        last_name: data.lastName,
       };
 
       const response = await authApiHelper.register(registrationData);
@@ -130,21 +144,21 @@ export default function SignUpForm() {
               <Input
                 type="text"
                 size="lg"
-                label={t('pages.signUp.fields.firstName.label')}
-                placeholder={t('pages.signUp.fields.firstName.placeholder')}
+                label={authT('pages.signUp.fields.firstName.label')}
+                placeholder={authT('pages.signUp.fields.firstName.placeholder')}
                 className="[&>label>span]:"
-                {...register('first_name')}
-                error={errors.first_name?.message}
+                {...register('firstName')}
+                error={errors.firstName?.message}
                 autoComplete="given-name"
               />
               <Input
                 type="text"
                 size="lg"
-                label={t('pages.signUp.fields.lastName.label')}
-                placeholder={t('pages.signUp.fields.lastName.placeholder')}
+                label={authT('pages.signUp.fields.lastName.label')}
+                placeholder={authT('pages.signUp.fields.lastName.placeholder')}
                 className="[&>label>span]:"
-                {...register('last_name')}
-                error={errors.last_name?.message}
+                {...register('lastName')}
+                error={errors.lastName?.message}
                 autoComplete="family-name"
               />
             </div>
@@ -152,8 +166,8 @@ export default function SignUpForm() {
             <Input
               type="email"
               size="lg"
-              label={t('pages.signUp.fields.email.label')}
-              placeholder={t('pages.signUp.fields.email.placeholder')}
+              label={authT('pages.signUp.fields.email.label')}
+              placeholder={authT('pages.signUp.fields.email.placeholder')}
               className="[&>label>span]:"
               {...register('email')}
               error={errors.email?.message}
@@ -161,21 +175,21 @@ export default function SignUpForm() {
             />
 
             <Select
-              label={t('pages.signUp.fields.entityType.label')}
-              placeholder={t('pages.signUp.fields.entityType.placeholder')}
+              label={authT('pages.signUp.fields.entityType.label')}
+              placeholder={authT('pages.signUp.fields.entityType.placeholder')}
               size="lg"
               className="[&>label>span]:"
               options={entityTypeOptions}
-              value={watch('entity_type')}
+              value={watch('entityType')}
               onChange={(value: string) =>
-                setValue('entity_type', value as EntityType)
+                setValue('entityType', value as EntityType)
               }
-              error={errors.entity_type?.message}
+              error={errors.entityType?.message}
             />
 
             <Password
-              label={t('pages.signUp.fields.password.label')}
-              placeholder={t('pages.signUp.fields.password.placeholder')}
+              label={authT('pages.signUp.fields.password.label')}
+              placeholder={authT('pages.signUp.fields.password.placeholder')}
               size="lg"
               className="[&>label>span]:"
               {...register('password')}
@@ -184,8 +198,8 @@ export default function SignUpForm() {
             />
 
             <Password
-              label={t('pages.signUp.fields.confirmPassword.label')}
-              placeholder={t('pages.signUp.fields.confirmPassword.placeholder')}
+              label={authT('pages.signUp.fields.confirmPassword.label')}
+              placeholder={authT('pages.signUp.fields.confirmPassword.placeholder')}
               size="lg"
               className="[&>label>span]:"
               {...register('confirmPassword')}
@@ -206,19 +220,19 @@ export default function SignUpForm() {
                   size="lg"
                 >
                   <Text className="text-sm leading-relaxed text-gray-500">
-                    {t('pages.signUp.terms.agreement')}{' '}
+                    {authT('pages.signUp.terms.agreement')}{' '}
                     <Link
                       href="#"
                       className="text-gray-700 transition-colors hover:text-blue"
                     >
-                      {t('pages.signUp.terms.termsLink')}
+                      {authT('pages.signUp.terms.termsLink')}
                     </Link>{' '}
-                    {t('pages.signUp.terms.and')}{' '}
+                    {authT('pages.signUp.terms.and')}{' '}
                     <Link
                       href="#"
                       className="text-gray-700 transition-colors hover:text-blue"
                     >
-                      {t('pages.signUp.terms.privacyLink')}
+                      {authT('pages.signUp.terms.privacyLink')}
                     </Link>
                   </Text>
                 </Checkbox>
@@ -238,20 +252,20 @@ export default function SignUpForm() {
               disabled={loading}
             >
               {loading
-                ? t('pages.signUp.buttons.creating')
-                : t('pages.signUp.buttons.signUp')}
+                ? authT('pages.signUp.buttons.creating')
+                : authT('pages.signUp.buttons.signUp')}
             </Button>
           </div>
         )}
       </Form>
 
       <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8">
-        {t('pages.signUp.footer.haveAccount')}{' '}
+        {authT('pages.signUp.footer.haveAccount')}{' '}
         <Link
           href={routes.auth.signIn}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          {t('pages.signUp.footer.signInLink')}
+          {authT('pages.signUp.footer.signInLink')}
         </Link>
       </div>
     </>

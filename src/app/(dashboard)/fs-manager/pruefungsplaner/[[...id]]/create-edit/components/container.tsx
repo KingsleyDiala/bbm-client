@@ -6,7 +6,7 @@ import { Form } from '@/components/ui/form';
 import { useState } from 'react';
 import {
   addTestPlanInput,
-  addTestPlanSchema,
+  createAddTestPlanSchema,
 } from '@/utils/validators/test-planner-schema';
 import { SubmitHandler } from 'react-hook-form';
 import {
@@ -27,6 +27,7 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import axios from 'axios';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import useClassStore from 'store/fs-manager/class-store';
+import { useTranslations } from 'next-intl';
 
 interface IContainer {
   testPlan?: Omit<TTestPlan, 'class'> & { class: string };
@@ -50,6 +51,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
   ...props
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const tForm = useTranslations('forms');
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     typeOptions: Object.values(TrainingTestType).map((item) => ({
@@ -195,7 +197,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
 
   return (
     <Form<addTestPlanInput>
-      validationSchema={addTestPlanSchema}
+      validationSchema={createAddTestPlanSchema(tForm)}
       resetValues={{}}
       onSubmit={onSubmit}
       defaultValues={TestPlanDefaultValues(testPlan)}

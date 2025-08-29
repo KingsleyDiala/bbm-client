@@ -1,30 +1,45 @@
 import { z } from 'zod';
-import { messages } from '@/config/messages';
 
 // form zod validation schema
-export const addBranchSchema = z.object({
-  name: z
-    .string()
-    .min(1, { message: messages.branchNameIsRequired })
-    .max(100, { message: messages.maxLengthExceeded }),
-  address: z
-    .string()
-    .min(1, { message: messages.branchAddressIsRequired })
-    .max(80, { message: messages.maxLengthExceeded }),
-  postcode: z
-    .string()
-    .min(1, { message: messages.branchPostCodeIsRequired })
-    .max(6, { message: messages.maxLengthExceeded }),
-  city: z
-    .string()
-    .min(1, { message: messages.branchCityIsRequired })
-    .max(30, { message: messages.maxLengthExceeded }),
-  is_active: z.boolean().optional(),
-  country: z
-    .string()
-    .min(1, { message: messages.branchCountryIsRequired })
-    .max(30, { message: messages.maxLengthExceeded }),
-});
+export const createAddBranchSchema = (
+  t: (key: string, params?: any) => string
+) =>
+  z.object({
+    name: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) }),
+    address: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(80, { message: t('validation.maxLength', { maxLength: 80 }) }),
+    additional_address: z
+      .string()
+      .max(80, { message: t('validation.maxLength', { maxLength: 80 }) })
+      .optional(),
+    city: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
+    postcode: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(5, { message: t('validation.maxLength', { maxLength: 5 }) }),
+    telephone: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(20, { message: t('validation.maxLength', { maxLength: 20 }) }),
+    email: z
+      .string()
+      .email({ message: t('validation.invalidEmail') })
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+      .optional(),
+    is_active: z.boolean(),
+  });
 
 // generate form types from zod validation schema
-export type addBrachInput = z.infer<typeof addBranchSchema>;
+export type addBranchInput = z.infer<ReturnType<typeof createAddBranchSchema>>;
+export type addBrachInput = addBranchInput; // Fix typo in existing code
+
+// Backward compatibility export
+export const addBranchSchema = createAddBranchSchema((key: string) => key);

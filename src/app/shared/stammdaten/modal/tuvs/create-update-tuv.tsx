@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import useCountriesStore from 'store/countries-store';
-import { addTuvInput, addTuvSchema } from '@/utils/validators/tuv-schema';
+import { addTuvInput, createAddTuvSchema } from '@/utils/validators/tuv-schema';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { useMutation, useQuery } from 'react-query';
 import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
@@ -19,6 +19,7 @@ import { externalAPI } from '@/utils/api';
 import React from 'react';
 import compareObjects from '@/utils/compare-objects';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 interface CreateUpdateTuvModalViewProps {
   tuv?: TTuv;
@@ -30,6 +31,7 @@ export default function CreateUpdateTuvModalView(
   const store = useTuvStore();
   const router = useRouter();
   const countryStore = useCountriesStore();
+  const tForm = useTranslations('forms');
 
   const defaultValues = {
     name: props.tuv?.name ?? '',
@@ -108,7 +110,7 @@ export default function CreateUpdateTuvModalView(
         TÜV-Filiale hinzufügen
       </Title>
       <Form<addTuvInput>
-        validationSchema={addTuvSchema}
+        validationSchema={createAddTuvSchema(tForm)}
         resetValues={{}}
         onSubmit={onSubmit}
         defaultValues={defaultValues}
