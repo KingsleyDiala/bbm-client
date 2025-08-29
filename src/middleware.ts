@@ -9,7 +9,9 @@ export default withAuth(
 
     // Redirect home route to /fahrschule
     if (pathname === '/') {
-      return NextResponse.redirect(new URL('/fahrschule', req.url));
+      return NextResponse.redirect(
+        new URL('/fs-manager/fahrschueler', req.url)
+      );
     }
 
     // Create a standard response
