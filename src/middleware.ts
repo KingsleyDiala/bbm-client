@@ -5,6 +5,13 @@ import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 
 export default withAuth(
   function middleware(req) {
+    const { pathname } = req.nextUrl;
+
+    // Redirect home route to /fahrschule
+    if (pathname === '/') {
+      return NextResponse.redirect(new URL('/fahrschule', req.url));
+    }
+
     // Create a standard response
     const response = NextResponse.next();
 
@@ -57,7 +64,7 @@ export default withAuth(
         const publicRoutes = [
           '/welcome',
           '/auth/sign-in',
-          '/auth/signup', 
+          '/auth/signup',
           '/auth/forgot-password',
           '/auth/reset-password',
           '/auth/sign-in',
