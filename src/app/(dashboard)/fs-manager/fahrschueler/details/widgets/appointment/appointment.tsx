@@ -12,9 +12,13 @@ import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const coursesStore = useTrainingCourseStore();
+  const t = useTranslations('dashboard');
+  const { t: commonT } = useCommonTranslation();
 
   const disclosureName = 'appointment';
   const localStorageKey = 'student-detail-view';
@@ -28,7 +32,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
     queryKey: QUERY_KEYS.COURSES,
     queryFn: () => courseApi.getAll(),
     onSuccess: (data) => coursesStore.setCourses(data.data),
-    onError: () => toast.error('Fehler beim Laden von Kursen'),
+    onError: () => toast.error(t('studentWidgets.appointments.loadingError')),
   });
 
   const appointments = React.useMemo(() => {
@@ -52,7 +56,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
     >[] = lessons.map((lesson) => ({
       start: lesson.start,
       end: lesson.end,
-      type: 'Theoriestunde',
+      type: t('training.theoryLesson'),
       units: lesson.chapters.length.toString(),
       instructor: lesson.instructor,
       status: lesson.status,
@@ -84,6 +88,14 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
       ) as any;
   }, [props.student, coursesStore.courses]);
 
+  // Create a wrapper function for getColumns that includes the common translation
+  const getColumnsWithTranslation = (props: any) => {
+    return getColumns({
+      ...props,
+      t: commonT,
+    });
+  };
+
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
@@ -93,7 +105,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Termine</h2>
+              <h2>{commonT('forms.labels.appointments')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -117,10 +129,10 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
                       student={props.student}
                       isLoading={courseQuery.isLoading}
                       variant="classic"
-                      title="Termin Liste"
+                      title={t('studentWidgets.appointments.listTitle')}
                       data={appointments}
                       // @ts-ignore
-                      getColumns={getColumns}
+                      getColumns={getColumnsWithTranslation}
                     />
                   </Disclosure.Panel>
                 </motion.div>

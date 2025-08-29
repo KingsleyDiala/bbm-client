@@ -32,7 +32,15 @@
     "minValue": "Minimum {{min}} required",
     "maxValue": "Maximum {{max}} allowed",
     "invalidUrl": "Invalid URL",
-    "invalidPostalCode": "Invalid postal code"
+    "invalidPostalCode": "Invalid postal code",
+    "selectedDateUnavailable": "Selected date unavailable",
+    "apiError": "API Error",
+    "fetchAvailableInstructors": "Error fetching available instructors",
+    "fetchAvailableVehicles": "Error fetching available vehicles",
+    "fetchAppointmentTypes": "Error fetching appointment types",
+    "fetchAvailableTimes": "Error fetching available times",
+    "fetchAvailableDays": "Error fetching available days",
+    "fetchAvailableAppointments": "Error fetching available appointments"
   },
   "error": "Error",
   "warning": "Warning",
@@ -81,9 +89,32 @@
     "searchByEmail": "Search by email...",
     "selectOption": "Select option",
     "selectDate": "Select date",
+    "selectTime": "Select time",
+    "selectClass": "Select class",
+    "selectInstructorFirst": "Please select an instructor first",
+    "selectPaymentMethod": "Select payment method",
+    "enterAmount": "Enter amount",
     "enterValue": "Enter value",
     "enterDescription": "Enter description",
     "enterNotes": "Enter notes"
+  },
+  "labels": {
+    "class": "Class",
+    "date": "Date",
+    "timeFrom": "Time From",
+    "timeTo": "Time To",
+    "practicalLessons": "Practical Lessons",
+    "minutes": "Minutes",
+    "instructor": "Instructor",
+    "drive": "Drive",
+    "vehicle": "Vehicle",
+    "time": "Time",
+    "examType": "Exam Type",
+    "student": "Student",
+    "description": "Description",
+    "amount": "Amount",
+    "paymentMethod": "Payment Method",
+    "sendInvoiceByEmail": "Send Invoice by Email"
   },
   "plurals": {
     "item_one": "{{count}} item",
@@ -104,5 +135,73 @@
     "minute_other": "{{count}} minutes",
     "second_one": "{{count}} second",
     "second_other": "{{count}} seconds"
+  },
+  "timeFormat": {
+    "suffix": "o'clock"
+  },
+  "tables": {
+    "appointments": {
+      "start": "Start",
+      "end": "End",
+      "appointmentType": "Appointment Type",
+      "hours": "Hours",
+      "price": "Price",
+      "instructor": "Instructor",
+      "class": "Class",
+      "status": "Status",
+      "actions": "Actions",
+      "notRequired": "Not Required",
+      "trainingClasses": "Training Classes",
+      "notAssignedYet": "Not Assigned Yet",
+      "unknown": "Unknown",
+      "viewDetails": "View Details",
+      "copyId": "Copy ID",
+      "idCopied": "ID Copied",
+      "statusPending": "Pending",
+      "statusCompleted": "Completed",
+      "statusCancelled": "Cancelled"
+    },
+    "exams": {
+      "date": "Date",
+      "exam": "Exam",
+      "start": "Start",
+      "end": "End",
+      "class": "Class",
+      "status": "Status",
+      "statusPending": "Pending",
+      "statusPassed": "Passed",
+      "statusFailed": "Failed"
+    },
+    "payment": {
+      "subject": "Subject",
+      "date": "Date",
+      "amount": "Amount",
+      "paymentType": "Payment Type",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editDescription": "Update payment details",
+      "invoice": "Invoice",
+      "invoiceDescription": "View invoice for payment",
+      "copyId": "Copy ID",
+      "copyIdDescription": "Copy payment ID",
+      "delete": "Delete",
+      "deleteDescription": "Permanently delete this payment",
+      "dangerZone": "Danger Zone",
+      "topUp": "TOP UP",
+      "adjustment": "ADJUSTMENT",
+      "deduction": "DEDUCTION",
+      "deleted": "Deleted",
+      "deleteError": "Error deleting payment"
+    },
+    "training": {
+      "ride": "Ride",
+      "mandatory": "Mandatory",
+      "completed": "Completed",
+      "status": "Status",
+      "progress": "Progress",
+      "incomplete": "Incomplete",
+      "complete": "Complete",
+      "cancelled": "Cancelled"
+    }
   }
 }

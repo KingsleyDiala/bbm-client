@@ -6,24 +6,26 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAlert } from '@/hooks/use-alert';
 import { Spinner } from '@heroui/react';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SignOut = () => {
   const [isLoading, setIsLoading] = useState(false);
   const showAlert = useAlert();
+  const { t } = useCommonTranslation();
 
   const handleSignOut = async () => {
     setIsLoading(true);
 
     // Show notification to user
     showAlert({
-      title: 'Abmelden',
+      title: t('signingOutTitle'),
       description: (
         <div className="space-y-3">
           <div className="flex items-center justify-center gap-3">
             <Spinner size="lg" color="primary" />
           </div>
           <p className="mt-3 text-sm text-gray-600">
-            <span>Du wirst abgemeldet.</span> Einen Moment bitte.
+            <span>{t('signingOut')}</span> {t('pleaseWait')}
           </p>
         </div>
       ),
@@ -31,15 +33,12 @@ const SignOut = () => {
     });
 
     try {
-      const previousUrl = window.location.href;
       await signOut({
         redirect: true,
-        callbackUrl: previousUrl,
+        callbackUrl: '/auth/sign-in',
       });
     } catch (error: any) {
-      toast.error(
-        'Oops, da ist was schiefgelaufen beim Abmelden. Du wirst trotzdem abgemeldet.'
-      );
+      toast.error(t('signOutError'));
     } finally {
       setIsLoading(false);
     }
@@ -52,7 +51,7 @@ const SignOut = () => {
       onClick={handleSignOut}
       disabled={isLoading}
     >
-      Abmelden
+      {t('signOut')}
     </Button>
   );
 };

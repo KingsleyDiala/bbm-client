@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { TStudent } from 'store/fs-manager/types';
 import { TrainingProgressType } from 'store/fs-manager/stammdaten/types';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(' ');
@@ -38,6 +39,15 @@ const Training: React.FC<TrainingProps> = (props) => {
     C: 'Klasse C',
     D: 'Klasse D',
   });
+  const { t } = useCommonTranslation();
+
+  // Create a wrapper function for getColumns that includes translation
+  const getColumnsWithTranslation = (props: any) => {
+    return getColumns({
+      ...props,
+      translate: t,
+    });
+  };
 
   const trainings = React.useMemo(() => {
     // Loop through props.student.classes and create { id: name } object
@@ -93,7 +103,7 @@ const Training: React.FC<TrainingProps> = (props) => {
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Ausbildung</h2>
+              <h2>{t('table.training.title')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -153,7 +163,7 @@ const Training: React.FC<TrainingProps> = (props) => {
                                       title="Classic Table"
                                       data={trainings[classId]}
                                       // @ts-ignore
-                                      getColumns={getColumns}
+                                      getColumns={getColumnsWithTranslation}
                                     />
                                   </motion.div>
                                 )}

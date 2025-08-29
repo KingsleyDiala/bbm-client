@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { IFilterCriteria } from '@/hooks/use-table';
+import { useTranslations } from 'next-intl';
 
 type PriceFieldTypes = {
   label?: string;
@@ -12,10 +13,13 @@ type PriceFieldTypes = {
 };
 
 export default function PriceField({
-  label = 'Saldo',
+  label,
   value,
   onChange,
 }: PriceFieldTypes) {
+  const t = useTranslations('common');
+  const defaultLabel = label || t('forms.labels.balance');
+
   const [minPrice, setMinPrice] = useState(value.value[0] ?? '');
   const [maxPrice, setMaxPrice] = useState(value.value[1] ?? '');
 
@@ -40,7 +44,7 @@ export default function PriceField({
         as="span"
         className="mr-2 whitespace-nowrap font-medium text-gray-500"
       >
-        {label}
+        {defaultLabel}
       </Text>
       <div className="flex items-center">
         <Input

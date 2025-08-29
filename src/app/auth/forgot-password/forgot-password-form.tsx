@@ -15,6 +15,7 @@ import {
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
 import { Text } from 'rizzui';
+import { useAuthTranslation } from '@/hooks/use-translation';
 
 const initialValues: ForgetPasswordSchema = {
   email: '',
@@ -25,6 +26,7 @@ export default function ForgotPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [fieldError, setFieldError] = useState<any[]>([]);
+  const { t } = useAuthTranslation();
 
   const onSubmit: SubmitHandler<ForgetPasswordSchema> = async (data) => {
     setLoading(true);
@@ -36,7 +38,7 @@ export default function ForgotPasswordForm() {
       if (response.status === 200) {
         setIsSuccess(true);
       } else {
-        throw new Error('Fehler beim Senden des Reset-Links');
+        throw new Error(t('errorSendingResetLink'));
       }
     } catch (error: unknown) {
       const axiosError = error as {
@@ -47,11 +49,10 @@ export default function ForgotPasswordForm() {
       };
       console.error('Password reset request error:', error);
 
-      let errorMessage =
-        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+      let errorMessage = t('genericError');
 
       if (axiosError.response?.status === 404) {
-        errorMessage = 'Kein Konto mit dieser E-Mail-Adresse gefunden.';
+        errorMessage = t('noAccountFoundError');
         const serverErrors = [
           {
             type: 'manual',
@@ -81,11 +82,10 @@ export default function ForgotPasswordForm() {
 
         if (formErrors.length > 0) {
           setFieldError(formErrors);
-          errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
+          errorMessage = t('checkYourInputsError');
         }
       } else if (axiosError.response?.status === 429) {
-        errorMessage =
-          'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
+        errorMessage = t('tooManyAttemptsError');
       } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }
@@ -101,28 +101,25 @@ export default function ForgotPasswordForm() {
       <div className="text-center">
         <div className="mb-6 rounded-md border border-success-200 bg-success-50 px-4 py-3">
           <Text className="text-sm text-success">
-            Link zum Zurücksetzen erfolgreich gesendet
+            {t('resetLinkSentSuccess')}
           </Text>
         </div>
 
         <div className="mb-6 lg:mb-8">
-          <p className="text-gray-500">
-            Wir haben einen Reset-Link an deine E-Mail-Adresse gesendet. Bitte
-            prüf deinen Posteingang und folg den Anweisungen.
-          </p>
+          <p className="text-gray-500">{t('resetLinkSentDescription')}</p>
         </div>
         <div className="space-y-4">
           <Link
             href={routes.auth.signIn}
             className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
           >
-            Zur Anmeldung
+            {t('backToSignIn')}
           </Link>
           <button
             onClick={() => setIsSuccess(false)}
             className="inline-block font-medium text-gray-700 transition-colors hover:text-blue"
           >
-            ← Erneut versuchen
+            ← {t('tryAgain')}
           </button>
         </div>
       </div>
@@ -143,16 +140,15 @@ export default function ForgotPasswordForm() {
           <div className="space-y-5 lg:space-y-6">
             <div className="mb-6 lg:mb-8">
               <p className="text-center text-gray-500">
-                Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum
-                Zurücksetzen deines Passworts.
+                {t('forgotPasswordForm.forgotPasswordDescription')}
               </p>
             </div>
 
             <Input
               type="email"
               size={isMedium ? 'lg' : 'xl'}
-              label="E-Mail"
-              placeholder="E-Mail-Adresse eingeben"
+              label={t('email')}
+              placeholder={t('forgotPasswordForm.enterEmailPlaceholder')}
               className="[&>label>span]:font-medium"
               {...register('email')}
               error={errors.email?.message}
@@ -166,7 +162,9 @@ export default function ForgotPasswordForm() {
               isLoading={loading}
               disabled={loading}
             >
-              {loading ? 'Reset-Link wird gesendet...' : 'Reset-Link senden'}
+              {loading
+                ? t('forgotPasswordForm.sendingResetLink')
+                : t('forgotPasswordForm.sendResetLink')}
             </Button>
           </div>
         )}
@@ -177,7 +175,7 @@ export default function ForgotPasswordForm() {
           href={routes.auth.signIn}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          ← Zurück zur Anmeldung
+          ← {t('forgotPasswordForm.backToSignIn')}
         </Link>
       </div>
     </>

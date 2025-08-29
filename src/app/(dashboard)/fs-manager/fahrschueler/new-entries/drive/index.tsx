@@ -86,7 +86,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
         return methods.setError(
           'start',
           {
-            message: 'Start muss in der Zukunft liegen.',
+            message: t('studentEntries.startTimeMustBeFuture'),
           },
           { shouldFocus: true }
         );
@@ -110,7 +110,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
       studentStore.updateStudent(students.data);
 
       // Display success message
-      toast.success('Erfolgreich gebucht');
+      toast.success(t('studentEntries.successfullyBooked'));
       // Push to details view
       modal.openModal({
         view: (
@@ -127,12 +127,12 @@ const DriveView: React.FC<ViewProps> = (props) => {
       if (isAxiosError(error) && error.status === 409) {
         const message =
           error.response?.data.message ||
-          'Es gibt einen Termin-Konflikt. Bitte wähle einen anderen Zeitraum.';
+          t('studentEntries.appointmentConflict');
         openModal({
           view: (
             <AlertComponent
               description={message}
-              title="Terminüberschneidung/Konflikt"
+              title={t('studentEntries.appointmentConflictTitle')}
               cancelButton={{
                 variant: 'solid',
                 color: 'primary',
@@ -147,12 +147,12 @@ const DriveView: React.FC<ViewProps> = (props) => {
       else if (isAxiosError(error) && error.status === 400) {
         const message =
           error.response?.data.message ||
-          'Da ist was schiefgelaufen. Schau dir deine Eingaben nochmal an und probier’s nochmal.';
+          t('studentEntries.invalidRequestMessage');
         openModal({
           view: (
             <AlertComponent
               description={message}
-              title="Unzulässige Anfrage"
+              title={t('studentEntries.invalidRequestTitle')}
               cancelButton={{
                 variant: 'solid',
                 color: 'primary',
@@ -165,7 +165,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
       }
       // Fallback
       else {
-        toast.error('Problem bei der Terminbuchung. Erneut versuchen.');
+        toast.error(t('studentEntries.bookingErrorGeneral'));
       }
     }
   };
@@ -198,11 +198,8 @@ const DriveView: React.FC<ViewProps> = (props) => {
           <SimpleBar className="max-h-[700px] w-full">
             <div className="flex min-h-[400px] w-full  flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
               <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
-              <h3>Fahrtermin buchen.</h3>
-              <p>
-                Nur verfügbare Termine können gebucht werden. Nicht verfügbare
-                Tage werden durchgestrichen.
-              </p>
+              <h3>{t('studentEntries.bookDriveAppointment')}</h3>
+              <p>{t('studentEntries.driveBookingDescription')}</p>
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
                 <SelectFields student={props.student} />
               </div>
@@ -211,16 +208,16 @@ const DriveView: React.FC<ViewProps> = (props) => {
           {/* Footer */}
           <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6">
             <Button
-              title={t('dialogs.buttons.cancel')}
+              title={t('cancel')}
               variant="flat"
               onClick={() =>
                 props.closeModal ? props.closeModal() : safeBack()
               }
             >
-              {t('dialogs.buttons.cancel')}
+              {t('cancel')}
             </Button>
             <Button
-              title={t('dialogs.buttons.book')}
+              title={t('studentEntries.book')}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
               disabled={!methods.formState.isValid}
@@ -235,7 +232,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
                 } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
               )}
             >
-              {t('dialogs.buttons.book')}
+              {t('studentEntries.book')}
             </Button>
           </div>
         </div>

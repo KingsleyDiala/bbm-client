@@ -20,7 +20,7 @@ function OtpContent() {
 
 export default function OtpPageContent() {
   return (
-    <AuthWrapperFour pageType="otp" className="md:px-14 lg:px-20">
+    <AuthWrapperFour pageType="otp" className="md:px-14">
       <OtpContent />
     </AuthWrapperFour>
   );

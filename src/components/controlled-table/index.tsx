@@ -9,6 +9,7 @@ import Spinner from '@/components/ui/spinner';
 import type { TableFilterProps } from '@/components/controlled-table/table-filter';
 import type { TablePaginationProps } from '@/components/controlled-table/table-pagination';
 import cn from '@/utils/class-names';
+import { useTranslations } from 'next-intl';
 const TableFilter = dynamic(
   () => import('@/components/controlled-table/table-filter'),
   { ssr: false }
@@ -44,13 +45,15 @@ export default function ControlledTable({
   mediumScreen,
   ...tableProps
 }: ControlledTableProps) {
+  const t = useTranslations('dashboard');
+
   if (isLoading) {
     return (
       <div className="flex h-full min-h-[400px] flex-col items-center justify-center">
         <Spinner size="xl" />
         {showLoadingText ? (
           <Title as="h6" className="me-2 mt-4 font-medium text-gray-500">
-            Lädt...
+            {t('loading.loadingData')}
           </Title>
         ) : null}
       </div>

@@ -3,6 +3,7 @@ import { truncateTextAbruptly } from '@/utils/trucate-text';
 import { Avatar, Select, SelectItem } from '@heroui/react';
 import { Key } from '@react-types/shared';
 import React from 'react';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface UserSelectorComponentProps {
   onChange: (value: string | string[] | undefined) => void;
@@ -31,6 +32,7 @@ interface UserSelectorComponentProps {
   isReadonly?: boolean;
 }
 const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
+  const { t } = useCommonTranslation();
   const [isOpen, setIsOpen] = React.useState(false);
   const selectedKeys: Key[] = React.useMemo(() => {
     // If no options or no defaultSelectedKey, return empty array
@@ -120,8 +122,8 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
         )}`,
       }}
       items={props.options}
-      aria-label={props.label ?? props.placeholder ?? 'auswählen'}
-      placeholder={props.placeholder || 'auswählen'}
+      aria-label={props.label ?? props.placeholder ?? t('select')}
+      placeholder={props.placeholder || t('select')}
       listboxProps={{
         itemClasses: {
           base: [

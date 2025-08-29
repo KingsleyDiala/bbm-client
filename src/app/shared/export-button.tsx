@@ -6,6 +6,7 @@ import cn from '@/utils/class-names';
 import { exportToCSV } from '@/utils/export-to-csv';
 import { useModal } from './modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { useTranslations } from 'next-intl';
 
 type ExportButtonProps = {
   data: unknown[];
@@ -35,15 +36,16 @@ export default function ExportButton({
   color = 'DEFAULT',
 }: ExportButtonProps) {
   const { openModal, closeModal } = useModal();
+  const t = useTranslations('dashboard');
 
   const openConfirmation = () => {
     openModal({
       view: (
         <AlertComponent
-          title="Daten exportieren"
-          description={`Die ausgewählten Daten (${data.length}) werden in den Standardspeicher des Browsers exportiert. Möchtest du fortfahren?`}
+          title={t('export.title')}
+          description={t('export.description', { count: data.length })}
           actionButton={{
-            label: 'Exportieren',
+            label: t('export.confirmButton'),
             color: 'primary',
             onClick: async () => {
               exportToCSV(data, header, fileName);
@@ -51,7 +53,7 @@ export default function ExportButton({
             },
           }}
           cancelButton={{
-            label: 'Abbrechen',
+            label: t('export.cancelButton'),
             onClick: () => closeModal(),
           }}
         />
@@ -67,7 +69,7 @@ export default function ExportButton({
       className={cn(className)}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
-      Exportieren
+      {t('export.button')}
     </Button>
   );
 }

@@ -178,6 +178,8 @@ type ToggleColumnsTypes<T> = {
   checkedColumns: string[];
   setCheckedColumns: React.Dispatch<React.SetStateAction<string[]>>;
   hideIndex?: number;
+  /** Translation function for toggle columns text */
+  t: (key: string) => string;
 };
 
 export function ToggleColumns<T>({
@@ -185,6 +187,7 @@ export function ToggleColumns<T>({
   checkedColumns,
   setCheckedColumns,
   hideIndex,
+  t,
 }: ToggleColumnsTypes<T>) {
   return (
     <div className="">
@@ -192,7 +195,7 @@ export function ToggleColumns<T>({
         content={() => (
           <div className="px-0.5 pt-2 text-left rtl:text-right">
             <Title as="h6" className="mb-1 px-0.5 text-sm font-semibold">
-              Spalten umschalten
+              {t('tableFilter.toggleColumns')}
             </Title>
             <CheckboxGroup
               values={checkedColumns}
@@ -224,7 +227,7 @@ export function ToggleColumns<T>({
         placement="bottom-end"
         className="dark:bg-gray-50 [&>svg]:dark:fill-gray-100"
       >
-        <ActionIcon variant="outline" title={'Spalten umschalten'}>
+        <ActionIcon variant="outline" title={t('tableFilter.toggleColumns')}>
           <PiTextColumns strokeWidth={3} className=" h-6 w-6" />
         </ActionIcon>
       </Popover>

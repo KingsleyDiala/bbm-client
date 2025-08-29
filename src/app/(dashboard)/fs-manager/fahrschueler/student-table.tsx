@@ -18,6 +18,7 @@ import { BsTrash3 } from 'react-icons/bs';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { useQuery } from 'react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useTranslations } from 'next-intl';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -56,6 +57,7 @@ export default function StudentsTable() {
   // Initialize the get values from store
   const store = useStudentStore();
   const students = store.students;
+  const { t } = useCommonTranslation();
 
   const apiRequest = useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
     // Callbacks for success, error, and settled states
@@ -64,10 +66,9 @@ export default function StudentsTable() {
     },
     onError: (error: unknown) => {
       const errorMessage =
-        (error as Error).message ||
-        'Beim Laden der Schüler ist ein Fehler aufgetreten.';
+        (error as Error).message || t('studentEntries.studentLoadError');
       store.setStudentError((error as Error).message);
-      toast.error(`Schüler konnten nicht geladen werden: ${errorMessage}`);
+      toast.error(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`);
     },
     onSettled: () => {
       store.setIsStudentLoading(false);
@@ -79,7 +80,7 @@ export default function StudentsTable() {
       <div className="flex h-[80%] w-full items-center justify-center gap-5">
         <Empty
           image={<EmptyProductBoxIcon />}
-          text="Fehler beim Abrufen von Schülern."
+          text={t('studentEntries.studentFetchError')}
         />
         ;
       </div>
@@ -113,20 +114,6 @@ export interface IFilterState {
   [key: string]: IFilterCriteria;
 }
 
-const filterState: IFilterState = {
-  balance: { type: 'range', value: ['', ''] },
-  registration_date: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
-  isArchived: { type: 'boolean', value: false },
-  branch: { type: 'array', value: [] },
-  class: { type: 'array', value: [] },
-  benefactor: { type: 'array', value: [] },
-  instructor: { type: 'array', value: [] },
-  priceList: { type: 'array', value: [] },
-  course: { type: 'array', value: [] },
-  paymentMethod: { type: 'array', value: [] },
-};
-
 interface IStudentList {
   students: TStudent[];
   isLoading: boolean;
@@ -135,6 +122,28 @@ interface IStudentList {
 const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
   const { t } = useCommonTranslation();
+  const tDashboard = useTranslations('dashboard');
+
+  // Dynamic filter state with raw API values (not translated)
+  const getFilterState = React.useCallback(
+    (): IFilterState => ({
+      balance: { type: 'range', value: ['', ''] },
+      registration_date: { type: 'date', value: [null, null] },
+      status: {
+        type: 'array',
+        value: ['Aktiv', 'Entwurf', 'Inaktiv'],
+      },
+      isArchived: { type: 'boolean', value: false },
+      branch: { type: 'array', value: [] },
+      class: { type: 'array', value: [] },
+      benefactor: { type: 'array', value: [] },
+      instructor: { type: 'array', value: [] },
+      priceList: { type: 'array', value: [] },
+      course: { type: 'array', value: [] },
+      paymentMethod: { type: 'array', value: [] },
+    }),
+    []
+  );
 
   const [pageSize, setPageSize] = useState<number>(15);
 
@@ -313,7 +322,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(students, pageSize, applyFilters, filterState);
+  } = useTable(students, pageSize, applyFilters, getFilterState());
 
   // Handle selected students (Export function)
   React.useEffect(() => {
@@ -329,37 +338,43 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     },
   });
 
-  const onArchiveItem = useCallback(async (id: string) => {
-    try {
-      const response = await studentApi.update(id, {
-        archived_at: new Date().toISOString(),
-        status: 'Archiviert',
-      });
-      store.updateStudent(response.data);
-      // Filter out the archived student from the list
-      tableData.filter((student) => student.id !== id);
-      toast.success(t('toast.success.archived'));
-      closeModal();
-    } catch (error) {
-      toast.error(t('toast.errors.archiveError'));
-    }
-  }, []);
+  const onArchiveItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await studentApi.update(id, {
+          archived_at: new Date().toISOString(),
+          status: 'Archived',
+        });
+        store.updateStudent(response.data);
+        // Filter out the archived student from the list
+        tableData.filter((student) => student.id !== id);
+        toast.success(t('toast.success.archived'));
+        closeModal();
+      } catch (error) {
+        toast.error(t('toast.errors.archiveError'));
+      }
+    },
+    [tableData, store, closeModal, t]
+  );
 
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      const response = await studentApi.update(id, {
-        archived_at: null,
-        status: 'Aktiv',
-      });
-      store.updateStudent(response.data);
-      // Remove the student from the list
-      tableData.filter((student) => student.id !== id);
-      toast.success(t('toast.success.restored'));
-      closeModal();
-    } catch (error) {
-      toast.error(t('toast.errors.restoreError'));
-    }
-  }, []);
+  const onRestoreItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await studentApi.update(id, {
+          archived_at: null,
+          status: 'Active',
+        });
+        store.updateStudent(response.data);
+        // Remove the student from the list
+        tableData.filter((student) => student.id !== id);
+        toast.success(t('toast.success.restored'));
+        closeModal();
+      } catch (error) {
+        toast.error(t('toast.errors.restoreError'));
+      }
+    },
+    [tableData, store, closeModal, t]
+  );
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
@@ -383,16 +398,23 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const handleConfirmArchive = useCallback(
     (id: string) => {
       if (id) {
+        const safeId = id || 'unknown';
+        const description =
+          safeId && safeId !== 'unknown'
+            ? t('dialogs.confirmations.archiveWithId', { id: safeId })
+            : t('dialogs.confirmations.archive');
+
         openModal(
           <ActionConfirmationBody
             heading={t('dialogs.titles.archive')}
-            description={t('dialogs.confirmations.archiveWithId', { id })}
+            description={description}
             icon={<IoArchiveOutline size={'70px'} className="text-info mt-3" />}
           />,
           {
             size: 'lg',
             backdrop: 'opaque',
             isDismissible: true,
+            noPadding: true,
             isOpen: true,
             header: <></>,
             footer: (
@@ -413,16 +435,23 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const handleConfirmRestore = useCallback(
     (id: string) => {
       if (id) {
+        const safeId = id || 'unknown';
+        const description =
+          safeId && safeId !== 'unknown'
+            ? t('dialogs.confirmations.restoreWithId', { id: safeId })
+            : t('dialogs.confirmations.restore');
+
         openModal(
           <ActionConfirmationBody
             heading={t('dialogs.titles.restore')}
-            description={t('dialogs.confirmations.restoreWithId', { id })}
+            description={description}
             icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
             className="bg-warning-50 bg-opacity-50 p-5"
           />,
           {
             size: 'lg',
             backdrop: 'opaque',
+            noPadding: true,
             isDismissible: true,
             isOpen: true,
             header: <></>,
@@ -445,12 +474,16 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const handleConfirmDelete = useCallback(
     (id: string) => {
       if (id) {
+        const safeId = id || 'unknown';
+        const description =
+          safeId && safeId !== 'unknown'
+            ? t('dialogs.confirmations.deletePermanentWithId', { id: safeId })
+            : t('dialogs.confirmations.deletePermanent');
+
         openModal(
           <ActionConfirmationBody
             heading={t('dialogs.titles.delete')}
-            description={t('dialogs.confirmations.deletePermanentWithId', {
-              id,
-            })}
+            description={description}
             className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
             icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
           />,
@@ -458,6 +491,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             size: 'lg',
             backdrop: 'opaque',
             isDismissible: true,
+            noPadding: true,
             isOpen: true,
             header: <></>,
             footer: (
@@ -528,6 +562,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         onViewStudent,
         onUpdateStudent,
         onNewEntry,
+        t: tDashboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -594,8 +629,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         tableFooter={
           <TableFooter checkedItems={selectedRowKeys}>
             {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Erneut senden {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Rechnungen' : 'Rechnung'}{' '}
+              {t('buttons.resend')} {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? t('documents.invoices') : t('documents.invoice')}{' '}
             </Button> */}
           </TableFooter>
         }

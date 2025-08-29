@@ -13,7 +13,48 @@
   "filter": "Filter",
   "clear": "Clear",
   "submit": "Submit",
-  "back": "Back",
+  "studentEntries": {
+    "title": "Create New Entry",
+    "description": "Create a new entry for the selected student.",
+    "selectEntry": "Select the entry to update.",
+    "exam": "Exam",
+    "payment": "Payment",
+    "driveAppointment": "Driving Appointment",
+    "theoryClass": "Theory Class",
+    "bookDriveAppointment": "Book Driving Appointment",
+    "driveBookingDescription": "Only available appointments can be booked. Unavailable days are crossed out.",
+    "successfullyBooked": "Successfully booked",
+    "bookExam": "Book Exam Appointment",
+    "examBookingDescription": "Only available exam appointments can be booked. Unavailable days are crossed out.",
+    "bookingError": "Error booking appointment. Please try again.",
+    "pendingExamTitle": "Pending Exam",
+    "pendingExamDescription": "This student has one or more exams to complete. Please note that the exams must be completed before proceeding.",
+    "creditProcessedSuccessfully": "Credit was processed successfully",
+    "accountCreditedSuccessfully": "Account was credited successfully",
+    "topUpCredit": "Top Up Credit",
+    "creditDescription": "Add credit to the student's account. Available balance will be updated accordingly.",
+    "book": "Book",
+    "loading": "Loading...",
+    "errorLoadingCourse": "Error loading course",
+    "selectCourse": "Select course",
+    "assignedCoursesOnly": "Only assigned courses are displayed",
+    "appointmentConflict": "There is an appointment conflict. Please choose another time.",
+    "appointmentConflictTitle": "Appointment Overlap/Conflict",
+    "invalidRequestTitle": "Invalid Request",
+    "invalidRequestMessage": "Something went wrong. Please check your inputs and try again.",
+    "statusActive": "Active",
+    "statusDraft": "Draft",
+    "statusInactive": "Inactive",
+    "statusArchived": "Archived",
+    "startTimeMustBeFuture": "Start time must be in the future",
+    "bookingErrorGeneral": "Booking error occurred. Please try again.",
+    "appointmentConflictMessage": "There is an appointment conflict at the selected time",
+    "dataSaveError": "Error saving data. Please try again.",
+    "editCredit": "Edit Credit",
+    "studentLoadError": "Error loading student data",
+    "studentLoadFailure": "Failed to load student",
+    "studentFetchError": "Error fetching student information"
+  },
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
@@ -53,7 +94,31 @@
   "items": "Items",
   "total": "Total",
 
+  "actions": {
+    "close": "Close",
+    "showResults": "Show Results",
+    "reset": "Reset"
+  },
+
+  "tableFilter": {
+    "title": "Table Filter",
+    "filters": "Filters",
+    "toggleColumns": "Toggle Columns"
+  },
+
+  "pagination": {
+    "of": "of",
+    "pages": "pages",
+    "rowsPerPage": "Rows per page:"
+  },
+
   "forms": {
+    "options": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
     "labels": {
       "firstName": "First Name",
       "lastName": "Last Name",
@@ -114,6 +179,8 @@
       "balance": "Balance",
       "payment": "Payment",
       "paymentMethod": "Payment Method",
+      "priceList": "Price List",
+      "benefactor": "Benefactor",
       "creditLimit": "Credit Limit",
       "seats": "Seats",
       "maxParticipants": "Max. Participants",
@@ -186,7 +253,14 @@
       "expirationDate": "Expiration Date",
       "examCenter": "Exam Center",
       "additionalInfo1": "Info 1",
-      "additionalInfo2": "Info 2"
+      "additionalInfo2": "Info 2",
+      "appointments": "Appointments",
+      "payments": "Payments",
+      "exams": "Exams",
+      "accountBalance": "Account Balance",
+      "toPay": "To Pay",
+      "paid": "Paid",
+      "balanceAmount": "Balance"
     },
     "placeholders": {
       "enterFirstName": "Enter first name",
@@ -224,6 +298,8 @@
       "selectGender": "Select gender",
       "selectCountry": "Select country",
       "selectPaymentMethod": "Select payment method",
+      "selectPriceList": "Select price list",
+      "selectBenefactor": "Select benefactor",
       "selectTransmission": "Select transmission",
       "selectCategory": "Select category",
       "selectType": "Select type",
@@ -241,6 +317,7 @@
       "searchInstructor": "Search instructor...",
       "searchVehicle": "Search vehicle...",
       "searchCourse": "Search course...",
+      "searchGeneral": "Search for something...",
       "chooseFile": "Choose file",
       "dropFile": "Drop file here",
       "dragDropFiles": "Drop files here or click to select",
@@ -263,6 +340,46 @@
       "preferences": "Preferences",
       "media": "Media"
     },
+    "descriptions": {
+      "personalInfo": "Add the required personal information here",
+      "media": "Upload a student photo here",
+      "trainingInfo": "Add the required training information here"
+    },
+    "avatars": {
+      "selectAvatars": "Select Avatars"
+    },
+    "studentEntries": {
+      "title": "Create New Entry",
+      "description": "Create a new entry for the selected student.",
+      "selectEntry": "Select the entry to update.",
+      "exam": "Exam",
+      "payment": "Payment",
+      "driveAppointment": "Driving Appointment",
+      "theoryClass": "Theory Class",
+      "bookDriveAppointment": "Book Driving Appointment",
+      "driveBookingDescription": "Only available appointments can be booked. Unavailable days are crossed out.",
+      "successfullyBooked": "Successfully booked",
+      "appointmentConflict": "There is an appointment conflict. Please select a different time slot.",
+      "appointmentConflictTitle": "Appointment Conflict",
+      "invalidRequestTitle": "Invalid Request",
+      "invalidRequestMessage": "Something went wrong. Please check your inputs and try again.",
+      "startTimeMustBeFuture": "Start time must be in the future.",
+      "bookingErrorGeneral": "Problem with appointment booking. Please try again.",
+      "dataSaveError": "Error saving data.",
+      "editCredit": "Edit Credit",
+      "topUpCredit": "Top Up Credit",
+      "creditDescription": "Add credit to pay for future driving lessons or exams. The amount will be credited to the student's account and can be used for bookings.",
+      "book": "Book",
+      "examBookingDescription": "Only available appointments can be booked. Unavailable appointments are crossed out.",
+      "appointmentConflictMessage": "Conflict during appointment booking",
+      "studentLoadError": "An error occurred while loading students.",
+      "studentLoadFailure": "Students could not be loaded",
+      "studentFetchError": "Error retrieving students.",
+      "statusActive": "Active",
+      "statusDraft": "Draft",
+      "statusInactive": "Inactive",
+      "statusArchived": "Archived"
+    },
     "buttons": {
       "save": "Save",
       "saveAndContinue": "Save and Continue",
@@ -281,7 +398,8 @@
       "choose": "Choose",
       "browse": "Browse",
       "preview": "Preview",
-      "apply": "Apply"
+      "apply": "Apply",
+      "book": "Book"
     },
     "validation": {
       "required": "This field is required",
@@ -458,7 +576,11 @@
   "personalInformation": "Personal Information",
   "security": "Security",
   "preferences": "Preferences",
-  "signOut": "Sign Out",
+  "signOut": "Sign out",
+  "signingOutTitle": "Signing out",
+  "signingOut": "You are being signed out.",
+  "pleaseWait": "Please wait a moment.",
+  "signOutError": "Oops, something went wrong during sign out. You will still be signed out.",
   "userLoadError": "Error loading user data",
   "all": "All",
   "unread": "Unread",
@@ -480,7 +602,8 @@
       "close": "Close",
       "back": "Back",
       "next": "Next",
-      "book": "Book"
+      "book": "Book",
+      "continue": "Continue"
     },
     "titles": {
       "delete": "Delete Item",
@@ -490,26 +613,37 @@
       "warning": "Warning",
       "error": "Error",
       "success": "Success",
-      "info": "Information"
+      "info": "Information",
+      "deleteTitle": "Are you absolutely sure?",
+      "deletePayment": "Delete Payment Entry"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
-      "deleteWithId": "Are you sure you want to delete the item with ID {{id}}?",
+      "deleteWithId": "Are you sure you want to delete the item with ID {id}?",
       "deletePermanent": "This action cannot be undone. The item will be permanently deleted.",
-      "deletePermanentWithId": "This action cannot be undone. The item with ID {{id}} will be permanently deleted.",
+      "deletePermanentWithId": "This action cannot be undone. The item with ID {id} will be permanently deleted.",
       "archive": "Are you sure you want to archive this item?",
-      "archiveWithId": "The item with ID {{id}} will be archived. Are you sure you want to continue?",
+      "archiveWithId": "The item with ID {id} will be archived. Are you sure you want to continue?",
       "restore": "Are you sure you want to restore this item?",
-      "restoreWithId": "The item with ID {{id}} will be restored. Are you sure you want to continue?",
+      "restoreWithId": "The item with ID {id} will be restored. Are you sure you want to continue?",
       "continueAction": "Are you sure you want to continue with this action?",
       "proceedWithCaution": "Please proceed with caution.",
-      "actionCannotBeUndone": "This action cannot be undone."
+      "actionCannotBeUndone": "This action cannot be undone.",
+      "deleteTitle": "Are you absolutely sure?",
+      "deletePaymentDescription": "This payment entry will be permanently deleted and cannot be undone. Do you want to continue with the process?"
     },
     "errors": {
       "deleteError": "Error deleting item",
       "archiveError": "Error archiving item",
       "restoreError": "Error restoring item",
-      "generalError": "An error occurred while processing your request"
+      "generalError": "An error occurred while processing your request",
+      "loadingBranches": "Error loading branches",
+      "loadingClasses": "Error loading classes",
+      "loadingBenefactors": "Error loading benefactors",
+      "loadingInstructors": "Error loading instructors",
+      "loadingPriceLists": "Error loading price lists",
+      "loadingCourses": "Error loading courses",
+      "loadingPaymentMethods": "Error loading payment methods"
     }
   },
 
@@ -654,6 +788,70 @@
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected"
+    },
+    "appointments": {
+      "start": "Start",
+      "end": "End",
+      "appointmentType": "Type",
+      "hours": "Hours",
+      "price": "Price",
+      "instructor": "Instructor",
+      "class": "Class",
+      "status": "Status",
+      "actions": "Actions",
+      "statusPending": "Pending",
+      "statusCompleted": "Completed",
+      "statusCancelled": "Cancelled",
+      "notRequired": "Not required",
+      "trainingClasses": "Training Classes",
+      "notAssignedYet": "Not assigned yet",
+      "unknown": "Unknown",
+      "viewDetails": "View Details",
+      "copyId": "Copy ID",
+      "idCopied": "ID copied to clipboard"
+    },
+    "exams": {
+      "date": "Date",
+      "exam": "Exam",
+      "start": "Start",
+      "end": "End",
+      "class": "Class",
+      "status": "Status",
+      "statusPending": "Pending",
+      "statusPassed": "Passed",
+      "statusFailed": "Failed"
+    },
+    "training": {
+      "title": "Training",
+      "ride": "Ride",
+      "mandatory": "Mandatory",
+      "completed": "Completed",
+      "status": "Status",
+      "progress": "Progress",
+      "incomplete": "Incomplete",
+      "complete": "Complete",
+      "cancelled": "Cancelled"
+    },
+    "payment": {
+      "subject": "Subject",
+      "date": "Date",
+      "amount": "Amount",
+      "paymentType": "Payment Type",
+      "actions": "Actions",
+      "topUp": "Top Up",
+      "adjustment": "Adjustment",
+      "deduction": "Deduction",
+      "deleted": "Payment deleted successfully",
+      "deleteError": "Error deleting payment",
+      "edit": "Edit",
+      "editDescription": "Edit this payment record",
+      "invoice": "Invoice",
+      "invoiceDescription": "Generate invoice for this payment",
+      "copyId": "Copy ID",
+      "copyIdDescription": "Copy payment ID to clipboard",
+      "dangerZone": "Danger Zone",
+      "delete": "Delete",
+      "deleteDescription": "Permanently delete this payment record"
     }
   }
 }

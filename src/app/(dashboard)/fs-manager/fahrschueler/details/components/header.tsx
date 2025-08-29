@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TStudent } from 'store/fs-manager/types';
 import { Button } from 'rizzui';
 import { GrUpdate } from 'react-icons/gr';
+import { useTranslations } from 'next-intl';
 
 const StudentDetailHeader = (props: {
   student?: TStudent;
@@ -16,6 +17,7 @@ const StudentDetailHeader = (props: {
   const param = useParams();
   const store = useStudentStore();
   const [id, setId] = useState('');
+  const t = useTranslations('dashboard');
 
   useEffect(() => {
     // Check that id is not undefined
@@ -43,7 +45,7 @@ const StudentDetailHeader = (props: {
           <Button
             onClick={props.refresh}
             isLoading={props.isLoading}
-            title="Aktualisieren"
+            title={t('actions.refresh')}
             variant="flat"
           >
             <GrUpdate size={15} />
@@ -72,7 +74,7 @@ const StudentDetailHeader = (props: {
             <Button
               onClick={props.refresh}
               isLoading={props.isLoading}
-              title="Aktualisieren"
+              title={t('actions.refresh')}
               variant="flat"
             >
               <GrUpdate size={15} />

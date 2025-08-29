@@ -15,6 +15,7 @@ import { cleanArray } from '@/utils/clean-array';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
 import { Checkbox } from 'rizzui';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type ReturnType = 'string' | 'array' | 'number' | 'arrayOfNumbers';
 
@@ -84,7 +85,7 @@ export default function Select({
   errorMessage,
   onChange,
   onBlur,
-  placeholder = 'auswählen',
+  placeholder,
   variant = 'bordered',
   labelPlacement = 'outside',
   className,
@@ -99,12 +100,17 @@ export default function Select({
   value,
   label,
   name,
-  emptyMessage = 'Nichts gefunden.',
+  emptyMessage,
   isReadOnly = false,
   userSelect = false,
   ...props
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useCommonTranslation();
+
+  // Set default values using translations
+  const finalPlaceholder = placeholder || t('select');
+  const finalEmptyMessage = emptyMessage || t('emptyStates.noItemsFound');
 
   // Memoize sorted options
   const sortedOptions = useMemo(() => {
@@ -238,7 +244,7 @@ export default function Select({
     <NextUiSelect
       {...props}
       label={label}
-      aria-label={name || label || placeholder}
+      aria-label={name || label || finalPlaceholder}
       scrollShadowProps={{ isEnabled: scrollShadow }}
       selectorIcon={<HiOutlineSelector />}
       className={cn(className)}
@@ -261,7 +267,7 @@ export default function Select({
       onBlur={handleBlur} // Custom blur handler
       onOpenChange={setIsOpen} // Track dropdown state
       defaultSelectedKeys={defaultSelectedKeys?.map(String)}
-      placeholder={placeholder}
+      placeholder={finalPlaceholder}
       errorMessage={errorMessage}
       isInvalid={!!errorMessage}
       variant={variant}
@@ -280,7 +286,7 @@ export default function Select({
             'h-16'
           )}
         >
-          {emptyMessage}
+          {finalEmptyMessage}
         </SelectItem>
       ) : withSection && groupedOptions ? (
         groupedOptions.map(([category, opts]) => (

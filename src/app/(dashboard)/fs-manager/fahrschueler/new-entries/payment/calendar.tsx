@@ -6,7 +6,8 @@ import { I18nProvider } from '@react-aria/i18n';
 import { useLocale } from '@react-aria/i18n';
 import { IInstructorAvailableDays } from '@/data/api/fs-manager/instructor-api';
 import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
+import { useFormsTranslation } from '@/hooks/use-translation';
 
 interface DriveBookingCalendarProps {
   availableDays: IInstructorAvailableDays[];
@@ -17,22 +18,34 @@ interface DriveBookingCalendarProps {
 }
 
 const DriveBookingCalendar: React.FC<DriveBookingCalendarProps> = (props) => {
+  const { t, locale } = useFormsTranslation();
   const [value, setValue] = React.useState<any | null>(
     props.value ? fromDate(props.value, getLocalTimeZone()) : null
   );
-  const { locale } = useLocale();
+  const { locale: ariaLocale } = useLocale();
 
-  const german = new Intl.Locale('de', {
-    region: 'DE',
-    hourCycle: 'h23',
-    calendar: 'gregory',
-  });
+  // Create dynamic locale objects based on current locale
+  const currentIntlLocale = React.useMemo(() => {
+    return new Intl.Locale(locale === 'de' ? 'de' : 'en', {
+      region: locale === 'de' ? 'DE' : 'US',
+      hourCycle: 'h23',
+      calendar: 'gregory',
+    });
+  }, [locale]);
+
+  const currentDateFnsLocale = React.useMemo(() => {
+    return locale === 'de' ? de : enUS;
+  }, [locale]);
+
+  const calendarLang = React.useMemo(() => {
+    return locale === 'de' ? 'de-DE' : 'en-US';
+  }, [locale]);
 
   const isDateUnavailable = React.useCallback(
     (date: DateValue) => {
       if (props.availableDays.length) {
         const slotDay = format(date.toDate(getLocalTimeZone()), 'EEEE', {
-          locale: de,
+          locale: currentDateFnsLocale,
         });
 
         return props.availableDays.some(
@@ -40,9 +53,9 @@ const DriveBookingCalendar: React.FC<DriveBookingCalendarProps> = (props) => {
             slot.day.toString().toLowerCase() ===
               slotDay.toString().toLowerCase() && !slot.is_available
         );
-      } else return isWeekend(date as any, locale); // Defaults to standard if no days available
+      } else return isWeekend(date as any, ariaLocale); // Defaults to standard if no days available
     },
-    [props.availableDays]
+    [props.availableDays, currentDateFnsLocale, ariaLocale]
   );
 
   React.useEffect(() => {
@@ -68,16 +81,18 @@ const DriveBookingCalendar: React.FC<DriveBookingCalendarProps> = (props) => {
   }, [value]);
 
   return (
-    <I18nProvider locale={german.toString()}>
+    <I18nProvider locale={currentIntlLocale.toString()}>
       <Calendar
-        lang="de-DE"
+        lang={calendarLang}
         aria-label="Date"
         isDateUnavailable={isDateUnavailable}
         showMonthAndYearPickers
         value={value}
         weekdayStyle="short"
         onChange={setValue}
-        errorMessage={props.errorMessage ?? 'Ausgewählter Termin unverfügbar'}
+        errorMessage={
+          props.errorMessage ?? t('validation.selectedDateUnavailable')
+        }
         classNames={{
           base: cn(
             'relative w-[calc(100%)] block overflow-y-hidden dark:bg-gray-100 rounded-sm !max-w-[calc(100%)] bg-transparent h-[calc(100%)] m-0 shadow-none'

@@ -14,19 +14,6 @@ import { TStudent } from 'store/fs-manager/types';
 import SelectDropdown from '@/components/ui/select-dropdown';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
-// Dynamically import heavy table component for performance
-const LessonTable = dynamic(
-  () => import('@/app/shared/kursplanner/lesson-list/table'),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex min-h-[200px] w-full items-center justify-center">
-        Lädt...
-      </div>
-    ),
-  }
-);
-
 interface AddToTheoryClassViewProps {
   student?: TStudent;
   closeModal?: VoidFunction;
@@ -42,10 +29,23 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
       .sort((a, b) => a.name.localeCompare(b.name))[0]
   );
 
+  // Dynamically import heavy table component for performance
+  const LessonTable = dynamic(
+    () => import('@/app/shared/kursplanner/lesson-list/table'),
+    {
+      ssr: false,
+      loading: () => (
+        <div className="flex min-h-[200px] w-full items-center justify-center">
+          {t('loading')}
+        </div>
+      ),
+    }
+  );
+
   // Fetch course and its lessons
   const CourseQuery = useQuery(selectedCourse?.id ?? '', {
     queryFn: () => courseApi.getOne(selectedCourse?.id ?? ''),
-    onError: () => toast.error('Fehler beim Laden des Kurses'),
+    onError: () => toast.error(t('studentEntries.errorLoadingCourse')),
     enabled: !!selectedCourse?.id,
   });
 
@@ -77,10 +77,12 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
           <SelectDropdown
             options={CourseOption}
             name="courses"
-            placeholder="Kurs auswählen"
+            placeholder={t('studentEntries.selectCourse')}
             value={selectedCourse?.id}
             className="max-w-[400px]"
-            description={`Nur der ${props.student?.first_name} ${props.student?.middle_name} ${props.student?.last_name} zugewiesene Kurse werden angezeigt`}
+            description={t('studentEntries.assignedCoursesOnly', {
+              studentName: `${props.student?.first_name} ${props.student?.middle_name} ${props.student?.last_name}`,
+            })}
             returnType="string"
             onChange={(v) => {
               const course = props.student

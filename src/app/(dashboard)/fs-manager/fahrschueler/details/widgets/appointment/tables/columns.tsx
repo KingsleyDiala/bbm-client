@@ -18,19 +18,20 @@ import {
 } from 'store/fs-manager/types';
 import { getAppointmentStatusChip } from '@/app/(dashboard)/fs-manager/kalender/components/get-appointment-status-chip';
 import Select from '@/components/ui/select-dropdown';
+import { TableTranslationFn } from '@/hooks/use-translation';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 import { truncateText } from '@/utils/trucate-text';
 import { IoCopyOutline } from 'react-icons/io5';
 
-function getStatusBadge(status: string) {
+function getStatusBadge(status: string, t: (key: string) => string) {
   switch (status.toLowerCase()) {
     case 'ausstehend':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">
-            {status.toUpperCase()}
+            {t('table.appointments.statusPending').toUpperCase()}
           </Text>
         </div>
       );
@@ -39,7 +40,7 @@ function getStatusBadge(status: string) {
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">
-            {status.toUpperCase()}
+            {t('table.appointments.statusCompleted').toUpperCase()}
           </Text>
         </div>
       );
@@ -48,7 +49,7 @@ function getStatusBadge(status: string) {
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
           <Text className="ms-2 font-medium text-red-dark">
-            {status.toUpperCase()}
+            {t('table.appointments.statusCancelled').toUpperCase()}
           </Text>
         </div>
       );
@@ -71,6 +72,7 @@ type ColumnsProps = {
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
   onViewDetails: (value: TTrainingAppointment) => void;
   onCopyID: (id: string) => void;
+  t: TableTranslationFn;
 };
 
 export const getColumns = ({
@@ -78,11 +80,12 @@ export const getColumns = ({
   onHeaderCellClick,
   onViewDetails,
   onCopyID,
+  t,
 }: ColumnsProps) => [
   {
     title: (
       <HeaderCell
-        title="Begin"
+        title={t('table.appointments.start')}
         sortable
         ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
       />
@@ -98,7 +101,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Ende"
+        title={t('table.appointments.end')}
         sortable
         ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'end'}
       />
@@ -115,7 +118,7 @@ export const getColumns = ({
     title: (
       <HeaderCell
         sortable
-        title="Terminart"
+        title={t('table.appointments.appointmentType')}
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'type'
         }
@@ -136,7 +139,7 @@ export const getColumns = ({
     title: (
       <HeaderCell
         sortable
-        title="Stunden"
+        title={t('table.appointments.hours')}
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'units'
         }
@@ -154,7 +157,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Preis"
+        title={t('table.appointments.price')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'price'
@@ -174,20 +177,20 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Fahrlehrer" />,
+    title: <HeaderCell title={t('table.appointments.instructor')} />,
     dataIndex: 'instructor',
     key: 'instructor',
     width: 200,
     render: (_: string, row: TTrainingAppointment) => {
       return (
         <Text className="font-medium text-gray-700">{`${
-          row.instructor?.first_name ?? 'Nicht erforderlich'
+          row.instructor?.first_name ?? t('table.appointments.notRequired')
         } ${row.instructor?.last_name ?? ''}`}</Text>
       );
     },
   },
   {
-    title: <HeaderCell title="Klasse" />,
+    title: <HeaderCell title={t('table.appointments.class')} />,
     dataIndex: 'payments',
     key: 'payments',
     width: 170,
@@ -202,15 +205,17 @@ export const getColumns = ({
         return (
           <Select
             options={options}
-            name="Ausb. Klassen"
+            name={t('table.appointments.trainingClasses')}
             onChange={() => null}
             value={options[0]?.value}
-            aria-label="Ausb. Klassen"
+            aria-label={t('table.appointments.trainingClasses')}
             className={`dark:opacity-80 ${
               row.archived_at && 'opacity-40'
             } w-[120px]`}
             placeholder={
-              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+              !options.length
+                ? t('table.appointments.notAssignedYet')
+                : options[0].label
             }
             isReadOnly
           />
@@ -218,23 +223,23 @@ export const getColumns = ({
       } else if (row.classNames) {
         return (
           <Text className="font-medium text-gray-700">
-            Klasse {row.classNames}
+            {t('table.appointments.class')} {row.classNames}
           </Text>
         );
       } else {
         return (
           <Text className="font-medium text-gray-700">
-            Klasse{' '}
+            {t('table.appointments.class')}{' '}
             {typeof row.class === 'string'
               ? row.class
-              : row.class?.name || 'unbekannt'}
+              : row.class?.name || t('table.appointments.unknown')}
           </Text>
         );
       }
     },
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t('table.appointments.status')} />,
     dataIndex: 'status',
     key: 'status',
     width: 130,
@@ -243,7 +248,12 @@ export const getColumns = ({
   },
   {
     // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
-    title: <HeaderCell title="Actions" className="opacity-0" />,
+    title: (
+      <HeaderCell
+        title={t('table.appointments.actions')}
+        className="opacity-0"
+      />
+    ),
     dataIndex: 'action',
     key: 'action',
     width: 130,
@@ -251,7 +261,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Details ansehen'}
+          content={() => t('table.appointments.viewDetails')}
           placement="top"
           color="invert"
         >
@@ -260,7 +270,7 @@ export const getColumns = ({
             tag="span"
             size="sm"
             variant="outline"
-            aria-label={'View details'}
+            aria-label={t('table.appointments.viewDetails')}
             className="cursor-pointer hover:text-gray-700"
           >
             <EyeIcon className="h-4 w-4" />
@@ -269,7 +279,7 @@ export const getColumns = ({
         {/* COPY APPOINTMENT ID */}
         <Tooltip
           size="sm"
-          content={() => 'ID kopieren'}
+          content={() => t('table.appointments.copyId')}
           placement="top"
           color="invert"
         >
@@ -278,7 +288,7 @@ export const getColumns = ({
             tag="span"
             size="sm"
             variant="outline"
-            aria-label={'Copy ID'}
+            aria-label={t('table.appointments.copyId')}
             className="cursor-pointer hover:text-gray-700"
           >
             <IoCopyOutline className="h-4 w-4" />
@@ -388,7 +398,7 @@ export const getWidgetColumns = ({
     dataIndex: 'status',
     key: 'status',
     width: 100,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => getStatusBadge(value, (key: string) => key),
   },
   {
     // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.

@@ -6,7 +6,7 @@ import HeliumLayout from '@/layouts/helium/helium-layout';
 import BerylLiumLayout from '@/layouts/beryllium/beryllium-layout';
 import LithiumLayout from '@/layouts/lithium/lithium-layout';
 import { useIsMounted } from '@/hooks/use-is-mounted';
-import { useSession } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { routes } from '@/config/routes';
@@ -26,8 +26,10 @@ export default function DefaultLayout({
   useEffect(() => {
     if (isMounted && status === 'unauthenticated') {
       router.replace(routes.auth.signIn);
+    } else if (isMounted && session?.error === 'RefreshTokenError') {
+      signOut({ callbackUrl: '/auth/sign-in' });
     }
-  }, [isMounted, status, router]);
+  }, [isMounted, status, router, session?.error]);
 
   // Show loading state while checking authentication or not mounted
   if (!isMounted || status === 'loading') {

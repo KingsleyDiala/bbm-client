@@ -6,6 +6,7 @@ import { MediaPreview } from '@/components/ui/file-upload/upload-zone';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Empty } from 'rizzui';
+import { useTranslations } from 'next-intl';
 
 interface FeaturedAvatarsProps {
   avatars: TFile[];
@@ -18,6 +19,7 @@ interface FeaturedAvatarsProps {
   buttonTitle?: string;
 }
 const FeaturedAvatars: React.FC<FeaturedAvatarsProps> = (props) => {
+  const t = useTranslations('common');
   const [selected, setSelected] = React.useState<TFile | undefined>(
     props.selectedAvatar
   );
@@ -41,7 +43,7 @@ const FeaturedAvatars: React.FC<FeaturedAvatarsProps> = (props) => {
           onClick={toggle}
           className="text-m flex h-[50px] w-full cursor-pointer items-center justify-between rounded-lg border-1 border-dashed border-gray-300 px-3 text-left font-lexend font-normal text-gray-500 "
         >
-          {props.buttonTitle ?? 'Avatare zum Auswählen'}
+          {props.buttonTitle ?? t('forms.avatars.selectAvatars')}
           <PiCaretDownBold
             className={cn(
               'h-5 w-5 -rotate-90 transform transition-transform duration-300 rtl:rotate-90',
@@ -70,10 +72,7 @@ const FeaturedAvatars: React.FC<FeaturedAvatarsProps> = (props) => {
                     onClick={() => handleOnSelect(image)}
                     className="group relative h-40 w-40 cursor-pointer rounded-md bg-gray-50"
                   >
-                    <MediaPreview
-                      name={image.file_name}
-                      url={image.url}
-                    />
+                    <MediaPreview name={image.file_name} url={image.url} />
                     {image.id === selected?.id && (
                       <button
                         type="button"

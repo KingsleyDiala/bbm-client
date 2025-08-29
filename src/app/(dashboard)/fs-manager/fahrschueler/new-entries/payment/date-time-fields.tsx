@@ -10,6 +10,7 @@ import instructorApi, {
   IInstructorAvailableDays,
 } from '@/data/api/fs-manager/instructor-api';
 import { format } from 'date-fns';
+import { useFormsTranslation } from '@/hooks/use-translation';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
@@ -19,6 +20,7 @@ interface DateTimeFieldsProps {
 }
 
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
+  const { t } = useFormsTranslation();
   const [times, setTimes] = React.useState<string[]>([]);
   const [days, setDays] = React.useState<IInstructorAvailableDays[]>([]);
 
@@ -43,10 +45,10 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
         toast.error(
           error.response?.data.message ??
             error.response?.data.msg ??
-            'Fehler beim Abrufen verfügbarer Zeiten'
+            t('validation.fetchAvailableTimes')
         );
       } else {
-        toast.error('Fehler beim Abrufen verfügbarer Zeiten');
+        toast.error(t('validation.fetchAvailableTimes'));
       }
     }
   }
@@ -56,7 +58,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
       const response = await instructorApi.getAvailableDays(instructor_id);
       setDays(response.data);
     } catch (error) {
-      toast.error('Fehler beim Abrufen verfügbarer Tage.');
+      toast.error(t('validation.fetchAvailableDays'));
     }
   }
 
@@ -96,7 +98,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
         {/* Start time */}
         <div className="flex !w-[300px] shrink-0 flex-col gap-3 md:w-72 md:border-s">
           <h4 className="px-5 text-start text-base font-semibold text-gray-700 md:pt-5">
-            Uhrzeit
+            {t('labels.time')}
           </h4>
           <SimpleBar
             className={`${
