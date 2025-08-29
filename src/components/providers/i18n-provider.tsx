@@ -25,12 +25,14 @@ export default function I18nProvider({
     initialLocale || defaultLanguage
   );
   const [clientMessages, setClientMessages] = useState(messages || {});
+  const [isLoading, setIsLoading] = useState(!messages);
 
   useEffect(() => {
     // If messages are already provided from server, use them
     if (messages) {
       setCurrentLocale(initialLocale || defaultLanguage);
       setClientMessages(messages);
+      setIsLoading(false);
       return;
     }
 
@@ -66,9 +68,11 @@ export default function I18nProvider({
           errors: errors.default,
           pages: pages.default,
         });
+        setIsLoading(false);
       })
       .catch((error) => {
         console.warn('Failed to load translations:', error);
+        setIsLoading(false);
       });
   }, [messages, initialLocale]);
 
@@ -89,7 +93,7 @@ export default function I18nProvider({
       messages={providerProps.messages}
       timeZone={providerProps.timeZone}
     >
-      {children}
+      {isLoading ? <div>{children}</div> : children}
     </NextIntlClientProvider>
   );
 }
