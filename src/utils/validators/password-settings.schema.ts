@@ -6,9 +6,7 @@ export const createPasswordFormSchema = (
 ) =>
   z
     .object({
-      currentPassword: z
-        .string()
-        .min(1, { message: t('validation.required') }),
+      currentPassword: z.string().min(1, { message: t('validation.required') }),
       newPassword: z
         .string()
         .min(1, { message: t('validation.required') })
@@ -22,7 +20,7 @@ export const createPasswordFormSchema = (
       path: ['confirmedPassword'], // Correct path for the confirmedPassword field
     })
     .refine((data) => data.newPassword !== data.currentPassword, {
-      message: t('validation.passwordMismatch'), // Using existing translation key
+      message: t('validation.newPasswordSameAsCurrent'),
       path: ['newPassword'],
     });
 

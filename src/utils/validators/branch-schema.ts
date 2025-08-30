@@ -39,7 +39,11 @@ export const createAddBranchSchema = (
 
 // generate form types from zod validation schema
 export type addBranchInput = z.infer<ReturnType<typeof createAddBranchSchema>>;
-export type addBrachInput = addBranchInput; // Fix typo in existing code
+
+/**
+ * @deprecated Use addBranchInput instead. This type name contains a typo and will be removed in a future version.
+ */
+export type addBrachInput = addBranchInput;
 
 // Backward compatibility export
 export const addBranchSchema = createAddBranchSchema((key: string) => key);

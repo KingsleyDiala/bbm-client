@@ -48,7 +48,9 @@
     "endTimeMustBeAfterStartTime": "Endzeit muss nach der Startzeit liegen",
     "startTimeMustBeBeforeEndTime": "Startzeit muss vor der Endzeit liegen",
     "maxFileSize": "Dateigröße darf {maxSize} nicht überschreiten",
-    "invalidFileType": "Ungültiger Dateityp"
+    "invalidFileType": "Ungültiger Dateityp",
+    "maxParticipantsExceeded": "Anzahl der Studenten überschreitet die maximale Teilnehmerzahl. Overbooking aktivieren oder Studenten entfernen.",
+    "newPasswordSameAsCurrent": "Neues Passwort muss sich vom aktuellen Passwort unterscheiden"
   },
   "error": "Fehler",
   "warning": "Warnung",

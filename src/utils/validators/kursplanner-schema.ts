@@ -48,7 +48,7 @@ export const createAddCourseSchema = (
         !data.max_participants ||
         data.students.length <= data.max_participants,
       {
-        message: t('validation.invalidFormat'),
+        message: t('validation.maxParticipantsExceeded'),
         path: ['students'],
       }
     );

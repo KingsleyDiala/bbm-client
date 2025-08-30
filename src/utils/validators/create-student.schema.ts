@@ -129,7 +129,7 @@ export const createStudentFormSchema = (
     new_image: z
       .instanceof(File)
       .refine((file) => file?.type?.startsWith('image/'), {
-        message: t('validation.invalidFormat'),
+        message: t('validation.invalidFileType'),
       })
       .optional(),
   });
