@@ -15,6 +15,8 @@ import { FaRegFilePdf } from 'react-icons/fa6';
 import { IoTrashOutline } from 'react-icons/io5';
 import { LuPencil } from 'react-icons/lu';
 import { PiCopySimpleLight } from 'react-icons/pi';
+import { Language } from '@/lib/i18n-constants';
+import { TableTranslationFn } from '@/hooks/use-translation';
 
 type Columns = {
   sortConfig?: any;
@@ -24,18 +26,23 @@ type Columns = {
   onCopy: (id: string) => void;
   onEdit: (data: TCreditTransaction) => void;
   onInvoicePdfView: (data: TCreditTransaction) => void;
+  translate: TableTranslationFn;
+  locale: Language;
 };
 
-function getPaymentType(type: CreditTransactionType): string {
+function getPaymentType(
+  type: CreditTransactionType,
+  translate: TableTranslationFn
+): string {
   switch (type) {
     case CreditTransactionType.TOP_UP:
-      return 'AUFLADEN';
+      return translate('table.payment.topUp');
 
     case CreditTransactionType.ADJUSTMENT:
-      return 'ANPASSUNG';
+      return translate('table.payment.adjustment');
 
     case CreditTransactionType.DEDUCTION:
-      return 'ABZUG';
+      return translate('table.payment.deduction');
 
     default:
       return '';
@@ -48,10 +55,12 @@ const formatNumber = (num: number): string =>
 export const getColumns = ({
   sortConfig,
   onHeaderCellClick,
+  translate,
+  locale,
   ...props
 }: Columns) => [
   {
-    title: <HeaderCell title="Betreff" />,
+    title: <HeaderCell title={translate('table.payment.subject')} />,
     dataIndex: 'description',
     key: 'description',
     width: 150,
@@ -62,7 +71,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Datum"
+        title={translate('table.payment.date')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'date'
@@ -80,7 +89,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Betrag"
+        title={translate('table.payment.amount')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
@@ -105,7 +114,7 @@ export const getColumns = ({
     title: (
       <HeaderCell
         sortable
-        title="Zahlungsart"
+        title={translate('table.payment.paymentType')}
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'type'
         }
@@ -117,12 +126,12 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('type'),
     render: (_: string, row: TCreditTransaction) => (
       <Text className="font-medium text-gray-700">
-        {getPaymentType(row.type)}
+        {getPaymentType(row.type, translate)}
       </Text>
     ),
   },
   {
-    title: <HeaderCell title="Aktion" />,
+    title: <HeaderCell title={translate('table.payment.actions')} />,
     dataIndex: 'action',
     key: 'action',
     width: 50,
@@ -132,7 +141,7 @@ export const getColumns = ({
           button={
             <Tooltip
               size="sm"
-              content={() => 'Aktionen'}
+              content={() => translate('table.payment.actions')}
               placement="top"
               color="invert"
             >
@@ -148,25 +157,25 @@ export const getColumns = ({
           }
           section={[
             {
-              title: 'Aktionen',
+              title: translate('table.payment.actions'),
               dropdownItems: [
                 {
-                  title: 'Bearbeiten',
-                  description: 'Zahlungsdetails aktualisieren',
+                  title: translate('table.payment.edit'),
+                  description: translate('table.payment.editDescription'),
                   startContent: <LuPencil size={20} />,
                   color: 'primary',
                   onClick: () => props.onEdit(row),
                 },
                 {
-                  title: 'Rechnung',
-                  description: 'Rechnung für die Zahlung anzeigen',
+                  title: translate('table.payment.invoice'),
+                  description: translate('table.payment.invoiceDescription'),
                   startContent: <FaRegFilePdf size={25} />,
                   color: 'primary',
                   onClick: () => props.onInvoicePdfView(row),
                 },
                 {
-                  title: 'ID kopieren',
-                  description: 'Zahlungs-ID kopieren',
+                  title: translate('table.payment.copyId'),
+                  description: translate('table.payment.copyIdDescription'),
                   startContent: <PiCopySimpleLight size={25} />,
                   onClick: () => props.onCopy(row.id),
                   color: 'primary',
@@ -174,11 +183,11 @@ export const getColumns = ({
               ],
             },
             {
-              title: 'Gefahrenzone',
+              title: translate('table.payment.dangerZone'),
               dropdownItems: [
                 {
-                  title: 'Löschen',
-                  description: 'Diesen Schüler dauerhaft löschen.',
+                  title: translate('table.payment.delete'),
+                  description: translate('table.payment.deleteDescription'),
                   startContent: <IoTrashOutline size={25} />,
                   onClick: () => props.onDeleteItem(row.id, row.student_id),
                   className: 'text-danger',

@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { SubmitHandler } from 'react-hook-form';
+import { SubmitHandler, Controller } from 'react-hook-form';
 import { Password } from '@/components/ui/password';
 import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { useMedia } from '@/hooks/use-media';
 import { Form } from '@/components/ui/form';
 import { routes } from '@/config/routes';
@@ -13,6 +14,7 @@ import { authApiHelper } from '@/data/api/helper/auth';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 import { useAuthTranslation } from '@/hooks/use-translation';
+import cn from '@/utils/class-names';
 
 export default function ResetPasswordForm() {
   const { t } = useAuthTranslation();
@@ -26,7 +28,23 @@ export default function ResetPasswordForm() {
 
   const resetPasswordSchema = z
     .object({
-      password: z.string().min(8, t('pages.resetPassword.passwordMinLength')),
+      password: z
+        .string()
+        .min(8, t('pages.resetPassword.passwordMinLength'))
+        .max(128, 'Passwort darf maximal 128 Zeichen lang sein')
+        .regex(
+          /[A-Z]/,
+          'Passwort muss mindestens einen Großbuchstaben enthalten'
+        )
+        .regex(
+          /[a-z]/,
+          'Passwort muss mindestens einen Kleinbuchstaben enthalten'
+        )
+        .regex(/\d/, 'Passwort muss mindestens eine Zahl enthalten')
+        .regex(
+          /[@$!%*?&]/,
+          'Passwort muss mindestens ein Sonderzeichen enthalten (@$!%*?&)'
+        ),
       confirmPassword: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {
@@ -177,28 +195,94 @@ export default function ResetPasswordForm() {
         fieldErrors={fieldError}
         useFormProps={{
           defaultValues: initialValues,
+          mode: 'all',
         }}
       >
-        {({ register, formState: { errors } }) => (
+        {({ register, formState: { errors }, control, getValues }) => (
           <div className="space-y-5 lg:space-y-6">
-            <div className="mb-6 lg:mb-8">
-              <h2 className="mb-2 text-xl font-semibold text-gray-900 lg:text-2xl">
-                {t('pages.resetPassword.title')}
-              </h2>
-              <p className="text-gray-500">
-                {t('pages.resetPassword.subtitle')}
-              </p>
-            </div>
+            <div className="space-y-3">
+              <Controller
+                control={control}
+                name="password"
+                render={({ field: { onChange, value } }) => (
+                  <Password
+                    label={t('pages.resetPassword.newPassword')}
+                    placeholder={t('pages.resetPassword.newPassword')}
+                    size={isMedium ? 'lg' : 'xl'}
+                    className="[&>label>span]:font-medium"
+                    value={value}
+                    onChange={onChange}
+                    error={errors.password?.message}
+                    autoComplete="new-password"
+                  />
+                )}
+              />
 
-            <Password
-              label={t('pages.resetPassword.newPassword')}
-              placeholder={t('pages.resetPassword.newPassword')}
-              size={isMedium ? 'lg' : 'xl'}
-              className="[&>label>span]:font-medium"
-              {...register('password')}
-              error={errors.password?.message}
-              autoComplete="new-password"
-            />
+              {/* Password Requirements Display */}
+              <div className="rounded-md bg-gray-50 p-3 text-sm">
+                <Text className="mb-2 font-medium text-gray-700">
+                  {t('pages.resetPassword.passwordRequirements.title')}
+                </Text>
+                <ul className="space-y-1 text-gray-600">
+                  <li className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full',
+                        getValues('password')?.length >= 8 &&
+                          getValues('password')?.length <= 128
+                          ? 'bg-green-500'
+                          : 'bg-gray-300'
+                      )}
+                    />
+                    {t('pages.resetPassword.passwordRequirements.minLength')}
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full',
+                        /[A-Z]/.test(getValues('password') || '')
+                          ? 'bg-green-500'
+                          : 'bg-gray-300'
+                      )}
+                    />
+                    {t('pages.resetPassword.passwordRequirements.uppercase')}
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full',
+                        /[a-z]/.test(getValues('password') || '')
+                          ? 'bg-green-500'
+                          : 'bg-gray-300'
+                      )}
+                    />
+                    {t('pages.resetPassword.passwordRequirements.lowercase')}
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full',
+                        /\d/.test(getValues('password') || '')
+                          ? 'bg-green-500'
+                          : 'bg-gray-300'
+                      )}
+                    />
+                    {t('pages.resetPassword.passwordRequirements.number')}
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full',
+                        /[@$!%*?&]/.test(getValues('password') || '')
+                          ? 'bg-green-500'
+                          : 'bg-gray-300'
+                      )}
+                    />
+                    {t('pages.resetPassword.passwordRequirements.specialChar')}
+                  </li>
+                </ul>
+              </div>
+            </div>
 
             <Password
               label={t('pages.resetPassword.confirmNewPassword')}

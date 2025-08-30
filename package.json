@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "generate-icons": "node generate-icons-data.js",
+    "generate:translation-types": "node scripts/generate-translation-types.js",
     "format": "prettier --write .",
     "prepare": "husky install"
   },

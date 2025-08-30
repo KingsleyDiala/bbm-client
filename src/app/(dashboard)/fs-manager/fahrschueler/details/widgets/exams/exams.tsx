@@ -6,9 +6,13 @@ import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TrainingTestAppointmentTypes, TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
+import { useTranslations } from 'next-intl';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const Exams: React.FC<{ student?: TStudent }> = (props) => {
   const student = props.student;
+  const t = useTranslations('dashboard');
+  const { t: commonT } = useCommonTranslation();
   const tests = React.useMemo(() => {
     return student?.appointments?.filter(
       (x) =>
@@ -33,7 +37,7 @@ const Exams: React.FC<{ student?: TStudent }> = (props) => {
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Prüfungen</h2>
+              <h2>{commonT('forms.labels.exams')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -54,7 +58,7 @@ const Exams: React.FC<{ student?: TStudent }> = (props) => {
                   >
                     <ExamsTable
                       variant="classic"
-                      title="Prüfungsliste"
+                      title={t('studentWidgets.exams.listTitle')}
                       data={tests ?? []}
                       // @ts-ignore
                       getColumns={getColumns}

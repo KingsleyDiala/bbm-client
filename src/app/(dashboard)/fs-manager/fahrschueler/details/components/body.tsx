@@ -12,6 +12,7 @@ import Appointment from '../widgets/appointment/appointment';
 import Balance from '../widgets/balance/balance';
 import Payments from '../widgets/payment/index';
 import Exams from '../widgets/exams/exams';
+import { useTranslations } from 'next-intl';
 
 const StudentDetailsBody = (props: {
   student?: TStudent;
@@ -24,6 +25,7 @@ const StudentDetailsBody = (props: {
   const isLoading = store.isStudentLoading;
   const param = useParams();
   const [id, setId] = React.useState('');
+  const t = useTranslations('dashboard');
 
   const student = props.student
     ? props.student
@@ -39,7 +41,7 @@ const StudentDetailsBody = (props: {
   if (isLoading || props.isLoading) {
     return (
       <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
-        <LoadingSpinner label="Daten werden geladen..." />
+        <LoadingSpinner label={t('loading.loadingData')} />
       </div>
     );
   }

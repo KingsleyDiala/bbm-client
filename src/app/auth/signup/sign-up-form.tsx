@@ -2,63 +2,50 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { SubmitHandler } from 'react-hook-form';
+import { SubmitHandler, Controller } from 'react-hook-form';
 import { Password } from '@/components/ui/password';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Select from '@/components/ui/select';
-import { useMedia } from '@/hooks/use-media';
 import { Text } from '@/components/ui/text';
 import { Form } from '@/components/ui/form';
 import { routes } from '@/config/routes';
 import { authApiHelper } from '@/data/api/helper/auth';
 import { EntityType } from '@/utils/api-core';
 import toast from 'react-hot-toast';
-import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-
-// Updated schema for account registration
-const signUpSchema = z
-  .object({
-    first_name: z.string().min(1, 'Vorname ist erforderlich'),
-    last_name: z.string().min(1, 'Nachname ist erforderlich'),
-    email: z.string().email('Ungültige E-Mail-Adresse'),
-    password: z.string().min(8, 'Passwort muss mindestens 8 Zeichen lang sein'),
-    confirmPassword: z.string(),
-    entity_type: z.enum(['USER', 'STUDENT', 'INSTRUCTOR'] as const),
-    isAgreed: z
-      .boolean()
-      .refine((val) => val === true, 'Sie müssen den Bedingungen zustimmen'),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwörter stimmen nicht überein',
-    path: ['confirmPassword'],
-  });
-
-type SignUpSchema = z.infer<typeof signUpSchema>;
-
-const initialValues: SignUpSchema = {
-  first_name: '',
-  last_name: '',
-  email: '',
-  password: '',
-  confirmPassword: '',
-  entity_type: 'USER',
-  isAgreed: false,
-};
-
-const entityTypeOptions = [
-  { name: 'USER', value: 'USER', label: 'Benutzer' },
-  { name: 'STUDENT', value: 'STUDENT', label: 'Schüler' },
-  { name: 'INSTRUCTOR', value: 'INSTRUCTOR', label: 'Fahrlehrer' },
-];
+import { useTranslations } from 'next-intl';
+import { Checkbox } from '@heroui/react';
+import {
+  createSignUpSchema,
+  SignUpSchema,
+} from '@/utils/validators/signup.schema';
 
 export default function SignUpForm() {
-  const isMedium = useMedia('(max-width: 1200px)', false);
+  const t = useTranslations('forms');
+  const authT = useTranslations('auth');
   const [loading, setLoading] = useState(false);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const router = useRouter();
+
+  // Create schema with translations
+  const signUpSchema = createSignUpSchema(t);
+
+  const entityTypeOptions = [
+    { name: authT('pages.signUp.fields.entityTypes.user'), value: 'USER' },
+    { name: authT('pages.signUp.fields.entityTypes.student'), value: 'STUDENT' },
+    { name: authT('pages.signUp.fields.entityTypes.instructor'), value: 'INSTRUCTOR' },
+  ];
+
+  const signUpInitialValues: SignUpSchema = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    entityType: 'USER' as const,
+    isAgreed: false,
+  };
 
   const onSubmit: SubmitHandler<SignUpSchema> = async (data) => {
     setLoading(true);
@@ -68,22 +55,20 @@ export default function SignUpForm() {
       const registrationData = {
         email: data.email,
         password: data.password,
-        entity_type: data.entity_type as EntityType,
-        first_name: data.first_name,
-        last_name: data.last_name,
+        entity_type: data.entityType as EntityType,
+        first_name: data.firstName,
+        last_name: data.lastName,
       };
 
       const response = await authApiHelper.register(registrationData);
 
       if (response.status === 201 && response.data.success) {
-        toast.success(
-          'Registrierung erfolgreich! Sie können sich jetzt anmelden.'
-        );
+        toast.success(t('pages.signUp.messages.success'));
         // Redirect to login page
         router.push(routes.auth.signIn);
       } else {
         throw new Error(
-          response.data.message || 'Registrierung fehlgeschlagen'
+          response.data.message || t('pages.signUp.errors.registrationFailed')
         );
       }
     } catch (error: unknown) {
@@ -95,12 +80,11 @@ export default function SignUpForm() {
       };
       console.error('Registration error:', error);
 
-      let errorMessage =
-        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+      let errorMessage = t('pages.signUp.errors.unexpectedError');
 
       // Handle specific error cases
       if (axiosError.response?.status === 409) {
-        errorMessage = 'Ein Konto mit dieser E-Mail-Adresse existiert bereits.';
+        errorMessage = t('pages.signUp.errors.emailExists');
         const serverErrors = [
           {
             type: 'manual',
@@ -130,11 +114,10 @@ export default function SignUpForm() {
 
         if (formErrors.length > 0) {
           setFieldError(formErrors);
-          errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
+          errorMessage = t('pages.signUp.errors.validationFailed');
         }
       } else if (axiosError.response?.status === 429) {
-        errorMessage =
-          'Zu viele Registrierungsversuche. Bitte versuchen Sie es später erneut.';
+        errorMessage = t('pages.signUp.errors.rateLimited');
       } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }
@@ -152,122 +135,137 @@ export default function SignUpForm() {
         onSubmit={onSubmit}
         fieldErrors={fieldError}
         useFormProps={{
-          defaultValues: initialValues,
+          defaultValues: signUpInitialValues,
         }}
       >
-        {({ register, formState: { errors }, setValue, watch }) => (
+        {({ register, formState: { errors }, setValue, watch, control }) => (
           <div className="space-y-5 lg:space-y-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
                 type="text"
-                size={isMedium ? 'lg' : 'xl'}
-                label="Vorname"
-                placeholder="Vorname eingeben"
-                className="[&>label>span]:font-medium"
-                {...register('first_name')}
-                error={errors.first_name?.message}
+                size="lg"
+                label={authT('pages.signUp.fields.firstName.label')}
+                placeholder={authT('pages.signUp.fields.firstName.placeholder')}
+                className="[&>label>span]:"
+                {...register('firstName')}
+                error={errors.firstName?.message}
                 autoComplete="given-name"
               />
               <Input
                 type="text"
-                size={isMedium ? 'lg' : 'xl'}
-                label="Nachname"
-                placeholder="Nachname eingeben"
-                className="[&>label>span]:font-medium"
-                {...register('last_name')}
-                error={errors.last_name?.message}
+                size="lg"
+                label={authT('pages.signUp.fields.lastName.label')}
+                placeholder={authT('pages.signUp.fields.lastName.placeholder')}
+                className="[&>label>span]:"
+                {...register('lastName')}
+                error={errors.lastName?.message}
                 autoComplete="family-name"
               />
             </div>
 
             <Input
               type="email"
-              size={isMedium ? 'lg' : 'xl'}
-              label="E-Mail"
-              placeholder="E-Mail eingeben"
-              className="[&>label>span]:font-medium"
+              size="lg"
+              label={authT('pages.signUp.fields.email.label')}
+              placeholder={authT('pages.signUp.fields.email.placeholder')}
+              className="[&>label>span]:"
               {...register('email')}
               error={errors.email?.message}
               autoComplete="email"
             />
 
             <Select
-              label="Kontotyp"
-              size={isMedium ? 'lg' : 'xl'}
-              className="[&>label>span]:font-medium"
+              label={authT('pages.signUp.fields.entityType.label')}
+              placeholder={authT('pages.signUp.fields.entityType.placeholder')}
+              size="lg"
+              className="[&>label>span]:"
               options={entityTypeOptions}
-              value={watch('entity_type')}
+              value={watch('entityType')}
               onChange={(value: string) =>
-                setValue('entity_type', value as EntityType)
+                setValue('entityType', value as EntityType)
               }
-              error={errors.entity_type?.message}
+              error={errors.entityType?.message}
             />
 
             <Password
-              label="Passwort"
-              placeholder="Passwort eingeben"
-              size={isMedium ? 'lg' : 'xl'}
-              className="[&>label>span]:font-medium"
+              label={authT('pages.signUp.fields.password.label')}
+              placeholder={authT('pages.signUp.fields.password.placeholder')}
+              size="lg"
+              className="[&>label>span]:"
               {...register('password')}
               error={errors.password?.message}
               autoComplete="new-password"
             />
 
             <Password
-              label="Passwort bestätigen"
-              placeholder="Passwort wiederholen"
-              size={isMedium ? 'lg' : 'xl'}
-              className="[&>label>span]:font-medium"
+              label={authT('pages.signUp.fields.confirmPassword.label')}
+              placeholder={authT('pages.signUp.fields.confirmPassword.placeholder')}
+              size="lg"
+              className="[&>label>span]:"
               {...register('confirmPassword')}
               error={errors.confirmPassword?.message}
               autoComplete="new-password"
             />
 
-            <Checkbox
-              {...register('isAgreed')}
-              label={
-                <Text className="text-sm leading-relaxed text-gray-500 lg:text-base">
-                  Ich stimme den{' '}
-                  <Link
-                    href="#"
-                    className="font-medium text-gray-700 transition-colors hover:text-blue"
-                  >
-                    Nutzungsbedingungen
-                  </Link>{' '}
-                  und der{' '}
-                  <Link
-                    href="#"
-                    className="font-medium text-gray-700 transition-colors hover:text-blue"
-                  >
-                    Datenschutzerklärung
-                  </Link>{' '}
-                  zu
-                </Text>
-              }
-              error={errors.isAgreed?.message}
-              className="[&>label>span]:font-medium"
+            <Controller
+              name="isAgreed"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <Checkbox
+                  isSelected={value}
+                  onValueChange={onChange}
+                  className="mb-2"
+                  color="primary"
+                  radius="sm"
+                  size="lg"
+                >
+                  <Text className="text-sm leading-relaxed text-gray-500">
+                    {authT('pages.signUp.terms.agreement')}{' '}
+                    <Link
+                      href="#"
+                      className="text-gray-700 transition-colors hover:text-blue"
+                    >
+                      {authT('pages.signUp.terms.termsLink')}
+                    </Link>{' '}
+                    {authT('pages.signUp.terms.and')}{' '}
+                    <Link
+                      href="#"
+                      className="text-gray-700 transition-colors hover:text-blue"
+                    >
+                      {authT('pages.signUp.terms.privacyLink')}
+                    </Link>
+                  </Text>
+                </Checkbox>
+              )}
             />
+            {errors.isAgreed?.message && (
+              <Text className="mt-1 text-sm text-red-500">
+                {errors.isAgreed.message}
+              </Text>
+            )}
 
             <Button
               className="w-full"
               type="submit"
-              size={isMedium ? 'lg' : 'xl'}
+              size="lg"
               isLoading={loading}
               disabled={loading}
             >
-              {loading ? 'Registrierung läuft...' : 'Konto erstellen'}
+              {loading
+                ? authT('pages.signUp.buttons.creating')
+                : authT('pages.signUp.buttons.signUp')}
             </Button>
           </div>
         )}
       </Form>
 
-      <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8 lg:text-base">
-        Haben Sie bereits ein Konto?{' '}
+      <div className="mt-6 text-center text-[15px] leading-loose text-gray-500 lg:mt-8">
+        {authT('pages.signUp.footer.haveAccount')}{' '}
         <Link
           href={routes.auth.signIn}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          Anmelden
+          {authT('pages.signUp.footer.signInLink')}
         </Link>
       </div>
     </>

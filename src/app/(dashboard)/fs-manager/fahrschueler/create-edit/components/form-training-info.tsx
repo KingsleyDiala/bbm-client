@@ -156,7 +156,7 @@ export default function TrainingInfoSection({
   return (
     <FormGroup
       title={t('forms.sections.trainingInfo')}
-      description="Füg hier die erforderlichen Ausbildungsinformationen hinzu"
+      description={t('forms.descriptions.trainingInfo')}
       className={cn(className)}
     >
       <Controller

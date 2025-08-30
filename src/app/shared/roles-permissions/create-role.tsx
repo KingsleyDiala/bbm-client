@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PiChecksBold, PiFilesBold, PiXBold } from 'react-icons/pi';
 import { RgbaColorPicker } from 'react-colorful';
 import { Controller, SubmitHandler } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 // main category form component for create and update category
 export default function CreateRole() {
   const { closeModal } = useModal();
+  const tForm = useTranslations('forms');
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
@@ -55,7 +57,7 @@ export default function CreateRole() {
     <Form<CreateRoleInput>
       // resetValues={reset}
       onSubmit={onSubmit}
-      validationSchema={createRoleSchema}
+      validationSchema={createRoleSchema(tForm)}
       className="flex flex-grow flex-col gap-6 p-6 @container [&_.rizzui-input-label]:font-medium [&_.rizzui-input-label]:text-gray-900"
     >
       {({ register, control, watch, formState: { errors } }) => {

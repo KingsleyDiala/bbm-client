@@ -7,7 +7,10 @@ import { Text, Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { addClassInput, addClassSchema } from '@/utils/validators/class-schema';
+import {
+  addClassInput,
+  createAddClassSchema,
+} from '@/utils/validators/class-schema';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { useMutation } from 'react-query';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -19,6 +22,7 @@ import compareObjects from '@/utils/compare-objects';
 import SwitchComponent from '@/components/ui/switch-component';
 import Select from '@/components/ui/select-dropdown';
 import { useSafeBack } from '@/hooks/use-safe-back';
+import { useTranslations } from 'next-intl';
 
 interface AddClassModalViewProps {
   class?: TClass;
@@ -32,6 +36,7 @@ export default function CreateUpdateClassModalView(
   const store = useClassStore();
   const router = useRouter();
   const safeBack = useSafeBack();
+  const tForm = useTranslations('forms');
 
   const defaultValues = {
     name: props.class?.name ?? '',
@@ -100,7 +105,7 @@ export default function CreateUpdateClassModalView(
         Klasse anlegen
       </Title>
       <Form<addClassInput>
-        validationSchema={addClassSchema}
+        validationSchema={createAddClassSchema(tForm)}
         resetValues={reset}
         onSubmit={onSubmit}
         defaultValues={defaultValues}

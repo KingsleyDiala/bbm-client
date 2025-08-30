@@ -2,6 +2,7 @@ import { PiCaretDownBold } from 'react-icons/pi';
 import Pagination, { type PaginationProps } from '@/components/ui/pagination';
 import Select from '@/components/ui/select';
 import cn from '@/utils/class-names';
+import { useTranslations } from 'next-intl';
 
 const paginationLimitOptions = [5, 10, 15, 20, 30, 40, 50, 100].map(
   (v, idx) => ({
@@ -24,6 +25,8 @@ export default function TablePagination({
   paginatorClassName = 'mt-5 xs:mt-6 sm:mt-7',
   ...props
 }: TablePaginationProps) {
+  const t = useTranslations('common');
+
   if (total && total < pageSize) {
     return null;
   }
@@ -38,12 +41,13 @@ export default function TablePagination({
       {!setPageSize ? (
         total && (
           <div className="hidden text-gray-500 sm:inline-flex">
-            {props.current} von {Math.ceil(total / pageSize)} seiten
+            {props.current} {t('pagination.of')} {Math.ceil(total / pageSize)}{' '}
+            {t('pagination.pages')}
           </div>
         )
       ) : (
         <div className="hidden items-center sm:flex">
-          Zeilen pro Seite:{' '}
+          {t('pagination.rowsPerPage')}{' '}
           <Select
             options={paginationLimitOptions}
             onChange={setPageSize}

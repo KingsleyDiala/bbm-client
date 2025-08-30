@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import useStudentStore from 'store/fs-manager/students';
-import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
@@ -17,7 +16,6 @@ const StudentDetailView = () => {
   const pathname = usePathname();
   const params = useParams();
   const store = useStudentStore();
-  const theme = useTheme();
 
   useEffect(() => {
     const student = store.getStudent(params?.id?.[0]);
@@ -35,7 +33,6 @@ const StudentDetailView = () => {
     if (shouldOpenModal) {
       openModal(<StudentDetailsView />, {
         size: '5xl',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
         className: 'max-w-[1900px] dark:bg-gray-30',
         isDismissible: false,
       });

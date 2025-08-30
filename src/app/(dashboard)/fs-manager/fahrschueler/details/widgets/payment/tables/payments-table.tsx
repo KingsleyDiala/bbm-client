@@ -17,6 +17,7 @@ import { useCallback } from 'react';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { TStudent } from 'store/fs-manager/types';
 import ApiError from '@/components/ui/api-error';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy modal/view components for performance
 const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
@@ -66,6 +67,7 @@ export default function PaymentTable({
   const studentStore = useStudentStore();
   const invalidateQuery = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
+  const { t, locale } = useCommonTranslation();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -85,9 +87,9 @@ export default function PaymentTable({
 
         // close prompt
         closeModal();
-        toast.success('Gelöscht');
+        toast.success(t('table.payment.deleted'));
       } catch (error) {
-        toast.error('Fehler beim Löschen');
+        toast.error(t('table.payment.deleteError'));
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -143,14 +145,12 @@ export default function PaymentTable({
     (transaction_id: string, student_id: string) => {
       openModal(
         <AlertComponent
-          title="Bist du dir absolut sicher?"
-          description={
-            'Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
-          }
+          title={t('dialogs.confirmations.deleteTitle')}
+          description={t('dialogs.confirmations.deletePaymentDescription')}
           actionButton={{
             isLoading: deleteMutation.isLoading,
             isDisabled: deleteMutation.isLoading,
-            label: 'Fortsetzen',
+            label: t('dialogs.buttons.continue'),
             color: 'danger',
             onClick: () =>
               deleteMutation.mutateAsync({
@@ -159,7 +159,7 @@ export default function PaymentTable({
               }),
           }}
           cancelButton={{
-            label: 'Abbrechen',
+            label: t('cancel'),
             onClick: () => closeModal(),
           }}
         />
@@ -205,7 +205,7 @@ export default function PaymentTable({
 
   const onCopy = (value: string) => {
     copyToClipboard(value);
-    toast.success('ID kopiert');
+    toast.success(t('toast.success.copiedToClipboard'));
   };
 
   const columns = React.useMemo(
@@ -218,6 +218,8 @@ export default function PaymentTable({
         onEdit: onEdit,
         onCopy,
         onInvoicePdfView,
+        translate: t,
+        locale,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -228,6 +230,8 @@ export default function PaymentTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      t,
+      locale,
     ]
   );
 

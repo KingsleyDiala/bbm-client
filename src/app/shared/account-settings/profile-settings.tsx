@@ -167,7 +167,12 @@ export default function ProfileSettingsView() {
                         : value?.url ?? undefined
                     }
                     onChange={onChange}
-                    error={methods.formState.errors?.image?.message}
+                    error={
+                      typeof methods.formState.errors?.image?.message ===
+                      'string'
+                        ? methods.formState.errors?.image?.message
+                        : methods.formState.errors?.image?.message?.toString()
+                    }
                   />
                 </div>
               )}

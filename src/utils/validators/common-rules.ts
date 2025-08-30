@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { messages } from '@/config/messages';
 
 export const fileSchema = z.object({
   name: z.string(),
@@ -9,45 +8,113 @@ export const fileSchema = z.object({
 
 export type FileSchema = z.infer<typeof fileSchema>;
 
+export const createValidateEmail = (t: (key: string, params?: any) => string) =>
+  z
+    .string()
+    .min(1, { message: t('validation.required') })
+    .email({ message: t('validation.invalidEmail') });
+
+export const createValidatePassword = (
+  t: (key: string, params?: any) => string
+) =>
+  z
+    .string()
+    .min(1, { message: t('validation.required') })
+    .min(8, { message: t('validation.minLength', { minLength: 8 }) })
+    .max(128, { message: t('validation.maxLength', { maxLength: 128 }) });
+
+export const createValidateNewPassword = (
+  t: (key: string, params?: any) => string
+) =>
+  z
+    .string()
+    .min(1, { message: t('validation.required') })
+    .min(8, { message: t('validation.minLength', { minLength: 8 }) })
+    .max(128, { message: t('validation.maxLength', { maxLength: 128 }) })
+    .regex(new RegExp('.*[A-Z].*'), {
+      message: t('validation.passwordUppercase'),
+    })
+    .regex(new RegExp('.*[a-z].*'), {
+      message: t('validation.passwordLowercase'),
+    })
+    .regex(new RegExp('.*\\d.*'), {
+      message: t('validation.passwordNumeric'),
+    })
+    .regex(new RegExp('.*[@$!%*?&].*'), {
+      message: t('validation.passwordSpecialCharacter'),
+    });
+
+export const createValidateConfirmPassword = (
+  t: (key: string, params?: any) => string
+) =>
+  z
+    .string()
+    .min(1, { message: t('validation.required') })
+    .min(8, { message: t('validation.minLength', { minLength: 8 }) })
+    .max(128, { message: t('validation.maxLength', { maxLength: 128 }) })
+    .regex(new RegExp('.*[A-Z].*'), {
+      message: t('validation.passwordUppercase'),
+    })
+    .regex(new RegExp('.*[a-z].*'), {
+      message: t('validation.passwordLowercase'),
+    })
+    .regex(new RegExp('.*\\d.*'), {
+      message: t('validation.passwordNumeric'),
+    })
+    .regex(new RegExp('.*[@$!%*?&].*'), {
+      message: t('validation.passwordSpecialCharacter'),
+    });
+
+// Legacy exports for backward compatibility.
+// Deprecated: Use the following factory functions instead:
+//   - validateEmail      => createValidateEmail
+//   - validatePassword   => createValidatePassword
+//   - validateNewPassword => createValidateNewPassword
+//   - validateConfirmPassword => createValidateConfirmPassword
+// These legacy exports will be removed in v2.0.0.
 export const validateEmail = z
   .string()
-  .min(1, { message: messages.emailIsRequired })
-  .email({ message: messages.invalidEmail });
+  .min(1, { message: 'Email is required' })
+  .email({ message: 'Invalid email' });
 
 export const validatePassword = z
   .string()
-  .min(1, { message: messages.passwordRequired })
-  .min(8, { message: messages.passwordLengthMin })
-  .max(128, { message: messages.passwordLengthMax });
+  .min(1, { message: 'Password is required' })
+  .min(8, { message: 'Password must be at least 8 characters' })
+  .max(128, { message: 'Password must be at most 128 characters' });
 
 export const validateNewPassword = z
   .string()
-  .min(1, { message: messages.passwordRequired })
-  .min(8, { message: messages.passwordLengthMin })
-  .max(128, { message: 'Passwort darf maximal 128 Zeichen lang sein' })
+  .min(1, { message: 'Password is required' })
+  .min(8, { message: 'Password must be at least 8 characters' })
+  .max(128, { message: 'Password must be at most 128 characters' })
   .regex(new RegExp('.*[A-Z].*'), {
-    message: messages.passwordOneUppercase,
+    message: 'Password must contain at least one uppercase letter',
   })
   .regex(new RegExp('.*[a-z].*'), {
-    message: messages.passwordOneLowercase,
+    message: 'Password must contain at least one lowercase letter',
   })
-  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric })
+  .regex(new RegExp('.*\\d.*'), {
+    message: 'Password must contain at least one number',
+  })
   .regex(new RegExp('.*[@$!%*?&].*'), {
-    message: 'Passwort muss mindestens ein Sonderzeichen (@$!%*?&) enthalten',
+    message: 'Password must contain at least one special character (@$!%*?&)',
   });
 
 export const validateConfirmPassword = z
   .string()
-  .min(1, { message: messages.confirmPasswordRequired })
-  .min(8, { message: messages.passwordLengthMin })
-  .max(128, { message: 'Passwort darf maximal 128 Zeichen lang sein' })
+  .min(1, { message: 'Confirm password is required' })
+  .min(8, { message: 'Password must be at least 8 characters' })
+  .max(128, { message: 'Password must be at most 128 characters' })
   .regex(new RegExp('.*[A-Z].*'), {
-    message: messages.passwordOneUppercase,
+    message: 'Password must contain at least one uppercase letter',
   })
   .regex(new RegExp('.*[a-z].*'), {
-    message: messages.passwordOneLowercase,
+    message: 'Password must contain at least one lowercase letter',
   })
-  .regex(new RegExp('.*\\d.*'), { message: messages.passwordOneNumeric })
+  .regex(new RegExp('.*\\d.*'), {
+    message: 'Password must contain at least one number',
+  })
   .regex(new RegExp('.*[@$!%*?&].*'), {
-    message: 'Passwort muss mindestens ein Sonderzeichen (@$!%*?&) enthalten',
+    message: 'Password must contain at least one special character (@$!%*?&)',
   });

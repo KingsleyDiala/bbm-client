@@ -35,12 +35,12 @@ const SelectFieldsSchema = z
       return isAfter(data.end, data.start);
     },
     {
-      message: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
+      message: messages.endDateMustBeAfterStartDate,
       path: ['end'],
     }
   )
   .refine((data) => isBefore(data.start, data.end), {
-    message: 'Das Startdatum darf nicht nach dem Startdatum liegen.',
+    message: messages.startDateMustBeBeforeEndDate,
     path: ['start'],
   })
   .refine(
@@ -50,7 +50,7 @@ const SelectFieldsSchema = z
       return minutes % 45 === 0;
     },
     {
-      message: 'Die Zeitspanne muss ein Vielfaches von 45 Minuten betragen.',
+      message: messages.timeMustBeMultipleOf45Minutes,
       path: ['start'], // Or ['start'] depending on which field you want the error to appear on
     }
   )
@@ -61,7 +61,7 @@ const SelectFieldsSchema = z
       return minutes % 45 === 0;
     },
     {
-      message: 'Die Zeitspanne muss ein Vielfaches von 45 Minuten betragen.',
+      message: messages.timeMustBeMultipleOf45Minutes,
       path: ['end'], // Or ['start'] depending on which field you want the error to appear on
     }
   );

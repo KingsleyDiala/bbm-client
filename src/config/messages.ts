@@ -153,7 +153,15 @@ export const messages = {
   mandatoryHoursIsRequired: 'Pflichtstunden ist erforderlich',
   minutesIsRequired: 'Minuten ist erforderlich',
   amountIsRequired: 'Betrag ist erforderlich',
+  amountMustBeDecimal: 'Betrag muss eine Dezimalzahl sein',
   subjectIsRequired: 'Betreff ist erforderlich',
   invalidDecimal:
     'Betrag muss eine Dezimalzahl mit bis zu zwei Dezimalstellen sein',
+  // Drive appointment validation
+  endDateMustBeAfterStartDate:
+    'Das Enddatum darf nicht vor dem Startdatum liegen',
+  startDateMustBeBeforeEndDate:
+    'Das Startdatum darf nicht nach dem Enddatum liegen',
+  timeMustBeMultipleOf45Minutes:
+    'Die Zeitspanne muss ein Vielfaches von 45 Minuten betragen',
 };

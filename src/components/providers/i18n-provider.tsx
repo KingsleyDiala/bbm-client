@@ -1,7 +1,7 @@
 'use client';
 
 import { NextIntlClientProvider } from 'next-intl';
-import { ReactNode, useState, useEffect } from 'react';
+import { ReactNode, useState, useEffect, useMemo } from 'react';
 import { languages, defaultLanguage } from '@/lib/i18n-constants';
 
 interface I18nProviderProps {
@@ -24,13 +24,15 @@ export default function I18nProvider({
   const [currentLocale, setCurrentLocale] = useState(
     initialLocale || defaultLanguage
   );
-  const [clientMessages, setClientMessages] = useState(messages);
+  const [clientMessages, setClientMessages] = useState(messages || {});
+  const [isLoading, setIsLoading] = useState(!messages);
 
   useEffect(() => {
     // If messages are already provided from server, use them
     if (messages) {
       setCurrentLocale(initialLocale || defaultLanguage);
       setClientMessages(messages);
+      setIsLoading(false);
       return;
     }
 
@@ -66,21 +68,32 @@ export default function I18nProvider({
           errors: errors.default,
           pages: pages.default,
         });
+        setIsLoading(false);
       })
-      .catch((error) => console.warn('Failed to load translations:', error));
+      .catch((error) => {
+        console.warn('Failed to load translations:', error);
+        setIsLoading(false);
+      });
   }, [messages, initialLocale]);
 
-  if (!clientMessages) {
-    return <div>{children}</div>; // Fallback while loading
-  }
+  // Memoize the provider props to prevent unnecessary re-renders
+  const providerProps = useMemo(
+    () => ({
+      locale: currentLocale,
+      messages: clientMessages,
+      timeZone: 'Europe/Berlin' as const,
+    }),
+    [currentLocale, clientMessages]
+  );
 
+  // Always render the provider, but with empty messages if loading
   return (
     <NextIntlClientProvider
-      locale={currentLocale}
-      messages={clientMessages}
-      timeZone="Europe/Berlin"
+      locale={providerProps.locale}
+      messages={providerProps.messages}
+      timeZone={providerProps.timeZone}
     >
-      {children}
+      {isLoading ? <div>{children}</div> : children}
     </NextIntlClientProvider>
   );
 }

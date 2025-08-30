@@ -1,16 +1,26 @@
 import { z } from 'zod';
-import { messages } from '@/config/messages';
-import { validateEmail } from '@/utils/validators/common-rules';
 
 // form zod validation schema
-export const addTeamMemberSchema = z.object({
-  first_name: z.string().min(1, { message: messages.firstNameRequired }),
-  last_name: z.string().optional(),
-  email: validateEmail,
-  role: z.string({ required_error: messages.roleIsRequired }),
-  country: z.string().optional(),
-  teams: z.string({ required_error: messages.teamIsRequired }),
-});
+export const createAddTeamMemberSchema = (
+  t: (key: string, params?: any) => string
+) =>
+  z.object({
+    first_name: z.string().min(1, { message: t('validation.required') }),
+    last_name: z.string().optional(),
+    email: z
+      .string({ message: t('validation.required') })
+      .email({ message: t('validation.invalidEmail') }),
+    role: z.string({ required_error: t('validation.required') }),
+    country: z.string().optional(),
+    teams: z.string({ required_error: t('validation.required') }),
+  });
 
 // generate form types from zod validation schema
-export type AddTeamMemberInput = z.infer<typeof addTeamMemberSchema>;
+export type AddTeamMemberInput = z.infer<
+  ReturnType<typeof createAddTeamMemberSchema>
+>;
+
+// Backward compatibility export
+export const addTeamMemberSchema = createAddTeamMemberSchema(
+  (key: string) => key
+);

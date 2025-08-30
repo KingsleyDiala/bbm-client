@@ -79,13 +79,13 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         studentStore.updateStudent(students.data);
 
         // Display success message
-        toast.success('Gutschrift wurde erfolgreich bearbeitet');
+        toast.success(t('studentEntries.creditProcessedSuccessfully'));
         // Push to details view
         props.closeModal && props.closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
-          toast.error('Fehler bei der Datenspeicherung.');
+          toast.error(t('studentEntries.dataSaveError'));
         }
       }
     }
@@ -106,13 +106,13 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         studentStore.updateStudent(students.data);
 
         // Display success message
-        toast.success('Konto wurde erfolgreich gutgeschrieben');
+        toast.success(t('studentEntries.accountCreditedSuccessfully'));
         // Push to details view
         props.closeModal && props.closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
-          toast.error('Fehler bei der Datenspeicherung.');
+          toast.error(t('studentEntries.dataSaveError'));
         }
       }
     }
@@ -147,14 +147,12 @@ const PaymentView: React.FC<ViewProps> = (props) => {
             <div className="flex min-h-[400px] w-full  flex-col items-center justify-center gap-4 px-2 text-center">
               <GiTakeMyMoney size={70} className=" text-gray-400" />
               {props.credit_transaction ? (
-                <h3>Guthaben bearbeiten.</h3>
+                <h3>{t('studentEntries.editCredit')}</h3>
               ) : (
-                <h3>Guthaben aufladen.</h3>
+                <h3>{t('studentEntries.topUpCredit')}</h3>
               )}
               <p className="w-[100%] md:w-[90%]">
-                Füg Guthaben hinzu, um zukünftige Fahrstunden oder Prüfungen zu
-                bezahlen. Der Betrag wird das Konto von dem Schüler
-                gutgeschrieben und kann bei Buchungen verwendet werden.
+                {t('studentEntries.creditDescription')}
               </p>
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
                 <InputFields
@@ -176,7 +174,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
               {t('cancel')}
             </Button>
             <Button
-              title={'Buchen'}
+              title={t('studentEntries.book')}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
               disabled={

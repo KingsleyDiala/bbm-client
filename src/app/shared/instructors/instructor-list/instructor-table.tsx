@@ -120,10 +120,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
-  // @ts-ignore
-  const [studentList, setStudentList] = useState<TInstructor[]>(
-    instructors.filter((instructor) => instructor?.archived_at === null) || []
-  );
 
   // Filter function
   const applyFilters = (

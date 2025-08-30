@@ -87,7 +87,7 @@ export default function PersonalInfoSection({
   return (
     <FormGroup
       title={t('forms.sections.personalInfo')}
-      description="Füg hier die erforderlichen persönlichen Informationen hinzu"
+      description={t('forms.descriptions.personalInfo')}
       className={cn(className)}
     >
       <Controller

@@ -82,7 +82,7 @@ export default function AuthWrapperFour({
       <div className="flex w-full flex-col justify-center px-5">
         <div
           className={cn(
-            'mx-auto w-full max-w-md py-12 md:max-w-lg lg:max-w-xl 2xl:pb-8 2xl:pt-2',
+            'mx-auto w-full max-w-md py-12 md:max-w-lg lg:max-w-2xl 2xl:pb-8 2xl:pt-2',
             className
           )}
         >
@@ -94,7 +94,20 @@ export default function AuthWrapperFour({
               as="h2"
               className="mb-7 text-center text-[28px] font-bold leading-snug md:text-3xl md:!leading-normal lg:mb-10 lg:text-4xl"
             >
-              {getPageTitle()}
+              {(() => {
+                const pageTitle = getPageTitle();
+                if (typeof pageTitle === 'string') {
+                  return pageTitle
+                    .split('\n')
+                    .map((line: string, index: number) => (
+                      <span key={index}>
+                        {line}
+                        {index < pageTitle.split('\n').length - 1 && <br />}
+                      </span>
+                    ));
+                }
+                return pageTitle;
+              })()}
             </Title>
           </div>
           {isSocialLoginActive && (
@@ -114,7 +127,7 @@ export default function AuthWrapperFour({
                   isSignIn ? t('signInAndGetStarted') : t('signUpAndGetStarted')
                 }
                 isCenter
-                className="mb-5 2xl:mb-7"
+                className="mb-5 2xl:mb-12"
               />
             </>
           )}

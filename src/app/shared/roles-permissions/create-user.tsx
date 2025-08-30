@@ -2,6 +2,7 @@
 
 import { PiXBold } from 'react-icons/pi';
 import { Controller, SubmitHandler } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,7 @@ const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
 export default function CreateUser(props: { user?: TUser }) {
   const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
+  const tForm = useTranslations('forms');
 
   const defaultValues = {
     active_since: parseDateWithFallback(props.user?.active_since),
@@ -101,7 +103,9 @@ export default function CreateUser(props: { user?: TUser }) {
   return (
     <Form<CreateUserInput | UpdateUserInput>
       onSubmit={onSubmit}
-      validationSchema={props.user ? updateUserSchema : createUserSchema}
+      validationSchema={
+        props.user ? updateUserSchema(tForm) : createUserSchema(tForm)
+      }
       defaultValues={defaultValues}
       useFormProps={{
         mode: 'all',

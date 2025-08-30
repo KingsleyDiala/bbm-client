@@ -5,8 +5,9 @@ import { routes } from '@/config/routes';
 import CreateInstructorBody from './body';
 import InstructorCreateFooter from './footer';
 import StudentCreateHeader from './header';
+import { useTranslations } from 'next-intl';
 import {
-  InstructorFormSchema,
+  createInstructorFormSchema,
   CreateInstructorInput,
 } from '@/utils/validators/create-instructor.schema';
 import { useForm, FormProvider, SubmitHandler } from 'react-hook-form';
@@ -47,6 +48,7 @@ const CreateUpdateInstructorView = ({
   ...props
 }: IView) => {
   const { t } = useCommonTranslation();
+  const tForm = useTranslations('forms');
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
 
@@ -58,7 +60,7 @@ const CreateUpdateInstructorView = ({
   const { closeModal } = useStackedModal();
 
   const methods = useForm<CreateInstructorInput>({
-    resolver: zodResolver(InstructorFormSchema),
+    resolver: zodResolver(createInstructorFormSchema(tForm)),
     defaultValues: defaultValues(instructor),
   });
   // Submit form data to create a new instructor

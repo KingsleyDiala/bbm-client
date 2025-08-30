@@ -8,11 +8,13 @@ import ForbiddenImg from '@public/403img.svg';
 import ForbiddenTwoImg from '@public/forbidden-two.png';
 import { PiHouseLineBold } from 'react-icons/pi';
 import { routes } from '@/config/routes';
+import { usePagesTranslation } from '@/hooks/use-translation';
 
 export default function ExpiredTokenPage() {
   const { push } = useRouter();
+  const { t } = usePagesTranslation();
   return (
-    <div className="flex grow items-center px-6 xl:px-10">
+    <div className="flex h-screen items-center justify-center px-6 xl:px-10">
       <div className="mx-auto text-center">
         <div className="relative mx-auto max-w-[370px]">
           <Image
@@ -30,13 +32,10 @@ export default function ExpiredTokenPage() {
           as="h1"
           className="text-2xl font-bold leading-normal text-gray-1000 lg:text-3xl"
         >
-          Token abgelaufen
+          {t('expiredToken.title')}
         </Title>
         <p className="mt-3 text-sm leading-loose text-gray-500 lg:mt-6 lg:text-base lg:leading-loose">
-          Sie haben keine Berechtigung, auf diese Seite zuzugreifen.
-          <br className="hidden xs:inline-block" />
-          Bitte stellen Sie eine neue Anfrage oder wenden Sie sich an die
-          Administration.
+          {t('expiredToken.accessDeniedSubtitle')}
         </p>
         <Button
           color="primary"
@@ -45,7 +44,7 @@ export default function ExpiredTokenPage() {
           onClick={() => push(routes.home)}
         >
           <PiHouseLineBold className="mr-1.5 text-lg" />
-          Zurück zur Startseite
+          {t('expiredToken.backToHome')}
         </Button>
       </div>
     </div>

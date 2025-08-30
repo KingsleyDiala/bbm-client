@@ -19,8 +19,8 @@ const SelectFieldsSchema = z.object({
     .min(1, { message: messages.studentIsRequired }),
   amount: z
     .number({
-      message: 'Betrag muss eine Dezimalzahl sein',
-      invalid_type_error: 'Betrag muss eine Dezimalzahl sein',
+      message: messages.amountMustBeDecimal,
+      invalid_type_error: messages.amountMustBeDecimal,
     })
     .refine(
       (value) =>

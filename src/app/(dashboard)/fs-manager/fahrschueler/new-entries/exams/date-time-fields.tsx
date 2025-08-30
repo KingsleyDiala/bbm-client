@@ -14,6 +14,10 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import { QUERY_KEYS } from '@/config/query-config';
+import {
+  useCommonTranslation,
+  useFormsTranslation,
+} from '@/hooks/use-translation';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
@@ -23,6 +27,8 @@ interface DateTimeFieldsProps {
   student?: TStudent;
 }
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
+  const { t } = useCommonTranslation();
+  const { t: formsT } = useFormsTranslation();
   const params = useParams();
   const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
   const store = useTestPlanStore();
@@ -64,10 +70,10 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
           toast.error(
             error.response?.data.message ??
               error.response?.data.msg ??
-              'Fehler beim Abrufen verfügbarer Termine.'
+              formsT('validation.fetchAvailableAppointments')
           );
         } else {
-          toast.error('Fehler beim Abrufen verfügbarer Termine.');
+          toast.error(formsT('validation.fetchAvailableAppointments'));
         }
       },
     }
@@ -98,7 +104,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
       />
       <div className="flex !w-[300px] shrink-0 flex-col gap-3 md:w-72 md:border-s">
         <h4 className="px-5 text-start text-base font-semibold text-gray-700 md:pt-5">
-          Uhrzeit
+          {t('forms.labels.time')}
         </h4>
         <SimpleBar className={cn('mb-5 h-[280px] w-full px-3')}>
           {queryExams.isLoading ? (

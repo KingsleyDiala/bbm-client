@@ -13,6 +13,10 @@ import { CalendarEvent } from '@/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useCallback } from 'react';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
+import {
+  useCommonTranslation,
+  TableTranslationFn,
+} from '@/hooks/use-translation';
 
 // Dynamically import DetailsEvents for performance
 const DetailsEvents = dynamic(
@@ -31,6 +35,7 @@ type ColumnTypes = {
   onChecked?: (id: string) => void;
   onViewDetails: (value: TTrainingAppointment) => void;
   onCopyID: (value: string) => void;
+  t: TableTranslationFn;
 };
 
 interface BasicTableWidgetProps {
@@ -47,6 +52,9 @@ interface BasicTableWidgetProps {
     onDeleteItem,
     onHeaderCellClick,
     onChecked,
+    onViewDetails,
+    onCopyID,
+    t,
   }: ColumnTypes) => any;
   data: TTrainingAppointment[];
   enablePagination?: boolean;
@@ -76,6 +84,8 @@ export default function AppointmentsTable({
   scroll = { x: 520, y: 400 },
   ...props
 }: BasicTableWidgetProps) {
+  const { t } = useCommonTranslation();
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -123,7 +133,7 @@ export default function AppointmentsTable({
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
-    toast.success('ID kopiert');
+    toast.success(t('table.appointments.idCopied'));
   };
 
   const {
@@ -152,6 +162,7 @@ export default function AppointmentsTable({
         handleSelectAll,
         onViewDetails,
         onCopyID: handleCopyToClipboard,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -162,6 +173,7 @@ export default function AppointmentsTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      t,
     ]
   );
 

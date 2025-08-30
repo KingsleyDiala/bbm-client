@@ -1,16 +1,27 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { useState, useEffect } from 'react';
 import type { Locale } from '@/i18n/request';
+import type {
+  CommonTranslationFn,
+  AuthTranslationFn,
+  DashboardTranslationFn,
+  ErrorsTranslationFn,
+  FormsTranslationFn,
+  NavigationTranslationFn,
+  PagesTranslationFn,
+} from '@/types/i18n';
+
+// Re-export the TableTranslationFn for easier access
+export type { TableTranslationFn } from '@/types/i18n';
 
 // ============================================================================
-// CLIENT-SIDE TRANSLATION HOOKS USING NEXT-INTL
+// TYPE-SAFE CLIENT-SIDE TRANSLATION HOOKS USING NEXT-INTL
 // ============================================================================
 
-// Common translations hook - CLIENT ONLY
+// Common translations hook - CLIENT ONLY (Type-safe)
 export const useCommonTranslation = () => {
-  const t = useTranslations('common');
+  const t = useTranslations('common') as CommonTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -19,9 +30,9 @@ export const useCommonTranslation = () => {
   };
 };
 
-// Navigation translations hook - CLIENT ONLY
+// Navigation translations hook - CLIENT ONLY (Type-safe)
 export const useNavigationTranslation = () => {
-  const t = useTranslations('navigation');
+  const t = useTranslations('navigation') as NavigationTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -30,9 +41,9 @@ export const useNavigationTranslation = () => {
   };
 };
 
-// Forms translations hook - CLIENT ONLY
+// Forms translations hook - CLIENT ONLY (Type-safe)
 export const useFormsTranslation = () => {
-  const t = useTranslations('forms');
+  const t = useTranslations('forms') as FormsTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -41,9 +52,9 @@ export const useFormsTranslation = () => {
   };
 };
 
-// Error translations hook - CLIENT ONLY
+// Error translations hook - CLIENT ONLY (Type-safe)
 export const useErrorTranslation = () => {
-  const t = useTranslations('errors');
+  const t = useTranslations('errors') as ErrorsTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -52,9 +63,9 @@ export const useErrorTranslation = () => {
   };
 };
 
-// Auth translations hook - CLIENT ONLY
+// Auth translations hook - CLIENT ONLY (Type-safe)
 export const useAuthTranslation = () => {
-  const t = useTranslations('auth');
+  const t = useTranslations('auth') as AuthTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -63,9 +74,9 @@ export const useAuthTranslation = () => {
   };
 };
 
-// Dashboard translations hook - CLIENT ONLY
+// Dashboard translations hook - CLIENT ONLY (Type-safe)
 export const useDashboardTranslation = () => {
-  const t = useTranslations('dashboard');
+  const t = useTranslations('dashboard') as DashboardTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -74,9 +85,9 @@ export const useDashboardTranslation = () => {
   };
 };
 
-// Pages translations hook - CLIENT ONLY
+// Pages translations hook - CLIENT ONLY (Type-safe)
 export const usePagesTranslation = () => {
-  const t = useTranslations('pages');
+  const t = useTranslations('pages') as PagesTranslationFn;
   const locale = useLocale() as Locale;
 
   return {
@@ -127,20 +138,7 @@ export const useLocaleFormatting = () => {
 
 // Language switching functionality
 export const useLanguageSwitcher = () => {
-  // For cookie-based locale without URL routing, we need to get the current locale differently
-  const [currentLocale, setCurrentLocale] = useState<Locale>('de');
-
-  useEffect(() => {
-    // Get current locale from cookie
-    const cookieLocale = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith('language='))
-      ?.split('=')[1];
-
-    if (cookieLocale && (cookieLocale === 'de' || cookieLocale === 'en')) {
-      setCurrentLocale(cookieLocale);
-    }
-  }, []);
+  const locale = useLocale() as Locale;
 
   const changeLanguage = (newLocale: Locale) => {
     // Set cookie
@@ -153,7 +151,7 @@ export const useLanguageSwitcher = () => {
   };
 
   return {
-    currentLocale,
+    currentLocale: locale,
     changeLanguage,
   };
 };

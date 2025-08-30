@@ -4,8 +4,9 @@ import ModalFooter from '@/components/modal/footer';
 import Body from './body';
 import { Form } from '@/components/ui/form';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
-  addVehicleSchema,
+  createAddVehicleSchema,
   addVehicleInput,
 } from '@/utils/validators/fahrzeug-schema';
 import { SubmitHandler } from 'react-hook-form';
@@ -71,6 +72,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const tForm = useTranslations('forms');
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     classOptions: [],
@@ -196,7 +198,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
 
   return (
     <Form<addVehicleInput>
-      validationSchema={addVehicleSchema}
+      validationSchema={createAddVehicleSchema(tForm)}
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={VehicleDefaultValues(vehicle)}

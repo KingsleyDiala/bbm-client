@@ -4,8 +4,9 @@ import ModalFooter from '@/components/modal/footer';
 import Body from './body';
 import { Form } from '@/components/ui/form';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
-  addCourseSchema,
+  createAddCourseSchema,
   addCourseInput,
 } from '@/utils/validators/kursplanner-schema';
 import { SubmitHandler } from 'react-hook-form';
@@ -40,6 +41,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const tForm = useTranslations('forms');
   const { openModal, closeModal } = useModal();
 
   // Instantiate functions
@@ -103,7 +105,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
 
   return (
     <Form<addCourseInput>
-      validationSchema={addCourseSchema}
+      validationSchema={createAddCourseSchema(tForm)}
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={CoursePlannerDefaultValues(selectedCourse)}

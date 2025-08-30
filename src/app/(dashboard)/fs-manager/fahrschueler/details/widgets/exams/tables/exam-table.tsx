@@ -6,6 +6,12 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TTrainingAppointment } from 'store/fs-manager/types';
+import {
+  useCommonTranslation,
+  TableTranslationFn,
+} from '@/hooks/use-translation';
+import { useLocale } from 'next-intl';
+import { Language } from '@/lib/i18n-constants';
 
 type ColumnTypes = {
   data?: TTrainingAppointment[];
@@ -15,6 +21,8 @@ type ColumnTypes = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  t: TableTranslationFn;
+  locale?: Language;
 };
 
 type BasicTableWidgetProps = {
@@ -48,12 +56,18 @@ type BasicTableWidgetProps = {
 export default function ExamsTable({
   data = [],
   getColumns,
-  pageSize = 100,
+  pageSize = 7,
+  setPageSize: _setPageSize,
+  enablePagination: _enablePagination,
   variant = 'modern',
+  paginatorClassName: _paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 500, y: 400 },
+  scroll = { x: 520 },
 }: BasicTableWidgetProps) {
+  const { t } = useCommonTranslation();
+  const locale = useLocale() as Language;
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -106,6 +120,8 @@ export default function ExamsTable({
         checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
         handleSelectAll,
+        t,
+        locale,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
