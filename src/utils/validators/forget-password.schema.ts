@@ -1,10 +1,20 @@
 import { z } from 'zod';
-import { validateEmail } from '@/utils/validators/common-rules';
 
 // form zod validation schema
-export const forgetPasswordSchema = z.object({
-  email: validateEmail,
-});
+export const createForgetPasswordSchema = (
+  t: (key: string, params?: any) => string
+) =>
+  z.object({
+    email: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .email({ message: t('validation.invalidEmail') }),
+  });
 
 // generate form types from zod validation schema
-export type ForgetPasswordSchema = z.infer<typeof forgetPasswordSchema>;
+export type ForgetPasswordSchema = z.infer<
+  ReturnType<typeof createForgetPasswordSchema>
+>;
+
+// Backward compatibility export - uses default empty translation function
+export const forgetPasswordSchema = createForgetPasswordSchema(() => '');

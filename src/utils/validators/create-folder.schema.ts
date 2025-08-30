@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { messages } from '@/config/messages';
 
 // form zod validation schema
-export const createFolderSchema = z.object({
-  name: z
-    .string()
-    .min(1, { message: messages.folderNameIsRequired })
-    .min(3, { message: messages.folderNameLengthMin }),
-});
+export const createFolderSchema = (t: (key: string, params?: any) => string) =>
+  z.object({
+    name: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .min(3, { message: t('validation.minLength', { minLength: 3 }) }),
+  });
 
 // generate form types from zod validation schema
-export type CreateFolderInput = z.infer<typeof createFolderSchema>;
+export type CreateFolderInput = z.infer<ReturnType<typeof createFolderSchema>>;

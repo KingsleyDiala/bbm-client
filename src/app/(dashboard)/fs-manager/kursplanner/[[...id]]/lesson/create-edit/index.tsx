@@ -9,9 +9,10 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import studentApi from '@/data/api/fs-manager/students-api';
 import { TChapter, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { useTranslations } from 'next-intl';
 import {
   AddUpdateTrainingLessonInput,
-  addUpdateTrainingLessonSchema,
+  createAddUpdateTrainingLessonSchema,
 } from '@/utils/validators/create-update-lesson.schema';
 import {
   Drawer,
@@ -61,6 +62,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     isOpen: props.isOpen,
   });
   const { t } = useCommonTranslation();
+  const tForm = useTranslations('forms');
   const { openModal, closeModal } = useModal();
   const instructorStore = useInstructorStore();
   const courseStore = useTrainingCourseStore();
@@ -82,7 +84,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     : { date: new Date() };
 
   const methods = useForm<AddUpdateTrainingLessonInput>({
-    resolver: zodResolver(addUpdateTrainingLessonSchema),
+    resolver: zodResolver(createAddUpdateTrainingLessonSchema(tForm)),
     defaultValues: defaultValues,
     mode: 'all',
   });
@@ -169,7 +171,8 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     onSuccess: (data) => {
       studentsStore.setStudents(data.data);
     },
-    onError: () => toast.error(t('toast.errors.fetchingError', { item: 'Schülerdaten' })),
+    onError: () =>
+      toast.error(t('toast.errors.fetchingError', { item: 'Schülerdaten' })),
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!studentsStore.students.length,

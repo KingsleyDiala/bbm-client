@@ -1,26 +1,36 @@
 import { z } from 'zod';
-import { messages } from '@/config/messages';
 
 // form zod validation schema
-export const addVehicleSchema = z.object({
-  name: z
-    .string()
-    .min(1, { message: messages.nameIsRequired })
-    .max(100, { message: messages.maxLength }),
-  license_plate: z
-    .string()
-    .min(1, { message: messages.licensePlateIsRequired })
-    .max(20, { message: messages.maxLength }),
-  chassis_no: z.string().max(50, { message: messages.maxLength }),
-  transmission: z
-    .string()
-    .min(1, { message: messages.transmissionIsRequired })
-    .max(10, { message: messages.maxLength }),
-  // Other fields from the Vehicle model
-  driving_instructors: z.array(z.string()).optional(),
-  classes: z.array(z.string()).min(0, { message: messages.classIsRequired }),
-  status: z.string().min(1, { message: messages.statusIsRequired }),
-});
+export const createAddVehicleSchema = (
+  t: (key: string, params?: any) => string
+) =>
+  z.object({
+    name: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(100, {
+        message: t('validation.maxLength', { maxLength: 100 }),
+      }),
+    license_plate: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(20, { message: t('validation.maxLength', { maxLength: 20 }) }),
+    chassis_no: z
+      .string()
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) }),
+    transmission: z
+      .string()
+      .min(1, { message: t('validation.required') })
+      .max(10, { message: t('validation.maxLength', { maxLength: 10 }) }),
+    // Other fields from the Vehicle model
+    driving_instructors: z.array(z.string()).optional(),
+    classes: z
+      .array(z.string())
+      .min(0, { message: t('validation.required') }),
+    status: z.string().min(1, { message: t('validation.required') }),
+  });
 
 // generate form types from zod validation schema
-export type addVehicleInput = z.infer<typeof addVehicleSchema>;
+export type addVehicleInput = z.infer<
+  ReturnType<typeof createAddVehicleSchema>
+>;

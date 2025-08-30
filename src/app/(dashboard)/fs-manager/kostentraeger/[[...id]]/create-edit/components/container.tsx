@@ -6,8 +6,9 @@ import ModalFooter from '@/components/modal/footer';
 import Body from './body';
 import { Form } from '@/components/ui/form';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
-  addBenefactorSchema,
+  createAddBenefactorSchema,
   addBenefactorInput,
 } from '@/utils/validators/kostentraeger-schema';
 import { SubmitHandler } from 'react-hook-form';
@@ -50,6 +51,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useCommonTranslation();
+  const tForm = useTranslations('forms');
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     branchOption: [],
@@ -144,7 +146,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
 
   return (
     <Form<addBenefactorInput>
-      validationSchema={addBenefactorSchema}
+      validationSchema={createAddBenefactorSchema(tForm)}
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={BenefactorDefaultValues(EditBenefactor)}

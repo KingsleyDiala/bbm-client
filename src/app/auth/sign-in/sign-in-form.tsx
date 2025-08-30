@@ -10,10 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Password } from '@/components/ui/password';
 import { signIn } from 'next-auth/react';
 import { routes } from '@/config/routes';
-import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
+import {
+  createLoginSchema,
+  LoginSchema,
+} from '@/utils/validators/login.schema';
 import { useSearchParams } from 'next/navigation';
 import cn from '@/utils/class-names';
-import { useAuthTranslation } from '@/hooks/use-translation';
+import { useTranslations } from 'next-intl';
 
 const initialValues: LoginSchema = {
   email: '',
@@ -21,11 +24,17 @@ const initialValues: LoginSchema = {
 };
 
 export default function SignInForm() {
-  const { t } = useAuthTranslation();
+  const t = useTranslations('forms');
+  const authT = useTranslations('auth');
   const [isLoading, setLoading] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const searchParams = useSearchParams();
   const callbackUrl = searchParams?.get('callbackUrl') || routes.home;
+
+  // Create schema with translations
+  const loginSchema = createLoginSchema((key: string, params?: any) =>
+    t(key as any, params)
+  );
 
   return (
     <>
@@ -56,44 +65,46 @@ export default function SignInForm() {
                 switch (result.error) {
                   case 'RATE_LIMITED':
                     setError('root', {
-                      message: t('pages.signIn.errors.rateLimited'),
+                      message: authT('pages.signIn.errors.rateLimited'),
                     });
                     break;
                   case 'ACCOUNT_DEACTIVATED':
                     setError('root', {
-                      message: t('pages.signIn.errors.accountDeactivated'),
+                      message: authT('pages.signIn.errors.accountDeactivated'),
                     });
                     break;
                   case 'INVALID_CREDENTIALS':
                     setError('password', {
-                      message: t('pages.signIn.errors.invalidCredentials'),
+                      message: authT('pages.signIn.errors.invalidCredentials'),
                     });
                     setError('email', {
-                      message: t('pages.signIn.errors.invalidCredentials'),
+                      message: authT('pages.signIn.errors.invalidCredentials'),
                     });
                     break;
                   case 'ACCOUNT_NOT_FOUND':
                     setError('email', {
-                      message: t('pages.signIn.errors.accountNotFound'),
+                      message: authT('pages.signIn.errors.accountNotFound'),
                     });
                     break;
                   case 'AUTHENTICATION_FAILED':
                     setError('root', {
-                      message: t('pages.signIn.errors.authenticationFailed'),
+                      message: authT(
+                        'pages.signIn.errors.authenticationFailed'
+                      ),
                     });
                     break;
                   case 'CredentialsSignin':
                     // Default NextAuth error - treat as invalid credentials
                     setError('password', {
-                      message: t('pages.signIn.errors.invalidCredentials'),
+                      message: authT('pages.signIn.errors.invalidCredentials'),
                     });
                     setError('email', {
-                      message: t('pages.signIn.errors.invalidCredentials'),
+                      message: authT('pages.signIn.errors.invalidCredentials'),
                     });
                     break;
                   default:
                     setError('root', {
-                      message: t('pages.signIn.errors.loginFailed'),
+                      message: authT('pages.signIn.errors.loginFailed'),
                     });
                 }
                 setLoading(false);
@@ -114,13 +125,13 @@ export default function SignInForm() {
                 });
               } else {
                 setError('root', {
-                  message: t('pages.signIn.errors.loginFailed'),
+                  message: authT('pages.signIn.errors.loginFailed'),
                 });
                 setLoading(false);
               }
             } catch {
               setError('root', {
-                message: t('pages.signIn.errors.unexpectedError'),
+                message: authT('pages.signIn.errors.unexpectedError'),
               });
               setLoading(false);
             }
@@ -140,8 +151,8 @@ export default function SignInForm() {
               <Input
                 type="email"
                 size="lg"
-                label={t('pages.signIn.fields.email.label')}
-                placeholder={t('pages.signIn.fields.email.placeholder')}
+                label={authT('pages.signIn.fields.email.label')}
+                placeholder={authT('pages.signIn.fields.email.placeholder')}
                 className="[&>label>span]:font-medium"
                 inputClassName="text-sm"
                 autoFocus={false}
@@ -150,8 +161,8 @@ export default function SignInForm() {
                 error={errors.email?.message}
               />
               <Password
-                label={t('pages.signIn.fields.password.label')}
-                placeholder={t('pages.signIn.fields.password.placeholder')}
+                label={authT('pages.signIn.fields.password.label')}
+                placeholder={authT('pages.signIn.fields.password.placeholder')}
                 size="lg"
                 className="[&>label>span]:font-medium"
                 inputClassName="text-sm"
@@ -168,7 +179,7 @@ export default function SignInForm() {
                       'pointer-events-none opacity-50'
                   )}
                 >
-                  {t('pages.signIn.links.forgotPassword')}
+                  {authT('pages.signIn.links.forgotPassword')}
                 </Link>
               </div>
               <Button
@@ -179,10 +190,10 @@ export default function SignInForm() {
                 onClick={handleSubmit(actualSubmit)}
               >
                 {isRedirecting ? (
-                  <span>{t('pages.signIn.buttons.redirecting')}</span>
+                  <span>{authT('pages.signIn.buttons.redirecting')}</span>
                 ) : (
                   <>
-                    <span>{t('pages.signIn.buttons.signIn')}</span>
+                    <span>{authT('pages.signIn.buttons.signIn')}</span>
                     <PiArrowRightBold className="ms-2 mt-0.5 h-5 w-5" />
                   </>
                 )}
@@ -192,12 +203,12 @@ export default function SignInForm() {
         }}
       </Form>
       <Text className="mt-6 text-center leading-loose text-gray-500 lg:mt-8 lg:text-start">
-        {t('pages.signIn.footer.noAccount')}{' '}
+        {authT('pages.signIn.footer.noAccount')}{' '}
         <Link
           href={routes.auth.signUp}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          {t('pages.signIn.footer.signUpLink')}
+          {authT('pages.signIn.footer.signUpLink')}
         </Link>
       </Text>
     </>

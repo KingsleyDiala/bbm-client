@@ -3,8 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 import {
-  studentFormSchema,
+  createStudentFormSchema,
   CreateStudentInput,
 } from '@/utils/validators/create-student.schema';
 import { useForm, FormProvider, SubmitHandler } from 'react-hook-form';
@@ -68,6 +69,7 @@ interface IView {
 // Modal View Component
 const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const { t } = useCommonTranslation();
+  const tForm = useTranslations('forms');
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
   const { openModal, closeModal } = useStackedModal();
@@ -87,7 +89,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const defaultValue = defaultValues(student);
 
   const methods = useForm<CreateStudentInput>({
-    resolver: zodResolver(studentFormSchema),
+    resolver: zodResolver(createStudentFormSchema(tForm)),
     defaultValues: defaultValue,
     mode: 'all',
   });

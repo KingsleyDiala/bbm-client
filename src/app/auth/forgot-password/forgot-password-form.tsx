@@ -11,11 +11,11 @@ import { routes } from '@/config/routes';
 import { authApiHelper } from '@/data/api/helper/auth';
 import toast from 'react-hot-toast';
 import {
-  forgetPasswordSchema,
+  createForgetPasswordSchema,
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
 import { Text } from 'rizzui';
-import { useAuthTranslation } from '@/hooks/use-translation';
+import { useTranslations } from 'next-intl';
 
 const initialValues: ForgetPasswordSchema = {
   email: '',
@@ -26,7 +26,11 @@ export default function ForgotPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [fieldError, setFieldError] = useState<any[]>([]);
-  const { t } = useAuthTranslation();
+  const t = useTranslations('forms');
+  const authT = useTranslations('auth');
+
+  // Create schema with translations
+  const forgetPasswordSchema = createForgetPasswordSchema(t);
 
   const onSubmit: SubmitHandler<ForgetPasswordSchema> = async (data) => {
     setLoading(true);
@@ -38,7 +42,7 @@ export default function ForgotPasswordForm() {
       if (response.status === 200) {
         setIsSuccess(true);
       } else {
-        throw new Error(t('errorSendingResetLink'));
+        throw new Error(authT('errorSendingResetLink'));
       }
     } catch (error: unknown) {
       const axiosError = error as {
@@ -49,10 +53,10 @@ export default function ForgotPasswordForm() {
       };
       console.error('Password reset request error:', error);
 
-      let errorMessage = t('genericError');
+      let errorMessage = authT('genericError');
 
       if (axiosError.response?.status === 404) {
-        errorMessage = t('noAccountFoundError');
+        errorMessage = authT('noAccountFoundError');
         const serverErrors = [
           {
             type: 'manual',
@@ -82,10 +86,10 @@ export default function ForgotPasswordForm() {
 
         if (formErrors.length > 0) {
           setFieldError(formErrors);
-          errorMessage = t('checkYourInputsError');
+          errorMessage = authT('checkYourInputsError');
         }
       } else if (axiosError.response?.status === 429) {
-        errorMessage = t('tooManyAttemptsError');
+        errorMessage = authT('tooManyAttemptsError');
       } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }
@@ -101,25 +105,25 @@ export default function ForgotPasswordForm() {
       <div className="text-center">
         <div className="mb-6 rounded-md border border-success-200 bg-success-50 px-4 py-3">
           <Text className="text-sm text-success">
-            {t('resetLinkSentSuccess')}
+            {authT('resetLinkSentSuccess')}
           </Text>
         </div>
 
         <div className="mb-6 lg:mb-8">
-          <p className="text-gray-500">{t('resetLinkSentDescription')}</p>
+          <p className="text-gray-500">{authT('resetLinkSentDescription')}</p>
         </div>
         <div className="space-y-4">
           <Link
             href={routes.auth.signIn}
             className="inline-block w-full rounded-md bg-blue px-4 py-2 text-white transition-colors hover:bg-blue-600"
           >
-            {t('backToSignIn')}
+            {authT('backToSignIn')}
           </Link>
           <button
             onClick={() => setIsSuccess(false)}
             className="inline-block font-medium text-gray-700 transition-colors hover:text-blue"
           >
-            ← {t('tryAgain')}
+            ← {authT('tryAgain')}
           </button>
         </div>
       </div>
@@ -140,15 +144,15 @@ export default function ForgotPasswordForm() {
           <div className="space-y-5 lg:space-y-6">
             <div className="mb-6 lg:mb-8">
               <p className="text-center text-gray-500">
-                {t('forgotPasswordForm.forgotPasswordDescription')}
+                {authT('forgotPasswordForm.forgotPasswordDescription')}
               </p>
             </div>
 
             <Input
               type="email"
               size={isMedium ? 'lg' : 'xl'}
-              label={t('email')}
-              placeholder={t('forgotPasswordForm.enterEmailPlaceholder')}
+              label={authT('email')}
+              placeholder={authT('forgotPasswordForm.enterEmailPlaceholder')}
               className="[&>label>span]:font-medium"
               {...register('email')}
               error={errors.email?.message}
@@ -163,8 +167,8 @@ export default function ForgotPasswordForm() {
               disabled={loading}
             >
               {loading
-                ? t('forgotPasswordForm.sendingResetLink')
-                : t('forgotPasswordForm.sendResetLink')}
+                ? authT('forgotPasswordForm.sendingResetLink')
+                : authT('forgotPasswordForm.sendResetLink')}
             </Button>
           </div>
         )}
@@ -175,7 +179,7 @@ export default function ForgotPasswordForm() {
           href={routes.auth.signIn}
           className="font-semibold text-gray-700 transition-colors hover:text-blue"
         >
-          ← {t('forgotPasswordForm.backToSignIn')}
+          ← {authT('forgotPasswordForm.backToSignIn')}
         </Link>
       </div>
     </>

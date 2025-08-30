@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { SubmitHandler } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import {
 export default function CreateFolder({ onClose }: { onClose: () => void }) {
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
+  const tForm = useTranslations('forms');
 
   const onSubmit: SubmitHandler<CreateFolderInput> = (data) => {
     // set timeout ony required to display loading state of the create category button
@@ -32,7 +34,7 @@ export default function CreateFolder({ onClose }: { onClose: () => void }) {
     <Form<CreateFolderInput>
       resetValues={reset}
       onSubmit={onSubmit}
-      validationSchema={createFolderSchema}
+      validationSchema={createFolderSchema(tForm)}
       className="isomorphic-form flex flex-grow flex-col @container"
     >
       {({ register, formState: { errors } }) => (
