@@ -65,7 +65,13 @@ export const createValidateConfirmPassword = (
       message: t('validation.passwordSpecialCharacter'),
     });
 
-// Legacy exports for backward compatibility (deprecated - use factory functions instead)
+// Legacy exports for backward compatibility.
+// Deprecated: Use the following factory functions instead:
+//   - validateEmail      => createValidateEmail
+//   - validatePassword   => createValidatePassword
+//   - validateNewPassword => createValidateNewPassword
+//   - validateConfirmPassword => createValidateConfirmPassword
+// These legacy exports will be removed in v2.0.0.
 export const validateEmail = z
   .string()
   .min(1, { message: 'Email is required' })
