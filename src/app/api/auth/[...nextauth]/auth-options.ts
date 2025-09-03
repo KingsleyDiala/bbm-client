@@ -8,6 +8,7 @@ import { authApiHelper } from '@/data/api/helper/auth';
  */
 async function refreshAccessToken(token: any) {
   if (!token.refreshToken) {
+    console.error('refreshAccessToken: Missing refreshToken in token object.');
     throw new TypeError(
       'refreshAccessToken: Missing refreshToken in token object. This may indicate the user session has expired or was not properly initialized. Please ensure the user is authenticated and try again.'
     );
@@ -17,8 +18,11 @@ async function refreshAccessToken(token: any) {
     const backendUrl = process.env.NEXT_PUBLIC_API_URL;
 
     if (!backendUrl) {
+      console.error('Backend URL not configured');
       throw new Error('Backend URL not configured');
     }
+
+    console.log(`🔄 Refreshing token at ${backendUrl}/accounts/refresh-token`);
 
     const response = await fetch(`${backendUrl}/accounts/refresh-token`, {
       method: 'POST',
@@ -26,13 +30,23 @@ async function refreshAccessToken(token: any) {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         Cookie: `accessToken=${token.accessToken}; refreshToken=${token.refreshToken}`,
+        'X-Requested-With': 'XMLHttpRequest',
       },
       credentials: 'include',
+      cache: 'no-cache',
     });
+
+    // Log response headers for debugging
+    const allHeaders: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      allHeaders[key] = value;
+    });
+    console.log('🔍 Refresh token response headers:', allHeaders);
 
     const tokensOrError = await response.json();
 
     if (!response.ok) {
+      console.error('❌ Token refresh failed:', tokensOrError);
       throw tokensOrError;
     }
 
@@ -41,17 +55,24 @@ async function refreshAccessToken(token: any) {
     let newAccessToken = token.accessToken;
     let newRefreshToken = token.refreshToken;
 
+    // Log the Set-Cookie header
+    console.log('🍪 Set-Cookie header:', setCookieHeader);
+
     if (setCookieHeader) {
       const cookies = setCookieHeader.split(',').map((cookie) => cookie.trim());
 
       for (const cookie of cookies) {
         if (cookie.startsWith('accessToken=')) {
           newAccessToken = cookie.split('accessToken=')[1].split(';')[0];
+          console.log('✅ Got new access token');
         }
         if (cookie.startsWith('refreshToken=')) {
           newRefreshToken = cookie.split('refreshToken=')[1].split(';')[0];
+          console.log('✅ Got new refresh token');
         }
       }
+    } else {
+      console.log('⚠️ No Set-Cookie header in refresh response');
     }
 
     return {
@@ -251,9 +272,13 @@ export const authOptions: NextAuthOptions = {
           : 'next-auth.session-token',
       options: {
         httpOnly: true,
-        sameSite: 'lax',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Use 'none' in production for cross-origin
         path: '/',
         secure: process.env.NODE_ENV === 'production',
+        domain:
+          process.env.NODE_ENV === 'production'
+            ? process.env.NEXTAUTH_DOMAIN || undefined
+            : undefined,
       },
     },
     callbackUrl: {
@@ -262,9 +287,13 @@ export const authOptions: NextAuthOptions = {
           ? '__Secure-next-auth.callback-url'
           : 'next-auth.callback-url',
       options: {
-        sameSite: 'lax',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Use 'none' in production for cross-origin
         path: '/',
         secure: process.env.NODE_ENV === 'production',
+        domain:
+          process.env.NODE_ENV === 'production'
+            ? process.env.NEXTAUTH_DOMAIN || undefined
+            : undefined,
       },
     },
     csrfToken: {
@@ -274,9 +303,13 @@ export const authOptions: NextAuthOptions = {
           : 'next-auth.csrf-token',
       options: {
         httpOnly: true,
-        sameSite: 'lax',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Use 'none' in production for cross-origin
         path: '/',
         secure: process.env.NODE_ENV === 'production',
+        domain:
+          process.env.NODE_ENV === 'production'
+            ? process.env.NEXTAUTH_DOMAIN || undefined
+            : undefined,
       },
     },
   },
