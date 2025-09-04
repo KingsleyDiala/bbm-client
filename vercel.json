@@ -1,0 +1,16 @@
+{
+  "env": {
+    "NEXTAUTH_URL": "https://babm-client.vercel.app/"
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Credentials",
+          "value": "true"
+        }
+      ]
+    }
+  ]
+}
