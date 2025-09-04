@@ -44,7 +44,11 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
+    'X-Requested-With': 'XMLHttpRequest', // Helps identify AJAX requests
   },
+  // Ensures cookies are sent even in CORS scenarios
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
 // Custom error class for validation errors
@@ -104,16 +108,40 @@ export class AccountApiCore {
           if (typeof window !== 'undefined') {
             try {
               // Force NextAuth to refresh the session/cookies
+              console.log('🔄 Attempting to refresh session tokens...');
               const response = await fetch('/api/auth/session', {
                 method: 'GET',
                 credentials: 'include',
+                cache: 'no-cache', // Ensure fresh response
+                headers: {
+                  'Cache-Control': 'no-cache',
+                  Pragma: 'no-cache',
+                },
               });
 
               if (response.ok) {
                 const session = (await response.json()) as Session;
                 // Check if the session is valid (no error)
                 if (session && !session.error) {
-                  console.log('🔄 Session/cookies refreshed successfully');
+                  console.log('✅ Session refreshed successfully');
+
+                  // Log cookie info to help debug (for development only)
+                  if (process.env.NODE_ENV === 'development') {
+                    console.log(
+                      'Cookie debug info:',
+                      document.cookie
+                        .split(';')
+                        .map((c) => c.trim())
+                        .filter(
+                          (c) =>
+                            c.startsWith('next-auth.') ||
+                            c.startsWith('__Secure-next-auth.') ||
+                            c.startsWith('accessToken=') ||
+                            c.startsWith('refreshToken=')
+                        )
+                    );
+                  }
+
                   // Retry the original request with refreshed cookies
                   return this.api(originalRequest);
                 }

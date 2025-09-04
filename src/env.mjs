@@ -18,6 +18,7 @@ export const env = createEnv({
       // VERCEL_URL doesn't include `https` so it cant be validated as a URL
       process.env.VERCEL ? z.string().min(1) : z.string().url()
     ),
+    NEXTAUTH_DOMAIN: z.string().optional(), // Domain for cookies in production (e.g. .yourdomain.com)
 
     // Legacy API URL (keeping for backward compatibility during migration)
     API_URL: z.string().url().optional(),
@@ -39,7 +40,10 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_NAME: z.string().optional(),
     NEXT_PUBLIC_GOOGLE_MAP_API_KEY: z.string().optional(),
     // New Account-based API URL
-    NEXT_PUBLIC_API_URL: z.string().url().default('http://localhost:5000/api/v1'),
+    NEXT_PUBLIC_API_URL: z
+      .string()
+      .url()
+      .default('http://localhost:5000/api/v1'),
   },
   runtimeEnv: process.env,
 });
