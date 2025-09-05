@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { Session } from 'next-auth';
 import { signOut } from 'next-auth/react';
+import { env } from '@/env.mjs';
 import { localeCookies } from '@/utils/cookies';
 import { languages } from '@/lib/i18n-constants';
 import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
@@ -36,19 +37,13 @@ export function getCurrentLocale(): string {
   return browserLang;
 }
 
-// Configure default axios settings for the new API
+// Configure axios client with proper cookie handling
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-  withCredentials: true, // Important for HTTP-only cookies
-  timeout: 30000, // 30 second timeout
+  baseURL: env.NEXT_PUBLIC_API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
-    Accept: 'application/json',
-    'X-Requested-With': 'XMLHttpRequest', // Helps identify AJAX requests
   },
-  // Ensures cookies are sent even in CORS scenarios
-  xsrfCookieName: 'XSRF-TOKEN',
-  xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
 // Custom error class for validation errors
@@ -108,40 +103,15 @@ export class AccountApiCore {
           if (typeof window !== 'undefined') {
             try {
               // Force NextAuth to refresh the session/cookies
-              console.log('🔄 Attempting to refresh session tokens...');
               const response = await fetch('/api/auth/session', {
                 method: 'GET',
                 credentials: 'include',
-                cache: 'no-cache', // Ensure fresh response
-                headers: {
-                  'Cache-Control': 'no-cache',
-                  Pragma: 'no-cache',
-                },
               });
 
               if (response.ok) {
                 const session = (await response.json()) as Session;
                 // Check if the session is valid (no error)
                 if (session && !session.error) {
-                  console.log('✅ Session refreshed successfully');
-
-                  // Log cookie info to help debug (for development only)
-                  if (process.env.NODE_ENV === 'development') {
-                    console.log(
-                      'Cookie debug info:',
-                      document.cookie
-                        .split(';')
-                        .map((c) => c.trim())
-                        .filter(
-                          (c) =>
-                            c.startsWith('next-auth.') ||
-                            c.startsWith('__Secure-next-auth.') ||
-                            c.startsWith('accessToken=') ||
-                            c.startsWith('refreshToken=')
-                        )
-                    );
-                  }
-
                   // Retry the original request with refreshed cookies
                   return this.api(originalRequest);
                 }
