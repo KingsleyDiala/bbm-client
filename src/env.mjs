@@ -42,7 +42,8 @@ export const env = createEnv({
     NEXT_PUBLIC_API_URL: z
       .string()
       .url()
-      .default('http://localhost:5000/api/v1'),
+      .optional()
+      .default('http://localhost:8000/api/v1'),
   },
   runtimeEnv: process.env,
 });

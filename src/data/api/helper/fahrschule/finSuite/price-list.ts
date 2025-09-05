@@ -1,8 +1,7 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 
-const api = new ApiCore();
 
 export const priceListData = {
   // Fetch all price lists with optional query parameters
@@ -10,8 +9,8 @@ export const priceListData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceList[]>> => {
     try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-lists`,
+      return await accountApi.get(
+        `/fahrschule/price-lists`,
         params
       );
     } catch (error) {
@@ -26,8 +25,8 @@ export const priceListData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceList>> => {
     try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-lists/${id}`,
+      return await accountApi.get(
+        `/fahrschule/price-lists/${id}`,
         params
       );
     } catch (error) {
@@ -41,8 +40,8 @@ export const priceListData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceList>> => {
     try {
-      return await api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-lists`,
+      return await accountApi.post(
+        `/fahrschule/price-lists`,
         data
       );
     } catch (error) {
@@ -57,8 +56,8 @@ export const priceListData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceList>> => {
     try {
-      return await api.patch(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-lists/${id}`,
+      return await accountApi.patch(
+        `/fahrschule/price-lists/${id}`,
         data
       );
     } catch (error) {
@@ -71,8 +70,8 @@ export const priceListData = {
   delete: async (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
-      return await api.delete(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-lists`,
+      return await accountApi.delete(
+        `/fahrschule/price-lists`,
         payload
       );
     } catch (error) {

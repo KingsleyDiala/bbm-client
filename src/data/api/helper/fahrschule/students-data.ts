@@ -1,60 +1,43 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
 
-const api = new ApiCore();
-
 const studentApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TStudent[]>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
-      params
-    );
+    const response = await accountApi.get('/fahrschule/students', params);
     return response;
   },
   getOne: async (
     id: string,
     params?: any
   ): Promise<AxiosResponse<TStudent>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/students/${id}`, params);
     return response;
   },
   create: async (
     data: StudentCreateInput
   ): Promise<AxiosResponse<TStudent>> => {
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
-      data
-    );
+    const response = await accountApi.post('/fahrschule/students', data);
     return response;
   },
   update: async (
     id: string,
     data: Partial<StudentCreateInput>
   ): Promise<AxiosResponse<TStudent>> => {
-    const response = await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}`,
-      data
-    );
+    const response = await accountApi.patch(`/fahrschule/students/${id}`, data);
     return response;
   },
   delete: async (ids: string | string[]): Promise<AxiosResponse> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students`,
-      payload
-    );
+    const response = await accountApi.delete('/fahrschule/students', payload);
     return response;
   },
-  getInstructors: async (
+  getStudentInstructors: async (
     id: string,
     params?: Record<string, any>
   ): Promise<AxiosResponse<TInstructor[]>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/${id}/instructors`,
+    const response = await accountApi.get(
+      `/fahrschule/students/${id}/instructors`,
       params
     );
     return response;

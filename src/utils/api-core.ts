@@ -57,6 +57,8 @@ export class ValidationError extends Error {
 // Account-based API core class
 export class AccountApiCore {
   private api: AxiosInstance;
+  private sessionCache: { session: any; timestamp: number } | null = null;
+  private readonly SESSION_CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
   constructor() {
     this.api = apiClient;
@@ -66,6 +68,36 @@ export class AccountApiCore {
     if (typeof window !== 'undefined') {
       this.updateLocaleHeaders();
     }
+  }
+
+  private async getCachedSession(): Promise<any> {
+    const now = Date.now();
+
+    // Return cached session if it's still valid
+    if (
+      this.sessionCache &&
+      now - this.sessionCache.timestamp < this.SESSION_CACHE_DURATION
+    ) {
+      return this.sessionCache.session;
+    }
+
+    // Fetch new session if cache is expired or doesn't exist
+    try {
+      const response = await fetch('/api/auth/session');
+      if (response.ok) {
+        const session = await response.json();
+        this.sessionCache = { session, timestamp: now };
+        return session;
+      }
+    } catch (error) {
+      console.warn('Failed to fetch session:', error);
+    }
+
+    return null;
+  }
+
+  private clearSessionCache(): void {
+    this.sessionCache = null;
   }
 
   private setupInterceptors() {
@@ -85,25 +117,16 @@ export class AccountApiCore {
         config.headers['Accept-Language'] = userLocale;
         config.headers['X-User-Locale'] = userLocale;
 
-        // Add NextAuth session token for cross-origin requests
+        // Add NextAuth session token as Authorization header for API calls
         if (typeof window !== 'undefined') {
-          const sessionTokenName =
-            process.env.NODE_ENV === 'production'
-              ? '__Secure-next-auth.session-token'
-              : 'next-auth.session-token';
-
-          const cookies = document.cookie.split(';').reduce(
-            (acc, cookie) => {
-              const [name, value] = cookie.trim().split('=');
-              acc[name] = value;
-              return acc;
-            },
-            {} as Record<string, string>
-          );
-
-          const sessionToken = cookies[sessionTokenName];
-          if (sessionToken) {
-            config.headers['Cookie'] = `${sessionTokenName}=${sessionToken}`;
+          try {
+            const session = await this.getCachedSession();
+            if (session?.accessToken) {
+              config.headers['Authorization'] = `Bearer ${session.accessToken}`;
+            }
+          } catch (error) {
+            // Silently handle session fetch errors
+            console.warn('Failed to get session for API request:', error);
           }
         }
 
@@ -124,6 +147,9 @@ export class AccountApiCore {
 
           if (typeof window !== 'undefined') {
             try {
+              // Clear the session cache since it's likely invalid
+              this.clearSessionCache();
+
               // Force NextAuth to refresh the session/cookies
               const response = await fetch('/api/auth/session', {
                 method: 'GET',
@@ -134,7 +160,9 @@ export class AccountApiCore {
                 const session = (await response.json()) as Session;
                 // Check if the session is valid (no error)
                 if (session && !session.error) {
-                  // Retry the original request with refreshed cookies
+                  // Update cache with new session
+                  this.sessionCache = { session, timestamp: Date.now() };
+                  // Retry the original request with refreshed session
                   return this.api(originalRequest);
                 }
               }
@@ -144,6 +172,7 @@ export class AccountApiCore {
               await signOut({ callbackUrl: '/auth/sign-in' });
             } catch (refreshError) {
               console.error('❌ Authentication refresh failed:', refreshError);
+              this.clearSessionCache();
               await signOut({ callbackUrl: '/auth/sign-in' });
             }
           }

@@ -1,11 +1,10 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type {
   TPriceList,
   TPriceListItem,
 } from 'store/fs-manager/finsuite/price-list-store';
 
-const api = new ApiCore();
 
 export const priceListProductData = {
   // Fetch all price lists with optional query parameters
@@ -18,8 +17,8 @@ export const priceListProductData = {
     includeItems?: boolean;
   }): Promise<AxiosResponse<TPriceListEntryType[]>> => {
     try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products`,
+      return await accountApi.get(
+        `/fahrschule/price-list-products`,
         params
       );
     } catch (error) {
@@ -34,8 +33,8 @@ export const priceListProductData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products/${id}`,
+      return await accountApi.get(
+        `/fahrschule/price-list-products/${id}`,
         params
       );
     } catch (error) {
@@ -49,8 +48,8 @@ export const priceListProductData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products`,
+      return await accountApi.post(
+        `/fahrschule/price-list-products`,
         data
       );
     } catch (error) {
@@ -65,8 +64,8 @@ export const priceListProductData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await api.patch(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products/${id}`,
+      return await accountApi.patch(
+        `/fahrschule/price-list-products/${id}`,
         data
       );
     } catch (error) {
@@ -79,8 +78,8 @@ export const priceListProductData = {
   delete: async (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
-      return await api.delete(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-products`,
+      return await accountApi.delete(
+        `/fahrschule/price-list-products`,
         payload
       );
     } catch (error) {

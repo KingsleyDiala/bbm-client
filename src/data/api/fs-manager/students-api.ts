@@ -32,7 +32,7 @@ const getInstructors = (
   id: string,
   params?: Record<string, any>
 ): Promise<AxiosResponse<TInstructor[]>> => {
-  return studentApiHelper.getInstructors(id, params);
+  return studentApiHelper.getStudentInstructors(id, params);
 };
 
 // Object of functions to communicate with the server
