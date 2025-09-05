@@ -75,58 +75,6 @@ export class AccountApiCore {
         // Ensure cookies are always sent with requests
         config.withCredentials = true;
 
-        // For cross-origin requests, manually add NextAuth cookies
-        if (typeof window !== 'undefined') {
-          try {
-            // Get all cookies and filter NextAuth ones
-            const cookies = document.cookie.split(';').reduce(
-              (acc, cookie) => {
-                const [name, value] = cookie.trim().split('=');
-                acc[name] = value;
-                return acc;
-              },
-              {} as Record<string, string>
-            );
-
-            // Find NextAuth session token (handles both dev and prod names)
-            const sessionToken =
-              cookies['next-auth.session-token'] ||
-              cookies['__Secure-next-auth.session-token'];
-
-            const csrfToken =
-              cookies['next-auth.csrf-token'] ||
-              cookies['__Host-next-auth.csrf-token'];
-
-            if (sessionToken) {
-              // Build cookie string for the request
-              let cookieHeader = '';
-
-              if (sessionToken) {
-                const tokenName =
-                  process.env.NODE_ENV === 'production'
-                    ? '__Secure-next-auth.session-token'
-                    : 'next-auth.session-token';
-                cookieHeader += `${tokenName}=${sessionToken}`;
-              }
-
-              if (csrfToken) {
-                const csrfName =
-                  process.env.NODE_ENV === 'production'
-                    ? '__Host-next-auth.csrf-token'
-                    : 'next-auth.csrf-token';
-                if (cookieHeader) cookieHeader += '; ';
-                cookieHeader += `${csrfName}=${csrfToken}`;
-              }
-
-              if (cookieHeader) {
-                config.headers['Cookie'] = cookieHeader;
-              }
-            }
-          } catch (error) {
-            console.warn('Failed to extract NextAuth cookies:', error);
-          }
-        }
-
         if (typeof navigator !== 'undefined') {
           config.headers['X-Client-User-Agent'] = navigator.userAgent;
         }
@@ -136,6 +84,28 @@ export class AccountApiCore {
         const userLocale = getCurrentLocale();
         config.headers['Accept-Language'] = userLocale;
         config.headers['X-User-Locale'] = userLocale;
+
+        // Add NextAuth session token for cross-origin requests
+        if (typeof window !== 'undefined') {
+          const sessionTokenName =
+            process.env.NODE_ENV === 'production'
+              ? '__Secure-next-auth.session-token'
+              : 'next-auth.session-token';
+
+          const cookies = document.cookie.split(';').reduce(
+            (acc, cookie) => {
+              const [name, value] = cookie.trim().split('=');
+              acc[name] = value;
+              return acc;
+            },
+            {} as Record<string, string>
+          );
+
+          const sessionToken = cookies[sessionTokenName];
+          if (sessionToken) {
+            config.headers['Cookie'] = `${sessionTokenName}=${sessionToken}`;
+          }
+        }
 
         return config;
       },

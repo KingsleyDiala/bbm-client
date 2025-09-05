@@ -249,7 +249,7 @@ export const authOptions: NextAuthOptions = {
           ? '__Secure-next-auth.session-token'
           : 'next-auth.session-token',
       options: {
-        httpOnly: true,
+        httpOnly: false, // Allow JavaScript access for cross-origin API calls
         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         path: '/',
         secure: process.env.NODE_ENV === 'production',
