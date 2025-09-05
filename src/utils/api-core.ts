@@ -432,19 +432,6 @@ export class AccountApiCore {
         (Array.isArray(value) && value.every((v) => v instanceof File))
     );
   };
-
-  // Debug method
-  debug() {
-    console.log('🔍 API Service Debug Info:');
-    console.log('Base URL:', this.api.defaults.baseURL);
-    console.log('With Credentials:', this.api.defaults.withCredentials);
-    console.log('Timeout:', this.api.defaults.timeout);
-    console.log('Auth Method: NextAuth token refresh via JWT callback');
-
-    if (typeof document !== 'undefined') {
-      console.log('Current Cookies:', document.cookie);
-    }
-  }
 }
 
 // Types for the new API
