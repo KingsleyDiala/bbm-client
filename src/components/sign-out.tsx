@@ -17,7 +17,6 @@ const SignOut = () => {
   const router = useRouter();
 
   const handleSignOut = async () => {
-    console.log('🖱️ User clicked sign out button');
     setIsLoading(true);
 
     // Show notification to user
@@ -36,8 +35,6 @@ const SignOut = () => {
       size: 'md',
     });
 
-    console.log('🚀 Starting logout process...');
-
     try {
       // Set a maximum time for the logout process (reduced to 5 seconds total)
       const logoutPromise = logout();
@@ -46,25 +43,19 @@ const SignOut = () => {
       );
 
       await Promise.race([logoutPromise, timeoutPromise]);
-      console.log('✅ Logout completed successfully');
     } catch (error: any) {
-      console.error('❌ SignOut error:', error);
-
       // Even if logout fails, still proceed with local cleanup
       if (error.message === 'Logout timeout') {
-        console.warn('⏰ Frontend logout timeout reached');
         toast.error('Sign out is taking too long. Redirecting...');
       } else {
         toast.error(t('signOutError'));
       }
 
       // Force redirect to sign-in after a brief delay
-      console.log('🔄 Forcing redirect due to error...');
       setTimeout(() => {
         router.push('/auth/sign-in');
       }, 1000);
     } finally {
-      console.log('🏁 Sign out process finished');
       setIsLoading(false);
     }
   };

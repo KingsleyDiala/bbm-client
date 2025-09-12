@@ -15,7 +15,7 @@ export default function PageLayout() {
 
   const filesQuery = useQuery(QUERY_KEYS.FILES_QUERY, {
     queryFn: () => uploadApi.listFiles(),
-    select: (data) => data.data.files,
+    select: (data) => data.files,
   });
 
   if (filesQuery.isError) {

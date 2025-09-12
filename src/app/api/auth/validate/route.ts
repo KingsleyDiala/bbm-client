@@ -99,7 +99,6 @@ export async function GET(_request: NextRequest) {
       { status: 401 }
     );
   } catch (error: any) {
-    console.error('❌ Auth validation error:', error);
     return NextResponse.json(
       { isAuthenticated: false, user: null },
       { status: 500 }

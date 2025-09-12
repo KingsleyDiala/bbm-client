@@ -74,15 +74,12 @@ export default function middleware(req: NextRequest) {
 
   // Allow access if either token exists (refresh token can be used to get new access token)
   if (!accessToken && !refreshToken) {
-    console.log(`🚫 No auth tokens for protected route: ${pathname}`);
     return NextResponse.redirect(new URL('/auth/sign-in', req.url));
   }
 
   // If only refresh token exists, let the client-side auth handle token refresh
   if (!accessToken && refreshToken) {
-    console.log(
-      `⚠️ Only refresh token available for route: ${pathname}, allowing access for client-side refresh`
-    );
+    // Allow access for client-side refresh
   }
 
   return response;
