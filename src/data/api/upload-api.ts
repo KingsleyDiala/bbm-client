@@ -2,7 +2,7 @@ import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TFile } from './helper/fahrschule/upload';
 
-const api = new ApiCore();
+const api = ApiCore;
 
 export type UploadFileParams = {
   id?: string;
@@ -87,7 +87,8 @@ export const uploadApi = {
   deleteFiles: async (
     fileIds: string[]
   ): Promise<AxiosResponse<{ deletedFiles: TFile[] }>> => {
-    return await api.delete(`/files/`, { fileIds });
+    const response = await api.delete(`/files/`, { data: { fileIds } });
+    return response as AxiosResponse<{ deletedFiles: TFile[] }>;
   },
   // Delete a single file by ID
   deleteFile: async (

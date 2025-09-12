@@ -20,7 +20,7 @@ import {
   PersonalInfoFormTypes,
 } from '@/utils/validators/personal-info.schema';
 import { NumberInput } from 'rizzui';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/auth-context';
 import { useQuery, useQueryClient } from 'react-query';
 import userApi from '@/data/api/general/user-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -51,10 +51,10 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 });
 
 export default function PersonalInfoView() {
-  const session = useSession();
+  const { user: authUser } = useAuth();
   const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
   const queryClient = useQueryClient();
-  const userId = session.data?.user.id;
+  const userId = authUser?.id;
 
   // Initialize form methods first with empty/default values
   const methods = useForm<PersonalInfoFormTypes>({
@@ -98,12 +98,8 @@ export default function PersonalInfoView() {
       await queryClient.invalidateQueries(userId);
       user.refetch();
 
-      await session.update({
-        user: {
-          ...session.data?.user,
-          ...response.data,
-        },
-      });
+      // Note: Session update not needed in our new auth system
+      // User data will be updated automatically on next validation
 
       methods.reset(defaultValues(response.data));
 

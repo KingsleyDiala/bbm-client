@@ -1,13 +1,14 @@
 import ForgotPasswordPageContent from './forgot-password-page-content';
-import { getServerSession } from 'next-auth';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { routes } from '@/config/routes';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
 
 export default async function ForgotPassword() {
-  const session = await getServerSession(authOptions);
-  // Redirect to home if user is authenticated
-  if (session?.user) {
+  // Check if user is authenticated using our new cookie-based auth
+  const cookieStore = cookies();
+  const accessToken = cookieStore.get('accessToken')?.value;
+
+  if (accessToken) {
     redirect(routes.home);
   }
   return <ForgotPasswordPageContent />;

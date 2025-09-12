@@ -67,7 +67,7 @@
     "lodash": "^4.17.21",
     "mathjs": "^14.3.1",
     "next": "^14.2.6",
-    "next-auth": "^4.24.11",
+    "next-auth": "5.0.0-beta.29",
     "next-intl": "^4.3.5",
     "next-themes": "^0.2.1",
     "nextjs-toploader": "^1.6.12",
@@ -115,6 +115,7 @@
   "devDependencies": {
     "@hookform/devtools": "^4.3.1",
     "@hookform/resolvers": "^3.9.0",
+    "@jest/globals": "^30.1.2",
     "@tailwindcss/forms": "^0.5.7",
     "@total-typescript/ts-reset": "^0.5.1",
     "@types/date-arithmetic": "^4.1.4",

@@ -1,4 +1,4 @@
-import { accountApi } from '@/utils/api-core';
+import { accountApi, httpClient } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 // Enum types matching backend
 export type InvoiceStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'OVERDUE';
@@ -35,7 +35,7 @@ export const invoiceApi = {
   },
 
   getPdf: async (id: string): Promise<AxiosResponse<Blob>> => {
-    return accountApi.downloadFile(`${API_BASE}/${id}/pdf`);
+    return httpClient.downloadFile(`${API_BASE}/${id}/pdf`);
   },
 
   create: async (data: CreateInvoiceDto): Promise<AxiosResponse<any>> => {

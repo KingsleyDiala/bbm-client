@@ -43,7 +43,7 @@ export type CreateDriveAppointment = {
   instructor_notes?: string;
 };
 
-const api = new ApiCore();
+const api = ApiCore;
 
 export const trainingAppointmentsApi = {
   // Fetch all training appointments with optional query parameters

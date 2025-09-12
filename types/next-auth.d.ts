@@ -16,6 +16,7 @@ declare module 'next-auth' {
       permissions: string[];
     };
     accessToken?: string;
+    expiresAt?: number;
     error?: 'RefreshTokenError';
   }
 

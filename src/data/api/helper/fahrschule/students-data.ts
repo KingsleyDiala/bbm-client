@@ -7,16 +7,11 @@ const studentApiHelper = {
     const response = await accountApi.get('/fahrschule/students', params);
     return response;
   },
-  getOne: async (
-    id: string,
-    params?: any
-  ): Promise<AxiosResponse<TStudent>> => {
+  getOne: async (id: string, params?: any): Promise<AxiosResponse<TStudent>> => {
     const response = await accountApi.get(`/fahrschule/students/${id}`, params);
     return response;
   },
-  create: async (
-    data: StudentCreateInput
-  ): Promise<AxiosResponse<TStudent>> => {
+  create: async (data: StudentCreateInput): Promise<AxiosResponse<TStudent>> => {
     const response = await accountApi.post('/fahrschule/students', data);
     return response;
   },
