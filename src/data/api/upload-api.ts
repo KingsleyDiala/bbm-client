@@ -70,7 +70,8 @@ export const uploadApi = {
 
   // List files with optional query params
   listFiles: async (params?: UploadFileParams): Promise<{ files: TFile[] }> => {
-    return await api.get(`/files`, params || {});
+    const response = await api.get(`/files`, params || {});
+    return response.data;
   },
 
   // get file with signed url
