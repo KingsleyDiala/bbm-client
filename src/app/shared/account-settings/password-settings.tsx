@@ -17,7 +17,7 @@ import {
 import { useQuery } from 'react-query';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
-import { signOut, useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/auth-context';
 import { TUser } from '@/data/api/helper/user';
 import { useCustomModal } from '../modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
@@ -37,10 +37,10 @@ interface PasswordChangeResponse {
 
 export default function PasswordSettingsView() {
   const [reset, setReset] = useState({});
-  const session = useSession();
+  const { user: authUser, logout } = useAuth();
   const { openModal, closeModal } = useCustomModal();
 
-  const userId = session.data?.user.id;
+  const userId = authUser?.id;
 
   const user = useQuery({
     queryKey: ['user', userId],
@@ -59,15 +59,19 @@ export default function PasswordSettingsView() {
         sessionStorage.clear();
       }
 
-      // Use NextAuth's built-in redirect - much more reliable
-      await signOut({
-        redirect: true,
-        callbackUrl: routes.signIn,
-      });
+      // Use our auth context logout
+      await logout();
+
+      // Redirect to sign in page
+      if (typeof window !== 'undefined') {
+        window.location.href = routes.signIn;
+      }
     } catch (error) {
       console.error('Error during logout:', error);
-      // If NextAuth signOut fails, force reload to clear everything
-      window.location.href = routes.signIn;
+      // If logout fails, force redirect to clear everything
+      if (typeof window !== 'undefined') {
+        window.location.href = routes.signIn;
+      }
     }
   };
 

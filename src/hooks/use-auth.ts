@@ -1,4 +1,3 @@
-import { useSession } from 'next-auth/react';
 import { useMemo } from 'react';
 import { EntityType } from '@/utils/api-core';
 import {
@@ -8,15 +7,14 @@ import {
   PERMISSIONS,
   ROLES,
 } from '@/data/api/helper/auth';
+import { useAuth as useAuthContext } from '@/lib/auth-context';
 
 export function useAuth() {
-  const { data: session, status } = useSession();
+  const { user, loading, isAuthenticated } = useAuthContext();
 
-  const isLoading = status === 'loading';
-  const isAuthenticated = status === 'authenticated' && !!session;
-  const account = session?.user.account || null;
-  const user = session?.user || null;
-  const permissions = session?.user.permissions || [];
+  const isLoading = loading;
+  const account = user?.account || null;
+  const permissions = user?.permissions || [];
 
   // Role checking helper functions
   const isSuperAdmin = useMemo(
@@ -155,10 +153,8 @@ export function useAuth() {
     // Session status
     isLoading,
     isAuthenticated,
-    status,
 
     // User and account data
-    session,
     user,
     account,
     permissions,
@@ -176,9 +172,9 @@ export function useAuth() {
     // Utility functions
     utils: {
       extractPermissions: () => (account ? extractPermissions(account) : []),
-      getAllRoles: () => account?.roles?.map((r) => r.role) || [],
+      getAllRoles: () => account?.roles?.map((r: any) => r.role) || [],
       getGermanRoles: () =>
-        account?.roles?.map((r) => r.role.german_name) || [],
+        account?.roles?.map((r: any) => r.role.german_name) || [],
     },
   };
 }

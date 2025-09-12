@@ -16,7 +16,7 @@ export type CreateFeaturedImageDto = {
 
 export type UpdateFeaturedImageDto = Partial<CreateFeaturedImageDto>;
 
-const api = new ApiCore();
+const api = ApiCore;
 
 export const featuredImageApi = {
   // Create a new featured image

@@ -1,115 +1,92 @@
-import { withAuth } from 'next-auth/middleware';
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { languages } from './lib/i18n-constants';
 import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 
-export default withAuth(
-  function middleware(req) {
-    const { pathname } = req.nextUrl;
+export default function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
 
-    // Redirect home route to /fahrschule
-    if (pathname === '/') {
-      return NextResponse.redirect(
-        new URL('/fs-manager/fahrschueler', req.url)
-      );
-    }
-
-    // Create a standard response
-    const response = NextResponse.next();
-
-    // Add security headers for production
-    if (process.env.NODE_ENV === 'production') {
-      response.headers.set('X-Frame-Options', 'DENY');
-      response.headers.set('X-Content-Type-Options', 'nosniff');
-      response.headers.set(
-        'Referrer-Policy',
-        'strict-origin-when-cross-origin'
-      );
-      response.headers.set('X-XSS-Protection', '1; mode=block');
-      response.headers.set(
-        'Strict-Transport-Security',
-        'max-age=31536000; includeSubDomains'
-      );
-    }
-
-    // Set locale cookie for i18n (without affecting routing)
-    const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-    if (!locale || !languages.includes(locale)) {
-      // Detect browser language preference from Accept-Language header
-      const acceptLanguage = req.headers.get('accept-language') || '';
-      const browserLang = acceptLanguage.split(',')[0]?.split('-')[0]; // Get primary language
-      const defaultLocale = languages.includes(browserLang)
-        ? browserLang
-        : 'de';
-
-      // Set locale cookie based on browser preference, fallback to 'de'
-      response.cookies.set(LOCALE_COOKIE_NAME, defaultLocale, {
-        path: '/',
-        maxAge: 365 * 24 * 60 * 60, // 1 year
-        sameSite: 'lax',
-        httpOnly: false, // Allow client-side access
-      });
-    }
-
-    // Set locale header for next-intl (this is key for server-side rendering)
-    const currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value || 'de';
-    response.headers.set('x-locale', currentLocale);
-
-    return response;
-  },
-  {
-    callbacks: {
-      authorized: ({ token, req }) => {
-        const { pathname } = req.nextUrl;
-
-        // Public routes that don't require authentication
-        const publicRoutes = [
-          '/welcome',
-          '/auth/sign-in',
-          '/auth/signup',
-          '/auth/forgot-password',
-          '/auth/reset-password',
-          '/auth/sign-in',
-          '/auth/sign-up',
-          '/auth/error',
-          '/privacy',
-          '/terms',
-          '/api/auth',
-          '/_next',
-          '/favicon.ico',
-          '/public',
-        ];
-
-        // Check if the route is public
-        const isPublicRoute = publicRoutes.some((route) =>
-          pathname.startsWith(route)
-        );
-
-        if (isPublicRoute) {
-          return true;
-        }
-
-        // For protected routes, check if user has a valid token
-        if (!token) {
-          console.log(`🚫 No token for protected route: ${pathname}`);
-          return false;
-        }
-
-        // Check for token errors
-        if (token.error === 'RefreshTokenError') {
-          console.log(`❌ Token refresh error for route: ${pathname}`);
-          return false;
-        }
-
-        return true;
-      },
-    },
-    pages: {
-      signIn: '/auth/sign-in',
-      error: '/auth/error',
-    },
+  // Redirect home route to /fahrschule
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/fs-manager/fahrschueler', req.url));
   }
-);
+
+  // Create a standard response
+  const response = NextResponse.next();
+
+  // Add security headers for production
+  if (process.env.NODE_ENV === 'production') {
+    response.headers.set('X-Frame-Options', 'DENY');
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    response.headers.set('X-XSS-Protection', '1; mode=block');
+    response.headers.set(
+      'Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains'
+    );
+  }
+
+  // Set locale cookie for i18n (without affecting routing)
+  const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
+  if (!locale || !languages.includes(locale)) {
+    // Detect browser language preference from Accept-Language header
+    const acceptLanguage = req.headers.get('accept-language') || '';
+    const browserLang = acceptLanguage.split(',')[0]?.split('-')[0]; // Get primary language
+    const defaultLocale = languages.includes(browserLang) ? browserLang : 'de';
+
+    // Set locale cookie based on browser preference, fallback to 'de'
+    response.cookies.set(LOCALE_COOKIE_NAME, defaultLocale, {
+      path: '/',
+      maxAge: 365 * 24 * 60 * 60, // 1 year
+      sameSite: 'lax',
+      httpOnly: false, // Allow client-side access
+    });
+  }
+
+  // Set locale header for next-intl (this is key for server-side rendering)
+  const currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value || 'de';
+  response.headers.set('x-locale', currentLocale);
+
+  // Public routes that don't require authentication
+  const publicRoutes = [
+    '/welcome',
+    '/auth',
+    '/privacy',
+    '/terms',
+    '/api/auth/validate', // Our new auth validation endpoint
+    '/_next',
+    '/favicon.ico',
+    '/public',
+  ];
+
+  // Check if the route is public
+  const isPublicRoute = publicRoutes.some((route) =>
+    pathname.startsWith(route)
+  );
+
+  if (isPublicRoute) {
+    return response;
+  }
+
+  // For protected routes, check if user has auth cookies
+  // In our new system, we rely on httpOnly cookies managed by the backend
+  const accessToken = req.cookies.get('accessToken')?.value;
+  const refreshToken = req.cookies.get('refreshToken')?.value;
+
+  // Allow access if either token exists (refresh token can be used to get new access token)
+  if (!accessToken && !refreshToken) {
+    console.log(`🚫 No auth tokens for protected route: ${pathname}`);
+    return NextResponse.redirect(new URL('/auth/sign-in', req.url));
+  }
+
+  // If only refresh token exists, let the client-side auth handle token refresh
+  if (!accessToken && refreshToken) {
+    console.log(
+      `⚠️ Only refresh token available for route: ${pathname}, allowing access for client-side refresh`
+    );
+  }
+
+  return response;
+}
 
 export const config = {
   matcher: [

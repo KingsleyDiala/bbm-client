@@ -8,13 +8,13 @@ import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Password } from '@/components/ui/password';
-import { signIn } from 'next-auth/react';
+import { useAuth } from '@/lib/auth-context';
 import { routes } from '@/config/routes';
 import {
   createLoginSchema,
   LoginSchema,
 } from '@/utils/validators/login.schema';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { useTranslations } from 'next-intl';
 
@@ -28,8 +28,11 @@ export default function SignInForm() {
   const authT = useTranslations('auth');
   const [isLoading, setLoading] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const callbackUrl = searchParams?.get('callbackUrl') || routes.home;
+  const router = useRouter();
+  const { login } = useAuth();
 
   // Create schema with translations
   const loginSchema = createLoginSchema((key: string, params?: any) =>
@@ -40,105 +43,66 @@ export default function SignInForm() {
     <>
       <Form<LoginSchema>
         validationSchema={loginSchema}
-        onSubmit={async () => {
-          // Form submission is handled by the actualSubmit function
+        onSubmit={async (data: LoginSchema) => {
+          setLoading(true);
+          setAuthError(null); // Clear previous errors
+          try {
+            const result = await login(data.email, data.password);
+
+            // Check if login was successful
+            if (result.success) {
+              setIsRedirecting(true);
+              // Redirect to callback URL or home if no callback URL
+              router.push(callbackUrl);
+            } else {
+              // Map error codes to user-friendly messages
+              switch (result.error) {
+                case 'RATE_LIMITED':
+                  setAuthError(authT('pages.signIn.errors.rateLimited'));
+                  break;
+                case 'ACCOUNT_DEACTIVATED':
+                  setAuthError(authT('pages.signIn.errors.accountDeactivated'));
+                  break;
+                case 'INVALID_CREDENTIALS':
+                  setAuthError(authT('pages.signIn.errors.invalidCredentials'));
+                  break;
+                case 'ACCOUNT_NOT_FOUND':
+                  setAuthError(authT('pages.signIn.errors.accountNotFound'));
+                  break;
+                case 'AUTHENTICATION_FAILED':
+                  setAuthError(
+                    authT('pages.signIn.errors.authenticationFailed')
+                  );
+                  break;
+                default:
+                  setAuthError(
+                    result.error || authT('pages.signIn.errors.loginFailed')
+                  );
+              }
+              setLoading(false);
+              return;
+            }
+          } catch (error) {
+            console.error('Sign-in exception:', error);
+            setAuthError(authT('pages.signIn.errors.unexpectedError'));
+            setLoading(false);
+          }
         }}
         useFormProps={{
           defaultValues: initialValues,
           mode: 'all',
         }}
       >
-        {({ register, formState: { errors }, setError, handleSubmit }) => {
-          const actualSubmit = async (data: LoginSchema) => {
-            setLoading(true);
-            try {
-              const result = await signIn('credentials', {
-                email: data.email,
-                password: data.password,
-                callbackUrl,
-                redirect: false, // We handle the redirect manually to show loading state
-              });
-
-              // Check if signIn returned an error
-              if (result?.error) {
-                // Map error codes to user-friendly messages
-                switch (result.error) {
-                  case 'RATE_LIMITED':
-                    setError('root', {
-                      message: authT('pages.signIn.errors.rateLimited'),
-                    });
-                    break;
-                  case 'ACCOUNT_DEACTIVATED':
-                    setError('root', {
-                      message: authT('pages.signIn.errors.accountDeactivated'),
-                    });
-                    break;
-                  case 'INVALID_CREDENTIALS':
-                    setError('password', {
-                      message: authT('pages.signIn.errors.invalidCredentials'),
-                    });
-                    setError('email', {
-                      message: authT('pages.signIn.errors.invalidCredentials'),
-                    });
-                    break;
-                  case 'ACCOUNT_NOT_FOUND':
-                    setError('email', {
-                      message: authT('pages.signIn.errors.accountNotFound'),
-                    });
-                    break;
-                  case 'AUTHENTICATION_FAILED':
-                    setError('root', {
-                      message: authT(
-                        'pages.signIn.errors.authenticationFailed'
-                      ),
-                    });
-                    break;
-                  case 'CredentialsSignin':
-                    // Default NextAuth error - treat as invalid credentials
-                    setError('password', {
-                      message: authT('pages.signIn.errors.invalidCredentials'),
-                    });
-                    setError('email', {
-                      message: authT('pages.signIn.errors.invalidCredentials'),
-                    });
-                    break;
-                  default:
-                    setError('root', {
-                      message: authT('pages.signIn.errors.loginFailed'),
-                    });
-                }
-                setLoading(false);
-                return;
-              }
-
-              // If successful, show redirect message and redirect
-              if (result?.ok) {
-                setIsRedirecting(true);
-
-                // Use NextAuth's built-in redirect for reliable navigation
-                // This approach is much more reliable than manual router navigation
-                await signIn('credentials', {
-                  email: data.email,
-                  password: data.password,
-                  callbackUrl,
-                  redirect: true, // Let NextAuth handle the redirect
-                });
-              } else {
-                setError('root', {
-                  message: authT('pages.signIn.errors.loginFailed'),
-                });
-                setLoading(false);
-              }
-            } catch {
-              setError('root', {
-                message: authT('pages.signIn.errors.unexpectedError'),
-              });
-              setLoading(false);
-            }
-          };
-
+        {({ register, formState: { errors } }) => {
           return (
             <div className="space-y-5">
+              {/* Display auth error if exists */}
+              {authError && (
+                <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3">
+                  <Text className="text-sm text-red-600">{authError}</Text>
+                </div>
+              )}
+
               {/* Display root error if exists */}
               {errors.root && (
                 <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3">
@@ -187,7 +151,6 @@ export default function SignInForm() {
                 type="submit"
                 size="lg"
                 isLoading={isLoading || isRedirecting}
-                onClick={handleSubmit(actualSubmit)}
               >
                 {isRedirecting ? (
                   <span>{authT('pages.signIn.buttons.redirecting')}</span>

@@ -1,6 +1,6 @@
 import { ApiCore } from '@/utils/api-core';
 
-const api = new ApiCore();
+const api = ApiCore;
 
 export const externalAPI = {
   getCountries: async (params?: any) => {
