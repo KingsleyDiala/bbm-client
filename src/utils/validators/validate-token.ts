@@ -9,7 +9,6 @@ const validateToken = async (token: { token: string }): Promise<boolean> => {
     });
     return response.status === 200;
   } catch (error) {
-    console.error(error);
     return false;
   }
 };

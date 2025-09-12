@@ -14,7 +14,7 @@ import {
   createLoginSchema,
   LoginSchema,
 } from '@/utils/validators/login.schema';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { useTranslations } from 'next-intl';
 
@@ -31,7 +31,6 @@ export default function SignInForm() {
   const [authError, setAuthError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const callbackUrl = searchParams?.get('callbackUrl') || routes.home;
-  const router = useRouter();
   const { login } = useAuth();
 
   // Create schema with translations
@@ -47,13 +46,13 @@ export default function SignInForm() {
           setLoading(true);
           setAuthError(null); // Clear previous errors
           try {
-            const result = await login(data.email, data.password);
+            const result = await login(data.email, data.password, callbackUrl);
 
             // Check if login was successful
             if (result.success) {
               setIsRedirecting(true);
-              // Redirect to callback URL or home if no callback URL
-              router.push(callbackUrl);
+              // The login function now handles the redirection internally
+              // No need to call router.push here as it's handled in auth context
             } else {
               // Map error codes to user-friendly messages
               switch (result.error) {

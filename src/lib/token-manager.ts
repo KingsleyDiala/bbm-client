@@ -13,7 +13,6 @@ class TokenManager {
    */
   async refreshTokens(): Promise<{ success: boolean }> {
     if (this.isRefreshing && this.refreshPromise) {
-      console.log('🔄 Token refresh already in progress, waiting...');
       return this.refreshPromise;
     }
 
@@ -31,8 +30,6 @@ class TokenManager {
 
   private async performRefresh(): Promise<{ success: boolean }> {
     try {
-      console.log('🔄 Refreshing tokens...');
-
       // Direct backend call (exactly like their implementation)
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/accounts/refresh-token`,
@@ -43,14 +40,11 @@ class TokenManager {
       );
 
       if (response.ok) {
-        console.log('✅ Token refresh successful');
         return { success: true };
       } else {
-        console.log('❌ Token refresh failed:', response.status);
         return { success: false };
       }
     } catch (error) {
-      console.error('💥 Token refresh error:', error);
       return { success: false };
     }
   }

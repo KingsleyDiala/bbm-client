@@ -13,16 +13,14 @@ const api = axios.create({
   timeout: 30000,
 });
 
-// Request interceptor - just logging
+// Request interceptor - Backend handles device ID via HTTP-only cookies
 api.interceptors.request.use(
   (config) => {
-    console.log(
-      `🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`
-    );
+    // Device ID is now managed automatically by backend via HTTP-only cookies
+    // No client-side device ID header needed
     return config;
   },
   (error) => {
-    console.error('❌ Request error:', error);
     return Promise.reject(error);
   }
 );
@@ -40,17 +38,13 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      console.log('🔑 Received 401, attempting token refresh...');
-
       // Attempt to refresh tokens
       const refreshResult = await tokenManager.refreshTokens();
 
       if (refreshResult.success) {
-        console.log('✅ Token refresh successful, retrying original request');
         // Retry the original request with new tokens (cookies are set automatically)
         return api(originalRequest);
       } else {
-        console.log('❌ Token refresh failed, redirecting to login');
         // Refresh failed, redirect to login
         if (typeof window !== 'undefined') {
           window.location.href = '/auth/sign-in';
@@ -60,11 +54,6 @@ api.interceptors.response.use(
     }
 
     // For all other errors, just pass through
-    console.error(
-      '❌ API Error:',
-      error.response?.status,
-      error.response?.data
-    );
     return Promise.reject(error);
   }
 );

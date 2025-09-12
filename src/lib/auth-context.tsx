@@ -23,7 +23,8 @@ export interface AuthState {
 export interface AuthContextType extends AuthState {
   login: (
     email: string,
-    password: string
+    password: string,
+    redirectUrl?: string
   ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshAuth: (silent?: boolean) => Promise<void>;
@@ -42,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Validate current authentication status
    * Always attempt validation on initialization to handle edge cases
    */
-  const validateAuth = async (silent = false): Promise<User | null> => {
+  const validateAuth = async (): Promise<User | null> => {
     try {
       const response = await fetch('/api/auth/validate', {
         credentials: 'include',
@@ -55,24 +56,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Handle expected auth failure responses
       if (response.status === 401 || response.status === 404) {
-        // These are expected for unauthenticated users, don't log as errors
-        if (!silent) {
-          console.debug('User not authenticated (expected)');
-        }
+        // These are expected for unauthenticated users
         return null;
       }
 
-      // Log unexpected error status codes
-      if (!silent) {
-        console.warn(`Unexpected auth validation response: ${response.status}`);
-      }
-
+      // Handle unexpected error status codes
       return null;
     } catch (error) {
-      // Only log unexpected errors (network issues, etc.)
-      if (!silent) {
-        console.error('Auth validation network error:', error);
-      }
+      // Handle network issues silently in production
       return null;
     }
   };
@@ -82,7 +73,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const login = async (
     email: string,
-    password: string
+    password: string,
+    redirectUrl?: string
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       setAuthState((prev) => ({ ...prev, loading: true }));
@@ -108,12 +100,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             id: result.data.account.entity_id || result.data.account.id,
             email: result.data.account.email,
             name:
-              result.data.account.first_name +
-              ' ' +
-              result.data.account.last_name,
+              result.data.account.first_name && result.data.account.last_name
+                ? result.data.account.first_name +
+                  ' ' +
+                  result.data.account.last_name
+                : result.data.account.email,
             entityType: result.data.account.entity_type,
             entityId: result.data.account.entity_id,
-            userId: result.data.account.user_id,
+            userId: result.data.account.user_id || result.data.account.id,
             account: result.data.account,
             permissions: result.data.permissions || [],
           };
@@ -123,6 +117,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             loading: false,
             isAuthenticated: true,
           });
+
+          // Handle redirection after successful login
+          if (redirectUrl) {
+            // Small delay to ensure auth state is updated
+            setTimeout(() => {
+              // Use window.location.href for immediate redirection that bypasses potential middleware issues
+              window.location.href = redirectUrl;
+            }, 100);
+          }
 
           return { success: true };
         }
@@ -141,12 +144,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Logout user
    */
   const logout = async () => {
-    console.log('� Starting logout process...');
-    const startTime = Date.now();
-
     // Check if API URL is configured
     if (!process.env.NEXT_PUBLIC_API_URL) {
-      console.error('❌ NEXT_PUBLIC_API_URL is not configured');
       throw new Error('API URL not configured');
     }
 
@@ -154,16 +153,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Set a reasonable timeout (3 seconds as recommended by backend)
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
-        console.log('⏰ Logout request timeout, proceeding with local logout');
         controller.abort();
       }, 3000);
 
       const logoutUrl = `${process.env.NEXT_PUBLIC_API_URL}/accounts/logout`;
-      console.log('📡 Sending logout request to:', logoutUrl);
 
       // Get all cookies to ensure tokens are sent
       const cookieHeader = document.cookie;
-      console.log('🍪 Sending cookies with logout request');
 
       // Call backend logout with proper headers and cookies
       const response = await fetch(logoutUrl, {
@@ -177,37 +173,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       clearTimeout(timeoutId);
-      const elapsed = Date.now() - startTime;
-
-      console.log(`⏱️ Logout request completed in ${elapsed}ms`);
-      console.log(`📊 Response status: ${response.status}`);
 
       if (response.ok) {
-        const data = await response.json();
-        console.log('✅ Backend logout successful:', data);
+        await response.json();
       } else if (response.status === 401) {
-        console.log('ℹ️ Already logged out on backend');
+        // Already logged out on backend
       } else if (response.status === 429) {
-        console.log('⚠️ Rate limited - too many logout attempts');
+        // Rate limited - too many logout attempts
       } else {
-        console.log(`⚠️ Backend logout failed: ${response.status}`);
-        const errorData = await response.json().catch(() => ({}));
-        console.log('Response body:', errorData);
+        // Backend logout failed, continue with local logout
+        await response.json().catch(() => ({}));
       }
     } catch (error) {
-      const elapsed = Date.now() - startTime;
-      if (error instanceof Error && error.name === 'AbortError') {
-        console.log(
-          `⏰ Logout request timed out after ${elapsed}ms, proceeding with local logout`
-        );
-      } else {
-        console.log(`❌ Logout error after ${elapsed}ms:`, error);
-      }
+      // Handle logout errors silently and continue with local logout
     } finally {
-      const elapsed = Date.now() - startTime;
-      console.log('🧹 Clearing local auth state and storage...');
-
-      // Clear local storage and session storage as recommended
+      // Clear session storage
       sessionStorage.clear();
 
       // Always clear local state regardless of backend response
@@ -217,9 +197,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: false,
       });
 
-      console.log(`🏁 Logout process completed in ${elapsed}ms`);
-      console.log('🔄 Redirecting to sign-in page...');
-
       // Force redirect to sign-in page
       window.location.href = '/auth/sign-in';
     }
@@ -228,8 +205,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   /**
    * Refresh authentication state
    */
-  const refreshAuth = async (silent = false) => {
-    const user = await validateAuth(silent);
+  const refreshAuth = async () => {
+    const user = await validateAuth();
     setAuthState({
       user,
       loading: false,
@@ -237,9 +214,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  // Initialize auth state on mount (silent to avoid 404 errors in console)
+  // Initialize auth state on mount
   useEffect(() => {
-    refreshAuth(true);
+    refreshAuth();
   }, []);
 
   const value: AuthContextType = {
