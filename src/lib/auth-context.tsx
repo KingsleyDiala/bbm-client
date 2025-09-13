@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response.ok) {
         const result = (await response.json()) as any;
-        
+
         // Handle the new backend response structure
         if (result.success && result.data?.account) {
           const user: User = {
@@ -144,11 +144,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           });
 
           // Handle redirection after successful login
-          if (redirectUrl) {
+          const { getAndClearRedirectUrl } = await import(
+            '@/utils/auth-redirect'
+          );
+          const storedRedirectUrl = getAndClearRedirectUrl();
+          const finalRedirectUrl = redirectUrl || storedRedirectUrl;
+
+          if (finalRedirectUrl) {
             // Small delay to ensure auth state is updated
             setTimeout(() => {
               // Use window.location.href for immediate redirection that bypasses potential middleware issues
-              window.location.href = redirectUrl;
+              window.location.href = finalRedirectUrl;
             }, 100);
           }
 
@@ -169,6 +175,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Logout user
    */
   const logout = async () => {
+    // Store current URL for redirect after login (before any async operations)
+    const { storeRedirectUrl } = await import('@/utils/auth-redirect');
+    storeRedirectUrl();
+
     // Check if API URL is configured
     if (!process.env.NEXT_PUBLIC_API_URL) {
       throw new Error('API URL not configured');
@@ -212,6 +222,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       // Handle logout errors silently and continue with local logout
     } finally {
+      // Get stored redirect URL before clearing session storage
+      const storedUrl = sessionStorage.getItem('auth_redirect_url');
+
       // Clear session storage
       sessionStorage.clear();
 
@@ -222,8 +235,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: false,
       });
 
-      // Force redirect to sign-in page
-      window.location.href = '/auth/sign-in';
+      // Build sign-in URL with callback
+      const { buildSignInUrl } = await import('@/utils/auth-redirect');
+      const signInUrl = buildSignInUrl(storedUrl || undefined);
+
+      // Force redirect to sign-in page with callback URL
+      window.location.href = signInUrl;
     }
   };
 
@@ -244,12 +261,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const refreshPermissions = async () => {
     if (!authState.isAuthenticated) return;
-    
+
     try {
       // Call the validate endpoint to get fresh permissions
       const user = await validateAuth();
       if (user) {
-        setAuthState(prev => ({
+        setAuthState((prev) => ({
           ...prev,
           user: {
             ...prev.user!,
@@ -282,7 +299,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response.ok) {
         const result = (await response.json()) as any;
-        
+
         if (result.success && result.data?.account) {
           const user: User = {
             id: result.data.account.entity_id || result.data.account.id,
@@ -300,7 +317,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             permissions: result.data.permissions || [],
           };
 
-          setAuthState(prev => ({
+          setAuthState((prev) => ({
             ...prev,
             user,
           }));
