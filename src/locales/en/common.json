@@ -852,6 +852,98 @@
       "dangerZone": "Danger Zone",
       "delete": "Delete",
       "deleteDescription": "Permanently delete this payment record"
+    },
+    "documentTemplates": {
+      "title": "Document Templates",
+      "description": "Manage document templates for your driving school",
+      "addTemplate": "Add Template",
+      "templateName": "Template Name",
+      "documentType": "Document Type",
+      "fields": "Fields",
+      "usage": "Usage",
+      "signature": "Signature",
+      "status": "Status",
+      "created": "Created",
+      "actions": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "yes": "Yes",
+      "no": "No",
+      "by": "by",
+      "viewTemplate": "View Template",
+      "editTemplate": "Edit Template",
+      "deleteTemplate": "Delete Template",
+      "activateTemplate": "Activate Template",
+      "deactivateTemplate": "Deactivate Template",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "activateConfirm": "Are you sure you want to activate this template?",
+      "deactivateConfirm": "Are you sure you want to deactivate this template?",
+      "deleteConfirm": "Are you sure you want to delete \"{templateName}\"? This action cannot be undone.",
+      "activated": "Template activated successfully",
+      "deactivated": "Template deactivated successfully",
+      "deleted": "Template deleted successfully",
+      "loadFailed": "Failed to load document templates",
+      "deleteFailed": "Failed to delete template",
+      "updateFailed": "Failed to modify template",
+      "noPermissionView": "You do not have permission to view document templates",
+      "noPermissionUpdate": "You do not have permission to update templates",
+      "noPermissionDelete": "You do not have permission to delete templates",
+      "viewFunctionality": "View functionality coming soon",
+      "editFunctionality": "Edit functionality coming soon",
+      "bulkDeleteFunctionality": "Bulk delete functionality coming soon",
+      "noDataToExport": "No data to export",
+      "requiresSignature": "Requires Signature",
+      "export": "Export",
+      "selectAll": "Select All"
+    }
+  },
+
+  "apiError": {
+    "badRequest": {
+      "title": "Bad Request",
+      "message": "The request was invalid. Please check your input and try again."
+    },
+    "unauthorized": {
+      "title": "Authentication Required",
+      "message": "Your session has expired or you are not logged in. Please sign in again."
+    },
+    "forbidden": {
+      "title": "Access Denied",
+      "message": "You do not have the required permissions for this action. Contact your administrator if you need access."
+    },
+    "notFound": {
+      "title": "Not Found",
+      "message": "The requested resource could not be found."
+    },
+    "tooManyRequests": {
+      "title": "Too Many Requests",
+      "message": "You have reached the rate limit. Please wait a moment and try again."
+    },
+    "serverError": {
+      "title": "Server Error",
+      "message": "Something went wrong on our end. Please try again later."
+    },
+    "serviceUnavailable": {
+      "title": "Service Unavailable",
+      "message": "The service is temporarily unavailable. Please try again later."
+    },
+    "networkError": {
+      "title": "Network Error",
+      "message": "Unable to connect to the server. Please check your internet connection."
+    },
+    "defaultError": {
+      "title": "Unexpected Error",
+      "message": "An unexpected error occurred. Please try again."
+    },
+    "retryButton": "Try Again"
+  },
+
+  "navigation": {
+    "finSuite": {
+      "priceList": "Price List",
+      "trainingHours": "Training Hours",
+      "documentTemplates": "Document Templates"
     }
   }
 }

@@ -53,6 +53,14 @@ api.interceptors.response.use(
       }
     }
 
+    // Handle 403 Forbidden errors (insufficient permissions/roles)
+    if (error.response?.status === 403) {
+      // Don't attempt token refresh for 403 errors
+      // These indicate valid authentication but insufficient authorization
+      // Just pass through the error for proper UI feedback
+      return Promise.reject(error);
+    }
+
     // For all other errors, just pass through
     return Promise.reject(error);
   }

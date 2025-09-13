@@ -26,6 +26,7 @@ export const QUERY_KEYS = {
   TAX_RATES: 'tax_rates',
   PRICE_LIST_ITEMS: 'price_list_items',
   PRICE_LISTS: 'price_lists',
+  DOCUMENT_TEMPLATES: 'document_templates',
   BENEFACTORS: 'benefactors',
   COURSES: 'courses',
   TEST_PLANS: 'test_plans',

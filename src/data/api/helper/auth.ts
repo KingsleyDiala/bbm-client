@@ -11,27 +11,77 @@ import { PERMISSIONS } from '@/data/users-data';
 // Extended roles and permissions for the application
 const EXTENDED_ROLES = {
   ...ROLES,
-  SUPER_ADMIN: 'Super Administrator',
-  ADMIN: 'Administrator', // Alias for Administrator
-  MANAGER: 'Manager', // Alias for Manager
-  INSTRUCTOR: 'Instructor',
-  STUDENT: 'Student',
-  USER: 'User',
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  ADMIN: 'ADMIN',
+  MANAGER: 'MANAGER',
+  INSTRUCTOR: 'INSTRUCTOR',
+  STUDENT: 'STUDENT',
+  USER: 'USER',
 } as const;
 
 const EXTENDED_PERMISSIONS = {
   ...PERMISSIONS,
-  READ_USERS: 'read_users',
-  WRITE_USERS: 'write_users',
-  DELETE_USERS: 'delete_users',
-  MANAGE_USERS: 'manage_users',
-  MANAGE_ROLES: 'manage_roles',
-  MANAGE_SYSTEM: 'manage_system',
-  TEACH_LESSONS: 'teach_lessons',
-  BOOK_LESSONS: 'book_lessons',
-  MANAGE_LESSONS: 'manage_lessons',
-  READ_REPORTS: 'read_reports',
-  WRITE_REPORTS: 'write_reports',
+  // User Management
+  READ_USERS: 'READ_USERS',
+  WRITE_USERS: 'WRITE_USERS',
+  DELETE_USERS: 'DELETE_USERS',
+  MANAGE_ROLES: 'MANAGE_ROLES',
+
+  // Student Management
+  READ_STUDENTS: 'READ_STUDENTS',
+  WRITE_STUDENTS: 'WRITE_STUDENTS',
+  DELETE_STUDENTS: 'DELETE_STUDENTS',
+
+  // Instructor Management
+  READ_INSTRUCTORS: 'READ_INSTRUCTORS',
+  WRITE_INSTRUCTORS: 'WRITE_INSTRUCTORS',
+  DELETE_INSTRUCTORS: 'DELETE_INSTRUCTORS',
+
+  // Lesson Management
+  TEACH_LESSONS: 'TEACH_LESSONS',
+  BOOK_LESSONS: 'BOOK_LESSONS',
+  CANCEL_LESSONS: 'CANCEL_LESSONS',
+  MANAGE_SCHEDULE: 'MANAGE_SCHEDULE',
+
+  // Document Management
+  READ_DOCUMENTS: 'READ_DOCUMENTS',
+  CREATE_DOCUMENTS: 'CREATE_DOCUMENTS',
+  SIGN_DOCUMENTS: 'SIGN_DOCUMENTS',
+  MANAGE_TEMPLATES: 'MANAGE_TEMPLATES',
+
+  // Document Template Management (Specific permissions)
+  CREATE_DOCUMENT_TEMPLATE: 'CREATE_DOCUMENT_TEMPLATE',
+  READ_DOCUMENT_TEMPLATE: 'READ_DOCUMENT_TEMPLATE',
+  UPDATE_DOCUMENT_TEMPLATE: 'UPDATE_DOCUMENT_TEMPLATE',
+  DELETE_DOCUMENT_TEMPLATE: 'DELETE_DOCUMENT_TEMPLATE',
+
+  // Student Document Management (Specific permissions)
+  CREATE_STUDENT_DOCUMENT: 'CREATE_STUDENT_DOCUMENT',
+  READ_STUDENT_DOCUMENT: 'READ_STUDENT_DOCUMENT',
+  UPDATE_STUDENT_DOCUMENT: 'UPDATE_STUDENT_DOCUMENT',
+
+  // Financial Management
+  READ_INVOICES: 'READ_INVOICES',
+  CREATE_INVOICES: 'CREATE_INVOICES',
+  MANAGE_PAYMENTS: 'MANAGE_PAYMENTS',
+  VIEW_FINANCIAL_REPORTS: 'VIEW_FINANCIAL_REPORTS',
+
+  // Exam Management
+  SCHEDULE_EXAMS: 'SCHEDULE_EXAMS',
+  MANAGE_EXAM_RESULTS: 'MANAGE_EXAM_RESULTS',
+
+  // Vehicle Management
+  READ_VEHICLES: 'READ_VEHICLES',
+  MANAGE_VEHICLES: 'MANAGE_VEHICLES',
+
+  // Reports & Analytics
+  READ_REPORTS: 'READ_REPORTS',
+  CREATE_REPORTS: 'CREATE_REPORTS',
+
+  // System Administration
+  MANAGE_SYSTEM: 'MANAGE_SYSTEM',
+  MANAGE_BRANCHES: 'MANAGE_BRANCHES',
+  VIEW_AUDIT_LOGS: 'VIEW_AUDIT_LOGS',
 } as const;
 
 // Re-export extended constants for backward compatibility

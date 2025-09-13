@@ -28,6 +28,8 @@ export interface AuthContextType extends AuthState {
   ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshAuth: (silent?: boolean) => Promise<void>;
+  refreshPermissions: () => Promise<void>;
+  refreshTokens: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -45,13 +47,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const validateAuth = async (): Promise<User | null> => {
     try {
-      const response = await fetch('/api/auth/validate', {
-        credentials: 'include',
-      });
+      // Use the backend validation endpoint
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/accounts/validate`,
+        {
+          credentials: 'include',
+        }
+      );
 
       if (response.ok) {
-        const data = (await response.json()) as any;
-        return data.user;
+        const result = (await response.json()) as any;
+        
+        // Handle the new backend response structure
+        if (result.success && result.data?.account) {
+          const user: User = {
+            id: result.data.account.entity_id || result.data.account.id,
+            email: result.data.account.email,
+            name:
+              result.data.account.first_name && result.data.account.last_name
+                ? result.data.account.first_name +
+                  ' ' +
+                  result.data.account.last_name
+                : result.data.account.email,
+            entityType: result.data.account.entity_type,
+            entityId: result.data.account.entity_id,
+            userId: result.data.account.user_id || result.data.account.id,
+            account: result.data.account,
+            permissions: result.data.permissions || [],
+          };
+          return user;
+        }
       }
 
       // Handle expected auth failure responses
@@ -214,6 +239,83 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  /**
+   * Refresh user permissions (useful when permissions change during session)
+   */
+  const refreshPermissions = async () => {
+    if (!authState.isAuthenticated) return;
+    
+    try {
+      // Call the validate endpoint to get fresh permissions
+      const user = await validateAuth();
+      if (user) {
+        setAuthState(prev => ({
+          ...prev,
+          user: {
+            ...prev.user!,
+            permissions: user.permissions,
+            account: user.account,
+          },
+        }));
+      }
+    } catch (error) {
+      // Silently handle permission refresh errors
+      console.warn('Failed to refresh permissions:', error);
+    }
+  };
+
+  /**
+   * Refresh authentication tokens and update permissions
+   */
+  const refreshTokens = async (): Promise<boolean> => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/accounts/refresh-token`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (response.ok) {
+        const result = (await response.json()) as any;
+        
+        if (result.success && result.data?.account) {
+          const user: User = {
+            id: result.data.account.entity_id || result.data.account.id,
+            email: result.data.account.email,
+            name:
+              result.data.account.first_name && result.data.account.last_name
+                ? result.data.account.first_name +
+                  ' ' +
+                  result.data.account.last_name
+                : result.data.account.email,
+            entityType: result.data.account.entity_type,
+            entityId: result.data.account.entity_id,
+            userId: result.data.account.user_id || result.data.account.id,
+            account: result.data.account,
+            permissions: result.data.permissions || [],
+          };
+
+          setAuthState(prev => ({
+            ...prev,
+            user,
+          }));
+
+          return true;
+        }
+      }
+
+      return false;
+    } catch (error) {
+      console.warn('Failed to refresh tokens:', error);
+      return false;
+    }
+  };
+
   // Initialize auth state on mount
   useEffect(() => {
     refreshAuth();
@@ -224,6 +326,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     login,
     logout,
     refreshAuth,
+    refreshPermissions,
+    refreshTokens,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

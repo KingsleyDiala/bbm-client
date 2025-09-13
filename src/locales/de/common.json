@@ -862,6 +862,98 @@
       "dangerZone": "Gefahrenbereich",
       "delete": "Löschen",
       "deleteDescription": "Diesen Zahlungseintrag dauerhaft löschen"
+    },
+    "documentTemplates": {
+      "title": "Dokumentvorlagen",
+      "description": "Dokumentvorlagen für Ihre Fahrschule verwalten",
+      "addTemplate": "Vorlage hinzufügen",
+      "templateName": "Vorlagenname",
+      "documentType": "Dokumenttyp",
+      "fields": "Felder",
+      "usage": "Verwendung",
+      "signature": "Unterschrift",
+      "status": "Status",
+      "created": "Erstellt",
+      "actions": "Aktionen",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "yes": "Ja",
+      "no": "Nein",
+      "by": "von",
+      "viewTemplate": "Vorlage anzeigen",
+      "editTemplate": "Vorlage bearbeiten",
+      "deleteTemplate": "Vorlage löschen",
+      "activateTemplate": "Vorlage aktivieren",
+      "deactivateTemplate": "Vorlage deaktivieren",
+      "activate": "Aktivieren",
+      "deactivate": "Deaktivieren",
+      "activateConfirm": "Sind Sie sicher, dass Sie diese Vorlage aktivieren möchten?",
+      "deactivateConfirm": "Sind Sie sicher, dass Sie diese Vorlage deaktivieren möchten?",
+      "deleteConfirm": "Sind Sie sicher, dass Sie \"{templateName}\" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "activated": "Vorlage erfolgreich aktiviert",
+      "deactivated": "Vorlage erfolgreich deaktiviert",
+      "deleted": "Vorlage erfolgreich gelöscht",
+      "loadFailed": "Fehler beim Laden der Dokumentvorlagen",
+      "deleteFailed": "Fehler beim Löschen der Vorlage",
+      "updateFailed": "Fehler beim Ändern der Vorlage",
+      "noPermissionView": "Sie haben keine Berechtigung, Dokumentvorlagen anzuzeigen",
+      "noPermissionUpdate": "Sie haben keine Berechtigung, Vorlagen zu bearbeiten",
+      "noPermissionDelete": "Sie haben keine Berechtigung, Vorlagen zu löschen",
+      "viewFunctionality": "Anzeigefunktion demnächst verfügbar",
+      "editFunctionality": "Bearbeitungsfunktion demnächst verfügbar",
+      "bulkDeleteFunctionality": "Massenlöschung demnächst verfügbar",
+      "noDataToExport": "Keine Daten zum Exportieren",
+      "requiresSignature": "Unterschrift erforderlich",
+      "export": "Exportieren",
+      "selectAll": "Alle auswählen"
+    }
+  },
+
+  "apiError": {
+    "badRequest": {
+      "title": "Schlechte Anfrage",
+      "message": "Die Anfrage war ungültig. Bitte überprüfe deine Eingabe und versuche es erneut."
+    },
+    "unauthorized": {
+      "title": "Anmeldung erforderlich",
+      "message": "Deine Sitzung ist abgelaufen oder du bist nicht angemeldet. Bitte melde dich erneut an."
+    },
+    "forbidden": {
+      "title": "Zugriff verweigert",
+      "message": "Du hast nicht die erforderlichen Berechtigungen für diese Aktion. Kontaktiere deinen Administrator, falls du Zugriff benötigst."
+    },
+    "notFound": {
+      "title": "Nicht gefunden",
+      "message": "Die angeforderte Ressource konnte nicht gefunden werden."
+    },
+    "tooManyRequests": {
+      "title": "Zu viele Anfragen",
+      "message": "Du hast das Tempolimit erreicht. Bitte warte einen Moment und versuche es erneut."
+    },
+    "serverError": {
+      "title": "Server-Fehler",
+      "message": "Auf unserer Seite ist etwas schief gelaufen. Bitte versuche es später noch einmal."
+    },
+    "serviceUnavailable": {
+      "title": "Service nicht verfügbar",
+      "message": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es später noch einmal."
+    },
+    "networkError": {
+      "title": "Netzwerkfehler",
+      "message": "Es kann keine Verbindung zum Server hergestellt werden. Bitte überprüfe deine Internetverbindung."
+    },
+    "defaultError": {
+      "title": "Unerwarteter Fehler",
+      "message": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es noch einmal."
+    },
+    "retryButton": "Erneut versuchen"
+  },
+
+  "navigation": {
+    "finSuite": {
+      "priceList": "Preisliste",
+      "trainingHours": "Ausbildungsstunden",
+      "documentTemplates": "Dokumentvorlagen"
     }
   }
 }
