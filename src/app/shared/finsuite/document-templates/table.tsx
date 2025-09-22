@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { getColumns } from './columns';
-import { useTable } from '@/hooks/use-table';
+import { useTable, FilterState } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
@@ -13,13 +13,15 @@ import { useQuery, useQueryClient } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
 import {
-  DocumentTemplate,
   DocumentTemplateFilters,
+  TDocumentTemplate,
+  TDocumentTemplateStatus,
 } from '@/types/document-templates';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useAuth } from '@/hooks/use-auth';
 import { isAxiosError } from 'axios';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 
 interface DocumentTemplateTableProps {
   className?: string;
@@ -31,26 +33,115 @@ const DocumentTemplateTable = ({
   filters = {},
 }: DocumentTemplateTableProps) => {
   const [pageSize, setPageSize] = useState(10);
-  const [templates, setTemplates] = useState<DocumentTemplate[]>([]);
 
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
   const { can } = useAuth();
   const { t } = useCommonTranslation();
+  const { closeModal } = useStackedModal();
 
   // Check permissions
   const canUpdate = can.updateDocumentTemplate();
   const canDelete = can.deleteDocumentTemplate();
+
+  // Filter function for document templates
+  const applyFilters = React.useCallback(
+    (data: TDocumentTemplate[], filters: FilterState, searchTerm: string) => {
+      let filteredData = [...data];
+
+      // Apply search term filter
+      if (searchTerm) {
+        const lowerSearchTerm = searchTerm.toLowerCase();
+        filteredData = filteredData.filter(
+          (template) =>
+            template.name.toLowerCase().includes(lowerSearchTerm) ||
+            template.description?.toLowerCase().includes(lowerSearchTerm) ||
+            template.document_type.toLowerCase().includes(lowerSearchTerm) ||
+            template.created_by?.toLowerCase().includes(lowerSearchTerm)
+        );
+      }
+
+      // Apply status filter
+      if (filters.status?.value) {
+        filteredData = filteredData.filter(
+          (template) => template.status === filters.status?.value
+        );
+      }
+
+      // Apply document type filter
+      if (filters.document_type?.value) {
+        filteredData = filteredData.filter(
+          (template) => template.document_type === filters.document_type?.value
+        );
+      }
+
+      // Apply priority filter
+      if (filters.priority?.value) {
+        filteredData = filteredData.filter(
+          (template) => template.priority === filters.priority?.value
+        );
+      }
+
+      // Apply created date range filter
+      if (
+        filters.created_at?.value &&
+        Array.isArray(filters.created_at.value)
+      ) {
+        const [startDate, endDate] = filters.created_at.value;
+        if (startDate || endDate) {
+          filteredData = filteredData.filter((template) => {
+            const templateDate = new Date(template.created_at);
+            const start = startDate
+              ? new Date(startDate as string | number | Date)
+              : null;
+            const end = endDate
+              ? new Date(endDate as string | number | Date)
+              : null;
+
+            if (start && end) {
+              return templateDate >= start && templateDate <= end;
+            } else if (start) {
+              return templateDate >= start;
+            } else if (end) {
+              return templateDate <= end;
+            }
+            return true;
+          });
+        }
+      }
+
+      // Apply signature requirement filter
+      if (filters.requires_signature?.value !== undefined) {
+        filteredData = filteredData.filter(
+          (template) =>
+            template.requires_signature === filters.requires_signature?.value
+        );
+      }
+
+      return filteredData;
+    },
+    []
+  );
+
+  // Initial filter state
+  const filterState: FilterState = React.useMemo(
+    () => ({
+      status: { type: 'string', value: '' },
+      document_type: { type: 'string', value: '' },
+      priority: { type: 'string', value: '' },
+      created_at: { type: 'date', value: [null, null] },
+      requires_signature: { type: 'boolean', value: undefined },
+    }),
+    []
+  );
 
   // Fetch document templates
   const templatesQuery = useQuery(
     [QUERY_KEYS.DOCUMENT_TEMPLATES, filters],
     () => documentTemplatesApi.getAll(filters),
     {
-      onSuccess: (data) => {
-        setTemplates(data.templates);
-      },
       onError: (error) => {
+        console.error('Query error:', error);
         // Provide specific error messages based on status code
         if (isAxiosError(error)) {
           if (error.response?.status === 401) {
@@ -67,14 +158,8 @@ const DocumentTemplateTable = ({
     }
   );
 
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
-
   const onView = useCallback(
-    (template: DocumentTemplate) => {
+    (template: TDocumentTemplate) => {
       console.log('View template:', template);
       toast.success(t('table.documentTemplates.viewFunctionality'));
     },
@@ -82,7 +167,7 @@ const DocumentTemplateTable = ({
   );
 
   const onEdit = useCallback(
-    (template: DocumentTemplate) => {
+    (template: TDocumentTemplate) => {
       console.log('Edit template:', template);
       toast.success(t('table.documentTemplates.editFunctionality'));
     },
@@ -90,34 +175,39 @@ const DocumentTemplateTable = ({
   );
 
   const onToggleStatus = useCallback(
-    async (template: DocumentTemplate) => {
+    async (template: TDocumentTemplate) => {
       if (!canUpdate) {
         toast.error(t('table.documentTemplates.noPermissionUpdate'));
         return;
       }
 
       showConfirmationModal({
-        title: template.is_active
-          ? t('table.documentTemplates.deactivate')
-          : t('table.documentTemplates.activate'),
-        description: template.is_active
-          ? t('table.documentTemplates.deactivateConfirm')
-          : t('table.documentTemplates.activateConfirm'),
-        confirmLabel: template.is_active
-          ? t('table.documentTemplates.deactivate')
-          : t('table.documentTemplates.activate'),
+        title:
+          template.status === TDocumentTemplateStatus.ACTIVE
+            ? t('table.documentTemplates.deactivate')
+            : t('table.documentTemplates.activate'),
+        description:
+          template.status === TDocumentTemplateStatus.ACTIVE
+            ? t('table.documentTemplates.deactivateConfirm')
+            : t('table.documentTemplates.activateConfirm'),
+        confirmLabel:
+          template.status === TDocumentTemplateStatus.ACTIVE
+            ? t('table.documentTemplates.deactivate')
+            : t('table.documentTemplates.activate'),
         onConfirm: async () => {
           try {
-            await documentTemplatesApi.toggleActive(
-              template.id,
-              !template.is_active
-            );
+            const newStatus =
+              template.status === TDocumentTemplateStatus.ACTIVE
+                ? TDocumentTemplateStatus.INACTIVE
+                : TDocumentTemplateStatus.ACTIVE;
+            await documentTemplatesApi.toggleActive(template.id, newStatus);
+            await queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+            closeModal();
             toast.success(
-              template.is_active
+              template.status === TDocumentTemplateStatus.ACTIVE
                 ? t('table.documentTemplates.deactivated')
                 : t('table.documentTemplates.activated')
             );
-            queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
           } catch (error) {
             // Provide specific error messages based on status code
             if (isAxiosError(error)) {
@@ -135,11 +225,11 @@ const DocumentTemplateTable = ({
         },
       });
     },
-    [canUpdate, showConfirmationModal, queryClient, t]
+    [canUpdate, queryClient, t]
   );
 
   const onDelete = useCallback(
-    async (template: DocumentTemplate) => {
+    async (template: TDocumentTemplate) => {
       if (!canDelete) {
         toast.error(t('table.documentTemplates.noPermissionDelete'));
         return;
@@ -154,7 +244,8 @@ const DocumentTemplateTable = ({
           try {
             await documentTemplatesApi.delete(template.id);
             toast.success(t('table.documentTemplates.deleted'));
-            queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+            await queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+            closeModal();
           } catch (error) {
             // Provide specific error messages based on status code
             if (isAxiosError(error)) {
@@ -172,8 +263,13 @@ const DocumentTemplateTable = ({
         },
       });
     },
-    [canDelete, showConfirmationModal, queryClient, t]
+    [canDelete, queryClient, t]
   );
+
+  // Memoize the data to prevent unnecessary re-renders
+  const templateData = React.useMemo(() => {
+    return templatesQuery.data?.data ?? [];
+  }, [templatesQuery.data?.data]);
 
   const {
     isLoading: tableIsLoading,
@@ -187,34 +283,39 @@ const DocumentTemplateTable = ({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
-  } = useTable(templates, pageSize, () => []);
+  } = useTable(templateData, pageSize, applyFilters, filterState);
 
-  const columns = useMemo(
+  const onHeaderCellClick = useCallback(
+    (value: string) => ({
+      onClick: () => {
+        handleSort(value);
+      },
+    }),
+    [handleSort]
+  );
+
+  const columns = React.useMemo(
     () =>
       getColumns({
-        data: templates,
+        data: templatesQuery.data?.data ?? [],
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         handleSelectAll,
         onChecked: handleRowSelect,
-        onView: canUpdate ? onView : undefined,
-        onEdit: canUpdate ? onEdit : undefined,
-        onToggleStatus: canUpdate ? onToggleStatus : undefined,
-        onDelete: canDelete ? onDelete : undefined,
+        onView: canUpdate ? (onView as any) : undefined,
+        onEdit: canUpdate ? (onEdit as any) : undefined,
+        onToggleStatus: canUpdate ? (onToggleStatus as any) : undefined,
+        onDelete: canDelete ? (onDelete as any) : undefined,
         t,
       }),
     [
-      templates,
+      templatesQuery.data?.data,
       selectedRowKeys,
       onHeaderCellClick,
       handleSelectAll,
       handleRowSelect,
       canUpdate,
       canDelete,
-      onView,
-      onEdit,
-      onToggleStatus,
-      onDelete,
       t,
     ]
   );
@@ -223,26 +324,27 @@ const DocumentTemplateTable = ({
     useColumn(columns);
 
   const onExport = useCallback(() => {
-    if (!templates.length) {
+    if (!templatesQuery.data?.data?.length) {
       toast.error(t('table.documentTemplates.noDataToExport'));
       return;
     }
 
-    const exportData = templates.map((template) => ({
+    const exportData = templatesQuery.data?.data?.map((template) => ({
       [t('table.documentTemplates.templateName')]: template.name,
       [t('table.documentTemplates.description')]: template.description || '',
       [t('table.documentTemplates.documentType')]: template.document_type,
-      [t('table.documentTemplates.fields')]: template.fields?.length || 0,
-      [t('table.documentTemplates.usage')]: template.usage_count || 0,
+      [t('table.documentTemplates.fields')]: 0, // TDocumentTemplate doesn't have fields
+      [t('table.documentTemplates.usage')]: 0, // TDocumentTemplate doesn't have usage_count
       [t('table.documentTemplates.requiresSignature')]:
         template.requires_signature
           ? t('table.documentTemplates.yes')
           : t('table.documentTemplates.no'),
-      [t('table.documentTemplates.status')]: template.is_active
-        ? t('table.documentTemplates.active')
-        : t('table.documentTemplates.inactive'),
+      [t('table.documentTemplates.status')]:
+        template.status === TDocumentTemplateStatus.ACTIVE
+          ? t('table.documentTemplates.active')
+          : t('table.documentTemplates.inactive'),
       [t('table.documentTemplates.created')]: template.created_at,
-      [t('table.documentTemplates.by')]: template.created_by_name || '',
+      [t('table.documentTemplates.by')]: template.created_by || '',
     }));
 
     exportToCSV(
@@ -250,13 +352,17 @@ const DocumentTemplateTable = ({
       'Document Templates',
       `document-templates-${new Date().toISOString().split('T')[0]}`
     );
-  }, [templates, t]);
+  }, [templatesQuery.data?.data, t]);
 
   return (
     <div className={className}>
       <ControlledTable
         variant="modern"
-        isLoading={tableIsLoading || templatesQuery.isLoading}
+        isLoading={
+          tableIsLoading ||
+          templatesQuery.isLoading ||
+          templatesQuery.isRefetching
+        }
         showLoadingText={true}
         data={tableData}
         // @ts-ignore
@@ -284,15 +390,7 @@ const DocumentTemplateTable = ({
           setCheckedColumns,
         }}
         tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              console.log('Bulk delete:', ids);
-              toast.success(
-                t('table.documentTemplates.bulkDeleteFunctionality')
-              );
-            }}
-          >
+          <TableFooter checkedItems={selectedRowKeys}>
             <Button
               size="sm"
               onClick={onExport}

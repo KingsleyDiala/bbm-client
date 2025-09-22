@@ -1,3 +1,6 @@
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { TStudent } from 'store/fs-manager/types';
+
 export interface DocumentTemplateField {
   name: string;
   type: 'text' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox';
@@ -31,10 +34,17 @@ export interface CreateDocumentTemplateData {
   description?: string;
   template_content: string;
   document_type: DocumentType;
-  fields: DocumentTemplateField[];
-  expiry_days?: number;
-  requires_signature: boolean;
-  is_active: boolean;
+  template_variables?: Record<string, any>;
+  is_required?: boolean;
+  legal_basis?: string;
+  retention_period_days?: number;
+  auto_generate?: boolean;
+  requires_signature?: boolean;
+  priority?: 'HIGH' | 'MEDIUM' | 'LOW';
+  branch_ids?: string[];
+  applicable_classes?: string[];
+  fields?: DocumentTemplateField[]; // Made optional since backend doesn't use it directly
+  status?: TDocumentTemplateStatus;
 }
 
 export type UpdateDocumentTemplateData = Partial<CreateDocumentTemplateData>;
@@ -47,6 +57,7 @@ export interface DocumentTemplateFilters {
   limit?: number;
 }
 
+// Legacy interface - kept for backward compatibility during transition
 export interface DocumentTemplatePagination {
   page: number;
   limit: number;
@@ -54,8 +65,16 @@ export interface DocumentTemplatePagination {
   totalPages: number;
 }
 
+// Updated response interface without pagination metadata
 export interface DocumentTemplateListResponse {
-  templates: DocumentTemplate[];
+  success: boolean;
+  data: TDocumentTemplate[];
+}
+
+// Legacy response interface - kept for backward compatibility
+export interface LegacyDocumentTemplateListResponse {
+  success: boolean;
+  data: TDocumentTemplate[];
   pagination: DocumentTemplatePagination;
 }
 
@@ -76,32 +95,40 @@ export type DocumentType =
   | 'KOSTENVORANSCHLAG'
   | 'RECHNUNG'
   | 'BESCHEINIGUNG'
-  | 'SONSTIGES'
-  | 'COMPLETION_CERTIFICATE'
-  | 'LEARNERS_PERMIT'
-  | 'PROGRESS_REPORT'
-  | 'TEST_RESULT'
-  | 'MEDICAL_CLEARANCE'
-  | 'INSURANCE_FORM';
+  | 'SONSTIGES';
 
-export const DOCUMENT_TYPES: { value: DocumentType; label: string }[] = [
-  { value: 'AUSBILDUNGSVERTRAG', label: 'Ausbildungsvertrag' },
-  { value: 'AGB', label: 'AGB' },
-  { value: 'AUSBILDUNGSNACHWEIS', label: 'Ausbildungsnachweis' },
-  { value: 'PRUEFUNGSANTRAG', label: 'Prüfungsantrag' },
-  { value: 'DATENSCHUTZ', label: 'Datenschutz' },
-  { value: 'EINVERSTAENDNISERKLAERUNG', label: 'Einverständniserklärung' },
-  { value: 'KOSTENVORANSCHLAG', label: 'Kostenvoranschlag' },
-  { value: 'RECHNUNG', label: 'Rechnung' },
-  { value: 'BESCHEINIGUNG', label: 'Bescheinigung' },
-  { value: 'SONSTIGES', label: 'Sonstiges' },
-  { value: 'COMPLETION_CERTIFICATE', label: 'Completion Certificate' },
-  { value: 'LEARNERS_PERMIT', label: 'Learners Permit' },
-  { value: 'PROGRESS_REPORT', label: 'Progress Report' },
-  { value: 'TEST_RESULT', label: 'Test Result' },
-  { value: 'MEDICAL_CLEARANCE', label: 'Medical Clearance' },
-  { value: 'INSURANCE_FORM', label: 'Insurance Form' },
-];
+// Document type configuration for API and translations
+export const DOCUMENT_TYPES: { value: DocumentType; translationKey: string }[] =
+  [
+    {
+      value: 'AUSBILDUNGSVERTRAG',
+      translationKey: 'table.documentTypes.ausbildungsvertrag',
+    },
+    { value: 'AGB', translationKey: 'table.documentTypes.agb' },
+    {
+      value: 'AUSBILDUNGSNACHWEIS',
+      translationKey: 'table.documentTypes.ausbildungsnachweis',
+    },
+    {
+      value: 'PRUEFUNGSANTRAG',
+      translationKey: 'table.documentTypes.pruefungsantrag',
+    },
+    { value: 'DATENSCHUTZ', translationKey: 'table.documentTypes.datenschutz' },
+    {
+      value: 'EINVERSTAENDNISERKLAERUNG',
+      translationKey: 'table.documentTypes.einverstaendniserklaerung',
+    },
+    {
+      value: 'KOSTENVORANSCHLAG',
+      translationKey: 'table.documentTypes.kostenvoranschlag',
+    },
+    { value: 'RECHNUNG', translationKey: 'table.documentTypes.rechnung' },
+    {
+      value: 'BESCHEINIGUNG',
+      translationKey: 'table.documentTypes.bescheinigung',
+    },
+    { value: 'SONSTIGES', translationKey: 'table.documentTypes.sonstiges' },
+  ];
 
 export const FIELD_TYPES: {
   value: DocumentTemplateField['type'];
@@ -114,3 +141,167 @@ export const FIELD_TYPES: {
   { value: 'textarea', label: 'Text Area' },
   { value: 'checkbox', label: 'Checkbox' },
 ];
+
+// Template Dependencies Types
+export interface TemplateDependencyBranch {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  postcode: string;
+}
+
+export interface TemplateDependencyClass {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+}
+
+export interface TemplateDependencyDocumentType {
+  value: DocumentType;
+  label: string;
+  description: string;
+}
+
+export interface TemplateDependencyPriority {
+  value: 'HIGH' | 'MEDIUM' | 'LOW';
+  label: string;
+}
+
+export interface TemplateDependencyStatus {
+  value: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+  label: string;
+}
+
+export interface DocumentTemplateDependencies {
+  branches: TemplateDependencyBranch[];
+  classes: TemplateDependencyClass[];
+  documentTypes: TemplateDependencyDocumentType[];
+  documentPriorities: TemplateDependencyPriority[];
+  documentStatuses: TemplateDependencyStatus[];
+}
+
+// Document Template Types
+export interface TDocumentTemplate {
+  id: string;
+  name: string;
+  description?: string | null;
+  document_type: DocumentType;
+  template_content: string;
+  template_variables?: any | null; // JSON type
+  version: string;
+  status: TDocumentTemplateStatus;
+  is_required: boolean;
+  legal_basis?: string | null;
+  retention_period_days?: number | null;
+  auto_generate: boolean;
+  requires_signature: boolean;
+  priority: TDocumentPriority;
+  created_by?: string | null;
+  created_at: Date;
+  updated_at: Date;
+  deleted_at?: Date | null;
+  archived_at?: Date | null;
+  applicable_classes: string[];
+  // Relations
+  branches: TBranch[];
+  template_versions: TDocumentTemplateVersion[];
+  student_documents: TStudentDocument[];
+}
+
+export interface TDocumentTemplateVersion {
+  id: string;
+  template_id: string;
+  version: string;
+  template_content: string;
+  template_variables?: any | null; // JSON type
+  change_notes?: string | null;
+  created_by?: string | null;
+  created_at: Date;
+  is_active: boolean;
+  // Relations
+  template: DocumentTemplate;
+}
+
+export interface TStudentDocument {
+  id: string;
+  student_id: string;
+  template_id: string;
+  document_name: string;
+  document_type: DocumentType;
+  status: TStudentDocumentStatus;
+  generated_content?: string | null;
+  pdf_file_id?: string | null;
+  variables_data?: any | null; // JSON type
+  generated_at?: Date | null;
+  signed_at?: Date | null;
+  signature_file_id?: string | null;
+  expires_at?: Date | null;
+  notes?: string | null;
+  created_by?: string | null;
+  created_at: Date;
+  updated_at: Date;
+  deleted_at?: Date | null;
+  archived_at?: Date | null;
+  compliance_checked_at?: Date | null;
+  compliance_checked_by?: string | null;
+  gdpr_consent_given: boolean;
+  gdpr_consent_at?: Date | null;
+  version_used?: string | null;
+  // Relations
+  pdf_file?: File | null;
+  signature_file?: File | null;
+  student: TStudent;
+  template: DocumentTemplate;
+}
+
+export interface TDocumentCategory {
+  id: string;
+  name: string;
+  description?: string | null;
+  color_code?: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: Date;
+  updated_at: Date;
+  deleted_at?: Date | null;
+  archived_at?: Date | null;
+}
+
+// Enums
+export enum TDocumentTemplateStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  ARCHIVED = 'ARCHIVED',
+  DRAFT = 'DRAFT',
+}
+
+export enum TStudentDocumentStatus {
+  DRAFT = 'DRAFT',
+  GENERATED = 'GENERATED',
+  SIGNED = 'SIGNED',
+  COMPLETED = 'COMPLETED',
+  ARCHIVED = 'ARCHIVED',
+  EXPIRED = 'EXPIRED',
+}
+
+export enum EDocumentType {
+  AUSBILDUNGSVERTRAG = 'AUSBILDUNGSVERTRAG',
+  AGB = 'AGB',
+  AUSBILDUNGSNACHWEIS = 'AUSBILDUNGSNACHWEIS',
+  PRUEFUNGSANTRAG = 'PRUEFUNGSANTRAG',
+  DATENSCHUTZ = 'DATENSCHUTZ',
+  EINVERSTAENDNISERKLAERUNG = 'EINVERSTAENDNISERKLAERUNG',
+  KOSTENVORANSCHLAG = 'KOSTENVORANSCHLAG',
+  RECHNUNG = 'RECHNUNG',
+  BESCHEINIGUNG = 'BESCHEINIGUNG',
+  SONSTIGES = 'SONSTIGES',
+}
+
+export enum TDocumentPriority {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  URGENT = 'URGENT',
+}

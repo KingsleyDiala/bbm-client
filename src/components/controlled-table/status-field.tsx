@@ -1,14 +1,18 @@
+import { forwardRef } from 'react';
 import Select, { SelectBoxProps, SelectOption } from '@/components/ui/select';
 
-export default function StatusField({
-  ...props
-}: SelectBoxProps<SelectOption>) {
-  return (
-    <Select
-      selectClassName="h-10 min-w-[150px]"
-      dropdownClassName="p-1.5"
-      optionClassName="h-9"
-      {...props}
-    />
-  );
-}
+const StatusField = forwardRef<HTMLDivElement, SelectBoxProps<SelectOption>>(
+  function StatusField(props, ref) {
+    return (
+      <Select
+        ref={ref}
+        selectClassName="h-10 min-w-[150px]"
+        dropdownClassName="p-1.5"
+        optionClassName="h-9"
+        {...props}
+      />
+    );
+  }
+);
+
+export default StatusField;

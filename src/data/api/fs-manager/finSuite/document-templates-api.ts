@@ -1,10 +1,12 @@
 import { ApiCore } from '@/utils/api-core';
-import type { 
+import type {
   DocumentTemplate,
   CreateDocumentTemplateData,
   UpdateDocumentTemplateData,
   DocumentTemplateFilters,
-  DocumentTemplateListResponse
+  DocumentTemplateListResponse,
+  DocumentTemplateDependencies,
+  TDocumentTemplateStatus,
 } from '@/types/document-templates';
 
 const apiClient = ApiCore;
@@ -23,12 +25,14 @@ export const documentTemplatesApi = {
   /**
    * Get all document templates with optional filtering
    * @param filters - Optional filters for templates
-   * @returns Promise with templates list and pagination
+   * @returns Promise with templates list (pagination metadata removed from API response)
    */
-  getAll: async (filters?: DocumentTemplateFilters): Promise<DocumentTemplateListResponse> => {
+  getAll: async (
+    filters?: DocumentTemplateFilters
+  ): Promise<DocumentTemplateListResponse> => {
     try {
       const queryParams = new URLSearchParams();
-      
+
       if (filters?.document_type) {
         queryParams.append('document_type', filters.document_type);
       }
@@ -45,18 +49,15 @@ export const documentTemplatesApi = {
         queryParams.append('limit', filters.limit.toString());
       }
 
-      const url = `/documents/templates${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const url = `/documents/templates${
+        queryParams.toString() ? `?${queryParams.toString()}` : ''
+      }`;
+
+      // API now returns simplified response: { success: true, data: [...] }
+      // Pagination parameters still work for server-side filtering
       const response = await apiClient.get(url);
-      
-      return {
-        templates: response.data?.templates || [],
-        pagination: response.data?.pagination || {
-          page: 1,
-          limit: 10,
-          total: 0,
-          totalPages: 0
-        }
-      };
+
+      return response;
     } catch (error) {
       return handleError('Error fetching document templates', error);
     }
@@ -72,7 +73,10 @@ export const documentTemplatesApi = {
       const response = await apiClient.get(`/documents/templates/${id}`);
       return response.data;
     } catch (error) {
-      return handleError(`Error fetching document template with ID ${id}`, error);
+      return handleError(
+        `Error fetching document template with ID ${id}`,
+        error
+      );
     }
   },
 
@@ -81,9 +85,14 @@ export const documentTemplatesApi = {
    * @param templateData - Template data to create
    * @returns Promise with created template
    */
-  create: async (templateData: CreateDocumentTemplateData): Promise<DocumentTemplate> => {
+  create: async (
+    templateData: CreateDocumentTemplateData
+  ): Promise<DocumentTemplate> => {
     try {
-      const response = await apiClient.post('/documents/templates', templateData);
+      const response = await apiClient.post(
+        '/documents/templates',
+        templateData
+      );
       return response.data;
     } catch (error) {
       return handleError('Error creating document template', error);
@@ -96,12 +105,21 @@ export const documentTemplatesApi = {
    * @param templateData - Updated template data
    * @returns Promise with updated template
    */
-  update: async (id: string, templateData: UpdateDocumentTemplateData): Promise<DocumentTemplate> => {
+  update: async (
+    id: string,
+    templateData: UpdateDocumentTemplateData
+  ): Promise<DocumentTemplate> => {
     try {
-      const response = await apiClient.put(`/documents/templates/${id}`, templateData);
+      const response = await apiClient.put(
+        `/documents/templates/${id}`,
+        templateData
+      );
       return response.data;
     } catch (error) {
-      return handleError(`Error updating document template with ID ${id}`, error);
+      return handleError(
+        `Error updating document template with ID ${id}`,
+        error
+      );
     }
   },
 
@@ -110,15 +128,20 @@ export const documentTemplatesApi = {
    * @param id - Template ID to delete
    * @returns Promise with success response
    */
-  delete: async (id: string): Promise<{ success: boolean; message: string }> => {
+  delete: async (
+    id: string
+  ): Promise<{ success: boolean; message: string }> => {
     try {
       const response = await apiClient.delete(`/documents/templates/${id}`);
       return {
         success: true,
-        message: response.message || 'Template deleted successfully'
+        message: response.message || 'Template deleted successfully',
       };
     } catch (error) {
-      return handleError(`Error deleting document template with ID ${id}`, error);
+      return handleError(
+        `Error deleting document template with ID ${id}`,
+        error
+      );
     }
   },
 
@@ -128,9 +151,14 @@ export const documentTemplatesApi = {
    * @param isActive - New active status
    * @returns Promise with updated template
    */
-  toggleActive: async (id: string, isActive: boolean): Promise<DocumentTemplate> => {
+  toggleActive: async (
+    id: string,
+    status: TDocumentTemplateStatus
+  ): Promise<DocumentTemplate> => {
     try {
-      const response = await apiClient.patch(`/documents/templates/${id}`, { is_active: isActive });
+      const response = await apiClient.patch(`/documents/templates/${id}`, {
+        status: status,
+      });
       return response.data;
     } catch (error) {
       return handleError(`Error toggling template status for ID ${id}`, error);
@@ -145,12 +173,29 @@ export const documentTemplatesApi = {
    */
   duplicate: async (id: string, newName: string): Promise<DocumentTemplate> => {
     try {
-      const response = await apiClient.post(`/documents/templates/${id}/duplicate`, { name: newName });
+      const response = await apiClient.post(
+        `/documents/templates/${id}/duplicate`,
+        { name: newName }
+      );
       return response.data;
     } catch (error) {
       return handleError(`Error duplicating template with ID ${id}`, error);
     }
-  }
+  },
+
+  /**
+   * Get template creation dependencies
+   * Provides all the reference data needed for template creation forms
+   * @returns Promise with dependencies data
+   */
+  getDependencies: async (): Promise<DocumentTemplateDependencies> => {
+    try {
+      const response = await apiClient.get('/documents/templates/dependencies');
+      return response.data;
+    } catch (error) {
+      return handleError('Error fetching template dependencies', error);
+    }
+  },
 };
 
 export default documentTemplatesApi;
