@@ -152,6 +152,11 @@
       "endDate": "Enddatum",
       "date": "Datum",
       "time": "Zeit",
+      "timeFormat": {
+        "suffix": "Uhr",
+        "defaultDateFormat": "DD. MMMM YYYY",
+        "defaultTimeFormat": "HH:mm"
+      },
       "password": "Passwort",
       "confirmPassword": "Passwort bestätigen",
       "currentPassword": "Aktuelles Passwort",
@@ -934,6 +939,8 @@
         "cancel": "Abbrechen",
         "createButton": "Vorlage erstellen",
         "creating": "Erstelle...",
+        "updateButton": "Vorlage aktualisieren",
+        "updating": "Aktualisiere...",
         "saveAsDraftButton": "Als Entwurf speichern",
         "savingAsDraft": "Speichere als Entwurf...",
         "validation": {

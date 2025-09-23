@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from 'react-query';
-import { Button } from '@/components/ui/button';
-import { PiArrowLeftBold, PiArrowRightBold } from 'react-icons/pi';
 import {
   type DocumentType,
   type CreateDocumentTemplateData,
+  type UpdateDocumentTemplateData,
+  type TDocumentTemplate,
   TDocumentTemplateStatus,
 } from '@/types/document-templates';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
@@ -23,13 +23,17 @@ import {
 // Import step components
 import ContentStep from './steps/content-step';
 import MetadataStep from './steps/metadata-step';
+import MultiStepDocumentTemplateFooter from './modal-footer';
+import SimpleBar from 'simplebar-react';
 
 interface MultiStepDocumentTemplateFormProps {
   onSubmit: (
-    data: CreateDocumentTemplateData,
+    data: CreateDocumentTemplateData | UpdateDocumentTemplateData,
     status?: TDocumentTemplateStatus
   ) => Promise<void>;
   onClose: () => void;
+  initialData?: TDocumentTemplate;
+  mode?: 'create' | 'edit';
 }
 
 type FormStep = 'content' | 'metadata';
@@ -37,6 +41,8 @@ type FormStep = 'content' | 'metadata';
 export default function MultiStepDocumentTemplateForm({
   onSubmit,
   onClose,
+  initialData,
+  mode = 'create',
 }: MultiStepDocumentTemplateFormProps) {
   const [currentStep, setCurrentStep] = useState<FormStep>('content');
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
@@ -62,18 +68,19 @@ export default function MultiStepDocumentTemplateForm({
     resolver: zodResolver(createDocumentTemplateSchema),
     mode: 'onChange', // Validate on change for step navigation
     defaultValues: {
-      name: '',
-      description: '',
-      template_content: '',
-      document_type: '',
-      legal_basis: '',
-      retention_period_days: 3650, // Default 10 years as per backend
-      auto_generate: false,
-      requires_signature: false,
-      is_required: false,
-      priority: 'MEDIUM' as const,
-      branch_ids: [],
-      applicable_classes: [],
+      name: initialData?.name || '',
+      description: initialData?.description || '',
+      template_content: initialData?.template_content || '',
+      document_type: initialData?.document_type || '',
+      legal_basis: initialData?.legal_basis || '',
+      retention_period_days: initialData?.retention_period_days || 3650,
+      auto_generate: initialData?.auto_generate || false,
+      requires_signature: initialData?.requires_signature || false,
+      is_required: initialData?.is_required || false,
+      priority:
+        (initialData?.priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
+      branch_ids: initialData?.branches?.map((branch) => branch.id) || [],
+      applicable_classes: initialData?.applicable_classes || [],
     },
   });
 
@@ -84,7 +91,28 @@ export default function MultiStepDocumentTemplateForm({
     reset,
     trigger,
     getValues,
+    watch,
   } = formMethods;
+
+  // Watch the required fields for the content step
+  const watchedContentFields = watch([
+    'name',
+    'template_content',
+    'document_type',
+  ]);
+
+  // Check if the current step has valid required fields
+  const isCurrentStepValid = () => {
+    if (currentStep === 'content') {
+      const [name, template_content, document_type] = watchedContentFields;
+      // Check if required fields are filled and don't have errors
+      const hasRequiredFields = !!(name && template_content && document_type);
+      const hasNoErrors =
+        !errors.name && !errors.template_content && !errors.document_type;
+      return hasRequiredFields && hasNoErrors;
+    }
+    return true;
+  };
 
   const handleFormSubmit = async (
     data: CreateDocumentTemplateForm,
@@ -96,7 +124,9 @@ export default function MultiStepDocumentTemplateForm({
     }
 
     try {
-      const submitData: CreateDocumentTemplateData = {
+      const submitData:
+        | CreateDocumentTemplateData
+        | UpdateDocumentTemplateData = {
         name: data.name,
         description: data.description || '',
         template_content: data.template_content,
@@ -109,7 +139,8 @@ export default function MultiStepDocumentTemplateForm({
         priority: data.priority,
         branch_ids: data.branch_ids,
         applicable_classes: data.applicable_classes,
-        template_variables: {}, // Start with empty template variables
+        template_variables:
+          mode === 'edit' ? initialData?.template_variables : {}, // Preserve existing template variables in edit mode
         status,
       };
 
@@ -117,7 +148,10 @@ export default function MultiStepDocumentTemplateForm({
       reset();
       onClose();
     } catch (error) {
-      console.error('Error creating document template:', error);
+      console.error(
+        `Error ${mode === 'edit' ? 'updating' : 'creating'} document template:`,
+        error
+      );
     }
   };
 
@@ -243,9 +277,9 @@ export default function MultiStepDocumentTemplateForm({
               handleSubmit(handleActiveSubmit)(e);
             }
           }}
-          className="space-y-6"
+          className="space-y-0"
         >
-          <div className="max-h-[60vh] overflow-y-auto pr-2">
+          <SimpleBar className="max-h-[60vh]">
             {currentStep === 'content' && (
               <ContentStep
                 control={control}
@@ -268,76 +302,21 @@ export default function MultiStepDocumentTemplateForm({
                 }
               />
             )}
-          </div>
+          </SimpleBar>
 
           {/* Navigation Buttons */}
-          <div className="mt-8 flex justify-between border-t border-gray-200 pt-4">
-            <div>
-              {currentStep === 'metadata' && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handlePreviousStep}
-                  disabled={isSubmitting}
-                  className="flex items-center space-x-2"
-                >
-                  <PiArrowLeftBold className="h-4 w-4" />
-                  <span>
-                    {t('table.documentTemplates.form.multiStep.previous')}
-                  </span>
-                </Button>
-              )}
-            </div>
-
-            <div className="flex space-x-3 pb-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onClose}
-                disabled={isSubmitting}
-              >
-                {t('table.documentTemplates.form.cancel')}
-              </Button>
-
-              {currentStep === 'content' ? (
-                <Button
-                  type="button"
-                  color="primary"
-                  onClick={handleNextStep}
-                  className="flex items-center space-x-2"
-                >
-                  <span>
-                    {t('table.documentTemplates.form.multiStep.next')}
-                  </span>
-                  <PiArrowRightBold className="h-4 w-4" />
-                </Button>
-              ) : (
-                <div className="flex space-x-3">
-                  <Button
-                    type="button"
-                    color="secondary"
-                    onClick={handleSaveAsDraft}
-                    disabled={!isValid || isSubmitting || isSubmittingDraft}
-                    isLoading={isSubmittingDraft}
-                  >
-                    {isSubmittingDraft
-                      ? t('table.documentTemplates.form.savingAsDraft')
-                      : t('table.documentTemplates.form.saveAsDraftButton')}
-                  </Button>
-                  <Button
-                    type="submit"
-                    color="primary"
-                    disabled={!isValid || isSubmittingDraft}
-                    isLoading={isSubmitting}
-                  >
-                    {isSubmitting
-                      ? t('table.documentTemplates.form.creating')
-                      : t('table.documentTemplates.form.createButton')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
+          <MultiStepDocumentTemplateFooter
+            currentStep={currentStep}
+            onClose={onClose}
+            onNextStep={handleNextStep}
+            onPreviousStep={handlePreviousStep}
+            isSubmitting={isSubmitting}
+            isCurrentStepValid={isCurrentStepValid()}
+            isValid={isValid}
+            mode={mode}
+            isSubmittingDraft={isSubmittingDraft}
+            onSaveAsDraft={handleSaveAsDraft}
+          />
         </form>
       </div>
     </FormProvider>

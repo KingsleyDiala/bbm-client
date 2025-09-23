@@ -151,6 +151,11 @@
       "endDate": "End Date",
       "date": "Date",
       "time": "Time",
+      "timeFormat": {
+        "suffix": "",
+        "defaultDateFormat": "MMMM D, YYYY",
+        "defaultTimeFormat": "h:mm A"
+      },
       "password": "Password",
       "confirmPassword": "Confirm Password",
       "currentPassword": "Current Password",
@@ -924,6 +929,8 @@
         "cancel": "Cancel",
         "createButton": "Create Template",
         "creating": "Creating...",
+        "updateButton": "Update Template",
+        "updating": "Updating...",
         "saveAsDraftButton": "Save as Draft",
         "savingAsDraft": "Saving as Draft...",
         "validation": {

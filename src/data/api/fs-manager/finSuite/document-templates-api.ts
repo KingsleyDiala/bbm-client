@@ -110,7 +110,7 @@ export const documentTemplatesApi = {
     templateData: UpdateDocumentTemplateData
   ): Promise<DocumentTemplate> => {
     try {
-      const response = await apiClient.put(
+      const response = await apiClient.patch(
         `/documents/templates/${id}`,
         templateData
       );

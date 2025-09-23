@@ -1,5 +1,6 @@
 import cn from '@/utils/class-names';
-import { formatDate } from '@/utils/format-date';
+import { formatDateWithLocale } from '@/utils/format-date-i18n';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface DateCellProps {
   date: Date;
@@ -17,27 +18,34 @@ export default function DateCell({
   className,
   timeClassName,
   dateClassName,
-  dateFormat = 'DD. MMMM YYYY',
-  timeFormat = 'HH:mm',
+  dateFormat,
+  timeFormat,
   hideDate,
   hideTime,
 }: DateCellProps) {
+  const { locale } = useCommonTranslation();
+  
+  // Use locale-specific default formats if not provided
+  const defaultDateFormat = dateFormat || (locale === 'de' ? 'DD. MMMM YYYY' : 'MMMM D, YYYY');
+  const defaultTimeFormat = timeFormat || (locale === 'de' ? 'HH:mm' : 'h:mm A');
+  const timeSuffix = locale === 'de' ? ' Uhr' : '';
+
   return (
     <div className={cn(className, 'grid gap-1')}>
       {!hideDate && (
         <time
-          dateTime={formatDate(date, 'DD. MMMM YYYY')}
+          dateTime={formatDateWithLocale(date, 'YYYY-MM-DD', locale)}
           className={cn('font-medium text-gray-700', dateClassName)}
         >
-          {formatDate(date, dateFormat)}
+          {formatDateWithLocale(date, defaultDateFormat, locale)}
         </time>
       )}
       {!hideTime && (
         <time
-          dateTime={formatDate(date, 'HH:mm:ss')}
+          dateTime={formatDateWithLocale(date, 'HH:mm:ss', locale)}
           className={cn('text-[13px] text-gray-500', timeClassName)}
         >
-          {formatDate(date, timeFormat)} Uhr
+          {formatDateWithLocale(date, defaultTimeFormat, locale)}{timeSuffix}
         </time>
       )}
     </div>

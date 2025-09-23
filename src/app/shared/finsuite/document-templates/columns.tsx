@@ -171,7 +171,7 @@ export const getColumns = ({
       const typeLabel = getDocumentTypeLabel(row.document_type, t);
 
       return (
-        <Badge className="text-xs" variant="outline">
+        <Badge className="text-xs opacity-80" variant="outline">
           {typeLabel}
         </Badge>
       );
@@ -186,7 +186,7 @@ export const getColumns = ({
       <div>
         <Badge
           variant="outline"
-          color={row.requires_signature ? 'success' : 'danger'}
+          color={row.requires_signature ? 'success' : 'DEFAULT'}
         >
           {row.requires_signature
             ? t('table.documentTemplates.yes')

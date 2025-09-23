@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button';
 import {
   DocumentTemplateFilters,
   CreateDocumentTemplateData,
+  UpdateDocumentTemplateData,
+  TDocumentTemplate,
   TDocumentTemplateStatus,
 } from '@/types/document-templates';
 import DocumentTemplateTable from './document-templates/table';
-import MultiStepDocumentTemplateForm from './document-templates/multi-step-form';
-import CreateDocumentTemplateHeader from './document-templates/modal-header';
+import CreateEditDocumentTemplateModal from './document-templates/create-edit-modal';
 import { useAuth } from '@/hooks/use-auth';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -33,14 +34,14 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
   const canCreate = can.createDocumentTemplate();
 
   const handleCreateTemplate = async (
-    data: CreateDocumentTemplateData,
+    data: CreateDocumentTemplateData | UpdateDocumentTemplateData,
     status?: TDocumentTemplateStatus
   ) => {
     try {
       const { documentTemplatesApi } = await import(
         '@/data/api/fs-manager/finSuite/document-templates-api'
       );
-      await documentTemplatesApi.create(data);
+      await documentTemplatesApi.create(data as CreateDocumentTemplateData);
 
       // Refresh template
       queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
@@ -59,21 +60,62 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
     }
   };
 
-  const openCreateModal = () => {
-    const handleClose = () => {
-      closeModal();
-    };
+  const handleUpdateTemplate = async (
+    templateId: string,
+    data: CreateDocumentTemplateData | UpdateDocumentTemplateData,
+    _status?: TDocumentTemplateStatus
+  ) => {
+    try {
+      const { documentTemplatesApi } = await import(
+        '@/data/api/fs-manager/finSuite/document-templates-api'
+      );
+      await documentTemplatesApi.update(
+        templateId,
+        data as UpdateDocumentTemplateData
+      );
 
+      // Refresh template
+      queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+
+      // Show success message
+      toast.success(t('table.documentTemplates.updatedSuccessfully'));
+
+      closeModal();
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const openCreateModal = () => {
     openModal(
-      <MultiStepDocumentTemplateForm
-        onClose={handleClose}
+      <CreateEditDocumentTemplateModal
+        onClose={closeModal}
         onSubmit={handleCreateTemplate}
+        mode="create"
       />,
       {
         size: '5xl',
-        placement: 'center',
-        header: <CreateDocumentTemplateHeader onClose={handleClose} />,
-        noPadding: true,
+      }
+    );
+  };
+
+  const openEditModal = (template: TDocumentTemplate) => {
+    const handleSubmit = async (
+      data: CreateDocumentTemplateData | UpdateDocumentTemplateData,
+      status?: TDocumentTemplateStatus
+    ) => {
+      await handleUpdateTemplate(template.id, data, status);
+    };
+
+    openModal(
+      <CreateEditDocumentTemplateModal
+        onClose={closeModal}
+        onSubmit={handleSubmit}
+        template={template}
+        mode="edit"
+      />,
+      {
+        size: '5xl',
       }
     );
   };
@@ -100,6 +142,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
         <DocumentTemplateTable
           className="w-full @xs:col-span-full"
           filters={filters}
+          onEdit={openEditModal}
         />
       </div>
     </div>

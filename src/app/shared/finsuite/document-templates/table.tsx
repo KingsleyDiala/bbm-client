@@ -26,11 +26,13 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 interface DocumentTemplateTableProps {
   className?: string;
   filters?: DocumentTemplateFilters;
+  onEdit?: (template: TDocumentTemplate) => void;
 }
 
 const DocumentTemplateTable = ({
   className,
   filters = {},
+  onEdit: onEditProp,
 }: DocumentTemplateTableProps) => {
   const [pageSize, setPageSize] = useState(10);
 
@@ -168,10 +170,14 @@ const DocumentTemplateTable = ({
 
   const onEdit = useCallback(
     (template: TDocumentTemplate) => {
-      console.log('Edit template:', template);
-      toast.success(t('table.documentTemplates.editFunctionality'));
+      if (onEditProp) {
+        onEditProp(template);
+      } else {
+        console.log('Edit template:', template);
+        toast.success(t('table.documentTemplates.editFunctionality'));
+      }
     },
-    [t]
+    [onEditProp, t]
   );
 
   const onToggleStatus = useCallback(
