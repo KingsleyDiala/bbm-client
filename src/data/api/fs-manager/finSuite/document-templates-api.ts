@@ -146,9 +146,59 @@ export const documentTemplatesApi = {
   },
 
   /**
-   * Toggle template active status
+   * Disable a document template (sets status to INACTIVE)
    * @param id - Template ID
-   * @param isActive - New active status
+   * @returns Promise with success response
+   */
+  disable: async (
+    id: string
+  ): Promise<{ success: boolean; message: string }> => {
+    try {
+      const response = await apiClient.patch(
+        `/documents/templates/${id}/disable`
+      );
+      return {
+        success: true,
+        message: response.message || 'Document template disabled successfully',
+      };
+    } catch (error) {
+      return handleError(
+        `Error disabling document template with ID ${id}`,
+        error
+      );
+    }
+  },
+
+  /**
+   * Reactivate a document template (sets status from INACTIVE back to ACTIVE)
+   * @param id - Template ID
+   * @returns Promise with success response
+   */
+  reactivate: async (
+    id: string
+  ): Promise<{ success: boolean; message: string }> => {
+    try {
+      const response = await apiClient.patch(
+        `/documents/templates/${id}/reactivate`
+      );
+      return {
+        success: true,
+        message:
+          response.message || 'Document template reactivated successfully',
+      };
+    } catch (error) {
+      return handleError(
+        `Error reactivating document template with ID ${id}`,
+        error
+      );
+    }
+  },
+
+  /**
+   * @deprecated Use disable() method instead for setting INACTIVE status
+   * Toggle template active status (kept for backward compatibility)
+   * @param id - Template ID
+   * @param status - New status
    * @returns Promise with updated template
    */
   toggleActive: async (

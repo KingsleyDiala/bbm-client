@@ -18,6 +18,7 @@ export interface MultiStepDocumentTemplateFooterProps {
   isCurrentStepValid: boolean;
   isValid: boolean;
   mode: 'create' | 'edit';
+  hasChanges?: boolean; // Track if form has been modified from initial values
 
   // Draft functionality (create mode only)
   isSubmittingDraft: boolean;
@@ -33,6 +34,7 @@ export default function MultiStepDocumentTemplateFooter({
   isCurrentStepValid,
   isValid,
   mode,
+  hasChanges = true, // Default to true for create mode
   isSubmittingDraft,
   onSaveAsDraft,
 }: MultiStepDocumentTemplateFooterProps) {
@@ -94,7 +96,11 @@ export default function MultiStepDocumentTemplateFooter({
             <Button
               type="submit"
               color="primary"
-              disabled={!isValid || isSubmittingDraft}
+              disabled={
+                !isValid ||
+                isSubmittingDraft ||
+                (mode === 'edit' && !hasChanges)
+              }
               isLoading={isSubmitting}
             >
               {isSubmitting

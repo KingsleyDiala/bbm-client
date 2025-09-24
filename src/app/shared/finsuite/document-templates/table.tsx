@@ -9,6 +9,7 @@ import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
 import toast from 'react-hot-toast';
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useQuery, useQueryClient } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
@@ -22,6 +23,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { isAxiosError } from 'axios';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { AuditHistoryModal } from '@/components/audit/audit-history-modal';
 
 interface DocumentTemplateTableProps {
   className?: string;
@@ -35,12 +37,13 @@ const DocumentTemplateTable = ({
   onEdit: onEditProp,
 }: DocumentTemplateTableProps) => {
   const [pageSize, setPageSize] = useState(10);
+  const [_, copyToClipboard] = useCopyToClipboard();
 
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
   const { can } = useAuth();
   const { t } = useCommonTranslation();
-  const { closeModal } = useStackedModal();
+  const { closeModal, openModal } = useStackedModal();
 
   // Check permissions
   const canUpdate = can.updateDocumentTemplate();
@@ -180,6 +183,31 @@ const DocumentTemplateTable = ({
     [onEditProp, t]
   );
 
+  const onViewHistory = useCallback(
+    (template: TDocumentTemplate) => {
+      openModal(
+        <AuditHistoryModal
+          entityType="DocumentTemplate"
+          entityId={template.id}
+          entityName={template.name}
+          onClose={closeModal}
+        />,
+        {
+          size: '3xl',
+        }
+      );
+    },
+    [openModal, closeModal]
+  );
+
+  const handleCopyToClipboard = useCallback(
+    (value: string) => {
+      copyToClipboard(value);
+      toast.success('ID copied to clipboard');
+    },
+    [copyToClipboard]
+  );
+
   const onToggleStatus = useCallback(
     async (template: TDocumentTemplate) => {
       if (!canUpdate) {
@@ -187,33 +215,54 @@ const DocumentTemplateTable = ({
         return;
       }
 
+      const isActive = template.status === TDocumentTemplateStatus.ACTIVE;
+      const isInactive = template.status === TDocumentTemplateStatus.INACTIVE;
+
+      // Cannot reactivate archived templates
+      if (template.status === TDocumentTemplateStatus.ARCHIVED) {
+        toast.error(t('table.documentTemplates.cannotReactivateArchived'));
+        return;
+      }
+
+      // Only allow toggling between ACTIVE and INACTIVE
+      if (!isActive && !isInactive) {
+        toast.error(t('table.documentTemplates.invalidStatusForToggle'));
+        return;
+      }
+
+      const actionType = isActive ? 'disable' : 'reactivate';
+      const modalConfig = {
+        disable: {
+          title: t('table.documentTemplates.disableTemplate'),
+          description: t('table.documentTemplates.disableConfirm'),
+          confirmLabel: t('table.documentTemplates.disable'),
+          confirmColor: 'warning' as const,
+          successMessage: t('table.documentTemplates.disabled'),
+          apiCall: () => documentTemplatesApi.disable(template.id),
+        },
+        reactivate: {
+          title: t('table.documentTemplates.reactivateTemplate'),
+          description: t('table.documentTemplates.reactivateConfirm'),
+          confirmLabel: t('table.documentTemplates.reactivate'),
+          confirmColor: 'success' as const,
+          successMessage: t('table.documentTemplates.reactivated'),
+          apiCall: () => documentTemplatesApi.reactivate(template.id),
+        },
+      };
+
+      const config = modalConfig[actionType];
+
       showConfirmationModal({
-        title:
-          template.status === TDocumentTemplateStatus.ACTIVE
-            ? t('table.documentTemplates.deactivate')
-            : t('table.documentTemplates.activate'),
-        description:
-          template.status === TDocumentTemplateStatus.ACTIVE
-            ? t('table.documentTemplates.deactivateConfirm')
-            : t('table.documentTemplates.activateConfirm'),
-        confirmLabel:
-          template.status === TDocumentTemplateStatus.ACTIVE
-            ? t('table.documentTemplates.deactivate')
-            : t('table.documentTemplates.activate'),
+        title: config.title,
+        description: config.description,
+        confirmLabel: config.confirmLabel,
+        confirmColor: config.confirmColor,
         onConfirm: async () => {
           try {
-            const newStatus =
-              template.status === TDocumentTemplateStatus.ACTIVE
-                ? TDocumentTemplateStatus.INACTIVE
-                : TDocumentTemplateStatus.ACTIVE;
-            await documentTemplatesApi.toggleActive(template.id, newStatus);
+            await config.apiCall();
             await queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
             closeModal();
-            toast.success(
-              template.status === TDocumentTemplateStatus.ACTIVE
-                ? t('table.documentTemplates.deactivated')
-                : t('table.documentTemplates.activated')
-            );
+            toast.success(config.successMessage);
           } catch (error) {
             // Provide specific error messages based on status code
             if (isAxiosError(error)) {
@@ -221,6 +270,12 @@ const DocumentTemplateTable = ({
                 toast.error(t('informationBanners.sessionExpired'));
               } else if (error.response?.status === 403) {
                 toast.error(t('table.documentTemplates.noPermissionUpdate'));
+              } else if (error.response?.status === 400) {
+                // Handle specific 400 errors for reactivate/disable
+                const errorMessage = actionType === 'disable' 
+                  ? t('table.documentTemplates.disableFailed')
+                  : t('table.documentTemplates.reactivateFailed');
+                toast.error(errorMessage);
               } else {
                 toast.error(t('table.documentTemplates.updateFailed'));
               }
@@ -231,7 +286,7 @@ const DocumentTemplateTable = ({
         },
       });
     },
-    [canUpdate, queryClient, t]
+    [canUpdate, queryClient, t, showConfirmationModal, closeModal]
   );
 
   const onDelete = useCallback(
@@ -259,6 +314,8 @@ const DocumentTemplateTable = ({
                 toast.error(t('informationBanners.sessionExpired'));
               } else if (error.response?.status === 403) {
                 toast.error(t('table.documentTemplates.noPermissionDelete'));
+              } else if (error.response?.status === 400) {
+                toast.error(t('table.documentTemplates.deleteFailed'));
               } else {
                 toast.error(t('table.documentTemplates.deleteFailed'));
               }
@@ -269,7 +326,7 @@ const DocumentTemplateTable = ({
         },
       });
     },
-    [canDelete, queryClient, t]
+    [canDelete, queryClient, t, showConfirmationModal, closeModal]
   );
 
   // Memoize the data to prevent unnecessary re-renders
@@ -312,6 +369,8 @@ const DocumentTemplateTable = ({
         onEdit: canUpdate ? (onEdit as any) : undefined,
         onToggleStatus: canUpdate ? (onToggleStatus as any) : undefined,
         onDelete: canDelete ? (onDelete as any) : undefined,
+        onViewHistory: onViewHistory as any,
+        onCopy: handleCopyToClipboard,
         t,
       }),
     [
@@ -322,12 +381,20 @@ const DocumentTemplateTable = ({
       handleRowSelect,
       canUpdate,
       canDelete,
+      onView,
+      onEdit,
+      onToggleStatus,
+      onDelete,
+      onViewHistory,
+      handleCopyToClipboard,
       t,
     ]
   );
 
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
+
+  const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
   const onExport = useCallback(() => {
     if (!templatesQuery.data?.data?.length) {
@@ -364,6 +431,7 @@ const DocumentTemplateTable = ({
     <div className={className}>
       <ControlledTable
         variant="modern"
+        scroll={{ x: minWidth }}
         isLoading={
           tableIsLoading ||
           templatesQuery.isLoading ||

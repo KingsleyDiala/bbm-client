@@ -127,7 +127,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
         title={t('table.documentTemplates.title')}
         description={t('table.documentTemplates.description')}
         descriptionClassName="max-w-[500px]"
-        className="border-0 pb-20"
+        className="border-0 pb-10"
       >
         {canCreate && (
           <div className="col-span-2 flex justify-end gap-4">

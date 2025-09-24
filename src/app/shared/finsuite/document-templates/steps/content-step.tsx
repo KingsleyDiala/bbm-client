@@ -107,7 +107,7 @@ export default function ContentStep({
               onEditorChange={onChange}
               height={400}
               error={errors.template_content?.message}
-              useCustomToolbar={true}
+              useCustomToolbar={false}
               enableBasicFormatting={true}
               enableAlignment={true}
               enableLists={true}

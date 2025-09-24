@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from 'react-query';
@@ -48,6 +48,27 @@ export default function MultiStepDocumentTemplateForm({
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
   const { t } = useCommonTranslation();
 
+  // Create initial values object for change tracking
+  const initialValues = useMemo(
+    () => ({
+      name: initialData?.name || '',
+      description: initialData?.description || '',
+      template_content: initialData?.template_content || '',
+      document_type: initialData?.document_type || '',
+      legal_basis: initialData?.legal_basis || '',
+      retention_period_days: initialData?.retention_period_days || 3650,
+      auto_generate: initialData?.auto_generate || false,
+      requires_signature: initialData?.requires_signature || false,
+      is_required: initialData?.is_required || false,
+      priority:
+        (initialData?.priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
+      branch_ids: initialData?.branches?.map((branch) => branch.id) || [],
+      applicable_classes: initialData?.applicable_classes || [],
+      template_variables: initialData?.template_variables,
+    }),
+    [initialData]
+  );
+
   // Fetch template dependencies from API
   const { data: dependencies } = useQuery(
     QUERY_KEYS.DOCUMENT_TEMPLATE_DEPENDENCIES,
@@ -66,22 +87,8 @@ export default function MultiStepDocumentTemplateForm({
 
   const formMethods = useForm<CreateDocumentTemplateForm>({
     resolver: zodResolver(createDocumentTemplateSchema),
-    mode: 'onChange', // Validate on change for step navigation
-    defaultValues: {
-      name: initialData?.name || '',
-      description: initialData?.description || '',
-      template_content: initialData?.template_content || '',
-      document_type: initialData?.document_type || '',
-      legal_basis: initialData?.legal_basis || '',
-      retention_period_days: initialData?.retention_period_days || 3650,
-      auto_generate: initialData?.auto_generate || false,
-      requires_signature: initialData?.requires_signature || false,
-      is_required: initialData?.is_required || false,
-      priority:
-        (initialData?.priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
-      branch_ids: initialData?.branches?.map((branch) => branch.id) || [],
-      applicable_classes: initialData?.applicable_classes || [],
-    },
+    mode: 'all', // Validate on change for step navigation
+    defaultValues: initialValues,
   });
 
   const {
@@ -100,6 +107,73 @@ export default function MultiStepDocumentTemplateForm({
     'template_content',
     'document_type',
   ]);
+
+  // Watch all form values to detect changes
+  const currentValues = watch();
+
+  // Check if form has changes from initial values
+  const hasChanges = useMemo(() => {
+    if (mode === 'create') return true; // Always allow create
+
+    // Deep compare current values with initial values
+    return JSON.stringify(currentValues) !== JSON.stringify(initialValues);
+  }, [currentValues, initialValues, mode]);
+
+  // Get only the changed values for API submission
+  const getChangedValues = (
+    data: CreateDocumentTemplateForm
+  ): Partial<CreateDocumentTemplateForm> => {
+    if (mode === 'create') {
+      // Return all values for create mode
+      return data;
+    }
+
+    // For edit mode, only return changed fields
+    const changes: Partial<CreateDocumentTemplateForm> = {};
+
+    // Compare each field individually
+    if (data.name !== initialValues.name) changes.name = data.name;
+    if (data.description !== initialValues.description)
+      changes.description = data.description;
+    if (data.template_content !== initialValues.template_content)
+      changes.template_content = data.template_content;
+    if (data.document_type !== initialValues.document_type)
+      changes.document_type = data.document_type;
+    if (data.legal_basis !== initialValues.legal_basis)
+      changes.legal_basis = data.legal_basis;
+    if (data.retention_period_days !== initialValues.retention_period_days)
+      changes.retention_period_days = data.retention_period_days;
+    if (data.auto_generate !== initialValues.auto_generate)
+      changes.auto_generate = data.auto_generate;
+    if (data.requires_signature !== initialValues.requires_signature)
+      changes.requires_signature = data.requires_signature;
+    if (data.is_required !== initialValues.is_required)
+      changes.is_required = data.is_required;
+    if (data.priority !== initialValues.priority)
+      changes.priority = data.priority;
+
+    // Handle arrays with deep comparison
+    if (
+      JSON.stringify(data.branch_ids) !==
+      JSON.stringify(initialValues.branch_ids)
+    ) {
+      changes.branch_ids = data.branch_ids;
+    }
+    if (
+      JSON.stringify(data.applicable_classes) !==
+      JSON.stringify(initialValues.applicable_classes)
+    ) {
+      changes.applicable_classes = data.applicable_classes;
+    }
+    if (
+      JSON.stringify(data.template_variables) !==
+      JSON.stringify(initialValues.template_variables)
+    ) {
+      changes.template_variables = data.template_variables;
+    }
+
+    return changes;
+  };
 
   // Check if the current step has valid required fields
   const isCurrentStepValid = () => {
@@ -124,25 +198,68 @@ export default function MultiStepDocumentTemplateForm({
     }
 
     try {
+      // Get only changed values for edit mode, all values for create mode
+      const changedData = getChangedValues(data);
+
       const submitData:
         | CreateDocumentTemplateData
-        | UpdateDocumentTemplateData = {
-        name: data.name,
-        description: data.description || '',
-        template_content: data.template_content,
-        document_type: data.document_type as DocumentType,
-        legal_basis: data.legal_basis,
-        retention_period_days: data.retention_period_days,
-        auto_generate: data.auto_generate,
-        requires_signature: data.requires_signature,
-        is_required: data.is_required,
-        priority: data.priority,
-        branch_ids: data.branch_ids,
-        applicable_classes: data.applicable_classes,
-        template_variables:
-          mode === 'edit' ? initialData?.template_variables : {}, // Preserve existing template variables in edit mode
-        status,
-      };
+        | UpdateDocumentTemplateData =
+        mode === 'create'
+          ? {
+              name: data.name,
+              description: data.description || '',
+              template_content: data.template_content,
+              document_type: data.document_type as DocumentType,
+              legal_basis: data.legal_basis,
+              retention_period_days: data.retention_period_days,
+              auto_generate: data.auto_generate,
+              requires_signature: data.requires_signature,
+              is_required: data.is_required,
+              priority: data.priority,
+              branch_ids: data.branch_ids,
+              applicable_classes: data.applicable_classes,
+              template_variables: {},
+              status,
+            }
+          : {
+              // For edit mode, only include changed fields
+              ...(changedData.name && { name: changedData.name }),
+              ...(changedData.description !== undefined && {
+                description: changedData.description || '',
+              }),
+              ...(changedData.template_content && {
+                template_content: changedData.template_content,
+              }),
+              ...(changedData.document_type && {
+                document_type: changedData.document_type as DocumentType,
+              }),
+              ...(changedData.legal_basis !== undefined && {
+                legal_basis: changedData.legal_basis,
+              }),
+              ...(changedData.retention_period_days && {
+                retention_period_days: changedData.retention_period_days,
+              }),
+              ...(changedData.auto_generate !== undefined && {
+                auto_generate: changedData.auto_generate,
+              }),
+              ...(changedData.requires_signature !== undefined && {
+                requires_signature: changedData.requires_signature,
+              }),
+              ...(changedData.is_required !== undefined && {
+                is_required: changedData.is_required,
+              }),
+              ...(changedData.priority && { priority: changedData.priority }),
+              ...(changedData.branch_ids && {
+                branch_ids: changedData.branch_ids,
+              }),
+              ...(changedData.applicable_classes && {
+                applicable_classes: changedData.applicable_classes,
+              }),
+              ...(changedData.template_variables && {
+                template_variables: changedData.template_variables,
+              }),
+              // Only include status if it's actually being changed (system-managed field)
+            };
 
       await onSubmit(submitData, status);
       reset();
@@ -314,6 +431,7 @@ export default function MultiStepDocumentTemplateForm({
             isCurrentStepValid={isCurrentStepValid()}
             isValid={isValid}
             mode={mode}
+            hasChanges={hasChanges}
             isSubmittingDraft={isSubmittingDraft}
             onSaveAsDraft={handleSaveAsDraft}
           />

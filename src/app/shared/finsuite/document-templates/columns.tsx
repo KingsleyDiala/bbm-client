@@ -13,7 +13,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { IoArchiveOutline, IoDocumentTextOutline } from 'react-icons/io5';
-import { MdSettingsBackupRestore } from 'react-icons/md';
+
 import DeleteIcon from '@/components/icons/delete';
 import { LuPencil } from 'react-icons/lu';
 import { PiCopySimpleLight } from 'react-icons/pi';
@@ -23,6 +23,7 @@ import {
 } from '@/types/document-templates';
 import { getDocumentTypeLabel } from '@/utils/document-types';
 import { truncateTextAbruptly } from '@/utils/trucate-text';
+import { AiOutlineHistory } from 'react-icons/ai';
 
 // Dynamically import heavy dropdown for performance
 const DropdownMenuComponent = dynamic(
@@ -102,6 +103,7 @@ type Columns = {
   onToggleStatus?: (template: TDocumentTemplate) => void;
   onDelete?: (template: TDocumentTemplate) => void;
   onCopy?: (id: string) => void;
+  onViewHistory?: (template: TDocumentTemplate) => void;
   t: (key: any) => string;
 };
 
@@ -143,7 +145,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('name'),
     dataIndex: 'name',
     key: 'name',
-    width: 350,
+    width: 370,
     render: (_: string, row: TDocumentTemplate) => (
       <AvatarCard
         src={<IoDocumentTextOutline size={'30'} />}
@@ -166,7 +168,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('document_type'),
     dataIndex: 'document_type',
     key: 'document_type',
-    width: 180,
+    width: 230,
     render: (_: string, row: TDocumentTemplate) => {
       const typeLabel = getDocumentTypeLabel(row.document_type, t);
 
@@ -181,7 +183,7 @@ export const getColumns = ({
     title: <HeaderCell title={t('table.documentTemplates.signature')} />,
     dataIndex: 'requires_signature',
     key: 'requires_signature',
-    width: 130,
+    width: 150,
     render: (_: string, row: TDocumentTemplate) => (
       <div>
         <Badge
@@ -209,10 +211,22 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('created_at'),
     dataIndex: 'created_at',
     key: 'created_at',
-    width: 180,
+    width: 200,
     render: (_: string, row: TDocumentTemplate) => (
       <div className="flex flex-col">
         <DateCell date={row.created_at} />
+      </div>
+    ),
+  },
+  {
+    title: <HeaderCell title={t('table.documentTemplates.updated')} />,
+    onHeaderCell: () => onHeaderCellClick('updated_at'),
+    dataIndex: 'updated_at',
+    key: 'updated_at',
+    width: 200,
+    render: (_: string, row: TDocumentTemplate) => (
+      <div className="flex flex-col">
+        <DateCell date={row.updated_at} />
       </div>
     ),
   },
@@ -279,26 +293,49 @@ export const getColumns = ({
                   color: 'primary',
                 },
                 {
+                  title: t('table.documentTemplates.viewHistory'),
+                  description: t('table.documentTemplates.viewHistoryDesc'),
+                  startContent: (
+                    <AiOutlineHistory className={cn(iconClasses)} />
+                  ),
                   onClick: () =>
-                    row.status === TDocumentTemplateStatus.ACTIVE
-                      ? props.onToggleStatus && props.onToggleStatus(row)
-                      : props.onToggleStatus && props.onToggleStatus(row),
-                  color: 'warning',
-                  title:
-                    row.status === TDocumentTemplateStatus.ACTIVE
-                      ? t('table.documentTemplates.deactivateTemplate')
-                      : t('table.documentTemplates.activateTemplate'),
-                  description:
-                    row.status === TDocumentTemplateStatus.ACTIVE
-                      ? t('table.documentTemplates.deactivateTemplateDesc')
-                      : t('table.documentTemplates.activateTemplateDesc'),
-                  startContent:
-                    row.status === TDocumentTemplateStatus.ACTIVE ? (
-                      <IoArchiveOutline className={iconClasses} />
-                    ) : (
-                      <MdSettingsBackupRestore className={iconClasses} />
-                    ),
+                    props.onViewHistory && props.onViewHistory(row),
+                  color: 'primary',
                 },
+                // Show disable/reactivate option based on template status
+                ...(row.status === TDocumentTemplateStatus.ACTIVE
+                  ? [
+                      {
+                        onClick: () =>
+                          props.onToggleStatus && props.onToggleStatus(row),
+                        color: 'warning' as const,
+                        title: t('table.documentTemplates.disableTemplate'),
+                        description: t(
+                          'table.documentTemplates.disableConfirm'
+                        ),
+                        startContent: (
+                          <IoArchiveOutline className={iconClasses} />
+                        ),
+                      },
+                    ]
+                  : row.status === TDocumentTemplateStatus.INACTIVE
+                  ? [
+                      {
+                        onClick: () =>
+                          props.onToggleStatus && props.onToggleStatus(row),
+                        color: 'success' as const,
+                        title: t('table.documentTemplates.reactivateTemplate'),
+                        description: t(
+                          'table.documentTemplates.reactivateTemplateDesc'
+                        ),
+                        startContent: (
+                          <IoArchiveOutline
+                            className={cn(iconClasses, 'rotate-180')}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
               ],
             },
             {

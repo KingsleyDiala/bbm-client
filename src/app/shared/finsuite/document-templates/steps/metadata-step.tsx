@@ -252,9 +252,7 @@ const RetentionPeriodSelector: React.FC<RetentionPeriodSelectorProps> = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <QuantityInput
-              label={t(
-                'table.documentTemplates.form.metadata.durationLabel'
-              )}
+              label={t('table.documentTemplates.form.metadata.durationLabel')}
               min={1}
               defaultValue={customValue}
               onChange={handleCustomValueChange}
@@ -284,9 +282,7 @@ const RetentionPeriodSelector: React.FC<RetentionPeriodSelectorProps> = ({
         <div>
           <DateRangePicker
             onChange={handleDateRangeChange}
-            label={t(
-              'table.documentTemplates.form.metadata.dateRangeLabel'
-            )}
+            label={t('table.documentTemplates.form.metadata.dateRangeLabel')}
             errorMessage={error}
             className="w-full"
             aria-label="date-range-picker"
@@ -299,7 +295,7 @@ const RetentionPeriodSelector: React.FC<RetentionPeriodSelectorProps> = ({
       )}
 
       {value && (
-        <div className="rounded-md bg-gray-50 p-3">
+        <div className="rounded-md border border-l-4 border-primary bg-gray-50 p-3">
           <p className="text-sm text-gray-600">
             <span className="font-medium">
               {t(
@@ -307,7 +303,8 @@ const RetentionPeriodSelector: React.FC<RetentionPeriodSelectorProps> = ({
               )}
               :
             </span>{' '}
-            {value} {t('table.documentTemplates.form.metadata.retentionPeriodUnit')}
+            {value}{' '}
+            {t('table.documentTemplates.form.metadata.retentionPeriodUnit')}
             {value >= 365 && (
               <span className="ml-2 text-gray-500">
                 (~{Math.round(value / 365)}{' '}
@@ -506,22 +503,63 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
 
       {/* Template Variables */}
       <div>
-        <Textarea
-          label={t(
-            'table.documentTemplates.form.metadata.templateVariablesLabel'
-          )}
-          placeholder={t(
-            'table.documentTemplates.form.metadata.templateVariablesPlaceholder'
-          )}
-          rows={4}
-          error={errors.template_variables?.message as string | undefined}
-          className="w-full"
-          disabled={isSubmitting}
-          {...register('template_variables')}
+        <Controller
+          name="template_variables"
+          control={control}
+          render={({ field }) => {
+            const [jsonString, setJsonString] = useState(() => {
+              try {
+                return typeof field.value === 'object'
+                  ? JSON.stringify(field.value || {}, null, 2)
+                  : field.value || '{}';
+              } catch {
+                return '{}';
+              }
+            });
+            const [jsonError, setJsonError] = useState<string>('');
+
+            const handleJsonChange = (value: string) => {
+              setJsonString(value);
+              try {
+                const parsed = JSON.parse(value || '{}');
+                setJsonError('');
+                field.onChange(parsed);
+              } catch (error) {
+                setJsonError('Invalid JSON format');
+                // Don't update the field value if JSON is invalid
+              }
+            };
+
+            return (
+              <div>
+                <Textarea
+                  label={t(
+                    'table.documentTemplates.form.metadata.templateVariablesLabel'
+                  )}
+                  placeholder={`{
+  "studentName": "John Doe",
+  "courseType": "Driving License",
+  "date": "2024-01-15"
+}`}
+                  rows={6}
+                  error={
+                    jsonError ||
+                    (errors.template_variables?.message as string | undefined)
+                  }
+                  className="w-full font-mono text-sm"
+                  disabled={isSubmitting}
+                  value={jsonString}
+                  onChange={(e) => handleJsonChange(e.target.value)}
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                  {t(
+                    'table.documentTemplates.form.metadata.templateVariablesHelp'
+                  )}
+                </p>
+              </div>
+            );
+          }}
         />
-        <p className="mt-1 text-xs text-gray-500">
-          {t('table.documentTemplates.form.metadata.templateVariablesHelp')}
-        </p>
       </div>
 
       {/* Toggle Switches */}
@@ -608,11 +646,9 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
       </div>
 
       {/* Status Information */}
-      <div className="rounded-lg bg-gray-50 p-4">
+      <div className="rounded-lg border border-l-4 border-primary bg-primary-lighter/10 p-4">
         <h4 className="mb-2 text-sm font-medium text-gray-900">
-          {t(
-            'table.documentTemplates.form.metadata.configurationSummaryTitle'
-          )}
+          {t('table.documentTemplates.form.metadata.configurationSummaryTitle')}
         </h4>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>

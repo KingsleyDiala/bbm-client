@@ -313,6 +313,28 @@ export default function TinyMCEEditorInternal({
               editor.on('init', () => {
                 if (disabled) {
                   editor.getBody().setAttribute('contenteditable', 'false');
+                } else {
+                  // Explicitly ensure editor is editable when not disabled
+                  const body = editor.getBody();
+                  body.setAttribute('contenteditable', 'true');
+                  body.style.pointerEvents = 'auto';
+                  body.style.cursor = 'text';
+
+                  // Force design mode (not readonly)
+                  if (editor.setMode) {
+                    editor.setMode('design');
+                  }
+
+                  // Remove any readonly attributes that might have been set
+                  body.removeAttribute('readonly');
+                  editor.getContainer().removeAttribute('readonly');
+                }
+              });
+
+              // Also ensure editor stays editable after any mode changes
+              editor.on('modechange', () => {
+                if (!disabled && editor.mode === 'readonly') {
+                  editor.setMode('design');
                 }
               });
             },

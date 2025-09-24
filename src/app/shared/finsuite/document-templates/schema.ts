@@ -16,6 +16,7 @@ export const createDocumentTemplateSchema = z.object({
   priority: z.enum(['HIGH', 'MEDIUM', 'LOW']),
   branch_ids: z.array(z.string()).optional(),
   applicable_classes: z.array(z.string()).optional(),
+  template_variables: z.record(z.any()).optional(),
   status: z.nativeEnum(TDocumentTemplateStatus).optional(),
 });
 
@@ -45,6 +46,7 @@ export const createDocumentTemplateSchemaWithTranslations = (
     priority: z.enum(['HIGH', 'MEDIUM', 'LOW']),
     branch_ids: z.array(z.string()).optional(),
     applicable_classes: z.array(z.string()).optional(),
+    template_variables: z.record(z.any()).optional(),
     status: z.nativeEnum(TDocumentTemplateStatus).optional(),
   });
 };
