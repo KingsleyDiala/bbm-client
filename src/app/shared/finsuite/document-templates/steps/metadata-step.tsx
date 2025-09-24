@@ -350,6 +350,7 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
     register,
     formState: { errors },
     watch,
+    setValue,
   } = useFormContext<CreateDocumentTemplateData>();
 
   const watchIsRequired = watch('is_required');
@@ -503,62 +504,11 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
 
       {/* Template Variables */}
       <div>
-        <Controller
-          name="template_variables"
-          control={control}
-          render={({ field }) => {
-            const [jsonString, setJsonString] = useState(() => {
-              try {
-                return typeof field.value === 'object'
-                  ? JSON.stringify(field.value || {}, null, 2)
-                  : field.value || '{}';
-              } catch {
-                return '{}';
-              }
-            });
-            const [jsonError, setJsonError] = useState<string>('');
-
-            const handleJsonChange = (value: string) => {
-              setJsonString(value);
-              try {
-                const parsed = JSON.parse(value || '{}');
-                setJsonError('');
-                field.onChange(parsed);
-              } catch (error) {
-                setJsonError('Invalid JSON format');
-                // Don't update the field value if JSON is invalid
-              }
-            };
-
-            return (
-              <div>
-                <Textarea
-                  label={t(
-                    'table.documentTemplates.form.metadata.templateVariablesLabel'
-                  )}
-                  placeholder={`{
-  "studentName": "John Doe",
-  "courseType": "Driving License",
-  "date": "2024-01-15"
-}`}
-                  rows={6}
-                  error={
-                    jsonError ||
-                    (errors.template_variables?.message as string | undefined)
-                  }
-                  className="w-full font-mono text-sm"
-                  disabled={isSubmitting}
-                  value={jsonString}
-                  onChange={(e) => handleJsonChange(e.target.value)}
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  {t(
-                    'table.documentTemplates.form.metadata.templateVariablesHelp'
-                  )}
-                </p>
-              </div>
-            );
-          }}
+        <TemplateVariablesEditor
+          value={watch('template_variables')}
+          onChange={(value) => setValue('template_variables', value)}
+          error={errors.template_variables?.message as string | undefined}
+          isDisabled={isSubmitting}
         />
       </div>
 
@@ -694,3 +644,60 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
 };
 
 export default MetadataStep;
+
+// Separate component for Template Variables Editor to avoid hooks in render function
+const TemplateVariablesEditor: React.FC<{
+  value: any;
+  onChange: (value: any) => void;
+  error?: string;
+  isDisabled?: boolean;
+}> = ({ value, onChange, error, isDisabled }) => {
+  const { t } = useCommonTranslation();
+
+  const [jsonString, setJsonString] = useState(() => {
+    try {
+      return typeof value === 'object'
+        ? JSON.stringify(value || {}, null, 2)
+        : value || '{}';
+    } catch {
+      return '{}';
+    }
+  });
+  const [jsonError, setJsonError] = useState<string>('');
+
+  const handleJsonChange = (newValue: string) => {
+    setJsonString(newValue);
+    try {
+      const parsed = JSON.parse(newValue || '{}');
+      setJsonError('');
+      onChange(parsed);
+    } catch (parseError) {
+      setJsonError('Invalid JSON format');
+      // Don't update the field value if JSON is invalid
+    }
+  };
+
+  return (
+    <div>
+      <Textarea
+        label={t(
+          'table.documentTemplates.form.metadata.templateVariablesLabel'
+        )}
+        placeholder={`{
+  "studentName": "John Doe",
+  "courseType": "Driving License",
+  "date": "2024-01-15"
+}`}
+        rows={6}
+        error={jsonError || error}
+        className="w-full font-mono text-sm"
+        disabled={isDisabled}
+        value={jsonString}
+        onChange={(e) => handleJsonChange(e.target.value)}
+      />
+      <p className="mt-1 text-xs text-gray-500">
+        {t('table.documentTemplates.form.metadata.templateVariablesHelp')}
+      </p>
+    </div>
+  );
+};
