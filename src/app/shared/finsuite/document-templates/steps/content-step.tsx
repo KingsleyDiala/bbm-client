@@ -5,7 +5,7 @@ import type { Control, FieldErrors } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import SelectDropdown from '@/components/ui/select-dropdown';
-import TinyMCEEditor from '../../../../../components/ui/tinymce-editor';
+import { TiptapEditor } from '@/components/ui/tiptap-editor/tiptap-editor';
 import type { TemplateDependencyDocumentType } from '@/types/document-templates';
 import type { CreateDocumentTemplateForm } from '../schema';
 import type { CommonTranslationFn } from '@/types/i18n';
@@ -101,19 +101,13 @@ export default function ContentStep({
           name="template_content"
           control={control}
           render={({ field: { onChange, value } }) => (
-            <TinyMCEEditor
+            <TiptapEditor
               label={t('table.documentTemplates.form.templateContentLabel')}
-              value={value}
-              onEditorChange={onChange}
-              height={400}
+              content={value}
+              onChange={onChange}
               error={errors.template_content?.message}
-              useCustomToolbar={false}
-              enableBasicFormatting={true}
-              enableAlignment={true}
-              enableLists={true}
-              enableLinks={true}
-              enableTables={true}
-              enableAdvanced={true}
+              placeholder="Start writing your document template content..."
+              tools={{}}
             />
           )}
         />

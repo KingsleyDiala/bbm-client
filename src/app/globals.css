@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+@import '../styles/_variables.css';
+@import '../styles/_keyframe-animations.css';
+@import '../styles/tiptap.css';
 @import 'react-big-calendar/lib/css/react-big-calendar.css';
 
 @layer base {
