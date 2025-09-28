@@ -1,35 +1,46 @@
-import React from 'react';
-import { cn } from '@/lib/tiptap-utils';
+"use client"
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+import * as React from "react"
+import "@/components/tiptap-ui-primitive/badge/badge-colors.scss"
+import "@/components/tiptap-ui-primitive/badge/badge-group.scss"
+import "@/components/tiptap-ui-primitive/badge/badge.scss"
+
+export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: "ghost" | "white" | "gray" | "green" | "default"
+  size?: "default" | "small"
+  appearance?: "default" | "subdued" | "emphasized"
+  trimText?: boolean
 }
 
-const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant = 'default', ...props }, ref) => {
-    const variants = {
-      default: 'bg-primary text-primary-foreground shadow hover:bg-primary/80',
-      secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-      destructive:
-        'bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
-      outline:
-        'text-foreground border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
-    };
-
+export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
+  (
+    {
+      variant,
+      size = "default",
+      appearance = "default",
+      trimText = false,
+      className,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     return (
-      <span
+      <div
         ref={ref}
-        className={cn(
-          'focus:ring-ring inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2',
-          variants[variant],
-          className
-        )}
+        className={`tiptap-badge ${className || ""}`}
+        data-style={variant}
+        data-size={size}
+        data-appearance={appearance}
+        data-text-trim={trimText ? "on" : "off"}
         {...props}
-      />
-    );
+      >
+        {children}
+      </div>
+    )
   }
-);
+)
 
-Badge.displayName = 'Badge';
+Badge.displayName = "Badge"
 
-export { Badge };
+export default Badge
