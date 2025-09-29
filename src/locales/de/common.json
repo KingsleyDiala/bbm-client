@@ -1152,6 +1152,11 @@
       "alignment": "Textausrichtung",
       "bulletList": "Aufzählung",
       "numberedList": "Nummerierte Liste",
+      "taskList": "Aufgabenliste",
+      "highlight": "Hervorheben",
+      "removeHighlight": "Hervorhebung entfernen",
+      "codeBlock": "Codeblock",
+      "imageUpload": "Bild einfügen",
       "fontSize": "Schriftgröße",
       "fontFamily": "Schriftart",
       "direction": "Textrichtung"
@@ -1178,11 +1183,34 @@
         "leadingZero": "Führende Null (01, 02, 03)"
       }
     },
+    "nodes": {
+      "blockquote": {
+        "tooltip": "Zitat",
+        "placeholder": "Zitat eingeben...",
+        "label": "Blockzitat"
+      },
+      "codeBlock": {
+        "tooltip": "Codeblock",
+        "placeholder": "Code eingeben...",
+        "label": "Codeblock"
+      },
+      "heading": {
+        "tooltip": "Überschrift",
+        "h1": "Überschrift 1",
+        "h2": "Überschrift 2",
+        "h3": "Überschrift 3",
+        "h4": "Überschrift 4",
+        "h5": "Überschrift 5",
+        "h6": "Überschrift 6",
+        "paragraph": "Absatz"
+      }
+    },
     "placeholders": {
       "fontSize": "Schriftgröße",
       "fontFamily": "Schriftart",
       "lineHeight": "Zeilenhöhe",
-      "format": "Format"
+      "format": "Format",
+      "linkUrl": "Link einfügen..."
     },
     "fontFamilies": {
       "default": "Standardschrift"
@@ -1192,7 +1220,21 @@
       "selectFontFamily": "Schriftart auswählen",
       "insertEmoji": "Emoji einfügen",
       "selectLineHeight": "Zeilenhöhe auswählen",
-      "selectFormat": "Format auswählen"
+      "selectFormat": "Format auswählen",
+      "mainContentArea": "Hauptinhaltsbereich, beginnen Sie mit der Eingabe."
+    },
+    "marks": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "strike": "Durchgestrichen",
+      "code": "Code",
+      "superscript": "Hochgestellt",
+      "subscript": "Tiefgestellt"
+    },
+    "history": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
     },
     "colors": {
       "default": "Standard",

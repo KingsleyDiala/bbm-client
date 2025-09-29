@@ -5,10 +5,10 @@ import type { Control, FieldErrors } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import SelectDropdown from '@/components/ui/select-dropdown';
-import { TiptapEditor } from '@/components/ui/tiptap-editor/tiptap-editor';
 import type { TemplateDependencyDocumentType } from '@/types/document-templates';
 import type { CreateDocumentTemplateForm } from '../schema';
 import type { CommonTranslationFn } from '@/types/i18n';
+import { SimpleEditor } from '@/components/tiptap-templates/simple/simple-editor';
 
 interface ContentStepProps {
   control: Control<CreateDocumentTemplateForm>;
@@ -101,13 +101,14 @@ export default function ContentStep({
           name="template_content"
           control={control}
           render={({ field: { onChange, value } }) => (
-            <TiptapEditor
+            <SimpleEditor
               label={t('table.documentTemplates.form.templateContentLabel')}
               content={value}
               onChange={onChange}
-              error={errors.template_content?.message}
               placeholder="Start writing your document template content..."
-              tools={{}}
+              error={errors.template_content?.message}
+              className="w-full"
+              minHeight={500}
             />
           )}
         />

@@ -1,12 +1,12 @@
 :root {
   --tt-toolbar-height: 2.75rem;
   --tt-safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --tt-toolbar-bg-color: var(--white);
+  --tt-toolbar-bg-color: var(--tt-white);
   --tt-toolbar-border-color: var(--tt-gray-light-a-100);
 }
 
 .dark {
-  --tt-toolbar-bg-color: var(--black);
+  --tt-toolbar-bg-color: var(--tt-black);
   --tt-toolbar-border-color: var(--tt-gray-dark-a-50);
 }
 
@@ -30,7 +30,7 @@
     }
   }
 
-  &[data-variant="fixed"] {
+  &[data-variant='fixed'] {
     position: sticky;
     top: 0;
     z-index: 10;
@@ -65,7 +65,7 @@
     }
   }
 
-  &[data-variant="floating"] {
+  &[data-variant='floating'] {
     --tt-toolbar-padding: 0.125rem;
     --tt-toolbar-border-width: 1px;
 
@@ -80,7 +80,7 @@
     outline: none;
     overflow: hidden;
 
-    &[data-plain="true"] {
+    &[data-plain='true'] {
       padding: 0;
       border-radius: 0;
       border: none;

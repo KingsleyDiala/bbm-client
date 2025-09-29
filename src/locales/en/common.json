@@ -1142,6 +1142,11 @@
       "alignment": "Text Alignment",
       "bulletList": "Bullet List",
       "numberedList": "Numbered List",
+      "taskList": "Task List",
+      "highlight": "Highlight",
+      "removeHighlight": "Remove Highlight",
+      "codeBlock": "Code Block",
+      "imageUpload": "Insert Image",
       "fontSize": "Font Size",
       "fontFamily": "Font Family",
       "direction": "Text Direction"
@@ -1168,11 +1173,34 @@
         "leadingZero": "Leading Zero (01, 02, 03)"
       }
     },
+    "nodes": {
+      "blockquote": {
+        "tooltip": "Quote",
+        "placeholder": "Enter a quote...",
+        "label": "Block Quote"
+      },
+      "codeBlock": {
+        "tooltip": "Code Block",
+        "placeholder": "Enter code...",
+        "label": "Code Block"
+      },
+      "heading": {
+        "tooltip": "Heading",
+        "h1": "Heading 1",
+        "h2": "Heading 2",
+        "h3": "Heading 3",
+        "h4": "Heading 4",
+        "h5": "Heading 5",
+        "h6": "Heading 6",
+        "paragraph": "Paragraph"
+      }
+    },
     "placeholders": {
       "fontSize": "Font Size",
       "fontFamily": "Font Family",
       "lineHeight": "Line Height",
-      "format": "Format"
+      "format": "Format",
+      "linkUrl": "Paste a link..."
     },
     "fontFamilies": {
       "default": "Default Font"
@@ -1182,7 +1210,21 @@
       "selectFontFamily": "Select font family",
       "insertEmoji": "Insert emoji",
       "selectLineHeight": "Select line height",
-      "selectFormat": "Select format"
+      "selectFormat": "Select format",
+      "mainContentArea": "Main content area, start typing to enter text."
+    },
+    "marks": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "code": "Code",
+      "superscript": "Superscript",
+      "subscript": "Subscript"
+    },
+    "history": {
+      "undo": "Undo",
+      "redo": "Redo"
     },
     "colors": {
       "default": "Default",

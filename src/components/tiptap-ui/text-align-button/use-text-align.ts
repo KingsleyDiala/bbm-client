@@ -42,6 +42,10 @@ export interface UseTextAlignConfig {
    * Callback function called after a successful alignment change.
    */
   onAligned?: () => void
+  /**
+   * Translation function for internationalization.
+   */
+  t?: any
 }
 
 export const TEXT_ALIGN_SHORTCUT_KEYS: Record<TextAlign, string> = {
@@ -58,11 +62,18 @@ export const textAlignIcons = {
   justify: AlignJustifyIcon,
 }
 
-export const textAlignLabels: Record<TextAlign, string> = {
-  left: "Align left",
-  center: "Align center",
-  right: "Align right",
-  justify: "Align justify",
+export function getTextAlignLabel(align: TextAlign, t?: any): string {
+  if (t) {
+    return t(`editor.alignment.${align}`)
+  }
+  // Fallback to English
+  const labels: Record<TextAlign, string> = {
+    left: "Align left",
+    center: "Align center",
+    right: "Align right",
+    justify: "Align justify",
+  }
+  return labels[align]
 }
 
 /**
@@ -179,6 +190,7 @@ export function useTextAlign(config: UseTextAlignConfig) {
     align,
     hideWhenUnavailable = false,
     onAligned,
+    t,
   } = config
 
   const { editor } = useTiptapEditor(providedEditor)
@@ -217,7 +229,7 @@ export function useTextAlign(config: UseTextAlignConfig) {
     isActive,
     handleTextAlign,
     canAlign,
-    label: textAlignLabels[align],
+    label: getTextAlignLabel(align, t),
     shortcutKeys: TEXT_ALIGN_SHORTCUT_KEYS[align],
     Icon: textAlignIcons[align],
   }
