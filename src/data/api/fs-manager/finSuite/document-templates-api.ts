@@ -135,7 +135,7 @@ export const documentTemplatesApi = {
       const response = await apiClient.delete(`/documents/templates/${id}`);
       return {
         success: true,
-        message: response.message || 'Template deleted successfully',
+        message: response.message,
       };
     } catch (error) {
       return handleError(
@@ -159,7 +159,7 @@ export const documentTemplatesApi = {
       );
       return {
         success: true,
-        message: response.message || 'Document template disabled successfully',
+        message: response.message,
       };
     } catch (error) {
       return handleError(
@@ -170,7 +170,7 @@ export const documentTemplatesApi = {
   },
 
   /**
-   * Reactivate a document template (sets status from INACTIVE back to ACTIVE)
+   * Reactivate a document template (sets status from INACTIVE or DRAFT to ACTIVE)
    * @param id - Template ID
    * @returns Promise with success response
    */
@@ -183,8 +183,7 @@ export const documentTemplatesApi = {
       );
       return {
         success: true,
-        message:
-          response.message || 'Document template reactivated successfully',
+        message: response.message,
       };
     } catch (error) {
       return handleError(

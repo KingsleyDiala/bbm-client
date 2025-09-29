@@ -13,6 +13,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { IoArchiveOutline, IoDocumentTextOutline } from 'react-icons/io5';
+import { MdOutlineCheck } from 'react-icons/md';
 
 import DeleteIcon from '@/components/icons/delete';
 import { LuPencil } from 'react-icons/lu';
@@ -302,7 +303,7 @@ export const getColumns = ({
                     props.onViewHistory && props.onViewHistory(row),
                   color: 'primary',
                 },
-                // Show disable/reactivate option based on template status
+                // Show disable/reactivate/activate option based on template status
                 ...(row.status === TDocumentTemplateStatus.ACTIVE
                   ? [
                       {
@@ -332,6 +333,21 @@ export const getColumns = ({
                           <IoArchiveOutline
                             className={cn(iconClasses, 'rotate-180')}
                           />
+                        ),
+                      },
+                    ]
+                  : row.status === TDocumentTemplateStatus.DRAFT
+                  ? [
+                      {
+                        onClick: () =>
+                          props.onToggleStatus && props.onToggleStatus(row),
+                        color: 'success' as const,
+                        title: t('table.documentTemplates.activateTemplate'),
+                        description: t(
+                          'table.documentTemplates.activateTemplateDesc'
+                        ),
+                        startContent: (
+                          <MdOutlineCheck className={iconClasses} />
                         ),
                       },
                     ]

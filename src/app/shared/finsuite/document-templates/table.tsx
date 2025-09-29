@@ -217,6 +217,7 @@ const DocumentTemplateTable = ({
 
       const isActive = template.status === TDocumentTemplateStatus.ACTIVE;
       const isInactive = template.status === TDocumentTemplateStatus.INACTIVE;
+      const isDraft = template.status === TDocumentTemplateStatus.DRAFT;
 
       // Cannot reactivate archived templates
       if (template.status === TDocumentTemplateStatus.ARCHIVED) {
@@ -224,13 +225,13 @@ const DocumentTemplateTable = ({
         return;
       }
 
-      // Only allow toggling between ACTIVE and INACTIVE
-      if (!isActive && !isInactive) {
+      // Only allow status changes for ACTIVE, INACTIVE, and DRAFT templates
+      if (!isActive && !isInactive && !isDraft) {
         toast.error(t('table.documentTemplates.invalidStatusForToggle'));
         return;
       }
 
-      const actionType = isActive ? 'disable' : 'reactivate';
+      const actionType = isActive ? 'disable' : 'reactivate'; // Use reactivate for both INACTIVE and DRAFT
       const modalConfig = {
         disable: {
           title: t('table.documentTemplates.disableTemplate'),
@@ -271,10 +272,11 @@ const DocumentTemplateTable = ({
               } else if (error.response?.status === 403) {
                 toast.error(t('table.documentTemplates.noPermissionUpdate'));
               } else if (error.response?.status === 400) {
-                // Handle specific 400 errors for reactivate/disable
-                const errorMessage = actionType === 'disable' 
-                  ? t('table.documentTemplates.disableFailed')
-                  : t('table.documentTemplates.reactivateFailed');
+                // Handle specific 400 errors for reactivate/disable/activate
+                const errorMessage =
+                  actionType === 'disable'
+                    ? t('table.documentTemplates.disableFailed')
+                    : t('table.documentTemplates.reactivateFailed');
                 toast.error(errorMessage);
               } else {
                 toast.error(t('table.documentTemplates.updateFailed'));
