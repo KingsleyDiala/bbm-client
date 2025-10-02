@@ -28,9 +28,13 @@ const MemoModalContent = memo(function MemoModalContent({
       className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
       style={{ willChange: 'transform, opacity, filter' }}
     >
-      {header && <ModalHeader>{header}</ModalHeader>}
+      {header && (
+        <ModalHeader className="border-b border-gray-200">{header}</ModalHeader>
+      )}
       <ModalBody>{view}</ModalBody>
-      {footer && <ModalFooter>{footer}</ModalFooter>}
+      {footer && (
+        <ModalFooter className="border-t border-gray-200">{footer}</ModalFooter>
+      )}
     </ModalContent>
   ) : (
     <ModalContent

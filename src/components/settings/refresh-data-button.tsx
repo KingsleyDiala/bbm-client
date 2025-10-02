@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQueryClient } from 'react-query';
 import { Button } from '@/components/ui/button';
 import { ActionIcon } from '@/components/ui/action-icon';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
 
 // Refresh icon component (you can replace this with an actual icon from your icon library)
@@ -40,11 +41,12 @@ interface RefreshDataButtonProps {
   /**
    * Size of the button (only applies to button variant)
    */
-  size?: 'sm' | 'lg' | 'xl';
+  size?: 'sm' | 'lg' | 'xl' | 'DEFAULT';
   /**
    * Specific query keys to refresh. If not provided, all queries will be refreshed
    */
   queryKeys?: string[];
+  buttonVariant?: 'solid' | 'text' | 'flat' | 'outline' | undefined;
 }
 
 /**
@@ -62,9 +64,11 @@ export default function RefreshDataButton({
   onRefreshComplete,
   size = 'sm',
   queryKeys,
+  buttonVariant,
 }: RefreshDataButtonProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const queryClient = useQueryClient();
+  const { t } = useCommonTranslation();
 
   const handleRefresh = async () => {
     try {
@@ -93,11 +97,12 @@ export default function RefreshDataButton({
   if (variant === 'icon') {
     return (
       <ActionIcon
-        aria-label="Daten aktualisieren"
+        aria-label={t('refresh')}
         variant="text"
         disabled={isRefreshing}
         onClick={handleRefresh}
-        title="Daten aktualisieren"
+        size={size}
+        title={t('refresh')}
         className={cn(
           'relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9',
           className
@@ -112,11 +117,12 @@ export default function RefreshDataButton({
     <Button
       onClick={handleRefresh}
       disabled={isRefreshing}
+      variant={buttonVariant}
       size={size}
       className={cn('flex items-center gap-2', className)}
     >
       <RefreshIcon className={cn(isRefreshing && 'animate-spin')} />
-      {isRefreshing ? 'Daten werden aktualisiert...' : 'Daten aktualisieren'}
+      {isRefreshing ? t('loadingStates.refreshing') : t('refresh')}
     </Button>
   );
 }

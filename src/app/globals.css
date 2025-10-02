@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 @import 'react-big-calendar/lib/css/react-big-calendar.css';
+@import '../styles/_variables.css';
+@import '../styles/_keyframe-animations.css';
+@import '../styles/tiptap.css';
 
 @layer base {
   /* default theme */

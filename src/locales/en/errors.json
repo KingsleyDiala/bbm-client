@@ -1,8 +1,8 @@
 {
   "api": {
     "400": "Bad Request",
-    "401": "Unauthorized",
-    "403": "Access Denied",
+    "401": "Authentication required - Session expired or not logged in",
+    "403": "Access denied - Insufficient permissions",
     "404": "Not Found",
     "405": "Method Not Allowed",
     "408": "Request Timeout",
@@ -45,9 +45,9 @@
   "auth": {
     "invalidCredentials": "Invalid credentials",
     "accountLocked": "Account locked",
-    "sessionExpired": "Session expired",
-    "tokenInvalid": "Invalid token",
-    "permissionDenied": "Permission denied",
+    "sessionExpired": "Session expired - Please log in again",
+    "tokenInvalid": "Invalid token - Authentication required",
+    "permissionDenied": "Permission denied - Insufficient roles or permissions",
     "accountNotVerified": "Account not verified",
     "passwordExpired": "Password expired"
   },

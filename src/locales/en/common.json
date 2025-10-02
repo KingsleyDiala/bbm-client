@@ -94,10 +94,21 @@
   "items": "Items",
   "total": "Total",
 
+  "audit": {
+    "historyTitle": "Document History",
+    "loadingHistory": "Loading history...",
+    "errorLoadingHistory": "Error loading history",
+    "retryLoading": "Retry",
+    "noHistoryFound": "No history found for this document",
+    "totalEntries": "{{count}} entries found",
+    "footerNote": "Showing all audit entries for this document"
+  },
+
   "actions": {
     "close": "Close",
     "showResults": "Show Results",
-    "reset": "Reset"
+    "reset": "Reset",
+    "tryAgain": "Try Again"
   },
 
   "tableFilter": {
@@ -151,6 +162,11 @@
       "endDate": "End Date",
       "date": "Date",
       "time": "Time",
+      "timeFormat": {
+        "suffix": "",
+        "defaultDateFormat": "MMMM D, YYYY",
+        "defaultTimeFormat": "h:mm A"
+      },
       "password": "Password",
       "confirmPassword": "Confirm Password",
       "currentPassword": "Current Password",
@@ -461,7 +477,8 @@
     "filtering": "Filtering...",
     "preparing": "Preparing...",
     "validating": "Validating...",
-    "submitting": "Submitting..."
+    "submitting": "Submitting...",
+    "generatingPreview": "Generating preview..."
   },
 
   "emptyStates": {
@@ -568,6 +585,40 @@
   },
   "messages": "Messages",
   "refresh": "Refresh",
+  "previewDownloadedSuccessfully": "Preview downloaded successfully",
+  "failedToDownloadPreview": "Failed to download preview",
+  "failedToGeneratePreview": "Failed to generate preview",
+  "noPreviewAvailable": "No preview available",
+  "templateNotFound": "Template not found",
+  "noPermissionToViewTemplate": "No permission to view this template",
+  "invalidTemplateData": "Invalid template data",
+  "documentPreview": {
+    "formats": {
+      "pdf": "PDF",
+      "html": "HTML"
+    },
+    "pageSizes": {
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "orientations": {
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    }
+  },
+  "auditLog": {
+    "actions": {
+      "created": "Created",
+      "updated": "Updated",
+      "deleted": "Deleted",
+      "activated": "Activated",
+      "disabled": "Disabled",
+      "reactivated": "Reactivated"
+    },
+    "actionBy": "{action} by {user}",
+    "unknownUser": "Unknown User",
+    "defaultAction": "Action"
+  },
   "darkMode": "Dark Mode",
   "lightMode": "Light Mode",
   "myProfile": "My Profile",
@@ -852,6 +903,398 @@
       "dangerZone": "Danger Zone",
       "delete": "Delete",
       "deleteDescription": "Permanently delete this payment record"
+    },
+    "documentTemplates": {
+      "title": "Document Templates",
+      "description": "Manage document templates for your driving school",
+      "addTemplate": "Add Template",
+      "templateId": "Template ID",
+      "templateName": "Template Name",
+      "documentType": "Document Type",
+      "fields": "Fields",
+      "usage": "Usage",
+      "signature": "Signature",
+      "status": "Status",
+      "created": "Created",
+      "updated": "Updated",
+      "actions": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "draft": "Draft",
+      "new": "New",
+      "yes": "Yes",
+      "no": "No",
+      "by": "by",
+      "viewTemplate": "View Template",
+      "editTemplate": "Edit Template",
+      "editTemplateDesc": "Edit this template",
+      "copyId": "Copy ID",
+      "copyIdDesc": "Copy template ID to clipboard",
+      "deleteTemplate": "Delete Template",
+      "deleteTemplateDesc": "Permanently delete this template",
+      "activateTemplate": "Activate Template",
+      "activateTemplateDesc": "Make this template active",
+      "deactivateTemplate": "Deactivate Template",
+      "deactivateTemplateDesc": "Deactivate this template",
+      "dangerZone": "Danger Zone",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "disable": "Disable",
+      "archive": "Archive",
+      "disableTemplate": "Disable Template",
+      "archiveTemplate": "Archive Template",
+      "activateConfirm": "Are you sure you want to activate this template?",
+      "deactivateConfirm": "Are you sure you want to deactivate this template?",
+      "disableConfirm": "Disable this template? It can be reactivated later.",
+      "archiveConfirm": "Are you sure you want to archive this template? Archived templates are permanently deleted and cannot be recovered.",
+      "deleteConfirm": "Are you sure you want to delete \"{templateName}\"? This action cannot be undone.",
+      "cannotReactivate": "Inactive templates cannot be reactivated through this interface. Please contact your administrator.",
+      "createdSuccessfully": "Template created successfully",
+      "savedAsDraftSuccessfully": "Template saved as draft successfully",
+      "updatedSuccessfully": "Template updated successfully",
+      "activated": "Template activated successfully",
+      "deactivated": "Template deactivated successfully",
+      "deleted": "Template deleted successfully",
+      "disabled": "Template disabled successfully",
+      "archived": "Template archived successfully",
+      "reactivate": "Reactivate",
+      "reactivateTemplate": "Reactivate Template",
+      "reactivateTemplateDesc": "Make this template available for use again",
+      "reactivateConfirm": "Are you sure you want to reactivate this template? It will become available for use again.",
+      "reactivated": "Template reactivated successfully",
+      "reactivateFailed": "Failed to reactivate template",
+      "viewHistory": "View History",
+      "viewHistoryDesc": "View audit log and change history",
+      "cannotReactivateArchived": "Cannot reactivate archived templates. Archived templates are permanently deleted.",
+      "invalidStatusForToggle": "Cannot change status of this template",
+      "loadFailed": "Failed to load document templates",
+      "deleteFailed": "Failed to delete template",
+      "updateFailed": "Failed to modify template",
+      "disableFailed": "Failed to disable template",
+      "archiveFailed": "Failed to archive template",
+      "noPermissionView": "You do not have permission to view document templates",
+      "noPermissionUpdate": "You do not have permission to update templates",
+      "noPermissionDelete": "You do not have permission to delete templates",
+      "viewFunctionality": "View functionality coming soon",
+      "editFunctionality": "Edit functionality coming soon",
+      "noDataToExport": "No data to export",
+      "requiresSignature": "Requires Signature",
+      "export": "Export",
+      "selectAll": "Select All",
+      "form": {
+        "createTemplate": "Create Document Template",
+        "templateNameLabel": "Template Name",
+        "templateNamePlaceholder": "Enter template name",
+        "documentTypeLabel": "Document Type",
+        "documentTypePlaceholder": "Select document type",
+        "descriptionLabel": "Description (Optional)",
+        "descriptionPlaceholder": "Enter template description",
+        "expiryDaysLabel": "Expiry Days (Optional)",
+        "expiryDaysPlaceholder": "30",
+        "requiresSignatureLabel": "Requires Signature",
+        "activeLabel": "Active",
+        "templateContentLabel": "Template Content",
+        "cancel": "Cancel",
+        "createButton": "Create Template",
+        "creating": "Creating...",
+        "updateButton": "Update Template",
+        "updating": "Updating...",
+        "saveAsDraftButton": "Save as Draft",
+        "savingAsDraft": "Saving as Draft...",
+        "validation": {
+          "nameRequired": "Name is required",
+          "contentRequired": "Content is required",
+          "documentTypeRequired": "Document type is required"
+        },
+        "multiStep": {
+          "contentStepTitle": "Content",
+          "metadataStepTitle": "Metadata",
+          "contentStepDescription": "Create the document template content and basic information",
+          "metadataStepDescription": "Configure document metadata, permissions, and settings",
+          "previous": "Previous",
+          "next": "Next"
+        },
+        "metadata": {
+          "legalBasisLabel": "Legal Basis",
+          "legalBasisPlaceholder": "Enter legal basis for document retention",
+          "retentionPeriodLabel": "Retention Period",
+          "retentionPeriodHelp": "How long should this document be retained?",
+          "autoGenerateLabel": "Auto Generate",
+          "autoGenerateHelp": "Automatically generate this document when conditions are met",
+          "requiredLabel": "Required Document",
+          "requiredHelp": "This document is required for completion",
+          "requiresSignatureHelp": "Document requires electronic or physical signature",
+          "retentionModeLabel": "Retention Method",
+          "retentionModePlaceholder": "Select retention mode",
+          "selectDurationLabel": "Select Duration",
+          "selectDurationPlaceholder": "Choose a common duration",
+          "durationLabel": "Duration",
+          "unitLabel": "Unit",
+          "selectUnitPlaceholder": "Select unit",
+          "dateRangeLabel": "Date Range",
+          "templateVariablesLabel": "Template Variables",
+          "templateVariablesPlaceholder": "Enter template variables (JSON format)",
+          "templateVariablesHelp": "Define template variables in JSON format, e.g., '{\"customer_name\": \"Customer Name\", \"date\": \"Date\"}'",
+          "templateSettingsTitle": "Template Settings",
+          "retentionPeriodDisplayLabel": "Retention Period",
+          "retentionPeriodUnit": "days",
+          "retentionPeriodYears": "year",
+          "retentionPeriodYearsPlural": "years",
+          "configurationSummaryTitle": "Template Configuration Summary",
+          "requiredStatusLabel": "Required",
+          "autoGenerateStatusLabel": "Auto Generate",
+          "requiresSignatureStatusLabel": "Requires Signature",
+          "yesLabel": "Yes",
+          "noLabel": "No",
+          "priorityLabel": "Priority",
+          "priorityPlaceholder": "Select priority level",
+          "branchesLabel": "Applicable Branches",
+          "branchesPlaceholder": "Select branches",
+          "branchesHelp": "Which branches can use this template",
+          "classesLabel": "Applicable Classes",
+          "classesPlaceholder": "Select classes",
+          "classesHelp": "Which student classes can use this template",
+          "retentionModes": {
+            "preset": "Common Durations",
+            "custom": "Custom Duration",
+            "dateRange": "Date Range"
+          },
+          "retentionPresets": {
+            "30days": "30 Days (1 Month)",
+            "90days": "90 Days (3 Months)",
+            "180days": "180 Days (6 Months)",
+            "1year": "1 Year (365 Days)",
+            "3years": "3 Years (1095 Days)",
+            "5years": "5 Years (1825 Days)",
+            "7years": "7 Years (2555 Days)",
+            "10years": "10 Years (3650 Days)"
+          },
+          "retentionUnits": {
+            "days": "Days",
+            "weeks": "Weeks",
+            "months": "Months",
+            "years": "Years"
+          },
+          "priorities": {
+            "LOW": "Low",
+            "MEDIUM": "Medium",
+            "HIGH": "High",
+            "URGENT": "Urgent"
+          }
+        }
+      }
+    },
+    "documentTypes": {
+      "ausbildungsvertrag": "Training Contract",
+      "agb": "Terms and Conditions",
+      "ausbildungsnachweis": "Training Certificate",
+      "pruefungsantrag": "Examination Application",
+      "datenschutz": "Data Protection",
+      "einverstaendniserklaerung": "Consent Declaration",
+      "kostenvoranschlag": "Cost Estimate",
+      "rechnung": "Invoice",
+      "bescheinigung": "Certificate",
+      "sonstiges": "Other"
+    }
+  },
+
+  "apiError": {
+    "badRequest": {
+      "title": "Bad Request",
+      "message": "The request was invalid. Please check your input and try again."
+    },
+    "unauthorized": {
+      "title": "Authentication Required",
+      "message": "Your session has expired or you are not logged in. Please sign in again."
+    },
+    "forbidden": {
+      "title": "Access Denied",
+      "message": "You do not have the required permissions for this action. Contact your administrator if you need access."
+    },
+    "notFound": {
+      "title": "Not Found",
+      "message": "The requested resource could not be found."
+    },
+    "tooManyRequests": {
+      "title": "Too Many Requests",
+      "message": "You have reached the rate limit. Please wait a moment and try again."
+    },
+    "serverError": {
+      "title": "Server Error",
+      "message": "Something went wrong on our end. Please try again later."
+    },
+    "serviceUnavailable": {
+      "title": "Service Unavailable",
+      "message": "The service is temporarily unavailable. Please try again later."
+    },
+    "networkError": {
+      "title": "Network Error",
+      "message": "Unable to connect to the server. Please check your internet connection."
+    },
+    "defaultError": {
+      "title": "Unexpected Error",
+      "message": "An unexpected error occurred. Please try again."
+    },
+    "retryButton": "Try Again"
+  },
+
+  "navigation": {
+    "finSuite": {
+      "priceList": "Price List",
+      "trainingHours": "Training Hours",
+      "documentTemplates": "Document Templates"
+    }
+  },
+
+  "editor": {
+    "toolbar": {
+      "save": "Save Document",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "undo": "Undo",
+      "redo": "Redo",
+      "link": "Insert Link",
+      "unlink": "Remove Link",
+      "image": "Insert Image",
+      "table": "Insert Table",
+      "code": "Code View",
+      "quote": "Block Quote",
+      "separator": "Horizontal Line",
+      "search": "Find & Replace",
+      "preview": "Preview",
+      "help": "Help",
+      "fullscreen": "Fullscreen",
+      "clearFormatting": "Clear Formatting",
+      "subscript": "Subscript",
+      "superscript": "Superscript",
+      "insertDate": "Insert Date",
+      "anchor": "Insert Anchor",
+      "indent": "Increase Indent",
+      "outdent": "Decrease Indent",
+      "insertEmoji": "Insert Emoji",
+      "textColor": "Text Color",
+      "alignment": "Text Alignment",
+      "bulletList": "Bullet List",
+      "numberedList": "Numbered List",
+      "taskList": "Task List",
+      "highlight": "Highlight",
+      "removeHighlight": "Remove Highlight",
+      "codeBlock": "Code Block",
+      "imageUpload": "Insert Image",
+      "fontSize": "Font Size",
+      "fontFamily": "Font Family",
+      "direction": "Text Direction"
+    },
+    "alignment": {
+      "left": "Align Left",
+      "center": "Align Center",
+      "right": "Align Right",
+      "justify": "Justify"
+    },
+    "lists": {
+      "bullet": {
+        "default": "Default Bullets",
+        "circle": "Circle Bullets",
+        "square": "Square Bullets",
+        "none": "No Bullets"
+      },
+      "numbered": {
+        "numbers": "Numbers (1, 2, 3)",
+        "letters": "Letters (a, b, c)",
+        "lettersUpper": "Letters (A, B, C)",
+        "roman": "Roman (i, ii, iii)",
+        "romanUpper": "Roman (I, II, III)",
+        "leadingZero": "Leading Zero (01, 02, 03)"
+      }
+    },
+    "nodes": {
+      "blockquote": {
+        "tooltip": "Quote",
+        "placeholder": "Enter a quote...",
+        "label": "Block Quote"
+      },
+      "codeBlock": {
+        "tooltip": "Code Block",
+        "placeholder": "Enter code...",
+        "label": "Code Block"
+      },
+      "heading": {
+        "tooltip": "Heading",
+        "h1": "Heading 1",
+        "h2": "Heading 2",
+        "h3": "Heading 3",
+        "h4": "Heading 4",
+        "h5": "Heading 5",
+        "h6": "Heading 6",
+        "paragraph": "Paragraph"
+      }
+    },
+    "placeholders": {
+      "fontSize": "Font Size",
+      "fontFamily": "Font Family",
+      "lineHeight": "Line Height",
+      "format": "Format",
+      "linkUrl": "Paste a link..."
+    },
+    "fontFamilies": {
+      "default": "Default Font"
+    },
+    "ariaLabels": {
+      "selectFontSize": "Select font size",
+      "selectFontFamily": "Select font family",
+      "insertEmoji": "Insert emoji",
+      "selectLineHeight": "Select line height",
+      "selectFormat": "Select format",
+      "mainContentArea": "Main content area, start typing to enter text."
+    },
+    "marks": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "code": "Code",
+      "superscript": "Superscript",
+      "subscript": "Subscript"
+    },
+    "history": {
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "colors": {
+      "default": "Default",
+      "black": "Black",
+      "darkGray": "Dark Gray",
+      "gray": "Gray",
+      "lightGray": "Light Gray",
+      "white": "White",
+      "red": "Red",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "lime": "Lime",
+      "green": "Green",
+      "emerald": "Emerald",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "sky": "Sky",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "purple": "Purple",
+      "fuchsia": "Fuchsia",
+      "pink": "Pink",
+      "rose": "Rose"
+    },
+    "formats": {
+      "paragraph": "Paragraph",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "heading4": "Heading 4",
+      "heading5": "Heading 5",
+      "heading6": "Heading 6",
+      "quote": "Quote"
     }
   }
 }

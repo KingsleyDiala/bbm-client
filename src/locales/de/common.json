@@ -95,10 +95,21 @@
   "items": "Elemente",
   "total": "Gesamt",
 
+  "audit": {
+    "historyTitle": "Dokumenthistorie",
+    "loadingHistory": "Historie wird geladen...",
+    "errorLoadingHistory": "Fehler beim Laden der Historie",
+    "retryLoading": "Wiederholen",
+    "noHistoryFound": "Keine Historie für dieses Dokument gefunden",
+    "totalEntries": "{{count}} Einträge gefunden",
+    "footerNote": "Zeige alle Auditeinträge für dieses Dokument"
+  },
+
   "actions": {
     "close": "Schließen",
     "showResults": "Ergebnisse zeigen",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "tryAgain": "Erneut versuchen"
   },
 
   "tableFilter": {
@@ -152,6 +163,11 @@
       "endDate": "Enddatum",
       "date": "Datum",
       "time": "Zeit",
+      "timeFormat": {
+        "suffix": "Uhr",
+        "defaultDateFormat": "DD. MMMM YYYY",
+        "defaultTimeFormat": "HH:mm"
+      },
       "password": "Passwort",
       "confirmPassword": "Passwort bestätigen",
       "currentPassword": "Aktuelles Passwort",
@@ -472,7 +488,8 @@
     "filtering": "Filtern...",
     "preparing": "Vorbereitung...",
     "validating": "Validierung...",
-    "submitting": "Übermittlung..."
+    "submitting": "Übermittlung...",
+    "generatingPreview": "Vorschau wird generiert..."
   },
 
   "emptyStates": {
@@ -579,6 +596,40 @@
   },
   "messages": "Nachrichten",
   "refresh": "Aktualisieren",
+  "previewDownloadedSuccessfully": "Vorschau erfolgreich heruntergeladen",
+  "failedToDownloadPreview": "Fehler beim Herunterladen der Vorschau",
+  "failedToGeneratePreview": "Fehler beim Generieren der Vorschau",
+  "noPreviewAvailable": "Keine Vorschau verfügbar",
+  "templateNotFound": "Vorlage nicht gefunden",
+  "noPermissionToViewTemplate": "Keine Berechtigung, diese Vorlage anzuzeigen",
+  "invalidTemplateData": "Ungültige Vorlagendaten",
+  "documentPreview": {
+    "formats": {
+      "pdf": "PDF",
+      "html": "HTML"
+    },
+    "pageSizes": {
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "orientations": {
+      "portrait": "Hochformat",
+      "landscape": "Querformat"
+    }
+  },
+  "auditLog": {
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "deleted": "Gelöscht",
+      "activated": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "reactivated": "Reaktiviert"
+    },
+    "actionBy": "{action} von {user}",
+    "unknownUser": "Unbekannter Benutzer",
+    "defaultAction": "Aktion"
+  },
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
@@ -862,6 +913,398 @@
       "dangerZone": "Gefahrenbereich",
       "delete": "Löschen",
       "deleteDescription": "Diesen Zahlungseintrag dauerhaft löschen"
+    },
+    "documentTemplates": {
+      "title": "Dokumentvorlagen",
+      "description": "Dokumentvorlagen für Ihre Fahrschule verwalten",
+      "addTemplate": "Vorlage hinzufügen",
+      "templateId": "Vorlagen-ID",
+      "templateName": "Vorlagenname",
+      "documentType": "Dokumenttyp",
+      "fields": "Felder",
+      "usage": "Verwendung",
+      "signature": "Unterschrift",
+      "status": "Status",
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "actions": "Aktionen",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "draft": "Entwurf",
+      "new": "Neu",
+      "yes": "Ja",
+      "no": "Nein",
+      "by": "von",
+      "viewTemplate": "Vorlage anzeigen",
+      "editTemplate": "Vorlage bearbeiten",
+      "editTemplateDesc": "Diese Vorlage bearbeiten",
+      "copyId": "ID kopieren",
+      "copyIdDesc": "Vorlagen-ID in die Zwischenablage kopieren",
+      "deleteTemplate": "Vorlage löschen",
+      "deleteTemplateDesc": "Diese Vorlage dauerhaft löschen",
+      "activateTemplate": "Vorlage aktivieren",
+      "activateTemplateDesc": "Diese Vorlage aktivieren",
+      "deactivateTemplate": "Vorlage deaktivieren",
+      "deactivateTemplateDesc": "Diese Vorlage deaktivieren",
+      "dangerZone": "Gefahrenbereich",
+      "activate": "Aktivieren",
+      "deactivate": "Deaktivieren",
+      "disable": "Deaktivieren",
+      "archive": "Archivieren",
+      "disableTemplate": "Vorlage deaktivieren",
+      "archiveTemplate": "Vorlage archivieren",
+      "activateConfirm": "Sind Sie sicher, dass Sie diese Vorlage aktivieren möchten?",
+      "deactivateConfirm": "Sind Sie sicher, dass Sie diese Vorlage deaktivieren möchten?",
+      "disableConfirm": "Vorlage deaktivieren? Kann später reaktiviert werden.",
+      "archiveConfirm": "Sind Sie sicher, dass Sie diese Vorlage archivieren möchten? Archivierte Vorlagen werden dauerhaft gelöscht und können nicht wiederhergestellt werden.",
+      "deleteConfirm": "Sind Sie sicher, dass Sie \"{templateName}\" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "cannotReactivate": "Inaktive Vorlagen können über diese Benutzeroberfläche nicht reaktiviert werden. Bitte wenden Sie sich an Ihren Administrator.",
+      "createdSuccessfully": "Vorlage erfolgreich erstellt",
+      "savedAsDraftSuccessfully": "Vorlage erfolgreich als Entwurf gespeichert",
+      "updatedSuccessfully": "Vorlage erfolgreich aktualisiert",
+      "activated": "Vorlage erfolgreich aktiviert",
+      "deactivated": "Vorlage erfolgreich deaktiviert",
+      "deleted": "Vorlage erfolgreich gelöscht",
+      "disabled": "Vorlage erfolgreich deaktiviert",
+      "archived": "Vorlage erfolgreich archiviert",
+      "reactivate": "Reaktivieren",
+      "reactivateTemplate": "Vorlage reaktivieren",
+      "reactivateTemplateDesc": "Diese Vorlage wieder zur Verwendung verfügbar machen",
+      "reactivateConfirm": "Sind Sie sicher, dass Sie diese Vorlage reaktivieren möchten? Sie wird wieder zur Verwendung verfügbar sein.",
+      "reactivated": "Vorlage erfolgreich reaktiviert",
+      "reactivateFailed": "Fehler beim Reaktivieren der Vorlage",
+      "viewHistory": "Verlauf anzeigen",
+      "viewHistoryDesc": "Audit-Log und Änderungsverlauf anzeigen",
+      "cannotReactivateArchived": "Archivierte Vorlagen können nicht reaktiviert werden. Archivierte Vorlagen sind dauerhaft gelöscht.",
+      "invalidStatusForToggle": "Status dieser Vorlage kann nicht geändert werden",
+      "loadFailed": "Fehler beim Laden der Dokumentvorlagen",
+      "deleteFailed": "Fehler beim Löschen der Vorlage",
+      "updateFailed": "Fehler beim Ändern der Vorlage",
+      "disableFailed": "Fehler beim Deaktivieren der Vorlage",
+      "archiveFailed": "Fehler beim Archivieren der Vorlage",
+      "noPermissionView": "Sie haben keine Berechtigung, Dokumentvorlagen anzuzeigen",
+      "noPermissionUpdate": "Sie haben keine Berechtigung, Vorlagen zu bearbeiten",
+      "noPermissionDelete": "Sie haben keine Berechtigung, Vorlagen zu löschen",
+      "viewFunctionality": "Anzeigefunktion demnächst verfügbar",
+      "editFunctionality": "Bearbeitungsfunktion demnächst verfügbar",
+      "noDataToExport": "Keine Daten zum Exportieren",
+      "requiresSignature": "Unterschrift erforderlich",
+      "export": "Exportieren",
+      "selectAll": "Alle auswählen",
+      "form": {
+        "createTemplate": "Dokumentvorlage erstellen",
+        "templateNameLabel": "Vorlagenname",
+        "templateNamePlaceholder": "Vorlagenname eingeben",
+        "documentTypeLabel": "Dokumenttyp",
+        "documentTypePlaceholder": "Dokumenttyp auswählen",
+        "descriptionLabel": "Beschreibung (Optional)",
+        "descriptionPlaceholder": "Vorlagenbeschreibung eingeben",
+        "expiryDaysLabel": "Ablauftage (Optional)",
+        "expiryDaysPlaceholder": "30",
+        "requiresSignatureLabel": "Unterschrift erforderlich",
+        "activeLabel": "Aktiv",
+        "templateContentLabel": "Vorlageninhalt",
+        "cancel": "Abbrechen",
+        "createButton": "Vorlage erstellen",
+        "creating": "Erstelle...",
+        "updateButton": "Vorlage aktualisieren",
+        "updating": "Aktualisiere...",
+        "saveAsDraftButton": "Als Entwurf speichern",
+        "savingAsDraft": "Speichere als Entwurf...",
+        "validation": {
+          "nameRequired": "Name ist erforderlich",
+          "contentRequired": "Inhalt ist erforderlich",
+          "documentTypeRequired": "Dokumenttyp ist erforderlich"
+        },
+        "multiStep": {
+          "contentStepTitle": "Inhalt",
+          "metadataStepTitle": "Metadaten",
+          "contentStepDescription": "Erstellen Sie den Dokumentvorlageninhalt und grundlegende Informationen",
+          "metadataStepDescription": "Konfigurieren Sie Dokumentmetadaten, Berechtigungen und Einstellungen",
+          "previous": "Zurück",
+          "next": "Weiter"
+        },
+        "metadata": {
+          "legalBasisLabel": "Rechtsgrundlage",
+          "legalBasisPlaceholder": "Rechtsgrundlage für Dokumentenaufbewahrung eingeben",
+          "retentionPeriodLabel": "Aufbewahrungszeit",
+          "retentionPeriodHelp": "Wie lange soll dieses Dokument aufbewahrt werden?",
+          "autoGenerateLabel": "Automatische Generierung",
+          "autoGenerateHelp": "Dieses Dokument automatisch generieren, wenn Bedingungen erfüllt sind",
+          "requiredLabel": "Erforderliches Dokument",
+          "requiredHelp": "Dieses Dokument ist für den Abschluss erforderlich",
+          "requiresSignatureHelp": "Dokument erfordert elektronische oder physische Unterschrift",
+          "retentionModeLabel": "Aufbewahrungsmethode",
+          "retentionModePlaceholder": "Aufbewahrungsmodus auswählen",
+          "selectDurationLabel": "Dauer auswählen",
+          "selectDurationPlaceholder": "Wählen Sie eine häufige Dauer",
+          "durationLabel": "Dauer",
+          "unitLabel": "Einheit",
+          "selectUnitPlaceholder": "Einheit auswählen",
+          "dateRangeLabel": "Datumsbereich",
+          "templateVariablesLabel": "Vorlagenvariablen",
+          "templateVariablesPlaceholder": "Vorlagenvariablen eingeben (JSON-Format)",
+          "templateVariablesHelp": "Definieren Sie Vorlagenvariablen im JSON-Format, z.B. '{\"kunde_name\": \"Kundenname\", \"datum\": \"Datum\"}'",
+          "templateSettingsTitle": "Vorlageneinstellungen",
+          "retentionPeriodDisplayLabel": "Aufbewahrungszeit",
+          "retentionPeriodUnit": "Tage",
+          "retentionPeriodYears": "Jahr",
+          "retentionPeriodYearsPlural": "Jahre",
+          "configurationSummaryTitle": "Konfigurationszusammenfassung der Vorlage",
+          "requiredStatusLabel": "Erforderlich",
+          "autoGenerateStatusLabel": "Automatische Generierung",
+          "requiresSignatureStatusLabel": "Unterschrift erforderlich",
+          "yesLabel": "Ja",
+          "noLabel": "Nein",
+          "priorityLabel": "Priorität",
+          "priorityPlaceholder": "Prioritätsstufe auswählen",
+          "branchesLabel": "Anwendbare Filialen",
+          "branchesPlaceholder": "Filialen auswählen",
+          "branchesHelp": "Welche Filialen können diese Vorlage verwenden",
+          "classesLabel": "Anwendbare Klassen",
+          "classesPlaceholder": "Klassen auswählen",
+          "classesHelp": "Welche Schülerklassen können diese Vorlage verwenden",
+          "retentionModes": {
+            "preset": "Häufige Zeiträume",
+            "custom": "Benutzerdefinierter Zeitraum",
+            "dateRange": "Datumsbereich"
+          },
+          "retentionPresets": {
+            "30days": "30 Tage (1 Monat)",
+            "90days": "90 Tage (3 Monate)",
+            "180days": "180 Tage (6 Monate)",
+            "1year": "1 Jahr (365 Tage)",
+            "3years": "3 Jahre (1095 Tage)",
+            "5years": "5 Jahre (1825 Tage)",
+            "7years": "7 Jahre (2555 Tage)",
+            "10years": "10 Jahre (3650 Tage)"
+          },
+          "retentionUnits": {
+            "days": "Tage",
+            "weeks": "Wochen",
+            "months": "Monate",
+            "years": "Jahre"
+          },
+          "priorities": {
+            "LOW": "Niedrig",
+            "MEDIUM": "Mittel",
+            "HIGH": "Hoch",
+            "URGENT": "Dringend"
+          }
+        }
+      }
+    },
+    "documentTypes": {
+      "ausbildungsvertrag": "Ausbildungsvertrag",
+      "agb": "AGB",
+      "ausbildungsnachweis": "Ausbildungsnachweis",
+      "pruefungsantrag": "Prüfungsantrag",
+      "datenschutz": "Datenschutz",
+      "einverstaendniserklaerung": "Einverständniserklärung",
+      "kostenvoranschlag": "Kostenvoranschlag",
+      "rechnung": "Rechnung",
+      "bescheinigung": "Bescheinigung",
+      "sonstiges": "Sonstiges"
+    }
+  },
+
+  "apiError": {
+    "badRequest": {
+      "title": "Schlechte Anfrage",
+      "message": "Die Anfrage war ungültig. Bitte überprüfe deine Eingabe und versuche es erneut."
+    },
+    "unauthorized": {
+      "title": "Anmeldung erforderlich",
+      "message": "Deine Sitzung ist abgelaufen oder du bist nicht angemeldet. Bitte melde dich erneut an."
+    },
+    "forbidden": {
+      "title": "Zugriff verweigert",
+      "message": "Du hast nicht die erforderlichen Berechtigungen für diese Aktion. Kontaktiere deinen Administrator, falls du Zugriff benötigst."
+    },
+    "notFound": {
+      "title": "Nicht gefunden",
+      "message": "Die angeforderte Ressource konnte nicht gefunden werden."
+    },
+    "tooManyRequests": {
+      "title": "Zu viele Anfragen",
+      "message": "Du hast das Tempolimit erreicht. Bitte warte einen Moment und versuche es erneut."
+    },
+    "serverError": {
+      "title": "Server-Fehler",
+      "message": "Auf unserer Seite ist etwas schief gelaufen. Bitte versuche es später noch einmal."
+    },
+    "serviceUnavailable": {
+      "title": "Service nicht verfügbar",
+      "message": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es später noch einmal."
+    },
+    "networkError": {
+      "title": "Netzwerkfehler",
+      "message": "Es kann keine Verbindung zum Server hergestellt werden. Bitte überprüfe deine Internetverbindung."
+    },
+    "defaultError": {
+      "title": "Unerwarteter Fehler",
+      "message": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es noch einmal."
+    },
+    "retryButton": "Erneut versuchen"
+  },
+
+  "navigation": {
+    "finSuite": {
+      "priceList": "Preisliste",
+      "trainingHours": "Ausbildungsstunden",
+      "documentTemplates": "Dokumentvorlagen"
+    }
+  },
+
+  "editor": {
+    "toolbar": {
+      "save": "Dokument speichern",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "strikethrough": "Durchgestrichen",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "link": "Link einfügen",
+      "unlink": "Link entfernen",
+      "image": "Bild einfügen",
+      "table": "Tabelle einfügen",
+      "code": "Code-Ansicht",
+      "quote": "Blockzitat",
+      "separator": "Horizontale Linie",
+      "search": "Suchen & Ersetzen",
+      "preview": "Vorschau",
+      "help": "Hilfe",
+      "fullscreen": "Vollbild",
+      "clearFormatting": "Formatierung löschen",
+      "subscript": "Tiefgestellt",
+      "superscript": "Hochgestellt",
+      "insertDate": "Datum einfügen",
+      "anchor": "Anker einfügen",
+      "indent": "Einzug vergrößern",
+      "outdent": "Einzug verkleinern",
+      "insertEmoji": "Emoji einfügen",
+      "textColor": "Textfarbe",
+      "alignment": "Textausrichtung",
+      "bulletList": "Aufzählung",
+      "numberedList": "Nummerierte Liste",
+      "taskList": "Aufgabenliste",
+      "highlight": "Hervorheben",
+      "removeHighlight": "Hervorhebung entfernen",
+      "codeBlock": "Codeblock",
+      "imageUpload": "Bild einfügen",
+      "fontSize": "Schriftgröße",
+      "fontFamily": "Schriftart",
+      "direction": "Textrichtung"
+    },
+    "alignment": {
+      "left": "Linksbündig",
+      "center": "Zentriert",
+      "right": "Rechtsbündig",
+      "justify": "Blocksatz"
+    },
+    "lists": {
+      "bullet": {
+        "default": "Standard-Aufzählung",
+        "circle": "Kreis-Aufzählung",
+        "square": "Quadrat-Aufzählung",
+        "none": "Keine Aufzählung"
+      },
+      "numbered": {
+        "numbers": "Zahlen (1, 2, 3)",
+        "letters": "Buchstaben (a, b, c)",
+        "lettersUpper": "Buchstaben (A, B, C)",
+        "roman": "Römisch (i, ii, iii)",
+        "romanUpper": "Römisch (I, II, III)",
+        "leadingZero": "Führende Null (01, 02, 03)"
+      }
+    },
+    "nodes": {
+      "blockquote": {
+        "tooltip": "Zitat",
+        "placeholder": "Zitat eingeben...",
+        "label": "Blockzitat"
+      },
+      "codeBlock": {
+        "tooltip": "Codeblock",
+        "placeholder": "Code eingeben...",
+        "label": "Codeblock"
+      },
+      "heading": {
+        "tooltip": "Überschrift",
+        "h1": "Überschrift 1",
+        "h2": "Überschrift 2",
+        "h3": "Überschrift 3",
+        "h4": "Überschrift 4",
+        "h5": "Überschrift 5",
+        "h6": "Überschrift 6",
+        "paragraph": "Absatz"
+      }
+    },
+    "placeholders": {
+      "fontSize": "Schriftgröße",
+      "fontFamily": "Schriftart",
+      "lineHeight": "Zeilenhöhe",
+      "format": "Format",
+      "linkUrl": "Link einfügen..."
+    },
+    "fontFamilies": {
+      "default": "Standardschrift"
+    },
+    "ariaLabels": {
+      "selectFontSize": "Schriftgröße auswählen",
+      "selectFontFamily": "Schriftart auswählen",
+      "insertEmoji": "Emoji einfügen",
+      "selectLineHeight": "Zeilenhöhe auswählen",
+      "selectFormat": "Format auswählen",
+      "mainContentArea": "Hauptinhaltsbereich, beginnen Sie mit der Eingabe."
+    },
+    "marks": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "strike": "Durchgestrichen",
+      "code": "Code",
+      "superscript": "Hochgestellt",
+      "subscript": "Tiefgestellt"
+    },
+    "history": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
+    "colors": {
+      "default": "Standard",
+      "black": "Schwarz",
+      "darkGray": "Dunkelgrau",
+      "gray": "Grau",
+      "lightGray": "Hellgrau",
+      "white": "Weiß",
+      "red": "Rot",
+      "orange": "Orange",
+      "amber": "Bernstein",
+      "yellow": "Gelb",
+      "lime": "Limette",
+      "green": "Grün",
+      "emerald": "Smaragd",
+      "teal": "Blaugrün",
+      "cyan": "Cyan",
+      "sky": "Himmelblau",
+      "blue": "Blau",
+      "indigo": "Indigo",
+      "purple": "Lila",
+      "fuchsia": "Fuchsia",
+      "pink": "Rosa",
+      "rose": "Rose"
+    },
+    "formats": {
+      "paragraph": "Absatz",
+      "heading1": "Überschrift 1",
+      "heading2": "Überschrift 2",
+      "heading3": "Überschrift 3",
+      "heading4": "Überschrift 4",
+      "heading5": "Überschrift 5",
+      "heading6": "Überschrift 6",
+      "quote": "Zitat"
     }
   }
 }
