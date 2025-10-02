@@ -35,7 +35,7 @@ const DropdownMenuComponent = dynamic(
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
-function getStatusBadge(
+export function getDocumentStatusBadge(
   status: TDocumentTemplateStatus,
   t: (key: any) => string
 ) {
@@ -205,7 +205,7 @@ export const getColumns = ({
     key: 'status',
     width: 120,
     render: (_: string, row: TDocumentTemplate) =>
-      getStatusBadge(row.status, t),
+      getDocumentStatusBadge(row.status, t),
   },
   {
     title: <HeaderCell title={t('table.documentTemplates.created')} />,

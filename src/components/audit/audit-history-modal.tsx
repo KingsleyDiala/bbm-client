@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useQuery } from 'react-query';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Title } from '@/components/ui/text';
 import { auditLogsApi } from '@/data/api/audit/audit-logs-api';
@@ -10,6 +10,7 @@ import { convertAuditLogsToTimelineData } from '@/types/audit-logs';
 import { Spinner } from '@heroui/react';
 import SimpleBar from 'simplebar-react';
 import TimelineComponent from '../ui/timeline-component';
+import type { SupportedLocale } from '@/utils/translation-helpers';
 
 interface AuditHistoryModalProps {
   entityType: string;
@@ -25,6 +26,7 @@ export function AuditHistoryModal({
   onClose,
 }: AuditHistoryModalProps) {
   const t = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
 
   const {
     data: auditLogs,
@@ -41,8 +43,8 @@ export function AuditHistoryModal({
     if (!auditLogs || !Array.isArray(auditLogs)) {
       return [];
     }
-    return convertAuditLogsToTimelineData(auditLogs);
-  }, [auditLogs]);
+    return convertAuditLogsToTimelineData(auditLogs, t, locale);
+  }, [auditLogs, t, locale]);
 
   const handleRetry = () => {
     refetch();

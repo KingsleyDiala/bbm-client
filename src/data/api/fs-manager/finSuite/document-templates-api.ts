@@ -233,6 +233,44 @@ export const documentTemplatesApi = {
   },
 
   /**
+   * Generate document template preview
+   * @param id - Template ID
+   * @param options - Preview generation options
+   * @returns Promise with preview data
+   */
+  generatePreview: async (
+    id: string,
+    options: {
+      sample_data?: Record<string, any>;
+      format?: 'pdf' | 'html';
+      options?: {
+        page_size?: 'A4' | 'Letter';
+        orientation?: 'portrait' | 'landscape';
+      };
+    } = {}
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: {
+      preview_data: string;
+      content_type: string;
+    };
+  }> => {
+    try {
+      const response = await apiClient.post(
+        `/documents/templates/${id}/preview`,
+        options
+      );
+      return response;
+    } catch (error) {
+      return handleError(
+        `Error generating preview for template ID ${id}`,
+        error
+      );
+    }
+  },
+
+  /**
    * Get template creation dependencies
    * Provides all the reference data needed for template creation forms
    * @returns Promise with dependencies data

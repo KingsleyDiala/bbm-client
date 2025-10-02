@@ -24,6 +24,7 @@ import { isAxiosError } from 'axios';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { AuditHistoryModal } from '@/components/audit/audit-history-modal';
+import DocumentPreviewModal from '@/components/document-preview/document-preview-modal';
 
 interface DocumentTemplateTableProps {
   className?: string;
@@ -38,7 +39,6 @@ const DocumentTemplateTable = ({
 }: DocumentTemplateTableProps) => {
   const [pageSize, setPageSize] = useState(10);
   const [_, copyToClipboard] = useCopyToClipboard();
-
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
   const { can } = useAuth();
@@ -165,10 +165,15 @@ const DocumentTemplateTable = ({
 
   const onView = useCallback(
     (template: TDocumentTemplate) => {
-      console.log('View template:', template);
-      toast.success(t('table.documentTemplates.viewFunctionality'));
+      openModal(
+        <DocumentPreviewModal template={template} onClose={closeModal} />,
+        {
+          size: '5xl',
+          className: 'max-w-[90vw]',
+        }
+      );
     },
-    [t]
+    [openModal, closeModal]
   );
 
   const onEdit = useCallback(

@@ -107,7 +107,8 @@
   "actions": {
     "close": "Close",
     "showResults": "Show Results",
-    "reset": "Reset"
+    "reset": "Reset",
+    "tryAgain": "Try Again"
   },
 
   "tableFilter": {
@@ -476,7 +477,8 @@
     "filtering": "Filtering...",
     "preparing": "Preparing...",
     "validating": "Validating...",
-    "submitting": "Submitting..."
+    "submitting": "Submitting...",
+    "generatingPreview": "Generating preview..."
   },
 
   "emptyStates": {
@@ -583,6 +585,40 @@
   },
   "messages": "Messages",
   "refresh": "Refresh",
+  "previewDownloadedSuccessfully": "Preview downloaded successfully",
+  "failedToDownloadPreview": "Failed to download preview",
+  "failedToGeneratePreview": "Failed to generate preview",
+  "noPreviewAvailable": "No preview available",
+  "templateNotFound": "Template not found",
+  "noPermissionToViewTemplate": "No permission to view this template",
+  "invalidTemplateData": "Invalid template data",
+  "documentPreview": {
+    "formats": {
+      "pdf": "PDF",
+      "html": "HTML"
+    },
+    "pageSizes": {
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "orientations": {
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    }
+  },
+  "auditLog": {
+    "actions": {
+      "created": "Created",
+      "updated": "Updated",
+      "deleted": "Deleted",
+      "activated": "Activated",
+      "disabled": "Disabled",
+      "reactivated": "Reactivated"
+    },
+    "actionBy": "{action} by {user}",
+    "unknownUser": "Unknown User",
+    "defaultAction": "Action"
+  },
   "darkMode": "Dark Mode",
   "lightMode": "Light Mode",
   "myProfile": "My Profile",

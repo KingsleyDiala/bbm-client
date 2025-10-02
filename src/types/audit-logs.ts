@@ -2,6 +2,8 @@
  * Audit Log Types
  * TypeScript interfaces for audit log entries and API responses
  */
+import { DateFormatUtils, SupportedLocale } from '@/utils/translation-helpers';
+import { CommonTranslationFn } from '@/types/i18n';
 
 export interface AuditLogUser {
   first_name: string;
@@ -65,45 +67,47 @@ export const AUDIT_ACTION_CONFIG: Record<
   AuditActionType,
   {
     status: 'success' | 'pending' | 'canceled';
-    label: string;
+    translationKey: string;
     color: string;
   }
 > = {
   CREATE: {
     status: 'success',
-    label: 'Created',
+    translationKey: 'auditLog.actions.created',
     color: 'text-green',
   },
   UPDATE: {
     status: 'pending',
-    label: 'Updated',
+    translationKey: 'auditLog.actions.updated',
     color: 'text-orange',
   },
   DELETE: {
     status: 'canceled',
-    label: 'Deleted',
+    translationKey: 'auditLog.actions.deleted',
     color: 'text-red',
   },
   ACTIVATE: {
     status: 'success',
-    label: 'Activated',
+    translationKey: 'auditLog.actions.activated',
     color: 'text-green',
   },
   DISABLE: {
     status: 'canceled',
-    label: 'Deactivated',
+    translationKey: 'auditLog.actions.disabled',
     color: 'text-red',
   },
   REACTIVATE: {
     status: 'success',
-    label: 'Reactivated',
+    translationKey: 'auditLog.actions.reactivated',
     color: 'text-green',
   },
 };
 
 // Convert audit logs to timeline format for Timeline component
 export function convertAuditLogsToTimelineData(
-  auditLogs: AuditLogEntry[]
+  auditLogs: AuditLogEntry[],
+  t: CommonTranslationFn,
+  locale: SupportedLocale = 'de'
 ): AuditTimelineData[] {
   if (!Array.isArray(auditLogs)) {
     return [];
@@ -121,17 +125,19 @@ export function convertAuditLogsToTimelineData(
       const date = new Date(log.created_at);
       const userName = log.account.User
         ? `${log.account.User.first_name} ${log.account.User.last_name}`.trim()
-        : 'Unknown User';
+        : t('auditLog.unknownUser');
+
+      // Get translated action label
+      const actionLabel = actionConfig
+        ? t(actionConfig.translationKey as any)
+        : t('auditLog.defaultAction');
 
       return {
         id: log.id,
-        title: actionConfig?.label || 'Action',
-        text: `${actionConfig?.label || 'Action'} by ${userName}`,
-        date: date.toLocaleDateString(),
-        time: date.toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        title: actionLabel,
+        text: t('auditLog.actionBy', { action: actionLabel, user: userName }),
+        date: DateFormatUtils.formatDateOnly(date, locale),
+        time: DateFormatUtils.formatTimeOnly(date, locale),
         status: actionConfig?.status || 'pending',
         hightlightedText: log.account.email,
         icon: undefined, // Timeline will use default icon based on status

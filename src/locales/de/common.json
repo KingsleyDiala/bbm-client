@@ -108,7 +108,8 @@
   "actions": {
     "close": "Schließen",
     "showResults": "Ergebnisse zeigen",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "tryAgain": "Erneut versuchen"
   },
 
   "tableFilter": {
@@ -487,7 +488,8 @@
     "filtering": "Filtern...",
     "preparing": "Vorbereitung...",
     "validating": "Validierung...",
-    "submitting": "Übermittlung..."
+    "submitting": "Übermittlung...",
+    "generatingPreview": "Vorschau wird generiert..."
   },
 
   "emptyStates": {
@@ -594,6 +596,40 @@
   },
   "messages": "Nachrichten",
   "refresh": "Aktualisieren",
+  "previewDownloadedSuccessfully": "Vorschau erfolgreich heruntergeladen",
+  "failedToDownloadPreview": "Fehler beim Herunterladen der Vorschau",
+  "failedToGeneratePreview": "Fehler beim Generieren der Vorschau",
+  "noPreviewAvailable": "Keine Vorschau verfügbar",
+  "templateNotFound": "Vorlage nicht gefunden",
+  "noPermissionToViewTemplate": "Keine Berechtigung, diese Vorlage anzuzeigen",
+  "invalidTemplateData": "Ungültige Vorlagendaten",
+  "documentPreview": {
+    "formats": {
+      "pdf": "PDF",
+      "html": "HTML"
+    },
+    "pageSizes": {
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "orientations": {
+      "portrait": "Hochformat",
+      "landscape": "Querformat"
+    }
+  },
+  "auditLog": {
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "deleted": "Gelöscht",
+      "activated": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "reactivated": "Reaktiviert"
+    },
+    "actionBy": "{action} von {user}",
+    "unknownUser": "Unbekannter Benutzer",
+    "defaultAction": "Aktion"
+  },
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
