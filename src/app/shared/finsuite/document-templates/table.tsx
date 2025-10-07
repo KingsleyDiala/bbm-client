@@ -25,6 +25,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { AuditHistoryModal } from '@/components/audit/audit-history-modal';
 import DocumentPreviewModal from '@/components/document-preview/document-preview-modal';
+import FilterElement from './filter-element';
 
 interface DocumentTemplateTableProps {
   className?: string;
@@ -34,7 +35,7 @@ interface DocumentTemplateTableProps {
 
 const DocumentTemplateTable = ({
   className,
-  filters = {},
+  filters: apiFilters = {},
   onEdit: onEditProp,
 }: DocumentTemplateTableProps) => {
   const [pageSize, setPageSize] = useState(10);
@@ -67,23 +68,35 @@ const DocumentTemplateTable = ({
       }
 
       // Apply status filter
-      if (filters.status?.value) {
-        filteredData = filteredData.filter(
-          (template) => template.status === filters.status?.value
+      if (
+        filters.status?.value &&
+        Array.isArray(filters.status.value) &&
+        filters.status.value.length > 0
+      ) {
+        filteredData = filteredData.filter((template) =>
+          filters.status!.value.includes(template.status)
         );
       }
 
       // Apply document type filter
-      if (filters.document_type?.value) {
-        filteredData = filteredData.filter(
-          (template) => template.document_type === filters.document_type?.value
+      if (
+        filters.document_type?.value &&
+        Array.isArray(filters.document_type.value) &&
+        filters.document_type.value.length > 0
+      ) {
+        filteredData = filteredData.filter((template) =>
+          filters.document_type!.value.includes(template.document_type)
         );
       }
 
       // Apply priority filter
-      if (filters.priority?.value) {
-        filteredData = filteredData.filter(
-          (template) => template.priority === filters.priority?.value
+      if (
+        filters.priority?.value &&
+        Array.isArray(filters.priority.value) &&
+        filters.priority.value.length > 0
+      ) {
+        filteredData = filteredData.filter((template) =>
+          filters.priority!.value.includes(template.priority)
         );
       }
 
@@ -116,11 +129,57 @@ const DocumentTemplateTable = ({
       }
 
       // Apply signature requirement filter
-      if (filters.requires_signature?.value !== undefined) {
-        filteredData = filteredData.filter(
-          (template) =>
-            template.requires_signature === filters.requires_signature?.value
-        );
+      if (
+        filters.requires_signature?.value &&
+        Array.isArray(filters.requires_signature.value) &&
+        filters.requires_signature.value.length > 0
+      ) {
+        filteredData = filteredData.filter((template) => {
+          const signatureRequired = template.requires_signature
+            ? 'true'
+            : 'false';
+          return filters.requires_signature!.value.includes(signatureRequired);
+        });
+      }
+
+      // Apply branch filter
+      if (
+        filters.branch?.value &&
+        Array.isArray(filters.branch.value) &&
+        filters.branch.value.length > 0
+      ) {
+        filteredData = filteredData.filter((template) => {
+          // Check if any of the template's branches match the filter
+          if (!template.branches || !Array.isArray(template.branches)) {
+            return false;
+          }
+          const templateBranchIds = template.branches.map(
+            (branch) => branch.id
+          );
+          return filters.branch!.value.some((filterBranchId: string) =>
+            templateBranchIds.includes(filterBranchId)
+          );
+        });
+      }
+
+      // Apply class filter
+      if (
+        filters.class?.value &&
+        Array.isArray(filters.class.value) &&
+        filters.class.value.length > 0
+      ) {
+        filteredData = filteredData.filter((template) => {
+          // Check if any of the template's applicable classes match the filter
+          if (
+            !template.applicable_classes ||
+            !Array.isArray(template.applicable_classes)
+          ) {
+            return false;
+          }
+          return filters.class!.value.some((filterClassId: string) =>
+            template.applicable_classes.includes(filterClassId)
+          );
+        });
       }
 
       return filteredData;
@@ -131,19 +190,21 @@ const DocumentTemplateTable = ({
   // Initial filter state
   const filterState: FilterState = React.useMemo(
     () => ({
-      status: { type: 'string', value: '' },
-      document_type: { type: 'string', value: '' },
-      priority: { type: 'string', value: '' },
+      status: { type: 'array', value: [] },
+      document_type: { type: 'array', value: [] },
+      priority: { type: 'array', value: [] },
       created_at: { type: 'date', value: [null, null] },
-      requires_signature: { type: 'boolean', value: undefined },
+      requires_signature: { type: 'array', value: [] },
+      branch: { type: 'array', value: [] },
+      class: { type: 'array', value: [] },
     }),
     []
   );
 
   // Fetch document templates
   const templatesQuery = useQuery(
-    [QUERY_KEYS.DOCUMENT_TEMPLATES, filters],
-    () => documentTemplatesApi.getAll(filters),
+    [QUERY_KEYS.DOCUMENT_TEMPLATES, apiFilters],
+    () => documentTemplatesApi.getAll(apiFilters),
     {
       onError: (error) => {
         console.error('Query error:', error);
@@ -353,6 +414,10 @@ const DocumentTemplateTable = ({
     selectedRowKeys,
     handleRowSelect,
     handleSelectAll,
+    isFiltered,
+    filters,
+    updateFilter,
+    handleReset,
   } = useTable(templateData, pageSize, applyFilters, filterState);
 
   const onHeaderCellClick = useCallback(
@@ -470,6 +535,14 @@ const DocumentTemplateTable = ({
           checkedColumns,
           setCheckedColumns,
         }}
+        filterElement={
+          <FilterElement
+            isFiltered={isFiltered}
+            filters={filters}
+            updateFilter={updateFilter}
+            handleReset={handleReset}
+          />
+        }
         tableFooter={
           <TableFooter checkedItems={selectedRowKeys}>
             <Button

@@ -1081,6 +1081,15 @@
             "MEDIUM": "Medium",
             "HIGH": "High",
             "URGENT": "Urgent"
+          },
+          "filters": {
+            "statusPlaceholder": "Select status",
+            "documentTypePlaceholder": "Select document type",
+            "priorityPlaceholder": "Select priority",
+            "signaturePlaceholder": "Select signature requirement",
+            "branchPlaceholder": "Select branch",
+            "classPlaceholder": "Select class",
+            "reset": "Reset"
           }
         }
       }
@@ -1095,7 +1104,15 @@
       "kostenvoranschlag": "Cost Estimate",
       "rechnung": "Invoice",
       "bescheinigung": "Certificate",
-      "sonstiges": "Other"
+      "sonstiges": "Other",
+      "CONTRACT": "Contract",
+      "INVOICE": "Invoice",
+      "CERTIFICATE": "Certificate",
+      "AGREEMENT": "Agreement",
+      "REPORT": "Report",
+      "LETTER": "Letter",
+      "FORM": "Form",
+      "OTHER": "Other"
     }
   },
 
