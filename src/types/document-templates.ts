@@ -16,7 +16,7 @@ export interface DocumentTemplate {
   id: string;
   name: string;
   description?: string;
-  template_content: string;
+  template_content: any; // Changed to support JSON content from TipTap editor
   document_type: DocumentType;
   fields: DocumentTemplateField[];
   fields_count?: number;
@@ -32,7 +32,7 @@ export interface DocumentTemplate {
 export interface CreateDocumentTemplateData {
   name: string;
   description?: string;
-  template_content: string;
+  template_content: any; // Changed to support JSON content from TipTap editor
   document_type: DocumentType;
   template_variables?: Record<string, any>;
   is_required?: boolean;
@@ -188,7 +188,7 @@ export interface TDocumentTemplate {
   name: string;
   description?: string | null;
   document_type: DocumentType;
-  template_content: string;
+  template_content: any; // Changed to support JSON content from TipTap editor
   template_variables?: any | null; // JSON type
   version: string;
   status: TDocumentTemplateStatus;
@@ -214,7 +214,7 @@ export interface TDocumentTemplateVersion {
   id: string;
   template_id: string;
   version: string;
-  template_content: string;
+  template_content: any; // Changed to support JSON content from TipTap editor
   template_variables?: any | null; // JSON type
   change_notes?: string | null;
   created_by?: string | null;

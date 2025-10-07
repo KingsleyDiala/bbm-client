@@ -107,7 +107,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     [QUERY_KEYS.DOCUMENT_TEMPLATES, 'preview', template.id, options],
     () =>
       documentTemplatesApi.generatePreview(template.id, {
-        sample_data: {}, // Use default sample data
+        sample_data: template.template_variables || {}, // Use default sample data
         format: options.format,
         options: {
           page_size: options.page_size,
@@ -185,9 +185,9 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   const renderPreview = () => {
     if (isGenerating || isRefetching) {
       return (
-        <div className="flex h-[600px] flex-col items-center justify-center space-y-4">
-          <Loader size="xl" />
-          <Text className="text-gray-600">
+        <div className="flex h-full min-h-[500px] flex-col items-center justify-center space-y-4 p-4">
+          <Loader size="lg" className="sm:size-xl" />
+          <Text className="text-center text-sm text-gray-600 sm:text-base">
             {t('loadingStates.generatingPreview')}
           </Text>
         </div>
@@ -200,12 +200,12 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       !previewResponse.data?.preview_data
     ) {
       return (
-        <div className="flex h-[600px] flex-col items-center justify-center space-y-4">
-          <IoDocumentTextOutline className="h-16 w-16 text-gray-400" />
-          <Text className="text-gray-600">
+        <div className="flex h-full min-h-[500px] flex-col items-center justify-center space-y-4 p-4">
+          <IoDocumentTextOutline className="h-12 w-12 text-gray-400 sm:h-16 sm:w-16" />
+          <Text className="text-center text-sm text-gray-600 sm:text-base">
             {error ? t('failedToGeneratePreview') : t('noPreviewAvailable')}
           </Text>
-          <Button onClick={() => refetch()} variant="outline">
+          <Button onClick={() => refetch()} variant="outline" size="sm">
             {t('actions.tryAgain')}
           </Button>
         </div>
@@ -230,16 +230,20 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       const htmlContent = atob(preview_data);
       return (
         <div className="h-full w-full overflow-auto rounded-lg border bg-white">
-          <div
-            className="min-h-full p-8"
-            style={{
-              width: options.page_size === 'A4' ? '210mm' : '8.5in',
-              minHeight: options.page_size === 'A4' ? '297mm' : '11in',
-              margin: '0 auto',
-              boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-            }}
-            dangerouslySetInnerHTML={{ __html: htmlContent }}
-          />
+          <div className="flex min-h-full items-start justify-center p-2 sm:p-4 lg:p-8">
+            <div
+              className="w-full max-w-full overflow-hidden rounded-lg bg-white shadow-lg"
+              style={{
+                maxWidth: options.page_size === 'A4' ? '210mm' : '8.5in',
+                minHeight: options.page_size === 'A4' ? '297mm' : '11in',
+              }}
+            >
+              <div
+                className="min-h-full w-full p-4 sm:p-6 lg:p-8"
+                dangerouslySetInnerHTML={{ __html: htmlContent }}
+              />
+            </div>
+          </div>
         </div>
       );
     }
@@ -247,131 +251,161 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <IoDocumentTextOutline className="h-8 w-8 text-primary" />
-          <div>
-            <Text className="text-xl font-semibold">{template.name}</Text>
-            <div className="mt-1 flex items-center space-x-4">
-              <Badge variant="outline" className="text-xs">
-                {getDocumentTypeLabel(template.document_type, t)}
-              </Badge>
-              {getDocumentStatusBadge(template.status, t)}
+      <div className="mb-4 sm:mb-6">
+        {/* Header - Mobile: Stack vertically, Desktop: Side by side */}
+        <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
+          <div className="flex items-center space-x-3">
+            <IoDocumentTextOutline className="h-6 w-6 text-primary sm:h-8 sm:w-8" />
+            <div className="min-w-0 flex-1">
+              <Text className="truncate text-lg font-semibold sm:text-xl">
+                {template.name}
+              </Text>
+              <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-4">
+                <Badge variant="outline" className="text-xs">
+                  {getDocumentTypeLabel(template.document_type, t)}
+                </Badge>
+                {getDocumentStatusBadge(template.status, t)}
+              </div>
+            </div>
+          </div>
+
+          {/* Options and Actions - Mobile: Stack, Desktop: Horizontal */}
+          <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:space-x-2 sm:space-y-0">
+            {/* Preview Options - Mobile: Full width, Desktop: Inline */}
+            <div className="flex flex-wrap items-center gap-2 sm:mr-4">
+              <SelectDropdown
+                name="format"
+                options={formatOptions}
+                value={options.format}
+                onChange={(value) =>
+                  handleOptionsChange({ format: value as PreviewFormat })
+                }
+                returnType="string"
+                className="w-20 sm:w-24"
+                variant="bordered"
+                isDisabled={isGenerating || isRefetching}
+                isLoading={isGenerating || isRefetching}
+                radius="sm"
+              />
+
+              <SelectDropdown
+                name="page_size"
+                options={pageSizeOptions}
+                value={options.page_size}
+                isLoading={isGenerating || isRefetching}
+                onChange={(value) =>
+                  handleOptionsChange({ page_size: value as PageSize })
+                }
+                returnType="string"
+                className="w-24 sm:w-28"
+                variant="bordered"
+                isDisabled={isGenerating || isRefetching}
+                radius="sm"
+              />
+
+              <SelectDropdown
+                name="orientation"
+                options={orientationOptions}
+                value={options.orientation}
+                isLoading={isGenerating || isRefetching}
+                onChange={(value) =>
+                  handleOptionsChange({
+                    orientation: value as Orientation,
+                  })
+                }
+                returnType="string"
+                className="w-28 sm:w-36"
+                variant="bordered"
+                isDisabled={isGenerating || isRefetching}
+                radius="sm"
+              />
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center space-x-2">
+              {previewResponse?.success &&
+                previewResponse.data?.preview_data && (
+                  <Button
+                    onClick={downloadPreview}
+                    variant="flat"
+                    className="flex items-center space-x-1 sm:space-x-2"
+                    size="sm"
+                  >
+                    <HiOutlineDownload className="h-4 w-4" />
+                    <span className="hidden sm:inline">{t('download')}</span>
+                  </Button>
+                )}
+
+              <RefreshDataButton
+                variant="icon"
+                onRefreshComplete={() => refetch()}
+                queryKeys={['preview', template.id]}
+                size="DEFAULT"
+              />
+
+              <Button
+                onClick={handleClose}
+                variant="outline"
+                className="flex items-center space-x-1 sm:space-x-2"
+                size="sm"
+              >
+                <HiOutlineX className="h-4 w-4" />
+                <span className="hidden sm:inline">{t('close')}</span>
+              </Button>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center space-x-2">
-          {/* Preview Options */}
-          <div className="mr-4 flex items-center space-x-2">
-            <SelectDropdown
-              name="format"
-              options={formatOptions}
-              value={options.format}
-              onChange={(value) =>
-                handleOptionsChange({ format: value as PreviewFormat })
-              }
-              returnType="string"
-              className="w-24"
-              variant="bordered"
-              isDisabled={isGenerating || isRefetching}
-              isLoading={isGenerating || isRefetching}
-              radius="sm"
-            />
-
-            <SelectDropdown
-              name="page_size"
-              options={pageSizeOptions}
-              value={options.page_size}
-              isLoading={isGenerating || isRefetching}
-              onChange={(value) =>
-                handleOptionsChange({ page_size: value as PageSize })
-              }
-              returnType="string"
-              className="w-28"
-              variant="bordered"
-              isDisabled={isGenerating || isRefetching}
-              radius="sm"
-            />
-
-            <SelectDropdown
-              name="orientation"
-              options={orientationOptions}
-              value={options.orientation}
-              isLoading={isGenerating || isRefetching}
-              onChange={(value) =>
-                handleOptionsChange({
-                  orientation: value as Orientation,
-                })
-              }
-              returnType="string"
-              className="w-36"
-              variant="bordered"
-              isDisabled={isGenerating || isRefetching}
-              radius="sm"
-            />
-          </div>
-
-          {previewResponse?.success && previewResponse.data?.preview_data && (
-            <Button
-              onClick={downloadPreview}
-              variant="flat"
-              className="flex items-center space-x-2"
-            >
-              <HiOutlineDownload className="h-4 w-4" />
-              <span>{t('download')}</span>
-            </Button>
+      {/* Preview Area and Description - Side by side on large screens */}
+      <div className="flex flex-col space-y-4 lg:flex-row lg:space-x-6 lg:space-y-0">
+        {/* Preview Area - Responsive height based on screen size */}
+        <div
+          className={cn(
+            'w-full rounded-lg bg-gray-50 lg:flex-1',
+            previewResponse?.success && previewResponse.data?.preview_data
+              ? 'h-[50vh] sm:h-[60vh] lg:h-[70vh] xl:h-[75vh]'
+              : 'h-auto min-h-[300px]'
           )}
-
-          <RefreshDataButton
-            variant="icon"
-            onRefreshComplete={() => refetch()}
-            queryKeys={['preview', template.id]}
-            size="lg"
-          />
-
-          <Button
-            onClick={handleClose}
-            variant="outline"
-            className="flex items-center space-x-2"
-          >
-            <HiOutlineX className="h-4 w-4" />
-          </Button>
+        >
+          {renderPreview()}
         </div>
-      </div>
 
-      {/* Preview Area */}
-      <div
-        className={cn(
-          'h-full rounded-lg bg-gray-50',
-          previewResponse?.success && previewResponse.data?.preview_data
-            ? 'h-[70vh]'
-            : 'h-auto'
+        {/* Description - Side panel on large screens, below on smaller screens */}
+        {template.description && (
+          <div className="lg:w-80 lg:flex-shrink-0">
+            <div className="lg:hidden">
+              <Accordion variant="splitted" selectionMode="multiple">
+                <AccordionItem
+                  key="description"
+                  aria-label={t('forms.labels.description')}
+                  title={t('forms.labels.description')}
+                  classNames={{
+                    base: 'rounded-lg bg-gray-50',
+                    content: 'px-3 pb-3 sm:px-4 sm:pb-4',
+                    title: 'text-sm font-medium sm:text-base',
+                  }}
+                >
+                  <Text className="text-sm leading-relaxed text-gray-600">
+                    {template.description}
+                  </Text>
+                </AccordionItem>
+              </Accordion>
+            </div>
+
+            <div className="hidden lg:block">
+              <div className="rounded-lg bg-gray-50 p-4">
+                <Text className="mb-3 text-base font-medium">
+                  {t('forms.labels.description')}
+                </Text>
+                <Text className="text-sm leading-relaxed text-gray-600">
+                  {template.description}
+                </Text>
+              </div>
+            </div>
+          </div>
         )}
-      >
-        {renderPreview()}
       </div>
-
-      {template.description && (
-        <div className="mt-4">
-          <Accordion variant="splitted" selectionMode="multiple">
-            <AccordionItem
-              key="description"
-              aria-label={t('forms.labels.description')}
-              title={t('forms.labels.description')}
-              classNames={{
-                base: 'rounded-lg bg-gray-50',
-                content: 'px-4 pb-4',
-                title: 'text-sm font-medium',
-              }}
-            >
-              <Text className="text-sm text-gray-600">
-                {template.description}
-              </Text>
-            </AccordionItem>
-          </Accordion>
-        </div>
-      )}
     </div>
   );
 };

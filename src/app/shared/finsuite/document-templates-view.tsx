@@ -95,6 +95,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
       />,
       {
         size: '5xl',
+        className: 'max-w-[1400px]',
       }
     );
   };
@@ -116,6 +117,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
       />,
       {
         size: '5xl',
+        className: 'max-w-[1400px]',
       }
     );
   };

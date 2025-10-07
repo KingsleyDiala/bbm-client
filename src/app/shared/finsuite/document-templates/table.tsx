@@ -169,7 +169,7 @@ const DocumentTemplateTable = ({
         <DocumentPreviewModal template={template} onClose={closeModal} />,
         {
           size: '5xl',
-          className: 'max-w-[90vw]',
+          className: 'max-w-[1900px]',
         }
       );
     },

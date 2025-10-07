@@ -1004,7 +1004,8 @@
         "validation": {
           "nameRequired": "Name is required",
           "contentRequired": "Content is required",
-          "documentTypeRequired": "Document type is required"
+          "documentTypeRequired": "Document type is required",
+          "descriptionMaxLength": "Description must be at most 500 characters"
         },
         "multiStep": {
           "contentStepTitle": "Content",

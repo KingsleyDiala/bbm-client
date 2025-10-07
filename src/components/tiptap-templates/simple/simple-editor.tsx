@@ -3,6 +3,16 @@
 import * as React from 'react';
 import { EditorContent, EditorContext, useEditor } from '@tiptap/react';
 
+interface SimpleEditorProps {
+  label?: string;
+  error?: string;
+  content?: string | any; // Support both HTML string and JSON content
+  onChange?: (value: any) => void; // Change to accept JSON content
+  placeholder?: string;
+  className?: string;
+  minHeight?: string | number;
+}
+
 // --- Tiptap Core Extensions ---
 import { StarterKit } from '@tiptap/starter-kit';
 import { Image } from '@tiptap/extension-image';
@@ -26,6 +36,7 @@ import {
 // --- Tiptap Node ---
 import { ImageUploadNode } from '@/components/tiptap-node/image-upload-node/image-upload-node-extension';
 import { HorizontalRule } from '@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node-extension';
+import { PlaceholderNode } from '@/components/tiptap-node/placeholder-node/placeholder-node-extension';
 import '@/components/tiptap-node/blockquote-node/blockquote-node.scss';
 import '@/components/tiptap-node/code-block-node/code-block-node.scss';
 import '@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node.scss';
@@ -33,6 +44,7 @@ import '@/components/tiptap-node/list-node/list-node.scss';
 import '@/components/tiptap-node/image-node/image-node.scss';
 import '@/components/tiptap-node/heading-node/heading-node.scss';
 import '@/components/tiptap-node/paragraph-node/paragraph-node.scss';
+import '@/components/tiptap-node/placeholder-node/placeholder-node.scss';
 
 // --- Tiptap UI ---
 import { HeadingDropdownMenu } from '@/components/tiptap-ui/heading-dropdown-menu';
@@ -75,15 +87,49 @@ import { handleImageUpload, MAX_FILE_SIZE } from '@/lib/tiptap-utils';
 // --- Styles ---
 import '@/components/tiptap-templates/simple/simple-editor.scss';
 
-interface SimpleEditorProps {
-  label?: string;
-  error?: string;
-  content?: string;
-  onChange?: (content: string) => void;
-  placeholder?: string;
-  className?: string;
-  minHeight?: string | number;
-}
+// Utility function to convert {{variable}} patterns to placeholder marks
+const convertPlaceholderPatterns = (editor: any) => {
+  const { state, view } = editor;
+  const { tr, doc } = state;
+  let modified = false;
+
+  doc.descendants((node: any, pos: any) => {
+    if (node.isText && node.text) {
+      const text = node.text;
+      const placeholderRegex = /\{\{([^}]+)\}\}/g;
+      let match;
+      const replacements: Array<{ from: number; to: number; name: string }> =
+        [];
+
+      while ((match = placeholderRegex.exec(text)) !== null) {
+        const placeholderName = match[1];
+        const from = pos + match.index;
+        const to = pos + match.index + match[0].length;
+
+        replacements.push({
+          from,
+          to,
+          name: placeholderName,
+        });
+      }
+
+      // Apply replacements in reverse order to maintain positions
+      replacements.reverse().forEach(({ from, to, name }) => {
+        const placeholderMark = state.schema.marks.placeholder?.create({
+          name,
+        });
+        if (placeholderMark) {
+          tr.addMark(from, to, placeholderMark);
+          modified = true;
+        }
+      });
+    }
+  });
+
+  if (modified) {
+    view.dispatch(tr);
+  }
+};
 
 const MainToolbarContent = ({
   onHighlighterClick,
@@ -243,6 +289,7 @@ export function SimpleEditor({
       Superscript,
       Subscript,
       Selection,
+      PlaceholderNode,
       ImageUploadNode.configure({
         accept: 'image/*',
         maxSize: MAX_FILE_SIZE,
@@ -254,8 +301,14 @@ export function SimpleEditor({
     content: initialContent || '',
     onUpdate: ({ editor }) => {
       if (onChange) {
-        onChange(editor.getHTML());
+        // Serialize editor content to JSON for rich text and placeholder support
+        const jsonContent = editor.getJSON();
+        onChange(jsonContent);
       }
+    },
+    onCreate: ({ editor }) => {
+      // Convert existing {{variable}} patterns to placeholder marks
+      convertPlaceholderPatterns(editor);
     },
   });
 
@@ -269,6 +322,21 @@ export function SimpleEditor({
       setMobileView('main');
     }
   }, [isMobile, mobileView]);
+
+  // Convert placeholder patterns when content changes
+  React.useEffect(() => {
+    if (editor && initialContent) {
+      if (typeof initialContent === 'string') {
+        // If content is HTML string, set it and convert patterns
+        editor.commands.setContent(initialContent);
+        setTimeout(() => convertPlaceholderPatterns(editor), 100);
+      } else {
+        // If content is JSON, set it directly
+        editor.commands.setContent(initialContent);
+        setTimeout(() => convertPlaceholderPatterns(editor), 100);
+      }
+    }
+  }, [editor, initialContent]);
 
   return (
     <div className={className}>

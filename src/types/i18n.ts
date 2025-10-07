@@ -1076,6 +1076,7 @@ export type CommonKeys =
   | 'table.documentTemplates.form.validation.nameRequired'
   | 'table.documentTemplates.form.validation.contentRequired'
   | 'table.documentTemplates.form.validation.documentTypeRequired'
+  | 'table.documentTemplates.form.validation.descriptionMaxLength'
   | 'table.documentTemplates.form.multiStep.contentStepTitle'
   | 'table.documentTemplates.form.multiStep.metadataStepTitle'
   | 'table.documentTemplates.form.multiStep.contentStepDescription'
