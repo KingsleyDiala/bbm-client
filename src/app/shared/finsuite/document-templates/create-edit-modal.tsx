@@ -27,10 +27,7 @@ export default function CreateEditDocumentTemplateModal({
 }: CreateEditDocumentTemplateModalProps) {
   return (
     <>
-      <CreateDocumentTemplateHeader 
-        onClose={onClose} 
-        mode={mode}
-      />
+      <CreateDocumentTemplateHeader onClose={onClose} mode={mode} />
       <MultiStepDocumentTemplateForm
         onClose={onClose}
         onSubmit={onSubmit}

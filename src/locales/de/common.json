@@ -1014,7 +1014,8 @@
         "validation": {
           "nameRequired": "Name ist erforderlich",
           "contentRequired": "Inhalt ist erforderlich",
-          "documentTypeRequired": "Dokumenttyp ist erforderlich"
+          "documentTypeRequired": "Dokumenttyp ist erforderlich",
+          "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
         },
         "multiStep": {
           "contentStepTitle": "Inhalt",
@@ -1090,6 +1091,15 @@
             "MEDIUM": "Mittel",
             "HIGH": "Hoch",
             "URGENT": "Dringend"
+          },
+          "filters": {
+            "statusPlaceholder": "Status auswählen",
+            "documentTypePlaceholder": "Dokumenttyp auswählen",
+            "priorityPlaceholder": "Priorität auswählen",
+            "signaturePlaceholder": "Unterschriftsanforderung auswählen",
+            "branchPlaceholder": "Filiale auswählen",
+            "classPlaceholder": "Klasse auswählen",
+            "reset": "Zurücksetzen"
           }
         }
       }
@@ -1104,7 +1114,15 @@
       "kostenvoranschlag": "Kostenvoranschlag",
       "rechnung": "Rechnung",
       "bescheinigung": "Bescheinigung",
-      "sonstiges": "Sonstiges"
+      "sonstiges": "Sonstiges",
+      "CONTRACT": "Vertrag",
+      "INVOICE": "Rechnung",
+      "CERTIFICATE": "Zertifikat",
+      "AGREEMENT": "Vereinbarung",
+      "REPORT": "Bericht",
+      "LETTER": "Brief",
+      "FORM": "Formular",
+      "OTHER": "Sonstiges"
     }
   },
 

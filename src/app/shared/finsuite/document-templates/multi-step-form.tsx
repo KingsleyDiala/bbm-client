@@ -218,7 +218,7 @@ export default function MultiStepDocumentTemplateForm({
               priority: data.priority,
               branch_ids: data.branch_ids,
               applicable_classes: data.applicable_classes,
-              template_variables: {},
+              template_variables: data.template_variables,
               status,
             }
           : {
@@ -396,7 +396,7 @@ export default function MultiStepDocumentTemplateForm({
           }}
           className="space-y-0"
         >
-          <SimpleBar className="max-h-[60vh]">
+          <SimpleBar className="max-h-[70vh]">
             {currentStep === 'content' && (
               <ContentStep
                 control={control}

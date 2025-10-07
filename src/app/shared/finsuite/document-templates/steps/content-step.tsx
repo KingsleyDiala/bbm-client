@@ -106,7 +106,7 @@ export default function ContentStep({
               content={value}
               onChange={onChange}
               placeholder="Start writing your document template content..."
-              error={errors.template_content?.message}
+              error={errors.template_content?.message as string}
               className="w-full"
               minHeight={500}
             />
