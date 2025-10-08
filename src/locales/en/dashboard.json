@@ -108,6 +108,8 @@
       "newEntryDesc": "Create a new entry",
       "edit": "Edit",
       "editDesc": "Update student information",
+      "viewDocuments": "View Documents",
+      "viewDocumentsDesc": "View all documents for this student",
       "copyId": "Copy ID",
       "copyIdDesc": "Copy student ID",
       "archive": "Archive",

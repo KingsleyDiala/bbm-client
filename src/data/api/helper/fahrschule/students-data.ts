@@ -1,6 +1,7 @@
 import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
+import type { TStudentDocument } from '@/types/document-templates';
 
 const studentApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TStudent[]>> => {
@@ -33,6 +34,16 @@ const studentApiHelper = {
   ): Promise<AxiosResponse<TInstructor[]>> => {
     const response = await accountApi.get(
       `/fahrschule/students/${id}/instructors`,
+      params
+    );
+    return response;
+  },
+  getStudentDocuments: async (
+    id: string,
+    params?: Record<string, any>
+  ): Promise<AxiosResponse<TStudentDocument[]>> => {
+    const response = await accountApi.get(
+      `/fahrschule/students/${id}/documents`,
       params
     );
     return response;

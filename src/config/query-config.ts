@@ -28,6 +28,7 @@ export const QUERY_KEYS = {
   PRICE_LISTS: 'price_lists',
   DOCUMENT_TEMPLATES: 'document_templates',
   DOCUMENT_TEMPLATE_DEPENDENCIES: 'document_template_dependencies',
+  STUDENT_DOCUMENTS: 'student_documents',
   BENEFACTORS: 'benefactors',
   COURSES: 'courses',
   TEST_PLANS: 'test_plans',

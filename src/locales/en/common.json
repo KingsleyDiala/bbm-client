@@ -55,6 +55,23 @@
     "studentLoadFailure": "Failed to load student",
     "studentFetchError": "Error fetching student information"
   },
+  "studentDocuments": {
+    "title": "Student Documents",
+    "noDocumentsFound": "No documents found",
+    "failedToLoadDocuments": "Failed to load documents",
+    "viewDocument": "View document",
+    "downloadDocument": "Download document",
+    "generatedOn": "Generated on",
+    "expiresOn": "Expires on",
+    "status": {
+      "generated": "Generated",
+      "signed": "Signed",
+      "completed": "Completed",
+      "draft": "Draft",
+      "archived": "Archived",
+      "expired": "Expired"
+    }
+  },
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
@@ -458,7 +475,8 @@
       "bookOrRecordExam": "Book or record an exam appointment",
       "creditStudentAccount": "Credit student account with funds",
       "bookOrRecordDriving": "Book or record a driving appointment",
-      "addTheoryTopics": "Add topics for theory class"
+      "addTheoryTopics": "Add topics for theory class",
+      "viewStudentDocuments": "View all documents for this student"
     }
   },
 

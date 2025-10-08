@@ -9,7 +9,11 @@ import DriveView from '../../new-entries/drive';
 import ExamView from '../../new-entries/exams';
 import PaymentView from '../../new-entries/payment';
 import AddToTheoryClassView from '../../new-entries/theory-class';
-import { IoCalendarNumberOutline, IoCalendarOutline } from 'react-icons/io5';
+import {
+  IoCalendarNumberOutline,
+  IoCalendarOutline,
+  IoDocumentTextOutline,
+} from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -62,6 +66,27 @@ export default function NewRecord(props: RoleCardProps) {
         className: 'max-w-[1300px] dark:bg-gray-0',
       }
     );
+  };
+
+  const openDocuments = () => {
+    if (props.student) {
+      // Import dynamically to avoid circular dependencies
+      import('@/components/student-documents/student-documents-modal').then(
+        (module) => {
+          const StudentDocumentsModal = module.default;
+          openModal(
+            <StudentDocumentsModal
+              student={props.student!}
+              onClose={closeModal}
+            />,
+            {
+              size: '5xl',
+              className: 'max-w-[1200px]',
+            }
+          );
+        }
+      );
+    }
   };
 
   return (
@@ -117,6 +142,17 @@ export default function NewRecord(props: RoleCardProps) {
             description: t('forms.messages.addTheoryTopics'),
             startContent: <MdOutlinePlayLesson size={30} />,
           },
+          ...(props.student
+            ? [
+                {
+                  onClick: openDocuments,
+                  label: t('studentDocuments.title'),
+                  color: 'primary' as const,
+                  description: t('forms.messages.viewStudentDocuments'),
+                  startContent: <IoDocumentTextOutline size={30} />,
+                },
+              ]
+            : []),
         ]}
       />
     </>

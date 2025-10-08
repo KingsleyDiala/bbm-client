@@ -3,6 +3,7 @@ import studentApiHelper, {
 } from '../helper/fahrschule/students-data';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
+import type { TStudentDocument } from '@/types/document-templates';
 
 // functions fetches specific data from the server
 const getAll = (): Promise<AxiosResponse<TStudent[]>> => {
@@ -35,6 +36,13 @@ const getInstructors = (
   return studentApiHelper.getStudentInstructors(id, params);
 };
 
+const getDocuments = (
+  studentId: string,
+  params?: Record<string, any>
+): Promise<AxiosResponse<TStudentDocument[]>> => {
+  return studentApiHelper.getStudentDocuments(studentId, params);
+};
+
 // Object of functions to communicate with the server
 const studentApi = {
   getAll,
@@ -43,6 +51,7 @@ const studentApi = {
   update,
   deleteStudent,
   getInstructors,
+  getDocuments,
 };
 
 export default studentApi;

@@ -55,6 +55,23 @@
     "studentLoadFailure": "Fehler beim Laden des Schülers",
     "studentFetchError": "Fehler beim Abrufen der Schülerinformationen"
   },
+  "studentDocuments": {
+    "title": "Schülerdokumente",
+    "noDocumentsFound": "Keine Dokumente gefunden",
+    "failedToLoadDocuments": "Fehler beim Laden der Dokumente",
+    "viewDocument": "Dokument anzeigen",
+    "downloadDocument": "Dokument herunterladen",
+    "generatedOn": "Erstellt am",
+    "expiresOn": "Läuft ab am",
+    "status": {
+      "generated": "Erstellt",
+      "signed": "Unterschrieben",
+      "completed": "Abgeschlossen",
+      "draft": "Entwurf",
+      "archived": "Archiviert",
+      "expired": "Abgelaufen"
+    }
+  },
   "back": "Zurück",
   "next": "Weiter",
   "previous": "Vorherige",
@@ -469,7 +486,8 @@
       "bookOrRecordExam": "Einen Prüfungstermin buchen oder protokollieren",
       "creditStudentAccount": "Schüler Konto mit Gutschrift aufladen",
       "bookOrRecordDriving": "Fahrtermin buchen oder protokollieren",
-      "addTheoryTopics": "Themen für den Theorieunterricht eintragen"
+      "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
+      "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen"
     }
   },
 
