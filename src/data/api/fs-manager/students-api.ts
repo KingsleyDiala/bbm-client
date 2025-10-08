@@ -43,6 +43,20 @@ const getDocuments = (
   return studentApiHelper.getStudentDocuments(studentId, params);
 };
 
+const generateDocument = (
+  studentId: string,
+  documentType: string
+): Promise<AxiosResponse<any>> => {
+  return studentApiHelper.generateDocument(studentId, documentType);
+};
+
+const autoGenerateAllDocuments = (
+  studentId: string,
+  documentTypes?: string[]
+): Promise<AxiosResponse<any>> => {
+  return studentApiHelper.autoGenerateAllDocuments(studentId, documentTypes);
+};
+
 // Object of functions to communicate with the server
 const studentApi = {
   getAll,
@@ -52,6 +66,8 @@ const studentApi = {
   deleteStudent,
   getInstructors,
   getDocuments,
+  generateDocument,
+  autoGenerateAllDocuments,
 };
 
 export default studentApi;

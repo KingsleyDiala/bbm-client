@@ -15,6 +15,7 @@ import ModalButton from '../modal-button';
 import CreateUpdateBranchForm from './modal/branches/create-update-branch';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
+import { useTranslations } from 'next-intl';
 
 const CreateUpdateBranchModal = dynamic(
   () => import('./modal/branches/create-update-branch')
@@ -30,6 +31,7 @@ export default function BranchesView() {
   const store = useBranchStore();
   const params = useParams();
   const pathname = usePathname();
+  const formsT = useTranslations('forms');
 
   // Fetch branches
   const branches = useQuery(QUERY_KEYS.BRANCHES, branchApi.getAll, {
@@ -37,7 +39,7 @@ export default function BranchesView() {
       store.setBranches(data.data);
     },
     onError: () => {
-      toast.error('Fehler beim Laden von Filialen!');
+      toast.error(formsT('branch.errors.loadingBranches'));
     },
   });
 
@@ -81,14 +83,14 @@ export default function BranchesView() {
     <div className="@container">
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Niederlassungen"
-        description="Geschäftsstellen verwalten"
+        title={formsT('branchesView.title')}
+        description={formsT('branchesView.description')}
         titleClassName="text-xl font-semibold"
       >
         <div className="col-span-2 flex justify-end gap-4">
           <ModalButton
-            title="Filiale anlegen"
-            label="Filiale anlegen"
+            title={formsT('branchesView.createButton')}
+            label={formsT('branchesView.createButton')}
             modalClassName="dark:bg-gray-30 max-w-[700px]"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"

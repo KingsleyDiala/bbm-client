@@ -8,11 +8,16 @@ const studentApiHelper = {
     const response = await accountApi.get('/fahrschule/students', params);
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<TStudent>> => {
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<TStudent>> => {
     const response = await accountApi.get(`/fahrschule/students/${id}`, params);
     return response;
   },
-  create: async (data: StudentCreateInput): Promise<AxiosResponse<TStudent>> => {
+  create: async (
+    data: StudentCreateInput
+  ): Promise<AxiosResponse<TStudent>> => {
     const response = await accountApi.post('/fahrschule/students', data);
     return response;
   },
@@ -45,6 +50,32 @@ const studentApiHelper = {
     const response = await accountApi.get(
       `/fahrschule/students/${id}/documents`,
       params
+    );
+    return response;
+  },
+  generateDocument: async (
+    studentId: string,
+    documentType: string
+  ): Promise<AxiosResponse<any>> => {
+    const response = await accountApi.post(
+      `/documents/generate/${documentType}/${studentId}`,
+      {
+        document_types: [documentType],
+      }
+    );
+    return response;
+  },
+  autoGenerateAllDocuments: async (
+    studentId: string,
+    documentTypes?: string[]
+  ): Promise<AxiosResponse<any>> => {
+    const payload =
+      documentTypes && documentTypes.length > 0
+        ? { document_types: documentTypes }
+        : {};
+    const response = await accountApi.post(
+      `/documents/auto-generate/${studentId}`,
+      payload
     );
     return response;
   },

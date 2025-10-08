@@ -8,7 +8,7 @@ import { Form } from '@/components/ui/form';
 import useCountriesStore from 'store/countries-store';
 import {
   addBrachInput,
-  addBranchSchema,
+  createAddBranchSchema,
 } from '@/utils/validators/branch-schema';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { useMutation, useQuery } from 'react-query';
@@ -23,6 +23,7 @@ import { externalAPI } from '@/utils/api';
 import React from 'react';
 import AutocompleteInput from '@/components/ui/autocomplete';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 interface ICreateUpdateBranchForm {
   branch?: TBranch;
@@ -32,13 +33,19 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   const store = useBranchStore();
   const router = useRouter();
   const countryStore = useCountriesStore();
+  const formsT = useTranslations('forms');
+
+  // Create schema with proper translation function
+  const addBranchSchema = createAddBranchSchema((key: string, params?: any) =>
+    formsT(key as any, params)
+  );
 
   useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
     onSuccess: (data) => countryStore.setCountries(data.data as any),
     onError: () => {
       toast.error(
         <Text as="b" className="font-semibold">
-          Fehler beim Abrufen von Ländern
+          {formsT('branch.errors.fetchingCountries')}
         </Text>
       );
     },
@@ -63,7 +70,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
           : router.push(routes.fsManager.stammdaten.branches.index);
         toast.success(
           <Text as="b" className="font-semibold">
-            Filiale erfolgreich erstellt!
+            {formsT('branch.success.created')}
           </Text>
         );
       } else {
@@ -79,14 +86,14 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
           : router.push(routes.fsManager.stammdaten.branches.index);
         toast.success(
           <Text as="b" className="font-semibold">
-            Filiale erfolgreich aktualisiert!
+            {formsT('branch.success.updated')}
           </Text>
         );
       }
     } catch (error: any) {
       toast.error(
         <Text as="b" className="font-semibold">
-          Fehler beim Aktualisieren der Filiale! Erneut versuchen
+          {formsT('branch.errors.updateFailed')}
         </Text>
       );
     }
@@ -98,13 +105,15 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
     postcode: props.branch?.postcode || '',
     city: props.branch?.city || '',
     country: props.branch?.country || 'Deutschland',
+    phone: props.branch?.phone || '',
+    email: props.branch?.email || '',
     is_active: props.branch?.is_active || false,
   };
 
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        {props.branch ? 'Filiale bearbeiten' : 'Neue Filiale hinzufügen'}
+        {props.branch ? formsT('branch.title.edit') : formsT('branch.title.create')}
       </Title>
       <Form<addBrachInput>
         validationSchema={addBranchSchema}
@@ -136,7 +145,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                       : router.push(routes.fsManager.stammdaten.branches.index)
                   }
                 >
-                  Abbrechen
+                  {formsT('branch.buttons.cancel')}
                 </Button>
                 <Button
                   type="submit"
@@ -156,7 +165,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                     } dark:text-gray-1000`
                   )}
                 >
-                  Filiale anlegen
+                  {props.branch ? formsT('branch.buttons.save') : formsT('branch.buttons.create')}
                 </Button>
               </div>
             </>
@@ -169,9 +178,10 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
 
 export function BranchForm({ register, control, errors }: any) {
   const store = useCountriesStore();
+  const formsT = useTranslations('forms');
 
   const countryOption = React.useMemo(() => {
-    return store.countries.length
+    return store.countries && store.countries.length
       ? store.countries.map((country) => ({
           value: country.translations.deu.common,
           name: country.translations.deu.common,
@@ -185,18 +195,40 @@ export function BranchForm({ register, control, errors }: any) {
       <Input
         autoComplete="off"
         type="text"
-        label="Name"
+        label={formsT('branch.labels.name')}
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Name der Niederlassung"
+        placeholder={formsT('branch.placeholders.name')}
         {...register('name')}
         error={errors?.name?.message}
       />
+      <div className="flex flex-col gap-4 xs:flex-row xs:items-center">
+        <Input
+          autoComplete="off"
+          type="tel"
+          label={formsT('branch.labels.phone')}
+          placeholder={formsT('branch.placeholders.phone')}
+          labelClassName="text-sm font-medium text-gray-900"
+          {...register('phone')}
+          error={errors?.phone?.message}
+          className="flex-grow"
+        />
+        <Input
+          autoComplete="off"
+          type="email"
+          label={formsT('branch.labels.email')}
+          placeholder={formsT('branch.placeholders.email')}
+          labelClassName="text-sm font-medium text-gray-900"
+          {...register('email')}
+          error={errors?.email?.message}
+          className="flex-grow"
+        />
+      </div>
       <Input
         autoComplete="off"
         type="text"
-        label="Straße, Nr."
+        label={formsT('branch.labels.street')}
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Adresse der Niederlassung"
+        placeholder={formsT('branch.placeholders.address')}
         {...register('address')}
         error={errors?.address?.message}
       />
@@ -206,8 +238,8 @@ export function BranchForm({ register, control, errors }: any) {
           type="number"
           maxLength={5}
           max={5}
-          label="Postleitzahl"
-          placeholder="Postleitzahl eingeben"
+          label={formsT('branch.labels.postalCode')}
+          placeholder={formsT('branch.placeholders.postalCode')}
           labelClassName="text-sm font-medium text-gray-900"
           {...register('postcode')}
           error={errors?.postcode?.message}
@@ -216,8 +248,8 @@ export function BranchForm({ register, control, errors }: any) {
         <Input
           autoComplete="off"
           type="text"
-          label="Stadt"
-          placeholder="Stadt eingeben"
+          label={formsT('branch.labels.city')}
+          placeholder={formsT('branch.placeholders.city')}
           labelClassName="text-sm font-medium text-gray-900"
           {...register('city')}
           error={errors?.city?.message}
@@ -230,8 +262,8 @@ export function BranchForm({ register, control, errors }: any) {
         render={({ field: { onChange, value, onBlur } }) => (
           <AutocompleteInput
             name="country"
-            label="Land"
-            placeholder="Land auswählen"
+            label={formsT('branch.labels.country')}
+            placeholder={formsT('branch.placeholders.country')}
             options={countryOption}
             onInputChange={onChange}
             defaultInputValue={value}
@@ -255,7 +287,7 @@ export function BranchForm({ register, control, errors }: any) {
             defaultSelected={value}
             onBlur={onBlur}
           >
-            Aktiv
+            {formsT('branch.labels.active')}
           </SwitchComponent>
         )}
       />

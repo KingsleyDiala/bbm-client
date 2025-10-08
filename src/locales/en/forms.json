@@ -6,6 +6,7 @@
   "address": "Address",
   "submit": "Submit",
   "reset": "Reset",
+  "add": "Add",
   "required": "Required",
   "optional": "Optional",
   "dateOfBirth": "Date of Birth",
@@ -145,6 +146,72 @@
     "minute_other": "{{count}} minutes",
     "second_one": "{{count}} second",
     "second_other": "{{count}} seconds"
+  },
+  "branch": {
+    "title": {
+      "create": "Add New Branch",
+      "edit": "Edit Branch"
+    },
+    "labels": {
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "street": "Street, No.",
+      "postalCode": "Postal Code",
+      "city": "City",
+      "country": "Country",
+      "active": "Active"
+    },
+    "placeholders": {
+      "name": "Branch name",
+      "phone": "Enter phone number",
+      "email": "Enter email address",
+      "address": "Branch address",
+      "postalCode": "Enter postal code",
+      "city": "Enter city",
+      "country": "Select country"
+    },
+    "buttons": {
+      "cancel": "Cancel",
+      "create": "Create Branch",
+      "save": "Save Changes"
+    },
+    "success": {
+      "created": "Branch successfully created!",
+      "updated": "Branch successfully updated!"
+    },
+    "errors": {
+      "fetchingCountries": "Error fetching countries",
+      "updateFailed": "Error updating branch! Try again",
+      "loadingBranches": "Error loading branches!"
+    }
+  },
+  "branchesView": {
+    "title": "Branches",
+    "description": "Manage business locations",
+    "createButton": "Create Branch"
+  },
+  "studentDocuments": {
+    "title": "Student Documents",
+    "generating": "Generating...",
+    "autoGenerateAll": "Auto-generate All",
+    "autoGenerateAllDescription": "Generate all missing document types automatically",
+    "generatingDocument": "Generating {documentType}...",
+    "noFileForViewing": "No file available for viewing",
+    "noFileForDownload": "No file available for download",
+    "failedToOpenDocument": "Failed to open document",
+    "failedToDownloadDocument": "Failed to download document",
+    "documentDownloadedSuccessfully": "Document {documentName} downloaded successfully",
+    "failedToLoadDocuments": "Failed to load documents",
+    "generatedOn": "Generated on",
+    "expiresOn": "Expires on"
+  },
+  "documentViewer": {
+    "fileType": "File type:",
+    "download": "Download",
+    "downloadFile": "Download File",
+    "previewNotAvailable": "Preview not available",
+    "previewNotAvailableDescription": "This file type cannot be previewed. Click download to view the file."
   },
   "timeFormat": {
     "suffix": "o'clock"

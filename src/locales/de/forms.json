@@ -6,6 +6,7 @@
   "address": "Adresse",
   "submit": "Absenden",
   "reset": "Zurücksetzen",
+  "add": "Hinzufügen",
   "required": "Erforderlich",
   "optional": "Optional",
   "dateOfBirth": "Geburtsdatum",
@@ -145,6 +146,73 @@
     "minute_other": "{{count}} Minuten",
     "second_one": "{{count}} Sekunde",
     "second_other": "{{count}} Sekunden"
+  },
+  "branch": {
+    "title": {
+      "create": "Neue Filiale hinzufügen",
+      "edit": "Filiale bearbeiten"
+    },
+    "labels": {
+      "name": "Name",
+      "phone": "Telefon",
+      "email": "E-Mail",
+      "street": "Straße, Nr.",
+      "postalCode": "Postleitzahl",
+      "city": "Stadt",
+      "country": "Land",
+      "active": "Aktiv"
+    },
+    "placeholders": {
+      "name": "Name der Niederlassung",
+      "phone": "Telefonnummer eingeben",
+      "email": "E-Mail-Adresse eingeben",
+      "address": "Adresse der Niederlassung",
+      "postalCode": "Postleitzahl eingeben",
+      "city": "Stadt eingeben",
+      "country": "Land auswählen"
+    },
+    "buttons": {
+      "add": "Hinzufügen",
+      "cancel": "Abbrechen",
+      "create": "Filiale anlegen",
+      "save": "Änderungen speichern"
+    },
+    "success": {
+      "created": "Filiale erfolgreich erstellt!",
+      "updated": "Filiale erfolgreich aktualisiert!"
+    },
+    "errors": {
+      "fetchingCountries": "Fehler beim Abrufen von Ländern",
+      "updateFailed": "Fehler beim Aktualisieren der Filiale! Erneut versuchen",
+      "loadingBranches": "Fehler beim Laden von Filialen!"
+    }
+  },
+  "branchesView": {
+    "title": "Niederlassungen",
+    "description": "Geschäftsstellen verwalten",
+    "createButton": "Filiale anlegen"
+  },
+  "studentDocuments": {
+    "title": "Schülerdokumente",
+    "generating": "Wird generiert...",
+    "autoGenerateAll": "Alle automatisch generieren",
+    "autoGenerateAllDescription": "Alle fehlenden Dokumenttypen automatisch generieren",
+    "generatingDocument": "{documentType} wird generiert...",
+    "noFileForViewing": "Keine Datei zum Anzeigen verfügbar",
+    "noFileForDownload": "Keine Datei zum Herunterladen verfügbar",
+    "failedToOpenDocument": "Dokument konnte nicht geöffnet werden",
+    "failedToDownloadDocument": "Dokument konnte nicht heruntergeladen werden",
+    "documentDownloadedSuccessfully": "Dokument {documentName} erfolgreich heruntergeladen",
+    "failedToLoadDocuments": "Dokumente konnten nicht geladen werden",
+    "generatedOn": "Erstellt am",
+    "expiresOn": "Läuft ab am"
+  },
+  "documentViewer": {
+    "fileType": "Dateityp:",
+    "download": "Herunterladen",
+    "downloadFile": "Datei herunterladen",
+    "previewNotAvailable": "Vorschau nicht verfügbar",
+    "previewNotAvailableDescription": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Klicken Sie auf Herunterladen, um die Datei anzuzeigen."
   },
   "timeFormat": {
     "suffix": "Uhr"

@@ -54,6 +54,7 @@ interface IButtonGroupComponent {
       | undefined;
   }[];
   disableDropdown?: boolean;
+  size?: 'sm' | 'md' | 'lg' | undefined;
 }
 export default function ButtonGroupComponent(props: IButtonGroupComponent) {
   return (
@@ -62,6 +63,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
       radius="none"
       className="overflow-hidden rounded-md"
       variant="solid"
+      size={props.size}
     >
       <Button
         disableAnimation
@@ -96,15 +98,20 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
               </Button>
             </DropdownTrigger>
             <DropdownMenu
-              disallowEmptySelection
               aria-label={props.mainButton.label}
               className={cn('max-w-[300px]', props.menuClassName)}
-              selectionMode="single"
+              onAction={(key) => {
+                const button = props.dropdownButtons?.find(
+                  (btn) => btn.label === key
+                );
+                if (button?.onClick) {
+                  button.onClick();
+                }
+              }}
             >
               {props.dropdownButtons.map((button) => {
                 return (
                   <DropdownItem
-                    onPress={button.onClick}
                     key={button.label}
                     description={button.description}
                     className="rounded-md py-2"

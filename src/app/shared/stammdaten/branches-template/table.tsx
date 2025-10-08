@@ -14,9 +14,9 @@ import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import { useCustomModal } from '../../modal-views/use-custom-modal';
 import CreateUpdateBranchForm from '../modal/branches/create-update-branch';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 
 const TuvTable = ({
   className,
@@ -35,7 +35,7 @@ const TuvTable = ({
     },
   });
 
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
 
   // Use to make api post request to delete branch
@@ -85,10 +85,12 @@ const TuvTable = ({
 
   const onEditItem = React.useCallback(
     (branch: TBranch) => {
-      openModal({
-        view: <CreateUpdateBranchForm branch={branch} onClose={closeModal} />,
-        className: 'max-w-[700px]',
-      });
+      openModal(
+        <CreateUpdateBranchForm branch={branch} onClose={closeModal} />,
+        {
+          className: 'max-w-[700px]',
+        }
+      );
     },
     [store.branches]
   );

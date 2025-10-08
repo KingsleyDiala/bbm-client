@@ -70,6 +70,19 @@
       "draft": "Draft",
       "archived": "Archived",
       "expired": "Expired"
+    },
+    "success": {
+      "documentGenerated": "Document {{documentType}} generated successfully",
+      "allDocumentsGenerated": "{{count}} documents generated successfully"
+    },
+    "errors": {
+      "missingTemplateId": "Cannot generate document: template not found",
+      "generalGenerationError": "Failed to generate document",
+      "documentGenerationFailed": "Failed to generate {{documentType}}: {{error}}",
+      "autoGenerationFailed": "Failed to auto-generate documents: {{error}}"
+    },
+    "info": {
+      "noMissingDocuments": "All document types are already generated"
     }
   },
   "next": "Next",
