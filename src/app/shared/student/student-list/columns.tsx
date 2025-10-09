@@ -15,7 +15,7 @@ import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
-import { IoArchiveOutline } from 'react-icons/io5';
+import { IoArchiveOutline, IoDocumentTextOutline } from 'react-icons/io5';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { PiCopySimpleLight } from 'react-icons/pi';
@@ -144,6 +144,7 @@ type Columns = {
   onViewStudent: (student: TStudent) => void;
   onUpdateStudent: (student: TStudent) => void;
   onNewEntry: (student: TStudent) => void;
+  onViewDocuments?: (student: TStudent) => void;
   t: DashboardTranslationFn; // Translation function with proper typing
 };
 
@@ -435,6 +436,19 @@ export const getColumns = ({
                   onClick: () => props.onUpdateStudent(row),
                   color: 'primary',
                 },
+                ...(props.onViewDocuments
+                  ? [
+                      {
+                        title: t('table.actions.viewDocuments'),
+                        description: t('table.actions.viewDocumentsDesc'),
+                        startContent: (
+                          <IoDocumentTextOutline className={cn(iconClasses)} />
+                        ),
+                        onClick: () => props.onViewDocuments!(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
                 {
                   title: t('table.actions.copyId'),
                   description: t('table.actions.copyIdDesc'),

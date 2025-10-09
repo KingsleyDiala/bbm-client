@@ -48,6 +48,8 @@ export type TBranch = {
   city: string;
   postcode: string;
   country: string;
+  phone?: string;
+  email?: string;
   is_active: boolean;
   created_at: Date;
   archive_at?: Date | null;

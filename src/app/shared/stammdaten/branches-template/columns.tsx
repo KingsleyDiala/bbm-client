@@ -173,6 +173,40 @@ export const getColumns = ({
   },
   {
     title: (
+      <HeaderCell title={<span className="whitespace-nowrap">Telefon</span>} />
+    ),
+    dataIndex: 'phone',
+    key: 'id',
+    width: 180,
+    render: (phone: string, row: TBranch) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          !row.is_active && 'opacity-40'
+        }`}
+      >
+        {phone || '-'}
+      </span>
+    ),
+  },
+  {
+    title: (
+      <HeaderCell title={<span className="whitespace-nowrap">E-Mail</span>} />
+    ),
+    dataIndex: 'email',
+    key: 'id',
+    width: 250,
+    render: (email: string, row: TBranch) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          !row.is_active && 'opacity-40'
+        }`}
+      >
+        {email || '-'}
+      </span>
+    ),
+  },
+  {
+    title: (
       <HeaderCell
         className="ps-3"
         title={<span className="whitespace-nowrap"></span>}
@@ -182,7 +216,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 120,
-    render: (_: string, row: any) => (
+    render: (_: string, row: TBranch) => (
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
@@ -192,7 +226,7 @@ export const getColumns = ({
           className="hover:!border-primary hover:text-primary"
         >
           <ActionIcon
-            onClick={() => onEditItem(row.id)}
+            onClick={() => onEditItem(row)}
             size="sm"
             variant="outline"
           >
