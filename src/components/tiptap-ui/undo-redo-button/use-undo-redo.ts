@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { type Editor } from "@tiptap/react"
 
@@ -36,10 +34,6 @@ export interface UseUndoRedoConfig {
    * Callback function called after a successful action execution.
    */
   onExecuted?: () => void
-  /**
-   * Translation function for internationalization.
-   */
-  t?: any
 }
 
 export const UNDO_REDO_SHORTCUT_KEYS: Record<UndoRedoAction, string> = {
@@ -47,12 +41,9 @@ export const UNDO_REDO_SHORTCUT_KEYS: Record<UndoRedoAction, string> = {
   redo: "mod+shift+z",
 }
 
-export function getHistoryActionLabel(action: UndoRedoAction, t?: any): string {
-  if (t) {
-    return t(`editor.history.${action}`)
-  }
-  // Fallback to English
-  return action === 'undo' ? 'Undo' : 'Redo'
+export const historyActionLabels: Record<UndoRedoAction, string> = {
+  undo: "Undo",
+  redo: "Redo",
 }
 
 export const historyIcons = {
@@ -148,7 +139,6 @@ export function useUndoRedo(config: UseUndoRedoConfig) {
     action,
     hideWhenUnavailable = false,
     onExecuted,
-    t,
   } = config
 
   const { editor } = useTiptapEditor(providedEditor)
@@ -185,7 +175,7 @@ export function useUndoRedo(config: UseUndoRedoConfig) {
     isVisible,
     handleAction,
     canExecute,
-    label: getHistoryActionLabel(action, t),
+    label: historyActionLabels[action],
     shortcutKeys: UNDO_REDO_SHORTCUT_KEYS[action],
     Icon: historyIcons[action],
   }

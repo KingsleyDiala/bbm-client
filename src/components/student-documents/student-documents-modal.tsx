@@ -14,6 +14,7 @@ import DocumentViewerModal from '@/components/ui/document-viewer-modal';
 import ModalHeader from './modal-header';
 import DocumentList from './document-list';
 import { useTranslations } from 'next-intl';
+import Spinner from '@/components/ui/spinner';
 
 interface StudentDocumentsModalProps {
   student: TStudent;
@@ -244,8 +245,30 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     }
   };
 
+  // Determine if any generation is in progress
+  const isGenerating = isAutoGenerating || generatingDocuments.size > 0;
+
   return (
-    <>
+    <div className="relative">
+      {/* Overlay spinner when generating */}
+      {isGenerating && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-50/80 backdrop-blur-sm">
+          <div className="flex flex-col items-center space-y-4">
+            <Spinner color="primary" size="lg" />
+            <div className="text-center">
+              <h3 className="font-semibold text-gray-900">
+                {t('studentDocuments.generating')}
+              </h3>
+              <p className="text-sm text-gray-600">
+                {isAutoGenerating
+                  ? t('studentDocuments.autoGenerateAllInProgress')
+                  : t('studentDocuments.generationInProgress')}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <ModalHeader
         student={student}
         missingDocumentTypes={missingDocumentTypes}
@@ -266,7 +289,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
           onDownloadDocument={handleDownloadDocument}
         />
       </div>
-    </>
+    </div>
   );
 };
 

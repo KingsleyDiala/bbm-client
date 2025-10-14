@@ -4,9 +4,6 @@ import * as React from "react"
 import { type Editor } from "@tiptap/react"
 import { NodeSelection, TextSelection } from "@tiptap/pm/state"
 
-// --- Types ---
-import type { CommonTranslationFn } from "@/types/i18n"
-
 // --- Hooks ---
 import { useTiptapEditor } from "@/hooks/use-tiptap-editor"
 
@@ -49,10 +46,6 @@ export interface UseHeadingConfig {
    * Callback function called after a successful heading toggle.
    */
   onToggled?: () => void
-  /**
-   * Translation function for internationalization.
-   */
-  t?: CommonTranslationFn
 }
 
 export const headingIcons = {
@@ -275,7 +268,6 @@ export function useHeading(config: UseHeadingConfig) {
     level,
     hideWhenUnavailable = false,
     onToggled,
-    t,
   } = config
 
   const { editor } = useTiptapEditor(providedEditor)
@@ -314,7 +306,7 @@ export function useHeading(config: UseHeadingConfig) {
     isActive,
     handleToggle,
     canToggle: canToggleState,
-    label: t ? t(`editor.nodes.heading.h${level}` as any) : `Heading ${level}`,
+    label: `Heading ${level}`,
     shortcutKeys: HEADING_SHORTCUT_KEYS[level],
     Icon: headingIcons[level],
   }

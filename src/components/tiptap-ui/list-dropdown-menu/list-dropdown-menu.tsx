@@ -1,10 +1,5 @@
-"use client"
-
 import * as React from "react"
 import { type Editor } from "@tiptap/react"
-
-// --- Types ---
-import type { CommonTranslationFn } from "@/types/i18n"
 
 // --- Hooks ---
 import { useTiptapEditor } from "@/hooks/use-tiptap-editor"
@@ -51,10 +46,6 @@ export interface ListDropdownMenuProps extends Omit<ButtonProps, "type"> {
    * @default false
    */
   portal?: boolean
-  /**
-   * Translation function for internationalization.
-   */
-  t?: CommonTranslationFn
 }
 
 export function ListDropdownMenu({
@@ -63,18 +54,16 @@ export function ListDropdownMenu({
   hideWhenUnavailable = false,
   onOpenChange,
   portal = false,
-  t,
   ...props
 }: ListDropdownMenuProps) {
   const { editor } = useTiptapEditor(providedEditor)
   const [isOpen, setIsOpen] = React.useState(false)
 
-  const { filteredLists, canToggle, isActive, isVisible, Icon, label } =
+  const { filteredLists, canToggle, isActive, isVisible, Icon } =
     useListDropdownMenu({
       editor,
       types,
       hideWhenUnavailable,
-      t,
     })
 
   const handleOnOpenChange = React.useCallback(
@@ -100,8 +89,8 @@ export function ListDropdownMenu({
           tabIndex={-1}
           disabled={!canToggle}
           data-disabled={!canToggle}
-          aria-label={label}
-          tooltip={label}
+          aria-label="List options"
+          tooltip="List"
           {...props}
         >
           <Icon className="tiptap-button-icon" />
@@ -120,7 +109,6 @@ export function ListDropdownMenu({
                     type={option.type}
                     text={option.label}
                     showTooltip={false}
-                    t={t}
                   />
                 </DropdownMenuItem>
               ))}

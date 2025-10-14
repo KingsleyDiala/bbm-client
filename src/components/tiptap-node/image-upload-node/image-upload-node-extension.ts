@@ -47,6 +47,7 @@ export interface ImageUploadNodeOptions {
    * @default {}
    * @example { class: 'foo' }
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   HTMLAttributes: Record<string, any>
 }
 
@@ -68,6 +69,8 @@ export const ImageUploadNode = Node.create<ImageUploadNodeOptions>({
   group: "block",
 
   draggable: true,
+
+  selectable: true,
 
   atom: true,
 

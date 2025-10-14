@@ -100,17 +100,20 @@ export default function ContentStep({
         <Controller
           name="template_content"
           control={control}
-          render={({ field: { onChange, value } }) => (
-            <SimpleEditor
-              label={t('table.documentTemplates.form.templateContentLabel')}
-              content={value}
-              onChange={onChange}
-              placeholder="Start writing your document template content..."
-              error={errors.template_content?.message as string}
-              className="w-full"
-              minHeight={500}
-            />
-          )}
+          render={({ field: { value, onChange } }) => {
+            return (
+              <SimpleEditor
+                label={t('table.documentTemplates.form.templateContentLabel')}
+                content={value}
+                onChange={onChange}
+                placeholder="Start writing your document template content..."
+                error={errors.template_content?.message as string}
+                className="w-full"
+                minHeight={500}
+                contentWidth="a4"
+              />
+            );
+          }}
         />
       </div>
     </div>

@@ -205,7 +205,9 @@
     "documentDownloadedSuccessfully": "Dokument {documentName} erfolgreich heruntergeladen",
     "failedToLoadDocuments": "Dokumente konnten nicht geladen werden",
     "generatedOn": "Erstellt am",
-    "expiresOn": "Läuft ab am"
+    "expiresOn": "Läuft ab am",
+    "generationInProgress": "Bitte warten Sie, während das Dokument generiert wird...",
+    "autoGenerateAllInProgress": "Bitte warten Sie, während alle Dokumente generiert werden..."
   },
   "documentViewer": {
     "fileType": "Dateityp:",

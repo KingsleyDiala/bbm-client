@@ -204,7 +204,9 @@
     "documentDownloadedSuccessfully": "Document {documentName} downloaded successfully",
     "failedToLoadDocuments": "Failed to load documents",
     "generatedOn": "Generated on",
-    "expiresOn": "Expires on"
+    "expiresOn": "Expires on",
+    "generationInProgress": "Please wait while the document is being generated...",
+    "autoGenerateAllInProgress": "Please wait while all documents are being generated..."
   },
   "documentViewer": {
     "fileType": "File type:",
