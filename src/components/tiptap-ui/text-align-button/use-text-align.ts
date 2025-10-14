@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import type { ChainedCommands } from "@tiptap/react"
 import { type Editor } from "@tiptap/react"
@@ -42,10 +40,6 @@ export interface UseTextAlignConfig {
    * Callback function called after a successful alignment change.
    */
   onAligned?: () => void
-  /**
-   * Translation function for internationalization.
-   */
-  t?: any
 }
 
 export const TEXT_ALIGN_SHORTCUT_KEYS: Record<TextAlign, string> = {
@@ -62,18 +56,11 @@ export const textAlignIcons = {
   justify: AlignJustifyIcon,
 }
 
-export function getTextAlignLabel(align: TextAlign, t?: any): string {
-  if (t) {
-    return t(`editor.alignment.${align}`)
-  }
-  // Fallback to English
-  const labels: Record<TextAlign, string> = {
-    left: "Align left",
-    center: "Align center",
-    right: "Align right",
-    justify: "Align justify",
-  }
-  return labels[align]
+export const textAlignLabels: Record<TextAlign, string> = {
+  left: "Align left",
+  center: "Align center",
+  right: "Align right",
+  justify: "Align justify",
 }
 
 /**
@@ -190,7 +177,6 @@ export function useTextAlign(config: UseTextAlignConfig) {
     align,
     hideWhenUnavailable = false,
     onAligned,
-    t,
   } = config
 
   const { editor } = useTiptapEditor(providedEditor)
@@ -229,7 +215,7 @@ export function useTextAlign(config: UseTextAlignConfig) {
     isActive,
     handleTextAlign,
     canAlign,
-    label: getTextAlignLabel(align, t),
+    label: textAlignLabels[align],
     shortcutKeys: TEXT_ALIGN_SHORTCUT_KEYS[align],
     Icon: textAlignIcons[align],
   }

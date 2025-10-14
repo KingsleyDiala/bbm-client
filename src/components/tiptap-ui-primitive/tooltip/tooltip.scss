@@ -1,10 +1,10 @@
 .tiptap-tooltip {
-  --tt-tooltip-bg: var(--tt-gray-light-900);
+  --tt-tooltip-bg: var(--tt-black);
   --tt-tooltip-text: var(--tt-white);
   --tt-kbd: var(--tt-gray-dark-a-400);
 
   .dark & {
-    --tt-tooltip-bg: var(--tt-gray-dark-800);
+    --tt-tooltip-bg: var(--tt-black);
     --tt-tooltip-text: var(--tt-white);
     --tt-kbd: var(--tt-gray-light-a-400);
   }

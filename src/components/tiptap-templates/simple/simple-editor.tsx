@@ -2,16 +2,7 @@
 
 import * as React from 'react';
 import { EditorContent, EditorContext, useEditor } from '@tiptap/react';
-
-interface SimpleEditorProps {
-  label?: string;
-  error?: string;
-  content?: string | any; // Support both HTML string and JSON content
-  onChange?: (value: any) => void; // Change to accept JSON content
-  placeholder?: string;
-  className?: string;
-  minHeight?: string | number;
-}
+import type { JSONContent } from '@tiptap/react';
 
 // --- Tiptap Core Extensions ---
 import { StarterKit } from '@tiptap/starter-kit';
@@ -23,6 +14,10 @@ import { Highlight } from '@tiptap/extension-highlight';
 import { Subscript } from '@tiptap/extension-subscript';
 import { Superscript } from '@tiptap/extension-superscript';
 import { Selection } from '@tiptap/extensions';
+import { Table } from '@tiptap/extension-table';
+import { TableRow } from '@tiptap/extension-table-row';
+import { TableHeader } from '@tiptap/extension-table-header';
+import { TableCell } from '@tiptap/extension-table-cell';
 
 // --- UI Primitives ---
 import { Button } from '@/components/tiptap-ui-primitive/button';
@@ -36,7 +31,7 @@ import {
 // --- Tiptap Node ---
 import { ImageUploadNode } from '@/components/tiptap-node/image-upload-node/image-upload-node-extension';
 import { HorizontalRule } from '@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node-extension';
-import { PlaceholderNode } from '@/components/tiptap-node/placeholder-node/placeholder-node-extension';
+import { PlaceholderMark } from './extensions/placeholder-mark-extension';
 import '@/components/tiptap-node/blockquote-node/blockquote-node.scss';
 import '@/components/tiptap-node/code-block-node/code-block-node.scss';
 import '@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node.scss';
@@ -44,7 +39,7 @@ import '@/components/tiptap-node/list-node/list-node.scss';
 import '@/components/tiptap-node/image-node/image-node.scss';
 import '@/components/tiptap-node/heading-node/heading-node.scss';
 import '@/components/tiptap-node/paragraph-node/paragraph-node.scss';
-import '@/components/tiptap-node/placeholder-node/placeholder-node.scss';
+import './extensions/placeholder-mark.scss';
 
 // --- Tiptap UI ---
 import { HeadingDropdownMenu } from '@/components/tiptap-ui/heading-dropdown-menu';
@@ -75,11 +70,6 @@ import { LinkIcon } from '@/components/tiptap-icons/link-icon';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useWindowSize } from '@/hooks/use-window-size';
 import { useCursorVisibility } from '@/hooks/use-cursor-visibility';
-import { useCommonTranslation } from '@/hooks/use-translation';
-import type { CommonTranslationFn } from '@/types/i18n';
-
-// --- Components ---
-import { FieldError } from '@/components/ui/field-error';
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from '@/lib/tiptap-utils';
@@ -87,95 +77,67 @@ import { handleImageUpload, MAX_FILE_SIZE } from '@/lib/tiptap-utils';
 // --- Styles ---
 import '@/components/tiptap-templates/simple/simple-editor.scss';
 
-// Utility function to convert {{variable}} patterns to placeholder marks
-const convertPlaceholderPatterns = (editor: any) => {
-  const { state, view } = editor;
-  const { tr, doc } = state;
-  let modified = false;
-
-  doc.descendants((node: any, pos: any) => {
-    if (node.isText && node.text) {
-      const text = node.text;
-      const placeholderRegex = /\{\{([^}]+)\}\}/g;
-      let match;
-      const replacements: Array<{ from: number; to: number; name: string }> =
-        [];
-
-      while ((match = placeholderRegex.exec(text)) !== null) {
-        const placeholderName = match[1];
-        const from = pos + match.index;
-        const to = pos + match.index + match[0].length;
-
-        replacements.push({
-          from,
-          to,
-          name: placeholderName,
-        });
-      }
-
-      // Apply replacements in reverse order to maintain positions
-      replacements.reverse().forEach(({ from, to, name }) => {
-        const placeholderMark = state.schema.marks.placeholder?.create({
-          name,
-        });
-        if (placeholderMark) {
-          tr.addMark(from, to, placeholderMark);
-          modified = true;
-        }
-      });
-    }
-  });
-
-  if (modified) {
-    view.dispatch(tr);
-  }
-};
+interface SimpleEditorProps {
+  /** Label text displayed above the editor */
+  label?: string;
+  /** Initial content - can be HTML string, JSON string, or JSONContent object */
+  content?: string | JSONContent;
+  /** Callback fired when editor content changes */
+  onChange?: (content: string) => void;
+  /** Placeholder text shown when editor is empty */
+  placeholder?: string;
+  /** Error message displayed below the editor */
+  error?: string;
+  /** CSS class name for the container */
+  className?: string;
+  /** Minimum height of the editor in pixels */
+  minHeight?: number;
+  /** Output format - 'json' for TipTap JSON, 'html' for HTML with Handlebars placeholders */
+  outputFormat?: 'json' | 'html';
+  /** Content width constraint - 'full' for full width, 'a4' for A4 paper size centered */
+  contentWidth?: 'full' | 'a4';
+}
 
 const MainToolbarContent = ({
   onHighlighterClick,
   onLinkClick,
   isMobile,
-  t,
+  editor,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
-  t: CommonTranslationFn;
+  editor: any;
 }) => {
   return (
     <>
       <Spacer />
 
       <ToolbarGroup>
-        <UndoRedoButton action="undo" t={t} />
-        <UndoRedoButton action="redo" t={t} />
+        <UndoRedoButton action="undo" />
+        <UndoRedoButton action="redo" />
       </ToolbarGroup>
 
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <HeadingDropdownMenu
-          levels={[1, 2, 3, 4, 5, 6]}
-          portal={isMobile}
-          t={t}
-        />
+        <HeadingDropdownMenu levels={[1, 2, 3, 4]} portal={isMobile} />
         <ListDropdownMenu
           types={['bulletList', 'orderedList', 'taskList']}
           portal={isMobile}
-          t={t}
         />
-        <BlockquoteButton t={t} />
-        <CodeBlockButton t={t} />
+        <BlockquoteButton />
+        <CodeBlockButton />
       </ToolbarGroup>
 
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <MarkButton type="bold" t={t} />
-        <MarkButton type="italic" t={t} />
-        <MarkButton type="strike" t={t} />
-        <MarkButton type="code" t={t} />
-        <MarkButton type="underline" t={t} />
+        <MarkButton type="bold" />
+        <MarkButton type="italic" />
+        <MarkButton type="strike" />
+        <MarkButton type="code" />
+        <MarkButton type="underline" />
         {!isMobile ? (
           <ColorHighlightPopover />
         ) : (
@@ -187,28 +149,53 @@ const MainToolbarContent = ({
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <MarkButton type="superscript" t={t} />
-        <MarkButton type="subscript" t={t} />
+        <MarkButton type="superscript" />
+        <MarkButton type="subscript" />
       </ToolbarGroup>
 
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <TextAlignButton align="left" t={t} />
-        <TextAlignButton align="center" t={t} />
-        <TextAlignButton align="right" t={t} />
-        <TextAlignButton align="justify" t={t} />
+        <TextAlignButton align="left" />
+        <TextAlignButton align="center" />
+        <TextAlignButton align="right" />
+        <TextAlignButton align="justify" />
       </ToolbarGroup>
 
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <ImageUploadButton text={t('editor.toolbar.image')} t={t} />
+        <ImageUploadButton text="Add" />
+        <Button
+          data-style="ghost"
+          onClick={() => {
+            // Insert a placeholder
+            const variable = prompt(
+              'Enter variable name (e.g., student.first_name):'
+            );
+            if (variable && variable.trim()) {
+              const name = variable.trim();
+              const text = `{{${name}}}`;
+              editor
+                ?.chain()
+                .insertContent(text)
+                .setTextSelection({
+                  from: editor.state.selection.from - text.length,
+                  to: editor.state.selection.from,
+                })
+                .setPlaceholderMark({ name })
+                .run();
+            }
+          }}
+        >
+          <span className="text-xs">
+            {'{{'}
+            {'}}'}
+          </span>
+        </Button>
       </ToolbarGroup>
 
       <Spacer />
-
-      {isMobile && <ToolbarSeparator />}
     </>
   );
 };
@@ -244,14 +231,15 @@ const MobileToolbarContent = ({
 
 export function SimpleEditor({
   label,
-  error,
   content: initialContent,
   onChange,
   placeholder,
+  error,
   className,
-  minHeight = '300px',
+  minHeight = 500,
+  outputFormat = 'json',
+  contentWidth = 'full',
 }: SimpleEditorProps = {}) {
-  const { t } = useCommonTranslation();
   const isMobile = useIsMobile();
   const { height } = useWindowSize();
   const [mobileView, setMobileView] = React.useState<
@@ -267,7 +255,8 @@ export function SimpleEditor({
         autocomplete: 'off',
         autocorrect: 'off',
         autocapitalize: 'off',
-        'aria-label': placeholder || t('editor.ariaLabels.mainContentArea'),
+        'aria-label':
+          placeholder || 'Main content area, start typing to enter text.',
         class: 'simple-editor',
       },
     },
@@ -289,7 +278,13 @@ export function SimpleEditor({
       Superscript,
       Subscript,
       Selection,
-      PlaceholderNode,
+      PlaceholderMark,
+      Table.configure({
+        resizable: true,
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
       ImageUploadNode.configure({
         accept: 'image/*',
         maxSize: MAX_FILE_SIZE,
@@ -298,17 +293,48 @@ export function SimpleEditor({
         onError: (error) => console.error('Upload failed:', error),
       }),
     ],
-    content: initialContent || '',
+    content: (() => {
+      if (!initialContent) return undefined;
+
+      // If content is already an object (JSONContent), use it directly
+      if (typeof initialContent === 'object') {
+        return initialContent;
+      }
+
+      // If content is a string, determine if it's JSON or HTML
+      if (typeof initialContent === 'string') {
+        // Check if string starts with { (likely JSON)
+        const trimmed = initialContent.trim();
+
+        if (trimmed.startsWith('{')) {
+          try {
+            // Try to parse as JSON - this should work with the existing placeholder mark data
+            return JSON.parse(initialContent) as JSONContent;
+          } catch {
+            // If parsing fails, return empty content
+            return undefined;
+          }
+        } else {
+          // For plain text/HTML, let TipTap handle it
+          return trimmed;
+        }
+      }
+
+      return undefined;
+    })(),
     onUpdate: ({ editor }) => {
       if (onChange) {
-        // Serialize editor content to JSON for rich text and placeholder support
         const jsonContent = editor.getJSON();
-        onChange(jsonContent);
+
+        if (outputFormat === 'html') {
+          // Export as HTML - TipTap will automatically render the placeholder marks
+          const htmlContent = editor.getHTML();
+          onChange(htmlContent);
+        } else {
+          // Export as JSON (default)
+          onChange(JSON.stringify(jsonContent));
+        }
       }
-    },
-    onCreate: ({ editor }) => {
-      // Convert existing {{variable}} patterns to placeholder marks
-      convertPlaceholderPatterns(editor);
     },
   });
 
@@ -323,31 +349,28 @@ export function SimpleEditor({
     }
   }, [isMobile, mobileView]);
 
-  // Convert placeholder patterns when content changes
-  React.useEffect(() => {
-    if (editor && initialContent) {
-      if (typeof initialContent === 'string') {
-        // If content is HTML string, set it and convert patterns
-        editor.commands.setContent(initialContent);
-        setTimeout(() => convertPlaceholderPatterns(editor), 100);
-      } else {
-        // If content is JSON, set it directly
-        editor.commands.setContent(initialContent);
-        setTimeout(() => convertPlaceholderPatterns(editor), 100);
-      }
-    }
-  }, [editor, initialContent]);
-
   return (
     <div className={className}>
       {label && (
-        <label className="mb-2 block text-sm text-gray-900">{label}</label>
+        <label className="mb-2 block text-sm font-medium text-gray-700">
+          {label}
+        </label>
       )}
       <div
         className="simple-editor-wrapper"
-        style={{
-          minHeight:
-            typeof minHeight === 'number' ? `${minHeight}px` : minHeight,
+        style={{ minHeight }}
+        onClick={(e) => {
+          // Focus the editor when clicking anywhere in the editor area
+          // but not on toolbar buttons or other interactive elements
+          if (editor && !editor.isFocused && e.target instanceof HTMLElement) {
+            const isToolbarClick = e.target.closest('.tiptap-toolbar');
+            const isButtonClick = e.target.closest('button');
+            const isInputClick = e.target.tagName === 'INPUT';
+
+            if (!isToolbarClick && !isButtonClick && !isInputClick) {
+              editor.commands.focus('end');
+            }
+          }
         }}
       >
         <EditorContext.Provider value={{ editor }}>
@@ -366,7 +389,7 @@ export function SimpleEditor({
                 onHighlighterClick={() => setMobileView('highlighter')}
                 onLinkClick={() => setMobileView('link')}
                 isMobile={isMobile}
-                t={t}
+                editor={editor}
               />
             ) : (
               <MobileToolbarContent
@@ -379,11 +402,13 @@ export function SimpleEditor({
           <EditorContent
             editor={editor}
             role="presentation"
-            className="simple-editor-content"
+            className={`simple-editor-content ${contentWidth === 'a4' ? 'simple-editor-content-a4' : ''}`}
           />
         </EditorContext.Provider>
       </div>
-      {error && <FieldError error={error} />}
+      {error && (
+        <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>
+      )}
     </div>
   );
 }
