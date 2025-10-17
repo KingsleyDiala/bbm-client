@@ -13,6 +13,13 @@
   "filter": "Filter",
   "clear": "Clear",
   "submit": "Submit",
+  "status": "Status",
+  "active": "Active",
+  "archived": "Archived",
+  "actionsColumn": "Actions",
+  "restore": "Restore",
+  "archive": "Archive",
+  "selectAll": "Select All",
   "studentEntries": {
     "title": "Create New Entry",
     "description": "Create a new entry for the selected student.",

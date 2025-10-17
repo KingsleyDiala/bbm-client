@@ -16,6 +16,7 @@ import PriceListTable from './price-list-item/price-lists-templates/table';
 import ExportButton from '../export-button';
 import ModalButton from '../modal-button';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
+import { useTranslations } from 'next-intl';
 
 const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/create-edit-price-list')
@@ -27,6 +28,7 @@ const PriceListItemFormModalView = dynamic(
 
 export default function PriceListsView() {
   const { openModal, closeModal } = useStackedModal();
+  const t = useTranslations('pages.priceLists');
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -88,10 +90,7 @@ export default function PriceListsView() {
   if (error) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
-        <Empty
-          image={<EmptyProductBoxIcon />}
-          text="Something went wrong. Please try again later."
-        />
+        <Empty image={<EmptyProductBoxIcon />} text={t('errorMessage')} />
       </div>
     );
   }
@@ -100,8 +99,8 @@ export default function PriceListsView() {
     <div className="@container">
       <div className="col-span-2 mt-11 flex justify-end gap-4">
         <ModalButton
-          title="Preislist anlegen"
-          label="Preislist anlegen"
+          title={t('createPriceListButton')}
+          label={t('createPriceListButton')}
           modalClassName="dark:bg-gray-30"
           icon={<PiPlusBold className="me-1.5 " />}
           color="primary"
@@ -110,8 +109,8 @@ export default function PriceListsView() {
       </div>
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Preisliste"
-        description="Übersicht über alle Preislisten. Hier werde mehrere Artikel gruppiert, die unter die Preisliste fallen."
+        title={t('priceListsTitle')}
+        description={t('priceListsDescription')}
         descriptionClassName="max-w-[352px]"
         className="border-0 pb-20"
       >
@@ -120,8 +119,8 @@ export default function PriceListsView() {
 
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Artikel der Preisliste"
-        description="Übersicht über alle Artikel der Preislisten. Hier kannst du Preislisten Artikel verwalten."
+        title={t('priceListItemsTitle')}
+        description={t('priceListItemsDescription')}
         className="border-0 border-t border-dashed border-gray-300 pb-0 pt-10"
       >
         <div className="col-span-2 flex justify-end gap-4">
@@ -129,7 +128,7 @@ export default function PriceListsView() {
             disabled
             variant="solid"
             data={[]}
-            fileName="Preisliste Artikeln"
+            fileName={t('exportFileName')}
             header=""
             color={'primary'}
           />

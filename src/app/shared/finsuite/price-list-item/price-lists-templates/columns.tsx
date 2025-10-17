@@ -24,6 +24,8 @@ type Columns = {
   onAddItem: (id: string) => void;
   onEditItem: (priceList: TPriceList) => void;
   onRestore: (id: string) => void;
+  t: (key: string) => string;
+  tCommon: (key: string) => string;
 };
 
 export const getColumns = ({
@@ -37,12 +39,14 @@ export const getColumns = ({
   onEditItem,
   onRestore,
   onAddItem,
+  t,
+  tCommon,
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Alle auswählen'}
+          title={tCommon('selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           className="cursor-pointer"
@@ -64,7 +68,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Name" />,
+    title: <HeaderCell title={t('name')} />,
     onHeaderCell: () => onHeaderCellClick('name'),
     dataIndex: 'name',
     key: 'id',
@@ -90,7 +94,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Erstellt am" sortable />,
+    title: <HeaderCell title={t('createdAt')} sortable />,
     onHeaderCell: () => onHeaderCellClick('date'),
     dataIndex: 'created_at',
     key: 'created_at',
@@ -116,7 +120,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Status"
+        title={tCommon('status')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'isActive'
@@ -134,14 +138,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1 opacity-[0.7]">
               <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-gray-900">
-                Archiviert
+                {tCommon('archived')}
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-green-dark">
-                Aktiv
+                {tCommon('active')}
               </span>
             </div>
           )}
@@ -151,7 +155,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Artikel</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">{t('items')}</span>}
+      />
     ),
     dataIndex: '_count',
     key: 'items',
@@ -168,7 +174,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Schüler</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">{t('students')}</span>} />
     ),
     dataIndex: '_count',
     key: 'student',
@@ -208,7 +214,7 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">Aktionen</span>}
+        title={<span className="whitespace-nowrap">{tCommon('actionsColumn')}</span>}
       />
     ),
     dataIndex: 'action',
@@ -219,7 +225,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Neuer Artikel'}
+          content={() => t('newItem')}
           placement="top"
           color="invert"
         >
@@ -234,7 +240,7 @@ export const getColumns = ({
         </Tooltip>
         <Tooltip
           size="sm"
-          content={() => 'Bearbeiten'}
+          content={() => tCommon('edit')}
           placement="top"
           color="invert"
         >
@@ -250,9 +256,7 @@ export const getColumns = ({
         <Tooltip
           size="sm"
           content={() =>
-            row.archived_at
-              ? `Preisliste wiederherstellen`
-              : `Preisliste archivieren`
+            row.archived_at ? t('restorePriceList') : t('archivePriceList')
           }
           placement="top"
           color="invert"

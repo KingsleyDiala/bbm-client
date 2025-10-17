@@ -19,6 +19,7 @@ import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useTranslations } from 'next-intl';
 
 const TrainingHoursTable = (props: {
   className?: string;
@@ -26,6 +27,8 @@ const TrainingHoursTable = (props: {
   isLoading?: boolean;
 }) => {
   const { t } = useCommonTranslation();
+  const tTables = useTranslations('forms.tables.trainingHours');
+  const tCommon = useTranslations('common');
   const store = useTrainingHoursStore();
   const [pageSize, setPageSize] = useState(10);
   const priceLists = store.trainingHours;
@@ -65,6 +68,7 @@ const TrainingHoursTable = (props: {
           // @ts-ignore
           store.updateTrainingHour(response.data);
           toast.success('Eintrag archiviert');
+          closeModal();
         } catch (error) {
           toast.error('Fehler bei der Archivierung');
         }
@@ -86,6 +90,7 @@ const TrainingHoursTable = (props: {
           });
           store.removeTrainingHour(id);
           toast.success(t('toast.success.deleted'));
+          closeModal();
         } catch (error) {
           toast.error(t('toast.errors.deleteFailed'));
         }
@@ -108,6 +113,7 @@ const TrainingHoursTable = (props: {
           queryClient.invalidateQueries(['training-details']);
           store.updateTrainingHour(response.data);
           toast.success(t('toast.success.restored'));
+          closeModal();
         } catch (error) {
           toast.error(t('toast.errors.restoreFailed'));
         }
@@ -209,6 +215,8 @@ const TrainingHoursTable = (props: {
         onRestore,
         onDelete,
         onEditItem,
+        t: tTables,
+        tCommon,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

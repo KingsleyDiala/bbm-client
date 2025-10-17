@@ -19,9 +19,12 @@ import PriceListFormModalView from '../../modal/price-lists/create-edit-price-li
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useTranslations } from 'next-intl';
 
 const PriceListTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
+  const t = useTranslations('forms.tables.priceLists');
+  const tCommon = useTranslations('common');
   const [pageSize, setPageSize] = useState(100);
   const priceLists = store.priceLists;
   const { openModal, closeModal } = useStackedModal();
@@ -157,6 +160,8 @@ const PriceListTable = ({ className }: { className?: string }) => {
         onEditItem,
         onRestore,
         onAddItem,
+        t,
+        tCommon,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

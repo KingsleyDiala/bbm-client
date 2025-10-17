@@ -23,9 +23,9 @@ import compareObjects from '@/utils/compare-objects';
 import axios, { isAxiosError } from 'axios';
 import { useQuery } from 'react-query';
 import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
-import { useModal } from '../../modal-views/use-modal';
-import AlertComponent from '@/components/alert';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useAlert } from '@/hooks/use-alert';
+import { useTranslations } from 'next-intl';
 
 export default function TrainingHoursFormModalView(props: {
   trainingHour?: TTrainingHour;
@@ -34,7 +34,9 @@ export default function TrainingHoursFormModalView(props: {
   const store = useTrainingHoursStore();
   const router = useRouter();
   const pathname = usePathname();
-  const { openModal, closeModal } = useModal();
+  const showAlert = useAlert();
+  const t = useTranslations('forms.trainingHours');
+  const tCommon = useTranslations('common');
 
   const defaultValues = {
     duplicate_class_details: false,
@@ -58,7 +60,7 @@ export default function TrainingHoursFormModalView(props: {
         );
 
         store.updateTrainingHour(response.data);
-        toast.success('Eintrag erfolgreich bearbeitet!');
+        toast.success(t('updateSuccess'));
 
         // Close modal
         pathname ===
@@ -76,7 +78,7 @@ export default function TrainingHoursFormModalView(props: {
         } else {
           store.addTrainingHour(response.data);
         }
-        toast.success('Eintrag erfolgreich angelegt!');
+        toast.success(t('createSuccess'));
 
         // Close modal
         pathname === routes.fsManager.finSuite.trainingHours.create
@@ -86,67 +88,32 @@ export default function TrainingHoursFormModalView(props: {
     } catch (error: any) {
       if (isAxiosError(error)) {
         if (error.status === 400) {
-          openModal({
-            view: (
-              <AlertComponent
-                title="Ungültige Eingabe"
-                description={
-                  error.response?.data?.message ||
-                  error.response?.data?.msg ||
-                  'Ungültige Eingabe. Bitte überprüfe deine Angaben.'
-                }
-                cancelButton={{
-                  onClick: () => closeModal(),
-                  label: 'Schließen',
-                  color: 'primary',
-                  variant: 'solid',
-                }}
-              />
-            ),
+          showAlert({
+            title: t('invalidInput'),
+            description:
+              error.response?.data?.message ||
+              error.response?.data?.msg ||
+              t('invalidInputMessage'),
           });
         } else if (error.status === 409) {
-          openModal({
-            view: (
-              <AlertComponent
-                title="Doppelter Eintrag"
-                description={
-                  error.response?.data?.message ||
-                  error.response?.data?.msg ||
-                  'Ein Eintrag mit diesen Daten existiert bereits.'
-                }
-                cancelButton={{
-                  onClick: () => closeModal(),
-                  label: 'Schließen',
-                  color: 'primary',
-                  variant: 'solid',
-                }}
-              />
-            ),
+          showAlert({
+            title: t('duplicateEntry'),
+            description:
+              error.response?.data?.message ||
+              error.response?.data?.msg ||
+              t('duplicateEntryMessage'),
           });
         } else {
-          openModal({
-            view: (
-              <AlertComponent
-                title="Unbekannter Fehler"
-                description={
-                  error.response?.data?.message ||
-                  error.response?.data?.msg ||
-                  'Fehler beim Speichern von Daten. Versuch es erneut oder kontaktiere den Support.'
-                }
-                cancelButton={{
-                  onClick: () => closeModal(),
-                  label: 'Schließen',
-                  color: 'primary',
-                  variant: 'solid',
-                }}
-              />
-            ),
+          showAlert({
+            title: t('unknownError'),
+            description:
+              error.response?.data?.message ||
+              error.response?.data?.msg ||
+              t('unknownErrorMessage'),
           });
         }
       } else {
-        toast.error(
-          'Fehler beim Speichern von Daten. Versuch es erneut oder kontaktiere den Support.'
-        );
+        toast.error(t('unknownErrorMessage'));
       }
     }
   };
@@ -155,12 +122,11 @@ export default function TrainingHoursFormModalView(props: {
     <div className="m-auto w-full">
       <Title as="h3" className="mb-5 py-3 text-lg">
         {props.trainingHour
-          ? `${props.trainingHour.type} bearbeiten`
-          : 'Neuer Eintrag'}
+          ? t('editTitle', { type: props.trainingHour.type })
+          : t('createTitle')}
       </Title>
       <Form<AddUpdateTrainingHourInput>
         validationSchema={addUpdateTrainingHourSchema}
-        resetValues={{}}
         onSubmit={onSubmit}
         defaultValues={defaultValues}
         useFormProps={{ mode: 'all' }}
@@ -200,7 +166,7 @@ export default function TrainingHoursFormModalView(props: {
                       : props.onClose && props.onClose()
                   }
                 >
-                  Abbrechen
+                  {tCommon('cancel')}
                 </Button>
                 <Button
                   type="submit"
@@ -209,7 +175,7 @@ export default function TrainingHoursFormModalView(props: {
                   color="primary"
                   className={cn(`w-auto`)}
                 >
-                  Speichern
+                  {tCommon('save')}
                 </Button>
               </div>
             </>
@@ -227,6 +193,7 @@ export function TrainingHoursForm({
   watch,
 }: any) {
   const store = useClassStore();
+  const t = useTranslations('forms.trainingHours');
 
   // Fetch entry types/products
   const entryTypesQuery = useQuery(
@@ -240,7 +207,7 @@ export function TrainingHoursForm({
               error.response?.data?.msg ||
               error.message
           );
-        } else toast.error('Fehler beim Abrufen der Einträge');
+        } else toast.error(t('fetchEntriesError'));
       },
     }
   );
@@ -284,7 +251,7 @@ export function TrainingHoursForm({
             className="ml-1 mt-1"
             isDisabled={Boolean(!!trainingHour)}
           >
-            <p className="text-[0.9rem]">Daten übertragen</p>
+            <p className="text-[0.9rem]">{t('transferData')}</p>
           </SwitchComponent>
         )}
       />
@@ -295,8 +262,8 @@ export function TrainingHoursForm({
           render={({ field: { onChange, value, onBlur } }) => (
             <Select
               name="duplicate_class_id"
-              label="Daten übertragen"
-              placeholder="Klasse auswählen"
+              label={t('transferDataLabel')}
+              placeholder={t('selectClassPlaceholder')}
               options={options}
               onChange={onChange}
               value={value}
@@ -314,8 +281,8 @@ export function TrainingHoursForm({
         render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="class_id"
-            label="Klasse *"
-            placeholder="Klasse auswählen"
+            label={t('classLabel')}
+            placeholder={t('selectClassPlaceholder')}
             options={classOption}
             onChange={onChange}
             value={value}
@@ -334,8 +301,8 @@ export function TrainingHoursForm({
             return (
               <Select
                 name="type"
-                label="Ausbildungsart *"
-                placeholder="Ausbildungsart auswählen"
+                label={t('trainingTypeLabel')}
+                placeholder={t('selectTrainingTypePlaceholder')}
                 options={productOptions}
                 onChange={onChange}
                 value={value}
@@ -361,7 +328,7 @@ export function TrainingHoursForm({
                   defaultValue={value}
                   name="mandatory_hours"
                   onBlur={onBlur}
-                  label="Pflichtstunden *"
+                  label={t('mandatoryHoursLabel')}
                   error={errors?.mandatory_hours?.message as string}
                 />
               );
@@ -383,7 +350,7 @@ export function TrainingHoursForm({
                   defaultValue={value}
                   name="mins_per_hour"
                   onBlur={onBlur}
-                  label="Min. pro Stunde *"
+                  label={t('minsPerHourLabel')}
                   error={errors?.mins_per_hour?.message as string}
                 />
               );
