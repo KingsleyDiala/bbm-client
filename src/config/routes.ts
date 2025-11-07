@@ -59,6 +59,12 @@ export const routes = {
         update: (id: string) =>
           `/fs-manager/finsuite/dokumente/${id}/bearbeiten`,
       },
+      documentConfig: {
+        index: '/fs-manager/finsuite/dokument-konfiguration',
+        create: '/fs-manager/finsuite/dokument-konfiguration/anlegen',
+        update: (id: string) =>
+          `/fs-manager/finsuite/dokument-konfiguration/${id}/bearbeiten`,
+      },
     },
     stammdaten: {
       index: '/fs-manager/stammdaten',

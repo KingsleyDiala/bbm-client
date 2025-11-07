@@ -1208,7 +1208,9 @@
     "finSuite": {
       "priceList": "Preisliste",
       "trainingHours": "Ausbildungsstunden",
-      "documentTemplates": "Dokumentvorlagen"
+      "documentTemplates": "Dokumentvorlagen",
+      "documentConfig": "Dokumentkonfiguration",
+      "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest."
     }
   },
 

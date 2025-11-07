@@ -97,6 +97,7 @@ export default function QuantityInput({
       label={label}
       type="number"
       min={min}
+      color="primary"
       name={name}
       disabled={isDisabled}
       onBlur={handleOnBlur}
