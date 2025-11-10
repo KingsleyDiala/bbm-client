@@ -11,11 +11,6 @@ export default function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Skip auth checks for API proxy routes
-  if (pathname.startsWith('/api/proxy')) {
-    return NextResponse.next();
-  }
-
   // Redirect home route to /fahrschule
   if (pathname === '/') {
     return NextResponse.redirect(new URL('/fs-manager/fahrschueler', req.url));
