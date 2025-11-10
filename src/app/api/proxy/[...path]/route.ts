@@ -166,9 +166,15 @@ async function handleProxyRequest(
           );
         }
 
+        // Ensure SameSite attribute is set properly for production
+        // If backend didn't set SameSite, add SameSite=Lax (works for same-site navigation)
+        if (!/;\s*samesite=/i.test(modifiedCookie)) {
+          modifiedCookie += '; SameSite=Lax';
+        }
+
         console.log(
           '[API Proxy] Setting cookie:',
-          modifiedCookie.split(';')[0] + ' with Path=/'
+          modifiedCookie.split(';')[0] + ' with Path=/ and SameSite'
         );
         response.headers.append('set-cookie', modifiedCookie);
       });

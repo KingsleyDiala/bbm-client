@@ -155,6 +155,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const finalRedirectUrl =
             redirectUrl || storedRedirectUrl || '/fs-manager/fahrschueler';
 
+          // Add a small delay to ensure cookies are fully written before redirect
+          // This prevents a race condition where the page reloads before cookies are set
+          await new Promise((resolve) => setTimeout(resolve, 100));
+
           // Use window.location.href for full page reload to ensure cookies are recognized by server
           // This bypasses client-side navigation and forces middleware to re-evaluate auth state
           window.location.href = finalRedirectUrl;
