@@ -152,8 +152,25 @@ async function handleProxyRequest(
     if (setCookieHeaders.length > 0) {
       setCookieHeaders.forEach((cookie: string) => {
         // Remove domain attribute if present (let browser set it to current domain)
-        const cookieWithoutDomain = cookie.replace(/;\s*domain=[^;]+/gi, '');
-        response.headers.append('set-cookie', cookieWithoutDomain);
+        // Also ensure Path=/ for all cookies
+        let modifiedCookie = cookie.replace(/;\s*domain=[^;]+/gi, '');
+
+        // If Path is not set or is not /, force it to Path=/
+        if (!/;\s*path=/i.test(modifiedCookie)) {
+          modifiedCookie += '; Path=/';
+        } else if (!/;\s*path=\//i.test(modifiedCookie)) {
+          // Replace any other path with /
+          modifiedCookie = modifiedCookie.replace(
+            /;\s*path=[^;]+/gi,
+            '; Path=/'
+          );
+        }
+
+        console.log(
+          '[API Proxy] Setting cookie:',
+          modifiedCookie.split(';')[0] + ' with Path=/'
+        );
+        response.headers.append('set-cookie', modifiedCookie);
       });
 
       console.log(
