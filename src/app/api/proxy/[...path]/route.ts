@@ -118,11 +118,9 @@ async function handleProxyRequest(
       // We manually forward cookies via headers above
     });
 
-    // Get response body
-    const responseBody = await backendResponse.text();
-
-    // Create response
-    const response = new NextResponse(responseBody, {
+    // Create response with the original body stream to avoid corruption
+    // This preserves the exact response from backend without re-encoding
+    const response = new NextResponse(backendResponse.body, {
       status: backendResponse.status,
       statusText: backendResponse.statusText,
     });

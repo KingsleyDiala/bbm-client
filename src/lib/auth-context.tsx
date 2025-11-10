@@ -112,7 +112,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (response.ok) {
-        const result = (await response.json()) as any;
+        let result: any;
+        try {
+          result = await response.json();
+        } catch (jsonError) {
+          console.error('[Auth] Failed to parse login response:', jsonError);
+          setAuthState((prev) => ({ ...prev, loading: false }));
+          return {
+            success: false,
+            error: 'Invalid response from server. Please try again.',
+          };
+        }
 
         if (result.success && result.data?.account) {
           const user: User = {
