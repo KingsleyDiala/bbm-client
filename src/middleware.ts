@@ -5,6 +5,12 @@ import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // Skip auth checks for OPTIONS and HEAD requests (CORS preflight)
+  // These requests don't send cookies and are used by browsers before actual requests
+  if (req.method === 'OPTIONS' || req.method === 'HEAD') {
+    return NextResponse.next();
+  }
+
   // Redirect home route to /fahrschule
   if (pathname === '/') {
     return NextResponse.redirect(new URL('/fs-manager/fahrschueler', req.url));
