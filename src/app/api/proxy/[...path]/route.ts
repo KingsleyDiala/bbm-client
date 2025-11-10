@@ -64,7 +64,10 @@ async function handleProxyRequest(
       searchParams ? `?${searchParams}` : ''
     }`;
 
-    console.log(`[API Proxy] ${method} ${backendUrl}`);
+    // Log proxy request without exposing backend URL
+    console.log(
+      `[API Proxy] ${method} /${path}${searchParams ? `?${searchParams}` : ''}`
+    );
 
     // Prepare headers to forward to backend
     const headers: HeadersInit = {};
@@ -88,6 +91,9 @@ async function handleProxyRequest(
     const cookies = request.headers.get('cookie');
     if (cookies) {
       headers['cookie'] = cookies;
+      console.log('[API Proxy] Forwarding cookies to backend');
+    } else {
+      console.log('[API Proxy] No cookies to forward');
     }
 
     // Prepare request body for methods that support it
@@ -108,7 +114,8 @@ async function handleProxyRequest(
       method,
       headers,
       body,
-      credentials: 'include',
+      // Note: credentials: 'include' doesn't work in server-side fetch
+      // We manually forward cookies via headers above
     });
 
     // Get response body
@@ -135,19 +142,26 @@ async function handleProxyRequest(
     });
 
     // CRITICAL: Handle Set-Cookie headers properly
-    // Extract cookies from backend response and set them on our domain
-    const setCookieHeaders = backendResponse.headers.get('set-cookie');
-    if (setCookieHeaders) {
-      // Parse and re-set cookies
-      const cookies = setCookieHeaders.split(',').map((c) => c.trim());
+    // The backend may send multiple Set-Cookie headers
+    // We need to get ALL of them and forward them
+    const setCookieHeader = backendResponse.headers.get('set-cookie');
 
-      cookies.forEach((cookie) => {
+    if (setCookieHeader) {
+      // Split multiple cookies (backend may send them comma-separated or as separate headers)
+      const cookieStrings = setCookieHeader.includes(',')
+        ? setCookieHeader.split(/,(?=\s*\w+=)/).map((c) => c.trim())
+        : [setCookieHeader];
+
+      cookieStrings.forEach((cookie) => {
         // Remove domain attribute if present (let browser set it to current domain)
         const cookieWithoutDomain = cookie.replace(/;\s*domain=[^;]+/gi, '');
         response.headers.append('set-cookie', cookieWithoutDomain);
       });
 
-      console.log('[API Proxy] Set-Cookie headers forwarded:', cookies.length);
+      console.log(
+        '[API Proxy] Set-Cookie headers forwarded:',
+        cookieStrings.length
+      );
     }
 
     return response;
