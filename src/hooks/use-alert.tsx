@@ -1,6 +1,7 @@
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
 import React from 'react';
+import { useTranslations } from 'next-intl';
 
 export interface AlertButton {
   label: string;
@@ -40,7 +41,9 @@ export interface AlertOptions {
 }
 
 export function useAlert() {
-  const { openModal } = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
+  const t = useTranslations('common');
+
   return React.useCallback(
     ({
       title,
@@ -56,13 +59,17 @@ export function useAlert() {
           title={title}
           description={description}
           actionButton={actionButton}
-          cancelButton={cancelButton}
+          cancelButton={
+            cancelButton
+              ? cancelButton
+              : { onClick: closeModal, label: t('close') }
+          }
           secondaryButton={secondaryButton}
           className={className}
         />,
         { size }
       );
     },
-    [openModal]
+    [openModal, closeModal, t]
   );
 }

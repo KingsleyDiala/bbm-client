@@ -26,6 +26,8 @@ type Columns = {
   onEditItem: (id: string) => void;
   onRestore: (id: string) => void;
   onDelete: (id: string) => void;
+  t: (key: string) => string;
+  tCommon: (key: string) => string;
 };
 
 export const getColumns = ({
@@ -38,12 +40,14 @@ export const getColumns = ({
   onEditItem,
   onRestore,
   onDelete,
+  t,
+  tCommon,
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Alle auswählen'}
+          title={tCommon('selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           className="cursor-pointer"
@@ -65,7 +69,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Ausbildungsart" />,
+    title: <HeaderCell title={t('trainingType')} />,
     onHeaderCell: () => onHeaderCellClick('type'),
     dataIndex: 'type',
     key: 'id',
@@ -91,7 +95,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Klasse" />,
+    title: <HeaderCell title={t('class')} />,
     onHeaderCell: () => onHeaderCellClick('class'),
     dataIndex: 'class',
     key: 'id',
@@ -110,7 +114,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={'Pflichtstd.'} />,
+    title: <HeaderCell title={t('mandatoryHours')} />,
     dataIndex: 'mandatory_hours',
     key: 'id',
     width: 110,
@@ -125,7 +129,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={'Min. pro Std.'} />,
+    title: <HeaderCell title={t('minutesPerHour')} />,
     dataIndex: 'mins_per_hour',
     key: 'id',
     width: 110,
@@ -140,7 +144,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Erstellt am" sortable />,
+    title: <HeaderCell title={t('createdAt')} sortable />,
     onHeaderCell: () => onHeaderCellClick('created_at'),
     dataIndex: 'created_at',
     key: 'created_at',
@@ -158,7 +162,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Status" sortable />,
+    title: <HeaderCell title={tCommon('status')} sortable />,
     dataIndex: 'archived_at',
     key: 'id',
     width: 120,
@@ -169,14 +173,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1 opacity-[0.7]">
               <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-gray-900">
-                Archiviert
+                {tCommon('archived')}
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-green-dark">
-                Aktiv
+                {tCommon('active')}
               </span>
             </div>
           )}
@@ -196,7 +200,7 @@ export const getColumns = ({
         {!row.archived_at && (
           <Tooltip
             size="sm"
-            content={() => 'Bearbeiten'}
+            content={() => tCommon('edit')}
             placement="top"
             color="invert"
           >
@@ -214,7 +218,7 @@ export const getColumns = ({
         {row.archived_at ? (
           <Tooltip
             size="sm"
-            content={() => 'Wiederherstellen'}
+            content={() => tCommon('restore')}
             placement="top"
             color="invert"
           >
@@ -230,7 +234,7 @@ export const getColumns = ({
         ) : (
           <Tooltip
             size="sm"
-            content={() => 'Archivieren'}
+            content={() => tCommon('archive')}
             placement="top"
             color="invert"
           >
@@ -246,7 +250,7 @@ export const getColumns = ({
         )}
         <Tooltip
           size="sm"
-          content={() => 'Löschen'}
+          content={() => tCommon('delete')}
           placement="top"
           color="invert"
         >

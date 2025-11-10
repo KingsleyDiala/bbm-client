@@ -13,6 +13,13 @@
   "filter": "Filtern",
   "clear": "Löschen",
   "submit": "Absenden",
+  "status": "Status",
+  "active": "Aktiv",
+  "archived": "Archiviert",
+  "actionsColumn": "Aktionen",
+  "restore": "Wiederherstellen",
+  "archive": "Archivieren",
+  "selectAll": "Alle auswählen",
   "studentEntries": {
     "title": "Neuen Eintrag anlegen",
     "description": "Einen neuen Eintrag für den ausgewählten Fahrschüler erfassen.",
@@ -1201,7 +1208,9 @@
     "finSuite": {
       "priceList": "Preisliste",
       "trainingHours": "Ausbildungsstunden",
-      "documentTemplates": "Dokumentvorlagen"
+      "documentTemplates": "Dokumentvorlagen",
+      "documentConfig": "Dokumentkonfiguration",
+      "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest."
     }
   },
 

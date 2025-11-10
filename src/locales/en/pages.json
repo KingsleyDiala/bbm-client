@@ -24,5 +24,20 @@
     "signIn": "Sign In",
     "accessDeniedSubtitle": "You do not have permission to access this page. Please make a new request or contact the administration.",
     "backToHome": "Back to Home"
+  },
+  "trainingHours": {
+    "title": "Training Hours",
+    "description": "Overview of training hours, with each class organized as its own category containing both mandatory and non-mandatory hours. Training categories (classes) can be copied and modified to streamline data entry, so not every detail needs to be manually recreated.",
+    "createButton": "Create Hour",
+    "fetchError": "A problem occurred while retrieving the data. Try again!"
+  },
+  "priceLists": {
+    "errorMessage": "Something went wrong. Please try again later.",
+    "createPriceListButton": "Create Price List",
+    "priceListsTitle": "Price Lists",
+    "priceListsDescription": "Overview of all price lists. Here multiple items are grouped that fall under the price list.",
+    "priceListItemsTitle": "Price List Items",
+    "priceListItemsDescription": "Overview of all price list items. Here you can manage price list items.",
+    "exportFileName": "Price List Items"
   }
 }

@@ -24,5 +24,20 @@
     "signIn": "Anmelden",
     "accessDeniedSubtitle": "Sie haben keine Berechtigung, auf diese Seite zuzugreifen. Bitte stellen Sie eine neue Anfrage oder wenden Sie sich an die Administration.",
     "backToHome": "Zurück zur Startseite"
+  },
+  "trainingHours": {
+    "title": "Ausbildungsstunden",
+    "description": "Übersicht über die Ausbildungsstunden, wobei jede Klasse als eigene Kategorie organisiert ist, die sowohl obligatorische als auch nicht obligatorische Stunden enthält. Schulungskategorien (Klassen) können kopiert und geändert werden, um die Dateneingabe zu rationalisieren, sodass nicht jedes Detail manuell neu erstellt werden muss.",
+    "createButton": "Stunde anlegen",
+    "fetchError": "Beim Abrufen der Daten ist ein Problem aufgetreten. Versuch es noch einmal!"
+  },
+  "priceLists": {
+    "errorMessage": "Etwas ist schief gelaufen. Bitte versuchen Sie es später erneut.",
+    "createPriceListButton": "Preisliste anlegen",
+    "priceListsTitle": "Preisliste",
+    "priceListsDescription": "Übersicht über alle Preislisten. Hier werde mehrere Artikel gruppiert, die unter die Preisliste fallen.",
+    "priceListItemsTitle": "Artikel der Preisliste",
+    "priceListItemsDescription": "Übersicht über alle Artikel der Preislisten. Hier kannst du Preislisten Artikel verwalten.",
+    "exportFileName": "Preisliste Artikeln"
   }
 }

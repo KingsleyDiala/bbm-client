@@ -1,0 +1,28 @@
+{
+  "trainingHours": {
+    "trainingType": "Ausbildungsart",
+    "class": "Klasse",
+    "mandatoryHours": "Pflichtstunden",
+    "minutesPerHour": "Min. pro Stunde",
+    "createdAt": "Erstellt am"
+  },
+  "priceLists": {
+    "name": "Name",
+    "createdAt": "Erstellt am",
+    "items": "Artikel",
+    "students": "Schüler",
+    "newItem": "Neuer Artikel",
+    "restorePriceList": "Preisliste wiederherstellen",
+    "archivePriceList": "Preisliste archivieren"
+  },
+  "priceListItems": {
+    "entryType": "Eintragart",
+    "class": "Klasse",
+    "priceList": "Preisliste",
+    "mainClassPrice": "Hauptklasse",
+    "additionalClassPrice": "Weitere Klasse",
+    "upgradePrice": "Aufstiegspreis",
+    "taxRate": "USt.",
+    "deleteItemConfirmation": "Bist du sicher, dass du diesen Artikel löschen möchtest?"
+  }
+}

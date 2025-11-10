@@ -1,0 +1,28 @@
+{
+  "trainingHours": {
+    "trainingType": "Training Type",
+    "class": "Class",
+    "mandatoryHours": "Mandatory Hours",
+    "minutesPerHour": "Minutes per Hour",
+    "createdAt": "Created At"
+  },
+  "priceLists": {
+    "name": "Name",
+    "createdAt": "Created At",
+    "items": "Items",
+    "students": "Students",
+    "newItem": "New Item",
+    "restorePriceList": "Restore Price List",
+    "archivePriceList": "Archive Price List"
+  },
+  "priceListItems": {
+    "entryType": "Entry Type",
+    "class": "Class",
+    "priceList": "Price List",
+    "mainClassPrice": "Main Class Price",
+    "additionalClassPrice": "Additional Class Price",
+    "upgradePrice": "Upgrade Price",
+    "taxRate": "Tax Rate",
+    "deleteItemConfirmation": "Are you sure you want to delete this item?"
+  }
+}

@@ -30,54 +30,36 @@ const DocumentGenerationControls: React.FC<DocumentGenerationControlsProps> = ({
 }) => {
   const t = useTranslations('forms');
 
-  if (missingDocumentTypes.length === 0) {
-    return null;
-  }
-
-  // Get the first missing document type for the main button
-  const firstDocType = missingDocumentTypes[0];
-  const isFirstDocGenerating =
-    firstDocType && generatingDocuments.has(firstDocType.value);
+  const hasMissingDocuments = missingDocumentTypes.length > 0;
 
   return (
     <ButtonGroupComponent
       menuClassName="max-w-[400px]"
+      disableDropdown={!hasMissingDocuments || isAutoGenerating}
       mainButton={{
-        onClick: () => null,
-        label: isFirstDocGenerating
+        onClick: isAutoGenerating || !hasMissingDocuments ? () => {} : onAutoGenerateAll,
+        label: isAutoGenerating
           ? t('studentDocuments.generating')
-          : firstDocType?.label || t('add'),
+          : t('studentDocuments.autoGenerateAll'),
         startContent: <PiPlusBold />,
+        disabled: !hasMissingDocuments || isAutoGenerating,
       }}
-      dropdownButtons={[
-        // Auto-generate all option
-        {
-          onClick: isAutoGenerating ? () => {} : onAutoGenerateAll,
-          label: isAutoGenerating
-            ? t('studentDocuments.generating')
-            : t('studentDocuments.autoGenerateAll'),
-          color: 'secondary' as const,
-          description: t('studentDocuments.autoGenerateAllDescription'),
-          startContent: <PiPlusBold size={24} />,
-        },
-        // Individual document type options (skip the first one as it's handled by main button)
-        ...missingDocumentTypes.slice(1).map((docType) => {
-          const isGenerating = generatingDocuments.has(docType.value);
-          return {
-            onClick: isGenerating
-              ? () => {}
-              : () => onGenerateDocument(docType),
-            label: isGenerating
-              ? t('studentDocuments.generatingDocument', {
-                  documentType: docType.label,
-                })
-              : docType.label,
-            color: 'primary' as const,
-            description: docType.description,
-            startContent: <PiPlus size={24} />,
-          };
-        }),
-      ]}
+      dropdownButtons={missingDocumentTypes.map((docType) => {
+        const isGenerating = generatingDocuments.has(docType.value);
+        return {
+          onClick: isGenerating
+            ? () => {}
+            : () => onGenerateDocument(docType),
+          label: isGenerating
+            ? t('studentDocuments.generatingDocument', {
+                documentType: docType.label,
+              })
+            : docType.label,
+          color: 'primary' as const,
+          description: docType.description,
+          startContent: <PiPlus size={24} />,
+        };
+      })}
     />
   );
 };

@@ -31,6 +31,7 @@ interface IButtonGroupComponent {
     label: string;
     onClick: () => void;
     startContent?: React.ReactNode;
+    disabled?: boolean;
   };
   dropdownButtons?: {
     label: string;
@@ -69,6 +70,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
         disableAnimation
         startContent={props.mainButton.startContent}
         onPress={props.mainButton.onClick}
+        isDisabled={props.mainButton.disabled}
         className={
           !props.disableDropdown &&
           props.dropdownButtons &&

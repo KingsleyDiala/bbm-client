@@ -17,7 +17,7 @@ export default function FinSuitePageNavigation() {
   const pathname = usePathname();
   const { t } = useCommonTranslation();
   const { layout } = useLayout();
-  
+
   const menuItems = [
     {
       label: t('navigation.finSuite.priceList'),
@@ -30,6 +30,10 @@ export default function FinSuitePageNavigation() {
     {
       label: t('navigation.finSuite.documentTemplates'),
       value: routes.fsManager.finSuite.documents.index,
+    },
+    {
+      label: t('navigation.finSuite.documentConfig'),
+      value: routes.fsManager.finSuite.documentConfig.index,
     },
   ];
 

@@ -15,6 +15,7 @@ import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-stor
 import toast from 'react-hot-toast';
 import { useTheme } from 'next-themes';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 const TrainingHoursModalView = dynamic(
   () => import('./modal/create-edit-training-hours')
@@ -22,6 +23,7 @@ const TrainingHoursModalView = dynamic(
 
 export default function TrainingHoursView() {
   const { openModal, closeModal } = useModal();
+  const t = useTranslations('pages.trainingHours');
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -39,9 +41,7 @@ export default function TrainingHoursView() {
       store.setTrainingHours(data.data);
     },
     onError: () => {
-      toast.error(
-        'Beim Abrufen der Daten ist ein Problem aufgetreten. Versuch es noch einmal!'
-      );
+      toast.error(t('fetchError'));
     },
   });
 
@@ -94,13 +94,13 @@ export default function TrainingHoursView() {
       <div className="col-span-2 mt-11 flex justify-end gap-4">
         <Button type="button" color="primary" onClick={onCreateTrainingHour}>
           <PiPlusBold className="me-1.5 h-4 w-4" />
-          Stunde anlegen
+          {t('createButton')}
         </Button>
       </div>
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
-        title="Ausbildungsstunden"
-        description="Übersicht über die Ausbildungsstunden, wobei jede Klasse als eigene Kategorie organisiert ist, die sowohl obligatorische als auch nicht obligatorische Stunden enthält. Schulungskategorien (Klassen) können kopiert und geändert werden, um die Dateneingabe zu rationalisieren, sodass nicht jedes Detail manuell neu erstellt werden muss."
+        title={t('title')}
+        description={t('description')}
         descriptionClassName="max-w-[500px]"
         className="border-0 pb-20"
       >

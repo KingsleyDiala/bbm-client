@@ -28,6 +28,8 @@ export const QUERY_KEYS = {
   PRICE_LISTS: 'price_lists',
   DOCUMENT_TEMPLATES: 'document_templates',
   DOCUMENT_TEMPLATE_DEPENDENCIES: 'document_template_dependencies',
+  DOCUMENT_LAYOUT_CONFIGS: 'document_layout_configs',
+  DOCUMENT_LAYOUT_CONFIG_DEFAULTS: 'document_layout_config_defaults',
   STUDENT_DOCUMENTS: 'student_documents',
   BENEFACTORS: 'benefactors',
   COURSES: 'courses',
