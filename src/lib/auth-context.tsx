@@ -47,13 +47,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const validateAuth = async (): Promise<User | null> => {
     try {
-      // Use the backend validation endpoint
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/validate`,
-        {
-          credentials: 'include',
-        }
-      );
+      // Use the proxy endpoint to avoid cross-origin cookie issues
+      const response = await fetch('/api/proxy/accounts/validate', {
+        credentials: 'include',
+      });
 
       if (response.ok) {
         const result = (await response.json()) as any;
@@ -104,18 +101,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       setAuthState((prev) => ({ ...prev, loading: true }));
 
-      // Direct backend call (like their implementation)
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/login`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
-          credentials: 'include', // Backend sets httpOnly cookies
-        }
-      );
+      // Use proxy endpoint to ensure cookies are set on the same domain
+      const response = await fetch('/api/proxy/accounts/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+        credentials: 'include', // Cookies will be set on our domain via proxy
+      });
 
       if (response.ok) {
         const result = (await response.json()) as any;
@@ -176,11 +170,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { storeRedirectUrl } = await import('@/utils/auth-redirect');
     storeRedirectUrl();
 
-    // Check if API URL is configured
-    if (!process.env.NEXT_PUBLIC_API_URL) {
-      throw new Error('API URL not configured');
-    }
-
     try {
       // Set a reasonable timeout (3 seconds as recommended by backend)
       const controller = new AbortController();
@@ -188,18 +177,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         controller.abort();
       }, 3000);
 
-      const logoutUrl = `${process.env.NEXT_PUBLIC_API_URL}/accounts/logout`;
-
-      // Get all cookies to ensure tokens are sent
-      const cookieHeader = document.cookie;
-
-      // Call backend logout with proper headers and cookies
-      const response = await fetch(logoutUrl, {
+      // Use proxy endpoint for logout
+      const response = await fetch('/api/proxy/accounts/logout', {
         method: 'POST',
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Cookie: cookieHeader,
         },
         signal: controller.signal,
       });
@@ -283,16 +266,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const refreshTokens = async (): Promise<boolean> => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/refresh-token`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      // Use proxy endpoint for token refresh
+      const response = await fetch('/api/proxy/accounts/refresh-token', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
       if (response.ok) {
         const result = (await response.json()) as any;
