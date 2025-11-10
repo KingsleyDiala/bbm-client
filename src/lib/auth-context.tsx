@@ -148,15 +148,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             '@/utils/auth-redirect'
           );
           const storedRedirectUrl = getAndClearRedirectUrl();
-          const finalRedirectUrl = redirectUrl || storedRedirectUrl;
+          const finalRedirectUrl =
+            redirectUrl || storedRedirectUrl || '/fs-manager/fahrschueler';
 
-          if (finalRedirectUrl) {
-            // Small delay to ensure auth state is updated
-            setTimeout(() => {
-              // Use window.location.href for immediate redirection that bypasses potential middleware issues
-              window.location.href = finalRedirectUrl;
-            }, 100);
-          }
+          // Use window.location.href for full page reload to ensure cookies are recognized by server
+          // This bypasses client-side navigation and forces middleware to re-evaluate auth state
+          window.location.href = finalRedirectUrl;
 
           return { success: true };
         }
