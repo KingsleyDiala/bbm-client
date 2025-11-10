@@ -143,16 +143,14 @@ async function handleProxyRequest(
 
     // CRITICAL: Handle Set-Cookie headers properly
     // The backend may send multiple Set-Cookie headers
-    // We need to get ALL of them and forward them
-    const setCookieHeader = backendResponse.headers.get('set-cookie');
+    // Use getSetCookie() to properly get all Set-Cookie headers as an array
+    const setCookieHeaders =
+      'getSetCookie' in backendResponse.headers
+        ? (backendResponse.headers as any).getSetCookie()
+        : [];
 
-    if (setCookieHeader) {
-      // Split multiple cookies (backend may send them comma-separated or as separate headers)
-      const cookieStrings = setCookieHeader.includes(',')
-        ? setCookieHeader.split(/,(?=\s*\w+=)/).map((c) => c.trim())
-        : [setCookieHeader];
-
-      cookieStrings.forEach((cookie) => {
+    if (setCookieHeaders.length > 0) {
+      setCookieHeaders.forEach((cookie: string) => {
         // Remove domain attribute if present (let browser set it to current domain)
         const cookieWithoutDomain = cookie.replace(/;\s*domain=[^;]+/gi, '');
         response.headers.append('set-cookie', cookieWithoutDomain);
@@ -160,7 +158,7 @@ async function handleProxyRequest(
 
       console.log(
         '[API Proxy] Set-Cookie headers forwarded:',
-        cookieStrings.length
+        setCookieHeaders.length
       );
     }
 
