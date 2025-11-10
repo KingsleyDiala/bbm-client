@@ -118,11 +118,13 @@ async function handleProxyRequest(
       // We manually forward cookies via headers above
     });
 
-    // CRITICAL: Extract Set-Cookie headers BEFORE consuming the body stream
-    // Once we read the body, we can't access headers anymore in some cases
+    // CRITICAL: Clone the response to access both headers and body
+    // We need to clone before consuming the body stream
+    const clonedResponse = backendResponse.clone();
+
     const setCookieHeaders =
-      'getSetCookie' in backendResponse.headers
-        ? (backendResponse.headers as any).getSetCookie()
+      'getSetCookie' in clonedResponse.headers
+        ? (clonedResponse.headers as any).getSetCookie()
         : [];
 
     // Create response with the original body stream to avoid corruption
@@ -174,7 +176,15 @@ async function handleProxyRequest(
 
         console.log(
           '[API Proxy] Setting cookie:',
-          modifiedCookie.split(';')[0] + ' with Path=/ and SameSite'
+          modifiedCookie.split('=')[0] +
+            '=' +
+            modifiedCookie.split('=')[1].split(';')[0],
+          '| Attributes:',
+          modifiedCookie
+            .split(';')
+            .slice(1)
+            .map((attr) => attr.trim())
+            .join('; ')
         );
         response.headers.append('set-cookie', modifiedCookie);
       });
