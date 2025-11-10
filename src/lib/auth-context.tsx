@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 // Types based on your existing user structure
 export interface User {
@@ -155,14 +155,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const finalRedirectUrl =
             redirectUrl || storedRedirectUrl || '/fs-manager/fahrschueler';
 
-          // Add a delay to ensure cookies are fully written before redirect
-          // Browsers need time to persist cookies before navigation
-          console.log('[Auth] Cookies set, waiting 300ms before redirect...');
-          await new Promise((resolve) => setTimeout(resolve, 300));
+          console.log('[Auth] Login successful, user:', user.email);
+          console.log('[Auth] Waiting for cookies to be written by browser...');
+
+          // Wait longer to ensure cookies are fully persisted
+          // The browser needs time to write cookies to disk before navigation
+          await new Promise((resolve) => setTimeout(resolve, 500));
 
           console.log('[Auth] Redirecting to:', finalRedirectUrl);
-          // Use window.location.href for full page reload to ensure cookies are recognized by server
-          // This bypasses client-side navigation and forces middleware to re-evaluate auth state
+          // Force a hard reload to ensure middleware picks up new cookies
           window.location.href = finalRedirectUrl;
 
           return { success: true };
@@ -327,10 +328,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Initialize auth state on mount
-  useEffect(() => {
-    refreshAuth();
-  }, []);
+  // Don't auto-refresh on mount - let middleware handle initial auth check
+  // This prevents infinite loops when user is not authenticated
+  // Components can call refreshAuth() explicitly if needed
 
   const value: AuthContextType = {
     ...authState,

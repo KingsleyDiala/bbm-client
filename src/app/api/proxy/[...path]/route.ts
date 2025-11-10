@@ -118,13 +118,11 @@ async function handleProxyRequest(
       // We manually forward cookies via headers above
     });
 
-    // CRITICAL: Clone the response to access both headers and body
-    // We need to clone before consuming the body stream
-    const clonedResponse = backendResponse.clone();
-
+    // CRITICAL: Extract Set-Cookie headers BEFORE creating NextResponse
+    // Headers can be accessed without consuming the body stream
     const setCookieHeaders =
-      'getSetCookie' in clonedResponse.headers
-        ? (clonedResponse.headers as any).getSetCookie()
+      'getSetCookie' in backendResponse.headers
+        ? (backendResponse.headers as any).getSetCookie()
         : [];
 
     // Create response with the original body stream to avoid corruption
