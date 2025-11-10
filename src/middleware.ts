@@ -72,6 +72,16 @@ export default function middleware(req: NextRequest) {
   const accessToken = req.cookies.get('accessToken')?.value;
   const refreshToken = req.cookies.get('refreshToken')?.value;
 
+  // Debug logging for production troubleshooting
+  if (process.env.NODE_ENV === 'production') {
+    console.log('[Middleware Debug]', {
+      pathname,
+      hasAccessToken: !!accessToken,
+      hasRefreshToken: !!refreshToken,
+      cookieNames: Array.from(req.cookies.getAll().map((c) => c.name)),
+    });
+  }
+
   // Allow access if either token exists (refresh token can be used to get new access token)
   if (!accessToken && !refreshToken) {
     return NextResponse.redirect(new URL('/auth/sign-in', req.url));
