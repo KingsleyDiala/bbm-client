@@ -118,6 +118,13 @@ async function handleProxyRequest(
       // We manually forward cookies via headers above
     });
 
+    // CRITICAL: Extract Set-Cookie headers BEFORE consuming the body stream
+    // Once we read the body, we can't access headers anymore in some cases
+    const setCookieHeaders =
+      'getSetCookie' in backendResponse.headers
+        ? (backendResponse.headers as any).getSetCookie()
+        : [];
+
     // Create response with the original body stream to avoid corruption
     // This preserves the exact response from backend without re-encoding
     const response = new NextResponse(backendResponse.body, {
@@ -125,12 +132,13 @@ async function handleProxyRequest(
       statusText: backendResponse.statusText,
     });
 
-    // Forward response headers (excluding problematic ones)
+    // Forward response headers (excluding problematic ones and set-cookie which we handle separately)
     const headersToSkip = new Set([
       'content-encoding',
       'transfer-encoding',
       'connection',
       'keep-alive',
+      'set-cookie', // We handle this separately below
     ]);
 
     backendResponse.headers.forEach((value, key) => {
@@ -139,14 +147,8 @@ async function handleProxyRequest(
       }
     });
 
-    // CRITICAL: Handle Set-Cookie headers properly
+    // Handle Set-Cookie headers properly
     // The backend may send multiple Set-Cookie headers
-    // Use getSetCookie() to properly get all Set-Cookie headers as an array
-    const setCookieHeaders =
-      'getSetCookie' in backendResponse.headers
-        ? (backendResponse.headers as any).getSetCookie()
-        : [];
-
     if (setCookieHeaders.length > 0) {
       setCookieHeaders.forEach((cookie: string) => {
         // Remove domain attribute if present (let browser set it to current domain)
