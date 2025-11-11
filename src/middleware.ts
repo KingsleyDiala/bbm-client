@@ -78,26 +78,31 @@ export default function middleware(req: NextRequest) {
   const accessToken = req.cookies.get('accessToken')?.value;
   const refreshToken = req.cookies.get('refreshToken')?.value;
 
-  // Debug logging for production troubleshooting
-  if (process.env.NODE_ENV === 'production') {
-    console.log('[Middleware Debug]', {
-      pathname,
-      hasAccessToken: !!accessToken,
-      hasRefreshToken: !!refreshToken,
-      cookieNames: Array.from(req.cookies.getAll().map((c) => c.name)),
-    });
-  }
+  // Debug logging - always log to help diagnose issues
+  console.log('[Middleware Debug]', {
+    pathname,
+    method: req.method,
+    hasAccessToken: !!accessToken,
+    hasRefreshToken: !!refreshToken,
+    cookieNames: Array.from(req.cookies.getAll().map((c) => c.name)),
+    url: req.url,
+  });
 
   // Allow access if either token exists (refresh token can be used to get new access token)
   if (!accessToken && !refreshToken) {
+    console.log('[Middleware] Redirecting to sign-in - no tokens found');
     return NextResponse.redirect(new URL('/auth/sign-in', req.url));
   }
 
   // If only refresh token exists, let the client-side auth handle token refresh
   if (!accessToken && refreshToken) {
+    console.log(
+      '[Middleware] Only refresh token present - allowing access for client-side refresh'
+    );
     // Allow access for client-side refresh
   }
 
+  console.log('[Middleware] Auth check passed - allowing access');
   return response;
 }
 

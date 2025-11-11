@@ -55,8 +55,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       );
 
+      console.log('[Auth Context] validateAuth response:', {
+        status: response.status,
+        ok: response.ok,
+      });
+
       if (response.ok) {
         const result = (await response.json()) as any;
+
+        console.log('[Auth Context] validateAuth data:', {
+          success: result.success,
+          hasAccount: !!result.data?.account,
+          accountEmail: result.data?.account?.email,
+        });
 
         // Handle the new backend response structure
         if (result.success && result.data?.account) {
@@ -81,13 +92,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Handle expected auth failure responses
       if (response.status === 401 || response.status === 404) {
+        console.log(
+          '[Auth Context] validateAuth - expected auth failure (401/404)'
+        );
         // These are expected for unauthenticated users
         return null;
       }
 
       // Handle unexpected error status codes
+      console.log('[Auth Context] validateAuth - unexpected error status');
       return null;
     } catch (error) {
+      console.error('[Auth Context] validateAuth - caught error:', error);
       // Handle network issues silently in production
       return null;
     }
@@ -244,12 +260,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   /**
    * Refresh authentication state
    */
-  const refreshAuth = async () => {
+  const refreshAuth = async (silent: boolean = false) => {
     const user = await validateAuth();
+    const isAuthenticated = !!user;
+
+    // DEBUG: Log auth state
+    if (!silent) {
+      console.log('[Auth Context] refreshAuth result:', {
+        isAuthenticated,
+        user: user
+          ? {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              entityType: user.entityType,
+            }
+          : null,
+      });
+    }
+
     setAuthState({
       user,
       loading: false,
-      isAuthenticated: !!user,
+      isAuthenticated,
     });
   };
 
