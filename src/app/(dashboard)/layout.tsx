@@ -7,6 +7,9 @@ import BerylLiumLayout from '@/layouts/beryllium/beryllium-layout';
 import LithiumLayout from '@/layouts/lithium/lithium-layout';
 import { useIsMounted } from '@/hooks/use-is-mounted';
 import { Spinner } from '@heroui/react';
+import { useAuth } from '@/lib/auth-context';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function DefaultLayout({
   children,
@@ -15,9 +18,27 @@ export default function DefaultLayout({
 }) {
   const { layout } = useLayout();
   const isMounted = useIsMounted();
+  const { isAuthenticated, loading } = useAuth();
+  const router = useRouter();
 
-  // Show loading state while component is mounting (hydration)
-  if (!isMounted) {
+  // Redirect to sign-in if not authenticated
+  useEffect(() => {
+    if (!loading && !isAuthenticated) {
+      router.push('/auth/sign-in');
+    }
+  }, [isAuthenticated, loading, router]);
+
+  // Show loading state while component is mounting (hydration) or checking auth
+  if (!isMounted || loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Spinner color="primary" size="lg" variant="dots" />
+      </div>
+    );
+  }
+
+  // Don't render dashboard if not authenticated
+  if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Spinner color="primary" size="lg" variant="dots" />

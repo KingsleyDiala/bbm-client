@@ -73,36 +73,29 @@ export default function middleware(req: NextRequest) {
     return response;
   }
 
-  // For protected routes, check if user has auth cookies
-  // In our new system, we rely on httpOnly cookies managed by the backend
-  const accessToken = req.cookies.get('accessToken')?.value;
-  const refreshToken = req.cookies.get('refreshToken')?.value;
+  // ⚠️ IMPORTANT: Cross-Origin Cookie Architecture
+  //
+  // The authentication cookies (accessToken, refreshToken, deviceId) are:
+  // - Set by backend (ba-server-ltvb.onrender.com) as httpOnly cookies
+  // - Scoped to the backend domain, NOT the Vercel app domain
+  // - Only sent when making requests TO the backend API
+  //
+  // This middleware CANNOT check these cookies because they're not sent
+  // to Vercel. Instead, authentication is handled client-side:
+  //
+  // 1. AuthContext calls /accounts/validate with credentials: 'include'
+  // 2. Browser sends httpOnly cookies to backend API
+  // 3. Backend validates and returns user data
+  // 4. Client-side handles redirects if not authenticated
+  //
+  // This middleware now only handles:
+  // - Public route access control
+  // - Security headers (CSP, HSTS, etc.)
+  // - i18n locale management
 
-  // Debug logging - always log to help diagnose issues
-  console.log('[Middleware Debug]', {
-    pathname,
-    method: req.method,
-    hasAccessToken: !!accessToken,
-    hasRefreshToken: !!refreshToken,
-    cookieNames: Array.from(req.cookies.getAll().map((c) => c.name)),
-    url: req.url,
-  });
-
-  // Allow access if either token exists (refresh token can be used to get new access token)
-  if (!accessToken && !refreshToken) {
-    console.log('[Middleware] Redirecting to sign-in - no tokens found');
-    return NextResponse.redirect(new URL('/auth/sign-in', req.url));
-  }
-
-  // If only refresh token exists, let the client-side auth handle token refresh
-  if (!accessToken && refreshToken) {
-    console.log(
-      '[Middleware] Only refresh token present - allowing access for client-side refresh'
-    );
-    // Allow access for client-side refresh
-  }
-
-  console.log('[Middleware] Auth check passed - allowing access');
+  console.log(
+    '[Middleware] Allowing access - auth validated client-side via AuthContext'
+  );
   return response;
 }
 
