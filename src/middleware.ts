@@ -93,9 +93,6 @@ export default function middleware(req: NextRequest) {
   // - Security headers (CSP, HSTS, etc.)
   // - i18n locale management
 
-  console.log(
-    '[Middleware] Allowing access - auth validated client-side via AuthContext'
-  );
   return response;
 }
 

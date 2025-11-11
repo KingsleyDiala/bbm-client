@@ -113,32 +113,8 @@ export default function ProfileMenu({
   // Handle the nested data structure from API response
   const userData = (user.data as any)?.data?.data as TUser | undefined;
 
-  // DEBUG: Log auth state to help diagnose profile picture issue
-  useEffect(() => {
-    console.log('[ProfileMenu Debug]', {
-      isAuthenticated,
-      authUser: authUser
-        ? {
-            id: authUser.id,
-            email: authUser.email,
-            name: authUser.name,
-          }
-        : null,
-      userId,
-      userQueryStatus: user.status,
-      userData: userData
-        ? {
-            id: userData.id,
-            email: userData.email,
-            imageUrl: userData?.image?.url,
-          }
-        : null,
-    });
-  }, [isAuthenticated, authUser, userId, user.status, userData]);
-
   // Don't render the profile menu if user is not authenticated
   if (!isAuthenticated) {
-    console.log('[ProfileMenu] Not rendering - user not authenticated');
     return null;
   }
 
