@@ -41,8 +41,7 @@ export default getRequestConfig(async () => {
     ]);
 
   return {
-    locale: validLocale as string,
-    timeZone: 'Europe/Berlin', // Set default timezone to prevent hydration mismatches
+    locale: validLocale,
     messages: {
       auth,
       common,

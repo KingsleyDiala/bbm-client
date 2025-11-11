@@ -1,4 +1,4 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
 import {
@@ -10,41 +10,40 @@ import { TTrainingCourse } from './course';
 import { TVehicle } from './vehicle';
 import { TTrainingHour } from './finSuite/training-hours';
 
-const api = new ApiCore();
 
 export const classesData = {
   getAll: async (params?: any): Promise<AxiosResponse<TClass[]>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes`,
+    const response = await accountApi.get(
+      `/fahrschule/classes`,
       params
     );
     return response;
   },
   getOne: async (id: string, params?: any): Promise<AxiosResponse<TClass>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/class/${id}`,
+    const response = await accountApi.get(
+      `/fahrschule/students/class/${id}`,
       params
     );
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TClass>> => {
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes`,
+    const response = await accountApi.post(
+      `/fahrschule/classes`,
       data
     );
     return response;
   },
   update: async (id: string, data: any): Promise<AxiosResponse<TClass>> => {
-    const response = await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes/${id}`,
+    const response = await accountApi.patch(
+      `/fahrschule/classes/${id}`,
       data
     );
     return response;
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/classes`,
+    const response = await accountApi.delete(
+      `/fahrschule/classes`,
       payload
     );
     return response;

@@ -59,7 +59,7 @@ export default function FilterElement({
         options={priceListOptions}
         value={filters['priceList']?.value}
         onChange={(value) => {
-          updateFilter('priceList', value as string, 'string');
+          updateFilter('priceList', value as string[], 'array');
         }}
         className="w-full min-w-[300px] !max-w-[400px]"
         {...(isMediumScreen && {
@@ -81,7 +81,7 @@ export default function FilterElement({
         withChips
         withSection
         onChange={(value) => {
-          updateFilter('classes', value as string, 'string');
+          updateFilter('classes', value as string[], 'array');
         }}
         {...(isMediumScreen && {
           label: 'Klasse',

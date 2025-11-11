@@ -1,8 +1,8 @@
 {
   "api": {
     "400": "Ungültige Anfrage",
-    "401": "Nicht autorisiert",
-    "403": "Zugriff verweigert",
+    "401": "Anmeldung erforderlich - Sitzung abgelaufen oder nicht angemeldet",
+    "403": "Zugriff verweigert - Unzureichende Berechtigungen",
     "404": "Nicht gefunden",
     "405": "Methode nicht erlaubt",
     "408": "Anfrage-Timeout",
@@ -45,9 +45,9 @@
   "auth": {
     "invalidCredentials": "Ungültige Anmeldedaten",
     "accountLocked": "Konto gesperrt",
-    "sessionExpired": "Sitzung abgelaufen",
-    "tokenInvalid": "Ungültiger Token",
-    "permissionDenied": "Berechtigung verweigert",
+    "sessionExpired": "Sitzung abgelaufen - Bitte melde dich erneut an",
+    "tokenInvalid": "Ungültiger Token - Authentifizierung erforderlich",
+    "permissionDenied": "Berechtigung verweigert - Unzureichende Rollen oder Berechtigungen",
     "accountNotVerified": "Konto nicht verifiziert",
     "passwordExpired": "Passwort abgelaufen"
   },

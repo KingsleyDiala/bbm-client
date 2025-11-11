@@ -1,8 +1,7 @@
 import SignInPageContent from './sign-in-page-content';
 import { metaObject } from '@/config/site.config';
 import { redirect } from 'next/navigation';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
+import { cookies } from 'next/headers';
 import { getUserLocale } from '@/lib/server-translations';
 
 export const metadata = {
@@ -10,9 +9,11 @@ export const metadata = {
 };
 
 export default async function SignInPage() {
-  const session = await getServerSession(authOptions);
+  // Check if user is authenticated using our new cookie-based auth
+  const cookieStore = cookies();
+  const accessToken = cookieStore.get('accessToken')?.value;
 
-  if (session?.user) {
+  if (accessToken) {
     redirect('/');
   }
 

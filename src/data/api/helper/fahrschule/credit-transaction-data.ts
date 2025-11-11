@@ -1,43 +1,42 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
 import { TBenefactor } from './benefactor';
 import { InvoiceStatus, PaymentType } from '../invoice';
 
-const api = new ApiCore();
 
 export const creditTransactionApiHelper = {
   getAll: async (params?: any) => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions`,
+    const response = await accountApi.get(
+      `/fahrschule/credit-transactions`,
       params
     );
     return response;
   },
   getOne: async (id: string, params?: any) => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions/${id}`,
+    const response = await accountApi.get(
+      `/fahrschule/credit-transactions/${id}`,
       params
     );
     return response;
   },
   create: async (data: CreateCreditTransactionType) => {
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions`,
+    const response = await accountApi.post(
+      `/fahrschule/credit-transactions`,
       data
     );
     return response;
   },
   update: async (id: string, data: any) => {
-    const response = await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions/${id}`,
+    const response = await accountApi.patch(
+      `/fahrschule/credit-transactions/${id}`,
       data
     );
     return response;
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/credit-transactions`,
+    const response = await accountApi.delete(
+      `/fahrschule/credit-transactions`,
       payload
     );
     return response;

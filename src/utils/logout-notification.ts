@@ -16,8 +16,6 @@ class LogoutNotificationService {
   showLogoutNotification() {
     if (this.callback) {
       this.callback();
-    } else {
-      console.warn('Logout notification callback not registered');
     }
   }
 

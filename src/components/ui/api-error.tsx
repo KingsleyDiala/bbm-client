@@ -11,6 +11,7 @@ import ServiceUnavailableSvg from '@/assets/errors/500.svg';
 import NetworkErrorSvg from '@/assets/errors/network.svg';
 import DefaultErrorSvg from '@/assets/errors/network.svg';
 import Image from 'next/image';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface ApiErrorProps {
   error: Error | { status: number; message?: string } | null;
@@ -20,63 +21,58 @@ interface ApiErrorProps {
   height?: number;
 }
 
-const errorConfig: Record<
+const getErrorConfig = (
+  t: (key: any) => string
+): Record<
   number | string,
   { title: string; message: string; svg: string }
-> = {
+> => ({
   400: {
-    title: 'Schlechte Anfrage',
-    message:
-      'Die Anfrage war ungültig. Bitte überprüfe deine Eingabe und versuche es erneut.',
+    title: t('apiError.badRequest.title'),
+    message: t('apiError.badRequest.message'),
     svg: BadRequestSvg,
   },
   401: {
-    title: 'Nicht autorisiert',
-    message:
-      'Du musst dich einloggen, um auf diese Ressource zugreifen zu können. Bitte melde dich an.',
+    title: t('apiError.unauthorized.title'),
+    message: t('apiError.unauthorized.message'),
     svg: UnauthorizedSvg,
   },
   403: {
-    title: 'Verboten',
-    message: 'Du hast keine Berechtigung, auf diese Ressource zuzugreifen.',
+    title: t('apiError.forbidden.title'),
+    message: t('apiError.forbidden.message'),
     svg: ForbiddenSvg,
   },
   404: {
-    title: 'Nicht gefunden',
-    message: 'Die angeforderte Ressource konnte nicht gefunden werden.',
+    title: t('apiError.notFound.title'),
+    message: t('apiError.notFound.message'),
     svg: NotFoundSvg,
   },
   429: {
-    title: 'Zu viele Anfragen',
-    message:
-      'Du hast das Tempolimit erreicht. Bitte warte einen Moment und versuche es erneut.',
+    title: t('apiError.tooManyRequests.title'),
+    message: t('apiError.tooManyRequests.message'),
     svg: TooManyRequestsSvg,
   },
   500: {
-    title: 'Server-Fehler',
-    message:
-      'Auf unserer Seite ist etwas schief gelaufen. Bitte versuche es später noch einmal.',
+    title: t('apiError.serverError.title'),
+    message: t('apiError.serverError.message'),
     svg: ServerErrorSvg,
   },
   503: {
-    title: 'Service nicht verfügbar',
-    message:
-      'Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es später noch einmal.',
+    title: t('apiError.serviceUnavailable.title'),
+    message: t('apiError.serviceUnavailable.message'),
     svg: ServiceUnavailableSvg,
   },
   network: {
-    title: 'Netzwerkfehler',
-    message:
-      'Es kann keine Verbindung zum Server hergestellt werden. Bitte überprüfe deine Internetverbindung.',
+    title: t('apiError.networkError.title'),
+    message: t('apiError.networkError.message'),
     svg: NetworkErrorSvg,
   },
   default: {
-    title: 'Unerwarteter Fehler',
-    message:
-      'Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es noch einmal.',
+    title: t('apiError.defaultError.title'),
+    message: t('apiError.defaultError.message'),
     svg: DefaultErrorSvg,
   },
-};
+});
 
 const ApiError: React.FC<ApiErrorProps> = ({
   error,
@@ -85,6 +81,9 @@ const ApiError: React.FC<ApiErrorProps> = ({
   width = 400,
   height = 400,
 }) => {
+  const { t } = useCommonTranslation();
+  const errorConfig = getErrorConfig(t);
+
   const getErrorInfo = () => {
     if (!error) return errorConfig.default;
     if (error instanceof Error && error.message.includes('Network Error')) {
@@ -123,7 +122,7 @@ const ApiError: React.FC<ApiErrorProps> = ({
           variant="solid"
           className="bg-primary text-white hover:bg-primary-dark"
         >
-          Erneute Versuche
+          {t('apiError.retryButton')}
         </Button>
       )}
     </div>

@@ -38,11 +38,38 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_APP_NAME: z.string().optional(),
     NEXT_PUBLIC_GOOGLE_MAP_API_KEY: z.string().optional(),
-    // New Account-based API URL
+    // New Account-based API URL - must be set in environment variables
     NEXT_PUBLIC_API_URL: z
       .string()
-      .url()
-      .default('http://localhost:5000/api/v1'),
+      .min(1)
+      .default(
+        process.env.NODE_ENV === 'production'
+          ? '' // Force production to set it explicitly
+          : 'http://localhost:8000/api/v1' // Development fallback
+      )
+      .refine((val) => {
+        if (process.env.NODE_ENV === 'production' && (!val || val === '')) {
+          throw new Error(
+            'NEXT_PUBLIC_API_URL must be set in production environment'
+          );
+        }
+        return true;
+      }),
   },
-  runtimeEnv: process.env,
+  runtimeEnv: {
+    NODE_ENV: process.env.NODE_ENV,
+    NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
+    NEXTAUTH_URL: process.env.NEXTAUTH_URL,
+    API_URL: process.env.API_URL,
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASSWORD: process.env.SMTP_PASSWORD,
+    SMTP_FROM_EMAIL: process.env.SMTP_FROM_EMAIL,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
+    NEXT_PUBLIC_GOOGLE_MAP_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_MAP_API_KEY,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  },
 });

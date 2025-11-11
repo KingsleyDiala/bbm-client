@@ -1,6 +1,6 @@
 import { ApiCore } from '../api-core';
 
-const api = new ApiCore();
+const api = ApiCore;
 
 const validateToken = async (token: { token: string }): Promise<boolean> => {
   try {
@@ -9,7 +9,6 @@ const validateToken = async (token: { token: string }): Promise<boolean> => {
     });
     return response.status === 200;
   } catch (error) {
-    console.error(error);
     return false;
   }
 };

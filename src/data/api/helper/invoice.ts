@@ -1,4 +1,4 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi, httpClient } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 // Enum types matching backend
 export type InvoiceStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'OVERDUE';
@@ -23,41 +23,40 @@ export type UpdateInvoiceDto = Partial<CreateInvoiceDto> & {
   invoice_number?: number;
 };
 
-const api = new ApiCore();
-const API_BASE = `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/invoices`;
+const API_BASE = `/fahrschule/invoices`;
 
 export const invoiceApi = {
   getAll: async (params?: any): Promise<AxiosResponse<any[]>> => {
-    return api.get(API_BASE, params);
+    return accountApi.get(API_BASE, params);
   },
 
   getOne: async (id: string, params?: any): Promise<AxiosResponse<any>> => {
-    return api.get(`${API_BASE}/${id}`, params);
+    return accountApi.get(`${API_BASE}/${id}`, params);
   },
 
   getPdf: async (id: string): Promise<AxiosResponse<Blob>> => {
-    return api.downloadFile(`${API_BASE}/${id}/pdf`);
+    return httpClient.downloadFile(`${API_BASE}/${id}/pdf`);
   },
 
   create: async (data: CreateInvoiceDto): Promise<AxiosResponse<any>> => {
-    return api.post(API_BASE, data);
+    return accountApi.post(API_BASE, data);
   },
 
   update: async (
     id: string,
     data: UpdateInvoiceDto
   ): Promise<AxiosResponse<any>> => {
-    return api.put(`${API_BASE}/${id}`, data);
+    return accountApi.put(`${API_BASE}/${id}`, data);
   },
 
   delete: async (
     ids: string | string[]
   ): Promise<AxiosResponse<{ success: boolean }>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    return api.delete(API_BASE, payload);
+    return accountApi.delete(API_BASE, payload);
   },
 
   exists: async (id: string): Promise<AxiosResponse<{ exists: boolean }>> => {
-    return api.get(`${API_BASE}/${id}/exists`, {});
+    return accountApi.get(`${API_BASE}/${id}/exists`, {});
   },
 };

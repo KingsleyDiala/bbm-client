@@ -20,6 +20,7 @@ import usePriceListStore, {
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import SwitchComponent from '@/components/ui/switch-component';
 import cn from '@/utils/class-names';
+import { useTranslations } from 'next-intl';
 
 export default function PriceListFormModalView({
   priceList,
@@ -32,6 +33,8 @@ export default function PriceListFormModalView({
   const [reset, setReset] = useState({});
   const store = usePriceListStore();
   const router = useRouter();
+  const t = useTranslations('forms.priceList');
+  const tCommon = useTranslations('common');
 
   const onSubmit: SubmitHandler<AddPriceListInput> = async (data) => {
     try {
@@ -53,13 +56,13 @@ export default function PriceListFormModalView({
         }
         store.updatePriceList(response.data);
         router.push(routes.fsManager.finSuite.priceList.index);
-        toast.success('Preisliste erfolgreich bearbeitet!');
+        toast.success(t('updateSuccess'));
       } else {
         // Create price list
         const response = await priceListApi.create(data);
         store.addPriceList(response.data);
         router.push(routes.fsManager.finSuite.priceList.index);
-        toast.success('Preisliste erfolgreich angelegt!');
+        toast.success(t('createSuccess'));
       }
     } catch (error: any) {
       toast.error(error?.message);
@@ -69,7 +72,7 @@ export default function PriceListFormModalView({
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-5 py-3 text-lg">
-        {priceList ? `${priceList.name} bearbeiten` : 'Preisliste anlegen'}
+        {priceList ? t('editTitle', { name: priceList.name }) : t('createTitle')}
       </Title>
       <Form<AddPriceListInput>
         validationSchema={addPriceListSchema}
@@ -105,7 +108,7 @@ export default function PriceListFormModalView({
                       : router.push(routes.fsManager.finSuite.priceList.index)
                   }
                 >
-                  Abbrechen
+                  {tCommon('cancel')}
                 </Button>
                 <Button
                   type="submit"
@@ -114,7 +117,7 @@ export default function PriceListFormModalView({
                   disabled={!disabled}
                   className={cn(`w-auto`)}
                 >
-                  Speichern
+                  {tCommon('save')}
                 </Button>
               </div>
             </>
@@ -127,6 +130,7 @@ export default function PriceListFormModalView({
 
 export function PriceListForm({ register, control, errors, priceList }: any) {
   const store = usePriceListStore();
+  const t = useTranslations('forms.priceList');
   const options = store.priceLists.map((item) => ({
     value: item.id,
     label: item.name,
@@ -141,8 +145,8 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
         render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="copy_price_list"
-            label="Daten übertragen"
-            placeholder="Preisliste auswählen"
+            label={t('transferDataLabel')}
+            placeholder={t('selectPriceListPlaceholder')}
             options={options}
             onChange={(e: any) => onChange(Number.parseInt(e))}
             value={value}
@@ -157,9 +161,9 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
       <Input
         autoComplete="off"
         type="text"
-        label="Name *"
+        label={t('nameLabel')}
         labelClassName="text-sm font-medium text-gray-900"
-        placeholder="Name der Preisliste"
+        placeholder={t('namePlaceholder')}
         {...register('name')}
         error={errors?.name?.message}
       />
@@ -177,7 +181,7 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
             className="ml-1 mt-1"
             disabled={Boolean(priceList?.archived_at)}
           >
-            <p className="text-[0.9rem]">Als Standard einstellen</p>
+            <p className="text-[0.9rem]">{t('setAsStandardLabel')}</p>
           </SwitchComponent>
         )}
       />

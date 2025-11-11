@@ -10,7 +10,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import SignOut from '@/components/sign-out';
 import { useQuery } from 'react-query';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/auth-context';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { TUser } from '@/data/api/helper/user';
@@ -19,7 +19,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 
 function useTranslatedMenuItems() {
   const { t } = useCommonTranslation();
-  
+
   return [
     {
       name: t('myProfile'),
@@ -38,7 +38,7 @@ function useTranslatedMenuItems() {
 
 function DropdownMenu(props: { user?: TUser; isLoading: boolean }) {
   const translatedMenuItems = useTranslatedMenuItems();
-  
+
   return (
     <div className="w-full text-left rtl:text-right">
       <div className="flex items-center border-b border-gray-300 px-6 pb-5 pt-6">
@@ -94,10 +94,10 @@ export default function ProfileMenu({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-  const session = useSession();
+  const { user: authUser, isAuthenticated } = useAuth();
   const { t } = useCommonTranslation();
 
-  const userId = session.data?.user.id;
+  const userId = authUser?.id;
 
   const user = useQuery({
     queryKey: [userId, 'user'],
@@ -110,8 +110,11 @@ export default function ProfileMenu({
     setIsOpen(false);
   }, [pathname]);
 
+  // Handle the nested data structure from API response
+  const userData = (user.data as any)?.data?.data as TUser | undefined;
+
   // Don't render the profile menu if user is not authenticated
-  if (session.status === 'unauthenticated') {
+  if (!isAuthenticated) {
     return null;
   }
 
@@ -120,7 +123,7 @@ export default function ProfileMenu({
       isOpen={isOpen}
       setIsOpen={setIsOpen}
       content={() => (
-        <DropdownMenu isLoading={user.isLoading} user={user.data?.data} />
+        <DropdownMenu isLoading={user.isLoading} user={userData} />
       )}
       shadow="sm"
       placement="bottom-end"
@@ -141,8 +144,8 @@ export default function ProfileMenu({
           />
         ) : (
           <Avatar
-            src={user.data?.data.image?.url ?? ''}
-            name={`${user.data?.data.first_name} ${user.data?.data.last_name}`}
+            src={userData?.image?.url ?? ''}
+            name={`${userData?.first_name} ${userData?.last_name}`}
             color="invert"
             className={cn('!h-9 w-9 sm:!h-10 sm:w-10', avatarClassName)}
           />

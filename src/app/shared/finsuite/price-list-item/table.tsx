@@ -20,14 +20,15 @@ import axios from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import FilterElement from './filter-element';
 import { useQuery } from 'react-query';
-import { useTheme } from 'next-themes';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
   const [pageSize, setPageSize] = useState(15);
   const listItems = store.priceListItems;
-  const theme = useTheme();
+  const t = useTranslations('forms.tables.priceListItems');
+  const tCommon = useTranslations('common');
 
   const priceListItems = useQuery(QUERY_KEYS.PRICE_LIST_ITEMS, {
     queryFn: () => priceListItemApi.getAll(),
@@ -48,8 +49,8 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const filterState: IFilterState = {
     status: { type: 'string', value: '' },
     showArchived: { type: 'boolean', value: false },
-    priceList: { type: 'string', value: '' },
-    classes: { type: 'string', value: '' },
+    priceList: { type: 'array', value: [] },
+    classes: { type: 'array', value: [] },
   };
 
   const { openModal, closeModal } = useCustomModal();
@@ -126,7 +127,6 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
           onClose={() => closeModal()}
         />
       ),
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       size: '3xl',
     });
   };
@@ -144,21 +144,47 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         return false;
       }
 
-      // Filter by price list ID
+      // Filter by price list ID (supports multiple selection)
       if (filters.priceList?.value) {
-        if (item.price_list_id.toString() !== filters.priceList.value)
+        const priceListFilter = Array.isArray(filters.priceList.value)
+          ? filters.priceList.value
+          : [filters.priceList.value];
+
+        if (
+          priceListFilter.length > 0 &&
+          !priceListFilter.includes(item.price_list_id.toString())
+        ) {
           return false;
+        }
       }
 
-      // Filter by class ID
+      // Filter by class ID (supports multiple selection)
       if (filters.classes?.value) {
-        if (item.class.id.toString() !== filters.classes.value) return false;
+        const classFilter = Array.isArray(filters.classes.value)
+          ? filters.classes.value
+          : [filters.classes.value];
+
+        if (
+          classFilter.length > 0 &&
+          !classFilter.includes(item.class.id.toString())
+        ) {
+          return false;
+        }
       }
 
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
-        const itemMatchesSearch = Object.values(item).some(
+        const itemMatchesSearch = [
+          item.description,
+          item.class.name,
+          item.entry_type.name,
+          item.entry_type.description,
+          item.status,
+          item.main_class_price.toString(),
+          item.additional_class_price.toString(),
+          item.upgrade_price.toString(),
+        ].some(
           (value) =>
             value && String(value).toLowerCase().includes(searchTermLower)
         );
@@ -203,6 +229,8 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         onEditItem,
         onDeleteItem,
         onRestoreItem,
+        t,
+        tCommon,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -242,7 +270,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
 
   const columnMinWidth = visibleColumns.reduce(
     (acc, col) => acc + (col.width || 0),
-    0
+    300
   );
 
   return (

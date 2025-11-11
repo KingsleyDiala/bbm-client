@@ -1,9 +1,8 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TClass } from '../class';
 import { TPriceListEntryType } from './price-list-products';
 
-const api = new ApiCore();
 
 export interface createTrainingHourData {
   class_id: string;
@@ -15,8 +14,8 @@ export interface createTrainingHourData {
 
 export const trainingHourHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TTrainingHour[]>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
+    const response = await accountApi.get(
+      `/fahrschule/training-details`,
       params
     );
     return response;
@@ -25,8 +24,8 @@ export const trainingHourHelper = {
     id: string,
     params?: any
   ): Promise<AxiosResponse<TTrainingHour>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details/${id}`,
+    const response = await accountApi.get(
+      `/fahrschule/training-details/${id}`,
       params
     );
     return response;
@@ -34,8 +33,8 @@ export const trainingHourHelper = {
   create: async (
     data: createTrainingHourData
   ): Promise<AxiosResponse<TTrainingHour>> => {
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
+    const response = await accountApi.post(
+      `/fahrschule/training-details`,
       data
     );
     return response;
@@ -44,16 +43,16 @@ export const trainingHourHelper = {
     id: string,
     data: Partial<TTrainingHour>
   ): Promise<AxiosResponse<TTrainingHour>> => {
-    const response = await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details/${id}`,
+    const response = await accountApi.patch(
+      `/fahrschule/training-details/${id}`,
       data
     );
     return response;
   },
   delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/training-details`,
+    const response = await accountApi.delete(
+      `/fahrschule/training-details`,
       payload
     );
     return response;

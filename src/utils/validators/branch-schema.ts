@@ -25,10 +25,10 @@ export const createAddBranchSchema = (
       .string()
       .min(1, { message: t('validation.required') })
       .max(5, { message: t('validation.maxLength', { maxLength: 5 }) }),
-    telephone: z
+    phone: z
       .string()
-      .min(1, { message: t('validation.required') })
-      .max(20, { message: t('validation.maxLength', { maxLength: 20 }) }),
+      .max(20, { message: t('validation.maxLength', { maxLength: 20 }) })
+      .optional(),
     email: z
       .string()
       .email({ message: t('validation.invalidEmail') })

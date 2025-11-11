@@ -1,4 +1,3 @@
-import { useSession } from 'next-auth/react';
 import { useMemo } from 'react';
 import { EntityType } from '@/utils/api-core';
 import {
@@ -8,15 +7,21 @@ import {
   PERMISSIONS,
   ROLES,
 } from '@/data/api/helper/auth';
+import { useAuth as useAuthContext } from '@/lib/auth-context';
 
 export function useAuth() {
-  const { data: session, status } = useSession();
+  const {
+    user,
+    loading,
+    isAuthenticated,
+    refreshPermissions,
+    refreshTokens,
+    refreshAuth,
+  } = useAuthContext();
 
-  const isLoading = status === 'loading';
-  const isAuthenticated = status === 'authenticated' && !!session;
-  const account = session?.user.account || null;
-  const user = session?.user || null;
-  const permissions = session?.user.permissions || [];
+  const isLoading = loading;
+  const account = user?.account || null;
+  const permissions = user?.permissions || [];
 
   // Role checking helper functions
   const isSuperAdmin = useMemo(
@@ -43,21 +48,97 @@ export function useAuth() {
       readUsers: () => hasPermission(permissions, PERMISSIONS.READ_USERS),
       writeUsers: () => hasPermission(permissions, PERMISSIONS.WRITE_USERS),
       deleteUsers: () => hasPermission(permissions, PERMISSIONS.DELETE_USERS),
-      manageUsers: () => hasPermission(permissions, PERMISSIONS.MANAGE_USERS),
-
-      // Role management permissions
       manageRoles: () => hasPermission(permissions, PERMISSIONS.MANAGE_ROLES),
-      manageSystem: () => hasPermission(permissions, PERMISSIONS.MANAGE_SYSTEM),
 
-      // Driving school specific permissions
+      // Student management permissions
+      readStudents: () => hasPermission(permissions, PERMISSIONS.READ_STUDENTS),
+      writeStudents: () =>
+        hasPermission(permissions, PERMISSIONS.WRITE_STUDENTS),
+      deleteStudents: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_STUDENTS),
+
+      // Instructor management permissions
+      readInstructors: () =>
+        hasPermission(permissions, PERMISSIONS.READ_INSTRUCTORS),
+      writeInstructors: () =>
+        hasPermission(permissions, PERMISSIONS.WRITE_INSTRUCTORS),
+      deleteInstructors: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_INSTRUCTORS),
+
+      // Lesson management permissions
       teachLessons: () => hasPermission(permissions, PERMISSIONS.TEACH_LESSONS),
       bookLessons: () => hasPermission(permissions, PERMISSIONS.BOOK_LESSONS),
-      manageLessons: () =>
-        hasPermission(permissions, PERMISSIONS.MANAGE_LESSONS),
+      cancelLessons: () =>
+        hasPermission(permissions, PERMISSIONS.CANCEL_LESSONS),
+      manageSchedule: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_SCHEDULE),
+
+      // Document management permissions
+      readDocuments: () =>
+        hasPermission(permissions, PERMISSIONS.READ_DOCUMENTS),
+      createDocuments: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_DOCUMENTS),
+      signDocuments: () =>
+        hasPermission(permissions, PERMISSIONS.SIGN_DOCUMENTS),
+      manageTemplates: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_TEMPLATES),
+
+      // Document template specific permissions
+      createDocumentTemplate: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_DOCUMENT_TEMPLATE),
+      readDocumentTemplate: () =>
+        hasPermission(permissions, PERMISSIONS.READ_DOCUMENT_TEMPLATE),
+      updateDocumentTemplate: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_DOCUMENT_TEMPLATE),
+      deleteDocumentTemplate: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_DOCUMENT_TEMPLATE),
+
+      // Student document specific permissions
+      createStudentDocument: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_STUDENT_DOCUMENT),
+      readStudentDocument: () =>
+        hasPermission(permissions, PERMISSIONS.READ_STUDENT_DOCUMENT),
+      updateStudentDocument: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_STUDENT_DOCUMENT),
+
+      // Financial management permissions
+      readInvoices: () => hasPermission(permissions, PERMISSIONS.READ_INVOICES),
+      createInvoices: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_INVOICES),
+      managePayments: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_PAYMENTS),
+      viewFinancialReports: () =>
+        hasPermission(permissions, PERMISSIONS.VIEW_FINANCIAL_REPORTS),
+
+      // Exam management permissions
+      scheduleExams: () =>
+        hasPermission(permissions, PERMISSIONS.SCHEDULE_EXAMS),
+      manageExamResults: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_EXAM_RESULTS),
+
+      // Vehicle management permissions
+      readVehicles: () => hasPermission(permissions, PERMISSIONS.READ_VEHICLES),
+      manageVehicles: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_VEHICLES),
 
       // Reporting permissions
       readReports: () => hasPermission(permissions, PERMISSIONS.READ_REPORTS),
-      writeReports: () => hasPermission(permissions, PERMISSIONS.WRITE_REPORTS),
+      createReports: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_REPORTS),
+
+      // System administration permissions
+      manageSystem: () => hasPermission(permissions, PERMISSIONS.MANAGE_SYSTEM),
+      manageBranches: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_BRANCHES),
+      viewAuditLogs: () =>
+        hasPermission(permissions, PERMISSIONS.VIEW_AUDIT_LOGS),
+
+      // Legacy permissions (for backward compatibility)
+      writeReports: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_REPORTS),
+      manageLessons: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_SCHEDULE),
+      manageUsers: () => hasPermission(permissions, PERMISSIONS.WRITE_USERS),
 
       // Entity-specific access checks
       accessOwnData: () => !!account,
@@ -80,19 +161,18 @@ export function useAuth() {
           case 'USER':
             return (
               hasPermission(permissions, PERMISSIONS.READ_USERS) ||
-              hasPermission(permissions, PERMISSIONS.WRITE_USERS) ||
-              hasPermission(permissions, PERMISSIONS.MANAGE_USERS)
+              hasPermission(permissions, PERMISSIONS.WRITE_USERS)
             );
           case 'STUDENT':
             return (
-              hasPermission(permissions, PERMISSIONS.READ_USERS) ||
-              hasPermission(permissions, PERMISSIONS.TEACH_LESSONS) ||
-              hasPermission(permissions, PERMISSIONS.MANAGE_USERS)
+              hasPermission(permissions, PERMISSIONS.READ_STUDENTS) ||
+              hasPermission(permissions, PERMISSIONS.WRITE_STUDENTS) ||
+              hasPermission(permissions, PERMISSIONS.TEACH_LESSONS)
             );
           case 'INSTRUCTOR':
             return (
-              hasPermission(permissions, PERMISSIONS.READ_USERS) ||
-              hasPermission(permissions, PERMISSIONS.MANAGE_USERS)
+              hasPermission(permissions, PERMISSIONS.READ_INSTRUCTORS) ||
+              hasPermission(permissions, PERMISSIONS.WRITE_INSTRUCTORS)
             );
           default:
             return false;
@@ -155,10 +235,8 @@ export function useAuth() {
     // Session status
     isLoading,
     isAuthenticated,
-    status,
 
     // User and account data
-    session,
     user,
     account,
     permissions,
@@ -173,12 +251,17 @@ export function useAuth() {
     // Account information
     accountInfo,
 
+    // Auth management functions
+    refreshPermissions,
+    refreshTokens,
+    refreshAuth,
+
     // Utility functions
     utils: {
       extractPermissions: () => (account ? extractPermissions(account) : []),
-      getAllRoles: () => account?.roles?.map((r) => r.role) || [],
+      getAllRoles: () => account?.roles?.map((r: any) => r.role) || [],
       getGermanRoles: () =>
-        account?.roles?.map((r) => r.role.german_name) || [],
+        account?.roles?.map((r: any) => r.role.german_name) || [],
     },
   };
 }

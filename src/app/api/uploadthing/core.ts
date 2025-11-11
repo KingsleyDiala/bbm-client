@@ -1,28 +1,31 @@
-import { getServerSession } from 'next-auth/next';
 import { createUploadthing, type FileRouter } from 'uploadthing/next';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
+import { cookies } from 'next/headers';
 
 const f = createUploadthing();
 
 // Authentication middleware
-const auth = async () => {
-  const session = await getServerSession(authOptions);
+const authMiddleware = async () => {
+  // Check for access token in cookies (our new auth system)
+  const cookieStore = cookies();
+  const accessToken = cookieStore.get('accessToken')?.value;
 
-  if (!session || !session.user?.email) {
-    throw new Error('Unauthorized');
+  if (!accessToken) {
+    throw new Error('Unauthorized - No access token');
   }
 
-  return { id: session.user.email };
+  // For now, we'll use a generic user identifier
+  // In the future, you might want to decode the token or make a validation request
+  return { id: 'authenticated_user' };
 };
 
 // FileRouter for your app
 export const ourFileRouter = {
   avatar: f({ image: { maxFileSize: '4MB', maxFileCount: 4 } })
-    .middleware(() => auth()) // Removed `req` since it's not used
+    .middleware(authMiddleware)
     .onUploadComplete(({ file }: any) => console.log('Avatar uploaded:', file)),
 
   profilePic: f({ image: { maxFileSize: '4MB', maxFileCount: 16 } })
-    .middleware(() => auth())
+    .middleware(authMiddleware)
     .onUploadComplete(({ file }: any) =>
       console.log('Profile pic uploaded:', file)
     ),
@@ -32,7 +35,7 @@ export const ourFileRouter = {
     image: { maxFileSize: '2MB', maxFileCount: 4 },
     video: { maxFileSize: '256MB', maxFileCount: 1 },
   })
-    .middleware(() => auth())
+    .middleware(authMiddleware)
     .onUploadComplete(({ file }: any) =>
       console.log('General media uploaded:', file)
     ),

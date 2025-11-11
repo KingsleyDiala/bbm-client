@@ -22,6 +22,8 @@ type Columns = {
   onEditItem: (priceList: TPriceListItem) => void;
   onDeleteItem: (id: string) => void;
   onRestoreItem: (id: string) => void;
+  t: (key: string) => string;
+  tCommon: (key: string) => string;
 };
 
 export const getColumns = ({
@@ -33,12 +35,14 @@ export const getColumns = ({
   onChecked,
   onEditItem,
   onDeleteItem,
+  t,
+  tCommon,
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Select All'}
+          title={tCommon('selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           className="cursor-pointer"
@@ -60,7 +64,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Eintragart" />,
+    title: <HeaderCell title={t('entryType')} />,
     onHeaderCell: () => onHeaderCellClick('entry_type'),
     dataIndex: 'entry_type',
     key: 'id',
@@ -82,7 +86,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Klasse" />,
+    title: <HeaderCell title={t('class')} />,
     dataIndex: 'class',
     key: 'id',
     width: 120,
@@ -97,7 +101,22 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Hauptklasse" />,
+    title: <HeaderCell title={t('priceList')} />,
+    dataIndex: 'price_List',
+    key: 'id',
+    width: 150,
+    render: (_: any, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {row.price_list?.name || 'N/A'}
+      </span>
+    ),
+  },
+  {
+    title: <HeaderCell title={t('mainClassPrice')} />,
     dataIndex: 'main_class_price',
     key: 'id',
     width: 120,
@@ -112,7 +131,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Weitere Klasse" />,
+    title: <HeaderCell title={t('additionalClassPrice')} />,
     dataIndex: 'additional_class_price',
     key: 'id',
     width: 120,
@@ -128,7 +147,7 @@ export const getColumns = ({
   },
 
   {
-    title: <HeaderCell title="Aufstiegspreis" />,
+    title: <HeaderCell title={t('upgradePrice')} />,
     dataIndex: 'upgrade_price',
     key: 'id',
     width: 120,
@@ -144,7 +163,7 @@ export const getColumns = ({
   },
 
   {
-    title: <HeaderCell title="USt." />,
+    title: <HeaderCell title={t('taxRate')} />,
     dataIndex: 'tax_rate',
     key: 'id',
     width: 120,
@@ -161,7 +180,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Status"
+        title={tCommon('status')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'isActive'
@@ -179,14 +198,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Archiviert
+                {tCommon('archived')}
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={archived_at ? 'DEFAULT' : 'success'} />
               <span className="text-xs font-semibold text-green-dark">
-                Aktiv
+                {tCommon('active')}
               </span>
             </div>
           )}
@@ -195,7 +214,7 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell className="ps-3" title="Actions" />,
+    title: <HeaderCell className="ps-3" title={tCommon('actionsColumn')} />,
     dataIndex: 'action',
     key: 'action',
     width: 120,
@@ -204,7 +223,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Bearbeiten'}
+          content={() => tCommon('edit')}
           placement="top"
           color="invert"
         >
@@ -218,8 +237,8 @@ export const getColumns = ({
           </ActionIcon>
         </Tooltip>
         <ActionPopover
-          title={`Löschen`}
-          description={`Bist du sicher, dass du diesen Artikel löschen möchtest?`}
+          title={tCommon('delete')}
+          description={t('deleteItemConfirmation')}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>

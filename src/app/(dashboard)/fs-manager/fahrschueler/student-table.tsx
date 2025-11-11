@@ -546,6 +546,25 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     [openModal, closeModal]
   );
 
+  const onViewDocuments = useCallback(
+    (student: TStudent) => {
+      // Import dynamically to avoid circular dependencies
+      import('@/components/student-documents/student-documents-modal').then(
+        (module) => {
+          const StudentDocumentsModal = module.default;
+          openModal(
+            <StudentDocumentsModal student={student} onClose={closeModal} />,
+            {
+              size: '5xl',
+              className: 'max-w-[1200px]',
+            }
+          );
+        }
+      );
+    },
+    [openModal, closeModal]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -562,6 +581,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         onViewStudent,
         onUpdateStudent,
         onNewEntry,
+        onViewDocuments,
         t: tDashboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -575,6 +595,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       handleSelectAll,
       onArchiveItem,
       onRestoreItem,
+      onViewDocuments,
     ]
   );
 

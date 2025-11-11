@@ -1,8 +1,7 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
 
-const api = new ApiCore();
 
 export const priceListItemData = {
   // Fetch all price list items with optional query parameters
@@ -10,8 +9,8 @@ export const priceListItemData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceListItem[]>> => {
     try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-items`,
+      return await accountApi.get(
+        `/fahrschule/price-list-items`,
         params
       );
     } catch (error) {
@@ -26,8 +25,8 @@ export const priceListItemData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceListItem>> => {
     try {
-      return await api.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-items/${id}`,
+      return await accountApi.get(
+        `/fahrschule/price-list-items/${id}`,
         params
       );
     } catch (error) {
@@ -41,8 +40,8 @@ export const priceListItemData = {
     data: Partial<TPriceListItem>
   ): Promise<AxiosResponse<TPriceListItem>> => {
     try {
-      return await api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-items`,
+      return await accountApi.post(
+        `/fahrschule/price-list-items`,
         data
       );
     } catch (error) {
@@ -57,8 +56,8 @@ export const priceListItemData = {
     data: Partial<TPriceListItem>
   ): Promise<AxiosResponse<TPriceListItem>> => {
     try {
-      return await api.patch(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-items/${id}`,
+      return await accountApi.patch(
+        `/fahrschule/price-list-items/${id}`,
         data
       );
     } catch (error) {
@@ -71,8 +70,8 @@ export const priceListItemData = {
   delete: async (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
-      return await api.delete(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/price-list-items`,
+      return await accountApi.delete(
+        `/fahrschule/price-list-items`,
         payload
       );
     } catch (error) {

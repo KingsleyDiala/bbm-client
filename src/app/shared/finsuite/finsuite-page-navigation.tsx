@@ -11,21 +11,32 @@ import { useLayout } from '@/hooks/use-layout';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { routes } from '@/config/routes';
-
-const menuItems = [
-  {
-    label: 'Preisliste',
-    value: routes.fsManager.finSuite.priceList.index,
-  },
-  {
-    label: 'Ausbildungsstunden',
-    value: routes.fsManager.finSuite.trainingHours.index,
-  },
-];
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 export default function FinSuitePageNavigation() {
   const pathname = usePathname();
+  const { t } = useCommonTranslation();
   const { layout } = useLayout();
+
+  const menuItems = [
+    {
+      label: t('navigation.finSuite.priceList'),
+      value: routes.fsManager.finSuite.priceList.index,
+    },
+    {
+      label: t('navigation.finSuite.trainingHours'),
+      value: routes.fsManager.finSuite.trainingHours.index,
+    },
+    {
+      label: t('navigation.finSuite.documentTemplates'),
+      value: routes.fsManager.finSuite.documents.index,
+    },
+    {
+      label: t('navigation.finSuite.documentConfig'),
+      value: routes.fsManager.finSuite.documentConfig.index,
+    },
+  ];
+
   const {
     sliderEl,
     sliderPrevBtn,

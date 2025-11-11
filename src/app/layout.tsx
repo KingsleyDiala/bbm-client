@@ -1,8 +1,6 @@
 import dynamic from 'next/dynamic';
 import { Toaster } from 'react-hot-toast';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth-options';
-import AuthProvider from '@/providers/auth-provider';
+import { AuthProvider } from '@/lib/auth-context';
 import GlobalDrawer from '@/app/shared/drawer-views/container';
 import GlobalModal from '@/app/shared/modal-views/container';
 import CustomGlobalModal from '@/app/shared/modal-views/container-custom';
@@ -36,8 +34,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session: any = await getServerSession(authOptions);
-
   // Get locale and messages on the server side
   const locale = getServerSideLocale();
   const messages = await getServerSideMessages(locale);
@@ -58,7 +54,7 @@ export default async function RootLayout({
           'font-inter dark:bg-gray-0'
         )}
       >
-        <AuthProvider session={session}>
+        <AuthProvider>
           <AppProviders>
             <ThemeProvider>
               <I18nProvider messages={messages} locale={locale}>

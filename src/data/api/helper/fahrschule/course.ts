@@ -1,60 +1,43 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
 import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TBranch } from './branch';
 import { TLesson } from './lesson';
 
-const api = new ApiCore();
-
 export const trainingCourse = {
   getAll: async (params?: any): Promise<AxiosResponse<TTrainingCourse[]>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
-      params
-    );
+    const response = await accountApi.get('/fahrschule/courses', params);
     return response;
   },
   getOne: async (
     id: string,
     params?: any
   ): Promise<AxiosResponse<TTrainingCourse>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/courses/${id}`, params);
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/courses`, data);
     return response;
   },
   update: async (
     id: string,
     data: any
   ): Promise<AxiosResponse<TTrainingCourse>> => {
-    const response = await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/${id}`,
-      data
-    );
+    const response = await accountApi.patch(`/fahrschule/courses/${id}`, data);
     return response;
   },
   delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses`,
-      payload
-    );
+    const response = await accountApi.delete(`/fahrschule/courses`, payload);
     return response;
   },
   getLessonChapters: async (
     params?: any
   ): Promise<AxiosResponse<TChapter[]>> => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/courses/chapters`,
+    const response = await accountApi.get(
+      `/fahrschule/courses/chapters`,
       params
     );
     return response;

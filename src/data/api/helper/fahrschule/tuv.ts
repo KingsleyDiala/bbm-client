@@ -1,40 +1,39 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 
-const api = new ApiCore();
 
 export const tuvsData = {
   getAll: async (params?: any) => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs`,
+    const response = await accountApi.get(
+      `/fahrschule/tuvs`,
       params
     );
     return response;
   },
   getOne: async (id: string, params?: any) => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/students/tuv/${id}`,
+    const response = await accountApi.get(
+      `/fahrschule/students/tuv/${id}`,
       params
     );
     return response;
   },
   create: async (data: any) => {
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs`,
+    const response = await accountApi.post(
+      `/fahrschule/tuvs`,
       data
     );
     return response;
   },
   update: async (data: any) => {
-    const response = await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/tuv`,
+    const response = await accountApi.patch(
+      `/fahrschule/tuvs/tuv`,
       data
     );
     return response;
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/tuvs/delete`,
+    const response = await accountApi.post(
+      `/fahrschule/tuvs/delete`,
       payload
     );
     return response;

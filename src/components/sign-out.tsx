@@ -1,17 +1,20 @@
 'use client';
 
-import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAlert } from '@/hooks/use-alert';
 import { Spinner } from '@heroui/react';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useAuth } from '@/lib/auth-context';
+import { useRouter } from 'next/navigation';
 
 const SignOut = () => {
   const [isLoading, setIsLoading] = useState(false);
   const showAlert = useAlert();
   const { t } = useCommonTranslation();
+  const { logout } = useAuth();
+  const router = useRouter();
 
   const handleSignOut = async () => {
     setIsLoading(true);
@@ -33,12 +36,25 @@ const SignOut = () => {
     });
 
     try {
-      await signOut({
-        redirect: true,
-        callbackUrl: '/auth/sign-in',
-      });
+      // Set a maximum time for the logout process (reduced to 5 seconds total)
+      const logoutPromise = logout();
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Logout timeout')), 5000)
+      );
+
+      await Promise.race([logoutPromise, timeoutPromise]);
     } catch (error: any) {
-      toast.error(t('signOutError'));
+      // Even if logout fails, still proceed with local cleanup
+      if (error.message === 'Logout timeout') {
+        toast.error('Sign out is taking too long. Redirecting...');
+      } else {
+        toast.error(t('signOutError'));
+      }
+
+      // Force redirect to sign-in after a brief delay
+      setTimeout(() => {
+        router.push('/auth/sign-in');
+      }, 1000);
     } finally {
       setIsLoading(false);
     }

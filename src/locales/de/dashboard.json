@@ -46,6 +46,8 @@
       "newEntryDesc": "Einen neuen Eintrag erstellen",
       "edit": "Bearbeiten",
       "editDesc": "Schülerinformationen aktualisieren",
+      "viewDocuments": "Dokumente anzeigen",
+      "viewDocumentsDesc": "Alle Dokumente für diesen Schüler anzeigen",
       "copyId": "ID kopieren",
       "copyIdDesc": "Schüler-ID kopieren",
       "archive": "Archivieren",

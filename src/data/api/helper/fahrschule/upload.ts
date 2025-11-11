@@ -1,10 +1,9 @@
-import { ApiCore } from '@/utils/api-core';
+import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TUser } from '../user';
 import { TFeaturedImage } from '../../featured-image-api';
 
-const api = new ApiCore();
 
 export type ImageParams = {
   file_name?: string;
@@ -21,8 +20,8 @@ export const imageData = {
   getAll: async (
     params?: Record<string, any>
   ): Promise<AxiosResponse<TFile[]>> => {
-    return await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
+    return await accountApi.get(
+      `/fahrschule/files/upload/images`,
       params
     );
   },
@@ -32,16 +31,16 @@ export const imageData = {
     id: number,
     params?: Record<string, any>
   ): Promise<AxiosResponse<TFile>> => {
-    return await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images/${id}`,
+    return await accountApi.get(
+      `/fahrschule/files/upload/images/${id}`,
       params
     );
   },
 
   // Create a new image
   create: async (data: Partial<TFile>): Promise<AxiosResponse<TFile>> => {
-    return await api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
+    return await accountApi.post(
+      `/fahrschule/files/upload/images`,
       data
     );
   },
@@ -51,8 +50,8 @@ export const imageData = {
     id: number,
     data: Partial<TFile>
   ): Promise<AxiosResponse<TFile>> => {
-    return await api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images/${id}`,
+    return await accountApi.patch(
+      `/fahrschule/files/upload/images/${id}`,
       data
     );
   },
@@ -63,8 +62,8 @@ export const imageData = {
     const column = isInt ? 'ids' : 'urls';
 
     const payload = { [column]: ids };
-    return await api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/files/upload/images`,
+    return await accountApi.delete(
+      `/fahrschule/files/upload/images`,
       payload
     );
   },

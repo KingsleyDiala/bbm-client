@@ -1,5 +1,6 @@
 'use client';
 
+import { forwardRef } from 'react';
 import isEmpty from 'lodash/isEmpty';
 import isNumber from 'lodash/isNumber';
 import isString from 'lodash/isString';
@@ -266,227 +267,249 @@ function displayValueFn(value: any) {
   return `Error: use displayValue prop`;
 }
 
-export default function SelectBox<OptionType extends SelectOption>({
-  label,
-  error,
-  options,
-  disabled,
-  className,
-  labelClassName,
-  selectClassName,
-  optionClassName,
-  suffixClassName,
-  prefixClassName,
-  errorClassName,
-  helperText,
-  helperClassName,
-  dropdownClassName,
-  prefix = null,
-  placeholder = 'Select',
-  displayValue = displayValueFn,
-  getOptionDisplayValue = getOptionDisplayValueFn,
-  getOptionValue = getOptionValueFn,
-  value,
-  onClear,
-  clearable,
-  isRequired,
-  useContainerWidth = true,
-  placement = 'bottom-start',
-  size = 'DEFAULT',
-  rounded = 'DEFAULT',
-  variant = 'outline',
-  color = 'DEFAULT',
-  suffix = <PiCaretUpDown className="h-5 w-5" />,
-  onFocus,
-  onBlur,
-  ...props
-}: SelectBoxProps<OptionType>) {
-  const [ref, { width }] = useElementSize();
-  const { x, y, refs, strategy } = useFloating({
-    placement,
-    middleware: [
-      flip(),
-      shift(),
-      offset({
-        mainAxis: 6,
-      }),
-    ],
-    whileElementsMounted: autoUpdate,
-  });
+const SelectBox = forwardRef<HTMLDivElement, SelectBoxProps<SelectOption>>(
+  function SelectBox<OptionType extends SelectOption>(
+    {
+      label,
+      error,
+      options,
+      disabled,
+      className,
+      labelClassName,
+      selectClassName,
+      optionClassName,
+      suffixClassName,
+      prefixClassName,
+      errorClassName,
+      helperText,
+      helperClassName,
+      dropdownClassName,
+      prefix = null,
+      placeholder = 'Select',
+      displayValue = displayValueFn,
+      getOptionDisplayValue = getOptionDisplayValueFn,
+      getOptionValue = getOptionValueFn,
+      value,
+      onClear,
+      clearable,
+      isRequired,
+      useContainerWidth = true,
+      placement = 'bottom-start',
+      size = 'DEFAULT',
+      rounded = 'DEFAULT',
+      variant = 'outline',
+      color = 'DEFAULT',
+      suffix = <PiCaretUpDown className="h-5 w-5" />,
+      onFocus,
+      onBlur,
+      ...props
+    }: SelectBoxProps<OptionType>,
+    forwardedRef: React.Ref<HTMLDivElement>
+  ) {
+    const [ref, { width }] = useElementSize();
+    const { x, y, refs, strategy } = useFloating({
+      placement,
+      middleware: [
+        flip(),
+        shift(),
+        offset({
+          mainAxis: 6,
+        }),
+      ],
+      whileElementsMounted: autoUpdate,
+    });
 
-  const variantStyle = selectClasses.variant[variant];
-  const emptyValue = !isNumber(value) && isEmpty(value);
+    const variantStyle = selectClasses.variant[variant];
+    const emptyValue = !isNumber(value) && isEmpty(value);
 
-  return (
-    <div ref={refs.setReference} className={cn('grid', className)}>
-      <Listbox value={value} disabled={disabled} {...props}>
-        {({}) => (
-          <>
-            {label && (
-              <Listbox.Label
-                className={cn(
-                  'block font-medium',
-                  labelClasses.size[size],
-                  labelClassName
-                )}
-              >
-                {label}
-                {isRequired && (
-                  <span className="ms-1 font-medium text-red-light">*</span>
-                )}
-              </Listbox.Label>
-            )}
-
-            <div
-              ref={ref}
-              className={cn('h-full', !useContainerWidth && 'relative')}
-            >
-              <Listbox.Button
-                className={cn(
-                  selectClasses.base,
-                  selectFieldClasses.base,
-                  variantStyle.base,
-                  variantStyle.color[color],
-                  selectClasses.size[size],
-                  selectClasses.rounded[rounded],
-                  disabled && selectFieldClasses.disabled,
-                  clearable && selectFieldClasses.clearable,
-                  prefix && selectFieldClasses.prefixStartPadding.size[size],
-                  suffix && selectFieldClasses.suffixEndPadding.size[size],
-                  // isFocus && 'is-focus', // must have is-focus class based on onFocus event
-                  disabled && selectClasses.disabled,
-                  error && selectClasses.error,
-                  selectClassName
-                )}
-              >
-                {prefix && (
-                  <span
-                    className={cn(
-                      'block whitespace-nowrap leading-normal',
-                      prefixClassName
-                    )}
-                  >
-                    {prefix}
-                  </span>
-                )}
-                <div
+    return (
+      <div
+        ref={(node) => {
+          refs.setReference(node);
+          if (typeof forwardedRef === 'function') {
+            forwardedRef(node);
+          } else if (forwardedRef && 'current' in forwardedRef) {
+            (
+              forwardedRef as React.MutableRefObject<HTMLDivElement | null>
+            ).current = node;
+          }
+        }}
+        className={cn('grid', className)}
+      >
+        <Listbox value={value} disabled={disabled} {...props}>
+          {({}) => (
+            <>
+              {label && (
+                <Listbox.Label
                   className={cn(
-                    'block w-full truncate text-left rtl:text-right',
-                    emptyValue && 'text-gray-500 dark:text-gray-400',
-                    prefix && selectFieldClasses.prefixStartPadding.size[size],
-                    suffix && selectFieldClasses.suffixEndPadding.size[size]
+                    'block font-medium',
+                    labelClasses.size[size],
+                    labelClassName
                   )}
                 >
-                  {emptyValue ? placeholder : displayValue(value)}
-                </div>
+                  {label}
+                  {isRequired && (
+                    <span className="ms-1 font-medium text-red-light">*</span>
+                  )}
+                </Listbox.Label>
+              )}
 
-                {clearable && !emptyValue && (
-                  <ClearButton
-                    size={size}
-                    onClick={onClear}
-                    hasSuffix={Boolean(suffix)}
-                  />
-                )}
-
-                {suffix && (
-                  <span
-                    className={cn(
-                      'whitespace-nowrap leading-normal',
-                      suffixClassName
-                    )}
-                  >
-                    {suffix}
-                  </span>
-                )}
-              </Listbox.Button>
-              <Transition
-                ref={refs.setFloating}
-                leave="transition ease-in duration-100"
-                leaveFrom="opacity-100"
-                leaveTo="opacity-0"
-                className={cn(
-                  optionsClasses.base,
-                  optionsClasses.shadow[size],
-                  optionsClasses.rounded[rounded],
-                  dropdownClassName
-                )}
-                style={{
-                  position: strategy,
-                  top: y ?? 0,
-                  left: x ?? 0,
-                  ...(useContainerWidth && { width }),
-                }}
+              <div
+                ref={ref}
+                className={cn('h-full', !useContainerWidth && 'relative')}
               >
-                <Listbox.Options>
-                  {isEmpty(options) ? (
-                    <li
+                <Listbox.Button
+                  className={cn(
+                    selectClasses.base,
+                    selectFieldClasses.base,
+                    variantStyle.base,
+                    variantStyle.color[color],
+                    selectClasses.size[size],
+                    selectClasses.rounded[rounded],
+                    disabled && selectFieldClasses.disabled,
+                    clearable && selectFieldClasses.clearable,
+                    prefix && selectFieldClasses.prefixStartPadding.size[size],
+                    suffix && selectFieldClasses.suffixEndPadding.size[size],
+                    // isFocus && 'is-focus', // must have is-focus class based on onFocus event
+                    disabled && selectClasses.disabled,
+                    error && selectClasses.error,
+                    selectClassName
+                  )}
+                >
+                  {prefix && (
+                    <span
                       className={cn(
-                        optionClasses.notFound,
-                        selectClasses.size[size],
-                        'h-auto'
+                        'block whitespace-nowrap leading-normal',
+                        prefixClassName
                       )}
                     >
-                      Nichts gefunden.
-                    </li>
-                  ) : (
-                    options.map((option) => (
-                      <Listbox.Option
-                        key={option.value}
-                        {...(option?.disabled && {
-                          disabled: option?.disabled,
-                        })}
-                        className={({ active }) =>
-                          cn(
-                            optionClasses.base,
-                            selectClasses.base,
-                            selectClasses.size[size],
-                            optionsClasses.rounded[rounded],
-                            option?.disabled && selectClasses.disabled,
-                            option?.disabled && 'text-gray-500',
-                            active && optionClasses.color[color],
-                            optionClassName
-                          )
-                        }
-                        value={getOptionValue(option)}
-                      >
-                        {({ selected }) => (
-                          <span
-                            className={cn(
-                              suffix &&
-                                selectFieldClasses.suffixEndPadding.size[size],
-                              prefix &&
-                                selectFieldClasses.prefixStartPadding.size[
-                                  size
-                                ],
-                              {
-                                'font-medium': selected,
-                              }
-                            )}
-                          >
-                            {getOptionDisplayValue(option)}
-                          </span>
-                        )}
-                      </Listbox.Option>
-                    ))
+                      {prefix}
+                    </span>
                   )}
-                </Listbox.Options>
-              </Transition>
-            </div>
-          </>
-        )}
-      </Listbox>
+                  <div
+                    className={cn(
+                      'block w-full truncate text-left rtl:text-right',
+                      emptyValue && 'text-gray-500 dark:text-gray-400',
+                      prefix &&
+                        selectFieldClasses.prefixStartPadding.size[size],
+                      suffix && selectFieldClasses.suffixEndPadding.size[size]
+                    )}
+                  >
+                    {emptyValue ? placeholder : displayValue(value)}
+                  </div>
 
-      {!error && helperText && (
-        <FieldHelperText size={size} className={helperClassName}>
-          {helperText}
-        </FieldHelperText>
-      )}
-      {error && (
-        <FieldError size={size} error={error} className={errorClassName} />
-      )}
-    </div>
-  );
-}
+                  {clearable && !emptyValue && (
+                    <ClearButton
+                      size={size}
+                      onClick={onClear}
+                      hasSuffix={Boolean(suffix)}
+                    />
+                  )}
+
+                  {suffix && (
+                    <span
+                      className={cn(
+                        'whitespace-nowrap leading-normal',
+                        suffixClassName
+                      )}
+                    >
+                      {suffix}
+                    </span>
+                  )}
+                </Listbox.Button>
+                <Transition
+                  ref={refs.setFloating}
+                  leave="transition ease-in duration-100"
+                  leaveFrom="opacity-100"
+                  leaveTo="opacity-0"
+                  className={cn(
+                    optionsClasses.base,
+                    optionsClasses.shadow[size],
+                    optionsClasses.rounded[rounded],
+                    dropdownClassName
+                  )}
+                  style={{
+                    position: strategy,
+                    top: y ?? 0,
+                    left: x ?? 0,
+                    ...(useContainerWidth && { width }),
+                  }}
+                >
+                  <Listbox.Options>
+                    {isEmpty(options) ? (
+                      <li
+                        className={cn(
+                          optionClasses.notFound,
+                          selectClasses.size[size],
+                          'h-auto'
+                        )}
+                      >
+                        Nichts gefunden.
+                      </li>
+                    ) : (
+                      options.map((option) => (
+                        <Listbox.Option
+                          key={option.value}
+                          {...(option?.disabled && {
+                            disabled: option?.disabled,
+                          })}
+                          className={({ active }) =>
+                            cn(
+                              optionClasses.base,
+                              selectClasses.base,
+                              selectClasses.size[size],
+                              optionsClasses.rounded[rounded],
+                              option?.disabled && selectClasses.disabled,
+                              option?.disabled && 'text-gray-500',
+                              active && optionClasses.color[color],
+                              optionClassName
+                            )
+                          }
+                          value={getOptionValue(option)}
+                        >
+                          {({ selected }) => (
+                            <span
+                              className={cn(
+                                suffix &&
+                                  selectFieldClasses.suffixEndPadding.size[
+                                    size
+                                  ],
+                                prefix &&
+                                  selectFieldClasses.prefixStartPadding.size[
+                                    size
+                                  ],
+                                {
+                                  'font-medium': selected,
+                                }
+                              )}
+                            >
+                              {getOptionDisplayValue(option)}
+                            </span>
+                          )}
+                        </Listbox.Option>
+                      ))
+                    )}
+                  </Listbox.Options>
+                </Transition>
+              </div>
+            </>
+          )}
+        </Listbox>
+
+        {!error && helperText && (
+          <FieldHelperText size={size} className={helperClassName}>
+            {helperText}
+          </FieldHelperText>
+        )}
+        {error && (
+          <FieldError size={size} error={error} className={errorClassName} />
+        )}
+      </div>
+    );
+  }
+);
+
+export default SelectBox;
 
 const inputIconClearClasses = {
   base: 'inline-flex shrink-0 transform items-center justify-center rounded-full bg-gray-1000/30 backdrop-blur p-[1px] text-gray-0 transition-all duration-200 ease-in-out hover:bg-gray-1000',
