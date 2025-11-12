@@ -1547,6 +1547,8 @@
     "sign_document": "Sign Document",
     "error_required": "Signature is required",
     "error_message": "Failed to sign document",
-    "success_message": "Document signed successfully!"
+    "success_message": "Document signed successfully!",
+    "signatureRequired": "Signature Required",
+    "needsSignature": "need signature"
   }
 }

@@ -22,6 +22,23 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
   onDownloadDocument,
   onSignDocument,
 }) => {
+  // Sort documents: those requiring signature first
+  const sortedDocuments = React.useMemo(() => {
+    return [...documents].sort((a, b) => {
+      const aRequiresSignature =
+        a.signature_required && a.status === 'GENERATED' && !a.signed_at;
+      const bRequiresSignature =
+        b.signature_required && b.status === 'GENERATED' && !b.signed_at;
+
+      // Documents requiring signature come first
+      if (aRequiresSignature && !bRequiresSignature) return -1;
+      if (!aRequiresSignature && bRequiresSignature) return 1;
+
+      // Otherwise maintain original order
+      return 0;
+    });
+  }, [documents]);
+
   return (
     <div className="space-y-3">
       <div className="flex items-center space-x-2">
@@ -32,7 +49,7 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
         </Badge>
       </div>
       <div className="space-y-2">
-        {documents.map((document) => (
+        {sortedDocuments.map((document) => (
           <DocumentCard
             key={document.id}
             document={document}

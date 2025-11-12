@@ -116,6 +116,14 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     );
   }, [availableDocumentTypes, documents]);
 
+  // Count documents that need signatures
+  const documentsNeedingSignature = useMemo(() => {
+    return documents.filter(
+      (doc) =>
+        doc.signature_required && doc.status === 'GENERATED' && !doc.signed_at
+    ).length;
+  }, [documents]);
+
   const handleViewDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
       toast.error(t('studentDocuments.noFileForViewing'));
@@ -361,6 +369,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
           missingDocumentTypes={missingDocumentTypes}
           generatingDocuments={generatingDocuments}
           isAutoGenerating={isAutoGenerating}
+          documentsNeedingSignature={documentsNeedingSignature}
           onClose={onClose}
           onGenerateDocument={handleGenerateDocument}
           onAutoGenerateAll={handleAutoGenerateAll}

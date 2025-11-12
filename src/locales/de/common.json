@@ -1556,6 +1556,8 @@
     "sign_document": "Dokument unterschreiben",
     "error_required": "Unterschrift ist erforderlich",
     "error_message": "Dokument konnte nicht unterschrieben werden",
-    "success_message": "Dokument erfolgreich unterschrieben!"
+    "success_message": "Dokument erfolgreich unterschrieben!",
+    "signatureRequired": "Unterschrift erforderlich",
+    "needsSignature": "benötigen Unterschrift"
   }
 }

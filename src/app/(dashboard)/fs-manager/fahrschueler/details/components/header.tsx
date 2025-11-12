@@ -7,6 +7,9 @@ import { Button } from 'rizzui';
 import { GrUpdate } from 'react-icons/gr';
 import { useTranslations } from 'next-intl';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useQuery } from 'react-query';
+import { QUERY_KEYS } from '@/config/query-config';
+import studentApi from '@/data/api/fs-manager/students-api';
 
 import { useCommonTranslation } from '@/hooks/use-translation';
 import ButtonGroupComponent from '@/components/ui/button-group';
@@ -66,6 +69,43 @@ const StudentDetailHeader = (props: {
   const student = props.student
     ? props.student
     : store?.students?.find((student) => student.id === id);
+
+  // Fetch student documents for count and signature alerts
+  const { data: documentsResponse } = useQuery(
+    [QUERY_KEYS.STUDENT_DOCUMENTS, student?.id],
+    () => studentApi.getDocuments(student!.id),
+    {
+      enabled: !!student?.id,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    }
+  );
+
+  // Calculate document counts
+  const documentCounts = React.useMemo(() => {
+    const apiResponse = documentsResponse?.data;
+    const actualData =
+      apiResponse && typeof apiResponse === 'object' && 'data' in apiResponse
+        ? (apiResponse as any).data
+        : apiResponse;
+
+    const documents =
+      actualData &&
+      typeof actualData === 'object' &&
+      'documents' in actualData &&
+      Array.isArray(actualData.documents)
+        ? actualData.documents
+        : Array.isArray(apiResponse)
+        ? apiResponse
+        : [];
+
+    const total = documents.length;
+    const needingSignature = documents.filter(
+      (doc: any) =>
+        doc.signature_required && doc.status === 'GENERATED' && !doc.signed_at
+    ).length;
+
+    return { total, needingSignature };
+  }, [documentsResponse]);
 
   // Modal handlers - using useCallback to prevent unnecessary re-renders
   const openNewStudentEntryView = useCallback(() => {
@@ -280,6 +320,40 @@ const StudentDetailHeader = (props: {
             >
               <GrUpdate size={15} />
             </Button>
+
+            {/* Documents Button with Badge */}
+            <Button
+              onClick={openDocuments}
+              variant="outline"
+              className="relative flex items-center gap-2"
+            >
+              <IoDocumentTextOutline className="h-5 w-5" />
+              <span>{tCommon('studentDocuments.title')}</span>
+              {documentCounts.total > 0 && (
+                <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                  {documentCounts.total}
+                </span>
+              )}
+              {documentCounts.needingSignature > 0 && (
+                <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
+                  <svg
+                    className="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                    />
+                  </svg>
+                  {documentCounts.needingSignature}
+                </span>
+              )}
+            </Button>
+
             <ButtonGroupComponent
               menuClassName="max-w-[400px]"
               mainButton={{
