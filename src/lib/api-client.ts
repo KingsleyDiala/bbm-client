@@ -1,6 +1,11 @@
 /**
  * API Client with Token Refresh Interceptor
  * Based on proven implementation from NextJs-Nodejs-Custom-Auth
+ *
+ * Features:
+ * - Automatic token refresh on 401 errors
+ * - Preserves user location on auto-logout (improved UX)
+ * - Handles race conditions with single refresh promise
  */
 
 import axios from 'axios';
@@ -45,9 +50,21 @@ api.interceptors.response.use(
         // Retry the original request with new tokens (cookies are set automatically)
         return api(originalRequest);
       } else {
-        // Refresh failed, redirect to login
+        // Refresh failed, redirect to login with callback URL
         if (typeof window !== 'undefined') {
-          window.location.href = '/auth/sign-in';
+          // Store current URL for redirect after login (improve UX)
+          const { storeRedirectUrl, buildSignInUrl } = await import(
+            '@/utils/auth-redirect'
+          );
+          storeRedirectUrl();
+
+          // Build sign-in URL with callback parameter
+          const signInUrl = buildSignInUrl(
+            window.location.pathname + window.location.search
+          );
+
+          // Redirect to sign-in page with callback
+          window.location.href = signInUrl;
         }
         return Promise.reject(error);
       }
