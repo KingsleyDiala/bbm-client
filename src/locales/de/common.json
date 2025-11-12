@@ -110,7 +110,6 @@
   "loadMore": "Mehr laden",
   "settings": "Einstellungen",
   "profile": "Profil",
-  "account": "Konto",
   "logout": "Abmelden",
   "language": "Sprache",
   "theme": "Design",
@@ -671,7 +670,6 @@
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
-  "accountSettings": "Kontoeinstellungen",
   "activityLog": "Aktivitätsprotokoll",
   "personalInformation": "Persönliche Informationen",
   "security": "Sicherheit",
@@ -1363,6 +1361,189 @@
       "heading5": "Überschrift 5",
       "heading6": "Überschrift 6",
       "quote": "Zitat"
+    }
+  },
+  "account": {
+    "settings": {
+      "title": "Kontoeinstellungen",
+      "navigation": {
+        "profile": "Profil",
+        "myDetails": "Meine Details",
+        "password": "Passwort",
+        "notifications": "Benachrichtigungen",
+        "users": "Benutzer",
+        "backTo": "Zurück zu"
+      },
+      "profileSettings": {
+        "title": "Profil-Einstellungen",
+        "loading": "Daten werden geladen...",
+        "updateSuccess": "Profil erfolgreich aktualisiert!",
+        "emailVerified": "E-Mail verifiziert",
+        "verifyEmail": "E-Mail verifizieren",
+        "description": "Aktualisieren Sie Ihr Foto und Ihre persönlichen Daten.",
+        "errors": {
+          "loadUser": "Fehler beim Laden von Benutzerdaten",
+          "saveData": "Fehler beim Speichern von Daten"
+        },
+        "sections": {
+          "loginEmail": {
+            "title": "Login-E-Mail-Adresse",
+            "placeholder": "E-Mail"
+          },
+          "photo": {
+            "title": "Dein Foto",
+            "description": "Dies wird in deinem Profil angezeigt."
+          },
+          "bio": {
+            "title": "Deine Bio"
+          },
+          "jobTitle": {
+            "title": "Berufsbezeichnung"
+          },
+          "roles": {
+            "title": "Berufsbezeichnung",
+            "placeholder": "Rolle auswählen"
+          },
+          "alternativeEmail": {
+            "title": "Alternative Kontakt-E-Mail",
+            "description": "Gib eine alternative E-Mail-Adresse an, wenn du über eine andere E-Mail-Adresse kontaktiert werden möchtest.",
+            "placeholder": "max.muller@beispiel.de"
+          },
+          "alternativePhone": {
+            "title": "Alternative Kontakt Telefonnummer",
+            "description": "Gib eine alternative Telefonnummer an, wenn du über eine andere Telefonnummer kontaktiert werden möchtest."
+          }
+        },
+        "buttons": {
+          "cancel": "Abbrechen",
+          "save": "Speichern"
+        }
+      },
+      "personalInfo": {
+        "title": "Persönliche Informationen",
+        "description": "Aktualisiere dein Foto und deine persönlichen Daten hier",
+        "loading": "Daten werden geladen...",
+        "saveSuccess": "Erfolgreich gespeichert!",
+        "errors": {
+          "loadUser": "Fehler beim Laden von Benutzerdaten",
+          "saveData": "Fehler beim Speichern von Daten"
+        },
+        "sections": {
+          "salutation": {
+            "title": "Anrede",
+            "placeholder": "Anrede auswählen"
+          },
+          "name": {
+            "title": "Name",
+            "firstName": "Vorname",
+            "lastName": "Nachname"
+          },
+          "email": {
+            "title": "E-Mail Adresse",
+            "placeholder": "maxwell.schmidt@beispiel.de"
+          },
+          "birthday": {
+            "title": "Geburtsdatum",
+            "placeholder": "Datum auswählen"
+          },
+          "address": {
+            "title": "Anschrift",
+            "description": "Hier kannst du deine Adresse aktualisieren",
+            "searchPlaceholder": "Suchen...",
+            "postcodePlaceholder": "Postleitzahl eingeben",
+            "cityPlaceholder": "Stadt eingeben",
+            "countryPlaceholder": "Land eingeben"
+          },
+          "role": {
+            "title": "Rolle",
+            "placeholder": "Rolle auswählen"
+          },
+          "phone": {
+            "title": "Telefonnummer"
+          },
+          "bio": {
+            "title": "Bio"
+          }
+        },
+        "buttons": {
+          "cancel": "Abbrechen",
+          "save": "Speichern"
+        }
+      },
+      "passwordSettings": {
+        "title": "Passwort",
+        "changeSuccess": "Passwort erfolgreich geändert",
+        "changeSuccessDescription": "Deine Sitzung wird aus Sicherheitsgründen beendet. Bitte meld dich mit deinem neuen Passwort wieder an.",
+        "errors": {
+          "loadUser": "Fehler beim Laden von Benutzerdaten",
+          "tooManyAttempts": "Zu viele Passwort-Änderungsversuche. Bitte versuch es später erneut.",
+          "wrongPassword": "Aktuelles Passwort ist falsch. Bitte überprüf deine Eingabe.",
+          "validationError": "Validierungsfehler aufgetreten.",
+          "changePassword": "Fehler beim Ändern des Passworts. Bitte versuch es erneut."
+        },
+        "sections": {
+          "currentPassword": {
+            "title": "Aktuelles Passwort",
+            "placeholder": "Geben Sie Ihr aktuelles Passwort ein"
+          },
+          "newPassword": {
+            "title": "Neues Passwort",
+            "description": "Ihr neues Passwort muss folgende Anforderungen erfüllen:",
+            "placeholder": "Geben Sie Ihr neues Passwort ein",
+            "requirements": {
+              "title": "Passwort-Anforderungen:",
+              "length": "8-128 Zeichen lang",
+              "uppercase": "Mindestens ein Großbuchstabe (A-Z)",
+              "lowercase": "Mindestens ein Kleinbuchstabe (a-z)",
+              "number": "Mindestens eine Zahl (0-9)",
+              "special": "Mindestens ein Sonderzeichen (@$!%*?&)"
+            }
+          },
+          "confirmPassword": {
+            "title": "Neues Passwort bestätigen",
+            "placeholder": "Neues Passwort bestätigen"
+          }
+        },
+        "buttons": {
+          "cancel": "Abbrechen",
+          "changePassword": "Passwort ändern",
+          "changing": "Wird geändert..."
+        },
+        "loggedDevices": {
+          "title": "Wo du eingeloggt bist",
+          "notificationText": "Wir benachrichtigen dich über {email}, wenn es ungewöhnliche Aktivität auf deinem Konto gibt.",
+          "activeNow": "Jetzt aktiv"
+        }
+      },
+      "usersTable": {
+        "loading": "Fehler beim Laden von Daten",
+        "deleteSuccess": "Benutzer gelöscht",
+        "deleteError": "Fehler beim Löschen eines Benutzers aufgetreten",
+        "deleteConfirmation": {
+          "title": "Bist du dir absolut sicher?",
+          "description": "Dieser Benutzer wird gelöscht und diese Aktion kann nicht rückgängig gemacht werden. Möchtest du immer noch fortfahren?",
+          "confirmButton": "Löschen",
+          "cancelButton": "Abbrechen"
+        },
+        "columns": {
+          "selectAll": "Alle auswählen",
+          "name": "Name",
+          "phone": "Telefon",
+          "activeDate": "Datum aktiv",
+          "createdAt": "Erstellt am",
+          "status": "Status",
+          "editTooltip": "Benutzer bearbeiten",
+          "deleteTooltip": "Löschen"
+        },
+        "filters": {
+          "title": "Alle Benutzer",
+          "statusPlaceholder": "Nach Status filtern",
+          "rolePlaceholder": "Nach Rolle filtern",
+          "resetButton": "Löschen",
+          "searchPlaceholder": "Benutzer suchen...",
+          "createButton": "Benutzer anlegen"
+        }
+      }
     }
   }
 }

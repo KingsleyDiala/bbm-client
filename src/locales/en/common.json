@@ -109,7 +109,6 @@
   "loadMore": "Load More",
   "settings": "Settings",
   "profile": "Profile",
-  "account": "Account",
   "logout": "Logout",
   "language": "Language",
   "theme": "Theme",
@@ -1353,6 +1352,189 @@
       "heading5": "Heading 5",
       "heading6": "Heading 6",
       "quote": "Quote"
+    }
+  },
+  "account": {
+    "settings": {
+      "title": "Account Settings",
+      "navigation": {
+        "profile": "Profile",
+        "myDetails": "My Details",
+        "password": "Password",
+        "notifications": "Notifications",
+        "users": "Users",
+        "backTo": "Back to"
+      },
+      "profileSettings": {
+        "title": "Profile Settings",
+        "loading": "Loading data...",
+        "updateSuccess": "Profile successfully updated!",
+        "emailVerified": "Email verified",
+        "verifyEmail": "Verify email",
+        "description": "Update your photo and personal details.",
+        "errors": {
+          "loadUser": "Error loading user data",
+          "saveData": "Error saving data"
+        },
+        "sections": {
+          "loginEmail": {
+            "title": "Login Email Address",
+            "placeholder": "Email"
+          },
+          "photo": {
+            "title": "Your Photo",
+            "description": "This will be displayed on your profile."
+          },
+          "bio": {
+            "title": "Your Bio"
+          },
+          "jobTitle": {
+            "title": "Job Title"
+          },
+          "roles": {
+            "title": "Job Title",
+            "placeholder": "Select role"
+          },
+          "alternativeEmail": {
+            "title": "Alternative Contact Email",
+            "description": "Provide an alternative email address if you wish to be contacted via a different email.",
+            "placeholder": "max.mueller@example.com"
+          },
+          "alternativePhone": {
+            "title": "Alternative Contact Phone Number",
+            "description": "Provide an alternative phone number if you wish to be contacted via a different phone number."
+          }
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "save": "Save"
+        }
+      },
+      "personalInfo": {
+        "title": "Personal Information",
+        "description": "Update your photo and personal details here",
+        "loading": "Loading data...",
+        "saveSuccess": "Successfully saved!",
+        "errors": {
+          "loadUser": "Error loading user data",
+          "saveData": "Error saving data"
+        },
+        "sections": {
+          "salutation": {
+            "title": "Salutation",
+            "placeholder": "Select salutation"
+          },
+          "name": {
+            "title": "Name",
+            "firstName": "First Name",
+            "lastName": "Last Name"
+          },
+          "email": {
+            "title": "Email Address",
+            "placeholder": "maxwell.schmidt@example.com"
+          },
+          "birthday": {
+            "title": "Date of Birth",
+            "placeholder": "Select date"
+          },
+          "address": {
+            "title": "Address",
+            "description": "Here you can update your address",
+            "searchPlaceholder": "Search...",
+            "postcodePlaceholder": "Enter postcode",
+            "cityPlaceholder": "Enter city",
+            "countryPlaceholder": "Enter country"
+          },
+          "role": {
+            "title": "Role",
+            "placeholder": "Select role"
+          },
+          "phone": {
+            "title": "Phone Number"
+          },
+          "bio": {
+            "title": "Bio"
+          }
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "save": "Save"
+        }
+      },
+      "passwordSettings": {
+        "title": "Password",
+        "changeSuccess": "Password changed successfully",
+        "changeSuccessDescription": "Your session will be terminated for security reasons. Please sign in again with your new password.",
+        "errors": {
+          "loadUser": "Error loading user data",
+          "tooManyAttempts": "Too many password change attempts. Please try again later.",
+          "wrongPassword": "Current password is incorrect. Please check your input.",
+          "validationError": "Validation error occurred.",
+          "changePassword": "Error changing password. Please try again."
+        },
+        "sections": {
+          "currentPassword": {
+            "title": "Current Password",
+            "placeholder": "Enter your current password"
+          },
+          "newPassword": {
+            "title": "New Password",
+            "description": "Your new password must meet the following requirements:",
+            "placeholder": "Enter your new password",
+            "requirements": {
+              "title": "Password requirements:",
+              "length": "8-128 characters long",
+              "uppercase": "At least one uppercase letter (A-Z)",
+              "lowercase": "At least one lowercase letter (a-z)",
+              "number": "At least one number (0-9)",
+              "special": "At least one special character (@$!%*?&)"
+            }
+          },
+          "confirmPassword": {
+            "title": "Confirm New Password",
+            "placeholder": "Confirm new password"
+          }
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "changePassword": "Change Password",
+          "changing": "Changing..."
+        },
+        "loggedDevices": {
+          "title": "Where you're logged in",
+          "notificationText": "We'll notify you via {email} if there is unusual activity on your account.",
+          "activeNow": "Active now"
+        }
+      },
+      "usersTable": {
+        "loading": "Error loading data",
+        "deleteSuccess": "User deleted",
+        "deleteError": "Error deleting user",
+        "deleteConfirmation": {
+          "title": "Are you absolutely sure?",
+          "description": "This user will be deleted and this action cannot be undone. Do you still want to proceed?",
+          "confirmButton": "Delete",
+          "cancelButton": "Cancel"
+        },
+        "columns": {
+          "selectAll": "Select all",
+          "name": "Name",
+          "phone": "Phone",
+          "activeDate": "Active since",
+          "createdAt": "Created at",
+          "status": "Status",
+          "editTooltip": "Edit user",
+          "deleteTooltip": "Delete"
+        },
+        "filters": {
+          "title": "All Users",
+          "statusPlaceholder": "Filter by status",
+          "rolePlaceholder": "Filter by role",
+          "resetButton": "Clear",
+          "searchPlaceholder": "Search users...",
+          "createButton": "Create User"
+        }
+      }
     }
   }
 }

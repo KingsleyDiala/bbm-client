@@ -23,6 +23,7 @@ import { useCustomModal } from '../modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
 import { authApiHelper } from '@/data/api/helper/auth';
 import { routes } from '@/config/routes';
+import { useTranslations } from 'next-intl';
 
 interface PasswordChangeError {
   field: string;
@@ -36,6 +37,7 @@ interface PasswordChangeResponse {
 }
 
 export default function PasswordSettingsView() {
+  const t = useTranslations('common.account.settings.passwordSettings');
   const [reset, setReset] = useState({});
   const { user: authUser, logout } = useAuth();
   const { openModal, closeModal } = useCustomModal();
@@ -45,7 +47,7 @@ export default function PasswordSettingsView() {
   const user = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    onError: () => toast.error(t('errors.loadUser')),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
@@ -87,8 +89,8 @@ export default function PasswordSettingsView() {
         view: (
           <AlertComponent
             className="p-0"
-            title="Passwort erfolgreich geändert"
-            description="Deine Sitzung wird aus Sicherheitsgründen beendet. Bitte meld dich mit deinem neuen Passwort wieder an."
+            title={t('changeSuccess')}
+            description={t('changeSuccessDescription')}
           />
         ),
       });
@@ -103,13 +105,9 @@ export default function PasswordSettingsView() {
 
       // Handle different types of errors
       if (error?.response?.status === 429) {
-        toast.error(
-          'Zu viele Passwort-Änderungsversuche. Bitte versuch es später erneut.'
-        );
+        toast.error(t('errors.tooManyAttempts'));
       } else if (error?.response?.status === 401) {
-        toast.error(
-          'Aktuelles Passwort ist falsch. Bitte überprüf deine Eingabe.'
-        );
+        toast.error(t('errors.wrongPassword'));
       } else if (error?.response?.status === 400) {
         // Handle validation errors
         const responseData: PasswordChangeResponse = error.response.data;
@@ -119,16 +117,12 @@ export default function PasswordSettingsView() {
             toast.error(`${err.field}: ${err.message}`);
           });
         } else {
-          toast.error(
-            responseData.message || 'Validierungsfehler aufgetreten.'
-          );
+          toast.error(responseData.message || t('errors.validationError'));
         }
       } else if (error?.response?.data?.message) {
         toast.error(error.response.data.message);
       } else {
-        toast.error(
-          'Fehler beim Ändern des Passworts. Bitte versuch es erneut.'
-        );
+        toast.error(t('errors.changePassword'));
       }
     }
   };
@@ -171,21 +165,21 @@ export default function PasswordSettingsView() {
 
               <div className="mx-auto w-full max-w-screen-2xl">
                 <HorizontalFormBlockWrapper
-                  title="Aktuelles Passwort"
+                  title={t('sections.currentPassword.title')}
                   titleClassName="text-base font-medium"
                 >
                   <Password
                     autoComplete="current-password"
                     {...register('currentPassword')}
-                    placeholder="Geben Sie Ihr aktuelles Passwort ein"
+                    placeholder={t('sections.currentPassword.placeholder')}
                     error={errors.currentPassword?.message}
                   />
                 </HorizontalFormBlockWrapper>
 
                 <HorizontalFormBlockWrapper
-                  title="Neues Passwort"
+                  title={t('sections.newPassword.title')}
                   titleClassName="text-base font-medium"
-                  description="Ihr neues Passwort muss folgende Anforderungen erfüllen:"
+                  description={t('sections.newPassword.description')}
                 >
                   <div className="space-y-3">
                     <Controller
@@ -194,7 +188,7 @@ export default function PasswordSettingsView() {
                       render={({ field: { onChange, value } }) => (
                         <Password
                           autoComplete="new-password"
-                          placeholder="Geben Sie Ihr neues Passwort ein"
+                          placeholder={t('sections.newPassword.placeholder')}
                           value={value}
                           onChange={onChange}
                           error={errors.newPassword?.message}
@@ -205,7 +199,7 @@ export default function PasswordSettingsView() {
                     {/* Password Requirements Display */}
                     <div className="rounded-md bg-gray-50 p-3 text-sm">
                       <Text className="mb-2 font-medium text-gray-700 dark:text-gray-300">
-                        Passwort-Anforderungen:
+                        {t('sections.newPassword.requirements.title')}
                       </Text>
                       <ul className="space-y-1 text-gray-600 dark:text-gray-400">
                         <li className="flex items-center gap-2">
@@ -218,7 +212,7 @@ export default function PasswordSettingsView() {
                                 : 'bg-gray-300'
                             )}
                           />
-                          8-128 Zeichen lang
+                          {t('sections.newPassword.requirements.length')}
                         </li>
                         <li className="flex items-center gap-2">
                           <span
@@ -229,7 +223,7 @@ export default function PasswordSettingsView() {
                                 : 'bg-gray-300'
                             )}
                           />
-                          Mindestens ein Großbuchstabe (A-Z)
+                          {t('sections.newPassword.requirements.uppercase')}
                         </li>
                         <li className="flex items-center gap-2">
                           <span
@@ -240,7 +234,7 @@ export default function PasswordSettingsView() {
                                 : 'bg-gray-300'
                             )}
                           />
-                          Mindestens ein Kleinbuchstabe (a-z)
+                          {t('sections.newPassword.requirements.lowercase')}
                         </li>
                         <li className="flex items-center gap-2">
                           <span
@@ -251,7 +245,7 @@ export default function PasswordSettingsView() {
                                 : 'bg-gray-300'
                             )}
                           />
-                          Mindestens eine Zahl (0-9)
+                          {t('sections.newPassword.requirements.number')}
                         </li>
                         <li className="flex items-center gap-2">
                           <span
@@ -262,7 +256,7 @@ export default function PasswordSettingsView() {
                                 : 'bg-gray-300'
                             )}
                           />
-                          Mindestens ein Sonderzeichen (@$!%*?&)
+                          {t('sections.newPassword.requirements.special')}
                         </li>
                       </ul>
                     </div>
@@ -270,7 +264,7 @@ export default function PasswordSettingsView() {
                 </HorizontalFormBlockWrapper>
 
                 <HorizontalFormBlockWrapper
-                  title="Neues Passwort bestätigen"
+                  title={t('sections.confirmPassword.title')}
                   titleClassName="text-base font-medium"
                 >
                   <Controller
@@ -279,7 +273,7 @@ export default function PasswordSettingsView() {
                     render={({ field: { onChange, value } }) => (
                       <Password
                         autoComplete="new-password"
-                        placeholder="Neues Passwort bestätigen"
+                        placeholder={t('sections.confirmPassword.placeholder')}
                         value={value}
                         onChange={onChange}
                         error={errors.confirmedPassword?.message}
@@ -298,7 +292,7 @@ export default function PasswordSettingsView() {
                     variant="outline"
                     disabled={isSubmitting || !isDirty}
                   >
-                    Abbrechen
+                    {t('buttons.cancel')}
                   </Button>
                   <Button
                     isLoading={isSubmitting}
@@ -307,7 +301,9 @@ export default function PasswordSettingsView() {
                     variant="solid"
                     disabled={!Boolean(isDirty && isValid) || isSubmitting}
                   >
-                    {isSubmitting ? 'Wird geändert...' : 'Passwort ändern'}
+                    {isSubmitting
+                      ? t('buttons.changing')
+                      : t('buttons.changePassword')}
                   </Button>
                 </div>
               </div>
@@ -328,16 +324,19 @@ function LoggedDevices({
   className?: string;
   user: TUser;
 }) {
+  const t = useTranslations(
+    'common.account.settings.passwordSettings.loggedDevices'
+  );
+
   return (
     <div className={cn('mx-auto w-full max-w-screen-2xl', className)}>
       <div className="border-b border-dashed border-gray-200">
         <Title as="h2" className="mb-3 text-xl font-bold text-gray-900">
-          Wo du eingeloggt bist
+          {t('title')}
         </Title>
         {user?.email && (
           <Text className="mb-6 text-sm text-gray-500">
-            Wir benachrichtigen dich über {user.email}, wenn es ungewöhnliche
-            Aktivität auf deinem Konto gibt.
+            {t('notificationText', { email: user.email })}
           </Text>
         )}
       </div>
@@ -355,7 +354,7 @@ function LoggedDevices({
               as="span"
               className="relative hidden rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:start-2.5 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green sm:block"
             >
-              Jetzt aktiv
+              {t('activeNow')}
             </Text>
           </div>
           <div className="flex items-center gap-2">
@@ -367,7 +366,7 @@ function LoggedDevices({
             as="span"
             className="relative mt-2 inline-block rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:start-2.5 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green sm:hidden"
           >
-            Jetzt aktiv
+            {t('activeNow')}
           </Text>
         </div>
       </div>
