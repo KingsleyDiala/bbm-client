@@ -12,6 +12,7 @@ interface DocumentTypeGroupProps {
   documents: TStudentDocument[];
   onViewDocument: (document: TStudentDocument) => void;
   onDownloadDocument: (document: TStudentDocument) => void;
+  onSignDocument?: (document: TStudentDocument) => void;
 }
 
 const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
@@ -19,6 +20,7 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
   documents,
   onViewDocument,
   onDownloadDocument,
+  onSignDocument,
 }) => {
   return (
     <div className="space-y-3">
@@ -36,6 +38,7 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
             document={document}
             onView={onViewDocument}
             onDownload={onDownloadDocument}
+            onSign={onSignDocument}
           />
         ))}
       </div>

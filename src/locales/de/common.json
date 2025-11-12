@@ -1545,5 +1545,17 @@
         }
       }
     }
+  },
+  "signature": {
+    "modal_title": "Dokument unterschreiben",
+    "modal_description": "Bitte unterschreiben Sie unten, um dieses Dokument zu bestätigen.",
+    "canvas_title": "Ihre Unterschrift",
+    "submit": "Unterschrift absenden",
+    "save": "Unterschrift speichern",
+    "clear": "Löschen",
+    "sign_document": "Dokument unterschreiben",
+    "error_required": "Unterschrift ist erforderlich",
+    "error_message": "Dokument konnte nicht unterschrieben werden",
+    "success_message": "Dokument erfolgreich unterschrieben!"
   }
 }

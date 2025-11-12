@@ -2,6 +2,7 @@ import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
 import type { TStudentDocument } from '@/types/document-templates';
+import apiClient from '@/lib/api-client';
 
 const studentApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TStudent[]>> => {
@@ -76,6 +77,24 @@ const studentApiHelper = {
     const response = await accountApi.post(
       `/documents/auto-generate/${studentId}`,
       payload
+    );
+    return response;
+  },
+  signDocument: async (
+    documentId: string,
+    signatureFile: File
+  ): Promise<AxiosResponse<TStudentDocument>> => {
+    const formData = new FormData();
+    formData.append('signature', signatureFile);
+
+    const response = await apiClient.post(
+      `/fahrschule/documents/${documentId}/sign`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
     );
     return response;
   },

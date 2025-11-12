@@ -1536,5 +1536,17 @@
         }
       }
     }
+  },
+  "signature": {
+    "modal_title": "Sign Document",
+    "modal_description": "Please sign below to confirm this document.",
+    "canvas_title": "Your Signature",
+    "submit": "Submit Signature",
+    "save": "Save Signature",
+    "clear": "Clear",
+    "sign_document": "Sign Document",
+    "error_required": "Signature is required",
+    "error_message": "Failed to sign document",
+    "success_message": "Document signed successfully!"
   }
 }

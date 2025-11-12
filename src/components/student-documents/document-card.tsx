@@ -6,7 +6,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
 import DateCell from '@/components/ui/date-cell';
 import { HiOutlineEye, HiOutlineDownload } from 'react-icons/hi';
-import { PiFilePdf } from 'react-icons/pi';
+import { PiFilePdf, PiPenNib } from 'react-icons/pi';
 import { TStudentDocument } from '@/types/document-templates';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { getStatusBadge } from '@/components/student-documents/document-status-badge';
@@ -15,14 +15,22 @@ interface DocumentCardProps {
   document: TStudentDocument;
   onView: (document: TStudentDocument) => void;
   onDownload: (document: TStudentDocument) => void;
+  onSign?: (document: TStudentDocument) => void;
 }
 
 const DocumentCard: React.FC<DocumentCardProps> = ({
   document,
   onView,
   onDownload,
+  onSign,
 }) => {
   const { t } = useCommonTranslation();
+
+  // Check if document can be signed
+  const canBeSigned =
+    document.signature_required &&
+    document.status === 'GENERATED' &&
+    !document.signed_at;
 
   return (
     <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary">
@@ -81,6 +89,21 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
               onClick={() => onDownload(document)}
             >
               <HiOutlineDownload className="h-5 w-5" />
+            </ActionIcon>
+          </Tooltip>
+        )}
+        {canBeSigned && onSign && (
+          <Tooltip
+            content={() => 'Sign Document'}
+            placement="top"
+            color="invert"
+          >
+            <ActionIcon
+              variant="outline"
+              className="hover:!border-primary hover:text-primary"
+              onClick={() => onSign(document)}
+            >
+              <PiPenNib className="h-5 w-5" />
             </ActionIcon>
           </Tooltip>
         )}

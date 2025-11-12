@@ -248,6 +248,7 @@ export interface TStudentDocument {
   compliance_checked_by?: string | null;
   gdpr_consent_given: boolean;
   gdpr_consent_at?: Date | null;
+  signature_required?: boolean;
   version_used?: string | null;
   // Relations
   pdf_file?: File | null;

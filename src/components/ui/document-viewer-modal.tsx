@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Title } from '@/components/ui/text';
 import { HiOutlineX, HiOutlineDownload } from 'react-icons/hi';
+import { PiPenNib } from 'react-icons/pi';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslations } from 'next-intl';
 
@@ -14,6 +15,8 @@ interface DocumentViewerModalProps {
   documentName: string;
   mimeType?: string;
   onDownload?: () => void;
+  onSign?: () => void;
+  canBeSigned?: boolean;
   isLoading?: boolean;
 }
 
@@ -23,9 +26,12 @@ export default function DocumentViewerModal({
   documentName,
   mimeType = 'application/pdf',
   onDownload,
+  onSign,
+  canBeSigned = false,
   isLoading = false,
 }: DocumentViewerModalProps) {
   const formsT = useTranslations('forms');
+  const tCommon = useTranslations('common');
   const isPdf = mimeType?.includes('pdf');
   const isImage = mimeType?.includes('image');
   const isText = mimeType?.includes('text');
@@ -121,6 +127,17 @@ export default function DocumentViewerModal({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {canBeSigned && onSign && (
+            <Button
+              variant="outline"
+              onClick={onSign}
+              className="flex items-center gap-2"
+              size="sm"
+            >
+              <PiPenNib className="h-4 w-4" />
+              {tCommon('signature.sign_document')}
+            </Button>
+          )}
           {onDownload && (
             <Button
               variant="outline"
