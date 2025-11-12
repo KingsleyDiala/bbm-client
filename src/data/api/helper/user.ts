@@ -6,20 +6,30 @@ import { authApiHelper } from './auth';
 
 const api = accountApi;
 
+// API Response wrapper types
+interface ApiResponse<T> {
+  data: T;
+}
+
 const userApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TUser[]>> => {
     return api.get(`/users`, params);
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<TUser>> => {
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<ApiResponse<TUser>>> => {
     return api.get(`/users/${id}`, params);
   },
-  create: async (data: UserCreateInput): Promise<AxiosResponse<TUser>> => {
+  create: async (
+    data: UserCreateInput
+  ): Promise<AxiosResponse<ApiResponse<TUser>>> => {
     return api.post(`/users`, data);
   },
   update: async (
     id: string,
     data: Partial<UserCreateInput>
-  ): Promise<AxiosResponse<TUser>> => {
+  ): Promise<AxiosResponse<ApiResponse<TUser>>> => {
     return api.patch(`/users/${id}`, data);
   },
   delete: async (ids: { ids: string | string[] }): Promise<AxiosResponse> => {

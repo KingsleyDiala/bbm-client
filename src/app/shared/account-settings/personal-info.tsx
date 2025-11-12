@@ -76,14 +76,17 @@ export default function PersonalInfoView() {
 
   // Update form values when user data changes
   React.useEffect(() => {
-    if (user.data?.data) {
-      methods.reset(defaultValues(user.data.data));
+    if (user.data?.data.data) {
+      methods.reset(defaultValues(user.data.data.data));
     }
-  }, [user.data?.data, methods]);
+  }, [user.data?.data.data, methods]);
 
   const onSubmit: SubmitHandler<PersonalInfoFormTypes> = async (data) => {
     try {
-      let comparedObj = compareObjects(defaultValues(user?.data?.data), data);
+      let comparedObj = compareObjects(
+        defaultValues(user?.data?.data.data),
+        data
+      );
       if (comparedObj.birthday)
         comparedObj.birthday =
           comparedObj.birthday.toISOString() as unknown as any;
@@ -91,7 +94,7 @@ export default function PersonalInfoView() {
       const payload: Partial<UserCreateInput> = comparedObj as any;
 
       const response = await userApi.update(
-        user.data?.data.id as string,
+        user.data?.data.data.id as string,
         payload
       );
 
@@ -101,7 +104,7 @@ export default function PersonalInfoView() {
       // Note: Session update not needed in our new auth system
       // User data will be updated automatically on next validation
 
-      methods.reset(defaultValues(response.data));
+      methods.reset(defaultValues(response.data.data));
 
       toast.success(<Text as="b">Erfolgreich gespeichert!</Text>);
     } catch (error) {

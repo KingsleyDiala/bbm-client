@@ -159,13 +159,13 @@ export default function PasswordSettingsView() {
           return (
             <>
               <ProfileHeader
-                isVerified={!!user.data?.data.email_verified}
-                url={user.data?.data.image?.url ?? ''}
+                isVerified={!!user.data?.data.data.email_verified}
+                url={user.data?.data.data.image?.url ?? ''}
                 title={
-                  user.data?.data.first_name &&
-                  `${user.data?.data.first_name} ${
-                    user.data?.data.middle_name ?? ''
-                  } ${user.data?.data.last_name}`
+                  user.data?.data.data.first_name &&
+                  `${user.data?.data.data.first_name} ${
+                    user.data?.data.data.middle_name ?? ''
+                  } ${user.data?.data.data.last_name}`
                 }
               />
 
@@ -315,7 +315,7 @@ export default function PasswordSettingsView() {
           );
         }}
       </Form>
-      <LoggedDevices user={user.data?.data as TUser} className="mt-10" />
+      <LoggedDevices user={user.data?.data.data as TUser} className="mt-10" />
     </>
   );
 }

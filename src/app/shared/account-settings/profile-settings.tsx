@@ -27,7 +27,7 @@ import cn from '@/utils/class-names';
 import { useLayout } from '@/hooks/use-layout';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { LAYOUT_OPTIONS } from '@/config/enums';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/auth-context';
 import { useQuery, useQueryClient } from 'react-query';
 import userApi from '@/data/api/general/user-api';
 import ApiError from '@/components/ui/api-error';
@@ -39,9 +39,9 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 });
 
 export default function ProfileSettingsView() {
-  const session = useSession();
+  const { user: authUser, refreshAuth } = useAuth();
   const queryClient = useQueryClient();
-  const userId = session.data?.user.id;
+  const userId = authUser?.id;
 
   // Initialize form methods first with empty/default values
   const methods = useForm<ProfileFormTypes>({
@@ -62,17 +62,17 @@ export default function ProfileSettingsView() {
 
   // Update form values when user data changes
   React.useEffect(() => {
-    if (user.data?.data) {
-      methods.reset(defaultValues(user.data.data));
+    if (user.data?.data.data) {
+      methods.reset(defaultValues(user.data.data.data));
     }
-  }, [user.data?.data, methods]);
+  }, [user.data?.data.data, methods]);
 
   const onSubmit: SubmitHandler<ProfileFormTypes> = async (data) => {
     try {
-      const userId = user.data?.data.id as string;
+      const userId = user.data?.data.data.id as string;
 
       let comparedObj: any = compareObjects(
-        defaultValues(user?.data?.data),
+        defaultValues(user?.data?.data.data),
         data
       );
 
@@ -82,14 +82,10 @@ export default function ProfileSettingsView() {
 
       user.refetch();
 
-      await session.update({
-        user: {
-          ...session.data?.user,
-          ...response.data,
-        },
-      });
+      // Refresh auth context to update user data
+      await refreshAuth();
 
-      methods.reset(defaultValues(response.data));
+      methods.reset(defaultValues(response.data.data));
 
       toast.success(<Text as="b">Profil erfolgreich aktualisiert!</Text>);
     } catch (error) {
@@ -114,20 +110,20 @@ export default function ProfileSettingsView() {
     <FormProvider {...methods}>
       <form className="@container" onSubmit={methods.handleSubmit(onSubmit)}>
         <ProfileHeader
-          isVerified={!!user.data?.data.email_verified}
-          url={user.data?.data.image?.url ?? ''}
-          title={`${user.data?.data.first_name} ${
-            user.data?.data.middle_name ?? ''
-          } ${user.data?.data.last_name}`}
+          isVerified={!!user.data?.data.data.email_verified}
+          url={user.data?.data.data.image?.url ?? ''}
+          title={`${user.data?.data.data.first_name} ${
+            user.data?.data.data.middle_name ?? ''
+          } ${user.data?.data.data.last_name}`}
           description="Aktualisieren Sie Ihr Foto und Ihre persönlichen Daten."
         >
           <div className="w-full sm:w-auto md:ms-auto">
             <Button
               tag="span"
               className="dark:bg-gray-100 dark:text-white dark:focus:bg-gray-100"
-              {...(user.data?.data.email_verified && { color: 'success' })}
+              {...(user.data?.data.data.email_verified && { color: 'success' })}
             >
-              {user.data?.data.email_verified
+              {user.data?.data.data.email_verified
                 ? 'E-Mail verifiziert'
                 : 'E-Mail verifizieren'}
             </Button>
