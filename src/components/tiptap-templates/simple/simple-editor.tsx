@@ -31,6 +31,7 @@ import {
 // --- Tiptap Node ---
 import { ImageUploadNode } from '@/components/tiptap-node/image-upload-node/image-upload-node-extension';
 import { HorizontalRule } from '@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node-extension';
+import { SignaturePlaceholderNode } from '@/components/tiptap-node/signature-placeholder-node/signature-placeholder-node-extension';
 import { PlaceholderMark } from './extensions/placeholder-mark-extension';
 import '@/components/tiptap-node/blockquote-node/blockquote-node.scss';
 import '@/components/tiptap-node/code-block-node/code-block-node.scss';
@@ -39,6 +40,7 @@ import '@/components/tiptap-node/list-node/list-node.scss';
 import '@/components/tiptap-node/image-node/image-node.scss';
 import '@/components/tiptap-node/heading-node/heading-node.scss';
 import '@/components/tiptap-node/paragraph-node/paragraph-node.scss';
+import '@/components/tiptap-node/signature-placeholder-node/signature-placeholder-node.scss';
 import './extensions/placeholder-mark.scss';
 
 // --- Tiptap UI ---
@@ -47,6 +49,7 @@ import { ImageUploadButton } from '@/components/tiptap-ui/image-upload-button';
 import { ListDropdownMenu } from '@/components/tiptap-ui/list-dropdown-menu';
 import { BlockquoteButton } from '@/components/tiptap-ui/blockquote-button';
 import { CodeBlockButton } from '@/components/tiptap-ui/code-block-button';
+import { SignaturePlaceholderButton } from '@/components/tiptap-ui/signature-placeholder-button';
 import {
   ColorHighlightPopover,
   ColorHighlightPopoverContent,
@@ -71,6 +74,9 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useWindowSize } from '@/hooks/use-window-size';
 import { useCursorVisibility } from '@/hooks/use-cursor-visibility';
 
+// --- Icons ---
+import { MdFullscreen, MdFullscreenExit } from 'react-icons/md';
+
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from '@/lib/tiptap-utils';
 
@@ -83,7 +89,7 @@ interface SimpleEditorProps {
   /** Initial content - can be HTML string, JSON string, or JSONContent object */
   content?: string | JSONContent;
   /** Callback fired when editor content changes */
-  onChange?: (content: string) => void;
+  onChange?: (content: string | JSONContent) => void;
   /** Placeholder text shown when editor is empty */
   placeholder?: string;
   /** Error message displayed below the editor */
@@ -96,6 +102,10 @@ interface SimpleEditorProps {
   outputFormat?: 'json' | 'html';
   /** Content width constraint - 'full' for full width, 'a4' for A4 paper size centered */
   contentWidth?: 'full' | 'a4';
+  /** Fix toolbar at the top while content scrolls */
+  fixedToolbar?: boolean;
+  /** Return type - 'string' to return JSON as string, 'object' to return JSON object (default: 'object') */
+  returnType?: 'string' | 'object';
 }
 
 const MainToolbarContent = ({
@@ -103,11 +113,15 @@ const MainToolbarContent = ({
   onLinkClick,
   isMobile,
   editor,
+  isFullscreen,
+  onToggleFullscreen,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
   editor: any;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
 }) => {
   return (
     <>
@@ -166,6 +180,7 @@ const MainToolbarContent = ({
 
       <ToolbarGroup>
         <ImageUploadButton text="Add" />
+        <SignaturePlaceholderButton editor={editor} />
         <Button
           data-style="ghost"
           onClick={() => {
@@ -196,6 +211,22 @@ const MainToolbarContent = ({
       </ToolbarGroup>
 
       <Spacer />
+
+      {/* Fullscreen toggle */}
+      <ToolbarGroup>
+        <Button
+          data-style="ghost"
+          onClick={onToggleFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          tooltip={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+        >
+          {isFullscreen ? (
+            <MdFullscreenExit className="tiptap-button-icon" />
+          ) : (
+            <MdFullscreen className="tiptap-button-icon" />
+          )}
+        </Button>
+      </ToolbarGroup>
     </>
   );
 };
@@ -239,13 +270,32 @@ export function SimpleEditor({
   minHeight = 500,
   outputFormat = 'json',
   contentWidth = 'full',
+  fixedToolbar = true,
+  returnType = 'object',
 }: SimpleEditorProps = {}) {
   const isMobile = useIsMobile();
   const { height } = useWindowSize();
   const [mobileView, setMobileView] = React.useState<
     'main' | 'highlighter' | 'link'
   >('main');
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
   const toolbarRef = React.useRef<HTMLDivElement>(null);
+
+  const toggleFullscreen = React.useCallback(() => {
+    setIsFullscreen((prev) => !prev);
+  }, []);
+
+  // Handle ESC key to exit fullscreen
+  React.useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isFullscreen]);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -279,6 +329,7 @@ export function SimpleEditor({
       Subscript,
       Selection,
       PlaceholderMark,
+      SignaturePlaceholderNode,
       Table.configure({
         resizable: true,
       }),
@@ -331,8 +382,12 @@ export function SimpleEditor({
           const htmlContent = editor.getHTML();
           onChange(htmlContent);
         } else {
-          // Export as JSON (default)
-          onChange(JSON.stringify(jsonContent));
+          // Export as JSON - return as string or object based on returnType
+          if (returnType === 'string') {
+            onChange(JSON.stringify(jsonContent));
+          } else {
+            onChange(jsonContent);
+          }
         }
       }
     },
@@ -350,14 +405,20 @@ export function SimpleEditor({
   }, [isMobile, mobileView]);
 
   return (
-    <div className={className}>
-      {label && (
+    <div
+      className={`${className} ${
+        isFullscreen ? 'simple-editor-fullscreen-container' : ''
+      }`}
+    >
+      {label && !isFullscreen && (
         <label className="mb-2 block text-sm font-medium text-gray-700">
           {label}
         </label>
       )}
       <div
-        className="simple-editor-wrapper"
+        className={`simple-editor-wrapper ${
+          fixedToolbar ? 'simple-editor-wrapper-fixed' : ''
+        } ${isFullscreen ? 'simple-editor-fullscreen' : ''}`}
         style={{ minHeight }}
         onClick={(e) => {
           // Focus the editor when clicking anywhere in the editor area
@@ -376,6 +437,7 @@ export function SimpleEditor({
         <EditorContext.Provider value={{ editor }}>
           <Toolbar
             ref={toolbarRef}
+            className={fixedToolbar ? 'tiptap-toolbar-fixed' : ''}
             style={{
               ...(isMobile
                 ? {
@@ -390,6 +452,8 @@ export function SimpleEditor({
                 onLinkClick={() => setMobileView('link')}
                 isMobile={isMobile}
                 editor={editor}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={toggleFullscreen}
               />
             ) : (
               <MobileToolbarContent
@@ -402,7 +466,9 @@ export function SimpleEditor({
           <EditorContent
             editor={editor}
             role="presentation"
-            className={`simple-editor-content ${contentWidth === 'a4' ? 'simple-editor-content-a4' : ''}`}
+            className={`simple-editor-content ${
+              contentWidth === 'a4' ? 'simple-editor-content-a4' : ''
+            } ${fixedToolbar ? 'simple-editor-content-scrollable' : ''}`}
           />
         </EditorContext.Provider>
       </div>

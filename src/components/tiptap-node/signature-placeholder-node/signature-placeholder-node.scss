@@ -1,0 +1,150 @@
+// Signature Placeholder Node Styles
+.signature-placeholder-wrapper {
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+
+  .signature-placeholder-box {
+    border: 2px dashed #3b82f6;
+    background-color: #eff6ff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s ease;
+    cursor: default;
+    position: relative;
+
+    &:hover {
+      border-color: #2563eb;
+      background-color: #dbeafe;
+
+      .signature-placeholder-delete {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+
+    .signature-placeholder-delete {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      color: white;
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+      z-index: 10;
+      padding: 0;
+      font-size: 16px;
+      line-height: 1;
+
+      &:hover {
+        background-color: #dc2626;
+        transform: scale(1.1);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    .signature-placeholder-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1e40af;
+      text-align: center;
+    }
+
+    .signature-placeholder-line {
+      width: 100%;
+      height: 1px;
+      background-color: #3b82f6;
+      margin: 0.5rem 0;
+    }
+
+    .signature-placeholder-hint {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-align: center;
+      font-style: italic;
+    }
+  }
+
+  // Dark mode support
+  .dark & {
+    .signature-placeholder-box {
+      border-color: #60a5fa;
+      background-color: #1e3a8a;
+
+      &:hover {
+        border-color: #3b82f6;
+        background-color: #1e40af;
+      }
+
+      .signature-placeholder-label {
+        color: #93c5fd;
+      }
+
+      .signature-placeholder-line {
+        background-color: #60a5fa;
+      }
+
+      .signature-placeholder-hint {
+        color: #9ca3af;
+      }
+    }
+
+    .signature-placeholder-delete {
+      background-color: #dc2626;
+      border-color: #1f2937;
+
+      &:hover {
+        background-color: #b91c1c;
+      }
+
+      &:active {
+        background-color: #991b1b;
+      }
+    }
+  }
+}
+
+// Print mode - hide the visual box, show only the line
+@media print {
+  .signature-placeholder-wrapper {
+    .signature-placeholder-box {
+      border: none;
+      background: transparent;
+
+    .signature-placeholder-delete {
+      display: none;
+    }
+      padding: 0.5rem 0;
+
+      .signature-placeholder-hint {
+        display: none;
+      }
+
+      .signature-placeholder-line {
+        border-bottom: 1px solid #000;
+        background: transparent;
+      }
+    }
+  }
+}
