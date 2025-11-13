@@ -129,7 +129,7 @@ export const SignatureCanvasComponent: React.FC<
 
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel} disabled={isLoading}>
-          {cancelLabel || t('common.cancel')}
+          {cancelLabel || t('cancel')}
         </Button>
 
         <Button

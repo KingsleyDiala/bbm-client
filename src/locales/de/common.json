@@ -1558,6 +1558,38 @@
     "error_message": "Dokument konnte nicht unterschrieben werden",
     "success_message": "Dokument erfolgreich unterschrieben!",
     "signatureRequired": "Unterschrift erforderlich",
-    "needsSignature": "benötigen Unterschrift"
+    "needsSignature": "benötigen Unterschrift",
+    "insertPlaceholder": "Unterschriftsplatzhalter einfügen",
+    "labels": {
+      "student": "Unterschrift Fahrschüler/in",
+      "instructor": "Unterschrift Fahrlehrer/in",
+      "guardian": "Unterschrift Erziehungsberechtigte/r",
+      "parent": "Unterschrift Elternteil",
+      "drivingSchool": "Unterschrift Fahrschule"
+    },
+    "hints": {
+      "student": "Unterschrift des Fahrschülers erforderlich",
+      "instructor": "Unterschrift des Fahrlehrers erforderlich",
+      "guardian": "Unterschrift des Erziehungsberechtigten erforderlich",
+      "parent": "Unterschrift des Elternteils erforderlich",
+      "drivingSchool": "Unterschrift der Fahrschule erforderlich"
+    }
+  },
+
+  "documentConfig": {
+    "signature": {
+      "title": "Schulunterschrift",
+      "description": "Fügen Sie die Schul-/Firmenunterschrift hinzu, die in Dokumenten verwendet wird, wo erforderlich",
+      "currentSignature": "Aktuelle Unterschrift:",
+      "save": "Unterschrift speichern",
+      "cancel": "Abbrechen",
+      "clear": "Löschen",
+      "addSignature": "Unterschrift hinzufügen",
+      "addDescription": "Unterschreiben Sie unten, um die Schulunterschrift hinzuzufügen",
+      "changeSignature": "Unterschrift ändern",
+      "changeDescription": "Unterschreiben Sie unten, um die aktuelle Unterschrift zu ersetzen",
+      "newSignatureNotSaved": "Neue Unterschrift (noch nicht gespeichert)",
+      "removeSignature": "Unterschrift entfernen"
+    }
   }
 }

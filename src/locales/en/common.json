@@ -1549,6 +1549,38 @@
     "error_message": "Failed to sign document",
     "success_message": "Document signed successfully!",
     "signatureRequired": "Signature Required",
-    "needsSignature": "need signature"
+    "needsSignature": "need signature",
+    "insertPlaceholder": "Insert Signature Placeholder",
+    "labels": {
+      "student": "Student Signature",
+      "instructor": "Instructor Signature",
+      "guardian": "Guardian Signature",
+      "parent": "Parent Signature",
+      "drivingSchool": "Driving School Signature"
+    },
+    "hints": {
+      "student": "Student signature required here",
+      "instructor": "Instructor signature required here",
+      "guardian": "Legal guardian signature required here",
+      "parent": "Parent signature required here",
+      "drivingSchool": "Driving school signature required here"
+    }
+  },
+
+  "documentConfig": {
+    "signature": {
+      "title": "School Signature",
+      "description": "Add school/company signature to be used in documents where required",
+      "currentSignature": "Current Signature:",
+      "save": "Save Signature",
+      "cancel": "Cancel",
+      "clear": "Clear",
+      "addSignature": "Add Signature",
+      "addDescription": "Sign below to add the school signature",
+      "changeSignature": "Change Signature",
+      "changeDescription": "Sign below to replace the current signature",
+      "newSignatureNotSaved": "New signature (not saved yet)",
+      "removeSignature": "Remove Signature"
+    }
   }
 }

@@ -171,11 +171,13 @@ export interface DocumentLayoutConfiguration {
   logo_type: LogoType | null;
   logo_position: LogoPosition;
   page_margins: PageMargins | string; // Can be string from API or parsed object
+  signature_file_id: string | null; // School/Company signature
   created_at: string;
   updated_at: string | null;
 
   // Relations (when included)
   logo_file?: LogoFile | null;
+  signature_file?: LogoFile | null; // Reusing LogoFile interface for signature
 }
 
 // ===============================================
@@ -191,6 +193,7 @@ export interface UpdateLayoutConfigRequest {
   logo_type?: LogoType;
   page_margins?: PageMargins;
   // Logo file should be sent as multipart/form-data with key 'logo'
+  // Signature file should be sent as multipart/form-data with key 'signature'
 }
 
 // ===============================================
