@@ -613,11 +613,10 @@ export default function DocumentLayoutConfigForm({
                   render={({ field }) => {
                     // Determine which signature to show: new signature preview or existing signature
                     // Don't show anything if remove_signature is true
-                    const signatureToShow =
-                      removeSignature
-                        ? null
-                        : currentSignaturePreview ||
-                          currentConfig?.signature_file?.url;
+                    const signatureToShow = removeSignature
+                      ? null
+                      : currentSignaturePreview ||
+                        currentConfig?.signature_file?.url;
 
                     return (
                       <>
