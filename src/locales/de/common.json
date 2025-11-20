@@ -70,6 +70,7 @@
     "downloadDocument": "Dokument herunterladen",
     "generatedOn": "Erstellt am",
     "expiresOn": "Läuft ab am",
+    "signedOn": "Unterschrieben am",
     "status": {
       "generated": "Erstellt",
       "signed": "Unterschrieben",
@@ -670,6 +671,7 @@
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
+  "accountSettings": "Kontoeinstellungen",
   "activityLog": "Aktivitätsprotokoll",
   "personalInformation": "Persönliche Informationen",
   "security": "Sicherheit",
@@ -1564,14 +1566,12 @@
       "student": "Unterschrift Fahrschüler/in",
       "instructor": "Unterschrift Fahrlehrer/in",
       "guardian": "Unterschrift Erziehungsberechtigte/r",
-      "parent": "Unterschrift Elternteil",
       "drivingSchool": "Unterschrift Fahrschule"
     },
     "hints": {
       "student": "Unterschrift des Fahrschülers erforderlich",
       "instructor": "Unterschrift des Fahrlehrers erforderlich",
       "guardian": "Unterschrift des Erziehungsberechtigten erforderlich",
-      "parent": "Unterschrift des Elternteils erforderlich",
       "drivingSchool": "Unterschrift der Fahrschule erforderlich"
     }
   },

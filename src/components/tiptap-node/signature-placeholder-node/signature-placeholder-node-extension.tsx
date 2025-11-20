@@ -13,12 +13,7 @@ declare module '@tiptap/react' {
        * Insert a signature placeholder
        */
       setSignaturePlaceholder: (options?: {
-        type?:
-          | 'student'
-          | 'instructor'
-          | 'guardian'
-          | 'parent'
-          | 'drivingSchool';
+        type?: 'student' | 'instructor' | 'guardian' | 'drivingSchool';
         width?: number;
         height?: number;
         label?: string;
@@ -115,12 +110,7 @@ export const SignaturePlaceholderNode =
       return {
         setSignaturePlaceholder:
           (options?: {
-            type?:
-              | 'student'
-              | 'instructor'
-              | 'guardian'
-              | 'parent'
-              | 'drivingSchool';
+            type?: 'student' | 'instructor' | 'guardian' | 'drivingSchool';
             width?: number;
             height?: number;
             label?: string;

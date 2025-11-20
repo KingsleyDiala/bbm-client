@@ -199,6 +199,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
       <DocumentSignatureModal
         onClose={closeModal}
         document={document}
+        student={student}
         onSuccess={() => {
           refetch();
           closeModal();

@@ -81,14 +81,17 @@ const studentApiHelper = {
     return response;
   },
   signDocument: async (
+    studentId: string,
     documentId: string,
-    signatureFile: File
+    signatureFile: File,
+    signatureType: 'student' | 'instructor' | 'guardian'
   ): Promise<AxiosResponse<TStudentDocument>> => {
     const formData = new FormData();
     formData.append('signature', signatureFile);
+    formData.append('signatureType', signatureType);
 
     const response = await apiClient.post(
-      `/fahrschule/documents/${documentId}/sign`,
+      `/fahrschule/students/${studentId}/documents/${documentId}/sign`,
       formData,
       {
         headers: {

@@ -70,6 +70,7 @@
     "downloadDocument": "Download document",
     "generatedOn": "Generated on",
     "expiresOn": "Expires on",
+    "signedOn": "Signed on",
     "status": {
       "generated": "Generated",
       "signed": "Signed",
@@ -1555,14 +1556,12 @@
       "student": "Student Signature",
       "instructor": "Instructor Signature",
       "guardian": "Guardian Signature",
-      "parent": "Parent Signature",
       "drivingSchool": "Driving School Signature"
     },
     "hints": {
       "student": "Student signature required here",
       "instructor": "Instructor signature required here",
       "guardian": "Legal guardian signature required here",
-      "parent": "Parent signature required here",
       "drivingSchool": "Driving school signature required here"
     }
   },

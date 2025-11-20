@@ -129,7 +129,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
           {t('studentEntries.description')} <br />
           {t('studentEntries.selectEntry')}
         </p>
-        <div className="flex w-[300px] flex-col items-center justify-center gap-2 py-4 sm:w-[400px]">
+        <div className="flex w-[300px] flex-col items-center justify-center gap-2 py-4 sm:w-[90%]">
           {buttons.map((item, index) => (
             <Button
               key={index}

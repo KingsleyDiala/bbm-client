@@ -28,7 +28,7 @@ export const SignaturePlaceholderButton: React.FC<
   }
 
   const insertSignature = (
-    type: 'student' | 'instructor' | 'guardian' | 'parent' | 'drivingSchool'
+    type: 'student' | 'instructor' | 'guardian' | 'drivingSchool'
   ) => {
     // Don't pass label - let it fall back to German default in the node view
     editor
@@ -58,10 +58,6 @@ export const SignaturePlaceholderButton: React.FC<
       label:
         t('signature.labels.guardian') ||
         'Unterschrift Erziehungsberechtigte/r',
-    },
-    {
-      type: 'parent' as const,
-      label: t('signature.labels.parent') || 'Unterschrift Elternteil',
     },
     {
       type: 'drivingSchool' as const,

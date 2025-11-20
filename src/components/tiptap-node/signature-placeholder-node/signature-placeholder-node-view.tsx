@@ -20,8 +20,6 @@ const SignaturePlaceholderNodeView: React.FC<NodeViewProps> = ({
         return 'Unterschrift Fahrlehrer/in';
       case 'guardian':
         return 'Unterschrift Erziehungsberechtigte/r';
-      case 'parent':
-        return 'Unterschrift Elternteil';
       case 'drivingSchool':
         return 'Unterschrift Fahrschule';
       default:
@@ -38,8 +36,6 @@ const SignaturePlaceholderNodeView: React.FC<NodeViewProps> = ({
         return 'Unterschrift des Fahrlehrers erforderlich';
       case 'guardian':
         return 'Unterschrift des Erziehungsberechtigten erforderlich';
-      case 'parent':
-        return 'Unterschrift des Elternteils erforderlich';
       case 'drivingSchool':
         return 'Unterschrift der Fahrschule erforderlich';
       default:

@@ -88,6 +88,18 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
                 />
               </div>
             )}
+            {document.signed_at && (
+              <div className="flex items-center space-x-1">
+                <Text className="text-sm text-gray-500">
+                  {t('studentDocuments.signedOn')}
+                </Text>
+                <DateCell
+                  date={document.signed_at}
+                  hideTime
+                  className="text-sm text-gray-500"
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

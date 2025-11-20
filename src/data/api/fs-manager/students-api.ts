@@ -58,10 +58,17 @@ const autoGenerateAllDocuments = (
 };
 
 const signDocument = (
+  studentId: string,
   documentId: string,
-  signatureFile: File
+  signatureFile: File,
+  signatureType: 'student' | 'instructor' | 'guardian'
 ): Promise<AxiosResponse<TStudentDocument>> => {
-  return studentApiHelper.signDocument(documentId, signatureFile);
+  return studentApiHelper.signDocument(
+    studentId,
+    documentId,
+    signatureFile,
+    signatureType
+  );
 };
 
 // Object of functions to communicate with the server

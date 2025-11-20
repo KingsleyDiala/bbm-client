@@ -4,22 +4,41 @@ import React, { useState } from 'react';
 import { SignatureCanvasComponent } from '@/components/signature-canvas';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useQueryClient } from 'react-query';
+import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
 import type { TStudentDocument } from '@/types/document-templates';
+import type { TStudent } from 'store/fs-manager/types';
+import { DateFormatUtils } from '@/utils/translation-helpers';
 
 interface DocumentSignatureModalProps {
   onClose: () => void;
   document: TStudentDocument;
+  student: TStudent;
   onSuccess?: () => void;
 }
 
 export default function DocumentSignatureModal({
   onClose,
   document,
+  student,
   onSuccess,
 }: DocumentSignatureModalProps) {
   const t = useTranslations('common');
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+
+  // Determine signature type based on student age
+  const getSignatureType = (): 'student' | 'guardian' => {
+    if (!student.birthday) {
+      // Default to guardian if birthday is not available
+      return 'guardian';
+    }
+
+    const age = DateFormatUtils.calculateAge(student.birthday);
+    // If student is under 18, require guardian signature
+    return age < 18 ? 'guardian' : 'student';
+  };
 
   // Convert base64 data URL to File
   const dataURLtoFile = (dataurl: string, filename: string): File => {
@@ -44,17 +63,30 @@ export default function DocumentSignatureModal({
         `signature-${document.id}.png`
       );
 
-      // Submit signature to API
-      await studentApi.signDocument(document.id, signatureFile);
+      // Determine signature type based on student age
+      const signatureType = getSignatureType();
+
+      // Submit signature to API with studentId, documentId, and signatureType
+      await studentApi.signDocument(
+        student.id,
+        document.id,
+        signatureFile,
+        signatureType
+      );
 
       // Show success message
       toast.success(t('signature.success_message'));
 
-      // Call onSuccess callback to refetch documents
+      // Invalidate student documents query to refetch data
+      await queryClient.invalidateQueries([
+        QUERY_KEYS.STUDENT_DOCUMENTS,
+        student.id,
+      ]);
+
+      // Call onSuccess callback to close modal
       onSuccess?.();
 
-      // Close modal
-      onClose();
+      // Note: Modal closing is handled by onSuccess callback in parent
     } catch (error: any) {
       console.error('Error signing document:', error);
 

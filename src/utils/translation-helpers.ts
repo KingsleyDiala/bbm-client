@@ -118,6 +118,26 @@ export class DateFormatUtils {
     };
     return this.formatDate(date, formats[context], locale);
   }
+
+  /**
+   * Calculate age from birthday
+   * @param birthday - Birthday as Date object or string (ISO format)
+   * @returns Age in years
+   */
+  static calculateAge(birthday: Date | string): number {
+    const birthDate =
+      typeof birthday === 'string' ? new Date(birthday) : birthday;
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+    return age;
+  }
 }
 
 /**
