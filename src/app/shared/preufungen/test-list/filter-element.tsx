@@ -119,7 +119,7 @@ export default function FilterElement({
             onChange={(date) => {
               updateFilter('date', [date?.start, date?.end], 'date');
             }}
-            value={defaultDate}
+            value={defaultDate as any}
             visibleMonths={2}
             className="min-w-[200px] max-w-[350px]"
           />
@@ -187,7 +187,7 @@ export default function FilterElement({
           onChange={(date) => {
             updateFilter('date', [date?.start, date?.end], 'date');
           }}
-          value={defaultDate}
+          value={defaultDate as any}
           visibleMonths={2}
           className=" w-full min-w-[250px]"
           label="Anmeldedatum"

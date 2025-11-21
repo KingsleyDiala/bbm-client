@@ -287,7 +287,7 @@ export default function FilterElement({
                 'date'
               )
             }
-            value={defaultDate}
+            value={defaultDate as any}
             visibleMonths={2}
             className="min-w-[250px]"
             {...(isMediumScreen && {
@@ -330,7 +330,7 @@ export default function FilterElement({
           onChange={(date) =>
             updateFilter('registration_date', [date?.start, date?.end], 'date')
           }
-          value={defaultDate}
+          value={defaultDate as any}
           visibleMonths={2}
           className="min-w-[250px]"
           {...(isMediumScreen && { className: 'w-full' })}

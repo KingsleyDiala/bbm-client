@@ -144,7 +144,7 @@ export default function FilterElement({
             onChange={(date) => {
               updateFilter('createdAt', [date?.start, date?.end], 'date');
             }}
-            value={defaultDate}
+            value={defaultDate as any}
             visibleMonths={2}
           />
           {/* FILTER DATA BY STATUS */}
@@ -204,7 +204,7 @@ export default function FilterElement({
           onChange={(date) => {
             updateFilter('createdAt', [date?.start, date?.end], 'date');
           }}
-          value={defaultDate}
+          value={defaultDate as any}
           visibleMonths={2}
         />
         {/* FILTER DATA BY STATUS */}
