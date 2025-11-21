@@ -31,6 +31,7 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import { cn } from '@/lib/utils';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useTranslations } from 'next-intl';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -57,6 +58,7 @@ interface SelectFieldsProps {
 }
 export default function FormFields(props: SelectFieldsProps) {
   const { t } = useCommonTranslation();
+  const tForms = useTranslations('forms');
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
     []
   );
@@ -84,11 +86,11 @@ export default function FormFields(props: SelectFieldsProps) {
     if (!isValid) {
       setError('end', {
         type: 'manual',
-        message: 'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+        message: tForms('errors.invalidTimeInterval'),
       });
       setError('start', {
         type: 'manual',
-        message: 'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+        message: tForms('errors.invalidTimeInterval'),
       });
     } else {
       clearErrors(['end', 'start']);
@@ -269,7 +271,7 @@ export default function FormFields(props: SelectFieldsProps) {
           />
           <Input
             type="text"
-            label={t('forms.labels.minutes')}
+            label={tForms('labels.minutes')}
             value={`${watch('units') * 45}`}
             readOnly
           />
@@ -288,7 +290,7 @@ export default function FormFields(props: SelectFieldsProps) {
                 options={instructorOptions}
                 value={value}
                 onChange={onChange}
-                label="Fahrlehrer *"
+                label={`${tForms('labels.instructor')} *`}
                 defaultSelectedKey={value}
                 errorMessage={errors?.instructor?.message as string}
               />
@@ -310,7 +312,7 @@ export default function FormFields(props: SelectFieldsProps) {
               value={value}
               isLoading={appointmentTypeQuery.isLoading}
               onChange={onChange}
-              label="Fahrt *"
+              label={`${tForms('labels.drive')} *`}
               selectedKeys={[value]}
               errorMessage={errors?.product_id?.message as string}
             />
@@ -324,7 +326,7 @@ export default function FormFields(props: SelectFieldsProps) {
         render={({ field: { onChange, value, onBlur } }) => {
           return (
             <SelectDropdown
-              emptyMessage="Für die ausgewählten Termine sind keine Fahrzeuge verfügbar."
+              emptyMessage={tForms('messages.noVehiclesAvailable')}
               returnType="string"
               name="vehicle"
               isDisabled={drive === DrivingAppointmentTypes.SimulatorSession}
@@ -334,7 +336,7 @@ export default function FormFields(props: SelectFieldsProps) {
               selectedKeys={[value]}
               value={value}
               onChange={onChange}
-              label="Fahrzeug *"
+              label={`${tForms('labels.vehicle')} *`}
               errorMessage={errors?.vehicle?.message as string}
             />
           );
@@ -353,7 +355,7 @@ export default function FormFields(props: SelectFieldsProps) {
                 value={value}
                 onChange={onChange}
                 isLoading={instructorQuery.isLoading}
-                label="Fahrschüler *"
+                label={`${tForms('labels.student')} *`}
                 defaultSelectedKey={value}
                 errorMessage={errors.student?.message as string}
               />
@@ -379,8 +381,8 @@ export default function FormFields(props: SelectFieldsProps) {
                 value={value}
                 withSection
                 onChange={onChange}
-                label="Klassen *"
-                placeholder="Eine Klasse auswählen"
+                label={`${tForms('labels.classes')} *`}
+                placeholder={tForms('labels.selectClass')}
                 errorMessage={errors?.class?.message as string}
               />
             </div>
@@ -397,7 +399,7 @@ export default function FormFields(props: SelectFieldsProps) {
         render={({ field: { value, onChange, onBlur } }) => (
           <DatePicker
             selected={value}
-            label="Startdatum & Uhrzeit"
+            label={tForms('labels.startDateTime')}
             onChange={onChange}
             selectsStart
             startDate={value}
@@ -425,7 +427,7 @@ export default function FormFields(props: SelectFieldsProps) {
             minDate={selectedStart}
             startDate={selectedStart}
             endDate={value}
-            label="Enddatum & Uhrzeit"
+            label={tForms('labels.endDateTime')}
             showTimeSelect
             dateFormat="d MMMM, yyyy HH:mm a"
             error={errors?.end?.message as string}
@@ -445,7 +447,7 @@ export default function FormFields(props: SelectFieldsProps) {
                   size="lg"
                 />
                 <span className=" flex items-center gap-1">
-                  Rechnung per E-Mail senden
+                  {tForms('labels.sendInvoiceByEmail')}
                   <PiEnvelopeSimple className="h-4 w-4" />
                 </span>
               </div>

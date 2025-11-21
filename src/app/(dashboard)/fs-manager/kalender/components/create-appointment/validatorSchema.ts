@@ -26,7 +26,7 @@ const SelectFieldsSchema = z.object({
     .string()
     .min(1, { message: messages.drivingInstructorIsRequired }),
   student: z.string().min(1, { message: messages.studentIsRequired }),
-  class: z.string().min(5, { message: messages.classIsRequired }),
+  class: z.string().min(1, { message: messages.classIsRequired }),
   vehicle: z.string().min(1, { message: messages.vehicleIsRequired }),
   units: z.number().min(1, { message: messages.mustBePositive }),
   email_invoice: z.boolean(),

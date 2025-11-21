@@ -125,7 +125,17 @@
     "description": "Beschreibung",
     "amount": "Betrag",
     "paymentMethod": "Zahlungsart",
-    "sendInvoiceByEmail": "Rechnung per E-Mail versenden"
+    "sendInvoiceByEmail": "Rechnung per E-Mail versenden",
+    "startDateTime": "Startdatum & Uhrzeit",
+    "endDateTime": "Enddatum & Uhrzeit",
+    "classes": "Klassen",
+    "selectClass": "Eine Klasse auswählen"
+  },
+  "errors": {
+    "invalidTimeInterval": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
+  },
+  "messages": {
+    "noVehiclesAvailable": "Für die ausgewählten Termine sind keine Fahrzeuge verfügbar."
   },
   "plurals": {
     "item_one": "{{count}} Element",

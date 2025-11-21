@@ -125,7 +125,17 @@
     "description": "Description",
     "amount": "Amount",
     "paymentMethod": "Payment Method",
-    "sendInvoiceByEmail": "Send Invoice by Email"
+    "sendInvoiceByEmail": "Send Invoice by Email",
+    "startDateTime": "Start Date & Time",
+    "endDateTime": "End Date & Time",
+    "classes": "Classes",
+    "selectClass": "Select a class"
+  },
+  "errors": {
+    "invalidTimeInterval": "Please select a time that is in 45-minute intervals."
+  },
+  "messages": {
+    "noVehiclesAvailable": "No vehicles available for the selected time slots."
   },
   "plurals": {
     "item_one": "{{count}} item",

@@ -104,7 +104,7 @@ export const trainingAppointmentsApi = {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     return api.delete(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
-      payload
+      { data: payload }
     );
   },
 };
