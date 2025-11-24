@@ -30,10 +30,10 @@ export function TestPlanDefaultValues(
     type: testPlan?.type,
     test_center: testPlan?.test_center?.id,
     date: (testPlan?.date && new Date(testPlan?.date)) || '',
-    seats_available: testPlan?.seats_available.toString() ?? null,
+    seats_available: testPlan?.seats_available ?? 1,
     seats_booked: testPlan?.seats_booked,
     notes: testPlan?.notes || '',
     status: testPlan?.status || DrivingTestPlanStatus.Scheduled,
-    classes: testPlan?.classes.map((x) => x.id) ?? '',
+    classes: testPlan?.classes.map((x) => x.id) ?? [],
   };
 }

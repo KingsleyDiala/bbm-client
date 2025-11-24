@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
@@ -8,9 +7,10 @@ import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import { TStudent } from 'store/fs-manager/types';
 import { isEmpty } from 'lodash';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 const CreateStudentModal: React.FC = () => {
-  const { openModal } = useCustomModal();
+  const { openModal } = useStackedModal();
   const [shouldOpenRegisterForm, setShouldOpenRegisterForm] = useState(false);
   const [shouldOpenEditForm, setShouldOpenEditForm] = useState(false);
   const [id, setId] = useState<string>('');
@@ -31,10 +31,9 @@ const CreateStudentModal: React.FC = () => {
     const students = await studentApi.getAll();
     studentStore.setStudents(students.data);
     // Open the modal with the student data
-    openModal({
-      view: <View student={studentStore?.getStudent(id) as TStudent} />,
+    openModal(<View student={studentStore?.getStudent(id) as TStudent} />, {
       size: '5xl',
-      className: 'max-w-[1600px]',
+      className: 'max-w-[1600px] dark:bg-gray-30',
       isDismissible: false,
     });
   }
@@ -61,18 +60,16 @@ const CreateStudentModal: React.FC = () => {
 
   useEffect(() => {
     if (shouldOpenRegisterForm) {
-      openModal({
-        view: <View />,
+      openModal(<View />, {
         size: '5xl',
-        className: 'max-w-[1600px]',
+        className: 'max-w-[1600px] dark:bg-gray-30',
         isDismissible: false,
       });
     } else if (shouldOpenEditForm) {
       if (!isEmpty(studentStore.students)) {
-        openModal({
-          view: <View student={studentStore?.getStudent(id) as TStudent} />,
+        openModal(<View student={studentStore?.getStudent(id) as TStudent} />, {
           size: '5xl',
-          className: 'max-w-[1600px]',
+          className: 'max-w-[1600px] dark:bg-gray-30',
           isDismissible: false,
         });
       } else {
