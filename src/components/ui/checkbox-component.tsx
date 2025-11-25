@@ -17,7 +17,7 @@ const CheckboxComponent: React.FC<CheckboxComponentProps> = (props) => {
       onValueChange={props.onChange}
       aria-label={props.label}
       size={props.size ?? 'md'}
-      defaultSelected
+      isSelected={props.checked}
       radius="none"
       color="primary"
       isDisabled={props.isDisabled}
