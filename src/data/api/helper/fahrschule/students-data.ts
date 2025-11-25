@@ -101,6 +101,30 @@ const studentApiHelper = {
     );
     return response;
   },
+  validateEmail: async (
+    email: string
+  ): Promise<
+    AxiosResponse<{
+      success: boolean;
+      available: boolean;
+      valid: boolean;
+      message: string;
+      details?: {
+        format_valid: boolean;
+        mx_found?: boolean;
+        smtp_valid?: boolean;
+        is_disposable?: boolean;
+        deliverability?: 'DELIVERABLE' | 'UNDELIVERABLE' | 'RISKY' | 'UNKNOWN';
+        quality_score?: number;
+      };
+    }>
+  > => {
+    const response = await accountApi.get(
+      `/fahrschule/students/validate-email`,
+      { email }
+    );
+    return response;
+  },
 };
 
 export default studentApiHelper;

@@ -200,7 +200,7 @@ export default function TrainingInfoSection({
           <SelectDropdown
             onBlur={onBlur}
             options={branchOption}
-            label={t('forms.labels.branch')}
+            label={`${t('forms.labels.branch')} *`}
             name="branch"
             value={value}
             onChange={onChange}
@@ -217,7 +217,9 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: t('forms.labels.startDate') }}
+              inputProps={{
+                label: `${t('forms.labels.startDate')} (optional)`,
+              }}
               placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -240,7 +242,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value, onBlur } }) => (
           <MultiSelect
             options={classOption}
-            label={t('forms.labels.class')}
+            label={`${t('forms.labels.class')} *`}
             onBlur={onBlur}
             value={value}
             multiple={true}
@@ -279,7 +281,7 @@ export default function TrainingInfoSection({
         render={({ field: { onChange, value, onBlur } }) => (
           <MultiSelect
             options={courseOption}
-            label={t('forms.labels.course')}
+            label={`${t('forms.labels.course')} (optional)`}
             onBlur={onBlur}
             value={value}
             multiple={true}
@@ -300,7 +302,7 @@ export default function TrainingInfoSection({
           return (
             <MultiSelect
               options={priceListOption}
-              label={t('forms.labels.price')}
+              label={`${t('forms.labels.price')} *`}
               onBlur={onBlur}
               value={value ? [value] : []}
               onChange={(vals) => onChange(vals[0] || '')}
@@ -320,7 +322,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={paymentOption}
-              label={t('forms.labels.paymentMethod')}
+              label={`${t('forms.labels.paymentMethod')} *`}
               name="payment_methods"
               value={value}
               onBlur={onBlur}
@@ -343,7 +345,7 @@ export default function TrainingInfoSection({
           return (
             <MultiSelect
               options={benefactorOption}
-              label={t('forms.labels.costCenter')}
+              label={`${t('forms.labels.costCenter')} (optional)`}
               onBlur={onBlur}
               value={value}
               onChange={onChange}
@@ -365,7 +367,7 @@ export default function TrainingInfoSection({
           return (
             <MultiSelect
               options={instructorOption}
-              label={t('forms.labels.instructor')}
+              label={`${t('forms.labels.instructor')} (optional)`}
               value={value}
               onBlur={onBlur}
               multiple={true}
@@ -387,7 +389,7 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: t('forms.labels.date') }}
+              inputProps={{ label: `${t('forms.labels.date')} (optional)` }}
               placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -406,7 +408,7 @@ export default function TrainingInfoSection({
       />
 
       <Input
-        label={t('forms.labels.returnNumber')}
+        label={`${t('forms.labels.returnNumber')} (optional)`}
         autoComplete="off"
         placeholder={t('forms.placeholders.enterReturnNumber')}
         type="number"
@@ -416,7 +418,7 @@ export default function TrainingInfoSection({
       />
 
       <Input
-        label={t('forms.labels.testCenter')}
+        label={`${t('forms.labels.testCenter')} (optional)`}
         autoComplete="off"
         placeholder="Test Center"
         type="text"
@@ -431,7 +433,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={tuvOption}
-              label={t('forms.labels.tuv')}
+              label={`${t('forms.labels.tuv')} (optional)`}
               name="tuvs"
               onBlur={onBlur}
               value={value}
@@ -458,7 +460,7 @@ export default function TrainingInfoSection({
             onChange={onChange}
             className="mt-5"
           >
-            {t('forms.labels.visualAid')}
+            {`${t('forms.labels.visualAid')} (optional)`}
           </SwitchComponent>
         )}
       />
@@ -471,7 +473,7 @@ export default function TrainingInfoSection({
             value={value}
             onBlur={onBlur}
             onChange={onChange}
-            label={t('forms.labels.notes')}
+            label={`${t('forms.labels.notes')} (optional)`}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />
