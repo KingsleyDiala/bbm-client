@@ -29,10 +29,6 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
-const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
   {
@@ -40,6 +36,10 @@ const SelectDropdown = dynamic(
     loading: () => <SelectLoader />,
   }
 );
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 export default function PersonalInfoSection({
   className,
@@ -72,7 +72,8 @@ export default function PersonalInfoSection({
     ? countries.map((country) => ({
         value: country.translations.deu.common,
         name: country.translations.deu.common,
-        flag: country.flags.png,
+        description: country.translations.deu.official,
+        avatar: country.flags.png,
       }))
     : [];
 
@@ -262,17 +263,18 @@ export default function PersonalInfoSection({
       <Controller
         name="language"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <AutoComplete
-              name="language"
+            <MultiSelect
               options={germanLanguageOption}
-              value={value}
-              onInputChange={onChange}
+              value={value ? [value] : []}
+              onChange={(vals) => onChange(vals[0] || '')}
+              onBlur={onBlur}
               label="Sprache *"
-              defaultInputValue={value}
-              errorMessage={errors?.language?.message as string}
-              returnType="string"
+              searchable
+              clearable
+              withCheckbox={false}
+              error={errors?.language?.message as string}
             />
           );
         }}
@@ -281,17 +283,19 @@ export default function PersonalInfoSection({
       <Controller
         name="citizenship"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <AutoComplete
-            name="citizenship"
-            options={countriesOptions}
-            value={value}
-            onInputChange={onChange}
-            label={t('forms.labels.nationality')}
-            defaultInputValue={value}
-            errorMessage={errors?.citizenship?.message as string}
-            returnType="string"
-          />
+        render={({ field: { onChange, value, onBlur } }) => (
+          <div className="relative">
+            <MultiSelect
+              options={countriesOptions}
+              value={value ? [value] : []}
+              onChange={(selectedValues) => onChange(selectedValues[0] || '')}
+              onBlur={onBlur}
+              label={t('forms.labels.nationality')}
+              error={errors?.citizenship?.message as string}
+              searchable
+              clearable
+            />
+          </div>
         )}
       />
 

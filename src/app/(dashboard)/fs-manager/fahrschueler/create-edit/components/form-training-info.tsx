@@ -9,8 +9,8 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { issueTypeOption } from './form-select-data';
-import { Switch } from '@/components/ui/switch';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { formatDate } from '@/utils/format-date';
 
 // Translations
 import { registerLocale } from 'react-datepicker';
@@ -32,6 +32,7 @@ import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import React from 'react';
+import SwitchComponent from '@/components/ui/switch-component';
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
@@ -46,6 +47,11 @@ const SelectDropdown = dynamic(
     loading: () => <SelectLoader />,
   }
 );
+
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 // Types
 interface Props {
@@ -106,6 +112,8 @@ export default function TrainingInfoSection({
       .map((instructor: any) => ({
         value: instructor.id,
         name: instructor.first_name + ' ' + instructor.last_name,
+        email: instructor.email,
+        avatar: instructor.image?.url,
       }))
       .sort((a: any, b: any) => {
         if (a.name < b.name) {
@@ -139,8 +147,34 @@ export default function TrainingInfoSection({
             !course.archived_at &&
             !course.deleted_at
         );
-      return getOptions(filteredCourses);
-    } else return getOptions(courses);
+      return filteredCourses.map((course) => ({
+        value: course.id,
+        name: course.name,
+        label: course.name,
+        key: course.id,
+        description: `${formatDate(
+          course.start_date,
+          'DD.MM.YYYY'
+        )} - ${formatDate(course.end_date, 'DD.MM.YYYY')}`,
+        ...(course.classes[0]?.category && {
+          category: course.classes[0].category,
+        }),
+      }));
+    } else {
+      return courses.map((course) => ({
+        value: course.id,
+        name: course.name,
+        label: course.name,
+        key: course.id,
+        description: `${formatDate(
+          course.start_date,
+          'DD.MM.YYYY'
+        )} - ${formatDate(course.end_date, 'DD.MM.YYYY')}`,
+        ...(course.classes[0]?.category && {
+          category: course.classes[0].category,
+        }),
+      }));
+    }
   }, [courses, selectedClasses]);
 
   const classOption = React.useMemo(() => {
@@ -204,22 +238,19 @@ export default function TrainingInfoSection({
         name="classes"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => (
-          <SelectDropdown
+          <MultiSelect
             options={classOption}
             label={t('forms.labels.class')}
-            name="classes"
             onBlur={onBlur}
             value={value}
-            withCheckBox
-            withChips
-            selectionMode="multiple"
+            multiple={true}
+            withCheckbox={true}
+            withChips={true}
             onChange={onChange}
-            selectedKeys={value}
-            errorMessage={
-              errors?.classes && (errors?.classes?.message as string)
-            }
+            error={errors?.classes && (errors?.classes?.message as string)}
             withSection
-            returnType="array"
+            searchable
+            clearable
           />
         )}
       />
@@ -246,18 +277,18 @@ export default function TrainingInfoSection({
         name="courses"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => (
-          <SelectDropdown
+          <MultiSelect
             options={courseOption}
             label={t('forms.labels.course')}
             onBlur={onBlur}
-            name="courses"
             value={value}
-            selectionMode="multiple"
-            withCheckBox
-            withChips
+            multiple={true}
+            withCheckbox={true}
+            withChips={true}
             onChange={onChange}
-            selectedKeys={value}
-            errorMessage={errors?.courses?.message as string}
+            error={errors?.courses?.message as string}
+            searchable
+            clearable
           />
         )}
       />
@@ -267,16 +298,16 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <SelectDropdown
+            <MultiSelect
               options={priceListOption}
               label={t('forms.labels.price')}
-              name="price_list_id"
               onBlur={onBlur}
-              value={value}
-              onChange={onChange}
-              selectedKeys={value?.toString()}
-              errorMessage={errors?.price_list_id?.message as string}
-              returnType="string"
+              value={value ? [value] : []}
+              onChange={(vals) => onChange(vals[0] || '')}
+              error={errors?.price_list_id?.message as string}
+              searchable
+              clearable
+              withCheckbox={false}
             />
           );
         }}
@@ -295,7 +326,6 @@ export default function TrainingInfoSection({
               onBlur={onBlur}
               onChange={onChange}
               selectedKeys={value}
-              //@ts-ignore
               errorMessage={
                 errors.payment_methods &&
                 (errors?.payment_methods?.message as string)
@@ -311,15 +341,18 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <SelectDropdown
+            <MultiSelect
               options={benefactorOption}
               label={t('forms.labels.costCenter')}
-              name="benefactors"
               onBlur={onBlur}
               value={value}
               onChange={onChange}
-              selectedKeys={value}
-              errorMessage={errors?.benefactors?.message as string}
+              error={errors?.benefactors?.message as string}
+              multiple={true}
+              withCheckbox={true}
+              withChips={true}
+              searchable
+              clearable
             />
           );
         }}
@@ -330,19 +363,18 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <SelectDropdown
+            <MultiSelect
               options={instructorOption}
               label={t('forms.labels.instructor')}
-              name="instructors"
               value={value}
-              withCheckBox
               onBlur={onBlur}
-              withChips
-              returnType="array"
-              selectionMode="multiple"
+              multiple={true}
+              withCheckbox={true}
+              withChips={true}
               onChange={onChange}
-              selectedKeys={value}
-              errorMessage={errors?.instructors?.message as string}
+              error={errors?.instructors?.message as string}
+              searchable
+              clearable
             />
           );
         }}
@@ -418,16 +450,16 @@ export default function TrainingInfoSection({
         name="visual_aid"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => (
-          <Switch
-            label={t('forms.labels.visualAid')}
+          <SwitchComponent
+            color="primary"
             value={value}
             onBlur={onBlur}
             checked={value}
             onChange={onChange}
-            switchClassName="dark:border-gray-400"
-            handlerClassName="dark:bg-gray-400"
             className="mt-5"
-          />
+          >
+            {t('forms.labels.visualAid')}
+          </SwitchComponent>
         )}
       />
 

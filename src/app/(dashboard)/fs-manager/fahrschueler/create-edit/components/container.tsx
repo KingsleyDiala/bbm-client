@@ -168,7 +168,11 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         studentStore.addStudent(response.data);
 
         // Notify user
-        toast.success(t('toast.success.createdSuccessfully'));
+        toast.success(
+          t('toast.success.createdSuccessfully', {
+            item: t('entities.student'),
+          })
+        );
 
         // Send user to student details page accordingly
         if (pathname === routes.fsManager.fahrschueler.create) {

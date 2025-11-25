@@ -189,8 +189,7 @@ const Body: React.FC<BodyProps> = ({
                   withCheckbox
                   withChips
                   withSection
-                  variant="outline"
-                  color="primary"
+                  multiple
                 />
               );
             }}

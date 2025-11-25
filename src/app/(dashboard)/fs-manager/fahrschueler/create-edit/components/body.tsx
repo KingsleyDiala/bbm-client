@@ -88,10 +88,7 @@ const CreateStudentBody = (props: {
       <div className="@container">
         <div className="mb-10 grid gap-7 divide-y divide-dashed divide-gray-200 pt-7 @2xl:gap-9 @2xl:pt-9 @3xl:gap-11 @3xl:pt-11">
           <StudentMedia image={props.student?.image} />
-          <PersonalInfoSection
-            className="pt-9"
-            countries={data?.countries?.data}
-          />
+          <PersonalInfoSection className="pt-9" countries={data?.countries} />
           {data?.branches &&
             data.classes &&
             data.courses &&
