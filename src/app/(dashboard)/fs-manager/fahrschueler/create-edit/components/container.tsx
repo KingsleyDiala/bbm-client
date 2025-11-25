@@ -167,6 +167,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         // Add the new student to store
         studentStore.addStudent(response.data);
 
+        closeModal();
+
         // Notify user
         toast.success(
           t('toast.success.createdSuccessfully', {

@@ -11,7 +11,6 @@ import {
 import { Listbox, Transition } from '@headlessui/react';
 import { PiMagnifyingGlass, PiX } from 'react-icons/pi';
 import { HiOutlineSelector } from 'react-icons/hi';
-import { Checkbox } from 'rizzui';
 import { Chip } from '@heroui/react';
 import { Avatar } from '@heroui/react';
 import { Empty, SearchNotFoundIcon } from '@/components/ui/empty';
@@ -29,6 +28,7 @@ import {
   FloatingPortal,
 } from '@floating-ui/react';
 import { useElementSize } from '@/hooks/use-element-size';
+import CheckboxComponent from './checkbox-component';
 
 const labelClasses = {
   size: {
@@ -119,7 +119,7 @@ const selectClasses = {
 };
 
 const optionClasses = {
-  base: 'relative cursor-pointer select-none py-2 px-3 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md',
+  base: 'relative cursor-pointer select-none py-2 px-5 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md',
   withAvatar: 'py-2.5',
   active: 'bg-gray-100 dark:bg-gray-200',
   selected: 'font-medium',
@@ -619,13 +619,13 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                                           }}
                                         >
                                           {() => (
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex items-center gap-3">
                                               {withCheckbox && multiple && (
-                                                <Checkbox
-                                                  color="primary"
+                                                <CheckboxComponent
+                                                  value={isSelected}
                                                   checked={isSelected}
                                                   onChange={() => {}}
-                                                  disabled={option.disabled}
+                                                  isDisabled={option.disabled}
                                                   className="pointer-events-none"
                                                 />
                                               )}
@@ -697,13 +697,13 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                                   }}
                                 >
                                   {() => (
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-3">
                                       {withCheckbox && multiple && (
-                                        <Checkbox
-                                          color="primary"
+                                        <CheckboxComponent
                                           checked={isSelected}
+                                          value={isSelected}
                                           onChange={() => {}}
-                                          disabled={option.disabled}
+                                          isDisabled={option.disabled}
                                           className="pointer-events-none"
                                         />
                                       )}

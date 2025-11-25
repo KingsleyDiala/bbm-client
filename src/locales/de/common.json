@@ -675,6 +675,41 @@
   },
 
   "notifications": "Benachrichtigungen",
+  "notificationSystem": {
+    "failedToLoad": "Benachrichtigungen konnten nicht geladen werden",
+    "noNotifications": "Keine Benachrichtigungen",
+    "errors": {
+      "failedToMarkAsRead": "Benachrichtigung konnte nicht als gelesen markiert werden",
+      "failedToMarkAllAsRead": "Alle Benachrichtigungen konnten nicht als gelesen markiert werden",
+      "failedToArchive": "Benachrichtigung konnte nicht archiviert werden",
+      "failedToDelete": "Benachrichtigung konnte nicht gelöscht werden",
+      "failedToDeleteAll": "Alle Benachrichtigungen konnten nicht gelöscht werden"
+    },
+    "success": {
+      "allMarkedAsRead": "Alle Benachrichtigungen als gelesen markiert",
+      "allDeleted": "Alle Benachrichtigungen gelöscht"
+    },
+    "priority": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch",
+      "urgent": "Dringend"
+    },
+    "types": {
+      "system": "System",
+      "document": "Dokument",
+      "appointment": "Termin",
+      "payment": "Zahlung",
+      "student": "Fahrschüler",
+      "instructor": "Fahrlehrer",
+      "course": "Kurs",
+      "exam": "Prüfung",
+      "warning": "Warnung",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "info": "Info"
+    }
+  },
   "networkStatus": {
     "title": "Netzwerkstatus",
     "offline": "Offline",

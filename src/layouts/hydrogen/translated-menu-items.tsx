@@ -87,7 +87,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
         },
         {
           name: t('fsManager.finSuite'),
-          href: routes.fsManager.finSuite.index,
+          href: routes.fsManager.finSuite.priceList.index,
           badge: '',
         },
         {

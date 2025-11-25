@@ -664,6 +664,41 @@
   },
 
   "notifications": "Notifications",
+  "notificationSystem": {
+    "failedToLoad": "Failed to load notifications",
+    "noNotifications": "No notifications",
+    "errors": {
+      "failedToMarkAsRead": "Failed to mark notification as read",
+      "failedToMarkAllAsRead": "Failed to mark all notifications as read",
+      "failedToArchive": "Failed to archive notification",
+      "failedToDelete": "Failed to delete notification",
+      "failedToDeleteAll": "Failed to delete all notifications"
+    },
+    "success": {
+      "allMarkedAsRead": "All notifications marked as read",
+      "allDeleted": "All notifications deleted"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "types": {
+      "system": "System",
+      "document": "Document",
+      "appointment": "Appointment",
+      "payment": "Payment",
+      "student": "Student",
+      "instructor": "Instructor",
+      "course": "Course",
+      "exam": "Exam",
+      "warning": "Warning",
+      "success": "Success",
+      "error": "Error",
+      "info": "Info"
+    }
+  },
   "networkStatus": {
     "title": "Network Status",
     "offline": "Offline",

@@ -1,0 +1,195 @@
+import { useQuery, useMutation, useQueryClient } from 'react-query';
+import notificationsApi from '@/data/api/general/notifications-api';
+import {
+  Notification,
+  NotificationFilters,
+  NotificationsResponse,
+  NotificationStatsResponse,
+} from '@/types/notifications';
+import toast from 'react-hot-toast';
+
+// Query keys for React Query
+export const NOTIFICATION_KEYS = {
+  all: ['notifications'] as const,
+  lists: () => [...NOTIFICATION_KEYS.all, 'list'] as const,
+  list: (filters?: NotificationFilters) =>
+    [...NOTIFICATION_KEYS.lists(), filters] as const,
+  details: () => [...NOTIFICATION_KEYS.all, 'detail'] as const,
+  detail: (id: string) => [...NOTIFICATION_KEYS.details(), id] as const,
+  unreadCount: () => [...NOTIFICATION_KEYS.all, 'unread-count'] as const,
+  stats: () => [...NOTIFICATION_KEYS.all, 'stats'] as const,
+};
+
+/**
+ * Hook to fetch all notifications with filters
+ */
+export function useNotifications(filters?: NotificationFilters) {
+  return useQuery<NotificationsResponse>(
+    NOTIFICATION_KEYS.list(filters),
+    async () => {
+      const response = await notificationsApi.getAll(filters);
+      return response.data;
+    },
+    {
+      staleTime: 30000, // Consider data fresh for 30 seconds
+      cacheTime: 5 * 60 * 1000, // Cache for 5 minutes
+      refetchOnWindowFocus: true,
+      retry: 1,
+    }
+  );
+}
+
+/**
+ * Hook to fetch unread notification count
+ */
+export function useUnreadNotificationCount() {
+  return useQuery<number>(
+    NOTIFICATION_KEYS.unreadCount(),
+    async () => {
+      const response = await notificationsApi.getUnreadCount();
+      return response.data?.data?.count ?? 0;
+    },
+    {
+      staleTime: 30000, // Consider data fresh for 30 seconds
+      refetchInterval: 30000, // Refetch every 30 seconds
+      refetchOnWindowFocus: true,
+      retry: 1,
+    }
+  );
+}
+
+/**
+ * Hook to fetch a single notification
+ */
+export function useNotification(id: string, enabled = true) {
+  return useQuery<Notification>(
+    NOTIFICATION_KEYS.detail(id),
+    async () => {
+      const response = await notificationsApi.getOne(id);
+      return response.data.data;
+    },
+    {
+      enabled: enabled && !!id,
+      retry: 1,
+    }
+  );
+}
+
+/**
+ * Hook to fetch notification statistics
+ */
+export function useNotificationStats() {
+  return useQuery<NotificationStatsResponse['data']>(
+    NOTIFICATION_KEYS.stats(),
+    async () => {
+      const response = await notificationsApi.getStats();
+      return response.data.data;
+    },
+    {
+      staleTime: 60000, // Consider data fresh for 1 minute
+      retry: 1,
+    }
+  );
+}
+
+/**
+ * Hook to mark a notification as read
+ */
+export function useMarkNotificationAsRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation((id: string) => notificationsApi.markAsRead(id), {
+    onSuccess: () => {
+      // Invalidate and refetch notifications
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.lists());
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.unreadCount());
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message || 'Failed to mark notification as read'
+      );
+    },
+  });
+}
+
+/**
+ * Hook to mark all notifications as read
+ */
+export function useMarkAllNotificationsAsRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation(() => notificationsApi.markAllAsRead(), {
+    onSuccess: (response) => {
+      toast.success(
+        response.data.message || 'All notifications marked as read'
+      );
+      // Invalidate and refetch notifications
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message ||
+          'Failed to mark all notifications as read'
+      );
+    },
+  });
+}
+
+/**
+ * Hook to archive a notification
+ */
+export function useArchiveNotification() {
+  const queryClient = useQueryClient();
+
+  return useMutation((id: string) => notificationsApi.archive(id), {
+    onSuccess: () => {
+      // Invalidate and refetch notifications
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.lists());
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.stats());
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message || 'Failed to archive notification'
+      );
+    },
+  });
+}
+
+/**
+ * Hook to delete a notification
+ */
+export function useDeleteNotification() {
+  const queryClient = useQueryClient();
+
+  return useMutation((id: string) => notificationsApi.delete(id), {
+    onSuccess: () => {
+      // Invalidate and refetch notifications
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message || 'Failed to delete notification'
+      );
+    },
+  });
+}
+
+/**
+ * Hook to delete all notifications
+ */
+export function useDeleteAllNotifications() {
+  const queryClient = useQueryClient();
+
+  return useMutation(() => notificationsApi.deleteAll(), {
+    onSuccess: (response) => {
+      toast.success(response.data.message || 'All notifications deleted');
+      // Invalidate and refetch notifications
+      queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message || 'Failed to delete all notifications'
+      );
+    },
+  });
+}

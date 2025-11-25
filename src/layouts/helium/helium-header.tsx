@@ -21,8 +21,11 @@ import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
 import NetworkStatus from '@/components/network-status/network-status';
+import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 
 function HeaderMenuRight() {
+  const { data: unreadCount } = useUnreadNotificationCount();
+
   return (
     <div className="ms-auto grid shrink-0 grid-cols-7 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
@@ -54,11 +57,14 @@ function HeaderMenuRight() {
           )}
         >
           <PiBellSimpleRingingFill className="h-[18px] w-auto 3xl:h-5" />
-          <Badge
-            renderAsDot
-            enableOutlineRing
-            className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
-          />
+          {unreadCount && unreadCount > 0 ? (
+            <Badge
+              renderAsDot
+              color="warning"
+              enableOutlineRing
+              className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
+            />
+          ) : null}
         </ActionIcon>
       </NotificationDropdown>
       <ThemeButtonSwitcher />
