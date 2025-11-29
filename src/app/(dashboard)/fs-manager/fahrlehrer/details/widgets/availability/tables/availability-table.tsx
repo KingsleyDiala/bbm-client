@@ -7,6 +7,7 @@ import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TAvailability } from 'store/fs-manager/types';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type ColumnTypes = {
   data?: TAvailability[];
@@ -16,6 +17,7 @@ type ColumnTypes = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  t?: any;
 };
 
 type BasicTableWidgetProps = {
@@ -55,6 +57,8 @@ export default function AvailabilityTable({
   sticky,
   scroll = { x: 500, y: 320 },
 }: BasicTableWidgetProps) {
+  const { t } = useCommonTranslation();
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -107,6 +111,7 @@ export default function AvailabilityTable({
         checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
         handleSelectAll,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -117,6 +122,7 @@ export default function AvailabilityTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      t,
     ]
   );
 

@@ -397,6 +397,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         onRestoreItem: handleConfirmRestore,
         onUpdate,
         onView,
+        t,
         onOpenAvailability: (data) => {
           setInstructor(data);
           onOpen();

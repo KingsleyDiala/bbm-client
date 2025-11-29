@@ -137,6 +137,12 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   // Form submission
   const onSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
+      // Validate that studentId exists
+      if (!studentId) {
+        toast.error(t('forms.validation.required'));
+        return;
+      }
+
       const dateTime = combineDateAndTime(
         new Date(data.start_date),
         new Date(data.time)

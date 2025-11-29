@@ -54,6 +54,13 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   });
 
   const handleSubmit = async (data: AddCreditInput) => {
+    // Validate that student_id exists
+    const studentId = data.student_id || props.student?.id;
+    if (!studentId) {
+      toast.error(t('forms.validation.required'));
+      return;
+    }
+
     // UPDATE DATA
     if (!!props.credit_transaction) {
       try {
@@ -74,7 +81,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
           changedFields
         );
 
-        const students = await studentApi.getOne(props.student?.id ?? '');
+        const students = await studentApi.getOne(studentId);
 
         studentStore.updateStudent(students.data);
 
@@ -101,7 +108,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
 
         await creditTransactionApi.create(payload);
 
-        const students = await studentApi.getOne(props.student?.id ?? '');
+        const students = await studentApi.getOne(studentId);
 
         studentStore.updateStudent(students.data);
 

@@ -70,6 +70,18 @@ const DriveView: React.FC<ViewProps> = (props) => {
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
+      // Validate that student is selected
+      const studentId = data.student ?? id;
+      if (!studentId) {
+        return methods.setError(
+          'student',
+          {
+            message: t('forms.validation.required'),
+          },
+          { shouldFocus: true }
+        );
+      }
+
       const combineDateAndTime = (date: Date, time: Date): Date => {
         return new Date(
           date.getFullYear(),
@@ -101,31 +113,41 @@ const DriveView: React.FC<ViewProps> = (props) => {
         units: data.units,
         vehicle: data.vehicle,
         instructor: (data.instructor ?? props.instructor?.id) as string,
-        student: data.student ?? id,
+        student: studentId,
         email_invoice: data.email_invoice,
         class: data.class,
       };
 
       await trainingAppointmentsApi.createNewDriveAppointment(payload);
 
-      const students = await studentApi.getOne(id);
-
-      studentStore.updateStudent(students.data);
-
       // Display success message
       toast.success(t('studentEntries.successfullyBooked'));
-      // Push to details view
-      modal.openModal({
-        view: (
-          <StudentDetailsView
-            onClose={modal.closeModal}
-            student={students.data}
-          />
-        ),
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
-      });
+
+      // Fetch and display student details only if we have a valid student ID
+      try {
+        const students = await studentApi.getOne(studentId);
+        studentStore.updateStudent(students.data);
+
+        // Push to details view
+        modal.openModal({
+          view: (
+            <StudentDetailsView
+              onClose={modal.closeModal}
+              student={students.data}
+            />
+          ),
+          size: '5xl',
+          className: 'max-w-[1900px] dark:bg-gray-30',
+          isDismissible: false,
+        });
+      } catch (fetchError) {
+        // If student fetch fails, just close the modal
+        if (props.closeModal) {
+          props.closeModal();
+        } else {
+          safeBack();
+        }
+      }
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
         const message =

@@ -441,10 +441,11 @@ export default function PersonalInfoSection({
       <Controller
         control={control}
         name="extra_personal_info"
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value, onBlur } }) => (
           <QuillEditor
             value={value}
             onChange={onChange}
+            onBlur={onBlur}
             label={`${t('forms.labels.notes')} (optional)`}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"

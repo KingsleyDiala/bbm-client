@@ -45,7 +45,7 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) =>
       store.setVehicles(data.data);
     },
     onError: () => {
-      toast.error('Fehler beim Abrufen von Daten.');
+      toast.error(t('toast.errors.loadError'));
     },
   });
 
@@ -119,7 +119,7 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) =>
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800">
-              <h2>Fahrzeuge</h2>
+              <h2>{t('forms.labels.vehicle')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -140,7 +140,7 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) =>
                   >
                     <VehicleTable
                       variant="classic"
-                      title="Fahrzeuge"
+                      title={t('forms.labels.vehicle')}
                       data={vehiclesData}
                       // @ts-ignore
                       getColumns={getColumns}

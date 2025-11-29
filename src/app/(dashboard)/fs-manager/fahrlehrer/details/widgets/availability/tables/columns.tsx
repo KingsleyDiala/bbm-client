@@ -9,11 +9,13 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
+  t: any;
 };
 
-export const getColumns = ({}: Columns) => [
+export const getColumns = ({ t }: Columns) => {
+  return [
   {
-    title: <HeaderCell title="Tag" key="day" />,
+    title: <HeaderCell title={t('forms.labels.day')} key="day" />,
     dataIndex: 'day',
     key: 'day',
     width: 40,
@@ -28,7 +30,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Von" />,
+    title: <HeaderCell title={t('forms.labels.timeFrom')} />,
     dataIndex: 'from_time',
     key: 'from_time',
     width: 30,
@@ -43,7 +45,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Bis" />,
+    title: <HeaderCell title={t('forms.labels.timeTo')} />,
     dataIndex: 'till_time',
     key: 'till_time',
     width: 30,
@@ -58,7 +60,7 @@ export const getColumns = ({}: Columns) => [
     ),
   },
   {
-    title: <HeaderCell title="Verf." />,
+    title: <HeaderCell title={t('statusMessages.available')} />,
     dataIndex: 'is_available',
     key: 'is_available',
     width: 20,
@@ -68,8 +70,9 @@ export const getColumns = ({}: Columns) => [
           !row.is_available && 'opacity-40'
         }`}
       >
-        {value ? 'Ja' : 'Nein'}
+        {value ? t('yes') : t('no')}
       </Text>
     ),
   },
 ];
+};

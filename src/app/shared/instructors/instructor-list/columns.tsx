@@ -68,7 +68,7 @@ function getStatusBadge(status: string) {
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
-function GetStatusBadge(status: string) {
+function GetStatusBadge(status: string, t?: any) {
   switch (status.toLowerCase()) {
     case 'neu':
       return (
@@ -81,7 +81,7 @@ function GetStatusBadge(status: string) {
             ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
           )}
         >
-          {status}
+          {t?.('table.columns.new') || status}
         </Badge>
       );
     default:
@@ -115,6 +115,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onOpenAvailability: (instructor: TInstructor) => void;
+  t?: any;
 };
 
 // getColumns must be a plain function, not a hook!
@@ -125,6 +126,7 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  t,
   ...props
 }: Columns) => [
   {
@@ -132,7 +134,7 @@ export const getColumns = ({
     title: (
       <div className="ps-2">
         <Checkbox
-          title={'Alle auswählen'}
+          title={t?.('table.columns.selectAll') || 'Select All'}
           onChange={handleSelectAll}
           checked={checkedItems.length === instructors.length}
           className="cursor-pointer"
@@ -168,7 +170,7 @@ export const getColumns = ({
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'first_name'
         }
-        title="Fahrlehrer"
+        title={t?.('table.columns.instructor') || 'Instructor'}
       />
     ),
     dataIndex: 'instructor',
@@ -186,7 +188,7 @@ export const getColumns = ({
           badge={
             new Date(row.created_at) >
               new Date(Date.now() - 120 * 60 * 60 * 1000) &&
-            GetStatusBadge('Neu')
+            GetStatusBadge('Neu', t)
           }
         />
       );
@@ -195,7 +197,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Erstellungsdatum"
+        title={t?.('table.columns.createdDate') || 'Created Date'}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
@@ -213,7 +215,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Geburtsdatum"
+        title={t?.('table.columns.birthDate') || 'Birth Date'}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'birthday'
@@ -234,7 +236,11 @@ export const getColumns = ({
     hidden: true,
   },
   {
-    title: <HeaderCell title="Ausb. Klassen" />,
+    title: (
+      <HeaderCell
+        title={t?.('table.columns.trainingClasses') || 'Training Classes'}
+      />
+    ),
     dataIndex: 'class',
     key: 'class',
     width: 200,
@@ -244,15 +250,19 @@ export const getColumns = ({
         <>
           <Select
             options={options}
-            name="Ausb. Klassen"
+            name={t?.('table.columns.trainingClasses') || 'Training Classes'}
             onChange={() => null}
             value={options[0]?.value}
-            aria-label="Ausb. Klassen"
+            aria-label={
+              t?.('table.columns.trainingClasses') || 'Training Classes'
+            }
             className={`opacity-80 ${
               row.archived_at && 'opacity-40'
             } w-[150px]`}
             placeholder={
-              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+              !options.length
+                ? t?.('table.columns.notAssignedYet') || 'Not assigned yet'
+                : options[0].label
             }
             isReadOnly
           />
@@ -261,7 +271,7 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Fahrzeuge" />,
+    title: <HeaderCell title={t?.('table.columns.vehicles') || 'Vehicles'} />,
     dataIndex: 'vehicles',
     key: 'vehicles',
     width: 270,
@@ -272,13 +282,15 @@ export const getColumns = ({
         <>
           <Select
             options={options}
-            name="Fahrzeuge"
+            name={t?.('table.columns.vehicles') || 'Vehicles'}
             onChange={() => null}
             value={options[0]?.value}
-            aria-label="Ausb. Klassen"
+            aria-label={t?.('table.columns.vehicles') || 'Vehicles'}
             className={`opacity-80 ${row.archived_at && 'opacity-40'}`}
             placeholder={
-              !options.length ? 'Noch nicht zugeordnet' : options[0].label
+              !options.length
+                ? t?.('table.columns.notAssignedYet') || 'Not assigned yet'
+                : options[0].label
             }
             isReadOnly
           />
@@ -287,7 +299,7 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Telefon" />,
+    title: <HeaderCell title={t?.('table.columns.phone') || 'Phone'} />,
     dataIndex: 'telephone',
     key: 'telephone',
     width: 150,
@@ -303,7 +315,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Gender" />,
+    title: <HeaderCell title={t?.('table.columns.gender') || 'Gender'} />,
     dataIndex: 'gender',
     key: 'gender',
     hidden: true,
@@ -319,7 +331,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t?.('table.columns.status') || 'Status'} />,
     dataIndex: 'status',
     key: 'status',
     width: 120,
@@ -335,7 +347,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
-          content={() => 'Ansehen'}
+          content={() => t?.('table.columns.view') || 'View'}
           placement="top"
           color="invert"
         >
@@ -353,7 +365,7 @@ export const getColumns = ({
           button={
             <Tooltip
               size="sm"
-              content={() => 'Aktionen'}
+              content={() => t?.('table.columns.actions') || 'Actions'}
               placement="top"
               color="invert"
             >
@@ -369,11 +381,13 @@ export const getColumns = ({
           }
           section={[
             {
-              title: 'Aktionen',
+              title: t?.('table.columns.actions') || 'Actions',
               dropdownItems: [
                 {
-                  title: 'Ansehen',
-                  description: 'Details zu diesem Fahrlehrer anzeigen',
+                  title: t?.('table.columns.view') || 'View',
+                  description:
+                    t?.('table.columns.viewInstructor') ||
+                    'View instructor details',
                   startContent: (
                     <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                   ),
@@ -381,15 +395,19 @@ export const getColumns = ({
                   color: 'primary',
                 },
                 {
-                  title: 'Bearbeiten',
-                  description: 'Schülerinformationen aktualisieren',
+                  title: t?.('table.columns.edit') || 'Edit',
+                  description:
+                    t?.('table.columns.editInstructor') ||
+                    'Update instructor information',
                   startContent: <LuPencil className={cn(iconClasses)} />,
                   onClick: () => props.onUpdate(row),
                   color: 'primary',
                 },
                 {
-                  title: 'Verfügbarkeit',
-                  description: 'Verfügbarkeit anzeigen und bearbeiten',
+                  title: t?.('table.columns.availability') || 'Availability',
+                  description:
+                    t?.('table.columns.viewEditAvailability') ||
+                    'View and edit availability',
                   startContent: (
                     <MdOutlineEventAvailable className={cn(iconClasses)} />
                   ),
@@ -399,7 +417,7 @@ export const getColumns = ({
               ],
             },
             {
-              title: 'Gefahrenzone',
+              title: t?.('table.columns.dangerZone') || 'Danger Zone',
               dropdownItems: [
                 {
                   onClick: () =>
@@ -409,12 +427,14 @@ export const getColumns = ({
                   color: 'warning',
                   title:
                     row.status !== 'Archiviert'
-                      ? 'Archivieren'
-                      : 'Wiederherstellen',
+                      ? t?.('table.columns.archive') || 'Archive'
+                      : t?.('table.columns.restore') || 'Restore',
                   description:
                     row.status !== 'Archiviert'
-                      ? 'Diesen Fahrlehrer archivieren'
-                      : 'Diesen Fahrlehrer wiederherstellen',
+                      ? t?.('table.columns.archiveInstructor') ||
+                        'Archive this instructor'
+                      : t?.('table.columns.restoreInstructor') ||
+                        'Restore this instructor',
                   startContent:
                     row.status !== 'Archiviert' ? (
                       <IoArchiveOutline
@@ -425,8 +445,10 @@ export const getColumns = ({
                     ),
                 },
                 {
-                  title: 'Löschen',
-                  description: 'Diesen Fahrlehrer dauerhaft löschen.',
+                  title: t?.('table.columns.delete') || 'Delete',
+                  description:
+                    t?.('table.columns.deleteInstructor') ||
+                    'Permanently delete this instructor',
                   startContent: (
                     <DeleteIcon className={cn(iconClasses, 'text-danger')} />
                   ),
