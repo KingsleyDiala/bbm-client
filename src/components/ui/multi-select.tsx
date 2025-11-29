@@ -119,7 +119,7 @@ const selectClasses = {
 };
 
 const optionClasses = {
-  base: 'relative cursor-pointer select-none py-2 px-5 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md',
+  base: 'relative cursor-pointer select-none pb-2 px-5 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md mx-1',
   withAvatar: 'py-2.5',
   active: 'bg-gray-100 dark:bg-gray-200',
   selected: 'font-medium',
@@ -528,7 +528,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                               : '200px',
                           }}
                           className={cn(
-                            'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-white text-base shadow-lg ring-1 ring-black ring-opacity-5 drop-shadow-xl focus:outline-none dark:border-1 dark:border-gray-200 dark:bg-gray-0',
+                            'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-white pb-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 drop-shadow-xl focus:outline-none dark:border-1 dark:border-gray-200 dark:bg-gray-0',
                             dropdownClassName
                           )}
                           aria-hidden={false}

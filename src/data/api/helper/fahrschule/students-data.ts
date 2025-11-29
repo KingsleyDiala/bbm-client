@@ -173,7 +173,7 @@ export type StudentCreateInput = {
   trainings_progress?: string[];
   benefactors?: string[];
   classes?: string[];
-  instructors?: string[];
+  driving_instructors?: string[];
   payment_methods?: string[];
   tests?: string[];
   courses?: string[];

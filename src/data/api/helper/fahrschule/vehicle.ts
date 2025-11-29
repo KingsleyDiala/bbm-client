@@ -3,13 +3,9 @@ import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
 import { TInstructor } from 'store/fs-manager/types';
 
-
 export const vehicleApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TVehicle[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/vehicles`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/vehicles`, params);
     return response;
   },
   getOne: async (
@@ -23,10 +19,7 @@ export const vehicleApiHelper = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TVehicle>> => {
-    const response = await accountApi.post(
-      `/fahrschule/vehicles`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/vehicles`, data);
     return response;
   },
   update: async (data: any): Promise<AxiosResponse<TVehicle>> => {
@@ -57,10 +50,7 @@ export const vehicleApiHelper = {
 
   // Get appointments
   getAppointments: (id: string, params?: Record<string, any>) => {
-    return accountApi.get(
-      `/fahrschule/vehicles/${id}/appointments`,
-      params
-    );
+    return accountApi.get(`/fahrschule/vehicles/${id}/appointments`, params);
   },
 };
 
@@ -70,6 +60,7 @@ export type TVehicle = {
   license_plate: string;
   chassis_no: string;
   transmission: string;
+  current_millage: string;
   driving_instructors: TInstructor[];
   appointments: TrainingAppointment[];
   classes: TClass[];

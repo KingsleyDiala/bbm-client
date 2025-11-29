@@ -38,7 +38,8 @@ export function defaultValues(
     price_list_id: student?.price_list_id ?? null,
     payment_methods: student?.payment_methods.map((item) => item.id) ?? [],
     benefactors: student?.benefactors?.map((item) => item?.id) ?? [],
-    instructors: student?.driving_instructors?.map((item) => item.id) ?? [],
+    driving_instructors:
+      student?.driving_instructors?.map((item) => item.id) ?? [],
     application_date: student?.application_date
       ? new Date(student.application_date)
       : undefined,

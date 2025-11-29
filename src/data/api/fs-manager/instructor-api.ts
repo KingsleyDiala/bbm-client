@@ -93,6 +93,42 @@ const getAppointments = (
   return instructorApiHelper.getAppointments(instructorId, params);
 };
 
+// Assign students to instructor
+const assignStudents = (
+  instructorId: string,
+  studentIds: string[]
+): Promise<AxiosResponse<any>> => {
+  return instructorApiHelper.assignStudents(instructorId, {
+    student_ids: studentIds,
+  });
+};
+
+// Unassign student from instructor
+const unassignStudent = (
+  instructorId: string,
+  studentId: string
+): Promise<AxiosResponse<any>> => {
+  return instructorApiHelper.unassignStudent(instructorId, studentId);
+};
+
+// Assign vehicles to instructor
+const assignVehicles = (
+  instructorId: string,
+  vehicleIds: string[]
+): Promise<AxiosResponse<any>> => {
+  return instructorApiHelper.assignVehicles(instructorId, {
+    vehicle_ids: vehicleIds,
+  });
+};
+
+// Unassign vehicle from instructor
+const unassignVehicle = (
+  instructorId: string,
+  vehicleId: string
+): Promise<AxiosResponse<any>> => {
+  return instructorApiHelper.unassignVehicle(instructorId, vehicleId);
+};
+
 // Object of functions to communicate with the server
 const instructorApi = {
   getAll,
@@ -104,6 +140,10 @@ const instructorApi = {
   getAvailableTimes,
   getAvailableDays,
   getAppointments,
+  assignStudents,
+  unassignStudent,
+  assignVehicles,
+  unassignVehicle,
 };
 
 export default instructorApi;

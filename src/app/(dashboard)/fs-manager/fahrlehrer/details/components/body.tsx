@@ -12,9 +12,12 @@ import Availability from '../widgets/availability/availability';
 import Students from '../widgets/students/student';
 import { TInstructor } from 'store/fs-manager/types';
 
-const InstructorDetailsBody = (props: { instructor?: TInstructor }) => {
+const InstructorDetailsBody = (props: {
+  instructor?: TInstructor;
+  isLoading?: boolean;
+  onRefresh?: () => void;
+}) => {
   const store = useInstructorStore();
-  const isLoading = store.isInstructorLoading;
   const param = useParams();
   const [id, setId] = React.useState('');
 
@@ -29,7 +32,7 @@ const InstructorDetailsBody = (props: { instructor?: TInstructor }) => {
     }
   }, [param]);
 
-  if (isLoading) {
+  if (props.isLoading) {
     return (
       <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center gap-5">
         <LoadingSpinner />
@@ -53,9 +56,17 @@ const InstructorDetailsBody = (props: { instructor?: TInstructor }) => {
         </div>
         <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
           <PersonalInformation instructor={instructor} />
-          <Students students={instructor?.students ?? []} />
-          {instructor?.vehicles && (
-            <Vehicles vehicles={instructor?.vehicles as TVehicle[]} />
+          <Students
+            students={instructor?.students ?? []}
+            instructorId={instructor?.id}
+            onRefresh={props.onRefresh}
+          />
+          {instructor?.vehicles && instructor?.id && (
+            <Vehicles
+              vehicles={instructor.vehicles as TVehicle[]}
+              instructorId={instructor.id}
+              onRefresh={props.onRefresh}
+            />
           )}
           <Appointment appointments={instructor?.training_appointments ?? []} />
         </div>

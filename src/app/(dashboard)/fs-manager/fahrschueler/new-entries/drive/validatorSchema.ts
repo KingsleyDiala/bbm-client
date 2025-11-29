@@ -19,7 +19,15 @@ const SelectFieldsSchema = z
         invalid_type_error: messages.drivingInstructorIsRequired,
         required_error: messages.drivingInstructorIsRequired,
       })
-      .min(1, { message: messages.drivingInstructorIsRequired }),
+      .min(1, { message: messages.drivingInstructorIsRequired })
+      .optional(),
+    student: z
+      .string({
+        invalid_type_error: messages.studentIsRequired,
+        required_error: messages.studentIsRequired,
+      })
+      .min(1, { message: messages.studentIsRequired })
+      .optional(),
     vehicle: z
       .string({
         invalid_type_error: messages.vehicleIsRequired,

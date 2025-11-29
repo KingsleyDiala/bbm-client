@@ -146,6 +146,7 @@
     "close": "Schließen",
     "showResults": "Ergebnisse zeigen",
     "reset": "Zurücksetzen",
+    "refresh": "Aktualisieren",
     "tryAgain": "Erneut versuchen"
   },
 
@@ -228,6 +229,7 @@
       "model": "Modell",
       "year": "Jahr",
       "color": "Farbe",
+      "currentMileage": "Kilometerstand",
       "price": "Preis",
       "amount": "Betrag",
       "balance": "Saldo",
@@ -348,6 +350,8 @@
       "selectInstructor": "Fahrlehrer auswählen",
       "selectStudent": "Fahrschüler auswählen",
       "selectVehicle": "Fahrzeug auswählen",
+      "searchAndSelectStudents": "Schüler suchen und auswählen",
+      "searchAndSelectVehicles": "Fahrzeuge suchen und auswählen",
       "selectStatus": "Status auswählen",
       "selectGender": "Geschlecht auswählen",
       "selectCountry": "Land auswählen",
@@ -397,7 +401,12 @@
     "descriptions": {
       "personalInfo": "Fügen Sie hier die erforderlichen persönlichen Informationen hinzu",
       "media": "Laden Sie hier ein Schülerbild hoch",
-      "trainingInfo": "Fügen Sie hier die erforderlichen Ausbildungsinformationen hinzu"
+      "trainingInfo": "Fügen Sie hier die erforderlichen Ausbildungsinformationen hinzu",
+      "assignStudentsToInstructor": "Wählen Sie einen oder mehrere Schüler aus, die diesem Fahrlehrer zugewiesen werden sollen.",
+      "assignVehiclesToInstructor": "Wählen Sie ein oder mehrere Fahrzeuge aus, die diesem Fahrlehrer zugewiesen werden sollen.",
+      "unassignStudentFromInstructor": "Möchten Sie diesen Schüler wirklich von diesem Fahrlehrer entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "unassignVehicleFromInstructor": "Möchten Sie dieses Fahrzeug wirklich von diesem Fahrlehrer entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "viewEditAvailability": "Verfügbarkeit anzeigen und bearbeiten"
     },
     "avatars": {
       "selectAvatars": "Avatare zum Auswählen"
@@ -463,7 +472,13 @@
       "browse": "Durchsuchen",
       "preview": "Vorschau",
       "apply": "Anwenden",
-      "book": "Buchen"
+      "book": "Buchen",
+      "assignStudents": "Schüler zuweisen",
+      "assignVehicles": "Fahrzeuge zuweisen",
+      "assign": "Zuweisen",
+      "unassignStudent": "Schüler entfernen",
+      "unassignVehicle": "Fahrzeug entfernen",
+      "availability": "Verfügbarkeit"
     },
     "validation": {
       "required": "Dieses Feld ist erforderlich",
@@ -496,7 +511,8 @@
       "apiError": "Api Fehler",
       "fetchAvailableInstructors": "Fehler beim Abrufen von verfügbaren Fahrlehrern!",
       "fetchAvailableVehicles": "Fehler beim Abrufen von verfügbaren Fahrzeugen!",
-      "fetchAppointmentTypes": "Fehler beim Laden von Termintypen"
+      "fetchAppointmentTypes": "Fehler beim Laden von Termintypen",
+      "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus"
     },
     "messages": {
       "eventCreated": "Event erfolgreich erstellt",
@@ -800,7 +816,11 @@
       "success": "Erfolg",
       "info": "Information",
       "deleteTitle": "Bist du dir absolut sicher?",
-      "deletePayment": "Zahlungseintrag löschen"
+      "deletePayment": "Zahlungseintrag löschen",
+      "assignStudents": "Schüler zuweisen",
+      "assignVehicles": "Fahrzeuge zuweisen",
+      "unassignStudent": "Schüler entfernen",
+      "unassignVehicle": "Fahrzeug entfernen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -855,7 +875,11 @@
       "fileDownloading": "Datei wird heruntergeladen",
       "linkCopied": "Link wurde in die Zwischenablage kopiert",
       "addedToFeatured": "Bild wurde zu den angezeigten Bildern hinzugefügt",
-      "removedFromFeatured": "Datei wurde aus Featured Images entfernt"
+      "removedFromFeatured": "Datei wurde aus Featured Images entfernt",
+      "studentsAssigned": "{count} Schüler wurde(n) erfolgreich zugewiesen",
+      "studentUnassigned": "Schüler erfolgreich entfernt",
+      "vehiclesAssigned": "{count} Fahrzeug(e) wurde(n) erfolgreich zugewiesen",
+      "vehicleUnassigned": "Fahrzeug erfolgreich entfernt"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
@@ -882,7 +906,10 @@
       "deleteAppointment": "Fehler beim Löschen des Termins. Versuchen Sie es noch einmal.",
       "completingAppointment": "Fehler beim Abschließen des Termins.",
       "generalError": "Fehler aufgetreten",
+      "loadInstructor": "Fehler beim Laden des Fahrlehrers",
       "loadInstructors": "Fehler beim Laden der Fahrlehrer",
+      "assigningVehicles": "Fehler beim Zuweisen von Fahrzeugen",
+      "unassigningVehicle": "Fehler beim Entfernen des Fahrzeugs",
       "loadCourse": "Fehler beim Laden des Kurses",
       "loadVehicles": "Fehler beim Abrufen von Fahrzeugen",
       "loadAppointmentTypes": "Fehler beim Laden von Termintypen",
@@ -898,6 +925,8 @@
       "downloadFile": "Fehler beim Herunterladen der Datei!",
       "addToFeatured": "Fehler beim Hinzufügen als angezeigten Bildern!",
       "removeFromFeatured": "Fehler beim Entfernen aus Featured Images!",
+      "assigningStudents": "Fehler beim Zuweisen der Schüler",
+      "unassigningStudent": "Fehler beim Entfernen des Schülers",
       "saveChanges": "Fehler beim Speichern von Änderungen",
       "createVehicle": "Fehler beim Erstellen des Fahrzeugs!",
       "loadResources": "Fehler beim Abrufen von Ressourcen",
@@ -971,7 +1000,8 @@
       "archived": "Archiviert",
       "pending": "Ausstehend",
       "approved": "Genehmigt",
-      "rejected": "Abgelehnt"
+      "rejected": "Abgelehnt",
+      "workshop": "Werkstatt"
     },
     "appointments": {
       "start": "Beginn",

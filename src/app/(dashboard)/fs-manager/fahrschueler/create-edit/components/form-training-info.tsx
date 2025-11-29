@@ -361,7 +361,7 @@ export default function TrainingInfoSection({
       />
 
       <Controller
-        name="instructors"
+        name="driving_instructors"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
@@ -374,7 +374,7 @@ export default function TrainingInfoSection({
               withCheckbox={true}
               withChips={true}
               onChange={onChange}
-              error={errors?.instructors?.message as string}
+              error={errors?.driving_instructors?.message as string}
               searchable
               clearable
             />

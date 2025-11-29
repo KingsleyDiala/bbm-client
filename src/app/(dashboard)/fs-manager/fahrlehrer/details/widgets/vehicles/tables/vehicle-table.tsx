@@ -6,6 +6,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type VehicleData = {
   name: string;
@@ -23,6 +24,8 @@ type ColumnTypes = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  onUnassignVehicle?: (vehicle: any) => void;
+  t: any;
 };
 
 type BasicTableWidgetProps = {
@@ -38,6 +41,8 @@ type BasicTableWidgetProps = {
     onDeleteItem,
     onHeaderCellClick,
     onChecked,
+    onUnassignVehicle,
+    t,
   }: ColumnTypes) => any;
   data: any[];
   enablePagination?: boolean;
@@ -51,6 +56,7 @@ type BasicTableWidgetProps = {
     y?: number;
   };
   sticky?: boolean;
+  onUnassignVehicle?: (vehicle: any) => void;
 };
 
 export default function VehicleTable({
@@ -61,7 +67,10 @@ export default function VehicleTable({
   noGutter,
   sticky,
   scroll = { x: 500, y: 320 },
+  onUnassignVehicle,
 }: BasicTableWidgetProps) {
+  const { t } = useCommonTranslation();
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -114,6 +123,8 @@ export default function VehicleTable({
         checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
         handleSelectAll,
+        onUnassignVehicle,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -124,6 +135,8 @@ export default function VehicleTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      onUnassignVehicle,
+      t,
     ]
   );
 

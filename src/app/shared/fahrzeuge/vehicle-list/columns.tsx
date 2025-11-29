@@ -20,49 +20,45 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 
 function StatusBadge({ status }: { status: string }) {
   const { t } = useCommonTranslation();
-  
+
   const getStatusConfig = (status: string) => {
     switch (status?.toLowerCase()) {
       case 'inaktiv':
-        return { 
-          color: undefined, 
-          className: 'bg-gray-400', 
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
           textClass: 'text-gray-600',
-          translatedStatus: t('statusMessages.inactive')
+          translatedStatus: t('statusMessages.inactive'),
         };
       case 'aktiv':
-        return { 
-          color: 'success' as const, 
-          className: '', 
+        return {
+          color: 'success' as const,
+          className: '',
           textClass: 'text-green-dark',
-          translatedStatus: t('statusMessages.active')
+          translatedStatus: t('statusMessages.active'),
         };
       case 'beschädigt':
-        return { 
-          color: 'danger' as const, 
-          className: '', 
+        return {
+          color: 'danger' as const,
+          className: '',
           textClass: 'text-red-dark',
-          translatedStatus: t('statusMessages.error')
+          translatedStatus: t('statusMessages.error'),
         };
       default:
-        return { 
-          color: 'warning' as const, 
-          className: '', 
+        return {
+          color: 'warning' as const,
+          className: '',
           textClass: 'text-orange-dark',
-          translatedStatus: status
+          translatedStatus: status,
         };
     }
   };
-  
+
   const config = getStatusConfig(status);
-  
+
   return (
     <div className="flex items-center">
-      <Badge 
-        renderAsDot 
-        color={config.color}
-        className={config.className}
-      />
+      <Badge renderAsDot color={config.color} className={config.className} />
       <Text className={`ms-2 font-medium ${config.textClass}`}>
         {config.translatedStatus}
       </Text>
@@ -194,33 +190,123 @@ export const getColumns = ({
     title: <HeaderCell title="Klasse" sortable={false} />,
     dataIndex: 'classes',
     key: 'classes',
-    width: 150,
-    render: (value: any[], row: TVehicle) => (
-      <Text
-        className={cn(
-          'font-medium text-gray-700 dark:text-gray-600',
-          row.archived_at && 'opacity-50'
-        )}
-      >
-        {value?.map((item: any) => item.name).join(', ')}
-      </Text>
-    ),
+    width: 180,
+    render: (value: any[], row: TVehicle) => {
+      if (!value || value.length === 0) {
+        return (
+          <Text
+            className={cn(
+              'font-medium text-gray-400 dark:text-gray-500',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            -
+          </Text>
+        );
+      }
+
+      const classNames = value.map((item: any) => item.name);
+      const displayClasses = classNames.slice(0, 2);
+      const remainingCount = classNames.length - 2;
+      const allClassesText = classNames.join(', ');
+
+      return (
+        <div className="flex items-center gap-1.5">
+          <Text
+            className={cn(
+              'font-medium text-gray-700 dark:text-gray-600',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            {displayClasses.join(', ')}
+          </Text>
+          {remainingCount > 0 && (
+            <Tooltip
+              size="sm"
+              content={() => (
+                <div className="max-w-xs">
+                  <Text className="text-xs font-medium text-white">
+                    {allClassesText}
+                  </Text>
+                </div>
+              )}
+              placement="top"
+              color="invert"
+            >
+              <span>
+                <Badge
+                  size="sm"
+                  className={cn('cursor-help', row.archived_at && 'opacity-50')}
+                >
+                  +{remainingCount}
+                </Badge>
+              </span>
+            </Tooltip>
+          )}
+        </div>
+      );
+    },
   },
   {
     title: <HeaderCell title="Fahrlehrer" />,
     dataIndex: 'driving_instructors',
     key: 'driving_instructors',
-    width: 220,
-    render: (value: any[], row: TVehicle) => (
-      <Text
-        className={cn(
-          'font-medium text-gray-700 dark:text-gray-600',
-          row.archived_at && 'opacity-50'
-        )}
-      >
-        {value?.map((item: any) => item.last_name).join(', ')}
-      </Text>
-    ),
+    width: 250,
+    render: (value: any[], row: TVehicle) => {
+      if (!value || value.length === 0) {
+        return (
+          <Text
+            className={cn(
+              'font-medium text-gray-400 dark:text-gray-500',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            -
+          </Text>
+        );
+      }
+
+      const instructorNames = value.map((item: any) => item.last_name);
+      const displayInstructors = instructorNames.slice(0, 2);
+      const remainingCount = instructorNames.length - 2;
+      const allInstructorsText = instructorNames.join(', ');
+
+      return (
+        <div className="flex items-center gap-1.5">
+          <Text
+            className={cn(
+              'font-medium text-gray-700 dark:text-gray-600',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            {displayInstructors.join(', ')}
+          </Text>
+          {remainingCount > 0 && (
+            <Tooltip
+              size="sm"
+              content={() => (
+                <div className="max-w-xs">
+                  <Text className="text-xs font-medium text-white">
+                    {allInstructorsText}
+                  </Text>
+                </div>
+              )}
+              placement="top"
+              color="invert"
+            >
+              <span>
+                <Badge
+                  size="sm"
+                  className={cn('cursor-help', row.archived_at && 'opacity-50')}
+                >
+                  +{remainingCount}
+                </Badge>
+              </span>
+            </Tooltip>
+          )}
+        </div>
+      );
+    },
   },
   {
     title: <HeaderCell title="Getriebe" sortable />,

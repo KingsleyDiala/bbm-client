@@ -113,7 +113,7 @@ export const createStudentFormSchema = (
       .array(z.string({ message: t('validation.required') }))
       .min(1, { message: t('validation.required') }),
     benefactors: z.array(z.string()).optional(),
-    instructors: z.array(z.string()).optional(),
+    driving_instructors: z.array(z.string()).optional(),
     application_date: z.date().min(new Date('1900-01-01')).optional(),
     return_number: z
       .string()

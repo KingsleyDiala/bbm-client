@@ -145,6 +145,7 @@
     "close": "Close",
     "showResults": "Show Results",
     "reset": "Reset",
+    "refresh": "Refresh",
     "tryAgain": "Try Again"
   },
 
@@ -227,6 +228,7 @@
       "model": "Model",
       "year": "Year",
       "color": "Color",
+      "currentMileage": "Current Mileage",
       "price": "Price",
       "amount": "Amount",
       "balance": "Balance",
@@ -347,6 +349,8 @@
       "selectInstructor": "Select instructor",
       "selectStudent": "Select student",
       "selectVehicle": "Select vehicle",
+      "searchAndSelectStudents": "Search and select students",
+      "searchAndSelectVehicles": "Search and select vehicles",
       "selectStatus": "Select status",
       "selectGender": "Select gender",
       "selectCountry": "Select country",
@@ -396,7 +400,12 @@
     "descriptions": {
       "personalInfo": "Add the required personal information here",
       "media": "Upload a student photo here",
-      "trainingInfo": "Add the required training information here"
+      "trainingInfo": "Add the required training information here",
+      "assignStudentsToInstructor": "Select one or more students to be assigned to this instructor.",
+      "assignVehiclesToInstructor": "Select one or more vehicles to be assigned to this instructor.",
+      "unassignStudentFromInstructor": "Are you sure you want to remove this student from this instructor? This action cannot be undone.",
+      "unassignVehicleFromInstructor": "Are you sure you want to remove this vehicle from this instructor? This action cannot be undone.",
+      "viewEditAvailability": "View and edit availability"
     },
     "avatars": {
       "selectAvatars": "Select Avatars"
@@ -452,7 +461,13 @@
       "browse": "Browse",
       "preview": "Preview",
       "apply": "Apply",
-      "book": "Book"
+      "book": "Book",
+      "assignStudents": "Assign Students",
+      "assignVehicles": "Assign Vehicles",
+      "assign": "Assign",
+      "unassignStudent": "Unassign Student",
+      "unassignVehicle": "Unassign Vehicle",
+      "availability": "Availability"
     },
     "validation": {
       "required": "This field is required",
@@ -485,7 +500,8 @@
       "apiError": "API Error",
       "fetchAvailableInstructors": "Error fetching available instructors!",
       "fetchAvailableVehicles": "Error fetching available vehicles!",
-      "fetchAppointmentTypes": "Error loading appointment types"
+      "fetchAppointmentTypes": "Error loading appointment types",
+      "selectAtLeastOne": "Please select at least one {field}"
     },
     "messages": {
       "eventCreated": "Event created successfully",
@@ -789,7 +805,11 @@
       "success": "Success",
       "info": "Information",
       "deleteTitle": "Are you absolutely sure?",
-      "deletePayment": "Delete Payment Entry"
+      "deletePayment": "Delete Payment Entry",
+      "assignStudents": "Assign Students",
+      "assignVehicles": "Assign Vehicles",
+      "unassignStudent": "Unassign Student",
+      "unassignVehicle": "Unassign Vehicle"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -844,7 +864,11 @@
       "fileDownloading": "File is downloading",
       "linkCopied": "Link copied to clipboard",
       "addedToFeatured": "Image added to featured images",
-      "removedFromFeatured": "File removed from featured images"
+      "removedFromFeatured": "File removed from featured images",
+      "studentsAssigned": "{count} student(s) successfully assigned",
+      "studentUnassigned": "Student successfully unassigned",
+      "vehiclesAssigned": "{count} vehicle(s) successfully assigned",
+      "vehicleUnassigned": "Vehicle successfully unassigned"
     },
     "errors": {
       "deleteError": "Error deleting",
@@ -870,7 +894,10 @@
       "bookingProblem": "Problem with appointment booking. Try again.",
       "deleteAppointment": "Error deleting appointment. Try again.",
       "completingAppointment": "Error completing appointment.",
+      "loadInstructor": "Error loading instructor",
       "loadInstructors": "Error loading instructors",
+      "assigningVehicles": "Error assigning vehicles",
+      "unassigningVehicle": "Error unassigning vehicle",
       "loadCourse": "Error loading course",
       "bookingError": "Error booking appointment. Please try again.",
       "generalError": "An error occurred",
@@ -888,6 +915,8 @@
       "downloadFile": "Error downloading file!",
       "addToFeatured": "Error adding to featured images!",
       "removeFromFeatured": "Error removing from featured images!",
+      "assigningStudents": "Error assigning students",
+      "unassigningStudent": "Error unassigning student",
       "saveChanges": "Error saving changes",
       "createVehicle": "Error creating vehicle!",
       "loadResources": "Error loading resources",
@@ -961,7 +990,8 @@
       "archived": "Archived",
       "pending": "Pending",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "workshop": "Workshop"
     },
     "appointments": {
       "start": "Start",

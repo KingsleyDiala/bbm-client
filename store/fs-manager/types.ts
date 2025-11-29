@@ -206,6 +206,7 @@ type TVehicle = {
   created_at: Date; // DateTime with default (now())
   deleted_at?: Date | null; // Nullable Timestamp
   archived_at?: Date | null; // Nullable Timestamp
+  current_millage: string;
 };
 
 export enum EntryTypes {

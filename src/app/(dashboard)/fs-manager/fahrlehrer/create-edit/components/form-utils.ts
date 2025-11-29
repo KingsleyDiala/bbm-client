@@ -30,7 +30,7 @@ export function defaultValues(student?: CreateStudentInput) {
     priceList: student?.price_list_id ?? '',
     paymentMethod: student?.payment_methods ?? '',
     costBearer: student?.benefactors ?? '',
-    drivingInstructor: student?.instructors ?? '',
+    drivingInstructor: student?.driving_instructors ?? '',
     applicationDate: student?.application_date
       ? new Date(student.application_date)
       : undefined,
