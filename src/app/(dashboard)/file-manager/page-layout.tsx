@@ -15,7 +15,11 @@ export default function PageLayout() {
 
   const filesQuery = useQuery(QUERY_KEYS.FILES_QUERY, {
     queryFn: () => uploadApi.listFiles(),
-    select: (data) => data.files,
+    select: (response) => {
+      // Backend returns { success, message, data: { files, count } }
+      // But Axios or interceptor extracts it, so response.data = { files, count }
+      return (response?.data as any)?.files || [];
+    },
   });
 
   if (filesQuery.isError) {

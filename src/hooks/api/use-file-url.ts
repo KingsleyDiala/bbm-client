@@ -12,7 +12,9 @@ export const useFileUrl = (fileId: string | null) => {
     async () => {
       if (!fileId) return null;
       const response = await uploadApi.signedUrl(fileId);
-      return response.data;
+      // Backend returns { success, message, data: { url } }
+      // But Axios or interceptor extracts it, so response.data = { url }
+      return (response?.data as any) || null;
     },
     {
       enabled: !!fileId,

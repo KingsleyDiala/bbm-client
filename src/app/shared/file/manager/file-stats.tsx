@@ -47,13 +47,20 @@ export default function FileStats({ className }: FileStatsType) {
   const fileStatsQuery = useQuery(QUERY_KEYS.FILES_ANALYTICS, {
     queryFn: () => uploadApi.getAnalytics(),
     onError: () => toast.error(t('toast.errors.loadStatistics')),
-    select: (data) => data.data,
+    select: (response) => {
+      // Backend returns { success, message, data: { totalStorage, storageByType, ... } }
+      // But Axios or interceptor extracts it, so response.data = the actual payload
+      return (response?.data as any) || {};
+    },
   });
 
   const statsData = React.useMemo(() => {
     if (!fileStatsQuery.data) return [];
     const { totalStorage, storageByType, countByType, s3ObjectCount } =
       fileStatsQuery.data;
+
+    // Guard against undefined/null values
+    if (!storageByType || typeof storageByType !== 'object') return [];
 
     // Map MIME types to display info
     const typeMap = {

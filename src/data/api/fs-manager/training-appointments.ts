@@ -83,11 +83,34 @@ export const trainingAppointmentsApi = {
   updateDriveAppointment: (
     id: string,
     data: Partial<CreateDriveAppointment>
-  ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.post(
+  ): Promise<AxiosResponse<TTrainingAppointment>> => {
+    // Check if signature is a File, if so, use FormData
+    if (data.signature && data.signature instanceof File) {
+      const formData = new FormData();
+
+      // Append all fields to FormData
+      Object.entries(data).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          if (value instanceof File) {
+            formData.append(key, value);
+          } else {
+            formData.append(key, String(value));
+          }
+        }
+      });
+
+      return api.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
+        formData
+      );
+    }
+
+    // If no file, send as regular JSON
+    return api.post(
       `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
       data
-    ),
+    );
+  },
 
   // Update an existing training appointment
   update: (

@@ -225,9 +225,7 @@ export const getColumns = ({
               size="sm"
               content={() => (
                 <div className="max-w-xs">
-                  <Text className="text-xs font-medium text-white">
-                    {allClassesText}
-                  </Text>
+                  <Text className="text-xs font-medium">{allClassesText}</Text>
                 </div>
               )}
               placement="top"
@@ -286,7 +284,7 @@ export const getColumns = ({
               size="sm"
               content={() => (
                 <div className="max-w-xs">
-                  <Text className="text-xs font-medium text-white">
+                  <Text className="text-xs font-medium ">
                     {allInstructorsText}
                   </Text>
                 </div>

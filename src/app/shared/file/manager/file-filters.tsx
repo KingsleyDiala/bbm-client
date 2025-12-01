@@ -10,6 +10,7 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import { Button } from 'rizzui';
 import { BsTrash } from 'react-icons/bs';
 import { cn } from '@/lib/utils';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 export default function FileFilters({
   updateFilter,
@@ -28,13 +29,15 @@ export default function FileFilters({
   onSearch: (searchTerm: string) => void;
   searchTerm: string;
 }) {
+  const { t } = useCommonTranslation();
+
   return (
     <div className="mb-4 flex flex-wrap items-center">
       <Title
         as="h4"
         className="order-1 basis-1/2 md:order-1 md:me-3 md:basis-auto"
       >
-        Alle Dateien
+        {t('fileManager.allFiles')}
       </Title>
       <div className="order-3 mt-4 flex flex-grow basis-full items-center gap-4 md:order-2 md:mt-0 md:basis-auto">
         <FileTypeDropdown
@@ -60,15 +63,16 @@ export default function FileFilters({
               });
             }}
           >
-            <BsTrash size={20} /> <p>Zurücksetzen</p>
+            <BsTrash size={20} /> <p>{t('button.reset')}</p>
           </Button>
         )}
       </div>
 
       <div className="order-2 ml-auto flex basis-1/2 items-center justify-end gap-3 md:order-3 md:basis-auto	md:gap-5	">
         <Input
+          color="primary"
           type="search"
-          placeholder="Datei suchen..."
+          placeholder={t('fileManager.searchPlaceholder')}
           value={searchTerm}
           onClear={() => onSearch('')}
           onChange={(event) => onSearch(event.target.value)}

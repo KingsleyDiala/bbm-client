@@ -148,7 +148,7 @@ export const getColumns = ({
                 size="sm"
                 content={() => (
                   <div className="max-w-xs">
-                    <Text className="text-xs font-medium text-white">
+                    <Text className="text-xs font-medium ">
                       {allClassesText}
                     </Text>
                   </div>

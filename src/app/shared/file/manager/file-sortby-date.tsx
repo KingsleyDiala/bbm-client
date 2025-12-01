@@ -9,6 +9,7 @@ import { DatePicker } from '@/components/ui/datepicker';
 import cn from '@/utils/class-names';
 import { Text } from '@/components/ui/text';
 import { IFilterCriteria } from '@/hooks/use-table';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import {
   startOfToday,
   endOfToday,
@@ -33,35 +34,35 @@ const thisYearEnd = endOfYear(new Date());
 const lastYearStart = startOfYear(subYears(new Date(), 1));
 const lastYearEnd = endOfYear(subYears(new Date(), 1));
 
-const modifiedOptions = [
+const getModifiedOptions = (t: any) => [
   {
     value: [todayStart, todayEnd],
-    name: 'Heute',
+    name: t('datePicker.today'),
     id: 1,
   },
   {
     value: [yesterdayStart, yesterdayEnd],
-    name: 'Gestern',
+    name: t('datePicker.yesterday'),
     id: 2,
   },
   {
     value: [lastWeekStart, lastWeekEnd],
-    name: 'Letzte Woche',
+    name: t('datePicker.lastWeek'),
     id: 3,
   },
   {
     value: [thisYearStart, thisYearEnd],
-    name: `Dieses Jahr (${format(thisYearStart, 'yyyy')})`,
+    name: t('datePicker.thisYear', { year: format(thisYearStart, 'yyyy') }),
     id: 4,
   },
   {
     value: [lastYearStart, lastYearEnd],
-    name: `Letztes Jahr (${format(lastYearStart, 'yyyy')})`,
+    name: t('datePicker.lastYear', { year: format(lastYearStart, 'yyyy') }),
     id: 5,
   },
   {
     value: 'customDateRange',
-    name: 'Benutzerdefiniertes',
+    name: t('datePicker.custom'),
     icon: <PiCaretRightBold className="h-4 w-4 text-gray-500 rtl:rotate-180" />,
     id: 6,
   },
@@ -76,6 +77,8 @@ interface FileStortbyDateprops {
 }
 
 export default function FileSortbyDate(props: FileStortbyDateprops) {
+  const { t } = useCommonTranslation();
+  const modifiedOptions = getModifiedOptions(t);
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
   const [customDateRange, setCustomDateRange] = useState(false);
@@ -158,7 +161,7 @@ export default function FileSortbyDate(props: FileStortbyDateprops) {
             >
               <div className="mb-5">
                 <Text as="span" className="mb-2 mt-2.5 block text-sm">
-                  Datum des Beginns
+                  {t('datePicker.startDate')}
                 </Text>
                 <DatePicker
                   selected={startDate}
@@ -166,13 +169,13 @@ export default function FileSortbyDate(props: FileStortbyDateprops) {
                   selectsStart
                   startDate={startDate}
                   endDate={endDate}
-                  placeholderText="Select Date"
+                  placeholderText={t('datePicker.selectDate')}
                   className=""
                 />
               </div>
               <div>
                 <Text as="span" className="mb-2 block text-sm">
-                  Enddatum
+                  {t('datePicker.endDate')}
                 </Text>
                 <DatePicker
                   selected={endDate}
@@ -181,7 +184,7 @@ export default function FileSortbyDate(props: FileStortbyDateprops) {
                   startDate={startDate}
                   endDate={endDate}
                   minDate={startDate}
-                  placeholderText="Select Date"
+                  placeholderText={t('datePicker.selectDate')}
                 />
               </div>
             </div>
@@ -193,7 +196,7 @@ export default function FileSortbyDate(props: FileStortbyDateprops) {
               className="text-gray-500"
               onClick={() => setOpen(false)}
             >
-              Abbrechen
+              {t('button.cancel')}
             </Button>
             <Button
               color="primary"
@@ -204,7 +207,7 @@ export default function FileSortbyDate(props: FileStortbyDateprops) {
                 setOpen(false);
               }}
             >
-              Übernehmen
+              {t('datePicker.apply')}
             </Button>
           </div>
         </div>
@@ -215,7 +218,7 @@ export default function FileSortbyDate(props: FileStortbyDateprops) {
         variant="outline"
         className="text-sm font-normal text-gray-600"
       >
-        Erstellt am
+        {t('fileManager.createdOn')}
         <PiCaretDownBold className="ms-2 h-4 w-4" />
       </Button>
     </Popover>

@@ -9,18 +9,19 @@ import { Title, Text } from '@/components/ui/text';
 import { ActionIcon } from '@/components/ui/action-icon';
 import Upload from '@/components/ui/upload';
 import SimpleBar from '@/components/ui/simplebar';
-import { useCustomModal } from './modal-views/use-custom-modal';
 import toast from 'react-hot-toast';
 import { uploadApi } from '@/data/api/upload-api';
 import { useQueryClient } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { getFileIconByType } from '@/utils/get-file-icon-by-type';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from './modal-views/modal-stack/use-modal-stack';
 
 type AcceptedFiles = 'img' | 'pdf' | 'csv' | 'imgAndPdf' | 'all';
 
 export default function FileUpload({
-  label = 'Dateien hochladen',
-  btnLabel = 'Hochladen',
+  label,
+  btnLabel,
   fieldLabel,
   multiple = true,
   accept = 'all',
@@ -31,27 +32,43 @@ export default function FileUpload({
   multiple?: boolean;
   accept?: AcceptedFiles;
 }) {
-  const { closeModal } = useCustomModal();
+  const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
+  const { t } = useCommonTranslation();
   const [isLoading, setIsLoading] = useState(false); // Track upload state
 
   async function handleFileUpload(files: File[]) {
     if (files.length) {
       setIsLoading(true);
       try {
-        await uploadApi.uploadMultipleFiles(files);
+        const response = await uploadApi.uploadMultipleFiles(files);
+        // Backend returns data directly, not wrapped in ApiResponse
+        const responseData = response.data as any;
+
+        if (responseData.success === false) {
+          toast.error(
+            <Text as="b">
+              {responseData.message || t('fileUpload.uploadError')}
+            </Text>
+          );
+          return;
+        }
+
         await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-        toast.success(<Text as="b">Datei erfolgreich hinzugefügt</Text>);
+        await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
+        toast.success(
+          <Text as="b">
+            {responseData.message || t('fileUpload.uploadSuccess')}
+          </Text>
+        );
         closeModal();
       } catch (error) {
-        toast.error(
-          <Text as="b">Fehler beim Hochladen von Dateien in die Cloud.</Text>
-        );
+        toast.error(<Text as="b">{t('fileUpload.uploadError')}</Text>);
       } finally {
         setIsLoading(false);
       }
     } else {
-      toast.error(<Text as="b">Bitte lege deine Datei ab</Text>);
+      toast.error(<Text as="b">{t('fileUpload.dropFile')}</Text>);
     }
   }
 
@@ -59,7 +76,7 @@ export default function FileUpload({
     <div className="m-auto px-5 pb-8 pt-5 @lg:pt-6 @2xl:px-7">
       <div className="mb-6 flex items-center justify-between">
         <Title as="h3" className="text-lg">
-          {label}
+          {label ?? t('fileUpload.uploadFiles')}
         </Title>
         <ActionIcon
           size="sm"
@@ -76,7 +93,7 @@ export default function FileUpload({
         accept={accept}
         multiple={multiple}
         label={fieldLabel}
-        btnLabel={btnLabel}
+        btnLabel={btnLabel ?? t('fileUpload.upload')}
         isLoading={isLoading} // Pass loading state
       />
     </div>
@@ -85,7 +102,7 @@ export default function FileUpload({
 
 export const FileInput = ({
   label,
-  btnLabel = 'Hochladen',
+  btnLabel,
   multiple = true,
   accept = 'img',
   className,
@@ -100,6 +117,7 @@ export const FileInput = ({
   isLoading?: boolean;
   handleFileUpload: (files: File[]) => void;
 }) => {
+  const { t } = useCommonTranslation();
   const [files, setFiles] = useState<Array<File>>([]);
   const imageRef = useRef<HTMLInputElement>(null);
 
@@ -131,7 +149,9 @@ export const FileInput = ({
       />
 
       {files.length > 1 ? (
-        <Text className="mb-2 text-gray-500">{files.length} Dateien</Text>
+        <Text className="mb-2 text-gray-500">
+          {t('fileUpload.files', { count: files.length })}
+        </Text>
       ) : null}
 
       {files.length > 0 && (
@@ -177,7 +197,7 @@ export const FileInput = ({
           className={cn(!files.length && 'hidden', 'w-full')}
           onClick={() => setFiles([])}
         >
-          Zurücksetzen
+          {t('fileUpload.reset')}
         </Button>
         <Button
           color="primary"
@@ -186,7 +206,7 @@ export const FileInput = ({
           isLoading={isLoading}
         >
           <PiArrowLineDownBold className="me-1.5 h-[17px] w-[17px]" />
-          {btnLabel}
+          {btnLabel ?? t('fileUpload.upload')}
         </Button>
       </div>
     </div>

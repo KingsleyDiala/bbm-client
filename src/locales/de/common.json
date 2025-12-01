@@ -875,7 +875,9 @@
       "creditProcessed": "Gutschrift wurde erfolgreich bearbeitet",
       "accountCredited": "Konto wurde erfolgreich gutgeschrieben",
       "fileDeleted": "Datei erfolgreich gelöscht",
+      "filesDeleted": "Dateien erfolgreich gelöscht",
       "fileDownloading": "Datei wird heruntergeladen",
+      "filesDownloading": "Dateien werden heruntergeladen",
       "linkCopied": "Link wurde in die Zwischenablage kopiert",
       "addedToFeatured": "Bild wurde zu den angezeigten Bildern hinzugefügt",
       "removedFromFeatured": "Datei wurde aus Featured Images entfernt",
@@ -925,7 +927,9 @@
       "fetchAppointmentTypes": "Fehler beim Laden von Termintypen",
       "loadAppointmentTypesError": "Fehler beim Laden von Termintypen",
       "deleteFile": "Fehler beim Löschen der Datei! Versuchen Sie es noch einmal",
+      "deleteFiles": "Fehler beim Löschen der Dateien!",
       "downloadFile": "Fehler beim Herunterladen der Datei!",
+      "downloadFiles": "Fehler beim Herunterladen der Dateien!",
       "addToFeatured": "Fehler beim Hinzufügen als angezeigten Bildern!",
       "removeFromFeatured": "Fehler beim Entfernen aus Featured Images!",
       "assigningStudents": "Fehler beim Zuweisen der Schüler",
@@ -1736,6 +1740,75 @@
       "changeDescription": "Unterschreiben Sie unten, um die aktuelle Unterschrift zu ersetzen",
       "newSignatureNotSaved": "Neue Unterschrift (noch nicht gespeichert)",
       "removeSignature": "Unterschrift entfernen"
+    }
+  },
+
+  "button": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "download": "Herunterladen",
+    "deleteFile": "Datei löschen",
+    "deleteFiles": "Dateien löschen",
+    "reset": "Zurücksetzen"
+  },
+
+  "fileManager": {
+    "allFiles": "Alle Dateien",
+    "searchPlaceholder": "Datei suchen...",
+    "fileTypes": "Datei-Typen",
+    "createdOn": "Erstellt am",
+    "title": "Datei-Manager",
+    "list": "Liste"
+  },
+
+  "fileUpload": {
+    "uploadFiles": "Dateien hochladen",
+    "upload": "Hochladen",
+    "reset": "Zurücksetzen",
+    "files": "{count} Dateien",
+    "dropFile": "Bitte lege deine Datei ab",
+    "uploadError": "Fehler beim Hochladen von Dateien in die Cloud.",
+    "uploadSuccess": "Datei erfolgreich hinzugefügt",
+    "dropOrSelect": "Datei ablegen oder auswählen",
+    "dropFilesHere": "Dateien hier ablegen oder Klick",
+    "browse": "durchsuchen",
+    "searchOnDevice": "auf deinem Gerät suchen"
+  },
+
+  "datePicker": {
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "lastWeek": "Letzte Woche",
+    "thisYear": "Dieses Jahr ({year})",
+    "lastYear": "Letztes Jahr ({year})",
+    "custom": "Benutzerdefiniertes",
+    "startDate": "Datum des Beginns",
+    "endDate": "Enddatum",
+    "selectDate": "Datum wählen",
+    "apply": "Übernehmen"
+  },
+
+  "fileTypes": {
+    "image": "Bild",
+    "pdf": "PDF",
+    "doc": "Dokument",
+    "excel": "Excel",
+    "ppt": "PowerPoint",
+    "archive": "Archiv",
+    "audio": "Audio",
+    "video": "Video",
+    "text": "Text",
+    "code": "Code"
+  },
+
+  "alert": {
+    "deleteFile": {
+      "title": "Datei löschen",
+      "description": "Diese Datei kann nicht wiederhergestellt werden. Sind Sie sicher, dass Sie sie löschen möchten?"
+    },
+    "deleteFiles": {
+      "title": "Dateien löschen",
+      "description": "Diese {count} Datei(en) können nicht wiederhergestellt werden. Sind Sie sicher, dass Sie sie löschen möchten?"
     }
   }
 }

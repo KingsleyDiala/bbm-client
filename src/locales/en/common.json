@@ -864,7 +864,9 @@
       "creditProcessed": "Credit was successfully processed",
       "accountCredited": "Account was successfully credited",
       "fileDeleted": "File successfully deleted",
+      "filesDeleted": "Files successfully deleted",
       "fileDownloading": "File is downloading",
+      "filesDownloading": "Files are downloading",
       "linkCopied": "Link copied to clipboard",
       "addedToFeatured": "Image added to featured images",
       "removedFromFeatured": "File removed from featured images",
@@ -915,7 +917,9 @@
       "fetchAppointmentTypes": "Error loading appointment types",
       "loadAppointmentTypesError": "Error loading appointment types",
       "deleteFile": "Error deleting file! Try again",
+      "deleteFiles": "Error deleting files! Try again",
       "downloadFile": "Error downloading file!",
+      "downloadFiles": "Error downloading files!",
       "addToFeatured": "Error adding to featured images!",
       "removeFromFeatured": "Error removing from featured images!",
       "assigningStudents": "Error assigning students",
@@ -1726,6 +1730,75 @@
       "changeDescription": "Sign below to replace the current signature",
       "newSignatureNotSaved": "New signature (not saved yet)",
       "removeSignature": "Remove Signature"
+    }
+  },
+
+  "button": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "download": "Download",
+    "deleteFile": "Delete File",
+    "deleteFiles": "Delete Files",
+    "reset": "Reset"
+  },
+
+  "fileManager": {
+    "allFiles": "All Files",
+    "searchPlaceholder": "Search file...",
+    "fileTypes": "File Types",
+    "createdOn": "Created On",
+    "title": "File Manager",
+    "list": "List"
+  },
+
+  "fileUpload": {
+    "uploadFiles": "Upload Files",
+    "upload": "Upload",
+    "reset": "Reset",
+    "files": "{count} Files",
+    "dropFile": "Please drop your file",
+    "uploadError": "Error uploading files to cloud.",
+    "uploadSuccess": "File successfully added",
+    "dropOrSelect": "Drop or Select File",
+    "dropFilesHere": "Drop files here or Click",
+    "browse": "browse",
+    "searchOnDevice": "to search on your device"
+  },
+
+  "datePicker": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "lastWeek": "Last Week",
+    "thisYear": "This Year ({year})",
+    "lastYear": "Last Year ({year})",
+    "custom": "Custom",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "selectDate": "Select Date",
+    "apply": "Apply"
+  },
+
+  "fileTypes": {
+    "image": "Image",
+    "pdf": "PDF",
+    "doc": "Document",
+    "excel": "Excel",
+    "ppt": "PowerPoint",
+    "archive": "Archive",
+    "audio": "Audio",
+    "video": "Video",
+    "text": "Text",
+    "code": "Code"
+  },
+
+  "alert": {
+    "deleteFile": {
+      "title": "Delete File",
+      "description": "This file cannot be restored. Are you sure you want to delete it?"
+    },
+    "deleteFiles": {
+      "title": "Delete Files",
+      "description": "These {count} file(s) cannot be restored. Are you sure you want to delete them?"
     }
   }
 }
