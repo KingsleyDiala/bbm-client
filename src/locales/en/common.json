@@ -344,6 +344,7 @@
       "enterVehicleName": "Enter vehicle name",
       "enterLicensePlate": "Enter license plate",
       "enterChassisNumber": "Enter chassis number",
+      "enterMileage": "Enter current mileage",
       "enterAmount": "Enter amount",
       "enterPrice": "Enter price",
       "selectBranch": "Select branch",
@@ -470,12 +471,15 @@
       "assign": "Assign",
       "unassignStudent": "Unassign Student",
       "unassignVehicle": "Unassign Vehicle",
-      "availability": "Availability"
+      "availability": "Availability",
+      "refresh": "Refresh",
+      "close": "Close"
     },
     "validation": {
       "required": "This field is required",
       "invalidEmail": "Invalid email address",
       "invalidPhone": "Invalid phone number",
+      "invalidNumber": "Please enter a valid number",
       "passwordTooShort": "Password too short",
       "passwordsDoNotMatch": "Passwords do not match",
       "invalidDate": "Invalid date",
@@ -812,7 +816,10 @@
       "assignStudents": "Assign Students",
       "assignVehicles": "Assign Vehicles",
       "unassignStudent": "Unassign Student",
-      "unassignVehicle": "Unassign Vehicle"
+      "unassignVehicle": "Unassign Vehicle",
+      "deleteVehicle": "Delete Vehicle",
+      "archiveVehicle": "Archive Vehicle",
+      "restoreVehicle": "Restore Vehicle"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -827,7 +834,10 @@
       "proceedWithCaution": "Please proceed with caution.",
       "actionCannotBeUndone": "This action cannot be undone.",
       "deleteTitle": "Are you absolutely sure?",
-      "deletePaymentDescription": "This payment entry will be permanently deleted and cannot be undone. Do you want to continue with the process?"
+      "deletePaymentDescription": "This payment entry will be permanently deleted and cannot be undone. Do you want to continue with the process?",
+      "deleteVehicleDescription": "{name} will be deleted. Are you absolutely sure you want to delete this vehicle?",
+      "archiveVehicleDescription": "{name} will be archived. Are you absolutely sure you want to archive this vehicle?",
+      "restoreVehicleDescription": "{name} will be restored. Are you sure?"
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -842,6 +852,81 @@
       "loadingCourses": "Error loading courses",
       "loadingPaymentMethods": "Error loading payment methods"
     }
+  },
+
+  "tooltips": {
+    "editVehicle": "Edit vehicle",
+    "deleteVehicle": "Delete vehicle",
+    "archiveVehicle": "Archive vehicle",
+    "restoreVehicle": "Restore vehicle"
+  },
+
+  "vehicleActions": {
+    "createVehicle": "Create Vehicle",
+    "editVehicle": "Edit Vehicle"
+  },
+
+  "vehicleStatus": {
+    "aktiv": "Active",
+    "inaktiv": "Inactive",
+    "inWartung": "In Maintenance",
+    "beschadigt": "Damaged",
+    "reserviert": "Reserved",
+    "setAsActive": "Set vehicle as active",
+    "setAsInactive": "Set vehicle as inactive",
+    "setAsInMaintenance": "Set vehicle as in maintenance",
+    "setAsDamaged": "Mark vehicle as damaged",
+    "setAsReserved": "Mark vehicle as reserved"
+  },
+
+  "vehicleStatuses": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "inMaintenance": "In Maintenance",
+    "outOfService": "Out of Service",
+    "reserved": "Reserved",
+    "waitingForApproval": "Waiting for Approval",
+    "pendingMaintenance": "Pending Maintenance",
+    "damaged": "Damaged",
+    "archived": "Archived"
+  },
+
+  "vehicleTransmissions": {
+    "manual": "Manual",
+    "automatic": "Automatic"
+  },
+
+  "vehicleOptions": {
+    "fuelTypes": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "electric": "Electric",
+      "hybrid": "Hybrid",
+      "plugInHybrid": "Plug-in Hybrid",
+      "cng": "Natural Gas (CNG)",
+      "lpg": "Autogas (LPG)",
+      "hydrogen": "Hydrogen"
+    },
+    "colors": {
+      "black": "Black",
+      "white": "White",
+      "silver": "Silver",
+      "gray": "Gray",
+      "red": "Red",
+      "blue": "Blue",
+      "green": "Green",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "brown": "Brown",
+      "beige": "Beige",
+      "gold": "Gold",
+      "purple": "Purple"
+    }
+  },
+
+  "vehicleDetails": {
+    "basicInformation": "Basic Information",
+    "technicalDetails": "Technical Details"
   },
 
   "toast": {
@@ -868,12 +953,18 @@
       "fileDownloading": "File is downloading",
       "filesDownloading": "Files are downloading",
       "linkCopied": "Link copied to clipboard",
+      "vehicleCreated": "Vehicle successfully created",
+      "vehicleUpdated": "Vehicle successfully updated",
       "addedToFeatured": "Image added to featured images",
       "removedFromFeatured": "File removed from featured images",
       "studentsAssigned": "{count} student(s) successfully assigned",
       "studentUnassigned": "Student successfully unassigned",
       "vehiclesAssigned": "{count} vehicle(s) successfully assigned",
-      "vehicleUnassigned": "Vehicle successfully unassigned"
+      "vehicleUnassigned": "Vehicle successfully unassigned",
+      "vehicleDeleted": "Vehicle deleted",
+      "vehicleArchived": "Vehicle successfully archived",
+      "vehicleRestored": "Vehicle successfully restored",
+      "vehicleStatusUpdated": "Vehicle status updated successfully"
     },
     "errors": {
       "deleteError": "Error deleting",
@@ -898,10 +989,17 @@
       "appointmentBooking": "Error booking appointment. Please try again.",
       "bookingProblem": "Problem with appointment booking. Try again.",
       "deleteAppointment": "Error deleting appointment. Try again.",
+      "deletingVehicle": "Error deleting vehicle",
+      "archivingVehicle": "Error archiving vehicle",
+      "restoringVehicle": "Error restoring vehicle",
+      "updatingVehicleStatus": "Error updating vehicle status",
       "completingAppointment": "Error completing appointment.",
       "loadInstructor": "Error loading instructor",
       "loadInstructors": "Error loading instructors",
+      "loadVehicle": "Error loading vehicle",
       "assigningVehicles": "Error assigning vehicles",
+      "creatingVehicle": "Error creating vehicle",
+      "fetchingResources": "Error fetching resources",
       "unassigningVehicle": "Error unassigning vehicle",
       "loadCourse": "Error loading course",
       "bookingError": "Error booking appointment. Please try again.",
@@ -1004,10 +1102,14 @@
       "dangerZone": "Danger Zone",
       "archive": "Archive",
       "archiveInstructor": "Archive this instructor",
+      "archiveVehicle": "Archive this vehicle",
       "restore": "Restore",
       "restoreInstructor": "Restore this instructor",
+      "restoreVehicle": "Restore this vehicle",
       "delete": "Delete",
       "deleteInstructor": "Permanently delete this instructor",
+      "deleteVehicle": "Permanently delete this vehicle",
+      "statusActions": "Change Status",
       "new": "New"
     },
     "actions": {

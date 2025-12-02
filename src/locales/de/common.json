@@ -345,6 +345,7 @@
       "enterVehicleName": "Fahrzeugname eingeben",
       "enterLicensePlate": "Kennzeichen eingeben",
       "enterChassisNumber": "Fahrgestellnummer eingeben",
+      "enterMileage": "Aktuellen Kilometerstand eingeben",
       "enterAmount": "Betrag eingeben",
       "enterPrice": "Preis eingeben",
       "selectBranch": "Filiale auswählen",
@@ -481,12 +482,15 @@
       "assign": "Zuweisen",
       "unassignStudent": "Schüler entfernen",
       "unassignVehicle": "Fahrzeug entfernen",
-      "availability": "Verfügbarkeit"
+      "availability": "Verfügbarkeit",
+      "refresh": "Aktualisieren",
+      "close": "Schließen"
     },
     "validation": {
       "required": "Dieses Feld ist erforderlich",
       "invalidEmail": "Ungültige E-Mail-Adresse",
       "invalidPhone": "Ungültige Telefonnummer",
+      "invalidNumber": "Bitte geben Sie eine gültige Zahl ein",
       "passwordTooShort": "Passwort zu kurz",
       "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
       "invalidDate": "Ungültiges Datum",
@@ -823,7 +827,10 @@
       "assignStudents": "Schüler zuweisen",
       "assignVehicles": "Fahrzeuge zuweisen",
       "unassignStudent": "Schüler entfernen",
-      "unassignVehicle": "Fahrzeug entfernen"
+      "unassignVehicle": "Fahrzeug entfernen",
+      "deleteVehicle": "Fahrzeug löschen",
+      "archiveVehicle": "Fahrzeug archivieren",
+      "restoreVehicle": "Fahrzeug wiederherstellen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -838,7 +845,10 @@
       "proceedWithCaution": "Bitte mit Vorsicht vorgehen.",
       "actionCannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
       "deleteTitle": "Bist du dir absolut sicher?",
-      "deletePaymentDescription": "Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?"
+      "deletePaymentDescription": "Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
+      "deleteVehicleDescription": "{name} wird gelöscht. Bist du dir absolut sicher, dass du dieses Fahrzeug löschen möchtest?",
+      "archiveVehicleDescription": "{name} wird archiviert. Bist du dir absolut sicher, dass du dieses Fahrzeug archivieren möchtest?",
+      "restoreVehicleDescription": "{name} wird wiederhergestellt. Bist du dir sicher?"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -855,6 +865,81 @@
     }
   },
 
+  "tooltips": {
+    "editVehicle": "Fahrzeug bearbeiten",
+    "deleteVehicle": "Fahrzeug löschen",
+    "archiveVehicle": "Fahrzeug archivieren",
+    "restoreVehicle": "Fahrzeug wiederherstellen"
+  },
+
+  "vehicleActions": {
+    "createVehicle": "Fahrzeug anlegen",
+    "editVehicle": "Fahrzeug bearbeiten"
+  },
+
+  "vehicleStatus": {
+    "aktiv": "Aktiv",
+    "inaktiv": "Inaktiv",
+    "inWartung": "In Wartung",
+    "beschadigt": "Beschädigt",
+    "reserviert": "Reserviert",
+    "setAsActive": "Fahrzeug als aktiv setzen",
+    "setAsInactive": "Fahrzeug als inaktiv setzen",
+    "setAsInMaintenance": "Fahrzeug in Wartung setzen",
+    "setAsDamaged": "Fahrzeug als beschädigt markieren",
+    "setAsReserved": "Fahrzeug als reserviert markieren"
+  },
+
+  "vehicleStatuses": {
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "inMaintenance": "In Wartung",
+    "outOfService": "Außer Betrieb",
+    "reserved": "Reserviert",
+    "waitingForApproval": "Warte auf Genehmigung",
+    "pendingMaintenance": "Ausstehende Wartung",
+    "damaged": "Beschädigt",
+    "archived": "Archiviert"
+  },
+
+  "vehicleTransmissions": {
+    "manual": "Schaltung",
+    "automatic": "Automatik"
+  },
+
+  "vehicleOptions": {
+    "fuelTypes": {
+      "petrol": "Benzin",
+      "diesel": "Diesel",
+      "electric": "Elektro",
+      "hybrid": "Hybrid",
+      "plugInHybrid": "Plug-in-Hybrid",
+      "cng": "Erdgas (CNG)",
+      "lpg": "Autogas (LPG)",
+      "hydrogen": "Wasserstoff"
+    },
+    "colors": {
+      "black": "Schwarz",
+      "white": "Weiß",
+      "silver": "Silber",
+      "gray": "Grau",
+      "red": "Rot",
+      "blue": "Blau",
+      "green": "Grün",
+      "yellow": "Gelb",
+      "orange": "Orange",
+      "brown": "Braun",
+      "beige": "Beige",
+      "gold": "Gold",
+      "purple": "Violett"
+    }
+  },
+
+  "vehicleDetails": {
+    "basicInformation": "Grundlegende Informationen",
+    "technicalDetails": "Technische Details"
+  },
+
   "toast": {
     "success": {
       "deleted": "Gelöscht",
@@ -868,6 +953,8 @@
       "booked": "Erfolgreich gebucht",
       "bookingSuccessful": "Erfolgreich gebucht",
       "creditUpdated": "Gutschrift wurde erfolgreich aktualisiert",
+      "vehicleCreated": "Fahrzeug erfolgreich angelegt",
+      "vehicleUpdated": "Fahrzeug erfolgreich aktualisiert",
       "copiedToClipboard": "ID kopiert",
       "appointmentCancelled": "Termin erfolgreich storniert",
       "appointmentCompleted": "Termin als abgeschlossen markiert!",
@@ -884,7 +971,11 @@
       "studentsAssigned": "{count} Schüler wurde(n) erfolgreich zugewiesen",
       "studentUnassigned": "Schüler erfolgreich entfernt",
       "vehiclesAssigned": "{count} Fahrzeug(e) wurde(n) erfolgreich zugewiesen",
-      "vehicleUnassigned": "Fahrzeug erfolgreich entfernt"
+      "vehicleUnassigned": "Fahrzeug erfolgreich entfernt",
+      "vehicleDeleted": "Fahrzeug gelöscht",
+      "vehicleArchived": "Fahrzeug erfolgreich archiviert",
+      "vehicleRestored": "Fahrzeug erfolgreich wiederhergestellt",
+      "vehicleStatusUpdated": "Fahrzeugstatus erfolgreich aktualisiert"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
@@ -909,11 +1000,18 @@
       "appointmentBooking": "Fehler bei der Terminbuchung. Bitte erneut versuchen.",
       "bookingProblem": "Problem bei der Terminbuchung. Erneut versuchen.",
       "deleteAppointment": "Fehler beim Löschen des Termins. Versuchen Sie es noch einmal.",
+      "deletingVehicle": "Fehler beim Löschen des Fahrzeugs",
+      "archivingVehicle": "Fehler beim Archivieren des Fahrzeugs",
+      "restoringVehicle": "Fehler beim Wiederherstellen des Fahrzeugs",
+      "updatingVehicleStatus": "Fehler beim Aktualisieren des Fahrzeugstatus",
       "completingAppointment": "Fehler beim Abschließen des Termins.",
       "generalError": "Fehler aufgetreten",
       "loadInstructor": "Fehler beim Laden des Fahrlehrers",
       "loadInstructors": "Fehler beim Laden der Fahrlehrer",
+      "loadVehicle": "Fehler beim Laden des Fahrzeugs",
       "assigningVehicles": "Fehler beim Zuweisen von Fahrzeugen",
+      "creatingVehicle": "Fehler beim Erstellen des Fahrzeugs",
+      "fetchingResources": "Fehler beim Abrufen von Ressourcen",
       "unassigningVehicle": "Fehler beim Entfernen des Fahrzeugs",
       "loadCourse": "Fehler beim Laden des Kurses",
       "loadVehicles": "Fehler beim Abrufen von Fahrzeugen",
@@ -1014,10 +1112,14 @@
       "dangerZone": "Gefahrenzone",
       "archive": "Archivieren",
       "archiveInstructor": "Diesen Fahrlehrer archivieren",
+      "archiveVehicle": "Dieses Fahrzeug archivieren",
       "restore": "Wiederherstellen",
       "restoreInstructor": "Diesen Fahrlehrer wiederherstellen",
+      "restoreVehicle": "Dieses Fahrzeug wiederherstellen",
       "delete": "Löschen",
       "deleteInstructor": "Diesen Fahrlehrer dauerhaft löschen",
+      "deleteVehicle": "Dieses Fahrzeug dauerhaft löschen",
+      "statusActions": "Status ändern",
       "new": "Neu"
     },
     "actions": {

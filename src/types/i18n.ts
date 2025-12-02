@@ -491,6 +491,7 @@ export type CommonKeys =
   | 'forms.placeholders.enterVehicleName'
   | 'forms.placeholders.enterLicensePlate'
   | 'forms.placeholders.enterChassisNumber'
+  | 'forms.placeholders.enterMileage'
   | 'forms.placeholders.enterAmount'
   | 'forms.placeholders.enterPrice'
   | 'forms.placeholders.selectBranch'
@@ -618,9 +619,12 @@ export type CommonKeys =
   | 'forms.buttons.unassignStudent'
   | 'forms.buttons.unassignVehicle'
   | 'forms.buttons.availability'
+  | 'forms.buttons.refresh'
+  | 'forms.buttons.close'
   | 'forms.validation.required'
   | 'forms.validation.invalidEmail'
   | 'forms.validation.invalidPhone'
+  | 'forms.validation.invalidNumber'
   | 'forms.validation.passwordTooShort'
   | 'forms.validation.passwordsDoNotMatch'
   | 'forms.validation.invalidDate'
@@ -906,6 +910,9 @@ export type CommonKeys =
   | 'dialogs.titles.assignVehicles'
   | 'dialogs.titles.unassignStudent'
   | 'dialogs.titles.unassignVehicle'
+  | 'dialogs.titles.deleteVehicle'
+  | 'dialogs.titles.archiveVehicle'
+  | 'dialogs.titles.restoreVehicle'
   | 'dialogs.confirmations.delete'
   | 'dialogs.confirmations.deleteWithId'
   | 'dialogs.confirmations.deletePermanent'
@@ -919,6 +926,9 @@ export type CommonKeys =
   | 'dialogs.confirmations.actionCannotBeUndone'
   | 'dialogs.confirmations.deleteTitle'
   | 'dialogs.confirmations.deletePaymentDescription'
+  | 'dialogs.confirmations.deleteVehicleDescription'
+  | 'dialogs.confirmations.archiveVehicleDescription'
+  | 'dialogs.confirmations.restoreVehicleDescription'
   | 'dialogs.errors.deleteError'
   | 'dialogs.errors.archiveError'
   | 'dialogs.errors.restoreError'
@@ -930,6 +940,22 @@ export type CommonKeys =
   | 'dialogs.errors.loadingPriceLists'
   | 'dialogs.errors.loadingCourses'
   | 'dialogs.errors.loadingPaymentMethods'
+  | 'tooltips.editVehicle'
+  | 'tooltips.deleteVehicle'
+  | 'tooltips.archiveVehicle'
+  | 'tooltips.restoreVehicle'
+  | 'vehicleStatus.aktiv'
+  | 'vehicleStatus.inaktiv'
+  | 'vehicleStatus.inWartung'
+  | 'vehicleStatus.beschadigt'
+  | 'vehicleStatus.reserviert'
+  | 'vehicleStatus.setAsActive'
+  | 'vehicleStatus.setAsInactive'
+  | 'vehicleStatus.setAsInMaintenance'
+  | 'vehicleStatus.setAsDamaged'
+  | 'vehicleStatus.setAsReserved'
+  | 'vehicleDetails.basicInformation'
+  | 'vehicleDetails.technicalDetails'
   | 'toast.success.deleted'
   | 'toast.success.archived'
   | 'toast.success.restored'
@@ -958,6 +984,10 @@ export type CommonKeys =
   | 'toast.success.studentUnassigned'
   | 'toast.success.vehiclesAssigned'
   | 'toast.success.vehicleUnassigned'
+  | 'toast.success.vehicleDeleted'
+  | 'toast.success.vehicleArchived'
+  | 'toast.success.vehicleRestored'
+  | 'toast.success.vehicleStatusUpdated'
   | 'toast.errors.deleteError'
   | 'toast.errors.deleteFailed'
   | 'toast.errors.archiveError'
@@ -980,10 +1010,15 @@ export type CommonKeys =
   | 'toast.errors.appointmentBooking'
   | 'toast.errors.bookingProblem'
   | 'toast.errors.deleteAppointment'
+  | 'toast.errors.deletingVehicle'
+  | 'toast.errors.archivingVehicle'
+  | 'toast.errors.restoringVehicle'
+  | 'toast.errors.updatingVehicleStatus'
   | 'toast.errors.completingAppointment'
   | 'toast.errors.generalError'
   | 'toast.errors.loadInstructor'
   | 'toast.errors.loadInstructors'
+  | 'toast.errors.loadVehicle'
   | 'toast.errors.assigningVehicles'
   | 'toast.errors.unassigningVehicle'
   | 'toast.errors.loadCourse'
@@ -1066,10 +1101,14 @@ export type CommonKeys =
   | 'table.columns.dangerZone'
   | 'table.columns.archive'
   | 'table.columns.archiveInstructor'
+  | 'table.columns.archiveVehicle'
   | 'table.columns.restore'
   | 'table.columns.restoreInstructor'
+  | 'table.columns.restoreVehicle'
   | 'table.columns.delete'
   | 'table.columns.deleteInstructor'
+  | 'table.columns.deleteVehicle'
+  | 'table.columns.statusActions'
   | 'table.columns.new'
   | 'table.actions.edit'
   | 'table.actions.delete'
@@ -1835,8 +1874,18 @@ export type FormsKeys =
   | 'label'
   | 'placeholder'
   | 'value'
+  | 'buttons.edit'
+  | 'buttons.refresh'
+  | 'buttons.close'
+  | 'buttons.cancel'
+  | 'buttons.save'
+  | 'buttons.assignStudents'
+  | 'buttons.assignVehicles'
+  | 'buttons.availability'
   | 'validation.required'
   | 'validation.invalidEmail'
+  | 'validation.invalidNumber'
+  | 'validation.invalidYear'
   | 'validation.minLength'
   | 'validation.maxLength'
   | 'validation.invalidFormat'
@@ -1921,6 +1970,10 @@ export type FormsKeys =
   | 'placeholders.enterValue'
   | 'placeholders.enterDescription'
   | 'placeholders.enterNotes'
+  | 'placeholders.enterVehicleName'
+  | 'placeholders.enterLicensePlate'
+  | 'placeholders.enterChassisNumber'
+  | 'placeholders.enterMileage'
   | 'labels.class'
   | 'labels.date'
   | 'labels.timeFrom'
@@ -1941,6 +1994,26 @@ export type FormsKeys =
   | 'labels.endDateTime'
   | 'labels.classes'
   | 'labels.selectClass'
+  | 'labels.vehicleName'
+  | 'labels.licensePlate'
+  | 'labels.chassisNumber'
+  | 'labels.status'
+  | 'labels.brand'
+  | 'labels.model'
+  | 'labels.vehicleType'
+  | 'labels.year'
+  | 'labels.color'
+  | 'labels.vin'
+  | 'labels.currentMileage'
+  | 'labels.fuelType'
+  | 'labels.transmission'
+  | 'labels.seats'
+  | 'labels.registrationDate'
+  | 'labels.nextInspection'
+  | 'labels.insuranceExpiry'
+  | 'labels.purchaseDate'
+  | 'labels.purchasePrice'
+  | 'labels.maintenanceNotes'
   | 'errors.invalidTimeInterval'
   | 'messages.noVehiclesAvailable'
   | 'plurals.item_one'
@@ -2296,7 +2369,6 @@ export type TablesKeys =
   | 'priceListItems.taxRate'
   | 'priceListItems.deleteItemConfirmation';
 
-
 // Main unified type for all keys (used where namespace is not specific)
 export type TranslationKeys =
   | AuthKeys
@@ -2318,13 +2390,18 @@ export interface TypeSafeTranslationFn<T extends string> {
 
 // Specialized interfaces for each namespace
 export interface AuthTranslationFn extends TypeSafeTranslationFn<AuthKeys> {}
-export interface CommonTranslationFn extends TypeSafeTranslationFn<CommonKeys> {}
-export interface DashboardTranslationFn extends TypeSafeTranslationFn<DashboardKeys> {}
-export interface ErrorsTranslationFn extends TypeSafeTranslationFn<ErrorsKeys> {}
+export interface CommonTranslationFn
+  extends TypeSafeTranslationFn<CommonKeys> {}
+export interface DashboardTranslationFn
+  extends TypeSafeTranslationFn<DashboardKeys> {}
+export interface ErrorsTranslationFn
+  extends TypeSafeTranslationFn<ErrorsKeys> {}
 export interface FormsTranslationFn extends TypeSafeTranslationFn<FormsKeys> {}
-export interface NavigationTranslationFn extends TypeSafeTranslationFn<NavigationKeys> {}
+export interface NavigationTranslationFn
+  extends TypeSafeTranslationFn<NavigationKeys> {}
 export interface PagesTranslationFn extends TypeSafeTranslationFn<PagesKeys> {}
-export interface TablesTranslationFn extends TypeSafeTranslationFn<TablesKeys> {}
+export interface TablesTranslationFn
+  extends TypeSafeTranslationFn<TablesKeys> {}
 
 // Table-specific translation function (defaults to common namespace)
 export interface TableTranslationFn extends CommonTranslationFn {}

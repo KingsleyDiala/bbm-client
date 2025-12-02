@@ -117,7 +117,7 @@ export default function StudentsTable({
     _: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -129,6 +129,13 @@ export default function StudentsTable({
       }
 
       return true;
+    });
+
+    // Sort by first_name in ascending order
+    return filteredData.sort((a, b) => {
+      const firstNameA = a.first_name?.toLowerCase() || '';
+      const firstNameB = b.first_name?.toLowerCase() || '';
+      return firstNameA.localeCompare(firstNameB);
     });
   };
 

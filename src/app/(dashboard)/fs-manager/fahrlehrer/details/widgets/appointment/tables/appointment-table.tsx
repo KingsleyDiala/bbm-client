@@ -77,7 +77,7 @@ export default function AppointmentsTable({
     _: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -89,6 +89,13 @@ export default function AppointmentsTable({
       }
 
       return true;
+    });
+
+    // Sort by start descending (most recent first)
+    return filteredData.sort((a, b) => {
+      const dateA = a.start ? new Date(a.start).getTime() : 0;
+      const dateB = b.start ? new Date(b.start).getTime() : 0;
+      return dateB - dateA; // Descending order (most recent first)
     });
   };
 

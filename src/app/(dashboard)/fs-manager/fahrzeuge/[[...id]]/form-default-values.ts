@@ -12,5 +12,6 @@ export function VehicleDefaultValues(
       vehicle?.driving_instructors?.map((item: any) => item.id) || [],
     chassis_no: vehicle?.chassis_no || '',
     transmission: vehicle?.transmission || '',
+    current_millage: vehicle?.current_millage || '',
   };
 }

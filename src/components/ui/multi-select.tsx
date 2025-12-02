@@ -119,8 +119,8 @@ const selectClasses = {
 };
 
 const optionClasses = {
-  base: 'relative cursor-pointer select-none pb-2 px-5 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md mx-1',
-  withAvatar: 'py-2.5',
+  base: 'relative cursor-pointer select-none py-2.5 px-5 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md mx-1',
+  withAvatar: 'py-3',
   active: 'bg-gray-100 dark:bg-gray-200',
   selected: 'font-medium',
   disabled: 'cursor-not-allowed opacity-50',
@@ -586,7 +586,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
 
                                 return (
                                   <div key={category}>
-                                    <div className="sticky top-0 z-[5] bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-600 dark:bg-gray-50 dark:text-gray-700">
+                                    <div className="sticky top-0 z-[5] mb-1 bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-600 dark:bg-gray-50 dark:text-gray-700">
                                       {category}
                                     </div>
                                     {filteredCategoryOptions.map((option) => {

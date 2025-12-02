@@ -127,7 +127,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     filters: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by branch
       // if (
       //   filters?.branch?.value?.length &&
@@ -186,6 +186,13 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       }
 
       return true;
+    });
+
+    // Sort by first_name in ascending order
+    return filteredData.sort((a, b) => {
+      const firstNameA = a.first_name?.toLowerCase() || '';
+      const firstNameB = b.first_name?.toLowerCase() || '';
+      return firstNameA.localeCompare(firstNameB);
     });
   };
 

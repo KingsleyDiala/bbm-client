@@ -13,6 +13,15 @@ import { Checkbox } from '@/components/ui/checkbox';
 import AvatarCard from '@/components/ui/avatar-card';
 import { PiArchiveBoxLight } from 'react-icons/pi';
 import { MdSettingsBackupRestore } from 'react-icons/md';
+import { CommonTranslationFn } from '@/types/i18n';
+import dynamic from 'next/dynamic';
+import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
+import { MdBuild, MdOutlineWarning, MdCheckCircle } from 'react-icons/md';
+
+const DropdownMenuComponent = dynamic(
+  () => import('@/components/ui/dropdown-menu'),
+  { ssr: false }
+);
 import TrashIcon from '@/components/icons/trash';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
@@ -28,21 +37,35 @@ function StatusBadge({ status }: { status: string }) {
           color: undefined,
           className: 'bg-gray-400',
           textClass: 'text-gray-600',
-          translatedStatus: t('statusMessages.inactive'),
+          translatedStatus: t('vehicleStatus.inaktiv'),
         };
       case 'aktiv':
         return {
           color: 'success' as const,
           className: '',
           textClass: 'text-green-dark',
-          translatedStatus: t('statusMessages.active'),
+          translatedStatus: t('vehicleStatus.aktiv'),
         };
       case 'beschädigt':
         return {
           color: 'danger' as const,
           className: '',
           textClass: 'text-red-dark',
-          translatedStatus: t('statusMessages.error'),
+          translatedStatus: t('vehicleStatus.beschadigt'),
+        };
+      case 'in wartung':
+        return {
+          color: 'warning' as const,
+          className: '',
+          textClass: 'text-orange-dark',
+          translatedStatus: t('vehicleStatus.inWartung'),
+        };
+      case 'reserviert':
+        return {
+          color: 'info' as const,
+          className: '',
+          textClass: 'text-blue-dark',
+          translatedStatus: t('vehicleStatus.reserviert'),
         };
       default:
         return {
@@ -108,9 +131,12 @@ type Columns = {
   onDeleteItem: (vehicle: TVehicle) => void;
   onArchiveItem: (vehicle: TVehicle) => void;
   onRestoreItem: (vehicle: TVehicle) => void;
+  onStatusChange: (vehicle: TVehicle, newStatus: string) => void;
+  onViewVehicle: (vehicle: TVehicle) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onUpdate: (vehicle: TVehicle) => void;
+  t: CommonTranslationFn;
 };
 
 // getColumns must be a plain function, not a hook!
@@ -123,286 +149,411 @@ export const getColumns = ({
   onArchiveItem,
   onHeaderCellClick,
   onRestoreItem,
+  t,
   ...props
-}: Columns) => [
-  {
-    title: (
-      <div className="ps-2">
-        <Checkbox
-          title={'Alle wählen'}
-          onChange={handleSelectAll}
-          checked={checkedItems.length === data.length}
-          className="cursor-pointer"
-        />
-      </div>
-    ),
-    dataIndex: 'checked',
-    key: 'checked',
-    width: 60,
-    fixed: 'left',
-    render: (_: any, row: any) => (
-      <div className="inline-flex ps-2">
-        <Checkbox
-          className="cursor-pointer"
-          checked={checkedItems.includes(row.id)}
-          {...(onChecked && { onChange: () => onChecked(row.id) })}
-        />
-      </div>
-    ),
-  },
-  {
-    title: <HeaderCell title="Name" />,
-    dataIndex: 'name',
-    key: 'name',
-    width: 330,
+}: Columns) => {
+  return [
+    {
+      title: (
+        <div className="ps-2">
+          <Checkbox
+            title={t('selectAll')}
+            onChange={handleSelectAll}
+            checked={checkedItems.length === data.length}
+            className="cursor-pointer"
+          />
+        </div>
+      ),
+      dataIndex: 'checked',
+      key: 'checked',
+      width: 60,
+      fixed: 'left',
+      render: (_: any, row: any) => (
+        <div className="inline-flex ps-2">
+          <Checkbox
+            className="cursor-pointer"
+            checked={checkedItems.includes(row.id)}
+            {...(onChecked && { onChange: () => onChecked(row.id) })}
+          />
+        </div>
+      ),
+    },
+    {
+      title: <HeaderCell title={t('forms.labels.name')} />,
+      dataIndex: 'name',
+      key: 'name',
+      width: 330,
 
-    render: (_: string, row: TVehicle) => (
-      <AvatarCard
-        src={<IoCarSport className="h-8 w-8" />}
-        name={row.name}
-        description={`ID: ${row.id}`}
-        className={cn(row.archived_at && 'opacity-50')}
-        // Render badge if created within the last 48 hours
-        badge={
-          new Date(row.created_at) >
-            new Date(Date.now() - 72 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+      render: (_: string, row: TVehicle) => (
+        <AvatarCard
+          src={<IoCarSport className="h-8 w-8" />}
+          name={row.name}
+          description={`ID: ${row.id}`}
+          className={cn(row.archived_at && 'opacity-50')}
+          // Render badge if created within the last 48 hours
+          badge={
+            new Date(row.created_at) >
+              new Date(Date.now() - 72 * 60 * 60 * 1000) &&
+            GetStatusBadge('Neu')
+          }
+        />
+      ),
+    },
+    {
+      title: (
+        <HeaderCell title={t('forms.labels.licensePlate')} sortable={false} />
+      ),
+      dataIndex: 'license_plate',
+      key: 'license_plate',
+      width: 150,
+      render: (value: string, row: TVehicle) => (
+        <Text
+          className={cn(
+            'font-medium text-gray-700 dark:text-gray-600',
+            row.archived_at && 'opacity-50'
+          )}
+        >
+          {value}
+        </Text>
+      ),
+    },
+    {
+      title: <HeaderCell title={t('forms.labels.class')} sortable={false} />,
+      dataIndex: 'classes',
+      key: 'classes',
+      width: 180,
+      render: (value: any[], row: TVehicle) => {
+        if (!value || value.length === 0) {
+          return (
+            <Text
+              className={cn(
+                'font-medium text-gray-400 dark:text-gray-500',
+                row.archived_at && 'opacity-50'
+              )}
+            >
+              -
+            </Text>
+          );
         }
-      />
-    ),
-  },
-  {
-    title: <HeaderCell title="Kennzeichen" sortable={false} />,
-    dataIndex: 'license_plate',
-    key: 'license_plate',
-    width: 150,
-    render: (value: string, row: TVehicle) => (
-      <Text
-        className={cn(
-          'font-medium text-gray-700 dark:text-gray-600',
-          row.archived_at && 'opacity-50'
-        )}
-      >
-        {value}
-      </Text>
-    ),
-  },
-  {
-    title: <HeaderCell title="Klasse" sortable={false} />,
-    dataIndex: 'classes',
-    key: 'classes',
-    width: 180,
-    render: (value: any[], row: TVehicle) => {
-      if (!value || value.length === 0) {
+
+        const classNames = value.map((item: any) => item.name);
+        const displayClasses = classNames.slice(0, 2);
+        const remainingCount = classNames.length - 2;
+        const allClassesText = classNames.join(', ');
+
         return (
-          <Text
-            className={cn(
-              'font-medium text-gray-400 dark:text-gray-500',
-              row.archived_at && 'opacity-50'
-            )}
-          >
-            -
-          </Text>
-        );
-      }
-
-      const classNames = value.map((item: any) => item.name);
-      const displayClasses = classNames.slice(0, 2);
-      const remainingCount = classNames.length - 2;
-      const allClassesText = classNames.join(', ');
-
-      return (
-        <div className="flex items-center gap-1.5">
-          <Text
-            className={cn(
-              'font-medium text-gray-700 dark:text-gray-600',
-              row.archived_at && 'opacity-50'
-            )}
-          >
-            {displayClasses.join(', ')}
-          </Text>
-          {remainingCount > 0 && (
-            <Tooltip
-              size="sm"
-              content={() => (
-                <div className="max-w-xs">
-                  <Text className="text-xs font-medium">{allClassesText}</Text>
-                </div>
+          <div className="flex items-center gap-1.5">
+            <Text
+              className={cn(
+                'font-medium text-gray-700 dark:text-gray-600',
+                row.archived_at && 'opacity-50'
               )}
-              placement="top"
-              color="invert"
             >
-              <span>
-                <Badge
-                  size="sm"
-                  className={cn('cursor-help', row.archived_at && 'opacity-50')}
-                >
-                  +{remainingCount}
-                </Badge>
-              </span>
-            </Tooltip>
-          )}
-        </div>
-      );
+              {displayClasses.join(', ')}
+            </Text>
+            {remainingCount > 0 && (
+              <Tooltip
+                size="sm"
+                content={() => (
+                  <div className="max-w-xs">
+                    <Text className="text-xs font-medium">
+                      {allClassesText}
+                    </Text>
+                  </div>
+                )}
+                placement="top"
+                color="invert"
+              >
+                <span>
+                  <Badge
+                    variant="flat"
+                    size="sm"
+                    className={cn(
+                      'cursor-help',
+                      row.archived_at && 'opacity-50'
+                    )}
+                  >
+                    +{remainingCount}
+                  </Badge>
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
     },
-  },
-  {
-    title: <HeaderCell title="Fahrlehrer" />,
-    dataIndex: 'driving_instructors',
-    key: 'driving_instructors',
-    width: 250,
-    render: (value: any[], row: TVehicle) => {
-      if (!value || value.length === 0) {
+    {
+      title: <HeaderCell title={t('forms.labels.instructor')} />,
+      dataIndex: 'driving_instructors',
+      key: 'driving_instructors',
+      width: 250,
+      render: (value: any[], row: TVehicle) => {
+        if (!value || value.length === 0) {
+          return (
+            <Text
+              className={cn(
+                'font-medium text-gray-400 dark:text-gray-500',
+                row.archived_at && 'opacity-50'
+              )}
+            >
+              -
+            </Text>
+          );
+        }
+
+        const instructorNames = value.map((item: any) => item.last_name);
+        const displayInstructors = instructorNames.slice(0, 2);
+        const remainingCount = instructorNames.length - 2;
+        const allInstructorsText = instructorNames.join(', ');
+
         return (
-          <Text
-            className={cn(
-              'font-medium text-gray-400 dark:text-gray-500',
-              row.archived_at && 'opacity-50'
-            )}
-          >
-            -
-          </Text>
-        );
-      }
-
-      const instructorNames = value.map((item: any) => item.last_name);
-      const displayInstructors = instructorNames.slice(0, 2);
-      const remainingCount = instructorNames.length - 2;
-      const allInstructorsText = instructorNames.join(', ');
-
-      return (
-        <div className="flex items-center gap-1.5">
-          <Text
-            className={cn(
-              'font-medium text-gray-700 dark:text-gray-600',
-              row.archived_at && 'opacity-50'
-            )}
-          >
-            {displayInstructors.join(', ')}
-          </Text>
-          {remainingCount > 0 && (
-            <Tooltip
-              size="sm"
-              content={() => (
-                <div className="max-w-xs">
-                  <Text className="text-xs font-medium ">
-                    {allInstructorsText}
-                  </Text>
-                </div>
+          <div className="flex items-center gap-1.5">
+            <Text
+              className={cn(
+                'font-medium text-gray-700 dark:text-gray-600',
+                row.archived_at && 'opacity-50'
               )}
-              placement="top"
-              color="invert"
             >
-              <span>
-                <Badge
-                  size="sm"
-                  className={cn('cursor-help', row.archived_at && 'opacity-50')}
-                >
-                  +{remainingCount}
-                </Badge>
-              </span>
-            </Tooltip>
-          )}
-        </div>
-      );
+              {displayInstructors.join(', ')}
+            </Text>
+            {remainingCount > 0 && (
+              <Tooltip
+                size="sm"
+                content={() => (
+                  <div className="max-w-xs">
+                    <Text className="text-xs font-medium ">
+                      {allInstructorsText}
+                    </Text>
+                  </div>
+                )}
+                placement="top"
+                color="invert"
+              >
+                <span>
+                  <Badge
+                    variant="flat"
+                    size="sm"
+                    className={cn(
+                      'cursor-help',
+                      row.archived_at && 'opacity-50'
+                    )}
+                  >
+                    +{remainingCount}
+                  </Badge>
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
     },
-  },
-  {
-    title: <HeaderCell title="Getriebe" sortable />,
-    dataIndex: 'transmission',
-    onHeaderCell: () => onHeaderCellClick('transmission'),
-    key: 'transmission',
-    width: 130,
-    render: (value: string, row: TVehicle) => (
-      <Text
-        className={cn(
-          'font-medium text-gray-700 dark:text-gray-600',
-          row.archived_at && 'opacity-50'
-        )}
-      >
-        {value}
-      </Text>
-    ),
-  },
-  {
-    title: <HeaderCell title="Status" sortable />,
-    dataIndex: 'status',
-    onHeaderCell: () => onHeaderCellClick('status'),
-    key: 'status',
-    width: 140,
-    render: (value: string) => <StatusBadge status={value} />,
-  },
-  {
-    title: <></>,
-    dataIndex: 'action',
-    key: 'action',
-    width: 140,
-    fixed: 'right',
-    render: (_: string, row: TVehicle) => (
-      <div className="flex items-center justify-end gap-3 pe-3">
-        {row.status !== 'Archiviert' && (
+    {
+      title: <HeaderCell title={t('forms.labels.transmission')} sortable />,
+      dataIndex: 'transmission',
+      onHeaderCell: () => onHeaderCellClick('transmission'),
+      key: 'transmission',
+      width: 130,
+      render: (value: string, row: TVehicle) => (
+        <Text
+          className={cn(
+            'font-medium text-gray-700 dark:text-gray-600',
+            row.archived_at && 'opacity-50'
+          )}
+        >
+          {value}
+        </Text>
+      ),
+    },
+    {
+      title: <HeaderCell title={t('forms.labels.currentMileage')} sortable />,
+      dataIndex: 'current_millage',
+      onHeaderCell: () => onHeaderCellClick('current_millage'),
+      key: 'current_millage',
+      width: 180,
+      render: (value: string, row: TVehicle) => (
+        <Text
+          className={cn(
+            'font-medium text-gray-700 dark:text-gray-600',
+            row.archived_at && 'opacity-50'
+          )}
+        >
+          {value ? `${Number(value).toLocaleString('de-DE')} km` : '-'}
+        </Text>
+      ),
+    },
+    {
+      title: <HeaderCell title={t('forms.labels.status')} sortable />,
+      dataIndex: 'status',
+      onHeaderCell: () => onHeaderCellClick('status'),
+      key: 'status',
+      width: 160,
+      render: (value: string) => <StatusBadge status={value} />,
+    },
+    {
+      title: <></>,
+      dataIndex: 'action',
+      key: 'action',
+      width: 160,
+      fixed: 'right',
+      render: (_: string, row: TVehicle) => (
+        <div className="flex items-center justify-end gap-3 pe-3">
           <Tooltip
             size="sm"
-            content={() => 'Fahrzeug bearbeiten'}
+            content={() => t('table.actions.view')}
             placement="top"
             color="invert"
           >
             <ActionIcon
-              onClick={() => props.onUpdate(row)}
+              onClick={() => props.onViewVehicle(row)}
               tag="span"
               size="sm"
               variant="outline"
-              className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+              className="cursor-pointer hover:!border-primary hover:text-primary"
             >
-              <PencilIcon className="h-4 w-4" />
+              <HiOutlineEye className="h-4 w-4 opacity-60" />
             </ActionIcon>
           </Tooltip>
-        )}
-        <Tooltip
-          size="sm"
-          content={() =>
-            row.status === 'Archiviert'
-              ? `Fahrzeug wiederherstellen`
-              : `Fahrzeug archivieren`
-          }
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() =>
-              row.status === 'Archiviert'
-                ? onRestoreItem(row)
-                : onArchiveItem(row)
+          {row.status !== 'Archiviert' && (
+            <Tooltip
+              size="sm"
+              content={() => t('tooltips.editVehicle')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                onClick={() => props.onUpdate(row)}
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          <DropdownMenuComponent
+            button={
+              <Tooltip
+                size="sm"
+                content={() => t('table.columns.actions')}
+                placement="top"
+                color="invert"
+              >
+                <ActionIcon
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+                >
+                  <HiDotsVertical className="h-4 w-4 opacity-60" />
+                </ActionIcon>
+              </Tooltip>
             }
-            tag="span"
-            size="sm"
-            variant="outline"
-            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
-          >
-            {row.status == 'Archiviert' ? (
-              <MdSettingsBackupRestore className="h-4 w-4" />
-            ) : (
-              <PiArchiveBoxLight className="h-4 w-4" />
-            )}
-          </ActionIcon>
-        </Tooltip>
-
-        <Tooltip
-          size="sm"
-          content={() => 'Fahrzeug löschen'}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onDeleteItem(row)}
-            tag="span"
-            size="sm"
-            variant="outline"
-            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
-          >
-            <TrashIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
-  },
-];
+            section={[
+              {
+                title: t('table.columns.statusActions'),
+                dropdownItems: [
+                  {
+                    title: t('vehicleStatus.aktiv'),
+                    description: t('vehicleStatus.setAsActive'),
+                    startContent: (
+                      <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
+                    ),
+                    onClick: () => props.onStatusChange(row, 'Aktiv'),
+                    color: 'success' as const,
+                  },
+                  {
+                    title: t('vehicleStatus.inWartung'),
+                    description: t('vehicleStatus.setAsInMaintenance'),
+                    startContent: (
+                      <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                    ),
+                    onClick: () => props.onStatusChange(row, 'In Wartung'),
+                    color: 'warning' as const,
+                  },
+                  {
+                    title: t('vehicleStatus.beschadigt'),
+                    description: t('vehicleStatus.setAsDamaged'),
+                    startContent: (
+                      <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
+                    ),
+                    onClick: () => props.onStatusChange(row, 'Beschädigt'),
+                    color: 'danger' as const,
+                  },
+                  {
+                    title: t('vehicleStatus.inaktiv'),
+                    description: t('vehicleStatus.setAsInactive'),
+                    startContent: (
+                      <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                    ),
+                    onClick: () => props.onStatusChange(row, 'Inaktiv'),
+                    color: 'default' as const,
+                  },
+                  {
+                    title: t('vehicleStatus.reserviert'),
+                    description: t('vehicleStatus.setAsReserved'),
+                    startContent: (
+                      <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
+                    ),
+                    onClick: () => props.onStatusChange(row, 'Reserviert'),
+                    color: 'primary' as const,
+                  },
+                ].filter(
+                  (item) =>
+                    !item.title.includes(
+                      row.status === 'Aktiv'
+                        ? t('vehicleStatus.aktiv')
+                        : row.status === 'In Wartung'
+                        ? t('vehicleStatus.inWartung')
+                        : row.status === 'Beschädigt'
+                        ? t('vehicleStatus.beschadigt')
+                        : row.status === 'Inaktiv'
+                        ? t('vehicleStatus.inaktiv')
+                        : row.status === 'Reserviert'
+                        ? t('vehicleStatus.reserviert')
+                        : ''
+                    )
+                ),
+              },
+              {
+                title: t('table.columns.dangerZone'),
+                dropdownItems: [
+                  {
+                    onClick: () =>
+                      row.status !== 'Archiviert'
+                        ? onArchiveItem(row)
+                        : onRestoreItem(row),
+                    color: 'warning' as const,
+                    title:
+                      row.status !== 'Archiviert'
+                        ? t('table.columns.archive')
+                        : t('table.columns.restore'),
+                    description:
+                      row.status !== 'Archiviert'
+                        ? t('table.columns.archiveVehicle')
+                        : t('table.columns.restoreVehicle'),
+                    startContent:
+                      row.status !== 'Archiviert' ? (
+                        <PiArchiveBoxLight className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                      ) : (
+                        <MdSettingsBackupRestore className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                      ),
+                  },
+                  {
+                    onClick: () => onDeleteItem(row),
+                    color: 'danger' as const,
+                    title: t('table.columns.delete'),
+                    description: t('table.columns.deleteVehicle'),
+                    startContent: (
+                      <TrashIcon className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
+                    ),
+                  },
+                ],
+              },
+            ]}
+          />
+        </div>
+      ),
+    },
+  ];
+};

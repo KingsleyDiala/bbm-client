@@ -12,10 +12,7 @@ export const vehicleApiHelper = {
     id: string,
     params?: any
   ): Promise<AxiosResponse<TVehicle>> => {
-    const response = await accountApi.get(
-      `/fahrschule/students/vehicle/${id}`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/vehicles/${id}`, params);
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TVehicle>> => {
@@ -61,11 +58,32 @@ export type TVehicle = {
   chassis_no: string;
   transmission: string;
   current_millage: string;
+  status: string;
+  // Essential fields
+  brand?: string;
+  model?: string;
+  vehicle_type?: string;
+  year?: string;
+  color?: string;
+  vin?: string;
+  // Optional fields
+  fuel_type?: string;
+  seats?: number;
+  registration_date?: string;
+  next_inspection_date?: string;
+  // Additional fields
+  purchase_date?: string;
+  purchase_price?: string;
+  insurance_expiry?: string;
+  maintenance_notes?: string;
+  image_id?: string;
+  // Relations
   driving_instructors: TInstructor[];
   appointments: TrainingAppointment[];
   classes: TClass[];
-  status: string;
+  // Timestamps
   created_at: Date;
+  updated_at?: Date;
   deleted_at?: Date;
   archived_at?: Date;
 };

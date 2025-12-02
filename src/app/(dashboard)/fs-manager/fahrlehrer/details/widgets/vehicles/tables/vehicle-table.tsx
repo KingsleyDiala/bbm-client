@@ -87,7 +87,7 @@ export default function VehicleTable({
     _: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -99,6 +99,13 @@ export default function VehicleTable({
       }
 
       return true;
+    });
+
+    // Sort by name in ascending order
+    return filteredData.sort((a, b) => {
+      const nameA = a.name?.toLowerCase() || '';
+      const nameB = b.name?.toLowerCase() || '';
+      return nameA.localeCompare(nameB);
     });
   };
 

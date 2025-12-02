@@ -7,6 +7,7 @@ import { metaObject } from '@/config/site.config';
 import React from 'react';
 import TableLayout from '../table-layout';
 import CreateEditVehicleModal from '../create-edit';
+import VehicleDetailView from '../details';
 
 export const metadata = {
   ...metaObject('Fahrzeuge'),
@@ -39,7 +40,7 @@ export default function VehiclesPage() {
       header="ID,Name,Email,Amount,Status,Created,Balance"
     >
       <VehiclesTable />
-
+      <VehicleDetailView />
       <CreateEditVehicleModal />
     </TableLayout>
   );
