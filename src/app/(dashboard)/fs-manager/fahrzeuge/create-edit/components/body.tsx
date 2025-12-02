@@ -207,47 +207,47 @@ const Body: React.FC<BodyProps> = ({
                 {
                   name: tForms('vehicleTypes.sedan'),
                   label: tForms('vehicleTypes.sedan'),
-                  value: 'sedan',
+                  value: 'Sedan',
                 },
                 {
                   name: tForms('vehicleTypes.suv'),
                   label: tForms('vehicleTypes.suv'),
-                  value: 'suv',
+                  value: 'Suv',
                 },
                 {
                   name: tForms('vehicleTypes.coupe'),
                   label: tForms('vehicleTypes.coupe'),
-                  value: 'coupe',
+                  value: 'Coupe',
                 },
                 {
                   name: tForms('vehicleTypes.convertible'),
                   label: tForms('vehicleTypes.convertible'),
-                  value: 'convertible',
+                  value: 'Convertible',
                 },
                 {
                   name: tForms('vehicleTypes.hatchback'),
                   label: tForms('vehicleTypes.hatchback'),
-                  value: 'hatchback',
+                  value: 'Hatchback',
                 },
                 {
                   name: tForms('vehicleTypes.wagon'),
                   label: tForms('vehicleTypes.wagon'),
-                  value: 'wagon',
+                  value: 'Wagon',
                 },
                 {
                   name: tForms('vehicleTypes.van'),
                   label: tForms('vehicleTypes.van'),
-                  value: 'van',
+                  value: 'Van',
                 },
                 {
                   name: tForms('vehicleTypes.truck'),
                   label: tForms('vehicleTypes.truck'),
-                  value: 'truck',
+                  value: 'Truck',
                 },
                 {
                   name: tForms('vehicleTypes.motorcycle'),
                   label: tForms('vehicleTypes.motorcycle'),
-                  value: 'motorcycle',
+                  value: 'Motorcycle',
                 },
               ]}
               selectedKeys={value ? [value] : []}
@@ -375,7 +375,7 @@ const Body: React.FC<BodyProps> = ({
               min={1}
               minDecrement={1}
               incrementBy={1}
-              onChange={(val) => onChange(val)}
+              onChange={(val) => onChange(val?.toString() || '')}
               onBlur={onBlur}
               error={errors?.seats?.message}
             />

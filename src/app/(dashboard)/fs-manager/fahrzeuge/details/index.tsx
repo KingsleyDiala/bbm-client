@@ -84,7 +84,7 @@ export function VehicleView(props: {
     vehicleQuery.isRefetching;
 
   return (
-    <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
+    <div className=" relative h-[80vh] min-h-[700px] w-[100%] px-[5px]">
       <VehicleDetailsHeader
         isLoading={isLoading}
         vehicle={vehicleQuery.data?.data}

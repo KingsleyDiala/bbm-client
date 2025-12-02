@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useClassStore from 'store/fs-manager/class-store';
 import useInstructorStore from 'store/fs-manager/instructors';
+import { useQueryClient } from 'react-query';
 import {
   getPersonSelectOptions,
   getSelectOptions,
@@ -26,7 +27,11 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { cleanArray } from '@/utils/clean-array';
-import { VehicleDefaultValues } from '../../[[...id]]/form-default-values';
+import {
+  VehicleDefaultValues,
+  mapTransmissionToGerman,
+  mapStatusToGerman,
+} from '../../[[...id]]/form-default-values';
 import { carBrands } from '@/data/car-brands';
 
 interface IContainer {
@@ -156,14 +161,22 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
   const vehicleStore = useVehicleStore();
   const classStore = useClassStore();
   const instructorStore = useInstructorStore();
+  const queryClient = useQueryClient();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addVehicleInput> = async (data) => {
     setIsLoading(true);
     try {
+      // Convert English values back to German for API
+      const apiData = {
+        ...data,
+        transmission: mapTransmissionToGerman(data.transmission),
+        status: mapStatusToGerman(data.status),
+      };
+
       // Check if vehicle exists and create or update accordingly
       if (!vehicle) {
-        const response = await vehicleApi.create(data);
+        const response = await vehicleApi.create(apiData);
         vehicleStore.addVehicle(response.data);
         props.onClose
           ? props.onClose()
@@ -176,7 +189,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
         > & {
           classes?: string[];
           driving_instructors?: string[];
-        } = compareObjects(defaultValue, data);
+        } = compareObjects(defaultValue, apiData);
 
         updates = {
           ...updates,
@@ -189,6 +202,8 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
 
         const response = await vehicleApi.update(updates);
         vehicleStore.updateVehicle(response.data);
+        // Invalidate the vehicle query to refresh the data
+        await queryClient.invalidateQueries(['vehicle', vehicle.id]);
         toast.success(tCommon('toast.success.vehicleUpdated'));
         props.onClose
           ? props.onClose()
@@ -196,7 +211,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       }
     } catch (error) {
       console.error(error);
-      toast.error(tCommon('toast.error.creatingVehicle'));
+      toast.error(tCommon('toast.errors.creatingVehicle'));
     } finally {
       setIsLoading(false);
     }
@@ -235,7 +250,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       classStore.setClasses(classResponse.data);
       instructorStore.setInstructor(instructorResponse.data);
     } catch (error) {
-      toast.error(tCommon('toast.error.fetchingResources'));
+      toast.error(tCommon('toast.errors.fetchingResources'));
       vehicleStore.setVehicleError(error as string);
       instructorStore.setInstructorError(error as string);
       setFormUtils(undefined);
@@ -278,6 +293,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={VehicleDefaultValues(vehicle)}
+      useFormProps={{ mode: 'all' }}
     >
       {({
         register,

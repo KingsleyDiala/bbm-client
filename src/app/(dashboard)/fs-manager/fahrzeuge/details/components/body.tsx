@@ -21,7 +21,7 @@ export default function VehicleDetailsBody({ vehicle, isLoading }: Props) {
   }
 
   return (
-    <SimpleBar className="h-[calc(100%-180px)]">
+    <SimpleBar className="h-[calc(100%-140px)]">
       <div className="space-y-5 @container">
         <BasicInformation vehicle={vehicle} />
         <TechnicalDetails vehicle={vehicle} />
