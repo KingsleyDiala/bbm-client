@@ -540,6 +540,7 @@ export type CommonKeys =
   | 'forms.sections.trainingInfo'
   | 'forms.sections.vehicleInfo'
   | 'forms.sections.courseInfo'
+  | 'forms.sections.courseLessons'
   | 'forms.sections.paymentInfo'
   | 'forms.sections.additionalInfo'
   | 'forms.sections.security'
@@ -913,6 +914,10 @@ export type CommonKeys =
   | 'dialogs.titles.deleteVehicle'
   | 'dialogs.titles.archiveVehicle'
   | 'dialogs.titles.restoreVehicle'
+  | 'dialogs.titles.deleteLesson'
+  | 'dialogs.titles.archiveLesson'
+  | 'dialogs.titles.restoreLesson'
+  | 'dialogs.titles.cancelLesson'
   | 'dialogs.confirmations.delete'
   | 'dialogs.confirmations.deleteWithId'
   | 'dialogs.confirmations.deletePermanent'
@@ -929,6 +934,10 @@ export type CommonKeys =
   | 'dialogs.confirmations.deleteVehicleDescription'
   | 'dialogs.confirmations.archiveVehicleDescription'
   | 'dialogs.confirmations.restoreVehicleDescription'
+  | 'dialogs.confirmations.deleteLessonDescription'
+  | 'dialogs.confirmations.archiveLessonDescription'
+  | 'dialogs.confirmations.restoreLessonDescription'
+  | 'dialogs.confirmations.cancelLessonDescription'
   | 'dialogs.errors.deleteError'
   | 'dialogs.errors.archiveError'
   | 'dialogs.errors.restoreError'
@@ -944,6 +953,8 @@ export type CommonKeys =
   | 'tooltips.deleteVehicle'
   | 'tooltips.archiveVehicle'
   | 'tooltips.restoreVehicle'
+  | 'vehicleActions.createVehicle'
+  | 'vehicleActions.editVehicle'
   | 'vehicleStatus.aktiv'
   | 'vehicleStatus.inaktiv'
   | 'vehicleStatus.inWartung'
@@ -954,6 +965,38 @@ export type CommonKeys =
   | 'vehicleStatus.setAsInMaintenance'
   | 'vehicleStatus.setAsDamaged'
   | 'vehicleStatus.setAsReserved'
+  | 'vehicleStatuses.active'
+  | 'vehicleStatuses.inactive'
+  | 'vehicleStatuses.inMaintenance'
+  | 'vehicleStatuses.outOfService'
+  | 'vehicleStatuses.reserved'
+  | 'vehicleStatuses.waitingForApproval'
+  | 'vehicleStatuses.pendingMaintenance'
+  | 'vehicleStatuses.damaged'
+  | 'vehicleStatuses.archived'
+  | 'vehicleTransmissions.manual'
+  | 'vehicleTransmissions.automatic'
+  | 'vehicleOptions.fuelTypes.petrol'
+  | 'vehicleOptions.fuelTypes.diesel'
+  | 'vehicleOptions.fuelTypes.electric'
+  | 'vehicleOptions.fuelTypes.hybrid'
+  | 'vehicleOptions.fuelTypes.plugInHybrid'
+  | 'vehicleOptions.fuelTypes.cng'
+  | 'vehicleOptions.fuelTypes.lpg'
+  | 'vehicleOptions.fuelTypes.hydrogen'
+  | 'vehicleOptions.colors.black'
+  | 'vehicleOptions.colors.white'
+  | 'vehicleOptions.colors.silver'
+  | 'vehicleOptions.colors.gray'
+  | 'vehicleOptions.colors.red'
+  | 'vehicleOptions.colors.blue'
+  | 'vehicleOptions.colors.green'
+  | 'vehicleOptions.colors.yellow'
+  | 'vehicleOptions.colors.orange'
+  | 'vehicleOptions.colors.brown'
+  | 'vehicleOptions.colors.beige'
+  | 'vehicleOptions.colors.gold'
+  | 'vehicleOptions.colors.purple'
   | 'vehicleDetails.basicInformation'
   | 'vehicleDetails.technicalDetails'
   | 'toast.success.deleted'
@@ -967,6 +1010,8 @@ export type CommonKeys =
   | 'toast.success.booked'
   | 'toast.success.bookingSuccessful'
   | 'toast.success.creditUpdated'
+  | 'toast.success.vehicleCreated'
+  | 'toast.success.vehicleUpdated'
   | 'toast.success.copiedToClipboard'
   | 'toast.success.appointmentCancelled'
   | 'toast.success.appointmentCompleted'
@@ -1020,6 +1065,8 @@ export type CommonKeys =
   | 'toast.errors.loadInstructors'
   | 'toast.errors.loadVehicle'
   | 'toast.errors.assigningVehicles'
+  | 'toast.errors.creatingVehicle'
+  | 'toast.errors.fetchingResources'
   | 'toast.errors.unassigningVehicle'
   | 'toast.errors.loadCourse'
   | 'toast.errors.loadVehicles'
@@ -1109,7 +1156,34 @@ export type CommonKeys =
   | 'table.columns.deleteInstructor'
   | 'table.columns.deleteVehicle'
   | 'table.columns.statusActions'
+  | 'table.columns.designation'
+  | 'table.columns.branch'
+  | 'table.columns.startDate'
+  | 'table.columns.endDate'
+  | 'table.columns.maxParticipants'
+  | 'table.columns.participantCount'
+  | 'table.columns.lesson'
+  | 'table.columns.chapters'
+  | 'table.columns.start'
+  | 'table.columns.end'
+  | 'table.columns.participants'
+  | 'table.columns.courseDetails'
+  | 'table.columns.addLesson'
+  | 'table.columns.addLessonDescription'
+  | 'table.columns.editCourse'
+  | 'table.columns.editCourseDescription'
+  | 'table.columns.archiveCourse'
+  | 'table.columns.restoreCourse'
+  | 'table.columns.deleteCourse'
+  | 'table.columns.cancelLesson'
+  | 'table.columns.cancelLessonDescription'
+  | 'table.columns.archiveLesson'
+  | 'table.columns.restoreLesson'
+  | 'table.columns.deleteLesson'
   | 'table.columns.new'
+  | 'table.columns.classes'
+  | 'table.columns.students'
+  | 'table.columns.lessons'
   | 'table.actions.edit'
   | 'table.actions.delete'
   | 'table.actions.archive'
@@ -1693,7 +1767,41 @@ export type CommonKeys =
   | 'alert.deleteFile.title'
   | 'alert.deleteFile.description'
   | 'alert.deleteFiles.title'
-  | 'alert.deleteFiles.description';
+  | 'alert.deleteFiles.description'
+  | 'filters.lessonDate'
+  | 'filters.statusFilter'
+  | 'filters.selectStatus'
+  | 'filters.studentFilter'
+  | 'filters.selectStudent'
+  | 'lessons.createLesson'
+  | 'lessons.editLesson'
+  | 'lessons.createTheoryLesson'
+  | 'lessons.editTheoryLesson'
+  | 'lessons.updatedAt'
+  | 'lessons.at'
+  | 'lessons.cancelledNotice'
+  | 'lessons.rescheduledNotice'
+  | 'lessons.until'
+  | 'lessons.date'
+  | 'lessons.selectDate'
+  | 'lessons.from'
+  | 'lessons.to'
+  | 'lessons.selectTime'
+  | 'lessons.instructor'
+  | 'lessons.selectInstructor'
+  | 'lessons.participants'
+  | 'lessons.selectParticipants'
+  | 'lessons.participantsOptional'
+  | 'lessons.participantsNotice'
+  | 'lessons.noSuitableStudent'
+  | 'lessons.chapter'
+  | 'lessons.selectChapter'
+  | 'lessons.additionalInfo'
+  | 'lessons.lessonUpdatedSuccess'
+  | 'lessons.lessonCreatedSuccess'
+  | 'lessons.lessonUpdateError'
+  | 'lessons.lessonCreateError'
+  | 'lessons.databaseConflict';
 
 // Dashboard translation keys
 export type DashboardKeys =
@@ -1964,6 +2072,11 @@ export type FormsKeys =
   | 'placeholders.selectDate'
   | 'placeholders.selectTime'
   | 'placeholders.selectClass'
+  | 'placeholders.selectInstructors'
+  | 'placeholders.selectColor'
+  | 'placeholders.searchColor'
+  | 'placeholders.selectFuelType'
+  | 'placeholders.searchFuelType'
   | 'placeholders.selectInstructorFirst'
   | 'placeholders.selectPaymentMethod'
   | 'placeholders.enterAmount'
@@ -1981,6 +2094,7 @@ export type FormsKeys =
   | 'labels.practicalLessons'
   | 'labels.minutes'
   | 'labels.instructor'
+  | 'labels.instructors'
   | 'labels.drive'
   | 'labels.vehicle'
   | 'labels.time'
@@ -2014,6 +2128,15 @@ export type FormsKeys =
   | 'labels.purchaseDate'
   | 'labels.purchasePrice'
   | 'labels.maintenanceNotes'
+  | 'vehicleTypes.sedan'
+  | 'vehicleTypes.suv'
+  | 'vehicleTypes.coupe'
+  | 'vehicleTypes.convertible'
+  | 'vehicleTypes.hatchback'
+  | 'vehicleTypes.wagon'
+  | 'vehicleTypes.van'
+  | 'vehicleTypes.truck'
+  | 'vehicleTypes.motorcycle'
   | 'errors.invalidTimeInterval'
   | 'messages.noVehiclesAvailable'
   | 'plurals.item_one'
@@ -2369,6 +2492,7 @@ export type TablesKeys =
   | 'priceListItems.taxRate'
   | 'priceListItems.deleteItemConfirmation';
 
+
 // Main unified type for all keys (used where namespace is not specific)
 export type TranslationKeys =
   | AuthKeys
@@ -2390,18 +2514,13 @@ export interface TypeSafeTranslationFn<T extends string> {
 
 // Specialized interfaces for each namespace
 export interface AuthTranslationFn extends TypeSafeTranslationFn<AuthKeys> {}
-export interface CommonTranslationFn
-  extends TypeSafeTranslationFn<CommonKeys> {}
-export interface DashboardTranslationFn
-  extends TypeSafeTranslationFn<DashboardKeys> {}
-export interface ErrorsTranslationFn
-  extends TypeSafeTranslationFn<ErrorsKeys> {}
+export interface CommonTranslationFn extends TypeSafeTranslationFn<CommonKeys> {}
+export interface DashboardTranslationFn extends TypeSafeTranslationFn<DashboardKeys> {}
+export interface ErrorsTranslationFn extends TypeSafeTranslationFn<ErrorsKeys> {}
 export interface FormsTranslationFn extends TypeSafeTranslationFn<FormsKeys> {}
-export interface NavigationTranslationFn
-  extends TypeSafeTranslationFn<NavigationKeys> {}
+export interface NavigationTranslationFn extends TypeSafeTranslationFn<NavigationKeys> {}
 export interface PagesTranslationFn extends TypeSafeTranslationFn<PagesKeys> {}
-export interface TablesTranslationFn
-  extends TypeSafeTranslationFn<TablesKeys> {}
+export interface TablesTranslationFn extends TypeSafeTranslationFn<TablesKeys> {}
 
 // Table-specific translation function (defaults to common namespace)
 export interface TableTranslationFn extends CommonTranslationFn {}

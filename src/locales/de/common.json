@@ -396,6 +396,7 @@
       "trainingInfo": "Ausbildungsinformationen",
       "vehicleInfo": "Fahrzeuginformationen",
       "courseInfo": "Kursinformationen",
+      "courseLessons": "Unterrichtsstunden",
       "paymentInfo": "Zahlungsinformationen",
       "additionalInfo": "Zusätzliche Informationen",
       "security": "Sicherheit",
@@ -830,7 +831,11 @@
       "unassignVehicle": "Fahrzeug entfernen",
       "deleteVehicle": "Fahrzeug löschen",
       "archiveVehicle": "Fahrzeug archivieren",
-      "restoreVehicle": "Fahrzeug wiederherstellen"
+      "restoreVehicle": "Fahrzeug wiederherstellen",
+      "deleteLesson": "Bist du dir absolut sicher?",
+      "archiveLesson": "Bist du dir absolut sicher?",
+      "restoreLesson": "Bist du dir absolut sicher?",
+      "cancelLesson": "Bist du dir sicher?"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -848,7 +853,11 @@
       "deletePaymentDescription": "Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
       "deleteVehicleDescription": "{name} wird gelöscht. Bist du dir absolut sicher, dass du dieses Fahrzeug löschen möchtest?",
       "archiveVehicleDescription": "{name} wird archiviert. Bist du dir absolut sicher, dass du dieses Fahrzeug archivieren möchtest?",
-      "restoreVehicleDescription": "{name} wird wiederhergestellt. Bist du dir sicher?"
+      "restoreVehicleDescription": "{name} wird wiederhergestellt. Bist du dir sicher?",
+      "deleteLessonDescription": "Dieser Eintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
+      "archiveLessonDescription": "Dieser Eintrag wird archiviert und die damit verbundenen Schüler werden benachrichtigt, wenn der Unterricht noch nicht stattgefunden hat. Möchtest du den Vorgang fortsetzen?",
+      "restoreLessonDescription": "Dieser Eintrag wird wiederhergestellt. Möchtest du den Vorgang fortsetzen?",
+      "cancelLessonDescription": "Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -1120,7 +1129,34 @@
       "deleteInstructor": "Diesen Fahrlehrer dauerhaft löschen",
       "deleteVehicle": "Dieses Fahrzeug dauerhaft löschen",
       "statusActions": "Status ändern",
-      "new": "Neu"
+      "designation": "Bezeichnung",
+      "branch": "Filiale",
+      "startDate": "Beginn",
+      "endDate": "Ende",
+      "maxParticipants": "Max. Teiln.",
+      "participantCount": "Anzahl TN",
+      "lesson": "Lektion",
+      "chapters": "Lektionen",
+      "start": "Beginn",
+      "end": "Ende",
+      "participants": "Teilnehmer",
+      "courseDetails": "Kursdetails",
+      "addLesson": "Unterricht hinzufügen",
+      "addLessonDescription": "Neue Unterrichtsstunde für diesen Kurs erstellen",
+      "editCourse": "Kurs bearbeiten",
+      "editCourseDescription": "Kursdetails bearbeiten",
+      "archiveCourse": "Diesen Kurs archivieren",
+      "restoreCourse": "Diesen Kurs wiederherstellen",
+      "deleteCourse": "Diesen Kurs dauerhaft löschen",
+      "cancelLesson": "Unterricht Absagen",
+      "cancelLessonDescription": "Unterricht findet nicht mehr statt",
+      "archiveLesson": "Diesen Eintrag archivieren",
+      "restoreLesson": "Diesen Eintrag wiederherstellen",
+      "deleteLesson": "Diesen Eintrag dauerhaft löschen",
+      "new": "Neu",
+      "classes": "Klassen",
+      "students": "Fahrschüler",
+      "lessons": "Unterrichten"
     },
     "actions": {
       "edit": "Bearbeiten",
@@ -1912,5 +1948,45 @@
       "title": "Dateien löschen",
       "description": "Diese {count} Datei(en) können nicht wiederhergestellt werden. Sind Sie sicher, dass Sie sie löschen möchten?"
     }
+  },
+
+  "filters": {
+    "lessonDate": "Unterrichtsdatum",
+    "statusFilter": "Status",
+    "selectStatus": "Status auswählen",
+    "studentFilter": "Fahrschüler",
+    "selectStudent": "Fahrschüler auswählen"
+  },
+
+  "lessons": {
+    "createLesson": "Unterricht anlegen",
+    "editLesson": "Theorieunterricht bearbeiten",
+    "createTheoryLesson": "Theorieunterricht erfassen",
+    "editTheoryLesson": "Theorieunterricht bearbeiten",
+    "updatedAt": "Aktualisiert am",
+    "at": "um",
+    "cancelledNotice": "Hinweis: Dieser Unterricht wurde abgesagt.",
+    "rescheduledNotice": "Hinweis: Dieser Unterrichtsplan wurde geändert. Der ursprüngliche Termin war der",
+    "until": "bis zum",
+    "date": "Datum",
+    "selectDate": "Datum auswählen",
+    "from": "Von",
+    "to": "Bis",
+    "selectTime": "Uhrzeit auswählen",
+    "instructor": "Fahrlehrer",
+    "selectInstructor": "Fahrlehrer auswählen",
+    "participants": "Teilnehmer",
+    "selectParticipants": "Teilnehmer auswählen",
+    "participantsOptional": "Teilnehmer (optional)",
+    "participantsNotice": "Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt.",
+    "noSuitableStudent": "Kein geeigneter Schüler gefunden.",
+    "chapter": "Lektion",
+    "selectChapter": "Lektion auswählen",
+    "additionalInfo": "Zusätzliche Info. (Optional)",
+    "lessonUpdatedSuccess": "Die Unterrichtsstunde wurde erfolgreich aktualisiert.",
+    "lessonCreatedSuccess": "Unterricht erfolgreich angelegt.",
+    "lessonUpdateError": "Fehler beim Aktualisieren der Unterrichtsstunde. Versuch es noch einmal.",
+    "lessonCreateError": "Fehler beim Erstellen der Unterrichtsstunde. Versuch es noch einmal.",
+    "databaseConflict": "Datenbankkonflikt."
   }
 }

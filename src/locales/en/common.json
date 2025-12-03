@@ -395,6 +395,7 @@
       "trainingInfo": "Training Information",
       "vehicleInfo": "Vehicle Information",
       "courseInfo": "Course Information",
+      "courseLessons": "Lessons",
       "paymentInfo": "Payment Information",
       "additionalInfo": "Additional Information",
       "security": "Security",
@@ -819,7 +820,11 @@
       "unassignVehicle": "Unassign Vehicle",
       "deleteVehicle": "Delete Vehicle",
       "archiveVehicle": "Archive Vehicle",
-      "restoreVehicle": "Restore Vehicle"
+      "restoreVehicle": "Restore Vehicle",
+      "deleteLesson": "Are you absolutely sure?",
+      "archiveLesson": "Are you absolutely sure?",
+      "restoreLesson": "Are you absolutely sure?",
+      "cancelLesson": "Are you sure?"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -837,7 +842,11 @@
       "deletePaymentDescription": "This payment entry will be permanently deleted and cannot be undone. Do you want to continue with the process?",
       "deleteVehicleDescription": "{name} will be deleted. Are you absolutely sure you want to delete this vehicle?",
       "archiveVehicleDescription": "{name} will be archived. Are you absolutely sure you want to archive this vehicle?",
-      "restoreVehicleDescription": "{name} will be restored. Are you sure?"
+      "restoreVehicleDescription": "{name} will be restored. Are you sure?",
+      "deleteLessonDescription": "This entry will be permanently deleted and cannot be undone. Do you want to continue with the process?",
+      "archiveLessonDescription": "This entry will be archived and the associated students will be notified if the lesson has not yet taken place. Do you want to continue with the process?",
+      "restoreLessonDescription": "This entry will be restored. Do you want to continue with the process?",
+      "cancelLessonDescription": "The lesson will be canceled and every student registered for the lesson will be notified. Do you want to continue with the process?"
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -1110,7 +1119,31 @@
       "deleteInstructor": "Permanently delete this instructor",
       "deleteVehicle": "Permanently delete this vehicle",
       "statusActions": "Change Status",
-      "new": "New"
+      "addLesson": "Add Lesson",
+      "addLessonDescription": "Create a new lesson for this course",
+      "editCourse": "Edit Course",
+      "editCourseDescription": "Edit course details",
+      "archiveCourse": "Archive this course",
+      "restoreCourse": "Restore this course",
+      "deleteCourse": "Permanently delete this course",
+      "cancelLesson": "Cancel Lesson",
+      "cancelLessonDescription": "Lesson will no longer take place",
+      "archiveLesson": "Archive this entry",
+      "restoreLesson": "Restore this entry",
+      "deleteLesson": "Permanently delete this entry",
+      "new": "New",
+      "classes": "Classes",
+      "students": "Students",
+      "lessons": "Lessons",
+      "designation": "Designation",
+      "start": "Start",
+      "end": "End",
+      "branch": "Branch",
+      "maxParticipants": "Max. Part.",
+      "participantCount": "Participants",
+      "courseDetails": "Course Details",
+      "lesson": "Lesson",
+      "participants": "Participants"
     },
     "actions": {
       "edit": "Edit",
@@ -1902,5 +1935,45 @@
       "title": "Delete Files",
       "description": "These {count} file(s) cannot be restored. Are you sure you want to delete them?"
     }
+  },
+
+  "filters": {
+    "lessonDate": "Lesson Date",
+    "statusFilter": "Status",
+    "selectStatus": "Select status",
+    "studentFilter": "Student",
+    "selectStudent": "Select student"
+  },
+
+  "lessons": {
+    "createLesson": "Create Lesson",
+    "editLesson": "Edit Theory Lesson",
+    "createTheoryLesson": "Create Theory Lesson",
+    "editTheoryLesson": "Edit Theory Lesson",
+    "updatedAt": "Updated on",
+    "at": "at",
+    "cancelledNotice": "Note: This lesson was cancelled.",
+    "rescheduledNotice": "Note: This lesson was rescheduled. The original appointment was on",
+    "until": "until",
+    "date": "Date",
+    "selectDate": "Select date",
+    "from": "From",
+    "to": "To",
+    "selectTime": "Select time",
+    "instructor": "Instructor",
+    "selectInstructor": "Select instructor",
+    "participants": "Participants",
+    "selectParticipants": "Select participants",
+    "participantsOptional": "Participants (optional)",
+    "participantsNotice": "Note: Selected participants will be notified.",
+    "noSuitableStudent": "No suitable student found.",
+    "chapter": "Lesson",
+    "selectChapter": "Select lesson",
+    "additionalInfo": "Additional Info (Optional)",
+    "lessonUpdatedSuccess": "The lesson was successfully updated.",
+    "lessonCreatedSuccess": "Lesson successfully created.",
+    "lessonUpdateError": "Error updating the lesson. Please try again.",
+    "lessonCreateError": "Error creating the lesson. Please try again.",
+    "databaseConflict": "Database conflict."
   }
 }

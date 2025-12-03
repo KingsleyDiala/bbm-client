@@ -177,14 +177,11 @@ export default function CourseTable() {
         course={course}
         lessons={lessons}
         closeModal={closeModal}
+        refetch={apiRequest.refetch}
       />,
       {
         scrollBehavior: 'inside',
-        header: <div></div>,
-        footer: <div></div>,
-        className: ' max-w-[1400px]',
-        isDismissible: false,
-        isKeyboardDismissDisabled: true,
+        className: ' max-w-[1400px] dark:bg-gray-0',
       }
     );
   };
@@ -242,6 +239,24 @@ export default function CourseTable() {
     [confirmationModal, onRestoreItem, t]
   );
 
+  const onAddLesson = React.useCallback(
+    (course: TTrainingCourse) => {
+      openModal(
+        <CourseLessonView
+          course={course}
+          lessons={course.lessons}
+          closeModal={closeModal}
+          refetch={apiRequest.refetch}
+        />,
+        {
+          scrollBehavior: 'inside',
+          className: ' max-w-[1400px] dark:bg-gray-0',
+        }
+      );
+    },
+    [openModal, closeModal, apiRequest.refetch]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -256,6 +271,8 @@ export default function CourseTable() {
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
         onCourseInfo,
+        onAddLesson,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

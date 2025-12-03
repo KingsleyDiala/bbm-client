@@ -13,10 +13,9 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { RangeValue } from '@heroui/react';
-import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
-import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -104,9 +103,7 @@ export default function FilterElement({
   handleReset,
   ...props
 }: FilterElementProps) {
-  const courseStore = useTrainingCourseStore();
-
-  const course = courseStore.getCourse(props.course.id) as TTrainingCourse;
+  const { t } = useCommonTranslation();
 
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
@@ -133,7 +130,6 @@ export default function FilterElement({
     if (props.limitFilters) {
       return (
         <>
-          <CreateUpdateLessonDrawer course={course} />
           {isFiltered ? (
             <Button
               size="sm"
@@ -141,8 +137,8 @@ export default function FilterElement({
               className="h-8 bg-gray-200/70"
               variant="flat"
             >
-              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Filter
-              zurücksetzen
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+              {t('button.reset')}
             </Button>
           ) : null}
         </>
@@ -158,7 +154,7 @@ export default function FilterElement({
           value={defaultDate as any}
           visibleMonths={2}
           className="w-full"
-          label="Unterrichtsdatum"
+          label={t('filters.lessonDate')}
         />
         <Select
           name="status-filter"
@@ -171,11 +167,11 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Statusfilter"
+          label={t('filters.statusFilter')}
           onChange={(value) => {
             updateFilter('status', value as any[], 'string');
           }}
-          placeholder="Status auswählen"
+          placeholder={t('filters.selectStatus')}
         />
         <Select
           name="student-filter"
@@ -189,11 +185,11 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Schülerfilter"
+          label={t('filters.studentFilter')}
           onChange={(value) => {
             updateFilter('students', value as any[], 'string');
           }}
-          placeholder="Schüler auswählen"
+          placeholder={t('filters.selectStudent')}
         />
         {isFiltered ? (
           <Button
@@ -202,7 +198,8 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('button.reset')}
           </Button>
         ) : null}
       </>

@@ -122,6 +122,7 @@ export default function TableFilter({
             type="search"
             placeholder={t('forms.placeholders.searchGeneral')}
             value={searchTerm}
+            color="primary"
             onClear={onSearchClear}
             onChange={onSearchChange}
             inputClassName="h-9"
