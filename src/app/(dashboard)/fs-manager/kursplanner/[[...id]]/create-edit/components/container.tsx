@@ -42,6 +42,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const tForm = useTranslations('forms');
+  const t = useTranslations('courses');
   const { openModal, closeModal } = useModal();
 
   // Instantiate functions
@@ -55,8 +56,8 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
       // Check if course exists and create or update accordingly
       if (!course) {
         const response = await trainingCourse.create(data);
-        store.addCourse(response.data);
-        toast.success('Kurs erfolgreich angelegt');
+        store.addCourse(response.data.data);
+        toast.success(t('createSuccess'));
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.kursplanner.index);
@@ -66,8 +67,8 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
           data as any
         );
         const response = await trainingCourse.update(course.id, updatedFields);
-        store.updateCourse(response.data);
-        toast.success('Kurs erfolgreich bearbeitet');
+        store.updateCourse(response.data.data);
+        toast.success(t('updateSuccess'));
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.kursplanner.index);
@@ -80,17 +81,17 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
               <AlertComponent
                 cancelButton={{
                   onClick: () => closeModal(),
-                  label: 'schließen',
+                  label: t('close'),
                   variant: 'solid',
                 }}
                 description={error.response?.data.message ?? ''}
-                title={error.response?.data.title ?? 'Datenbankkonflikt.'}
+                title={error.response?.data.title ?? t('conflictTitle')}
               />
             ),
           });
         }
       } else {
-        toast.error('Fehler beim Speichern von Änderungen');
+        toast.error(t('saveError'));
       }
     } finally {
       setIsLoading(false);
@@ -124,7 +125,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
         return (
           <>
             <ModalHeader
-              heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'}
+              heading={!course ? t('createCourse') : t('editCourse')}
             />
             <Body
               register={register}

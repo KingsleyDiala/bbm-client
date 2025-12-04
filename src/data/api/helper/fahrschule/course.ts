@@ -5,37 +5,45 @@ import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TBranch } from './branch';
 import { TLesson } from './lesson';
 
+// API Response wrapper type
+export type ApiResponse<T> = {
+  success: boolean;
+  message: string;
+  data: T;
+  details?: any;
+};
+
 export const trainingCourse = {
-  getAll: async (params?: any): Promise<AxiosResponse<TTrainingCourse[]>> => {
+  getAll: async (params?: any): Promise<AxiosResponse<ApiResponse<TTrainingCourse[]>>> => {
     const response = await accountApi.get('/fahrschule/courses', params);
     return response;
   },
   getOne: async (
     id: string,
     params?: any
-  ): Promise<AxiosResponse<TTrainingCourse>> => {
+  ): Promise<AxiosResponse<ApiResponse<TTrainingCourse>>> => {
     const response = await accountApi.get(`/fahrschule/courses/${id}`, params);
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
+  create: async (data: any): Promise<AxiosResponse<ApiResponse<TTrainingCourse>>> => {
     const response = await accountApi.post(`/fahrschule/courses`, data);
     return response;
   },
   update: async (
     id: string,
     data: any
-  ): Promise<AxiosResponse<TTrainingCourse>> => {
+  ): Promise<AxiosResponse<ApiResponse<TTrainingCourse>>> => {
     const response = await accountApi.patch(`/fahrschule/courses/${id}`, data);
     return response;
   },
-  delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
+  delete: async (ids: string | string[]): Promise<AxiosResponse<ApiResponse<any>>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     const response = await accountApi.delete(`/fahrschule/courses`, payload);
     return response;
   },
   getLessonChapters: async (
     params?: any
-  ): Promise<AxiosResponse<TChapter[]>> => {
+  ): Promise<AxiosResponse<ApiResponse<TChapter[]>>> => {
     const response = await accountApi.get(
       `/fahrschule/courses/chapters`,
       params

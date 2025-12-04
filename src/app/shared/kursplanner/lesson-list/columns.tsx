@@ -164,7 +164,7 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('start'),
       dataIndex: 'start',
       key: 'start',
-      width: 150,
+      width: 180,
       render: (value: Date, row: TLesson) => (
         <div className={`${row.archived_at && 'opacity-40'}`}>
           <DateCell date={value} />
@@ -184,7 +184,7 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('end'),
       dataIndex: 'end',
       key: 'end',
-      width: 150,
+      width: 180,
       render: (value: Date, row: TLesson) => (
         <div className={`${row.archived_at && 'opacity-40'}`}>
           <DateCell date={value} />

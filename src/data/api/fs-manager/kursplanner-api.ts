@@ -1,4 +1,5 @@
 import {
+  ApiResponse,
   TChapter,
   trainingCourse,
   TTrainingCourse,
@@ -6,33 +7,39 @@ import {
 import { AxiosResponse } from 'axios';
 
 // functions fetches specific data from the server
-const getAll = (): Promise<AxiosResponse<TTrainingCourse[]>> => {
+const getAll = (): Promise<AxiosResponse<ApiResponse<TTrainingCourse[]>>> => {
   return trainingCourse.getAll();
 };
 
-const getOne = (id: string): Promise<AxiosResponse<TTrainingCourse>> => {
+const getOne = (
+  id: string
+): Promise<AxiosResponse<ApiResponse<TTrainingCourse>>> => {
   return trainingCourse.getOne(id);
 };
 
-const create = (data: any): Promise<AxiosResponse<TTrainingCourse>> => {
+const create = (
+  data: any
+): Promise<AxiosResponse<ApiResponse<TTrainingCourse>>> => {
   return trainingCourse.create(data);
 };
 
 const update = (
   id: string,
   data: any
-): Promise<AxiosResponse<TTrainingCourse>> => {
+): Promise<AxiosResponse<ApiResponse<TTrainingCourse>>> => {
   return trainingCourse.update(id, data);
 };
 
-const deleteCourse = (id: string | string[]): Promise<AxiosResponse<any>> => {
+const deleteCourse = (
+  id: string | string[]
+): Promise<AxiosResponse<ApiResponse<any>>> => {
   return trainingCourse.delete(id);
 };
 
 // functions fetches lesson chapter from the server
 const getLessonChapters = (
   params?: any
-): Promise<AxiosResponse<TChapter[]>> => {
+): Promise<AxiosResponse<ApiResponse<TChapter[]>>> => {
   return trainingCourse.getLessonChapters(params);
 };
 

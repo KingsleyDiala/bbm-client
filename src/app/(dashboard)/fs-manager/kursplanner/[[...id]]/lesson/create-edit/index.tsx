@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/datepicker';
 import QuillEditor from '@/components/ui/quill-editor';
 import MultiSelect from '@/components/ui/multi-select';
+import { Input } from '@/components/ui/input';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import studentApi from '@/data/api/fs-manager/students-api';
-import { TChapter, TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { useTranslations } from 'next-intl';
 import {
   AddUpdateTrainingLessonInput,
@@ -32,7 +33,7 @@ import {
 } from 'react-hook-form';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
-import { PiPlus } from 'react-icons/pi';
+import { PiPlus, PiMagnifyingGlass } from 'react-icons/pi';
 import { useQuery, useQueryClient } from 'react-query';
 import useInstructorStore from 'store/fs-manager/instructors';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
@@ -48,6 +49,7 @@ import {
 import { HiMiniInformationCircle } from 'react-icons/hi2';
 import { de } from 'date-fns/locale';
 import { isAxiosError } from 'axios';
+import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
 import AlertComponent from '@/components/alert';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
@@ -73,9 +75,18 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
   const instructorStore = useInstructorStore();
   const courseStore = useTrainingCourseStore();
   const studentsStore = useStudentStore();
-  const [chapters, setChapters] = React.useState<TChapter[]>([]);
+
+  const [instructorSearch, setInstructorSearch] = React.useState('');
+  const [chapterSearch, setChapterSearch] = React.useState('');
 
   const queryClient = useQueryClient();
+
+  // Always use the latest course data from the store to ensure chapter filtering works correctly
+  const currentCourse = React.useMemo(() => {
+    return (
+      courseStore.courses.find((c) => c.id === props.course.id) || props.course
+    );
+  }, [courseStore.courses, props.course.id, props.course]);
 
   const defaultValues = props.lesson
     ? {
@@ -127,9 +138,9 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
           date: undefined, // Exclude date field
         };
 
-    // Remove undefined fields
+    // Remove undefined and null fields
     const cleanPayload = Object.fromEntries(
-      Object.entries(payload).filter(([_, v]) => v !== undefined)
+      Object.entries(payload).filter(([_, v]) => v !== undefined && v !== null)
     );
     try {
       // Make API request
@@ -141,7 +152,10 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
 
       const course = await courseApi.getOne(props.course.id);
 
-      courseStore.updateCourse(course.data);
+      // Validate course data before updating store
+      if (course.data?.data && typeof course.data.data === 'object') {
+        courseStore.updateCourse(course.data.data);
+      }
 
       toast.success(
         isUpdate
@@ -153,8 +167,9 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
       onClose();
     } catch (error) {
       if (isAxiosError(error)) {
-        // Handle validation errors (e.g., unsigned documents)
-        if (error.response?.data?.message) {
+        const errorData = error.response?.data;
+        // Handle API response with success: false structure
+        if (errorData?.message) {
           openModal(
             <AlertComponent
               cancelButton={{
@@ -163,10 +178,10 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                 variant: 'solid',
                 color: 'primary',
               }}
-              description={error.response.data.message}
+              description={errorData.message}
               title={
-                error.response.data.details?.title ||
-                (error.status === 409
+                errorData.details?.title ||
+                (error.response?.status === 409
                   ? t('lessons.databaseConflict')
                   : t('dialogs.titles.error'))
               }
@@ -195,7 +210,11 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     onSuccess: (data) => {
       instructorStore.setInstructor(data.data);
     },
-    onError: () => toast.error(t('toast.errors.loadInstructors')),
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message || t('toast.errors.loadInstructors');
+      toast.error(message);
+    },
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!instructorStore.instructors.length,
@@ -206,26 +225,35 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
     onSuccess: (data) => {
       studentsStore.setStudents(data.data);
     },
-    onError: () =>
-      toast.error(t('toast.errors.fetchingError', { item: 'Schülerdaten' })),
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        t('toast.errors.fetchingError', { item: 'Schülerdaten' });
+      toast.error(message);
+    },
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!studentsStore.students.length,
   });
 
-  useQuery(QUERY_KEYS.CHAPTERS, {
+  const { data: chaptersData, isLoading: isLoadingChapters } = useQuery({
+    queryKey: [QUERY_KEYS.CHAPTERS, ...currentCourse.classes.map((x) => x.id)],
     queryFn: () =>
       courseApi.getLessonChapters({
-        class_id: props.course.classes.map((x) => x.id),
+        class_id: currentCourse.classes.map((x) => x.id),
       }),
-    onSuccess: (data) => setChapters(data.data),
+    enabled: !!currentCourse?.classes?.length,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 10 * 60 * 1000, // 10 minutes
     refetchOnMount: true,
-    refetchInterval: 60 * 1000,
-    enabled: !!props.course?.classes?.length,
   });
 
+  const chapters = React.useMemo(() => {
+    return chaptersData?.data?.data || [];
+  }, [chaptersData]);
+
   const instructorOptions = React.useMemo(() => {
-    return instructorStore.instructors.map((instructor) => ({
+    const allInstructors = instructorStore.instructors.map((instructor) => ({
       name: `${instructor.first_name} ${instructor.last_name}`,
       id: instructor.id,
       value: instructor.id,
@@ -233,18 +261,39 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
       avatar: instructor.image?.url as string,
       key: instructor.id,
     }));
-  }, [instructorStore.instructors]);
+
+    if (!instructorSearch) return allInstructors;
+
+    const searchLower = instructorSearch.toLowerCase();
+    return allInstructors.filter((instructor) =>
+      instructor.name.toLowerCase().includes(searchLower) ||
+      instructor.email?.toLowerCase().includes(searchLower)
+    );
+  }, [instructorStore.instructors, instructorSearch]);
 
   const chapterOptions = React.useMemo(() => {
+    // Get active lessons (exclude archived lessons)
+    const activeLessons =
+      currentCourse?.lessons?.filter(
+        (lesson) => lesson.status !== LessonStatus.ARCHIVIERT
+      ) || [];
+
+    // Get chapter IDs that are already used in other active lessons
     const unavailable_id = props.lesson
-      ? props.course?.lessons
-          ?.filter((lesson) => lesson.id !== props.lesson?.id)
-          ?.flatMap((lesson) => lesson.chapters.map((chapter) => chapter.id)) ||
-        []
-      : props.course?.lessons?.flatMap((lesson) =>
+      ? activeLessons
+          .filter((lesson) => lesson.id !== props.lesson?.id)
+          .flatMap((lesson) => lesson.chapters.map((chapter) => chapter.id))
+      : activeLessons.flatMap((lesson) =>
           lesson.chapters.map((chapter) => chapter.id)
-        ) || [];
-    return chapters
+        );
+
+    // Ensure chapters is an array before filtering
+    if (!Array.isArray(chapters)) {
+      return [];
+    }
+
+    // Filter out chapters that are already used in other active lessons
+    const availableChapters = chapters
       .filter((chapter) => !unavailable_id.includes(chapter.id))
       .map((chapter) => ({
         name: `${chapter.name}`,
@@ -254,11 +303,19 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
         key: chapter.id,
         value: chapter.id,
       }));
-  }, [chapters, props.lesson, props.course?.lessons]);
+
+    if (!chapterSearch) return availableChapters;
+
+    const searchLower = chapterSearch.toLowerCase();
+    return availableChapters.filter((chapter) =>
+      chapter.name.toLowerCase().includes(searchLower) ||
+      chapter.description?.toLowerCase().includes(searchLower)
+    );
+  }, [chapters, props.lesson, currentCourse?.lessons, chapterSearch]);
 
   const studentOptions = React.useMemo(() => {
-    return props.course?.students
-      ? props.course.students.map((student) => ({
+    return currentCourse?.students
+      ? currentCourse.students.map((student) => ({
           name: `${student.first_name} ${student.last_name}`,
           id: student.id,
           value: student.id,
@@ -267,7 +324,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
           key: student.id,
         }))
       : [];
-  }, [props.course?.students]);
+  }, [currentCourse?.students]);
 
   return (
     <>
@@ -276,11 +333,14 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
           {props.buttonIcon}
         </div>
       ) : (
-        <Button variant="solid" color={'primary'} onClick={onOpen}>
-          <div className="z-20000 gap-3text-gray-600 flex items-center justify-center">
-            <PiPlus size={20} />
-            {t('lessons.createLesson')}
-          </div>
+        <Button
+          variant="solid"
+          color={'primary'}
+          className="z-20000 flex items-center justify-center gap-3"
+          onClick={onOpen}
+        >
+          <PiPlus size={20} />
+          {t('lessons.createLesson')}
         </Button>
       )}
       <Drawer
@@ -408,13 +468,27 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                         render={({ field: { value, onChange, onBlur } }) => (
                           <DatePicker
                             selected={value}
-                            label={t('lessons.date')}
+                            label={`${t('lessons.date')} *`}
                             onChange={onChange}
                             selectsStart
                             onBlur={onBlur}
                             showMonthDropdown
                             showYearDropdown
-                            minDate={new Date()}
+                            openToDate={
+                              props.course.start_date
+                                ? new Date(props.course.start_date)
+                                : new Date()
+                            }
+                            minDate={
+                              props.course.start_date
+                                ? new Date(props.course.start_date)
+                                : new Date()
+                            }
+                            maxDate={
+                              props.course.end_date
+                                ? new Date(props.course.end_date)
+                                : undefined
+                            }
                             placeholderText={t('lessons.selectDate')}
                             dateFormat="d MMMM, yyyy"
                             error={
@@ -487,23 +561,33 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                       control={methods.control}
                       render={({ field: { value, onChange, onBlur } }) => {
                         return (
-                          <MultiSelect
-                            className="col-span-full"
-                            options={instructorOptions}
-                            value={value ? [value] : []}
-                            onChange={(selected) =>
-                              onChange(selected[0] || null)
-                            }
-                            onBlur={onBlur}
-                            multiple={false}
-                            clearable={true}
-                            searchable={true}
-                            label={`${t('lessons.instructor')} *`}
-                            placeholder={t('lessons.selectInstructor')}
-                            error={
-                              methods.formState.errors.instructor_id?.message
-                            }
-                          />
+                          <div className="col-span-full space-y-2">
+                            <Input
+                              type="text"
+                              placeholder={t('search')}
+                              value={instructorSearch}
+                              onChange={(e) => setInstructorSearch(e.target.value)}
+                              prefix={<PiMagnifyingGlass className="h-4 w-4" />}
+                              clearable
+                              onClear={() => setInstructorSearch('')}
+                            />
+                            <MultiSelect
+                              options={instructorOptions}
+                              value={value ? [value] : []}
+                              onChange={(selected) =>
+                                onChange(selected[0] || null)
+                              }
+                              onBlur={onBlur}
+                              multiple={false}
+                              clearable={true}
+                              searchable={false}
+                              label={`${t('lessons.instructor')} *`}
+                              placeholder={t('lessons.selectInstructor')}
+                              error={
+                                methods.formState.errors.instructor_id?.message
+                              }
+                            />
+                          </div>
                         );
                       }}
                     />
@@ -536,21 +620,36 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                       name="chapter_id"
                       control={methods.control}
                       render={({ field: { value, onChange, onBlur } }) => (
-                        <MultiSelect
-                          className="col-span-full"
-                          options={chapterOptions}
-                          value={Array.isArray(value) ? value : []}
-                          onChange={onChange}
-                          onBlur={onBlur}
-                          multiple={true}
-                          clearable={true}
-                          searchable={true}
-                          withCheckbox={true}
-                          withChips={true}
-                          label={`${t('lessons.chapter')} *`}
-                          placeholder={t('lessons.selectChapter')}
-                          error={methods.formState.errors.chapter_id?.message}
-                        />
+                        <div className="col-span-full space-y-2">
+                          <Input
+                            type="text"
+                            placeholder={t('search')}
+                            value={chapterSearch}
+                            onChange={(e) => setChapterSearch(e.target.value)}
+                            prefix={<PiMagnifyingGlass className="h-4 w-4" />}
+                            clearable
+                            onClear={() => setChapterSearch('')}
+                          />
+                          <MultiSelect
+                            options={chapterOptions}
+                            value={Array.isArray(value) ? value : []}
+                            onChange={onChange}
+                            onBlur={onBlur}
+                            multiple={true}
+                            clearable={true}
+                            searchable={false}
+                            withCheckbox={true}
+                            withChips={true}
+                            label={`${t('lessons.chapter')} *`}
+                            placeholder={
+                              isLoadingChapters
+                                ? t('loading')
+                                : t('lessons.selectChapter')
+                            }
+                            disabled={isLoadingChapters}
+                            error={methods.formState.errors.chapter_id?.message}
+                          />
+                        </div>
                       )}
                     />
 
@@ -582,7 +681,8 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
                 </Button>
                 <Button
                   disabled={
-                    !methods.formState.isValid || !methods.formState.isDirty
+                    !methods.formState.isValid ||
+                    (!!props.lesson && !methods.formState.isDirty)
                   }
                   className="w-full"
                   isLoading={

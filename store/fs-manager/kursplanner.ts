@@ -33,6 +33,11 @@ const useTrainingCourseStore = create<TrainingCourseStateType>((set) => ({
     })),
   getCourse: (id) => {
     const state: TrainingCourseStateType = useTrainingCourseStore.getState();
+    // Ensure courses is an array before calling find
+    if (!Array.isArray(state.courses)) {
+      console.error('Courses is not an array:', state.courses);
+      return null;
+    }
     return state.courses.find((s) => s.id === id);
   },
 }));

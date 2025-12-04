@@ -9,13 +9,12 @@ import {
   useEffect,
 } from 'react';
 import { Listbox, Transition } from '@headlessui/react';
-import { PiMagnifyingGlass, PiX } from 'react-icons/pi';
+import { PiMagnifyingGlass, PiX, PiInfo } from 'react-icons/pi';
 import { HiOutlineSelector } from 'react-icons/hi';
 import { Chip } from '@heroui/react';
 import { Avatar } from '@heroui/react';
 import { Empty, SearchNotFoundIcon } from '@/components/ui/empty';
 import { FieldError } from '@/components/ui/field-error';
-import { FieldHelperText } from 'rizzui';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
 import {
@@ -198,8 +197,6 @@ export type MultiSelectProps = {
   dropdownClassName?: string;
   /** Error message class name */
   errorClassName?: string;
-  /** Helper text class name */
-  helperClassName?: string;
   /** Dropdown placement */
   placement?: Placement;
   /** Use input width for options container */
@@ -241,7 +238,6 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       selectClassName,
       dropdownClassName,
       errorClassName,
-      helperClassName,
       placement = 'bottom-start',
       useContainerWidth = true,
       searchPlaceholder,
@@ -415,12 +411,21 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
         {label && (
           <label
             className={cn(
-              'block font-medium text-gray-700',
+              'flex items-center gap-1.5 font-medium text-gray-700',
               labelClasses.size[size],
               labelClassName
             )}
           >
-            {label}
+            <span>{label}</span>
+            {helperText && (
+              <span className="group relative inline-flex">
+                <PiInfo className="h-4 w-4 text-primary" />
+                <span className="invisible absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-xs -translate-x-1/2 rounded-md border-1 border-gray-200 bg-gray-0 px-3 py-2 text-xs opacity-0 shadow-lg transition-opacity duration-200 group-hover:visible group-hover:opacity-100">
+                  {helperText}
+                  <span className="absolute left-1/2 top-full -mt-1 -translate-x-1/2 border-4 border-transparent border-t-gray-100"></span>
+                </span>
+              </span>
+            )}
           </label>
         )}
 
@@ -747,11 +752,6 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
           </Listbox>
         </div>
 
-        {!error && helperText && (
-          <FieldHelperText size={size} className={helperClassName}>
-            {helperText}
-          </FieldHelperText>
-        )}
         {error && (
           <FieldError size={size} error={error} className={errorClassName} />
         )}

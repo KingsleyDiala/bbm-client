@@ -143,7 +143,7 @@ export default function LessonTable(props: LessonTableProps) {
         // Remove from table
         handleDelete(props.lesson_id);
 
-        store.updateCourse(course.data);
+        store.updateCourse(course.data.data);
         // close prompt
         closeModal();
         toast.success(t('toast.success.deleted'));
@@ -198,7 +198,7 @@ export default function LessonTable(props: LessonTableProps) {
       const course = await courseApi.getOne(props.course_id);
 
       // Update record in the store
-      store.updateCourse(course.data);
+      store.updateCourse(course.data.data);
 
       // Close dialog modal
       closeModal();
@@ -249,7 +249,7 @@ export default function LessonTable(props: LessonTableProps) {
         const course = await courseApi.getOne(props.course_id);
 
         // Update record in the store
-        store.updateCourse(course.data);
+        store.updateCourse(course.data.data);
 
         // Close dialog modal
         closeModal();
@@ -301,7 +301,7 @@ export default function LessonTable(props: LessonTableProps) {
         });
 
         // Update record in the store
-        store.updateCourse(response.data);
+        store.updateCourse(response.data.data);
 
         // Close dialog modal
         closeModal();

@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button';
 import { PiX } from 'react-icons/pi';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
+import ImportLessonsDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/import-from-course';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
+import { DateFormatUtils, SupportedLocale } from '@/utils/translation-helpers';
+import { useLocale } from 'next-intl';
 
 interface CourseLessonViewProps {
   closeModal: VoidFunction;
@@ -18,6 +21,7 @@ interface CourseLessonViewProps {
 const CourseLessonView: React.FC<CourseLessonViewProps> = (props) => {
   const store = useTrainingCourseStore();
   const { t } = useCommonTranslation();
+  const locale = useLocale() as SupportedLocale;
   const lessons = React.useMemo(() => {
     const course = store.getCourse(props.course.id) as TTrainingCourse;
     return course.lessons;
@@ -33,6 +37,21 @@ const CourseLessonView: React.FC<CourseLessonViewProps> = (props) => {
           <p className="text-sm text-gray-500">
             {t('forms.sections.courseLessons')} ({lessons.length})
           </p>
+          {props.course.start_date && props.course.end_date && (
+            <p className="text-sm text-gray-500">
+              {DateFormatUtils.formatDate(
+                props.course.start_date,
+                'd MMM yyyy',
+                locale
+              )}{' '}
+              -{' '}
+              {DateFormatUtils.formatDate(
+                props.course.end_date,
+                'd MMM yyyy',
+                locale
+              )}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-4">
           {props.refetch && (
@@ -43,6 +62,7 @@ const CourseLessonView: React.FC<CourseLessonViewProps> = (props) => {
               size="xl"
             />
           )}
+          <ImportLessonsDrawer targetCourse={props.course} />
           <CreateUpdateLessonDrawer course={props.course} />
           <Button
             variant="text"

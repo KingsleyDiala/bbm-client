@@ -95,7 +95,7 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
         <LessonTable
           isLoading={CourseQuery.isLoading}
           course={selectedCourse}
-          lessons={CourseQuery.data?.data.lessons ?? []}
+          lessons={CourseQuery.data?.data.data.lessons ?? []}
           hideFilterOptions
           hideFilterElement
         />

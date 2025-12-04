@@ -13,7 +13,7 @@ import { MdOutlineClass, MdSettingsBackupRestore } from 'react-icons/md';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
-import { PiPlus, PiInfo } from 'react-icons/pi';
+import { PiPlus, PiInfo, PiEye } from 'react-icons/pi';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import TrashIcon from '@/components/icons/trash';
 import dynamic from 'next/dynamic';
@@ -78,6 +78,7 @@ type Columns = {
   onCourseInfo: (lessons: TLesson[], course: TTrainingCourse) => void;
   onUpdate: (course: TTrainingCourse) => void;
   onAddLesson: (course: TTrainingCourse) => void;
+  onViewDetails: (course: TTrainingCourse) => void;
   t: CommonTranslationFn;
 };
 
@@ -172,6 +173,17 @@ export const getColumns = ({
       render: (value: Date, row: TTrainingCourse) => (
         <div className={`${row.archived_at && 'opacity-40'}`}>
           <DateCell hideTime date={value} />
+        </div>
+      ),
+    },
+    {
+      title: <HeaderCell title={t('table.columns.lessons')} />,
+      dataIndex: 'lessons',
+      key: 'lessons',
+      width: 120,
+      render: (_: any, row: TTrainingCourse) => (
+        <div className={cn(row.archived_at && 'opacity-40')}>
+          <Text className="font-medium">{row.lessons?.length || 0}</Text>
         </div>
       ),
     },
@@ -308,17 +320,6 @@ export const getColumns = ({
       },
     },
     {
-      title: <HeaderCell title={t('table.columns.lessons')} />,
-      dataIndex: 'lessons',
-      key: 'lessons',
-      width: 120,
-      render: (_: any, row: TTrainingCourse) => (
-        <div className={cn('text-center', row.archived_at && 'opacity-40')}>
-          <Text className="font-medium">{row.lessons?.length || 0}</Text>
-        </div>
-      ),
-    },
-    {
       title: <HeaderCell title={t('status')} />,
       dataIndex: 'status',
       key: 'status',
@@ -371,6 +372,15 @@ export const getColumns = ({
               {
                 title: t('table.columns.actions'),
                 dropdownItems: [
+                  {
+                    title: t('table.columns.viewDetails'),
+                    description: t('table.columns.viewDetailsDescription'),
+                    startContent: (
+                      <PiEye className={cn(iconClasses, 'h-6 w-6')} />
+                    ),
+                    onClick: () => props.onViewDetails(row),
+                    color: 'primary' as const,
+                  },
                   ...(row.status !== 'Archiviert'
                     ? [
                         {

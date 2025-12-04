@@ -1,44 +1,38 @@
 import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TInstructor, TStudent } from 'store/fs-manager/types';
-import { TChapter, TTrainingCourse } from './course';
-
+import { ApiResponse, TChapter, TTrainingCourse } from './course';
 
 export const lesson = {
-  getAll: async (params?: any): Promise<AxiosResponse<TLesson[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/lessons`,
-      params
-    );
+  getAll: async (
+    params?: any
+  ): Promise<AxiosResponse<ApiResponse<TLesson[]>>> => {
+    const response = await accountApi.get(`/fahrschule/lessons`, params);
     return response;
   },
-  getOne: async (id: string, params?: any): Promise<AxiosResponse<TLesson>> => {
-    const response = await accountApi.get(
-      `/fahrschule/lessons/${id}`,
-      params
-    );
+  getOne: async (
+    id: string,
+    params?: any
+  ): Promise<AxiosResponse<ApiResponse<TLesson>>> => {
+    const response = await accountApi.get(`/fahrschule/lessons/${id}`, params);
     return response;
   },
-  create: async (data: any): Promise<AxiosResponse<TLesson>> => {
-    const response = await accountApi.post(
-      `/fahrschule/lessons`,
-      data
-    );
+  create: async (data: any): Promise<AxiosResponse<ApiResponse<TLesson>>> => {
+    const response = await accountApi.post(`/fahrschule/lessons`, data);
     return response;
   },
-  update: async (id: string, data: any): Promise<AxiosResponse<TLesson>> => {
-    const response = await accountApi.patch(
-      `/fahrschule/lessons/${id}`,
-      data
-    );
+  update: async (
+    id: string,
+    data: any
+  ): Promise<AxiosResponse<ApiResponse<TLesson>>> => {
+    const response = await accountApi.patch(`/fahrschule/lessons/${id}`, data);
     return response;
   },
-  delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
+  delete: async (
+    ids: string | string[]
+  ): Promise<AxiosResponse<ApiResponse<any>>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await accountApi.delete(
-      `/fahrschule/lessons`,
-      payload
-    );
+    const response = await accountApi.delete(`/fahrschule/lessons`, payload);
     return response;
   },
 };

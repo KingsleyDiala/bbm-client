@@ -21,6 +21,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { CourseDetailsModal } from '@/app/shared/kursplanner/course-details-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -46,11 +47,22 @@ export default function CourseTable() {
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
-    onSuccess: (data) => {
-      store.setCourses(data.data);
+    onSuccess: (response: any) => {
+      // Handle nested API response structure: response.data.data contains the actual array
+      const courses = response?.data?.data;
+
+      if (Array.isArray(courses)) {
+        store.setCourses(courses as TTrainingCourse[]);
+      } else {
+        store.setCourses([]);
+      }
     },
-    onError: () => {
-      toast.error('Fehler beim Laden von Daten! Versuch es noch einmal.');
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        'Fehler beim Laden von Daten! Versuch es noch einmal.';
+      toast.error(message);
+      store.setCourses([]);
     },
   });
 
@@ -151,7 +163,7 @@ export default function CourseTable() {
         archived_at: toISODateFormat(new Date().toISOString()),
         status: 'Archiviert',
       });
-      store.updateCourse(response.data);
+      store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich archiviert');
     } catch (error) {
       toast.error(t('dialogs.errors.archiveError'));
@@ -164,7 +176,7 @@ export default function CourseTable() {
         archived_at: null,
         status: 'Demnächst',
       });
-      store.updateCourse(response.data);
+      store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich wiederhergestellt');
     } catch (error) {
       toast.error(t('dialogs.errors.restoreError'));
@@ -196,6 +208,18 @@ export default function CourseTable() {
       );
     },
     [store.courses]
+  );
+
+  const onViewDetails = React.useCallback(
+    (course: TTrainingCourse) => {
+      openModal(
+        <CourseDetailsModal course={course} closeModal={closeModal} />,
+        {
+          size: '5xl',
+        }
+      );
+    },
+    [openModal, closeModal]
   );
 
   const handleConfirmArchive = useCallback(
@@ -272,6 +296,7 @@ export default function CourseTable() {
         onRestoreItem: handleConfirmRestore,
         onCourseInfo,
         onAddLesson,
+        onViewDetails,
         t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
