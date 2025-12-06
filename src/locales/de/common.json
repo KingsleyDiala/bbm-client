@@ -814,7 +814,8 @@
       "back": "Zurück",
       "next": "Weiter",
       "book": "Buchen",
-      "continue": "Fortsetzen"
+      "continue": "Fortsetzen",
+      "ok": "OK"
     },
     "titles": {
       "delete": "Element löschen",
@@ -2005,7 +2006,16 @@
     "lessonCreatedSuccess": "Unterricht erfolgreich angelegt.",
     "lessonUpdateError": "Fehler beim Aktualisieren der Unterrichtsstunde. Versuch es noch einmal.",
     "lessonCreateError": "Fehler beim Erstellen der Unterrichtsstunde. Versuch es noch einmal.",
-    "databaseConflict": "Datenbankkonflikt."
+    "databaseConflict": "Datenbankkonflikt.",
+    "useTemplate": "Vorlage verwenden (Optional)",
+    "selectTemplate": "Unterrichtsvorlage auswählen",
+    "templateApplied": "Vorlage erfolgreich angewendet",
+    "templateWarningTitle": "Vorlage mit Einschränkungen angewendet",
+    "templateMinorWarning": "Vorlage teilweise angewendet",
+    "templateMajorWarning": "Die meisten Lektionen bereits behandelt",
+    "allChaptersUnavailable": "Keine der Lektionen aus dieser Vorlage ist in diesem Kurs verfügbar.",
+    "templatePartiallyApplied": "Dauer, Fahrlehrer und Beschreibung wurden übernommen. Sie können verfügbare Lektionen manuell auswählen.",
+    "chaptersAlreadyCovered": "bereits in anderen Unterrichtsstunden behandelt"
   },
 
   "courses": {
@@ -2023,6 +2033,53 @@
     "bookableOnline": "Online buchbar",
     "overbooking": "Überbuchung",
     "maxParticipants": "Max"
+  },
+
+  "lessonTemplates": {
+    "title": "Unterrichtsvorlagen",
+    "description": "Vorlagen für häufig verwendete Unterrichtskonfigurationen verwalten",
+    "allTemplates": "Alle Vorlagen",
+    "tableDescription": "Übersicht über alle Unterrichtsvorlagen. Hier kannst du Vorlagen bearbeiten, aktualisieren und löschen.",
+    "createNew": "Neue Vorlage erstellen",
+    "createTemplate": "Neue Vorlage erstellen",
+    "editTemplate": "Vorlage bearbeiten",
+    "deleteTemplate": "Vorlage löschen",
+    "deleteConfirmation": "Bist du sicher, dass du diese Vorlage löschen möchtest?",
+    "name": "Name",
+    "description_field": "Beschreibung",
+    "duration": "Dauer",
+    "chapters": "Kapitel",
+    "instructor": "Fahrlehrer",
+    "branch": "Filiale",
+    "branches": "Filialen",
+    "createdAt": "Erstellt am",
+    "notAssigned": "Nicht zugewiesen",
+    "all": "Alle",
+    "minutes": "Min",
+    "success": {
+      "created": "Unterrichtsvorlage erfolgreich erstellt",
+      "updated": "Unterrichtsvorlage erfolgreich aktualisiert",
+      "deleted": "Vorlage erfolgreich gelöscht"
+    },
+    "errors": {
+      "loadFailed": "Fehler beim Laden der Unterrichtsvorlagen",
+      "loadInstructors": "Fehler beim Laden der Fahrlehrer",
+      "loadBranches": "Fehler beim Laden der Filialen",
+      "createFailed": "Fehler beim Erstellen der Unterrichtsvorlage",
+      "updateFailed": "Fehler beim Aktualisieren der Unterrichtsvorlage",
+      "deleteFailed": "Fehler beim Löschen der Vorlage",
+      "noChangesDetected": "Keine Änderungen erkannt",
+      "conflictError": "Konfliktfehler"
+    },
+    "placeholders": {
+      "enterName": "Vorlagennamen eingeben",
+      "enterDescription": "Vorlagenbeschreibung eingeben (optional)",
+      "enterDuration": "Dauer eingeben",
+      "selectChapters": "Kapitel auswählen",
+      "selectInstructor": "Fahrlehrer auswählen",
+      "selectBranch": "Filiale auswählen",
+      "selectBranches": "Filialen auswählen"
+    }
   },
 
   "days": "Tage",

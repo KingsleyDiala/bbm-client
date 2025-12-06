@@ -32,7 +32,9 @@ export const lesson = {
     ids: string | string[]
   ): Promise<AxiosResponse<ApiResponse<any>>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await accountApi.delete(`/fahrschule/lessons`, payload);
+    const response = await accountApi.delete(`/fahrschule/lessons`, {
+      data: payload,
+    });
     return response;
   },
 };

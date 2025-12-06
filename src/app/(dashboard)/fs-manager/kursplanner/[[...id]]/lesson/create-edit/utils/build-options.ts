@@ -60,6 +60,7 @@ export const buildChapterOptions = (
     .map((chapter: any) => ({
       name: `${chapter.name}`,
       id: chapter.id,
+      class_id: chapter.class_id,
       description: `${chapter.description}  -  ${chapter.classes}`,
       avatar: '',
       key: chapter.id,

@@ -13,7 +13,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
-import { useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { parseISO } from 'date-fns';
 import { isAxiosError } from 'axios';
@@ -28,6 +28,8 @@ import {
 } from './utils/build-options';
 import { handleLessonSubmit } from './utils/submit-handler';
 import { LessonFormModalContent } from './lesson-form-modal-content';
+import { QUERY_KEYS } from '@/config/query-config';
+import lessonTemplateApi from '@/data/api/fs-manager/stammdaten/lesson-template-api';
 
 interface OpenLessonModalOptions {
   course: TTrainingCourse;
@@ -67,6 +69,17 @@ export const useOpenLessonModal = () => {
         // Fetch lesson-related data
         const { chapters, isLoadingChapters, instructors, students } =
           useLessonData(currentCourse);
+
+        // Fetch lesson templates
+        const { data: templatesData, isLoading: isLoadingTemplates } = useQuery(
+          QUERY_KEYS.LESSON_TEMPLATES,
+          lessonTemplateApi.getAll,
+          {
+            staleTime: 5 * 60 * 1000, // 5 minutes
+          }
+        );
+
+        const templates = templatesData?.data?.data || [];
 
         const methods = useForm<AddUpdateTrainingLessonInput>({
           resolver: zodResolver(createAddUpdateTrainingLessonSchema(tForm)),
@@ -151,7 +164,7 @@ export const useOpenLessonModal = () => {
 
         const chapterOptions = React.useMemo(
           () => buildChapterOptions(chapters, currentCourse, lesson),
-          [chapters]
+          [chapters, currentCourse, lesson]
         );
 
         const studentOptions = React.useMemo(
@@ -168,6 +181,8 @@ export const useOpenLessonModal = () => {
             studentOptions={studentOptions}
             chapterOptions={chapterOptions}
             isLoadingChapters={isLoadingChapters}
+            templates={templates}
+            isLoadingTemplates={isLoadingTemplates}
             onSubmit={() => methods.handleSubmit(onSubmit)()}
             onCancel={() => {
               closeModal();

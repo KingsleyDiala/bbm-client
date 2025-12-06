@@ -11,7 +11,7 @@ import {
 import { Listbox, Transition } from '@headlessui/react';
 import { PiMagnifyingGlass, PiX, PiInfo } from 'react-icons/pi';
 import { HiOutlineSelector } from 'react-icons/hi';
-import { Chip } from '@heroui/react';
+import { Chip, Spinner } from '@heroui/react';
 import { Avatar } from '@heroui/react';
 import { Empty, SearchNotFoundIcon } from '@/components/ui/empty';
 import { FieldError } from '@/components/ui/field-error';
@@ -157,6 +157,8 @@ export type MultiSelectProps = {
   onChange: (value: (string | number)[]) => void;
   /** Whether the select is disabled */
   disabled?: boolean;
+  /** Show loading spinner */
+  isLoading?: boolean;
   /** Enable multiple selection mode (default: false) */
   multiple?: boolean;
   /** Set field label */
@@ -218,6 +220,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       value = [],
       onChange,
       disabled = false,
+      isLoading = false,
       multiple = false,
       label,
       placeholder,
@@ -303,16 +306,20 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
 
     // Filter options based on search term
     const filteredOptions = useMemo(() => {
-      if (!searchable || !searchTerm) return options;
-      const term = searchTerm.toLowerCase();
-      return options.filter((option) => {
-        const searchableText = (
-          option.name ||
-          option.label?.toString() ||
-          ''
-        ).toLowerCase();
-        return searchableText.includes(term);
-      });
+      let opts = options;
+      if (searchable && searchTerm) {
+        const term = searchTerm.toLowerCase();
+        opts = options.filter((option) => {
+          const searchableText = (
+            option.name ||
+            option.label?.toString() ||
+            ''
+          ).toLowerCase();
+          return searchableText.includes(term);
+        });
+      }
+      // Sort by name alphabetically
+      return opts.sort((a, b) => a.name.localeCompare(b.name));
     }, [options, searchable, searchTerm]);
 
     // Get selected options
@@ -491,26 +498,32 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                       )}
 
                       <span className="flex items-center gap-1">
-                        {clearable && !emptyValue && !disabled && (
-                          <span
-                            role="button"
-                            onClick={handleClear}
-                            className={cn(
-                              clearIconClasses.base,
-                              clearIconClasses.size[size],
-                              'mr-1'
+                        {isLoading ? (
+                          <Spinner size="sm" color="primary" />
+                        ) : (
+                          <>
+                            {clearable && !emptyValue && !disabled && (
+                              <span
+                                role="button"
+                                onClick={handleClear}
+                                className={cn(
+                                  clearIconClasses.base,
+                                  clearIconClasses.size[size],
+                                  'mr-1'
+                                )}
+                              >
+                                <PiX className="h-3 w-3" />
+                              </span>
                             )}
-                          >
-                            <PiX className="h-3 w-3" />
-                          </span>
+                            <HiOutlineSelector
+                              className={cn(
+                                'h-5 w-5 text-gray-600 transition-transform duration-200 dark:text-gray-600',
+                                open && 'rotate-180'
+                              )}
+                              aria-hidden="true"
+                            />
+                          </>
                         )}
-                        <HiOutlineSelector
-                          className={cn(
-                            'h-5 w-5 text-gray-600 transition-transform duration-200 dark:text-gray-600',
-                            open && 'rotate-180'
-                          )}
-                          aria-hidden="true"
-                        />
                       </span>
                     </Listbox.Button>
 
@@ -539,12 +552,12 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                           aria-hidden={false}
                         >
                           {searchable && (
-                            <div className="sticky top-0 z-10 border-b border-gray-100 bg-white px-2 pb-2 dark:border-gray-200 dark:bg-gray-0">
+                            <div className="sticky top-0 z-20 border-b border-gray-100 bg-white px-2 pb-2 dark:border-gray-200 dark:bg-gray-0">
                               <div className="relative pt-2">
-                                <PiMagnifyingGlass className="absolute left-3 top-[40%] h-4 w-4 text-gray-400" />
+                                <PiMagnifyingGlass className="absolute left-3 top-[40%] z-10 h-4 w-4 text-gray-400" />
                                 <input
                                   type="text"
-                                  className="w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-300 dark:bg-gray-0 dark:text-gray-700"
+                                  className="relative z-10 w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-300 dark:bg-gray-0 dark:text-gray-700"
                                   placeholder={finalSearchPlaceholder}
                                   value={searchTerm}
                                   onChange={(e) =>

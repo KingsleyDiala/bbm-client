@@ -92,6 +92,9 @@ export const routes = {
         create: '/fs-manager/stammdaten/tuv/anlegen',
         update: (id: string) => `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
       },
+      lessonTemplates: {
+        index: '/fs-manager/stammdaten/lesson-templates',
+      },
     },
   },
   eCommerce: {

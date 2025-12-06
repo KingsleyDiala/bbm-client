@@ -4,13 +4,19 @@ import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/datepicker';
 import QuillEditor from '@/components/ui/quill-editor';
 import MultiSelect from '@/components/ui/multi-select';
+import { Alert } from '@/components/ui/alert';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
-import { format, parseISO } from 'date-fns';
+import { TLessonTemplate } from '@/data/api/helper/fahrschule/lesson-template';
+import { format, parseISO, addMinutes } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { HiMiniInformationCircle } from 'react-icons/hi2';
 import { Controller, FormProvider, UseFormReturn } from 'react-hook-form';
 import { AddUpdateTrainingLessonInput } from '@/utils/validators/create-update-lesson.schema';
+import React from 'react';
+import toast from 'react-hot-toast';
+import AlertComponent from '@/components/alert';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 interface LessonFormModalContentProps {
   course: TTrainingCourse;
@@ -20,6 +26,8 @@ interface LessonFormModalContentProps {
   studentOptions: any[];
   chapterOptions: any[];
   isLoadingChapters: boolean;
+  templates: TLessonTemplate[];
+  isLoadingTemplates: boolean;
   onSubmit: () => void;
   onCancel: () => void;
   t: (key: any) => string;
@@ -33,10 +41,148 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
   studentOptions,
   chapterOptions,
   isLoadingChapters,
+  templates,
+  isLoadingTemplates,
   onSubmit,
   onCancel,
   t,
 }) => {
+  const [selectedTemplateId, setSelectedTemplateId] = React.useState<
+    string | undefined
+  >();
+  const [templateWarning, setTemplateWarning] = React.useState<{
+    type: 'minor' | 'major';
+    skippedCount: number;
+    appliedCount: number;
+    templateName: string;
+  } | null>(null);
+  const { openModal, closeModal } = useStackedModal();
+
+  // Build template options
+  const templateOptions = React.useMemo(() => {
+    return templates.map((template) => ({
+      name: template.name,
+      value: template.id,
+      id: template.id,
+      description: `${template.duration_minutes} ${t(
+        'lessonTemplates.minutes'
+      )}${template.description ? ` - ${template.description}` : ''}`,
+    }));
+  }, [templates, t]);
+
+  // Handle template selection
+  const handleTemplateSelect = React.useCallback(
+    (templateId: string | undefined) => {
+      if (!templateId) {
+        setSelectedTemplateId(undefined);
+        setTemplateWarning(null);
+        return;
+      }
+
+      const template = templates.find((t) => t.id === templateId);
+      if (!template) return;
+
+      setSelectedTemplateId(templateId);
+
+      // Smart chapter matching: Match template chapters with course chapters by name and class_id
+      // This works even if the IDs are different across different courses/branches
+      const matchedChapterIds: string[] = [];
+      const templateChapters = template.chapters || [];
+
+      templateChapters.forEach((templateChapter) => {
+        // Find matching chapter in available options by name and class_id
+        const matchingOption = chapterOptions.find(
+          (opt) =>
+            opt.name === templateChapter.name &&
+            opt.class_id === templateChapter.class_id
+        );
+        if (matchingOption) {
+          matchedChapterIds.push(matchingOption.id);
+        }
+      });
+
+      const skippedCount = templateChapters.length - matchedChapterIds.length;
+      const appliedCount = matchedChapterIds.length;
+
+      // Get current start time or use current date/time
+      const currentStart = methods.getValues('start') || new Date();
+
+      // Calculate end time based on template duration
+      const endTime = addMinutes(currentStart, template.duration_minutes);
+
+      // Set form values
+      methods.setValue('end', endTime, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+
+      if (matchedChapterIds.length > 0) {
+        methods.setValue('chapter_id', matchedChapterIds, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+      }
+
+      if (template.instructor_id) {
+        methods.setValue('instructor_id', template.instructor_id, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+      }
+
+      if (template.description) {
+        methods.setValue('description', template.description, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+      }
+
+      // Determine notification strategy
+      if (templateChapters.length === 0) {
+        // Template has no chapters - just success
+        toast.success(t('lessons.templateApplied'));
+        setTemplateWarning(null);
+      } else if (skippedCount === 0) {
+        // All chapters available - simple success
+        toast.success(t('lessons.templateApplied'));
+        setTemplateWarning(null);
+      } else if (appliedCount === 0) {
+        // All chapters unavailable - show modal
+        setTemplateWarning(null);
+        openModal(
+          <AlertComponent
+            title={t('lessons.templateWarningTitle')}
+            description={
+              <div className="space-y-2">
+                <p>{t('lessons.allChaptersUnavailable')}</p>
+                <p className="text-sm text-gray-500">
+                  {t('lessons.templatePartiallyApplied')}
+                </p>
+              </div>
+            }
+            cancelButton={{
+              onClick: () => closeModal(),
+              label: t('dialogs.buttons.ok'),
+              variant: 'solid',
+              color: 'primary',
+            }}
+          />,
+          { size: 'lg' }
+        );
+      } else {
+        // Some chapters skipped - show inline warning
+        setTemplateWarning({
+          type: skippedCount > appliedCount ? 'major' : 'minor',
+          skippedCount,
+          appliedCount,
+          templateName: template.name,
+        });
+        toast.success(t('lessons.templateApplied'));
+      }
+    },
+    [templates, methods, t, chapterOptions, openModal, closeModal]
+  );
+
   return (
     <div className="flex max-h-[90vh] w-full flex-col">
       {/* Modal Header */}
@@ -66,6 +212,62 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
             autoSave="off"
             className="grid grid-cols-2 gap-6"
           >
+            {/* Template Selector - Only show when creating new lesson */}
+            {!lesson && (
+              <div className="col-span-full">
+                <MultiSelect
+                  label={t('lessons.useTemplate')}
+                  options={templateOptions}
+                  value={selectedTemplateId ? [selectedTemplateId] : []}
+                  onChange={(selected) =>
+                    handleTemplateSelect(selected[0] as string | undefined)
+                  }
+                  searchable
+                  clearable
+                  placeholder={t('lessons.selectTemplate')}
+                  isLoading={isLoadingTemplates}
+                  dropdownClassName="!z-[100]"
+                />
+
+                {/* Show warning if some chapters were skipped */}
+                {templateWarning && (
+                  <Alert
+                    color={
+                      templateWarning.type === 'major' ? 'warning' : 'info'
+                    }
+                    className="mt-3"
+                  >
+                    <div className="flex items-start gap-2">
+                      <HiMiniInformationCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                      <div className="flex-1">
+                        <p className="font-medium">
+                          {templateWarning.type === 'major'
+                            ? t('lessons.templateMajorWarning')
+                            : t('lessons.templateMinorWarning')}
+                        </p>
+                        <p className="mt-1 text-sm opacity-90">
+                          {`${templateWarning.appliedCount} ${t('of')} ${
+                            templateWarning.appliedCount +
+                            templateWarning.skippedCount
+                          } ${t('lessons.chapter')}${
+                            templateWarning.appliedCount +
+                              templateWarning.skippedCount >
+                            1
+                              ? 's'
+                              : ''
+                          } ${t('applied').toLowerCase()}.`}
+                          {templateWarning.skippedCount > 0 &&
+                            ` ${templateWarning.skippedCount} ${t(
+                              'lessons.chaptersAlreadyCovered'
+                            )}.`}
+                        </p>
+                      </div>
+                    </div>
+                  </Alert>
+                )}
+              </div>
+            )}
+
             {lesson?.status === 'ABGESAGT' ? (
               <div className="col-span-full flex items-center gap-3">
                 <HiMiniInformationCircle className="text-warning" size={30} />

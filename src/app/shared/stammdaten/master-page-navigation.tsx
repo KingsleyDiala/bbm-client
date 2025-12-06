@@ -39,6 +39,10 @@ export default function MasterPageNavigation() {
       label: t('pageHeaders.zahlungsarten'),
       value: routes.fsManager.stammdaten.paymentMethods.index,
     },
+    {
+      label: t('pageHeaders.lessonTemplates'),
+      value: routes.fsManager.stammdaten.lessonTemplates.index,
+    },
   ];
 
   return (
