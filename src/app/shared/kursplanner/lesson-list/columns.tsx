@@ -6,7 +6,6 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
-import PencilIcon from '@/components/icons/pencil';
 import DateCell from '@/components/ui/date-cell';
 import Select from '@/components/ui/select-dropdown';
 import DropdownMenuComponent from '@/components/ui/dropdown-menu';
@@ -15,7 +14,7 @@ import { IoArchiveOutline } from 'react-icons/io5';
 import { MdOutlineCancel, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { cn } from '@/lib/utils';
-import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
+import { useOpenLessonModal } from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit/open-lesson-modal';
 import { PiEye } from 'react-icons/pi';
 import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 import { CommonTranslationFn } from '@/types/i18n';
@@ -62,6 +61,27 @@ function getStatusBadge(status: string) {
 
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
+
+const EditLessonButton: React.FC<{ row: TLesson }> = ({ row }) => {
+  const openLessonModal = useOpenLessonModal();
+
+  return (
+    <ActionIcon
+      tag="span"
+      size="sm"
+      variant="outline"
+      className="cursor-pointer hover:!border-primary hover:text-primary"
+      onClick={() =>
+        openLessonModal({
+          course: row.training_course,
+          lesson: row,
+        })
+      }
+    >
+      <PiEye className="h-4 w-4" />
+    </ActionIcon>
+  );
+};
 
 type Columns = {
   data: any[];
@@ -246,33 +266,7 @@ export const getColumns = ({
       render: (_: string, row: TLesson) => {
         return (
           <div className="flex items-center justify-end gap-1 pe-3">
-            {!row.archived_at ? (
-              <CreateUpdateLessonDrawer
-                course={row.training_course}
-                lesson={row}
-                buttonIcon={
-                  <ActionIcon
-                    tag="span"
-                    size="sm"
-                    variant="outline"
-                    className="cursor-pointer hover:!border-primary hover:text-primary"
-                  >
-                    <PiEye className="h-4 w-4" />
-                  </ActionIcon>
-                }
-              />
-            ) : (
-              <ActionIcon
-                tag="span"
-                size="sm"
-                disabled
-                variant="outline"
-                className="mr-4 cursor-pointer hover:!border-primary hover:text-primary"
-              >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            )}
-
+            <EditLessonButton row={row} />
             <DropdownMenuComponent
               disabledKeys={
                 row.status === 'ABGESAGT'

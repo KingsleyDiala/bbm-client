@@ -6,7 +6,7 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { Button } from '@/components/ui/button';
 import { PiX } from 'react-icons/pi';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
+import { CreateLessonButton } from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit/open-lesson-modal';
 import ImportLessonsDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/import-from-course';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import { DateFormatUtils, SupportedLocale } from '@/utils/translation-helpers';
@@ -63,7 +63,7 @@ const CourseLessonView: React.FC<CourseLessonViewProps> = (props) => {
             />
           )}
           <ImportLessonsDrawer targetCourse={props.course} />
-          <CreateUpdateLessonDrawer course={props.course} />
+          <CreateLessonButton course={props.course} />
           <Button
             variant="text"
             onClick={props.closeModal}
