@@ -15,6 +15,7 @@ import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
+import { useOpenLessonModal } from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit/open-lesson-modal';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -22,6 +23,7 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { CourseDetailsModal } from '@/app/shared/kursplanner/course-details-modal';
+import { CourseHistoryModal } from '@/components/audit/course-history-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -44,6 +46,7 @@ export default function CourseTable() {
   const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
   const { t } = useCommonTranslation();
+  const openLessonModal = useOpenLessonModal();
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
@@ -265,20 +268,21 @@ export default function CourseTable() {
 
   const onAddLesson = React.useCallback(
     (course: TTrainingCourse) => {
+      openLessonModal({ course });
+    },
+    [openLessonModal]
+  );
+
+  const onViewHistory = React.useCallback(
+    (course: TTrainingCourse) => {
       openModal(
-        <CourseLessonView
-          course={course}
-          lessons={course.lessons}
-          closeModal={closeModal}
-          refetch={apiRequest.refetch}
-        />,
+        <CourseHistoryModal courseId={course.id} onClose={closeModal} />,
         {
-          scrollBehavior: 'inside',
-          className: ' max-w-[1400px] dark:bg-gray-0',
+          size: '5xl',
         }
       );
     },
-    [openModal, closeModal, apiRequest.refetch]
+    [openModal, closeModal]
   );
 
   const columns = React.useMemo(
@@ -297,6 +301,7 @@ export default function CourseTable() {
         onCourseInfo,
         onAddLesson,
         onViewDetails,
+        onViewHistory,
         t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

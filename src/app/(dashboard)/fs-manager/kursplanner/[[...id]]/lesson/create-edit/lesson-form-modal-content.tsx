@@ -6,7 +6,10 @@ import QuillEditor from '@/components/ui/quill-editor';
 import MultiSelect from '@/components/ui/multi-select';
 import { Alert } from '@/components/ui/alert';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
-import { TLesson } from '@/data/api/helper/fahrschule/lesson';
+import {
+  TLesson,
+  TLessonAttendance,
+} from '@/data/api/helper/fahrschule/lesson';
 import { TLessonTemplate } from '@/data/api/helper/fahrschule/lesson-template';
 import { format, parseISO, addMinutes } from 'date-fns';
 import { de } from 'date-fns/locale';
@@ -17,6 +20,7 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { AttendanceSection } from './components/attendance-section';
 
 interface LessonFormModalContentProps {
   course: TTrainingCourse;
@@ -31,6 +35,7 @@ interface LessonFormModalContentProps {
   onSubmit: () => void;
   onCancel: () => void;
   t: (key: any) => string;
+  onAttendanceUpdate?: (updatedAttendances: TLessonAttendance[]) => void;
 }
 
 export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
@@ -46,6 +51,7 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
   onSubmit,
   onCancel,
   t,
+  onAttendanceUpdate,
 }) => {
   const [selectedTemplateId, setSelectedTemplateId] = React.useState<
     string | undefined
@@ -84,18 +90,31 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
 
       setSelectedTemplateId(templateId);
 
-      // Smart chapter matching: Match template chapters with course chapters by name and class_id
-      // This works even if the IDs are different across different courses/branches
+      // Get course class IDs for validation
+      const courseClassIds = course.classes?.map((c) => c.id) || [];
+
+      // Smart chapter matching: Match template chapters with available course chapters
+      // A chapter is valid if it belongs to ANY of the course's classes (many-to-many)
       const matchedChapterIds: string[] = [];
       const templateChapters = template.chapters || [];
 
       templateChapters.forEach((templateChapter) => {
-        // Find matching chapter in available options by name and class_id
-        const matchingOption = chapterOptions.find(
-          (opt) =>
-            opt.name === templateChapter.name &&
-            opt.class_id === templateChapter.class_id
-        );
+        // Find matching chapter in available options by ID
+        // The chapter is available if:
+        // 1. It exists in chapterOptions (not already used in other lessons)
+        // 2. It belongs to at least one of the course's classes
+        const matchingOption = chapterOptions.find((opt) => {
+          // Match by ID (chapters are now unique, no duplicates)
+          if (opt.id === templateChapter.id) {
+            // Verify the chapter belongs to at least one course class
+            const optClassIds = opt.classIds || [];
+            return optClassIds.some((classId: string) =>
+              courseClassIds.includes(classId)
+            );
+          }
+          return false;
+        });
+
         if (matchingOption) {
           matchedChapterIds.push(matchingOption.id);
         }
@@ -105,12 +124,21 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
       const appliedCount = matchedChapterIds.length;
 
       // Get current start time or use current date/time
-      const currentStart = methods.getValues('start') || new Date();
+      const existingStart = methods.getValues('start');
+      const currentStart = existingStart || new Date();
 
       // Calculate end time based on template duration
       const endTime = addMinutes(currentStart, template.duration_minutes);
 
-      // Set form values
+      // Set start time if not already set
+      if (!existingStart) {
+        methods.setValue('start', currentStart, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+      }
+
+      // Set end time
       methods.setValue('end', endTime, {
         shouldDirty: true,
         shouldValidate: true,
@@ -482,6 +510,16 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
                 />
               )}
             />
+
+            {/* Attendance Section - Only shown when editing existing lesson with attendance records */}
+            {lesson && lesson.attendances && lesson.attendances.length > 0 && (
+              <AttendanceSection
+                lessonId={lesson.id}
+                lesson={lesson}
+                attendances={lesson.attendances}
+                onAttendanceUpdate={onAttendanceUpdate}
+              />
+            )}
           </form>
         </FormProvider>
       </div>

@@ -57,13 +57,27 @@ export const buildChapterOptions = (
   // Filter out chapters that are already used in other active lessons
   return (chapters as any[])
     .filter((chapter: any) => !unavailable_id.includes(chapter.id))
-    .map((chapter: any) => ({
-      name: `${chapter.name}`,
-      id: chapter.id,
-      class_id: chapter.class_id,
-      description: `${chapter.description}  -  ${chapter.classes}`,
-      avatar: '',
-      key: chapter.id,
-      value: chapter.id,
-    }));
+    .map((chapter: any) => {
+      // Format class names for display (comma-separated list)
+      const classNames = Array.isArray(chapter.classes)
+        ? chapter.classes.map((c: any) => c.name).join(', ')
+        : '';
+      // Get class IDs for matching
+      const classIds = Array.isArray(chapter.classes)
+        ? chapter.classes.map((c: any) => c.id)
+        : [];
+
+      return {
+        name: `${chapter.name}`,
+        id: chapter.id,
+        classes: chapter.classes, // Keep full class objects for matching
+        classIds, // Array of class IDs for easy filtering
+        description: chapter.description
+          ? `${chapter.description} - ${classNames}`
+          : classNames,
+        avatar: '',
+        key: chapter.id,
+        value: chapter.id,
+      };
+    });
 };

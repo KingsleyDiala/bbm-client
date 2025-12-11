@@ -4,8 +4,10 @@ import toast from 'react-hot-toast';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import studentApi from '@/data/api/fs-manager/students-api';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
+import lessonTemplateApi from '@/data/api/fs-manager/stammdaten/lesson-template-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import useStudentStore from 'store/fs-manager/students';
+import useLessonTemplateStore from 'store/fs-manager/stammdaten/lesson-template-store';
 import { QUERY_KEYS } from '@/config/query-config';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
@@ -13,6 +15,7 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
   const { t } = useCommonTranslation();
   const instructorStore = useInstructorStore();
   const studentsStore = useStudentStore();
+  const templateStore = useLessonTemplateStore();
 
   // Query for fetching instructors data
   useQuery(QUERY_KEYS.INSTRUCTORS, instructorApi.getAll, {
@@ -58,6 +61,22 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
     refetchOnMount: true,
   });
 
+  // Query for fetching lesson templates
+  const { isLoading: isLoadingTemplates } = useQuery(
+    QUERY_KEYS.LESSON_TEMPLATES,
+    lessonTemplateApi.getAll,
+    {
+      onSuccess: (data) => {
+        templateStore.setTemplates(data.data.data);
+      },
+      onError: () => {
+        // Silently fail - templates are optional
+      },
+      refetchOnMount: 'always',
+      staleTime: 0,
+    }
+  );
+
   const chapters = chaptersData?.data?.data || [];
 
   return {
@@ -65,5 +84,7 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
     isLoadingChapters,
     instructors: instructorStore.instructors,
     students: studentsStore.students,
+    templates: templateStore.templates,
+    isLoadingTemplates,
   };
 };

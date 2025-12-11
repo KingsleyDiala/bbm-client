@@ -779,6 +779,82 @@
     "unknownUser": "Unbekannter Benutzer",
     "defaultAction": "Aktion"
   },
+
+  "lessonHistory": {
+    "title": "Unterrichtsverlauf",
+    "subtitle": "Alle Änderungen an diesem Unterricht anzeigen",
+    "loading": "Verlauf wird geladen...",
+    "loadingMore": "Weitere laden...",
+    "seeMore": "Mehr anzeigen",
+    "seeLess": "Weniger anzeigen",
+    "errorLoading": "Fehler beim Laden des Verlaufs",
+    "retry": "Erneut versuchen",
+    "noHistory": "Kein Verlauf für diesen Unterricht gefunden",
+    "noChangesRecorded": "Keine spezifischen Änderungen aufgezeichnet",
+    "entriesCount": "{count} Einträge",
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "deleted": "Gelöscht"
+    },
+    "fields": {
+      "instructor": "Fahrlehrer",
+      "status": "Status",
+      "startTime": "Startzeit",
+      "endTime": "Endzeit",
+      "students": "Schüler",
+      "chapters": "Lektionen",
+      "description": "Beschreibung",
+      "course": "Kurs",
+      "archivedAt": "Archiviert am"
+    },
+    "table": {
+      "field": "Feld",
+      "oldValue": "Vorheriger Wert",
+      "newValue": "Neuer Wert",
+      "value": "Wert"
+    }
+  },
+  "courseHistory": {
+    "title": "Kursverlauf",
+    "subtitle": "Alle Änderungen an diesem Kurs anzeigen",
+    "loading": "Verlauf wird geladen...",
+    "loadingMore": "Weitere laden...",
+    "seeMore": "Mehr anzeigen",
+    "seeLess": "Weniger anzeigen",
+    "errorLoading": "Fehler beim Laden des Kursverlaufs",
+    "retry": "Erneut versuchen",
+    "noHistory": "Kein Verlauf für diesen Kurs gefunden",
+    "noChangesRecorded": "Keine spezifischen Änderungen aufgezeichnet",
+    "entriesCount": "{count} Einträge",
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "deleted": "Gelöscht"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Beschreibung",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "maxParticipants": "Max. Teilnehmer",
+      "instructor": "Fahrlehrer",
+      "branch": "Filiale",
+      "status": "Status",
+      "bookableOnline": "Online buchbar",
+      "overbooking": "Überbuchung",
+      "classes": "Klassen",
+      "students": "Schüler",
+      "archivedAt": "Archiviert am"
+    },
+    "table": {
+      "field": "Feld",
+      "oldValue": "Vorheriger Wert",
+      "newValue": "Neuer Wert",
+      "value": "Wert"
+    }
+  },
+
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
@@ -838,7 +914,10 @@
       "deleteLesson": "Bist du dir absolut sicher?",
       "archiveLesson": "Bist du dir absolut sicher?",
       "restoreLesson": "Bist du dir absolut sicher?",
-      "cancelLesson": "Bist du dir sicher?"
+      "cancelLesson": "Bist du dir sicher?",
+      "cannotDelete": "Unterricht kann nicht gelöscht werden",
+      "cannotCancel": "Unterricht kann nicht abgesagt werden",
+      "cannotRemoveStudent": "Schüler kann nicht entfernt werden"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -873,7 +952,10 @@
       "loadingInstructors": "Fehler beim Laden der Fahrlehrer",
       "loadingPriceLists": "Fehler beim Laden der Preislisten",
       "loadingCourses": "Fehler beim Laden der Kurse",
-      "loadingPaymentMethods": "Fehler beim Laden der Zahlungsarten"
+      "loadingPaymentMethods": "Fehler beim Laden der Zahlungsarten",
+      "cannotDeleteSignedAttendances": "Dieser Unterricht kann nicht gelöscht werden, da bereits ein oder mehrere Schüler ihre Anwesenheit unterschrieben haben. Bitte entferne oder lösche die Unterschriften, bevor du versuchst zu löschen.",
+      "cannotCancelSignedAttendances": "Dieser Unterricht kann nicht abgesagt werden, da bereits ein oder mehrere Schüler ihre Anwesenheit unterschrieben haben. Bitte entferne oder lösche die Unterschriften, bevor du versuchst abzusagen.",
+      "cannotRemoveSignedStudents": "Schüler, die ihre Anwesenheit bereits unterschrieben haben, können nicht entfernt werden. Bitte lösche zuerst die Unterschrift, bevor du den Schüler aus diesem Unterricht entfernst."
     }
   },
 
@@ -978,6 +1060,8 @@
       "fileDownloading": "Datei wird heruntergeladen",
       "filesDownloading": "Dateien werden heruntergeladen",
       "linkCopied": "Link wurde in die Zwischenablage kopiert",
+      "lessonCompleted": "Unterricht als abgeschlossen markiert",
+      "lessonMarkedScheduled": "Unterricht auf geplant zurückgesetzt",
       "addedToFeatured": "Bild wurde zu den angezeigten Bildern hinzugefügt",
       "removedFromFeatured": "Datei wurde aus Featured Images entfernt",
       "studentsAssigned": "{count} Schüler wurde(n) erfolgreich zugewiesen",
@@ -1155,9 +1239,17 @@
       "deleteCourse": "Diesen Kurs dauerhaft löschen",
       "cancelLesson": "Unterricht Absagen",
       "cancelLessonDescription": "Unterricht findet nicht mehr statt",
+      "markAsCompleted": "Als abgeschlossen markieren",
+      "markAsCompletedDescription": "Diese Unterrichtsstunde als erfolgreich abgeschlossen markieren",
+      "markAsIncomplete": "Als geplant markieren",
+      "markAsIncompleteDescription": "Diese Unterrichtsstunde auf geplanten Status zurücksetzen",
+      "completed": "Abgeschlossen",
+      "cannotToggleCompletion": "Diese Unterrichtsstunde kann nicht umgeschaltet werden",
       "archiveLesson": "Diesen Eintrag archivieren",
       "restoreLesson": "Diesen Eintrag wiederherstellen",
       "deleteLesson": "Diesen Eintrag dauerhaft löschen",
+      "viewHistory": "Verlauf anzeigen",
+      "viewHistoryDesc": "Änderungsprotokoll und Verlauf anzeigen",
       "new": "Neu",
       "classes": "Klassen",
       "students": "Fahrschüler",
@@ -2015,7 +2107,43 @@
     "templateMajorWarning": "Die meisten Lektionen bereits behandelt",
     "allChaptersUnavailable": "Keine der Lektionen aus dieser Vorlage ist in diesem Kurs verfügbar.",
     "templatePartiallyApplied": "Dauer, Fahrlehrer und Beschreibung wurden übernommen. Sie können verfügbare Lektionen manuell auswählen.",
-    "chaptersAlreadyCovered": "bereits in anderen Unterrichtsstunden behandelt"
+    "chaptersAlreadyCovered": "bereits in anderen Unterrichtsstunden behandelt",
+    "lessonHistory": "Unterrichtsverlauf",
+    "attendance": {
+      "title": "Anwesenheit",
+      "takeAttendance": "Anwesenheit erfassen",
+      "markAllPresent": "Alle als anwesend markieren",
+      "markAllAbsent": "Alle als abwesend markieren",
+      "markPresent": "Als anwesend markieren",
+      "markAbsent": "Als abwesend markieren",
+      "selected": "{count} ausgewählt",
+      "confirmMarkPresent": "{count} Schüler als anwesend markieren?",
+      "confirmMarkAbsent": "{count} Schüler als abwesend markieren?",
+      "selectedStudentsMarked": "{count} Schüler als {status} markiert",
+      "noStudents": "Keine Schüler dieser Unterrichtsstunde zugewiesen",
+      "status": {
+        "present": "Anwesend",
+        "absent": "Abwesend",
+        "excused": "Entschuldigt",
+        "pending": "Ausstehend"
+      },
+      "statusDescription": {
+        "present": "Schüler hat am Unterricht teilgenommen",
+        "absent": "Schüler hat nicht teilgenommen",
+        "excused": "Schüler mit gültigem Grund abwesend",
+        "pending": "Anwesenheit noch nicht erfasst"
+      },
+      "signature": "Unterschrift",
+      "signedAt": "Unterzeichnet am",
+      "noSignature": "Keine Unterschrift",
+      "statusLockedSigned": "Status gesperrt - Schüler hat Anwesenheit unterschrieben",
+      "statusLockedLesson": "Status gesperrt - Unterricht ist abgeschlossen oder abgesagt",
+      "cannotSignBeforeStart": "Anwesenheit kann nicht vor Unterrichtsbeginn unterschrieben werden",
+      "attendanceRecorded": "Anwesenheit erfolgreich erfasst",
+      "attendanceError": "Fehler beim Erfassen der Anwesenheit",
+      "allStudentsMarked": "Alle Schüler als {status} markiert",
+      "studentMarked": "{name} als {status} markiert"
+    }
   },
 
   "courses": {
@@ -2032,7 +2160,37 @@
     "settings": "Einstellungen",
     "bookableOnline": "Online buchbar",
     "overbooking": "Überbuchung",
-    "maxParticipants": "Max"
+    "maxParticipants": "Max",
+    "viewHistory": "Verlauf anzeigen",
+    "createCourse": "Kurs erstellen",
+    "editCourse": "Kurs bearbeiten",
+    "createSuccess": "Kurs erfolgreich erstellt",
+    "updateSuccess": "Kurs erfolgreich aktualisiert",
+    "saveError": "Fehler beim Speichern des Kurses",
+    "conflictTitle": "Konfliktfehler",
+    "close": "Schließen",
+    "form": {
+      "name": "Bezeichnung",
+      "nameRequired": "Bezeichnung *",
+      "namePlaceholder": "Kursbezeichnung",
+      "branchRequired": "Filiale *",
+      "branchPlaceholder": "Filiale auswählen",
+      "classesRequired": "Klassen *",
+      "classesPlaceholder": "Klassen auswählen",
+      "startDateRequired": "Startdatum *",
+      "endDateRequired": "Enddatum *",
+      "datePlaceholder": "Datum wählen",
+      "maxParticipantsRequired": "Max Teilnehmer *",
+      "participantsOptional": "Teilnehmer (optional)",
+      "participantsPlaceholder": "Teilnehmer auswählen",
+      "participantsHelperText": "Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt.",
+      "noStudentFound": "Kein geeigneter Schüler gefunden.",
+      "noteOptional": "Notiz (optional)",
+      "allowOverbooking": "Überbuchung zulassen",
+      "bookableOnlineRegistration": "Buchbar bei der Online-Anmeldung",
+      "endDateMustBeAfterStart": "Enddatum muss nach dem Startdatum liegen",
+      "loadingError": "Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal."
+    }
   },
 
   "lessonTemplates": {

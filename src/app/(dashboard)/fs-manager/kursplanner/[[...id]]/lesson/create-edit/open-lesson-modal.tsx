@@ -66,6 +66,9 @@ export const useOpenLessonModal = () => {
 
       // Create a wrapper component that uses hooks
       const ModalWrapper = () => {
+        // Track lesson state to allow UI updates when attendance changes
+        const [currentLesson, setCurrentLesson] = React.useState(lesson);
+
         // Fetch lesson-related data
         const { chapters, isLoadingChapters, instructors, students } =
           useLessonData(currentCourse);
@@ -91,6 +94,36 @@ export const useOpenLessonModal = () => {
           data
         ) => {
           const isUpdate = !!lesson;
+
+          // Validation: Check if trying to remove a signed student
+          if (isUpdate && currentLesson?.attendances) {
+            const signedStudentIds = currentLesson.attendances
+              .filter((attendance) => attendance.signature)
+              .map((attendance) => attendance.student.id);
+
+            const removedSignedStudents = signedStudentIds.filter(
+              (id) => !data.students_id?.includes(id)
+            );
+
+            if (removedSignedStudents.length > 0) {
+              openModal(
+                <AlertComponent
+                  cancelButton={{
+                    onClick: () => closeModal(),
+                    label: t('dialogs.buttons.close'),
+                    variant: 'solid',
+                    color: 'primary',
+                  }}
+                  description={t(
+                    'dialogs.errors.cannotRemoveSignedStudents' as any
+                  )}
+                  title={t('dialogs.titles.cannotRemoveStudent' as any)}
+                />,
+                {}
+              );
+              return;
+            }
+          }
 
           try {
             const courseData = await handleLessonSubmit(data, {
@@ -163,8 +196,8 @@ export const useOpenLessonModal = () => {
         );
 
         const chapterOptions = React.useMemo(
-          () => buildChapterOptions(chapters, currentCourse, lesson),
-          [chapters, currentCourse, lesson]
+          () => buildChapterOptions(chapters, currentCourse, currentLesson),
+          [chapters, currentCourse, currentLesson]
         );
 
         const studentOptions = React.useMemo(
@@ -175,7 +208,7 @@ export const useOpenLessonModal = () => {
         return (
           <LessonFormModalContent
             course={course}
-            lesson={lesson}
+            lesson={currentLesson}
             methods={methods}
             instructorOptions={instructorOptions}
             studentOptions={studentOptions}
@@ -189,6 +222,27 @@ export const useOpenLessonModal = () => {
               methods.reset();
             }}
             t={t}
+            onAttendanceUpdate={(updatedAttendances) => {
+              // Update local state to trigger immediate UI update
+              if (currentLesson) {
+                const updatedLesson = {
+                  ...currentLesson,
+                  attendances: updatedAttendances,
+                };
+                setCurrentLesson(updatedLesson);
+
+                // Also update the course in the store for persistence
+                const updatedCourse = {
+                  ...currentCourse,
+                  lessons: currentCourse.lessons?.map((l) =>
+                    l.id === currentLesson.id ? updatedLesson : l
+                  ),
+                };
+                courseStore.updateCourse(updatedCourse);
+              }
+              // Also invalidate queries for background sync
+              queryClient.invalidateQueries(QUERY_KEYS.COURSES);
+            }}
           />
         );
       };

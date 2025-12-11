@@ -97,12 +97,20 @@ export const useOpenTemplateModal = () => {
         }, [instructorStore.instructors]);
 
         const chapterOptions = React.useMemo(() => {
-          return chapters.map((chapter) => ({
-            name: chapter.name,
-            id: chapter.id,
-            description: `${chapter.description} - ${chapter.classes}`,
-            value: chapter.id,
-          }));
+          return chapters.map((chapter) => {
+            // Format class names for display (comma-separated list)
+            const classNames = Array.isArray(chapter.classes)
+              ? chapter.classes.map((c: any) => c.name).join(', ')
+              : '';
+            return {
+              name: chapter.name,
+              id: chapter.id,
+              description: chapter.description
+                ? `${chapter.description} - ${classNames}`
+                : classNames,
+              value: chapter.id,
+            };
+          });
         }, [chapters]);
 
         const onSubmit: SubmitHandler<CreateUpdateLessonTemplateInput> = async (

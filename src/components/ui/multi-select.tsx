@@ -440,7 +440,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
           <Listbox
             value={value}
             onChange={onChange}
-            disabled={disabled}
+            disabled={disabled || isLoading}
             multiple={multiple}
           >
             {({ open }) => {
@@ -455,7 +455,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                         selectClasses.rounded[rounded],
                         selectClasses.variant[variant].base,
                         selectClasses.variant[variant].color[color],
-                        disabled && selectClasses.disabled,
+                        (disabled || isLoading) && selectClasses.disabled,
                         error && selectClasses.error,
                         'justify-between',
                         withChips &&
@@ -554,10 +554,10 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                           {searchable && (
                             <div className="sticky top-0 z-20 border-b border-gray-100 bg-white px-2 pb-2 dark:border-gray-200 dark:bg-gray-0">
                               <div className="relative pt-2">
-                                <PiMagnifyingGlass className="absolute left-3 top-[40%] z-10 h-4 w-4 text-gray-400" />
+                                <PiMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 z-20 mt-1 h-4 w-4 -translate-y-1/2 text-gray-400" />
                                 <input
                                   type="text"
-                                  className="relative z-10 w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-300 dark:bg-gray-0 dark:text-gray-700"
+                                  className="relative w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-300 dark:bg-gray-0 dark:text-gray-700"
                                   placeholder={finalSearchPlaceholder}
                                   value={searchTerm}
                                   onChange={(e) =>

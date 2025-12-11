@@ -198,7 +198,7 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border border-gray-200 bg-gradient-to-br from-blue-50 to-blue-100 p-4">
               <PiUsers className="mb-2 h-6 w-6 text-blue-600" />
-              <Text className="text-2xl font-bold text-gray-900">
+              <Text className="text-2xl font-bold text-gray-900 dark:text-gray-300">
                 {course.students?.length || 0}
               </Text>
               <Text className="text-sm text-gray-600">
@@ -211,7 +211,7 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
 
             <div className="rounded-lg border border-gray-200 bg-gradient-to-br from-green-50 to-green-100 p-4">
               <PiBookOpen className="mb-2 h-6 w-6 text-green-600" />
-              <Text className="text-2xl font-bold text-gray-900">
+              <Text className="text-2xl font-bold text-gray-900 dark:text-gray-300">
                 {activeLessons.length}
               </Text>
               <Text className="text-sm text-gray-600">

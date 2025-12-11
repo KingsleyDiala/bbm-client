@@ -18,6 +18,9 @@ import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useLocale } from 'next-intl';
+import { useAlert } from '@/hooks/use-alert';
+import { LessonHistoryModal } from '@/components/audit/lesson-history-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/lesson-list/filter-element'),
@@ -50,9 +53,19 @@ interface LessonTableProps {
 }
 export default function LessonTable(props: LessonTableProps) {
   const { t } = useCommonTranslation();
+  const locale = useLocale() as 'de' | 'en';
   const [pageSize, setPageSize] = useState(10);
   const { openModal, closeModal } = useStackedModal();
   const store = useTrainingCourseStore();
+  const showAlert = useAlert();
+
+  // Helper function to check if any attendance has a signature
+  const hasSignedAttendances = (lessonId: string): boolean => {
+    const lesson = props.lessons.find((l) => l.id === lessonId);
+    return (
+      lesson?.attendances?.some((attendance) => attendance.signature) ?? false
+    );
+  };
 
   // Filter function
   const applyFilters = (
@@ -159,6 +172,15 @@ export default function LessonTable(props: LessonTableProps) {
 
   const deletePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
+      // Check if any attendance has a signature - prevent deletion if so
+      if (hasSignedAttendances(props.lesson_id)) {
+        showAlert({
+          title: t('dialogs.titles.cannotDelete' as any),
+          description: t('dialogs.errors.cannotDeleteSignedAttendances' as any),
+        });
+        return;
+      }
+
       openModal(
         <AlertComponent
           title={t('dialogs.titles.deleteLesson')}
@@ -317,6 +339,15 @@ export default function LessonTable(props: LessonTableProps) {
 
   const cancelPrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
+      // Check if any attendance has a signature - prevent cancellation if so
+      if (hasSignedAttendances(props.lesson_id)) {
+        showAlert({
+          title: t('dialogs.titles.cannotCancel' as any),
+          description: t('dialogs.errors.cannotCancelSignedAttendances' as any),
+        });
+        return;
+      }
+
       openModal(
         <AlertComponent
           title={t('dialogs.titles.cancelLesson')}
@@ -342,6 +373,49 @@ export default function LessonTable(props: LessonTableProps) {
     []
   );
 
+  // Toggle lesson completion status (mark as completed or revert to scheduled)
+  const onToggleCompletion = useCallback(
+    async (props: {
+      course_id: string;
+      lesson_id: string;
+      newStatus: LessonStatus;
+    }) => {
+      try {
+        await lessonApi.update(props.lesson_id, {
+          status: props.newStatus,
+        });
+
+        const course = await courseApi.getOne(props.course_id);
+
+        // Update record in the store
+        store.updateCourse(course.data.data);
+
+        toast.success(
+          props.newStatus === LessonStatus.ABGESCHLOSSEN
+            ? t('toast.success.lessonCompleted')
+            : t('toast.success.lessonMarkedScheduled')
+        );
+      } catch (error) {
+        toast.error(t('toast.errors.updateFailed'));
+      }
+    },
+    [store, t]
+  );
+
+  // View lesson history
+  const onViewHistory = useCallback(
+    (lesson: TLesson) => {
+      openModal(
+        <LessonHistoryModal
+          lessonId={lesson.id}
+          onClose={() => closeModal()}
+        />,
+        { size: '5xl' }
+      );
+    },
+    [openModal, closeModal]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -355,7 +429,10 @@ export default function LessonTable(props: LessonTableProps) {
         onArchiveItem: archivePrompt,
         onRestoreItem: restorePrompt,
         onCancelItem: cancelPrompt,
+        onViewHistory,
+        onToggleCompletion,
         t,
+        locale,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -366,6 +443,7 @@ export default function LessonTable(props: LessonTableProps) {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      locale,
     ]
   );
 

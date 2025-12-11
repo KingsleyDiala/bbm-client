@@ -9,7 +9,11 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
-import { MdOutlineClass, MdSettingsBackupRestore } from 'react-icons/md';
+import {
+  MdOutlineClass,
+  MdSettingsBackupRestore,
+  MdHistory,
+} from 'react-icons/md';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
 import { getSelectOptions } from '@/utils/format-select-options';
@@ -79,6 +83,7 @@ type Columns = {
   onUpdate: (course: TTrainingCourse) => void;
   onAddLesson: (course: TTrainingCourse) => void;
   onViewDetails: (course: TTrainingCourse) => void;
+  onViewHistory: (course: TTrainingCourse) => void;
   t: CommonTranslationFn;
 };
 
@@ -379,6 +384,15 @@ export const getColumns = ({
                       <PiEye className={cn(iconClasses, 'h-6 w-6')} />
                     ),
                     onClick: () => props.onViewDetails(row),
+                    color: 'primary' as const,
+                  },
+                  {
+                    title: t('table.columns.viewHistory'),
+                    description: t('table.columns.viewHistoryDesc'),
+                    startContent: (
+                      <MdHistory className={cn(iconClasses, 'h-6 w-6')} />
+                    ),
+                    onClick: () => props.onViewHistory(row),
                     color: 'primary' as const,
                   },
                   ...(row.status !== 'Archiviert'
