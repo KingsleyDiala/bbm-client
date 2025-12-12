@@ -76,20 +76,29 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
       }
     } catch (error) {
       if (isAxiosError(error)) {
-        if (error.status === 409) {
+        // Handle conflict (409) or validation errors (400, 422) with modal
+        const statusCode = error.response?.status;
+        if (statusCode === 409 || statusCode === 400 || statusCode === 422) {
           openModal({
             view: (
               <AlertComponent
                 cancelButton={{
                   onClick: () => closeModal(),
-                  label: t('courses.close'),
+                  label: t('dialogs.buttons.ok'),
                   variant: 'solid',
+                  color: 'primary',
                 }}
                 description={error.response?.data.message ?? ''}
-                title={error.response?.data.title ?? t('courses.conflictTitle')}
+                title={
+                  error.response?.data.title ??
+                  t('dialogs.titles.actionBlocked')
+                }
               />
             ),
           });
+        } else {
+          // Show generic error for other status codes
+          toast.error(error.response?.data?.message || t('courses.saveError'));
         }
       } else {
         toast.error(t('courses.saveError'));

@@ -8,6 +8,7 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kursplanner/lesson-list/columns';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
+import { isAxiosError } from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
@@ -396,10 +397,18 @@ export default function LessonTable(props: LessonTableProps) {
             : t('toast.success.lessonMarkedScheduled')
         );
       } catch (error) {
-        toast.error(t('toast.errors.updateFailed'));
+        // Handle backend error messages (e.g., pending attendances)
+        if (isAxiosError(error) && error.response?.data?.message) {
+          showAlert({
+            title: t('dialogs.titles.cannotComplete'),
+            description: error.response.data.message,
+          });
+        } else {
+          toast.error(t('toast.errors.updateFailed'));
+        }
       }
     },
-    [store, t]
+    [store, t, showAlert]
   );
 
   // View lesson history

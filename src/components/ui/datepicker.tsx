@@ -1,4 +1,4 @@
-import { SyntheticEvent, useState } from 'react';
+import React, { SyntheticEvent, useState } from 'react';
 import { cn, Input, InputProps } from 'rizzui';
 import { PiCalendarBlank, PiCaretDownBold } from 'react-icons/pi';
 import ReactDatePicker, { type ReactDatePickerProps } from 'react-datepicker';
@@ -43,7 +43,7 @@ export interface DatePickerProps<selectsRange extends boolean | undefined>
   /** Pass input props to style input */
   inputProps?: InputProps;
   error?: string;
-  label?: string;
+  label?: React.ReactNode;
   helperText?: string;
 }
 

@@ -844,6 +844,22 @@
     }
   },
 
+  "protection": {
+    "lessonHasSignatures": "Lesson is locked - students have signed attendance",
+    "lessonCompleted": "Completed lesson cannot be modified",
+    "lessonCancelled": "Cancelled lesson cannot be modified",
+    "lessonArchived": "Archived lesson cannot be modified",
+    "courseHasSignatures": "Course has signed attendance records and cannot be deleted",
+    "courseCompleted": "Completed course cannot be deleted",
+    "courseHasProgress": "Course has student progress and cannot be deleted",
+    "courseArchived": "Archived course cannot be modified",
+    "actionDisabled": "This action is not available",
+    "locked": "Locked",
+    "studentHasSignature": "Student has signed attendance and cannot be removed",
+    "someStudentsLocked": "Some students cannot be removed because they have signed attendance",
+    "fieldsLockedNotice": "Some fields are locked because students have signed attendance for this lesson"
+  },
+
   "darkMode": "Dark Mode",
   "lightMode": "Light Mode",
   "myProfile": "My Profile",
@@ -906,7 +922,11 @@
       "cancelLesson": "Are you sure?",
       "cannotDelete": "Cannot Delete Lesson",
       "cannotCancel": "Cannot Cancel Lesson",
-      "cannotRemoveStudent": "Cannot Remove Student"
+      "cannotComplete": "Cannot Complete Lesson",
+      "cannotRemoveStudent": "Cannot Remove Student",
+      "cannotDeleteInstructor": "Cannot Delete Instructor",
+      "actionBlocked": "Action Not Allowed",
+      "operationFailed": "Operation Failed"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -928,7 +948,10 @@
       "deleteLessonDescription": "This entry will be permanently deleted and cannot be undone. Do you want to continue with the process?",
       "archiveLessonDescription": "This entry will be archived and the associated students will be notified if the lesson has not yet taken place. Do you want to continue with the process?",
       "restoreLessonDescription": "This entry will be restored. Do you want to continue with the process?",
-      "cancelLessonDescription": "The lesson will be canceled and every student registered for the lesson will be notified. Do you want to continue with the process?"
+      "cancelLessonDescription": "The lesson will be canceled and every student registered for the lesson will be notified. Do you want to continue with the process?",
+      "deleteCourseWithCounts": "This course has {lessonCount} lessons and {studentCount} students enrolled. Are you sure you want to delete it?",
+      "archiveCourseWithCounts": "This will archive the course along with {lessonCount} lessons ({signedCount} have signed attendance records). {studentCount} students are enrolled. Archived courses can be viewed but not modified. Continue?",
+      "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?"
     },
     "errors": {
       "deleteError": "Error deleting item",

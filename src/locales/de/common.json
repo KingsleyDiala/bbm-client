@@ -855,6 +855,22 @@
     }
   },
 
+  "protection": {
+    "lessonHasSignatures": "Unterricht ist gesperrt - Teilnehmer haben Anwesenheit unterschrieben",
+    "lessonCompleted": "Abgeschlossener Unterricht kann nicht geändert werden",
+    "lessonCancelled": "Abgesagter Unterricht kann nicht geändert werden",
+    "lessonArchived": "Archivierter Unterricht kann nicht geändert werden",
+    "courseHasSignatures": "Kurs hat unterschriebene Anwesenheitsnachweise und kann nicht gelöscht werden",
+    "courseCompleted": "Abgeschlossener Kurs kann nicht gelöscht werden",
+    "courseHasProgress": "Kurs hat Schülerfortschritte und kann nicht gelöscht werden",
+    "courseArchived": "Archivierter Kurs kann nicht geändert werden",
+    "actionDisabled": "Diese Aktion ist nicht verfügbar",
+    "locked": "Gesperrt",
+    "studentHasSignature": "Teilnehmer hat Anwesenheit unterschrieben und kann nicht entfernt werden",
+    "someStudentsLocked": "Einige Teilnehmer können nicht entfernt werden, da sie die Anwesenheit unterschrieben haben",
+    "fieldsLockedNotice": "Einige Felder sind gesperrt, da Teilnehmer die Anwesenheit für diesen Unterricht unterschrieben haben"
+  },
+
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
@@ -917,7 +933,11 @@
       "cancelLesson": "Bist du dir sicher?",
       "cannotDelete": "Unterricht kann nicht gelöscht werden",
       "cannotCancel": "Unterricht kann nicht abgesagt werden",
-      "cannotRemoveStudent": "Schüler kann nicht entfernt werden"
+      "cannotComplete": "Unterricht kann nicht abgeschlossen werden",
+      "cannotRemoveStudent": "Schüler kann nicht entfernt werden",
+      "cannotDeleteInstructor": "Fahrlehrer kann nicht gelöscht werden",
+      "actionBlocked": "Aktion nicht erlaubt",
+      "operationFailed": "Vorgang fehlgeschlagen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -939,7 +959,10 @@
       "deleteLessonDescription": "Dieser Eintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
       "archiveLessonDescription": "Dieser Eintrag wird archiviert und die damit verbundenen Schüler werden benachrichtigt, wenn der Unterricht noch nicht stattgefunden hat. Möchtest du den Vorgang fortsetzen?",
       "restoreLessonDescription": "Dieser Eintrag wird wiederhergestellt. Möchtest du den Vorgang fortsetzen?",
-      "cancelLessonDescription": "Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?"
+      "cancelLessonDescription": "Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?",
+      "deleteCourseWithCounts": "Dieser Kurs hat {lessonCount} Unterrichtseinheiten und {studentCount} eingeschriebene Schüler. Bist du sicher, dass du ihn löschen möchtest?",
+      "archiveCourseWithCounts": "Dies archiviert den Kurs zusammen mit {lessonCount} Unterrichtseinheiten ({signedCount} haben unterschriebene Anwesenheitsnachweise). {studentCount} Schüler sind eingeschrieben. Archivierte Kurse können angesehen, aber nicht bearbeitet werden. Fortfahren?",
+      "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",

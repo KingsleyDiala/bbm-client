@@ -13,6 +13,7 @@ import {
   MdOutlineClass,
   MdSettingsBackupRestore,
   MdHistory,
+  MdLock,
 } from 'react-icons/md';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import Select from '@/components/ui/select-dropdown';
@@ -26,6 +27,7 @@ import { IoArchiveOutline } from 'react-icons/io5';
 import cn from '@/utils/class-names';
 import React from 'react';
 import type { CommonTranslationFn } from '@/types/i18n';
+import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 
 // Dynamically import heavy dropdown for performance
 const DropdownMenuComponent = dynamic(
@@ -36,37 +38,65 @@ const DropdownMenuComponent = dynamic(
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
-function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'demnächst':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-    case 'abgeschlossen':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-        </div>
-      );
-    case 'abgesagt':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
+function getStatusBadge(
+  status: string,
+  isLocked?: boolean,
+  lockReason?: string
+) {
+  const getLockIcon = () =>
+    isLocked ? <MdLock className="h-4 w-4 text-amber-500" /> : null;
+
+  const badge = (() => {
+    switch (status?.toLowerCase()) {
+      case 'demnächst':
+        return (
+          <div className="flex items-center gap-1">
+            {getLockIcon()}
+            <Badge color="warning" renderAsDot />
+            <Text className="ms-1 font-medium text-orange-dark">{status}</Text>
+          </div>
+        );
+      case 'abgeschlossen':
+        return (
+          <div className="flex items-center gap-1">
+            {getLockIcon()}
+            <Badge color="success" renderAsDot />
+            <Text className="ms-1 font-medium text-green-dark">{status}</Text>
+          </div>
+        );
+      case 'abgesagt':
+        return (
+          <div className="flex items-center gap-1">
+            {getLockIcon()}
+            <Badge color="danger" renderAsDot />
+            <Text className="ms-1 font-medium text-red-dark">{status}</Text>
+          </div>
+        );
+      default:
+        return (
+          <div className="flex items-center gap-1">
+            {getLockIcon()}
+            <Badge renderAsDot className="bg-gray-400" />
+            <Text className="ms-1 font-medium text-gray-600">{status}</Text>
+          </div>
+        );
+    }
+  })();
+
+  if (isLocked && lockReason) {
+    return (
+      <Tooltip
+        size="sm"
+        content={() => lockReason}
+        placement="top"
+        color="invert"
+      >
+        {badge}
+      </Tooltip>
+    );
   }
+
+  return badge;
 }
 
 type Columns = {
@@ -328,8 +358,18 @@ export const getColumns = ({
       title: <HeaderCell title={t('status')} />,
       dataIndex: 'status',
       key: 'status',
-      width: 150,
-      render: (value: string) => getStatusBadge(value),
+      width: 180,
+      render: (value: string, row: TTrainingCourse) => {
+        const protection = getCourseProtectionStatus(row);
+        const lockReason = protection.lockReasonKey
+          ? t(protection.lockReasonKey as any)
+          : undefined;
+        return getStatusBadge(
+          value,
+          protection.isLocked && !protection.canDelete,
+          lockReason
+        );
+      },
     },
     {
       title: <></>,
@@ -337,135 +377,156 @@ export const getColumns = ({
       key: 'action',
       width: 120,
       fixed: 'right',
-      render: (_: string, row: TTrainingCourse) => (
-        <div className="flex items-center justify-end gap-3 pe-3">
-          <Tooltip
-            size="sm"
-            content={() => t('table.columns.courseDetails')}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              onClick={() => onCourseInfo(row.lessons, row)}
-              tag="span"
+      render: (_: string, row: TTrainingCourse) => {
+        const protection = getCourseProtectionStatus(row);
+
+        // Build list of disabled action keys
+        const disabledKeys: string[] = [];
+
+        // Delete: disabled if has signed attendances, completed, or has progress
+        if (!protection.canDelete) {
+          disabledKeys.push(t('delete'));
+        }
+
+        return (
+          <div className="flex items-center justify-end gap-3 pe-3">
+            <Tooltip
               size="sm"
-              variant="outline"
-              className="hover:!border-primary hover:text-primary"
+              content={() => t('table.columns.courseDetails')}
+              placement="top"
+              color="invert"
             >
-              <PiInfo className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-          <DropdownMenuComponent
-            button={
-              <Tooltip
+              <ActionIcon
+                onClick={() => onCourseInfo(row.lessons, row)}
+                tag="span"
                 size="sm"
-                content={() => t('table.columns.actions')}
-                placement="top"
-                color="invert"
+                variant="outline"
+                className="hover:!border-primary hover:text-primary"
               >
-                <ActionIcon
-                  tag="span"
+                <PiInfo className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+            <DropdownMenuComponent
+              disabledKeys={disabledKeys}
+              button={
+                <Tooltip
                   size="sm"
-                  variant="outline"
-                  className="cursor-pointer hover:!border-primary hover:text-primary"
+                  content={() => t('table.columns.actions')}
+                  placement="top"
+                  color="invert"
                 >
-                  <HiDotsVertical className="h-4 w-4 opacity-60" />
-                </ActionIcon>
-              </Tooltip>
-            }
-            section={[
-              {
-                title: t('table.columns.actions'),
-                dropdownItems: [
-                  {
-                    title: t('table.columns.viewDetails'),
-                    description: t('table.columns.viewDetailsDescription'),
-                    startContent: (
-                      <PiEye className={cn(iconClasses, 'h-6 w-6')} />
-                    ),
-                    onClick: () => props.onViewDetails(row),
-                    color: 'primary' as const,
-                  },
-                  {
-                    title: t('table.columns.viewHistory'),
-                    description: t('table.columns.viewHistoryDesc'),
-                    startContent: (
-                      <MdHistory className={cn(iconClasses, 'h-6 w-6')} />
-                    ),
-                    onClick: () => props.onViewHistory(row),
-                    color: 'primary' as const,
-                  },
-                  ...(row.status !== 'Archiviert'
-                    ? [
-                        {
-                          title: t('table.columns.addLesson'),
-                          description: t('table.columns.addLessonDescription'),
-                          startContent: (
-                            <PiPlus className={cn(iconClasses, 'h-6 w-6')} />
-                          ),
-                          onClick: () => props.onAddLesson(row),
-                          color: 'primary' as const,
-                        },
-                      ]
-                    : []),
-                  ...(row.status !== 'Archiviert'
-                    ? [
-                        {
-                          title: t('table.columns.editCourse'),
-                          description: t('table.columns.editCourseDescription'),
-                          startContent: (
-                            <PencilIcon
-                              className={cn(iconClasses, 'h-6 w-6')}
-                            />
-                          ),
-                          onClick: () => props.onUpdate(row),
-                          color: 'primary' as const,
-                        },
-                      ]
-                    : []),
-                  {
-                    onClick: () =>
-                      !row.archived_at
-                        ? onArchiveItem(row.id)
-                        : onRestoreItem(row.id),
-                    color: 'warning' as const,
-                    title: !row.archived_at ? t('archive') : t('restore'),
-                    description: !row.archived_at
-                      ? t('table.columns.archiveCourse')
-                      : t('table.columns.restoreCourse'),
-                    startContent: !row.archived_at ? (
-                      <IoArchiveOutline
-                        className={cn(iconClasses, 'text-warning')}
-                      />
-                    ) : (
-                      <MdSettingsBackupRestore
-                        className={cn(iconClasses, 'h-6 w-6')}
-                      />
-                    ),
-                  },
-                ],
-              },
-              {
-                title: t('table.columns.dangerZone'),
-                dropdownItems: [
-                  {
-                    title: t('delete'),
-                    description: t('table.columns.deleteCourse'),
-                    startContent: (
-                      <TrashIcon
-                        className={cn(iconClasses, 'h-6 w-6 text-danger')}
-                      />
-                    ),
-                    onClick: () => onDeleteItem(row.id),
-                    className: 'text-danger',
-                    color: 'danger' as const,
-                  },
-                ],
-              },
-            ]}
-          />
-        </div>
-      ),
+                  <ActionIcon
+                    tag="span"
+                    size="sm"
+                    variant="outline"
+                    className="cursor-pointer hover:!border-primary hover:text-primary"
+                  >
+                    <HiDotsVertical className="h-4 w-4 opacity-60" />
+                  </ActionIcon>
+                </Tooltip>
+              }
+              section={[
+                {
+                  title: t('table.columns.actions'),
+                  dropdownItems: [
+                    {
+                      title: t('table.columns.viewDetails'),
+                      description: t('table.columns.viewDetailsDescription'),
+                      startContent: (
+                        <PiEye className={cn(iconClasses, 'h-6 w-6')} />
+                      ),
+                      onClick: () => props.onViewDetails(row),
+                      color: 'primary' as const,
+                    },
+                    {
+                      title: t('table.columns.viewHistory'),
+                      description: t('table.columns.viewHistoryDesc'),
+                      startContent: (
+                        <MdHistory className={cn(iconClasses, 'h-6 w-6')} />
+                      ),
+                      onClick: () => props.onViewHistory(row),
+                      color: 'primary' as const,
+                    },
+                    ...(protection.canAddLesson && row.status !== 'Archiviert'
+                      ? [
+                          {
+                            title: t('table.columns.addLesson'),
+                            description: t(
+                              'table.columns.addLessonDescription'
+                            ),
+                            startContent: (
+                              <PiPlus className={cn(iconClasses, 'h-6 w-6')} />
+                            ),
+                            onClick: () => props.onAddLesson(row),
+                            color: 'primary' as const,
+                          },
+                        ]
+                      : []),
+                    ...(protection.canEdit && row.status !== 'Archiviert'
+                      ? [
+                          {
+                            title: t('table.columns.editCourse'),
+                            description: t(
+                              'table.columns.editCourseDescription'
+                            ),
+                            startContent: (
+                              <PencilIcon
+                                className={cn(iconClasses, 'h-6 w-6')}
+                              />
+                            ),
+                            onClick: () => props.onUpdate(row),
+                            color: 'primary' as const,
+                          },
+                        ]
+                      : []),
+                    {
+                      onClick: () =>
+                        !row.archived_at
+                          ? onArchiveItem(row.id)
+                          : onRestoreItem(row.id),
+                      color: 'warning' as const,
+                      title: !row.archived_at ? t('archive') : t('restore'),
+                      description: !row.archived_at
+                        ? t('table.columns.archiveCourse')
+                        : t('table.columns.restoreCourse'),
+                      startContent: !row.archived_at ? (
+                        <IoArchiveOutline
+                          className={cn(iconClasses, 'text-warning')}
+                        />
+                      ) : (
+                        <MdSettingsBackupRestore
+                          className={cn(iconClasses, 'h-6 w-6')}
+                        />
+                      ),
+                    },
+                  ],
+                },
+                {
+                  title: t('table.columns.dangerZone'),
+                  dropdownItems: [
+                    {
+                      title: t('delete'),
+                      description:
+                        !protection.canDelete && protection.lockReasonKey
+                          ? t(protection.lockReasonKey as any)
+                          : t('table.columns.deleteCourse'),
+                      startContent: (
+                        <TrashIcon
+                          className={cn(iconClasses, 'h-6 w-6 text-danger')}
+                        />
+                      ),
+                      onClick: () =>
+                        protection.canDelete && onDeleteItem(row.id),
+                      className: 'text-danger',
+                      color: 'danger' as const,
+                    },
+                  ],
+                },
+              ]}
+            />
+          </div>
+        );
+      },
     },
   ];
 };

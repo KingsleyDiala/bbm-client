@@ -17,6 +17,7 @@ import {
   MdCheckCircleOutline,
   MdOutlineUndo,
   MdHistory,
+  MdLock,
 } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { cn } from '@/lib/utils';
@@ -32,44 +33,47 @@ import {
   canMarkAsIncomplete,
   getToggleCompletionStatus,
 } from '@/utils/translate-lesson-status';
+import { getLessonProtectionStatus } from '@/utils/lesson-protection';
 
 interface StatusBadgeProps {
   status: LessonStatus | string;
   locale?: 'de' | 'en';
-  onClick?: () => void;
-  isClickable?: boolean;
+  isLocked?: boolean;
+  lockReason?: string;
 }
 
 function StatusBadge({
   status,
   locale = 'en',
-  onClick,
-  isClickable = false,
+  isLocked,
+  lockReason,
 }: StatusBadgeProps) {
   const displayStatus = translateLessonStatus(status as LessonStatus, locale);
   const badgeColor = getLessonStatusColor(status as LessonStatus);
   const textColor = getLessonStatusTextColor(status as LessonStatus);
-  const canToggle = canMarkAsCompleted(status) || canMarkAsIncomplete(status);
 
-  return (
-    <div
-      className={cn(
-        'flex items-center',
-        isClickable && canToggle && 'cursor-pointer hover:opacity-80'
-      )}
-      onClick={isClickable && canToggle ? onClick : undefined}
-      title={
-        isClickable && canToggle
-          ? canMarkAsCompleted(status)
-            ? 'Click to mark as completed'
-            : 'Click to mark as scheduled'
-          : undefined
-      }
-    >
+  const badge = (
+    <div className="flex items-center gap-1">
+      {isLocked && <MdLock className="h-4 w-4 text-amber-500" />}
       <Badge color={badgeColor} renderAsDot />
-      <Text className={cn('ms-2 font-medium', textColor)}>{displayStatus}</Text>
+      <Text className={cn('ms-1 font-medium', textColor)}>{displayStatus}</Text>
     </div>
   );
+
+  if (isLocked && lockReason) {
+    return (
+      <Tooltip
+        size="sm"
+        content={() => lockReason}
+        placement="top"
+        color="invert"
+      >
+        {badge}
+      </Tooltip>
+    );
+  }
+
+  return badge;
 }
 
 const iconClasses =
@@ -276,25 +280,20 @@ export const getColumns = ({
       title: <HeaderCell title={t('status')} />,
       dataIndex: 'status',
       key: 'status',
-      width: 150,
+      width: 180,
       render: (value: string, row: TLesson) => {
         const status = row.archived_at ? LessonStatus.ARCHIVIERT : value;
-        const newStatus = getToggleCompletionStatus(status);
+        const protection = getLessonProtectionStatus(row);
+        const lockReason = protection.lockReasonKey
+          ? t(protection.lockReasonKey as any)
+          : undefined;
 
         return (
           <StatusBadge
             status={status as LessonStatus}
             locale={locale}
-            isClickable={!row.archived_at}
-            onClick={() => {
-              if (newStatus && !row.archived_at) {
-                onToggleCompletion({
-                  course_id: row.training_course_id,
-                  lesson_id: row.id,
-                  newStatus,
-                });
-              }
-            }}
+            isLocked={protection.hasSignatures}
+            lockReason={lockReason}
           />
         );
       },
@@ -306,25 +305,37 @@ export const getColumns = ({
       fixed: 'right',
       width: 120,
       render: (_: string, row: TLesson) => {
-        const canComplete = canMarkAsCompleted(row.status);
-        const canIncomplete = canMarkAsIncomplete(row.status);
+        const protection = getLessonProtectionStatus(row);
         const newStatus = getToggleCompletionStatus(row.status);
+
+        // Build list of disabled action keys
+        const disabledKeys: string[] = [];
+
+        // Cancel: disabled if lesson is cancelled, completed, archived, or has signatures
+        if (!protection.canCancel) {
+          disabledKeys.push(t('table.columns.cancelLesson'));
+        }
+
+        // Mark as completed: disabled if not allowed by protection
+        if (!protection.canMarkAsComplete) {
+          disabledKeys.push(t('table.columns.markAsCompleted'));
+        }
+
+        // Mark as incomplete: disabled if not allowed by protection
+        if (!protection.canMarkAsIncomplete) {
+          disabledKeys.push(t('table.columns.markAsIncomplete'));
+        }
+
+        // Delete: disabled if has signatures, completed, cancelled, or archived
+        if (!protection.canDelete) {
+          disabledKeys.push(t('delete'));
+        }
 
         return (
           <div className="flex items-center justify-end gap-1 pe-3">
             <EditLessonButton row={row} />
             <DropdownMenuComponent
-              disabledKeys={[
-                ...(row.status === 'ABGESAGT'
-                  ? [t('table.columns.cancelLesson')]
-                  : []),
-                ...(!canComplete && !canIncomplete
-                  ? [
-                      t('table.columns.markAsCompleted'),
-                      t('table.columns.markAsIncomplete'),
-                    ]
-                  : []),
-              ]}
+              disabledKeys={disabledKeys}
               button={
                 <Tooltip
                   size="sm"
@@ -346,21 +357,24 @@ export const getColumns = ({
                 {
                   title: t('table.columns.actions'),
                   dropdownItems: [
-                    // Mark as Completed / Incomplete option
-                    ...(canComplete
+                    // Mark as Completed option
+                    ...(canMarkAsCompleted(row.status)
                       ? [
                           {
                             onClick: () =>
                               newStatus &&
+                              protection.canMarkAsComplete &&
                               onToggleCompletion({
                                 course_id: row.training_course_id,
                                 lesson_id: row.id,
                                 newStatus,
                               }),
                             title: t('table.columns.markAsCompleted'),
-                            description: t(
-                              'table.columns.markAsCompletedDescription'
-                            ),
+                            description:
+                              !protection.canMarkAsComplete &&
+                              protection.lockReasonKey
+                                ? t(protection.lockReasonKey as any)
+                                : t('table.columns.markAsCompletedDescription'),
                             startContent: (
                               <MdCheckCircleOutline
                                 className={cn(iconClasses, 'text-green-500')}
@@ -369,20 +383,25 @@ export const getColumns = ({
                             color: 'success' as const,
                           },
                         ]
-                      : canIncomplete
+                      : canMarkAsIncomplete(row.status)
                       ? [
                           {
                             onClick: () =>
                               newStatus &&
+                              protection.canMarkAsIncomplete &&
                               onToggleCompletion({
                                 course_id: row.training_course_id,
                                 lesson_id: row.id,
                                 newStatus,
                               }),
                             title: t('table.columns.markAsIncomplete'),
-                            description: t(
-                              'table.columns.markAsIncompleteDescription'
-                            ),
+                            description:
+                              !protection.canMarkAsIncomplete &&
+                              protection.lockReasonKey
+                                ? t(protection.lockReasonKey as any)
+                                : t(
+                                    'table.columns.markAsIncompleteDescription'
+                                  ),
                             startContent: (
                               <MdOutlineUndo className={cn(iconClasses)} />
                             ),
@@ -392,12 +411,16 @@ export const getColumns = ({
                       : []),
                     {
                       onClick: () =>
+                        protection.canCancel &&
                         onCancelItem({
                           course_id: row.training_course_id,
                           lesson_id: row.id,
                         }),
                       title: t('table.columns.cancelLesson'),
-                      description: t('table.columns.cancelLessonDescription'),
+                      description:
+                        !protection.canCancel && protection.lockReasonKey
+                          ? t(protection.lockReasonKey as any)
+                          : t('table.columns.cancelLessonDescription'),
                       startContent: (
                         <MdOutlineCancel className={cn(iconClasses)} />
                       ),
@@ -442,13 +465,17 @@ export const getColumns = ({
                     },
                     {
                       title: t('delete'),
-                      description: t('table.columns.deleteLesson'),
+                      description:
+                        !protection.canDelete && protection.lockReasonKey
+                          ? t(protection.lockReasonKey as any)
+                          : t('table.columns.deleteLesson'),
                       startContent: (
                         <DeleteIcon
                           className={cn(iconClasses, 'text-danger')}
                         />
                       ),
                       onClick: () =>
+                        protection.canDelete &&
                         onDeleteItem({
                           course_id: row.training_course_id,
                           lesson_id: row.id,

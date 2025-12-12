@@ -25,6 +25,9 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { CourseDetailsModal } from '@/app/shared/kursplanner/course-details-modal';
 import { CourseHistoryModal } from '@/components/audit/course-history-modal';
 
+import { getCourseProtectionStatus } from '@/utils/lesson-protection';
+import { useAlert } from '@/hooks/use-alert';
+
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
   { ssr: false }
@@ -45,6 +48,7 @@ export default function CourseTable() {
   const store = useTrainingCourseStore();
   const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
+  const showAlert = useAlert();
   const { t } = useCommonTranslation();
   const openLessonModal = useOpenLessonModal();
 
@@ -227,30 +231,86 @@ export default function CourseTable() {
 
   const handleConfirmArchive = useCallback(
     async (id: string) => {
+      // Find the course to get lesson, signature, and student counts
+      const course = store.courses.find((c) => c.id === id);
+      const lessonCount = course?.lessons?.length || 0;
+      const studentCount = course?.students?.length || 0;
+      const signedAttendanceCount =
+        course?.lessons?.reduce((count, lesson) => {
+          return (
+            count +
+            (lesson.attendances?.filter((a) => a.signature_id || a.signed_at)
+              ?.length || 0)
+          );
+        }, 0) || 0;
+
+      // Build description with counts
+      let description = t('dialogs.confirmations.archiveWithId', { id });
+      if (lessonCount > 0 || signedAttendanceCount > 0 || studentCount > 0) {
+        description =
+          t('dialogs.confirmations.archiveCourseWithCounts' as any, {
+            lessonCount,
+            signedCount: signedAttendanceCount,
+            studentCount,
+          }) ||
+          `This will archive the course along with ${lessonCount} lessons (${signedAttendanceCount} have signed attendance records). ${studentCount} students are enrolled. Archived courses can be viewed but not modified.`;
+      }
+
       confirmationModal({
         title: t('dialogs.titles.archive'),
-        description: t('dialogs.confirmations.archiveWithId', { id }),
+        description,
         onConfirm: async () => await onArchiveItem(id),
         confirmColor: 'warning',
         confirmLabel: t('dialogs.buttons.archive'),
       });
     },
-    [confirmationModal, onArchiveItem, t]
+    [confirmationModal, onArchiveItem, t, store.courses]
   );
 
   const handleConfirmDelete = useCallback(
     async (id: string) => {
-      confirmationModal({
-        title: t('dialogs.titles.delete'),
-        description: `${t('dialogs.confirmations.deleteWithId', { id })} ${t(
-          'dialogs.confirmations.proceedWithCaution'
-        )}`,
-        onConfirm: async () => await onDeleteItem(id),
-        confirmColor: 'danger',
-        confirmLabel: t('dialogs.buttons.delete'),
-      });
+      // Find the course to check protection and get counts
+      const course = store.courses.find((c) => c.id === id);
+
+      if (course) {
+        const protection = getCourseProtectionStatus(course);
+        const lessonCount = course.lessons?.length || 0;
+        const studentCount = course.students?.length || 0;
+
+        // If protected, show alert instead of confirmation
+        if (!protection.canDelete) {
+          showAlert({
+            title: t('dialogs.titles.cannotDelete' as any) || 'Cannot Delete',
+            description: protection.lockReasonKey
+              ? t(protection.lockReasonKey as any)
+              : t('protection.actionDisabled'),
+          });
+          return;
+        }
+
+        // Build description with counts
+        let description = `${t('dialogs.confirmations.deleteWithId', {
+          id,
+        })} ${t('dialogs.confirmations.proceedWithCaution')}`;
+        if (lessonCount > 0 || studentCount > 0) {
+          description =
+            t('dialogs.confirmations.deleteCourseWithCounts' as any, {
+              lessonCount,
+              studentCount,
+            }) ||
+            `This course has ${lessonCount} lessons and ${studentCount} students enrolled. Are you sure you want to delete it?`;
+        }
+
+        confirmationModal({
+          title: t('dialogs.titles.delete'),
+          description,
+          onConfirm: async () => await onDeleteItem(id),
+          confirmColor: 'danger',
+          confirmLabel: t('dialogs.buttons.delete'),
+        });
+      }
     },
-    [confirmationModal, onDeleteItem, t]
+    [confirmationModal, onDeleteItem, t, store.courses, showAlert]
   );
 
   const handleConfirmRestore = useCallback(

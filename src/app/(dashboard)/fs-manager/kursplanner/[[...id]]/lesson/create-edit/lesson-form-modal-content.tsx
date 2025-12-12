@@ -5,6 +5,7 @@ import { DatePicker } from '@/components/ui/datepicker';
 import QuillEditor from '@/components/ui/quill-editor';
 import MultiSelect from '@/components/ui/multi-select';
 import { Alert } from '@/components/ui/alert';
+import { Tooltip } from '@/components/ui/tooltip';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import {
   TLesson,
@@ -14,6 +15,7 @@ import { TLessonTemplate } from '@/data/api/helper/fahrschule/lesson-template';
 import { format, parseISO, addMinutes } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { HiMiniInformationCircle } from 'react-icons/hi2';
+import { MdLock } from 'react-icons/md';
 import { Controller, FormProvider, UseFormReturn } from 'react-hook-form';
 import { AddUpdateTrainingLessonInput } from '@/utils/validators/create-update-lesson.schema';
 import React from 'react';
@@ -21,6 +23,7 @@ import toast from 'react-hot-toast';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { AttendanceSection } from './components/attendance-section';
+import { getLessonProtectionStatus } from '@/utils/lesson-protection';
 
 interface LessonFormModalContentProps {
   course: TTrainingCourse;
@@ -63,6 +66,58 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
     templateName: string;
   } | null>(null);
   const { openModal, closeModal } = useStackedModal();
+
+  // Calculate protection status for existing lessons
+  const protection = React.useMemo(() => {
+    if (!lesson) return null;
+    return getLessonProtectionStatus(lesson);
+  }, [lesson]);
+
+  // Get IDs of students with signed attendance (cannot be removed)
+  const lockedStudentIds = React.useMemo(() => {
+    if (!lesson?.attendances) return new Set<string>();
+    return new Set(
+      lesson.attendances
+        .filter((a) => a.signature_id || a.signed_at)
+        .map((a) => a.student_id)
+    );
+  }, [lesson?.attendances]);
+
+  // Add locked flag to student options
+  const studentOptionsWithLock = React.useMemo(() => {
+    return studentOptions.map((opt) => ({
+      ...opt,
+      locked: lockedStudentIds.has(opt.id),
+      lockReason: lockedStudentIds.has(opt.id)
+        ? t('protection.studentHasSignature')
+        : undefined,
+    }));
+  }, [studentOptions, lockedStudentIds, t]);
+
+  // Helper component for locked field labels
+  const LockedFieldLabel = ({
+    label,
+    isLocked,
+    lockReason,
+  }: {
+    label: string;
+    isLocked: boolean;
+    lockReason?: string;
+  }) => {
+    if (!isLocked) return <>{label}</>;
+    return (
+      <span className="inline-flex items-center gap-1">
+        {label}
+        <Tooltip
+          content={() => lockReason || t('protection.lessonHasSignatures')}
+        >
+          <span>
+            <MdLock className="h-4 w-4 text-gray-400" />
+          </span>
+        </Tooltip>
+      </span>
+    );
+  };
 
   // Build template options
   const templateOptions = React.useMemo(() => {
@@ -296,6 +351,20 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
               </div>
             )}
 
+            {/* Protection Notice - Show when lesson has signed attendance */}
+            {protection?.hasSignatures && (
+              <div className="col-span-full">
+                <Alert color="warning">
+                  <div className="flex items-start gap-2">
+                    <MdLock className="mt-0.5 h-5 w-5 shrink-0" />
+                    <p className="flex-1">
+                      {t('protection.fieldsLockedNotice')}
+                    </p>
+                  </div>
+                </Alert>
+              </div>
+            )}
+
             {lesson?.status === 'ABGESAGT' ? (
               <div className="col-span-full flex items-center gap-3">
                 <HiMiniInformationCircle className="text-warning" size={30} />
@@ -337,12 +406,19 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
                 render={({ field: { value, onChange, onBlur } }) => (
                   <DatePicker
                     selected={value}
-                    label={`${t('lessons.date')} *`}
+                    label={
+                      <LockedFieldLabel
+                        label={`${t('lessons.date')} *`}
+                        isLocked={protection?.hasSignatures || false}
+                        lockReason={t('protection.lessonHasSignatures')}
+                      />
+                    }
                     onChange={onChange}
                     selectsStart
                     onBlur={onBlur}
                     showMonthDropdown
                     showYearDropdown
+                    disabled={protection?.hasSignatures}
                     openToDate={
                       course.start_date
                         ? new Date(course.start_date)
@@ -373,7 +449,13 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
                     locale={'de'}
                     selected={value}
                     inputProps={{
-                      label: `${t('lessons.from')} *`,
+                      label: (
+                        <LockedFieldLabel
+                          label={`${t('lessons.from')} *`}
+                          isLocked={protection?.hasSignatures || false}
+                          lockReason={t('protection.lessonHasSignatures')}
+                        />
+                      ),
                     }}
                     placeholderText={t('lessons.selectTime')}
                     dateFormat="HH:mm 'Uhr'"
@@ -382,6 +464,7 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
                     onBlur={onBlur}
                     showTimeSelectOnly
                     showTimeSelect
+                    disabled={protection?.hasSignatures}
                     error={methods.formState.errors.start?.message}
                     {...(course.start_date && {
                       minDate: parseISO(course.start_date),
@@ -405,11 +488,20 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
                     showTimeSelectOnly
                     showTimeSelect
                     timeIntervals={15}
-                    inputProps={{ label: `${t('lessons.to')} *` }}
+                    inputProps={{
+                      label: (
+                        <LockedFieldLabel
+                          label={`${t('lessons.to')} *`}
+                          isLocked={protection?.hasSignatures || false}
+                          lockReason={t('protection.lessonHasSignatures')}
+                        />
+                      ),
+                    }}
                     placeholderText={t('lessons.selectTime')}
                     dateFormat="HH:mm 'Uhr'"
                     onChange={onChange}
                     onBlur={onBlur}
+                    disabled={protection?.hasSignatures}
                     error={methods.formState.errors.end?.message}
                     {...(course.end_date && {
                       maxDate: parseISO(course.end_date),
@@ -434,9 +526,16 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
                     onChange={(selected) => onChange(selected[0] || null)}
                     onBlur={onBlur}
                     multiple={false}
-                    clearable={true}
+                    clearable={!protection?.hasSignatures}
                     searchable={true}
-                    label={`${t('lessons.instructor')} *`}
+                    disabled={protection?.hasSignatures}
+                    label={
+                      <LockedFieldLabel
+                        label={`${t('lessons.instructor')} *`}
+                        isLocked={protection?.hasSignatures || false}
+                        lockReason={t('protection.lessonHasSignatures')}
+                      />
+                    }
                     placeholder={t('lessons.selectInstructor')}
                     error={methods.formState.errors.instructor_id?.message}
                   />
@@ -447,25 +546,42 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
             <Controller
               name="students_id"
               control={methods.control}
-              render={({ field: { value, onChange, onBlur } }) => (
-                <MultiSelect
-                  className="col-span-full"
-                  options={studentOptions}
-                  value={Array.isArray(value) ? value : []}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  multiple={true}
-                  clearable={true}
-                  searchable={true}
-                  withCheckbox={true}
-                  withChips={true}
-                  label={t('lessons.participantsOptional')}
-                  placeholder={t('lessons.selectParticipants')}
-                  helperText={t('lessons.participantsNotice')}
-                  emptyMessage={t('lessons.noSuitableStudent')}
-                  error={methods.formState.errors.students_id?.message}
-                />
-              )}
+              render={({ field: { value, onChange, onBlur } }) => {
+                // Custom onChange that prevents removing locked students
+                const handleChange = (selected: (string | number)[]) => {
+                  // Ensure locked students are always included
+                  const locked = Array.from(lockedStudentIds);
+                  const selectedStrings = selected.map(String);
+                  const newValue = Array.from(
+                    new Set([...selectedStrings, ...locked])
+                  );
+                  onChange(newValue);
+                };
+
+                return (
+                  <MultiSelect
+                    className="col-span-full"
+                    options={studentOptionsWithLock}
+                    value={Array.isArray(value) ? value : []}
+                    onChange={handleChange}
+                    onBlur={onBlur}
+                    multiple={true}
+                    clearable={lockedStudentIds.size === 0}
+                    searchable={true}
+                    withCheckbox={true}
+                    withChips={true}
+                    label={t('lessons.participantsOptional')}
+                    placeholder={t('lessons.selectParticipants')}
+                    helperText={
+                      lockedStudentIds.size > 0
+                        ? t('protection.someStudentsLocked')
+                        : t('lessons.participantsNotice')
+                    }
+                    emptyMessage={t('lessons.noSuitableStudent')}
+                    error={methods.formState.errors.students_id?.message}
+                  />
+                );
+              }}
             />
 
             <Controller

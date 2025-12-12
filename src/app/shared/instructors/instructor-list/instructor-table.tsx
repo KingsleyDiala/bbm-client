@@ -26,6 +26,8 @@ import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details'
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { isAxiosError } from 'axios';
+import AlertComponent from '@/components/alert';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -264,9 +266,27 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       store.removeInstructor(id);
       handleDelete(id);
       closeModal();
-      toast.success('gelöscht');
+      toast.success(t('toast.success.deleted'));
     } catch (error) {
-      toast.error(t('toast.errors.deleteFailed'));
+      closeModal();
+      if (isAxiosError(error) && error.response?.data?.message) {
+        // Show backend error message in an alert modal
+        openModal(
+          <AlertComponent
+            title={t('dialogs.titles.cannotDeleteInstructor')}
+            description={error.response.data.message}
+            cancelButton={{
+              onClick: () => closeModal(),
+              label: t('dialogs.buttons.ok'),
+              variant: 'solid',
+              color: 'primary',
+            }}
+          />,
+          { size: 'lg' }
+        );
+      } else {
+        toast.error(t('toast.errors.deleteFailed'));
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
