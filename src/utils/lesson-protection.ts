@@ -128,7 +128,7 @@ export function courseHasSignedAttendances(course: TTrainingCourse): boolean {
 
 // Check if course is completed
 export function isCourseCompleted(course: TTrainingCourse): boolean {
-  return course.status?.toLowerCase() === 'abgeschlossen';
+  return course.status?.toUpperCase() === 'ABGESCHLOSSEN';
 }
 
 // Check if course has student progress (any attendances marked)

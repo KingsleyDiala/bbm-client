@@ -30,7 +30,7 @@ import { cleanArray } from '@/utils/clean-array';
 import {
   VehicleDefaultValues,
   mapTransmissionToGerman,
-  mapStatusToGerman,
+  mapStatusToEnum,
 } from '../../[[...id]]/form-default-values';
 import { carBrands } from '@/data/car-brands';
 
@@ -171,7 +171,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       const apiData = {
         ...data,
         transmission: mapTransmissionToGerman(data.transmission),
-        status: mapStatusToGerman(data.status),
+        status: mapStatusToEnum(data.status),
       };
 
       // Check if vehicle exists and create or update accordingly

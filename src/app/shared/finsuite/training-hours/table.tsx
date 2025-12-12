@@ -172,7 +172,7 @@ const TrainingHoursTable = (props: {
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        const status = item.archived_at ? 'Archiviert' : 'Aktiv';
+        const status = item.archived_at ? 'ARCHIVIERT' : 'AKTIV';
 
         if (!filters.status.value?.includes(status)) return false;
       }

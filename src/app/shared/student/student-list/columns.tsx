@@ -460,20 +460,20 @@ export const getColumns = ({
                 },
                 {
                   onClick: () =>
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? props.onArchiveItem(row.id)
                       : props.onRestoreItem(row.id),
                   color: 'warning',
                   title:
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? t('table.actions.archive')
                       : t('table.actions.restore'),
                   description:
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? t('table.actions.archiveDesc')
                       : t('table.actions.restoreDesc'),
                   startContent:
-                    row.status !== 'Archiviert' ? (
+                    row.status !== 'ARCHIVIERT' ? (
                       <IoArchiveOutline className={iconClasses} />
                     ) : (
                       <MdSettingsBackupRestore className={iconClasses} />

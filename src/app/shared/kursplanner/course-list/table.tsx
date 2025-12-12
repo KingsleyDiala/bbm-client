@@ -39,7 +39,7 @@ const FilterElement = dynamic(
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['Abgeschlossen', 'Demnächst', 'Abgesagt'] },
+  status: { type: 'array', value: ['ABGESCHLOSSEN', 'DEMNAECHST', 'ABGESAGT'] },
   branch: { type: 'array', value: [] },
 };
 
@@ -55,12 +55,14 @@ export default function CourseTable() {
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
     onSuccess: (response: any) => {
-      // Handle nested API response structure: response.data.data contains the actual array
+      // Handle nested API response structure
+      // response = axios response, response.data = ApiResponse, response.data.data = courses array
       const courses = response?.data?.data;
 
       if (Array.isArray(courses)) {
         store.setCourses(courses as TTrainingCourse[]);
       } else {
+        console.warn('Courses is not an array:', courses);
         store.setCourses([]);
       }
     },
@@ -79,13 +81,15 @@ export default function CourseTable() {
     filters: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const result = data.filter((item) => {
       // Filter by branch
       if (
         filters?.branch?.value?.length &&
         filters.branch.value.some((value: string) => value !== '')
       ) {
-        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+        if (!filters.branch.value?.includes(item.branch?.id)) {
+          return false;
+        }
       }
 
       // Filter by status
@@ -93,7 +97,9 @@ export default function CourseTable() {
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        if (!filters.status.value?.includes(item.status)) return false;
+        if (!filters.status.value?.includes(item.status)) {
+          return false;
+        }
       }
 
       // Filter by date range
@@ -122,6 +128,8 @@ export default function CourseTable() {
 
       return true;
     });
+
+    return result;
   };
 
   const {
@@ -168,7 +176,7 @@ export default function CourseTable() {
     try {
       const response = await courseApi.update(id, {
         archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'Archiviert',
+        status: 'ARCHIVIERT',
       });
       store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich archiviert');
@@ -181,7 +189,7 @@ export default function CourseTable() {
     try {
       const response = await courseApi.update(id, {
         archived_at: null,
-        status: 'Demnächst',
+        status: 'DEMNAECHST',
       });
       store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich wiederhergestellt');

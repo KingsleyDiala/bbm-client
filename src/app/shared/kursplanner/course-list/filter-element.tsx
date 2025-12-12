@@ -26,7 +26,7 @@ registerLocale('en', en);
 
 export const statusOptions = [
   {
-    value: 'Abgeschlossen',
+    value: 'ABGESCHLOSSEN',
     name: 'Abgeschlossen',
     label: (
       <div className="flex items-center">
@@ -36,7 +36,7 @@ export const statusOptions = [
     ),
   },
   {
-    value: 'Demnächst',
+    value: 'DEMNAECHST',
     name: 'Demnächst',
     label: (
       <div className="flex items-center">
@@ -46,7 +46,7 @@ export const statusOptions = [
     ),
   },
   {
-    value: 'Abgesagt',
+    value: 'ABGESAGT',
     name: 'Abgesagt',
     label: (
       <div className="flex items-center">
@@ -56,7 +56,7 @@ export const statusOptions = [
     ),
   },
   {
-    value: 'Archiviert',
+    value: 'ARCHIVIERT',
     name: 'Archiviert',
     label: (
       <div className="flex items-center">

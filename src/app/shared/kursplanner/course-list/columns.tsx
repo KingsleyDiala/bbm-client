@@ -46,30 +46,66 @@ function getStatusBadge(
   const getLockIcon = () =>
     isLocked ? <MdLock className="h-4 w-4 text-amber-500" /> : null;
 
+  // Map uppercase enum to display text
+  const getDisplayText = (s: string) => {
+    switch (s?.toUpperCase()) {
+      case 'DEMNAECHST':
+        return 'Demnächst';
+      case 'LAUFEND':
+        return 'Laufend';
+      case 'ABGESCHLOSSEN':
+        return 'Abgeschlossen';
+      case 'ARCHIVIERT':
+        return 'Archiviert';
+      case 'ABGESAGT':
+        return 'Abgesagt';
+      default:
+        return s;
+    }
+  };
+
+  const displayText = getDisplayText(status);
+
   const badge = (() => {
-    switch (status?.toLowerCase()) {
-      case 'demnächst':
+    switch (status?.toUpperCase()) {
+      case 'DEMNAECHST':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
             <Badge color="warning" renderAsDot />
-            <Text className="ms-1 font-medium text-orange-dark">{status}</Text>
+            <Text className="ms-1 font-medium text-orange-dark">
+              {displayText}
+            </Text>
           </div>
         );
-      case 'abgeschlossen':
+      case 'LAUFEND':
+        return (
+          <div className="flex items-center gap-1">
+            {getLockIcon()}
+            <Badge color="info" renderAsDot />
+            <Text className="ms-1 font-medium text-blue-dark">
+              {displayText}
+            </Text>
+          </div>
+        );
+      case 'ABGESCHLOSSEN':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
             <Badge color="success" renderAsDot />
-            <Text className="ms-1 font-medium text-green-dark">{status}</Text>
+            <Text className="ms-1 font-medium text-green-dark">
+              {displayText}
+            </Text>
           </div>
         );
-      case 'abgesagt':
+      case 'ABGESAGT':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
             <Badge color="danger" renderAsDot />
-            <Text className="ms-1 font-medium text-red-dark">{status}</Text>
+            <Text className="ms-1 font-medium text-red-dark">
+              {displayText}
+            </Text>
           </div>
         );
       default:
@@ -77,7 +113,9 @@ function getStatusBadge(
           <div className="flex items-center gap-1">
             {getLockIcon()}
             <Badge renderAsDot className="bg-gray-400" />
-            <Text className="ms-1 font-medium text-gray-600">{status}</Text>
+            <Text className="ms-1 font-medium text-gray-600">
+              {displayText}
+            </Text>
           </div>
         );
     }
@@ -447,7 +485,7 @@ export const getColumns = ({
                       onClick: () => props.onViewHistory(row),
                       color: 'primary' as const,
                     },
-                    ...(protection.canAddLesson && row.status !== 'Archiviert'
+                    ...(protection.canAddLesson && row.status !== 'ARCHIVIERT'
                       ? [
                           {
                             title: t('table.columns.addLesson'),
@@ -462,7 +500,7 @@ export const getColumns = ({
                           },
                         ]
                       : []),
-                    ...(protection.canEdit && row.status !== 'Archiviert'
+                    ...(protection.canEdit && row.status !== 'ARCHIVIERT'
                       ? [
                           {
                             title: t('table.columns.editCourse'),

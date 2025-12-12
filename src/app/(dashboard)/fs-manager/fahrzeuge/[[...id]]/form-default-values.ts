@@ -26,36 +26,36 @@ export const mapTransmissionToGerman = (transmission?: string): string => {
   return transmission;
 };
 
-// Map German status values to English for UI display
+// Map API uppercase enum values to English keys for UI display
 const mapStatusToEnglish = (status?: string): string => {
   if (!status) return 'active';
   const statusMap: Record<string, string> = {
-    aktiv: 'active',
-    inaktiv: 'inactive',
-    'in wartung': 'inMaintenance',
-    'außer betrieb': 'outOfService',
-    reserviert: 'reserved',
-    'warte auf genehmigung': 'waitingForApproval',
-    'ausstehende wartung': 'pendingMaintenance',
-    beschädigt: 'damaged',
-    archiviert: 'archived',
+    AKTIV: 'active',
+    INAKTIV: 'inactive',
+    IN_WARTUNG: 'inMaintenance',
+    AUSSER_BETRIEB: 'outOfService',
+    RESERVIERT: 'reserved',
+    WARTE_AUF_GENEHMIGUNG: 'waitingForApproval',
+    AUSSTEHENDE_WARTUNG: 'pendingMaintenance',
+    BESCHAEDIGT: 'damaged',
+    ARCHIVIERT: 'archived',
   };
-  return statusMap[status.toLowerCase()] || status;
+  return statusMap[status.toUpperCase()] || status;
 };
 
-// Map English status values back to German for API
-export const mapStatusToGerman = (status?: string): string => {
-  if (!status) return 'Aktiv';
+// Map English status keys back to uppercase enums for API
+export const mapStatusToEnum = (status?: string): string => {
+  if (!status) return 'AKTIV';
   const statusMap: Record<string, string> = {
-    active: 'Aktiv',
-    inactive: 'Inaktiv',
-    inmaintenance: 'In Wartung',
-    outofservice: 'Außer Betrieb',
-    reserved: 'Reserviert',
-    waitingforapproval: 'Warte auf Genehmigung',
-    pendingmaintenance: 'Ausstehende Wartung',
-    damaged: 'Beschädigt',
-    archived: 'Archiviert',
+    active: 'AKTIV',
+    inactive: 'INAKTIV',
+    inmaintenance: 'IN_WARTUNG',
+    outofservice: 'AUSSER_BETRIEB',
+    reserved: 'RESERVIERT',
+    waitingforapproval: 'WARTE_AUF_GENEHMIGUNG',
+    pendingmaintenance: 'AUSSTEHENDE_WARTUNG',
+    damaged: 'BESCHAEDIGT',
+    archived: 'ARCHIVIERT',
   };
   return statusMap[status.toLowerCase()] || status;
 };

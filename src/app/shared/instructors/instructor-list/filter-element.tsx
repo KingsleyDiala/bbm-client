@@ -20,7 +20,7 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { QUERY_KEYS } from '@/config/query-config';
 const statusOptions = [
   {
-    value: 'Aktiv',
+    value: 'AKTIV',
     name: 'Aktiv',
     label: (
       <div className="flex items-center">
@@ -30,7 +30,7 @@ const statusOptions = [
     ),
   },
   {
-    value: 'Entwurf',
+    value: 'ENTWURF',
     name: 'Entwurf',
     label: (
       <div className="flex items-center">
@@ -40,7 +40,7 @@ const statusOptions = [
     ),
   },
   {
-    value: 'Inaktiv',
+    value: 'INAKTIV',
     name: 'Inaktiv',
     label: (
       <div className="flex items-center">
@@ -50,7 +50,7 @@ const statusOptions = [
     ),
   },
   {
-    value: 'Archiviert',
+    value: 'ARCHIVIERT',
     name: 'Archiviert',
     label: (
       <div className="flex items-center">

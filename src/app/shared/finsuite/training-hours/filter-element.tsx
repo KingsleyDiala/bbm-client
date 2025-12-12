@@ -78,13 +78,10 @@ export default function FilterElement({
     }
   );
 
-  const statusOptions: SelectOption[] = ['Aktiv', 'Archiviert'].map(
-    (status) => ({
-      name: status,
-      value: status,
-      label: status,
-    })
-  );
+  const statusOptions: SelectOption[] = [
+    { name: 'Aktiv', value: 'AKTIV', label: 'Aktiv' },
+    { name: 'Archiviert', value: 'ARCHIVIERT', label: 'Archiviert' },
+  ];
 
   // Get the classes from the class store and map them to the class options
   const classOptions: SelectOption[] = classStore.classes

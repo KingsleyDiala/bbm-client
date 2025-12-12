@@ -421,22 +421,22 @@ export const getColumns = ({
               dropdownItems: [
                 {
                   onClick: () =>
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? props.onArchiveItem(row.id)
                       : props.onRestoreItem(row.id),
                   color: 'warning',
                   title:
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? t?.('table.columns.archive') || 'Archive'
                       : t?.('table.columns.restore') || 'Restore',
                   description:
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? t?.('table.columns.archiveInstructor') ||
                         'Archive this instructor'
                       : t?.('table.columns.restoreInstructor') ||
                         'Restore this instructor',
                   startContent:
-                    row.status !== 'Archiviert' ? (
+                    row.status !== 'ARCHIVIERT' ? (
                       <IoArchiveOutline
                         className={cn(iconClasses, 'text-warning')}
                       />

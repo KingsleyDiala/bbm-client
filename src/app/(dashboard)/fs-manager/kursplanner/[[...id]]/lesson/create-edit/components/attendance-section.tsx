@@ -525,31 +525,41 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                     <Tooltip
                       content={() => t('lessons.attendance.statusLockedSigned')}
                     >
-                      <Badge
-                        color={getAttendanceStatusColor(attendance.status)}
-                        className="flex cursor-default items-center gap-1"
-                      >
-                        {getStatusIcon(attendance.status)}
-                        <span className="ml-1">
-                          {translateAttendanceStatus(attendance.status, locale)}
-                        </span>
-                        <PiLock className="ml-1 h-3 w-3 opacity-60" />
-                      </Badge>
+                      <span>
+                        <Badge
+                          color={getAttendanceStatusColor(attendance.status)}
+                          className="flex cursor-default items-center gap-1"
+                        >
+                          {getStatusIcon(attendance.status)}
+                          <span className="ml-1">
+                            {translateAttendanceStatus(
+                              attendance.status,
+                              locale
+                            )}
+                          </span>
+                          <PiLock className="ml-1 h-3 w-3 opacity-60" />
+                        </Badge>
+                      </span>
                     </Tooltip>
                   ) : isLessonLocked ? (
                     <Tooltip
                       content={() => t('lessons.attendance.statusLockedLesson')}
                     >
-                      <Badge
-                        color={getAttendanceStatusColor(attendance.status)}
-                        className="flex cursor-default items-center gap-1"
-                      >
-                        {getStatusIcon(attendance.status)}
-                        <span className="ml-1">
-                          {translateAttendanceStatus(attendance.status, locale)}
-                        </span>
-                        <PiLock className="ml-1 h-3 w-3 opacity-60" />
-                      </Badge>
+                      <span>
+                        <Badge
+                          color={getAttendanceStatusColor(attendance.status)}
+                          className="flex cursor-default items-center gap-1"
+                        >
+                          {getStatusIcon(attendance.status)}
+                          <span className="ml-1">
+                            {translateAttendanceStatus(
+                              attendance.status,
+                              locale
+                            )}
+                          </span>
+                          <PiLock className="ml-1 h-3 w-3 opacity-60" />
+                        </Badge>
+                      </span>
                     </Tooltip>
                   ) : (
                     <Badge

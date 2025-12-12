@@ -247,7 +247,7 @@ export const useOpenLessonModal = () => {
         );
       };
 
-      openModal(<ModalWrapper />, { size: '2xl' });
+      openModal(<ModalWrapper />, { size: '3xl' });
     },
     [t, tForm, openModal, closeModal, courseStore, queryClient]
   );

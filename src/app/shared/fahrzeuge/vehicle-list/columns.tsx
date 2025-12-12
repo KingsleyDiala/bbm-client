@@ -31,41 +31,48 @@ function StatusBadge({ status }: { status: string }) {
   const { t } = useCommonTranslation();
 
   const getStatusConfig = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'inaktiv':
+    switch (status?.toUpperCase()) {
+      case 'INAKTIV':
         return {
           color: undefined,
           className: 'bg-gray-400',
           textClass: 'text-gray-600',
           translatedStatus: t('vehicleStatus.inaktiv'),
         };
-      case 'aktiv':
+      case 'AKTIV':
         return {
           color: 'success' as const,
           className: '',
           textClass: 'text-green-dark',
           translatedStatus: t('vehicleStatus.aktiv'),
         };
-      case 'beschädigt':
+      case 'BESCHAEDIGT':
         return {
           color: 'danger' as const,
           className: '',
           textClass: 'text-red-dark',
           translatedStatus: t('vehicleStatus.beschadigt'),
         };
-      case 'in wartung':
+      case 'IN_WARTUNG':
         return {
           color: 'warning' as const,
           className: '',
           textClass: 'text-orange-dark',
           translatedStatus: t('vehicleStatus.inWartung'),
         };
-      case 'reserviert':
+      case 'RESERVIERT':
         return {
           color: 'info' as const,
           className: '',
           textClass: 'text-blue-dark',
           translatedStatus: t('vehicleStatus.reserviert'),
+        };
+      case 'ARCHIVIERT':
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          translatedStatus: 'Archiviert',
         };
       default:
         return {
@@ -413,7 +420,7 @@ export const getColumns = ({
               <HiOutlineEye className="h-4 w-4 opacity-60" />
             </ActionIcon>
           </Tooltip>
-          {row.status !== 'Archiviert' && (
+          {row.status !== 'ARCHIVIERT' && (
             <Tooltip
               size="sm"
               content={() => t('tooltips.editVehicle')}
@@ -459,7 +466,7 @@ export const getColumns = ({
                     startContent: (
                       <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'Aktiv'),
+                    onClick: () => props.onStatusChange(row, 'AKTIV'),
                     color: 'success' as const,
                   },
                   {
@@ -468,7 +475,7 @@ export const getColumns = ({
                     startContent: (
                       <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'In Wartung'),
+                    onClick: () => props.onStatusChange(row, 'IN_WARTUNG'),
                     color: 'warning' as const,
                   },
                   {
@@ -477,7 +484,7 @@ export const getColumns = ({
                     startContent: (
                       <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'Beschädigt'),
+                    onClick: () => props.onStatusChange(row, 'BESCHAEDIGT'),
                     color: 'danger' as const,
                   },
                   {
@@ -486,7 +493,7 @@ export const getColumns = ({
                     startContent: (
                       <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'Inaktiv'),
+                    onClick: () => props.onStatusChange(row, 'INAKTIV'),
                     color: 'default' as const,
                   },
                   {
@@ -495,21 +502,21 @@ export const getColumns = ({
                     startContent: (
                       <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'Reserviert'),
+                    onClick: () => props.onStatusChange(row, 'RESERVIERT'),
                     color: 'primary' as const,
                   },
                 ].filter(
                   (item) =>
                     !item.title.includes(
-                      row.status === 'Aktiv'
+                      row.status === 'AKTIV'
                         ? t('vehicleStatus.aktiv')
-                        : row.status === 'In Wartung'
+                        : row.status === 'IN_WARTUNG'
                         ? t('vehicleStatus.inWartung')
-                        : row.status === 'Beschädigt'
+                        : row.status === 'BESCHAEDIGT'
                         ? t('vehicleStatus.beschadigt')
-                        : row.status === 'Inaktiv'
+                        : row.status === 'INAKTIV'
                         ? t('vehicleStatus.inaktiv')
-                        : row.status === 'Reserviert'
+                        : row.status === 'RESERVIERT'
                         ? t('vehicleStatus.reserviert')
                         : ''
                     )
@@ -520,20 +527,20 @@ export const getColumns = ({
                 dropdownItems: [
                   {
                     onClick: () =>
-                      row.status !== 'Archiviert'
+                      row.status !== 'ARCHIVIERT'
                         ? onArchiveItem(row)
                         : onRestoreItem(row),
                     color: 'warning' as const,
                     title:
-                      row.status !== 'Archiviert'
+                      row.status !== 'ARCHIVIERT'
                         ? t('table.columns.archive')
                         : t('table.columns.restore'),
                     description:
-                      row.status !== 'Archiviert'
+                      row.status !== 'ARCHIVIERT'
                         ? t('table.columns.archiveVehicle')
                         : t('table.columns.restoreVehicle'),
                     startContent:
-                      row.status !== 'Archiviert' ? (
+                      row.status !== 'ARCHIVIERT' ? (
                         <PiArchiveBoxLight className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
                       ) : (
                         <MdSettingsBackupRestore className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
