@@ -32,27 +32,46 @@ import {
 } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 
-function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'pending':
+function getStatusBadge(status: string, t?: any) {
+  const statusUpper = status?.toUpperCase();
+  const getTranslation = (key: string) =>
+    t ? t(`instructorStatus.${key}`) : status;
+
+  switch (statusUpper) {
+    case 'DRAFT':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {getTranslation('draft')}
+          </Text>
         </div>
       );
-    case 'aktiv':
+    case 'ACTIVE':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {getTranslation('active')}
+          </Text>
         </div>
       );
-    case 'overdue':
+    case 'INACTIVE':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">
+            {getTranslation('inactive')}
+          </Text>
+        </div>
+      );
+    case 'ARCHIVED':
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">
+            {getTranslation('archived')}
+          </Text>
         </div>
       );
     default:
@@ -335,7 +354,7 @@ export const getColumns = ({
     dataIndex: 'status',
     key: 'status',
     width: 120,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => getStatusBadge(value, t),
   },
   {
     fixed: 'right',
@@ -421,22 +440,22 @@ export const getColumns = ({
               dropdownItems: [
                 {
                   onClick: () =>
-                    row.status !== 'ARCHIVIERT'
+                    row.status !== 'ARCHIVED'
                       ? props.onArchiveItem(row.id)
                       : props.onRestoreItem(row.id),
                   color: 'warning',
                   title:
-                    row.status !== 'ARCHIVIERT'
+                    row.status !== 'ARCHIVED'
                       ? t?.('table.columns.archive') || 'Archive'
                       : t?.('table.columns.restore') || 'Restore',
                   description:
-                    row.status !== 'ARCHIVIERT'
+                    row.status !== 'ARCHIVED'
                       ? t?.('table.columns.archiveInstructor') ||
                         'Archive this instructor'
                       : t?.('table.columns.restoreInstructor') ||
                         'Restore this instructor',
                   startContent:
-                    row.status !== 'ARCHIVIERT' ? (
+                    row.status !== 'ARCHIVED' ? (
                       <IoArchiveOutline
                         className={cn(iconClasses, 'text-warning')}
                       />

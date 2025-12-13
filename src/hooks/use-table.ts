@@ -103,35 +103,74 @@ export function useTable<T extends AnyObject>(
   }, [sortedData, filters, searchTerm, applyFilters]);
 
   const isFiltered = useMemo(() => {
-    // Check if there are any active filters by comparing with the default filter state
-    return Object.keys(filters).some((key) => {
-      const currentFilter = filters[key]?.value;
-      const defaultFilter =
-        initialFilterState && initialFilterState[key]?.value;
+    if (!initialFilterState) return false;
 
-      // Function to check if array contains only empty strings or other falsy values
-      const isArrayEmptyOrBlank = (arr: any) =>
-        Array.isArray(arr) && arr.every((item) => !item);
+    // Function to check if array contains only empty strings or other falsy values
+    const isArrayEmptyOrBlank = (arr: any) =>
+      Array.isArray(arr) && arr.every((item) => !item);
 
-      // Handle different types based on filter type
-      if (Array.isArray(defaultFilter)) {
-        return (
-          Array.isArray(currentFilter) &&
-          !isArrayEmptyOrBlank(currentFilter) && // Ensure array is not just empty strings or nulls
-          currentFilter.some((item, index) => item !== defaultFilter[index])
-        );
-      } else if (typeof defaultFilter === 'object' && defaultFilter !== null) {
-        return (
-          Array.isArray(currentFilter) &&
-          !isArrayEmptyOrBlank(currentFilter) && // Check for empty strings in date arrays
-          currentFilter.some((item, index) => item !== defaultFilter[index])
-        );
-      } else {
-        // For other types like boolean or single values
-        return currentFilter !== defaultFilter;
+    // Helper to compare arrays (order-independent for status filters, order-dependent for dates)
+    const arraysEqual = (arr1: any[], arr2: any[]) => {
+      if (arr1.length !== arr2.length) return false;
+
+      // For date arrays or when any item is null/undefined, compare by position
+      if (
+        arr1.some((item) => item === null || item === undefined) ||
+        arr2.some((item) => item === null || item === undefined)
+      ) {
+        return arr1.every((item, index) => item === arr2[index]);
       }
+
+      // For other arrays (like status filters), sort and compare
+      const sorted1 = [...arr1].sort();
+      const sorted2 = [...arr2].sort();
+      return sorted1.every((item, index) => item === sorted2[index]);
+    };
+
+    // Get all unique keys from both current filters and initial state
+    const allKeys = new Set([
+      ...Object.keys(filters),
+      ...Object.keys(initialFilterState),
+    ]);
+
+    // Check if any filter differs from its default state
+    return Array.from(allKeys).some((key) => {
+      const currentFilter = filters[key]?.value;
+      const defaultFilter = initialFilterState[key]?.value;
+
+      // If current filter doesn't exist but default does, it's filtered
+      if (currentFilter === undefined && defaultFilter !== undefined) {
+        return true;
+      }
+
+      // If default doesn't exist but current does and is not empty, it's filtered
+      if (defaultFilter === undefined && currentFilter !== undefined) {
+        if (Array.isArray(currentFilter)) {
+          return (
+            !isArrayEmptyOrBlank(currentFilter) && currentFilter.length > 0
+          );
+        }
+        return true;
+      }
+
+      // Handle array comparisons
+      if (Array.isArray(defaultFilter)) {
+        if (!Array.isArray(currentFilter)) return true;
+        if (isArrayEmptyOrBlank(currentFilter)) return false;
+        return !arraysEqual(currentFilter, defaultFilter);
+      }
+
+      // Handle date range comparisons (object with start/end or array of dates)
+      if (typeof defaultFilter === 'object' && defaultFilter !== null) {
+        if (!Array.isArray(currentFilter)) return true;
+        if (isArrayEmptyOrBlank(currentFilter)) return false;
+        return !arraysEqual(currentFilter, defaultFilter);
+      }
+
+      // For other types like boolean or single values
+      return currentFilter !== defaultFilter;
     });
-  }, [filters]);
+  }, [filters, initialFilterState]);
 
   const totalItems = filteredAndSearchedData.length;
 

@@ -365,7 +365,7 @@ export const LessonFormModalContent: React.FC<LessonFormModalContentProps> = ({
               </div>
             )}
 
-            {lesson?.status === 'ABGESAGT' ? (
+            {lesson?.status === 'CANCELLED' ? (
               <div className="col-span-full flex items-center gap-3">
                 <HiMiniInformationCircle className="text-warning" size={30} />
                 <p className="text-orange-dark dark:text-warning">

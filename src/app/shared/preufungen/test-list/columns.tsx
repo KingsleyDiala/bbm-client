@@ -17,36 +17,48 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import TrashIcon from '@/components/icons/trash';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 
-export function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'aufgeschoben':
+export function getStatusBadge(status: string, t?: any) {
+  const statusUpper = status?.toUpperCase();
+  const getTranslation = (key: string) => (t ? t(`testStatus.${key}`) : status);
+
+  switch (statusUpper) {
+    case 'POSTPONED':
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">
+            {getTranslation('postponed')}
+          </Text>
         </div>
       );
-    case 'archiviert':
+    case 'ARCHIVED':
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">
+            {getTranslation('archived')}
+          </Text>
         </div>
       );
-    case 'abgeschlossen':
+    case 'COMPLETED':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {getTranslation('completed')}
+          </Text>
         </div>
       );
-    case 'abgesagt':
+    case 'CANCELLED':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">
+            {getTranslation('cancelled')}
+          </Text>
         </div>
       );
+    case 'SCHEDULED':
     default:
       return (
         <div className="flex items-center">
@@ -68,6 +80,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onUpdate: (benefactor: TTestPlan) => void;
+  t?: any;
 };
 
 export const getColumns = ({
@@ -79,6 +92,7 @@ export const getColumns = ({
   onArchiveItem,
   onHeaderCellClick,
   onRestoreItem,
+  t,
   ...props
 }: Columns) => [
   {
@@ -226,7 +240,8 @@ export const getColumns = ({
     render: (value: string, row: TTestPlan) => (
       <div className={`${row.archived_at && 'opacity-50'}`}>
         {getStatusBadge(
-          row.archived_at ? DrivingTestPlanStatus.Archived : value
+          row.archived_at ? DrivingTestPlanStatus.Archived : value,
+          t
         )}
       </div>
     ),

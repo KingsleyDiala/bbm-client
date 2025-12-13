@@ -32,14 +32,14 @@ const filterState: IFilterState = {
   status: {
     type: 'array',
     value: [
-      'AKTIV',
-      'INAKTIV',
-      'IN_WARTUNG',
-      'RESERVIERT',
-      'WARTE_AUF_GENEHMIGUNG',
-      'AUSSTEHENDE_WARTUNG',
-      'BESCHAEDIGT',
-      'AUSSER_BETRIEB',
+      'ACTIVE',
+      'INACTIVE',
+      'IN_MAINTENANCE',
+      'RESERVED',
+      'AWAITING_APPROVAL',
+      'PENDING_MAINTENANCE',
+      'DAMAGED',
+      'OUT_OF_SERVICE',
     ],
   },
   class: { type: 'array', value: [] },
@@ -214,7 +214,7 @@ export default function VehiclesTable() {
         const response = await vehicleApi.update({
           id,
           archived_at: null as unknown as Date,
-          status: 'AKTIV',
+          status: 'ACTIVE',
         });
         store.updateVehicle(response.data);
         toast.success(t('toast.success.vehicleRestored'));

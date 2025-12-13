@@ -24,12 +24,12 @@ export function hasSignedAttendances(lesson: TLesson): boolean {
 
 // Check if lesson is completed
 export function isLessonCompleted(lesson: TLesson): boolean {
-  return lesson.status === LessonStatus.ABGESCHLOSSEN;
+  return lesson.status === LessonStatus.COMPLETED;
 }
 
 // Check if lesson is cancelled
 export function isLessonCancelled(lesson: TLesson): boolean {
-  return lesson.status === LessonStatus.ABGESAGT;
+  return lesson.status === LessonStatus.CANCELLED;
 }
 
 // Check if lesson is archived
@@ -128,7 +128,7 @@ export function courseHasSignedAttendances(course: TTrainingCourse): boolean {
 
 // Check if course is completed
 export function isCourseCompleted(course: TTrainingCourse): boolean {
-  return course.status?.toUpperCase() === 'ABGESCHLOSSEN';
+  return course.status?.toUpperCase() === 'COMPLETED';
 }
 
 // Check if course has student progress (any attendances marked)
@@ -137,7 +137,7 @@ export function courseHasStudentProgress(course: TTrainingCourse): boolean {
     course.lessons?.some(
       (lesson: TLesson) =>
         lesson.attendances?.some(
-          (attendance: TLessonAttendance) => attendance.status !== 'AUSSTEHEND'
+          (attendance: TLessonAttendance) => attendance.status !== 'PENDING'
         )
     ) ?? false
   );

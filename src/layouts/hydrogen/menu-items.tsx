@@ -115,7 +115,7 @@ export const menuItems = [
       // },
       {
         name: 'FinSuite',
-        href: routes.fsManager.finSuite.priceList.index,
+        href: routes.fsManager.finSuite.index,
         badge: '',
       },
       {

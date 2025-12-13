@@ -88,7 +88,7 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
       }
 
       const lessonsToImport = sourceCourse.lessons.filter(
-        (lesson) => lesson.status !== LessonStatus.ARCHIVIERT
+        (lesson) => lesson.status !== LessonStatus.ARCHIVED
       );
 
       if (lessonsToImport.length === 0) {
@@ -129,7 +129,7 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
             start: adjustedStart.toISOString(),
             end: adjustedEnd.toISOString(),
             instructor_id: sourceLesson.instructor_id,
-            status: LessonStatus.GEPLANT,
+            status: LessonStatus.SCHEDULED,
             chapter_id: sourceLesson.chapters.map((chapter) => chapter.id),
           };
 

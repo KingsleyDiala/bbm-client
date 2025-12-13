@@ -18,48 +18,7 @@ import { TClass } from '@/data/api/helper/fahrschule/class';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { QUERY_KEYS } from '@/config/query-config';
-const statusOptions = [
-  {
-    value: 'AKTIV',
-    name: 'Aktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'ENTWURF',
-    name: 'Entwurf',
-    label: (
-      <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Entwurf</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'INAKTIV',
-    name: 'Inaktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">Inaktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'ARCHIVIERT',
-    name: 'Archiviert',
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
-      </div>
-    ),
-  },
-];
+import { useTranslations } from 'next-intl';
 
 interface FilterElementProps {
   isFiltered: boolean;
@@ -85,6 +44,58 @@ export default function FilterElement({
   handleReset,
   ...props
 }: FilterElementProps) {
+  const t = useTranslations('common');
+
+  const statusOptions = [
+    {
+      value: 'ACTIVE',
+      name: t('instructorStatus.active'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="success" renderAsDot />
+          <Text className="ms-2 font-medium text-green-dark">
+            {t('instructorStatus.active')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'DRAFT',
+      name: t('instructorStatus.draft'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">
+            {t('instructorStatus.draft')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'INACTIVE',
+      name: t('instructorStatus.inactive'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">
+            {t('instructorStatus.inactive')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'ARCHIVED',
+      name: t('instructorStatus.archived'),
+      label: (
+        <div className="flex items-center">
+          <Badge className="bg-gray-400" renderAsDot />
+          <Text className="ms-2 font-medium text-gray-600">
+            {t('instructorStatus.archived')}
+          </Text>
+        </div>
+      ),
+    },
+  ];
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
     return {

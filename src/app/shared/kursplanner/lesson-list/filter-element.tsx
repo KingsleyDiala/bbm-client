@@ -22,61 +22,61 @@ registerLocale('en', en);
 
 export const statusOptions = [
   {
-    value: LessonStatus.ABGESCHLOSSEN,
-    name: LessonStatus.ABGESCHLOSSEN,
+    value: LessonStatus.COMPLETED,
+    name: LessonStatus.COMPLETED,
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.ABGESCHLOSSEN}
+          {LessonStatus.COMPLETED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.GEPLANT,
-    name: LessonStatus.GEPLANT,
+    value: LessonStatus.SCHEDULED,
+    name: LessonStatus.SCHEDULED,
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
         <Text className="ms-2 font-medium text-orange-dark">
-          {LessonStatus.GEPLANT}
+          {LessonStatus.SCHEDULED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.ABGESAGT,
-    name: LessonStatus.ABGESAGT,
+    value: LessonStatus.CANCELLED,
+    name: LessonStatus.CANCELLED,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.ABGESAGT}
+          {LessonStatus.CANCELLED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.VERSCHOBEN,
-    name: LessonStatus.VERSCHOBEN,
+    value: LessonStatus.RESCHEDULED,
+    name: LessonStatus.RESCHEDULED,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.VERSCHOBEN}
+          {LessonStatus.RESCHEDULED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.ARCHIVIERT,
-    name: LessonStatus.ARCHIVIERT,
+    value: LessonStatus.ARCHIVED,
+    name: LessonStatus.ARCHIVED,
     label: (
       <div className="flex items-center">
         <Badge color="DEFAULT" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.ARCHIVIERT}
+          {LessonStatus.ARCHIVED}
         </Text>
       </div>
     ),

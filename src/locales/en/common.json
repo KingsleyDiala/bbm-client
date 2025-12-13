@@ -5,6 +5,20 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "trainingTypes": {
+    "Theory": "Theory",
+    "Practical": "Practical",
+    "BasicDrivingTask": "Basic Driving Task",
+    "PracticeDrive": "Practice Drive",
+    "HighwayDrive": "Highway Drive",
+    "CountryDrive": "Country Drive",
+    "NightDrive": "Night Drive",
+    "GearShiftCompetence": "Gear Shift Competence",
+    "MissedLesson": "Missed Lesson",
+    "Instruction": "Instruction",
+    "SimulatorSession": "Simulator Session",
+    "ManualTraining": "Manual Training"
+  },
   "delete": "Delete",
   "edit": "Edit",
   "create": "Create",
@@ -16,6 +30,13 @@
   "status": "Status",
   "active": "Active",
   "archived": "Archived",
+  "courseStatus": {
+    "upcoming": "Upcoming",
+    "ongoing": "Ongoing",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "archived": "Archived"
+  },
   "actionsColumn": "Actions",
   "restore": "Restore",
   "archive": "Archive",
@@ -1199,6 +1220,19 @@
   "table": {
     "selected": "selected",
     "deleteWarning": "This action cannot be undone. Please proceed with caution.",
+    "class": "Class",
+    "trainingType": "Training Type",
+    "download": "Download",
+    "file": "File",
+    "files": "Files",
+    "filters": {
+      "selectClass": "Select class",
+      "selectTrainingType": "Select training type",
+      "selectStatus": "Select status",
+      "selectPriceList": "Select price list",
+      "priceList": "Price List",
+      "reset": "Reset"
+    },
     "columns": {
       "id": "ID",
       "instructor": "Instructor",
@@ -1364,6 +1398,7 @@
       "active": "Active",
       "inactive": "Inactive",
       "draft": "Draft",
+      "archived": "Archived",
       "new": "New",
       "yes": "Yes",
       "no": "No",
@@ -1399,7 +1434,7 @@
       "deactivated": "Template deactivated successfully",
       "deleted": "Template deleted successfully",
       "disabled": "Template disabled successfully",
-      "archived": "Template archived successfully",
+      "archivedSuccessfully": "Template archived successfully",
       "reactivate": "Reactivate",
       "reactivateTemplate": "Reactivate Template",
       "reactivateTemplateDesc": "Make this template available for use again",
@@ -1548,6 +1583,16 @@
       "rechnung": "Invoice",
       "bescheinigung": "Certificate",
       "sonstiges": "Other",
+      "training_contract": "Training Contract",
+      "terms_and_conditions": "Terms and Conditions",
+      "training_certificate": "Training Certificate",
+      "exam_application": "Examination Application",
+      "data_protection": "Data Protection",
+      "consent_form": "Consent Declaration",
+      "cost_estimate": "Cost Estimate",
+      "invoice": "Invoice",
+      "certificate": "Certificate",
+      "other": "Other",
       "CONTRACT": "Contract",
       "INVOICE": "Invoice",
       "CERTIFICATE": "Certificate",
@@ -2059,10 +2104,14 @@
 
   "filters": {
     "lessonDate": "Lesson Date",
+    "courseDate": "Course Date",
     "statusFilter": "Status",
     "selectStatus": "Select status",
     "studentFilter": "Student",
-    "selectStudent": "Select student"
+    "selectStudent": "Select student",
+    "branch": "Branch",
+    "selectBranch": "Select branch",
+    "reset": "Reset"
   },
 
   "lessons": {
@@ -2252,5 +2301,29 @@
 
   "days": "days",
   "enabled": "Enabled",
-  "disabled": "Disabled"
+  "disabled": "Disabled",
+
+  "pageHeaders": {
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "coursePlanner": "Course Planner",
+    "testPlanner": "Exams",
+    "calendar": "Calendar",
+    "vehicles": "Vehicles"
+  },
+
+  "testStatus": {
+    "scheduled": "Scheduled",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "postponed": "Postponed",
+    "archived": "Archived"
+  },
+
+  "instructorStatus": {
+    "active": "Active",
+    "draft": "Draft",
+    "inactive": "Inactive",
+    "archived": "Archived"
+  }
 }

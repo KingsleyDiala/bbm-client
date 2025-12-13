@@ -41,7 +41,8 @@ const iconClasses =
 function getStatusBadge(
   status: string,
   isLocked?: boolean,
-  lockReason?: string
+  lockReason?: string,
+  t?: CommonTranslationFn
 ) {
   const getLockIcon = () =>
     isLocked ? <MdLock className="h-4 w-4 text-amber-500" /> : null;
@@ -49,16 +50,16 @@ function getStatusBadge(
   // Map uppercase enum to display text
   const getDisplayText = (s: string) => {
     switch (s?.toUpperCase()) {
-      case 'DEMNAECHST':
-        return 'Demnächst';
-      case 'LAUFEND':
-        return 'Laufend';
-      case 'ABGESCHLOSSEN':
-        return 'Abgeschlossen';
-      case 'ARCHIVIERT':
-        return 'Archiviert';
-      case 'ABGESAGT':
-        return 'Abgesagt';
+      case 'UPCOMING':
+        return t?.('courseStatus.upcoming') || 'Upcoming';
+      case 'IN_PROGRESS':
+        return t?.('courseStatus.ongoing') || 'In Progress';
+      case 'COMPLETED':
+        return t?.('courseStatus.completed') || 'Completed';
+      case 'ARCHIVED':
+        return t?.('courseStatus.archived') || 'Archived';
+      case 'CANCELLED':
+        return t?.('courseStatus.cancelled') || 'Cancelled';
       default:
         return s;
     }
@@ -68,7 +69,7 @@ function getStatusBadge(
 
   const badge = (() => {
     switch (status?.toUpperCase()) {
-      case 'DEMNAECHST':
+      case 'UPCOMING':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
@@ -78,7 +79,7 @@ function getStatusBadge(
             </Text>
           </div>
         );
-      case 'LAUFEND':
+      case 'IN_PROGRESS':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
@@ -88,7 +89,7 @@ function getStatusBadge(
             </Text>
           </div>
         );
-      case 'ABGESCHLOSSEN':
+      case 'COMPLETED':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
@@ -98,7 +99,7 @@ function getStatusBadge(
             </Text>
           </div>
         );
-      case 'ABGESAGT':
+      case 'CANCELLED':
         return (
           <div className="flex items-center gap-1">
             {getLockIcon()}
@@ -405,7 +406,8 @@ export const getColumns = ({
         return getStatusBadge(
           value,
           protection.isLocked && !protection.canDelete,
-          lockReason
+          lockReason,
+          t
         );
       },
     },
@@ -485,7 +487,7 @@ export const getColumns = ({
                       onClick: () => props.onViewHistory(row),
                       color: 'primary' as const,
                     },
-                    ...(protection.canAddLesson && row.status !== 'ARCHIVIERT'
+                    ...(protection.canAddLesson && row.status !== 'ARCHIVED'
                       ? [
                           {
                             title: t('table.columns.addLesson'),
@@ -500,7 +502,7 @@ export const getColumns = ({
                           },
                         ]
                       : []),
-                    ...(protection.canEdit && row.status !== 'ARCHIVIERT'
+                    ...(protection.canEdit && row.status !== 'ARCHIVED'
                       ? [
                           {
                             title: t('table.columns.editCourse'),

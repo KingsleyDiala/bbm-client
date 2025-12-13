@@ -20,48 +20,57 @@ import { useQuery } from 'react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 registerLocale('de', de);
 registerLocale('en', en);
 
-export const statusOptions = [
+const getStatusOptions = (t: any) => [
   {
-    value: 'ABGESCHLOSSEN',
-    name: 'Abgeschlossen',
+    value: 'COMPLETED',
+    name: t('courseStatus.completed'),
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Abgeschlossen</Text>
+        <Text className="ms-2 font-medium text-green-dark">
+          {t('courseStatus.completed')}
+        </Text>
       </div>
     ),
   },
   {
-    value: 'DEMNAECHST',
-    name: 'Demnächst',
+    value: 'UPCOMING',
+    name: t('courseStatus.upcoming'),
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Demnächst</Text>
+        <Text className="ms-2 font-medium text-orange-dark">
+          {t('courseStatus.upcoming')}
+        </Text>
       </div>
     ),
   },
   {
-    value: 'ABGESAGT',
-    name: 'Abgesagt',
+    value: 'CANCELLED',
+    name: t('courseStatus.cancelled'),
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Abgesagt</Text>
+        <Text className="ms-2 font-medium text-red-dark">
+          {t('courseStatus.cancelled')}
+        </Text>
       </div>
     ),
   },
   {
-    value: 'ARCHIVIERT',
-    name: 'Archiviert',
+    value: 'ARCHIVED',
+    name: t('courseStatus.archived'),
     label: (
       <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Archiviert</Text>
+        <Badge className="bg-gray-400" renderAsDot />
+        <Text className="ms-2 font-medium text-gray-600">
+          {t('courseStatus.archived')}
+        </Text>
       </div>
     ),
   },
@@ -88,12 +97,15 @@ export default function FilterElement({
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const branchStore = useBranchStore();
+  const t = useTranslations('common');
+
+  const statusOptions = useMemo(() => getStatusOptions(t), [t]);
 
   const apiRequest = useQuery(QUERY_KEYS.BRANCHES, {
     queryFn: () => branchApi.getAll(),
     onSuccess: (data) => branchStore.setBranches(data.data),
     onError: () =>
-      toast.error('Fehler beim Laden von Filialen! Versuch es noch einmal.'),
+      toast.error(t('errors.loadingBranches') || 'Error loading branches! Please try again.'),
   });
 
   // Set the date value
@@ -117,7 +129,7 @@ export default function FilterElement({
       return (
         <>
           <DateRangePicker
-            aria-label="Kursdatum"
+            aria-label={t('filters.courseDate') || 'Course Date'}
             onChange={(date) => {
               updateFilter('date', [date?.start, date?.end], 'date');
             }}
@@ -139,7 +151,7 @@ export default function FilterElement({
             onChange={(value) => {
               updateFilter('status', value as any[], 'string');
             }}
-            placeholder="Status auswählen"
+            placeholder={t('filters.selectStatus') || 'Select status'}
           />
           <Select
             isLoading={apiRequest.isLoading}
@@ -157,10 +169,10 @@ export default function FilterElement({
               updateFilter('branch', value as any[], 'string');
             }}
             {...(isMediumScreen && {
-              label: 'Filiale',
+              label: t('filters.branch') || 'Branch',
               labelClassName: 'font-medium text-gray-700',
             })}
-            placeholder="Filiale auswählen"
+            placeholder={t('filters.selectBranch') || 'Select branch'}
           />
           {isFiltered ? (
             <Button
@@ -170,7 +182,7 @@ export default function FilterElement({
               variant="flat"
             >
               <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-              Zurücksetzen
+              {t('filters.reset') || 'Reset'}
             </Button>
           ) : null}
         </>
@@ -179,14 +191,14 @@ export default function FilterElement({
     return (
       <>
         <DateRangePicker
-          aria-label="Kursdatum"
+          aria-label={t('filters.courseDate') || 'Course Date'}
           onChange={(date) => {
             updateFilter('date', [date?.start, date?.end], 'date');
           }}
           value={defaultDate}
           visibleMonths={2}
           className="w-full"
-          label="Kursdatum"
+          label={t('filters.courseDate') || 'Course Date'}
         />
         <Select
           name="status-filter"
@@ -199,11 +211,11 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Status"
+          label={t('status') || 'Status'}
           onChange={(value) => {
             updateFilter('status', value as any[], 'string');
           }}
-          placeholder="Status auswählen"
+          placeholder={t('filters.selectStatus') || 'Select status'}
         />
         <Select
           isLoading={apiRequest.isLoading}
@@ -217,11 +229,11 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Filiale"
+          label={t('filters.branch') || 'Branch'}
           onChange={(value) => {
             updateFilter('branch', value as any[], 'string');
           }}
-          placeholder="Filiale auswählen"
+          placeholder={t('filters.selectBranch') || 'Select branch'}
         />
         {isFiltered ? (
           <Button
@@ -230,7 +242,7 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('filters.reset') || 'Reset'}
           </Button>
         ) : null}
       </>

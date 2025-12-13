@@ -64,9 +64,9 @@ const userApiHelper = {
 export default userApiHelper;
 
 export enum UserStatus {
-  ACTIVE = 'AKTIV',
-  PENDING = 'AUSSTEHEND',
-  DEACTIVATED = 'DEAKTIVIERT',
+  ACTIVE = 'ACTIVE',
+  PENDING = 'PENDING',
+  DEACTIVATED = 'DEACTIVATED',
 }
 
 // Base User type (without relations)

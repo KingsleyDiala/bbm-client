@@ -39,7 +39,10 @@ const FilterElement = dynamic(
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['ABGESCHLOSSEN', 'DEMNAECHST', 'ABGESAGT'] },
+  status: {
+    type: 'array',
+    value: ['UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'],
+  },
   branch: { type: 'array', value: [] },
 };
 
@@ -176,7 +179,7 @@ export default function CourseTable() {
     try {
       const response = await courseApi.update(id, {
         archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'ARCHIVIERT',
+        status: 'ARCHIVED',
       });
       store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich archiviert');
@@ -189,7 +192,7 @@ export default function CourseTable() {
     try {
       const response = await courseApi.update(id, {
         archived_at: null,
-        status: 'DEMNAECHST',
+        status: 'UPCOMING',
       });
       store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich wiederhergestellt');

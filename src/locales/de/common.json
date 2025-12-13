@@ -5,6 +5,20 @@
   "success": "Erfolgreich",
   "save": "Speichern",
   "cancel": "Abbrechen",
+  "trainingTypes": {
+    "Theory": "Theorie",
+    "Practical": "Praxis",
+    "BasicDrivingTask": "Grundfahraufgabe",
+    "PracticeDrive": "Übungsfahrt",
+    "HighwayDrive": "Autobahnfahrt",
+    "CountryDrive": "Überlandfahrt",
+    "NightDrive": "Nachtfahrt",
+    "GearShiftCompetence": "Schaltkompetenz",
+    "MissedLesson": "Fehlstunde",
+    "Instruction": "Unterweisung",
+    "SimulatorSession": "Simulatorstunde",
+    "ManualTraining": "Schaltstunde"
+  },
   "delete": "Löschen",
   "edit": "Bearbeiten",
   "create": "Erstellen",
@@ -16,6 +30,13 @@
   "status": "Status",
   "active": "Aktiv",
   "archived": "Archiviert",
+  "courseStatus": {
+    "upcoming": "Demnächst",
+    "ongoing": "Laufend",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt",
+    "archived": "Archiviert"
+  },
   "actionsColumn": "Aktionen",
   "restore": "Wiederherstellen",
   "archive": "Archivieren",
@@ -1209,6 +1230,19 @@
   "table": {
     "selected": "ausgewählt",
     "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Bitte mit Vorsicht vorgehen.",
+    "class": "Klasse",
+    "trainingType": "Ausbildungsart",
+    "download": "Herunterladen",
+    "file": "Datei",
+    "files": "Dateien",
+    "filters": {
+      "selectClass": "Klasse auswählen",
+      "selectTrainingType": "Ausbildungsart auswählen",
+      "selectStatus": "Status auswählen",
+      "selectPriceList": "Preisliste auswählen",
+      "priceList": "Preisliste",
+      "reset": "Zurücksetzen"
+    },
     "columns": {
       "id": "ID",
       "instructor": "Fahrlehrer",
@@ -1377,6 +1411,7 @@
       "active": "Aktiv",
       "inactive": "Inaktiv",
       "draft": "Entwurf",
+      "archived": "Archiviert",
       "new": "Neu",
       "yes": "Ja",
       "no": "Nein",
@@ -1412,7 +1447,7 @@
       "deactivated": "Vorlage erfolgreich deaktiviert",
       "deleted": "Vorlage erfolgreich gelöscht",
       "disabled": "Vorlage erfolgreich deaktiviert",
-      "archived": "Vorlage erfolgreich archiviert",
+      "archivedSuccessfully": "Vorlage erfolgreich archiviert",
       "reactivate": "Reaktivieren",
       "reactivateTemplate": "Vorlage reaktivieren",
       "reactivateTemplateDesc": "Diese Vorlage wieder zur Verwendung verfügbar machen",
@@ -1561,6 +1596,16 @@
       "rechnung": "Rechnung",
       "bescheinigung": "Bescheinigung",
       "sonstiges": "Sonstiges",
+      "training_contract": "Ausbildungsvertrag",
+      "terms_and_conditions": "AGB",
+      "training_certificate": "Ausbildungsnachweis",
+      "exam_application": "Prüfungsantrag",
+      "data_protection": "Datenschutz",
+      "consent_form": "Einverständniserklärung",
+      "cost_estimate": "Kostenvoranschlag",
+      "invoice": "Rechnung",
+      "certificate": "Bescheinigung",
+      "other": "Sonstiges",
       "CONTRACT": "Vertrag",
       "INVOICE": "Rechnung",
       "CERTIFICATE": "Zertifikat",
@@ -2072,10 +2117,14 @@
 
   "filters": {
     "lessonDate": "Unterrichtsdatum",
+    "courseDate": "Kursdatum",
     "statusFilter": "Status",
     "selectStatus": "Status auswählen",
     "studentFilter": "Fahrschüler",
-    "selectStudent": "Fahrschüler auswählen"
+    "selectStudent": "Fahrschüler auswählen",
+    "branch": "Filiale",
+    "selectBranch": "Filiale auswählen",
+    "reset": "Zurücksetzen"
   },
 
   "lessons": {
@@ -2265,5 +2314,29 @@
 
   "days": "Tage",
   "enabled": "Aktiviert",
-  "disabled": "Deaktiviert"
+  "disabled": "Deaktiviert",
+
+  "pageHeaders": {
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "coursePlanner": "Kursplanner",
+    "testPlanner": "Prüfungen",
+    "calendar": "Terminkalender",
+    "vehicles": "Fahrzeuge"
+  },
+
+  "testStatus": {
+    "scheduled": "Geplant",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt",
+    "postponed": "Aufgeschoben",
+    "archived": "Archiviert"
+  },
+
+  "instructorStatus": {
+    "active": "Aktiv",
+    "draft": "Entwurf",
+    "inactive": "Inaktiv",
+    "archived": "Archiviert"
+  }
 }

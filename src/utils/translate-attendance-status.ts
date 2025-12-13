@@ -1,16 +1,16 @@
 import { AttendanceStatus } from '@/data/api/helper/fahrschule/lesson';
 
 /**
- * Attendance status translations mapping German API statuses to translated display values
+ * Attendance status translations mapping English API statuses to translated display values
  */
 const attendanceStatusTranslations: Record<
   AttendanceStatus,
   { de: string; en: string }
 > = {
-  [AttendanceStatus.ANWESEND]: { de: 'Anwesend', en: 'Present' },
-  [AttendanceStatus.ABWESEND]: { de: 'Abwesend', en: 'Absent' },
-  [AttendanceStatus.ENTSCHULDIGT]: { de: 'Entschuldigt', en: 'Excused' },
-  [AttendanceStatus.AUSSTEHEND]: { de: 'Ausstehend', en: 'Pending' },
+  [AttendanceStatus.PRESENT]: { de: 'Anwesend', en: 'Present' },
+  [AttendanceStatus.ABSENT]: { de: 'Abwesend', en: 'Absent' },
+  [AttendanceStatus.EXCUSED]: { de: 'Entschuldigt', en: 'Excused' },
+  [AttendanceStatus.PENDING]: { de: 'Ausstehend', en: 'Pending' },
 };
 
 /**
@@ -20,30 +20,30 @@ export const attendanceStatusColors: Record<
   AttendanceStatus,
   'success' | 'danger' | 'warning' | 'secondary'
 > = {
-  [AttendanceStatus.ANWESEND]: 'success', // Green - Present
-  [AttendanceStatus.ABWESEND]: 'danger', // Red - Absent
-  [AttendanceStatus.ENTSCHULDIGT]: 'warning', // Yellow/Orange - Excused
-  [AttendanceStatus.AUSSTEHEND]: 'secondary', // Gray - Pending
+  [AttendanceStatus.PRESENT]: 'success', // Green - Present
+  [AttendanceStatus.ABSENT]: 'danger', // Red - Absent
+  [AttendanceStatus.EXCUSED]: 'warning', // Yellow/Orange - Excused
+  [AttendanceStatus.PENDING]: 'secondary', // Gray - Pending
 };
 
 /**
  * Status text color mapping for consistent UI styling
  */
 export const attendanceStatusTextColors: Record<AttendanceStatus, string> = {
-  [AttendanceStatus.ANWESEND]: 'text-green-dark',
-  [AttendanceStatus.ABWESEND]: 'text-red-dark',
-  [AttendanceStatus.ENTSCHULDIGT]: 'text-orange-dark',
-  [AttendanceStatus.AUSSTEHEND]: 'text-gray-600 dark:text-gray-400',
+  [AttendanceStatus.PRESENT]: 'text-green-dark',
+  [AttendanceStatus.ABSENT]: 'text-red-dark',
+  [AttendanceStatus.EXCUSED]: 'text-orange-dark',
+  [AttendanceStatus.PENDING]: 'text-gray-600 dark:text-gray-400',
 };
 
 /**
  * Status icon colors for consistent UI styling
  */
 export const attendanceStatusIconColors: Record<AttendanceStatus, string> = {
-  [AttendanceStatus.ANWESEND]: 'text-green-500',
-  [AttendanceStatus.ABWESEND]: 'text-red-500',
-  [AttendanceStatus.ENTSCHULDIGT]: 'text-orange-500',
-  [AttendanceStatus.AUSSTEHEND]: 'text-gray-400',
+  [AttendanceStatus.PRESENT]: 'text-green-500',
+  [AttendanceStatus.ABSENT]: 'text-red-500',
+  [AttendanceStatus.EXCUSED]: 'text-orange-500',
+  [AttendanceStatus.PENDING]: 'text-gray-400',
 };
 
 /**
@@ -101,7 +101,7 @@ export function getAttendanceStatusIconColor(
 
 /**
  * Get the next attendance status in the cycle for quick toggling
- * Cycle: AUSSTEHEND → ANWESEND → ABWESEND → ENTSCHULDIGT → AUSSTEHEND
+ * Cycle: PENDING → PRESENT → ABSENT → EXCUSED → PENDING
  * @param status - The current attendance status
  * @returns The next status in the cycle
  */
@@ -109,14 +109,14 @@ export function getNextAttendanceStatus(
   status: AttendanceStatus | string
 ): AttendanceStatus {
   const cycle: AttendanceStatus[] = [
-    AttendanceStatus.AUSSTEHEND,
-    AttendanceStatus.ANWESEND,
-    AttendanceStatus.ABWESEND,
-    AttendanceStatus.ENTSCHULDIGT,
+    AttendanceStatus.PENDING,
+    AttendanceStatus.PRESENT,
+    AttendanceStatus.ABSENT,
+    AttendanceStatus.EXCUSED,
   ];
 
   const currentIndex = cycle.indexOf(status as AttendanceStatus);
-  if (currentIndex === -1) return AttendanceStatus.AUSSTEHEND;
+  if (currentIndex === -1) return AttendanceStatus.PENDING;
 
   const nextIndex = (currentIndex + 1) % cycle.length;
   return cycle[nextIndex];
@@ -142,7 +142,7 @@ export function getAttendanceStatusOptions(lang: 'de' | 'en' = 'en') {
  * @returns Whether the student was present
  */
 export function isPresent(status: AttendanceStatus | string): boolean {
-  return status === AttendanceStatus.ANWESEND;
+  return status === AttendanceStatus.PRESENT;
 }
 
 /**
@@ -151,7 +151,7 @@ export function isPresent(status: AttendanceStatus | string): boolean {
  * @returns Whether the student was absent without excuse
  */
 export function isAbsent(status: AttendanceStatus | string): boolean {
-  return status === AttendanceStatus.ABWESEND;
+  return status === AttendanceStatus.ABSENT;
 }
 
 /**
@@ -160,7 +160,7 @@ export function isAbsent(status: AttendanceStatus | string): boolean {
  * @returns Whether the student was excused
  */
 export function isExcused(status: AttendanceStatus | string): boolean {
-  return status === AttendanceStatus.ENTSCHULDIGT;
+  return status === AttendanceStatus.EXCUSED;
 }
 
 /**
@@ -169,5 +169,5 @@ export function isExcused(status: AttendanceStatus | string): boolean {
  * @returns Whether attendance is pending
  */
 export function isPending(status: AttendanceStatus | string): boolean {
-  return status === AttendanceStatus.AUSSTEHEND;
+  return status === AttendanceStatus.PENDING;
 }

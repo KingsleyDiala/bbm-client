@@ -13,7 +13,6 @@ import { useQuery } from 'react-query';
 import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import toast from 'react-hot-toast';
-import { useTheme } from 'next-themes';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
 
@@ -32,7 +31,6 @@ export default function TrainingHoursView() {
   const store = useTrainingHoursStore();
   const params = useParams();
   const pathname = usePathname();
-  const theme = useTheme();
 
   const trainingQuery = useQuery({
     queryKey: QUERY_KEYS.TRAINING_DETAILS,
@@ -69,14 +67,12 @@ export default function TrainingHoursView() {
     if (shouldOpenCreateModal) {
       openModal({
         view: <TrainingHoursModalView />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
     if (shouldOpenEditModal) {
       const record = store.getTrainingHour(id);
       openModal({
         view: <TrainingHoursModalView trainingHour={record} />,
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       });
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
@@ -84,7 +80,6 @@ export default function TrainingHoursView() {
   const onCreateTrainingHour = () => {
     openModal({
       view: <TrainingHoursModalView onClose={closeModal} />,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
       size: 'xl',
     });
   };

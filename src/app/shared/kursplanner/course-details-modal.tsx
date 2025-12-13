@@ -64,11 +64,11 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
 
   const activeLessons =
     course.lessons?.filter(
-      (lesson) => lesson.status !== LessonStatus.ARCHIVIERT
+      (lesson) => lesson.status !== LessonStatus.ARCHIVED
     ) || [];
   const completedLessons =
     course.lessons?.filter(
-      (lesson) => lesson.status === LessonStatus.ABGESCHLOSSEN
+      (lesson) => lesson.status === LessonStatus.COMPLETED
     ) || [];
 
   return (

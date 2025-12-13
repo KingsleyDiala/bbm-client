@@ -116,7 +116,7 @@ export const berylliumSidebarMenuItems = [
       },
       {
         name: 'navigation:fsManager.finSuite',
-        href: routes.fsManager.finSuite.priceList.index,
+        href: routes.fsManager.finSuite.index,
         badge: '',
       },
       {

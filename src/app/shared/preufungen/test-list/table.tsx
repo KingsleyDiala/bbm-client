@@ -40,10 +40,10 @@ const filterState: IFilterState = {
   status: {
     type: 'array',
     value: [
-      DrivingTestPlanStatus.Cancelled,
-      DrivingTestPlanStatus.Completed,
-      DrivingTestPlanStatus.Postponed,
       DrivingTestPlanStatus.Scheduled,
+      DrivingTestPlanStatus.Completed,
+      DrivingTestPlanStatus.Cancelled,
+      DrivingTestPlanStatus.Postponed,
     ],
   },
   testCenter: { type: 'array', value: [] },
@@ -281,6 +281,7 @@ export default function TestsPlansTable() {
         handleSelectAll,
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

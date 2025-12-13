@@ -37,10 +37,10 @@ const filterState: IFilterState = {
   status: {
     type: 'array',
     value: [
-      LessonStatus.ABGESAGT,
-      LessonStatus.ABGESCHLOSSEN,
-      LessonStatus.GEPLANT,
-      LessonStatus.VERSCHOBEN,
+      LessonStatus.CANCELLED,
+      LessonStatus.COMPLETED,
+      LessonStatus.SCHEDULED,
+      LessonStatus.RESCHEDULED,
     ],
   },
   students: { type: 'array', value: [] },
@@ -215,7 +215,7 @@ export default function LessonTable(props: LessonTableProps) {
     try {
       await lessonApi.update(props.lesson_id, {
         archived_at: new Date().toISOString(),
-        status: LessonStatus.ARCHIVIERT,
+        status: LessonStatus.ARCHIVED,
       });
 
       const course = await courseApi.getOne(props.course_id);
@@ -266,7 +266,7 @@ export default function LessonTable(props: LessonTableProps) {
       try {
         await lessonApi.update(props.lesson_id, {
           archived_at: null,
-          status: LessonStatus.GEPLANT,
+          status: LessonStatus.SCHEDULED,
         });
 
         const course = await courseApi.getOne(props.course_id);
@@ -318,7 +318,7 @@ export default function LessonTable(props: LessonTableProps) {
       try {
         const response = await courseApi.update(props.course_id, {
           lesson: {
-            status: LessonStatus.ABGESAGT,
+            status: LessonStatus.CANCELLED,
             id: props.lesson_id,
           },
         });
@@ -392,7 +392,7 @@ export default function LessonTable(props: LessonTableProps) {
         store.updateCourse(course.data.data);
 
         toast.success(
-          props.newStatus === LessonStatus.ABGESCHLOSSEN
+          props.newStatus === LessonStatus.COMPLETED
             ? t('toast.success.lessonCompleted')
             : t('toast.success.lessonMarkedScheduled')
         );

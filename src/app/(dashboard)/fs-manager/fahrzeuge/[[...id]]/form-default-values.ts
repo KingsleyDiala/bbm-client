@@ -30,32 +30,32 @@ export const mapTransmissionToGerman = (transmission?: string): string => {
 const mapStatusToEnglish = (status?: string): string => {
   if (!status) return 'active';
   const statusMap: Record<string, string> = {
-    AKTIV: 'active',
-    INAKTIV: 'inactive',
-    IN_WARTUNG: 'inMaintenance',
-    AUSSER_BETRIEB: 'outOfService',
-    RESERVIERT: 'reserved',
-    WARTE_AUF_GENEHMIGUNG: 'waitingForApproval',
-    AUSSTEHENDE_WARTUNG: 'pendingMaintenance',
-    BESCHAEDIGT: 'damaged',
-    ARCHIVIERT: 'archived',
+    ACTIVE: 'active',
+    INACTIVE: 'inactive',
+    IN_MAINTENANCE: 'inMaintenance',
+    OUT_OF_SERVICE: 'outOfService',
+    RESERVED: 'reserved',
+    AWAITING_APPROVAL: 'waitingForApproval',
+    PENDING_MAINTENANCE: 'pendingMaintenance',
+    DAMAGED: 'damaged',
+    ARCHIVED: 'archived',
   };
   return statusMap[status.toUpperCase()] || status;
 };
 
 // Map English status keys back to uppercase enums for API
 export const mapStatusToEnum = (status?: string): string => {
-  if (!status) return 'AKTIV';
+  if (!status) return 'ACTIVE';
   const statusMap: Record<string, string> = {
-    active: 'AKTIV',
-    inactive: 'INAKTIV',
-    inmaintenance: 'IN_WARTUNG',
-    outofservice: 'AUSSER_BETRIEB',
-    reserved: 'RESERVIERT',
-    waitingforapproval: 'WARTE_AUF_GENEHMIGUNG',
-    pendingmaintenance: 'AUSSTEHENDE_WARTUNG',
-    damaged: 'BESCHAEDIGT',
-    archived: 'ARCHIVIERT',
+    active: 'ACTIVE',
+    inactive: 'INACTIVE',
+    inmaintenance: 'IN_MAINTENANCE',
+    outofservice: 'OUT_OF_SERVICE',
+    reserved: 'RESERVED',
+    waitingforapproval: 'AWAITING_APPROVAL',
+    pendingmaintenance: 'PENDING_MAINTENANCE',
+    damaged: 'DAMAGED',
+    archived: 'ARCHIVED',
   };
   return statusMap[status.toLowerCase()] || status;
 };

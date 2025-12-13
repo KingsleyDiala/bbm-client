@@ -37,7 +37,7 @@ export const buildChapterOptions = (
   // Get active lessons (exclude archived lessons)
   const activeLessons =
     currentCourse?.lessons?.filter(
-      (lesson) => lesson.status !== LessonStatus.ARCHIVIERT
+      (lesson) => lesson.status !== LessonStatus.ARCHIVED
     ) || [];
 
   // Get chapter IDs that are already used in other active lessons

@@ -1,18 +1,18 @@
 import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
 
 /**
- * Lesson status translations mapping German API statuses to translated display values
+ * Lesson status translations mapping English API statuses to translated display values
  */
 const lessonStatusTranslations: Record<
   LessonStatus,
   { de: string; en: string }
 > = {
-  [LessonStatus.GEPLANT]: { de: 'Geplant', en: 'Scheduled' },
-  [LessonStatus.ABGESCHLOSSEN]: { de: 'Abgeschlossen', en: 'Completed' },
-  [LessonStatus.VERPASST]: { de: 'Verpasst', en: 'Missed' },
-  [LessonStatus.ABGESAGT]: { de: 'Abgesagt', en: 'Cancelled' },
-  [LessonStatus.VERSCHOBEN]: { de: 'Verschoben', en: 'Rescheduled' },
-  [LessonStatus.ARCHIVIERT]: { de: 'Archiviert', en: 'Archived' },
+  [LessonStatus.SCHEDULED]: { de: 'Geplant', en: 'Scheduled' },
+  [LessonStatus.COMPLETED]: { de: 'Abgeschlossen', en: 'Completed' },
+  [LessonStatus.MISSED]: { de: 'Verpasst', en: 'Missed' },
+  [LessonStatus.CANCELLED]: { de: 'Abgesagt', en: 'Cancelled' },
+  [LessonStatus.RESCHEDULED]: { de: 'Verschoben', en: 'Rescheduled' },
+  [LessonStatus.ARCHIVED]: { de: 'Archiviert', en: 'Archived' },
 };
 
 /**
@@ -22,24 +22,24 @@ export const lessonStatusColors: Record<
   LessonStatus,
   'warning' | 'success' | 'danger' | 'info' | 'secondary'
 > = {
-  [LessonStatus.GEPLANT]: 'warning',
-  [LessonStatus.ABGESCHLOSSEN]: 'success',
-  [LessonStatus.VERPASST]: 'danger',
-  [LessonStatus.ABGESAGT]: 'danger',
-  [LessonStatus.VERSCHOBEN]: 'warning',
-  [LessonStatus.ARCHIVIERT]: 'secondary',
+  [LessonStatus.SCHEDULED]: 'warning',
+  [LessonStatus.COMPLETED]: 'success',
+  [LessonStatus.MISSED]: 'danger',
+  [LessonStatus.CANCELLED]: 'danger',
+  [LessonStatus.RESCHEDULED]: 'warning',
+  [LessonStatus.ARCHIVED]: 'secondary',
 };
 
 /**
  * Status text color mapping for consistent UI styling
  */
 export const lessonStatusTextColors: Record<LessonStatus, string> = {
-  [LessonStatus.GEPLANT]: 'text-orange-dark',
-  [LessonStatus.ABGESCHLOSSEN]: 'text-green-dark',
-  [LessonStatus.VERPASST]: 'text-red-dark',
-  [LessonStatus.ABGESAGT]: 'text-red-dark',
-  [LessonStatus.VERSCHOBEN]: 'text-orange-dark',
-  [LessonStatus.ARCHIVIERT]: 'text-gray-600',
+  [LessonStatus.SCHEDULED]: 'text-orange-dark',
+  [LessonStatus.COMPLETED]: 'text-green-dark',
+  [LessonStatus.MISSED]: 'text-red-dark',
+  [LessonStatus.CANCELLED]: 'text-red-dark',
+  [LessonStatus.RESCHEDULED]: 'text-orange-dark',
+  [LessonStatus.ARCHIVED]: 'text-gray-600',
 };
 
 /**
@@ -85,7 +85,7 @@ export function getLessonStatusTextColor(
  * @returns Whether the lesson can be marked as completed
  */
 export function canMarkAsCompleted(status: LessonStatus | string): boolean {
-  return status === LessonStatus.GEPLANT || status === LessonStatus.VERSCHOBEN;
+  return status === LessonStatus.SCHEDULED || status === LessonStatus.RESCHEDULED;
 }
 
 /**
@@ -94,7 +94,7 @@ export function canMarkAsCompleted(status: LessonStatus | string): boolean {
  * @returns Whether the lesson can be marked as incomplete
  */
 export function canMarkAsIncomplete(status: LessonStatus | string): boolean {
-  return status === LessonStatus.ABGESCHLOSSEN;
+  return status === LessonStatus.COMPLETED;
 }
 
 /**
@@ -106,10 +106,10 @@ export function getToggleCompletionStatus(
   status: LessonStatus | string
 ): LessonStatus | null {
   if (canMarkAsCompleted(status)) {
-    return LessonStatus.ABGESCHLOSSEN;
+    return LessonStatus.COMPLETED;
   }
   if (canMarkAsIncomplete(status)) {
-    return LessonStatus.GEPLANT;
+    return LessonStatus.SCHEDULED;
   }
   return null;
 }

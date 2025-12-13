@@ -45,7 +45,7 @@ const TrainingHoursTable = (props: {
   const filterState: IFilterState = {
     status: {
       type: 'array',
-      value: [],
+      value: ['AKTIV'],
     },
     class: { type: 'array', value: [] },
     type: { type: 'array', value: [] },
@@ -53,28 +53,31 @@ const TrainingHoursTable = (props: {
   };
 
   // Handles archiving record
-  const onArchive = useCallback(async (id: string) => {
-    confirmationModal({
-      title: 'Archivieren',
-      description: 'Möchtest du diesen Eintrag wirklich archivieren?',
-      confirmLabel: 'Archivieren',
-      confirmColor: 'warning',
-      onConfirm: async () => {
-        try {
-          const response = await trainingHourApi.update(id, {
-            archived_at: new Date().toISOString(),
-          });
-          queryClient.invalidateQueries(['training-details']);
-          // @ts-ignore
-          store.updateTrainingHour(response.data);
-          toast.success('Eintrag archiviert');
-          closeModal();
-        } catch (error) {
-          toast.error('Fehler bei der Archivierung');
-        }
-      },
-    });
-  }, []);
+  const onArchive = useCallback(
+    async (id: string) => {
+      confirmationModal({
+        title: t('dialogs.buttons.archive'),
+        description: t('dialogs.confirmations.archive'),
+        confirmLabel: t('dialogs.buttons.archive'),
+        confirmColor: 'warning',
+        onConfirm: async () => {
+          try {
+            const response = await trainingHourApi.update(id, {
+              archived_at: new Date().toISOString(),
+            });
+            queryClient.invalidateQueries(['training-details']);
+            // @ts-ignore
+            store.updateTrainingHour(response.data);
+            toast.success(t('toast.success.archived'));
+            closeModal();
+          } catch (error) {
+            toast.error(t('toast.errors.archiveFailed'));
+          }
+        },
+      });
+    },
+    [t]
+  );
 
   // Handle delete
   const onDelete = useCallback(async (id: string) => {
@@ -302,8 +305,10 @@ const TrainingHoursTable = (props: {
               onClick={() => handleExportData()}
               className="dark:bg-gray-300 dark:text-gray-800"
             >
-              Herunterladen {selectedRowKeys.length}
-              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'}
+              {t('table.download' as any)} {selectedRowKeys.length}
+              {selectedRowKeys.length > 1
+                ? t('table.files' as any)
+                : t('table.file' as any)}
             </Button>
           </TableFooter>
         }

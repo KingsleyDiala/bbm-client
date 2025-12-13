@@ -16,11 +16,11 @@ export interface CreateTestPlannerBody {
 }
 
 export enum DrivingTestPlanStatus {
-  Scheduled = 'Geplant',
-  Completed = 'Abgeschlossen',
-  Cancelled = 'Abgesagt',
-  Postponed = 'Aufgeschoben',
-  Archived = 'Archiviert',
+  Scheduled = 'SCHEDULED',
+  Completed = 'COMPLETED',
+  Cancelled = 'CANCELLED',
+  Postponed = 'POSTPONED',
+  Archived = 'ARCHIVED',
 }
 
 export function TestPlanDefaultValues(

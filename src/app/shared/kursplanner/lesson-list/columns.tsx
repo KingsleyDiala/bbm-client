@@ -282,7 +282,7 @@ export const getColumns = ({
       key: 'status',
       width: 180,
       render: (value: string, row: TLesson) => {
-        const status = row.archived_at ? LessonStatus.ARCHIVIERT : value;
+        const status = row.archived_at ? LessonStatus.ARCHIVED : value;
         const protection = getLessonProtectionStatus(row);
         const lockReason = protection.lockReasonKey
           ? t(protection.lockReasonKey as any)

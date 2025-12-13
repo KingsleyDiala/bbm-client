@@ -184,6 +184,18 @@ export type CommonKeys =
   | 'success'
   | 'save'
   | 'cancel'
+  | 'trainingTypes.Theory'
+  | 'trainingTypes.Practical'
+  | 'trainingTypes.BasicDrivingTask'
+  | 'trainingTypes.PracticeDrive'
+  | 'trainingTypes.HighwayDrive'
+  | 'trainingTypes.CountryDrive'
+  | 'trainingTypes.NightDrive'
+  | 'trainingTypes.GearShiftCompetence'
+  | 'trainingTypes.MissedLesson'
+  | 'trainingTypes.Instruction'
+  | 'trainingTypes.SimulatorSession'
+  | 'trainingTypes.ManualTraining'
   | 'delete'
   | 'edit'
   | 'create'
@@ -195,6 +207,11 @@ export type CommonKeys =
   | 'status'
   | 'active'
   | 'archived'
+  | 'courseStatus.upcoming'
+  | 'courseStatus.ongoing'
+  | 'courseStatus.completed'
+  | 'courseStatus.cancelled'
+  | 'courseStatus.archived'
   | 'actionsColumn'
   | 'restore'
   | 'archive'
@@ -934,6 +951,9 @@ export type CommonKeys =
   | 'protection.courseArchived'
   | 'protection.actionDisabled'
   | 'protection.locked'
+  | 'protection.studentHasSignature'
+  | 'protection.someStudentsLocked'
+  | 'protection.fieldsLockedNotice'
   | 'darkMode'
   | 'lightMode'
   | 'myProfile'
@@ -1016,6 +1036,9 @@ export type CommonKeys =
   | 'dialogs.confirmations.archiveLessonDescription'
   | 'dialogs.confirmations.restoreLessonDescription'
   | 'dialogs.confirmations.cancelLessonDescription'
+  | 'dialogs.confirmations.deleteCourseWithCounts'
+  | 'dialogs.confirmations.archiveCourseWithCounts'
+  | 'dialogs.confirmations.deleteLessonWithAttendance'
   | 'dialogs.errors.deleteError'
   | 'dialogs.errors.archiveError'
   | 'dialogs.errors.restoreError'
@@ -1210,6 +1233,17 @@ export type CommonKeys =
   | 'operations.file.uploadPlaceholder'
   | 'table.selected'
   | 'table.deleteWarning'
+  | 'table.class'
+  | 'table.trainingType'
+  | 'table.download'
+  | 'table.file'
+  | 'table.files'
+  | 'table.filters.selectClass'
+  | 'table.filters.selectTrainingType'
+  | 'table.filters.selectStatus'
+  | 'table.filters.selectPriceList'
+  | 'table.filters.priceList'
+  | 'table.filters.reset'
   | 'table.columns.id'
   | 'table.columns.instructor'
   | 'table.columns.createdDate'
@@ -1363,6 +1397,7 @@ export type CommonKeys =
   | 'table.documentTemplates.active'
   | 'table.documentTemplates.inactive'
   | 'table.documentTemplates.draft'
+  | 'table.documentTemplates.archived'
   | 'table.documentTemplates.new'
   | 'table.documentTemplates.yes'
   | 'table.documentTemplates.no'
@@ -1398,7 +1433,7 @@ export type CommonKeys =
   | 'table.documentTemplates.deactivated'
   | 'table.documentTemplates.deleted'
   | 'table.documentTemplates.disabled'
-  | 'table.documentTemplates.archived'
+  | 'table.documentTemplates.archivedSuccessfully'
   | 'table.documentTemplates.reactivate'
   | 'table.documentTemplates.reactivateTemplate'
   | 'table.documentTemplates.reactivateTemplateDesc'
@@ -1527,6 +1562,16 @@ export type CommonKeys =
   | 'table.documentTypes.rechnung'
   | 'table.documentTypes.bescheinigung'
   | 'table.documentTypes.sonstiges'
+  | 'table.documentTypes.training_contract'
+  | 'table.documentTypes.terms_and_conditions'
+  | 'table.documentTypes.training_certificate'
+  | 'table.documentTypes.exam_application'
+  | 'table.documentTypes.data_protection'
+  | 'table.documentTypes.consent_form'
+  | 'table.documentTypes.cost_estimate'
+  | 'table.documentTypes.invoice'
+  | 'table.documentTypes.certificate'
+  | 'table.documentTypes.other'
   | 'table.documentTypes.CONTRACT'
   | 'table.documentTypes.INVOICE'
   | 'table.documentTypes.CERTIFICATE'
@@ -1862,10 +1907,14 @@ export type CommonKeys =
   | 'alert.deleteFiles.title'
   | 'alert.deleteFiles.description'
   | 'filters.lessonDate'
+  | 'filters.courseDate'
   | 'filters.statusFilter'
   | 'filters.selectStatus'
   | 'filters.studentFilter'
   | 'filters.selectStudent'
+  | 'filters.branch'
+  | 'filters.selectBranch'
+  | 'filters.reset'
   | 'lessons.createLesson'
   | 'lessons.editLesson'
   | 'lessons.createTheoryLesson'
@@ -2030,7 +2079,22 @@ export type CommonKeys =
   | 'lessonTemplates.placeholders.selectBranches'
   | 'days'
   | 'enabled'
-  | 'disabled';
+  | 'disabled'
+  | 'pageHeaders.apps'
+  | 'pageHeaders.fsManager'
+  | 'pageHeaders.coursePlanner'
+  | 'pageHeaders.testPlanner'
+  | 'pageHeaders.calendar'
+  | 'pageHeaders.vehicles'
+  | 'testStatus.scheduled'
+  | 'testStatus.completed'
+  | 'testStatus.cancelled'
+  | 'testStatus.postponed'
+  | 'testStatus.archived'
+  | 'instructorStatus.active'
+  | 'instructorStatus.draft'
+  | 'instructorStatus.inactive'
+  | 'instructorStatus.archived';
 
 // Dashboard translation keys
 export type DashboardKeys =
@@ -2722,6 +2786,7 @@ export type TablesKeys =
   | 'priceListItems.taxRate'
   | 'priceListItems.deleteItemConfirmation';
 
+
 // Main unified type for all keys (used where namespace is not specific)
 export type TranslationKeys =
   | AuthKeys
@@ -2743,18 +2808,13 @@ export interface TypeSafeTranslationFn<T extends string> {
 
 // Specialized interfaces for each namespace
 export interface AuthTranslationFn extends TypeSafeTranslationFn<AuthKeys> {}
-export interface CommonTranslationFn
-  extends TypeSafeTranslationFn<CommonKeys> {}
-export interface DashboardTranslationFn
-  extends TypeSafeTranslationFn<DashboardKeys> {}
-export interface ErrorsTranslationFn
-  extends TypeSafeTranslationFn<ErrorsKeys> {}
+export interface CommonTranslationFn extends TypeSafeTranslationFn<CommonKeys> {}
+export interface DashboardTranslationFn extends TypeSafeTranslationFn<DashboardKeys> {}
+export interface ErrorsTranslationFn extends TypeSafeTranslationFn<ErrorsKeys> {}
 export interface FormsTranslationFn extends TypeSafeTranslationFn<FormsKeys> {}
-export interface NavigationTranslationFn
-  extends TypeSafeTranslationFn<NavigationKeys> {}
+export interface NavigationTranslationFn extends TypeSafeTranslationFn<NavigationKeys> {}
 export interface PagesTranslationFn extends TypeSafeTranslationFn<PagesKeys> {}
-export interface TablesTranslationFn
-  extends TypeSafeTranslationFn<TablesKeys> {}
+export interface TablesTranslationFn extends TypeSafeTranslationFn<TablesKeys> {}
 
 // Table-specific translation function (defaults to common namespace)
 export interface TableTranslationFn extends CommonTranslationFn {}

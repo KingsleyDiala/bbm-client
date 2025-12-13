@@ -50,13 +50,13 @@ interface AttendanceSectionProps {
 
 const getStatusIcon = (status: AttendanceStatus) => {
   switch (status) {
-    case AttendanceStatus.ANWESEND:
+    case AttendanceStatus.PRESENT:
       return <PiCheckCircle className="h-4 w-4 text-green-500" />;
-    case AttendanceStatus.ABWESEND:
+    case AttendanceStatus.ABSENT:
       return <PiXCircle className="h-4 w-4 text-red-500" />;
-    case AttendanceStatus.ENTSCHULDIGT:
+    case AttendanceStatus.EXCUSED:
       return <PiWarningCircle className="h-4 w-4 text-orange-500" />;
-    case AttendanceStatus.AUSSTEHEND:
+    case AttendanceStatus.PENDING:
     default:
       return <PiClock className="h-4 w-4 text-gray-400" />;
   }
@@ -92,9 +92,9 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
 
   // Check if lesson is in a completed or cancelled state (no modifications allowed)
   const isLessonLocked =
-    lesson.status === LessonStatus.ABGESCHLOSSEN ||
-    lesson.status === LessonStatus.ABGESAGT ||
-    lesson.status === LessonStatus.ARCHIVIERT;
+    lesson.status === LessonStatus.COMPLETED ||
+    lesson.status === LessonStatus.CANCELLED ||
+    lesson.status === LessonStatus.ARCHIVED;
 
   // Check if lesson has started (signing is only allowed after lesson start time)
   const lessonStartTime = new Date(lesson.start);
@@ -110,10 +110,10 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
   const selectedAttendances = attendances.filter((a) => selectedIds.has(a.id));
   const allSelectedPresent =
     hasSelection &&
-    selectedAttendances.every((a) => a.status === AttendanceStatus.ANWESEND);
+    selectedAttendances.every((a) => a.status === AttendanceStatus.PRESENT);
   const allSelectedAbsent =
     hasSelection &&
-    selectedAttendances.every((a) => a.status === AttendanceStatus.ABWESEND);
+    selectedAttendances.every((a) => a.status === AttendanceStatus.ABSENT);
 
   const handleToggleAll = () => {
     if (allSelected) {
@@ -395,7 +395,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                 description={t('lessons.attendance.confirmMarkPresent', {
                   count: selectedIds.size,
                 })}
-                onClick={() => handleBulkUpdate(AttendanceStatus.ANWESEND)}
+                onClick={() => handleBulkUpdate(AttendanceStatus.PRESENT)}
                 variant="success"
                 placement="bottom-end"
               >
@@ -419,7 +419,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                 description={t('lessons.attendance.confirmMarkAbsent', {
                   count: selectedIds.size,
                 })}
-                onClick={() => handleBulkUpdate(AttendanceStatus.ABWESEND)}
+                onClick={() => handleBulkUpdate(AttendanceStatus.ABSENT)}
                 variant="delete"
                 placement="bottom-end"
               >
@@ -448,11 +448,11 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
             : 'Unknown Student';
           const hasSignature = !!attendance.signature;
           const isSelected = selectedIds.has(attendance.id);
-          // Only allow signing for students with AUSSTEHEND (pending) or ANWESEND (present) status
+          // Only allow signing for students with PENDING (pending) or PRESENT (present) status
           // AND lesson must have started AND lesson must not be locked
           const canSign =
-            (attendance.status === AttendanceStatus.AUSSTEHEND ||
-              attendance.status === AttendanceStatus.ANWESEND) &&
+            (attendance.status === AttendanceStatus.PENDING ||
+              attendance.status === AttendanceStatus.PRESENT) &&
             canSignAttendance &&
             !isLessonLocked;
 
@@ -609,13 +609,13 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                       className={cn(
                         'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                         'hover:opacity-80 focus:outline-none',
-                        attendance.status === AttendanceStatus.ANWESEND &&
+                        attendance.status === AttendanceStatus.PRESENT &&
                           'bg-green-100 text-green-700 focus:ring-green-500 dark:bg-green-900/40 dark:text-green-300',
-                        attendance.status === AttendanceStatus.ABWESEND &&
+                        attendance.status === AttendanceStatus.ABSENT &&
                           'bg-red-100 text-red-700 focus:ring-red-500 dark:bg-red-900/40 dark:text-red-300',
-                        attendance.status === AttendanceStatus.ENTSCHULDIGT &&
+                        attendance.status === AttendanceStatus.EXCUSED &&
                           'bg-orange-100 text-orange-700 focus:ring-orange-500 dark:bg-orange-900/40 dark:text-orange-300',
-                        attendance.status === AttendanceStatus.AUSSTEHEND &&
+                        attendance.status === AttendanceStatus.PENDING &&
                           'bg-gray-100 text-gray-600 focus:ring-gray-500 dark:bg-gray-700/60 dark:text-gray-200'
                       )}
                     >

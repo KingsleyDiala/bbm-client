@@ -84,19 +84,19 @@ export interface TLessonAttendance {
 }
 
 export enum LessonStatus {
-  GEPLANT = 'GEPLANT',
-  ABGESCHLOSSEN = 'ABGESCHLOSSEN',
-  VERPASST = 'VERPASST',
-  ABGESAGT = 'ABGESAGT',
-  VERSCHOBEN = 'VERSCHOBEN',
-  ARCHIVIERT = 'ARCHIVIERT',
+  SCHEDULED = 'SCHEDULED',
+  COMPLETED = 'COMPLETED',
+  MISSED = 'MISSED',
+  CANCELLED = 'CANCELLED',
+  RESCHEDULED = 'RESCHEDULED',
+  ARCHIVED = 'ARCHIVED',
 }
 
 export enum AttendanceStatus {
-  ANWESEND = 'ANWESEND', // Present - attended the lesson
-  ABWESEND = 'ABWESEND', // Absent - did not attend
-  ENTSCHULDIGT = 'ENTSCHULDIGT', // Excused - absent with valid reason
-  AUSSTEHEND = 'AUSSTEHEND', // Pending - not yet recorded
+  PRESENT = 'PRESENT', // Present - attended the lesson
+  ABSENT = 'ABSENT', // Absent - did not attend
+  EXCUSED = 'EXCUSED', // Excused - absent with valid reason
+  PENDING = 'PENDING', // Pending - not yet recorded
 }
 
 // Attendance API helpers

@@ -109,7 +109,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'FinSuite',
-            href: routes.fsManager.finSuite.priceList.index,
+            href: routes.fsManager.finSuite.index,
           },
           {
             name: 'Stammdaten',

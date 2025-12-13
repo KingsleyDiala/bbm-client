@@ -102,7 +102,7 @@ export interface IFilterState {
 
 const filterState: IFilterState = {
   createdAt: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['AKTIV', 'ENTWURF', 'INAKTIV'] },
+  status: { type: 'array', value: ['ACTIVE', 'DRAFT', 'INACTIVE'] },
   class: { type: 'array', value: [] },
 };
 

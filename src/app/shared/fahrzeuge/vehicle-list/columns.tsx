@@ -32,42 +32,42 @@ function StatusBadge({ status }: { status: string }) {
 
   const getStatusConfig = (status: string) => {
     switch (status?.toUpperCase()) {
-      case 'INAKTIV':
+      case 'INACTIVE':
         return {
           color: undefined,
           className: 'bg-gray-400',
           textClass: 'text-gray-600',
           translatedStatus: t('vehicleStatus.inaktiv'),
         };
-      case 'AKTIV':
+      case 'ACTIVE':
         return {
           color: 'success' as const,
           className: '',
           textClass: 'text-green-dark',
           translatedStatus: t('vehicleStatus.aktiv'),
         };
-      case 'BESCHAEDIGT':
+      case 'DAMAGED':
         return {
           color: 'danger' as const,
           className: '',
           textClass: 'text-red-dark',
           translatedStatus: t('vehicleStatus.beschadigt'),
         };
-      case 'IN_WARTUNG':
+      case 'IN_MAINTENANCE':
         return {
           color: 'warning' as const,
           className: '',
           textClass: 'text-orange-dark',
           translatedStatus: t('vehicleStatus.inWartung'),
         };
-      case 'RESERVIERT':
+      case 'RESERVED':
         return {
           color: 'info' as const,
           className: '',
           textClass: 'text-blue-dark',
           translatedStatus: t('vehicleStatus.reserviert'),
         };
-      case 'ARCHIVIERT':
+      case 'ARCHIVED':
         return {
           color: undefined,
           className: 'bg-gray-400',
@@ -466,7 +466,7 @@ export const getColumns = ({
                     startContent: (
                       <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'AKTIV'),
+                    onClick: () => props.onStatusChange(row, 'ACTIVE'),
                     color: 'success' as const,
                   },
                   {
@@ -475,7 +475,7 @@ export const getColumns = ({
                     startContent: (
                       <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'IN_WARTUNG'),
+                    onClick: () => props.onStatusChange(row, 'IN_MAINTENANCE'),
                     color: 'warning' as const,
                   },
                   {
@@ -484,7 +484,7 @@ export const getColumns = ({
                     startContent: (
                       <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'BESCHAEDIGT'),
+                    onClick: () => props.onStatusChange(row, 'DAMAGED'),
                     color: 'danger' as const,
                   },
                   {
@@ -493,7 +493,7 @@ export const getColumns = ({
                     startContent: (
                       <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'INAKTIV'),
+                    onClick: () => props.onStatusChange(row, 'INACTIVE'),
                     color: 'default' as const,
                   },
                   {
@@ -502,21 +502,21 @@ export const getColumns = ({
                     startContent: (
                       <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
                     ),
-                    onClick: () => props.onStatusChange(row, 'RESERVIERT'),
+                    onClick: () => props.onStatusChange(row, 'RESERVED'),
                     color: 'primary' as const,
                   },
                 ].filter(
                   (item) =>
                     !item.title.includes(
-                      row.status === 'AKTIV'
+                      row.status === 'ACTIVE'
                         ? t('vehicleStatus.aktiv')
-                        : row.status === 'IN_WARTUNG'
+                        : row.status === 'IN_MAINTENANCE'
                         ? t('vehicleStatus.inWartung')
-                        : row.status === 'BESCHAEDIGT'
+                        : row.status === 'DAMAGED'
                         ? t('vehicleStatus.beschadigt')
-                        : row.status === 'INAKTIV'
+                        : row.status === 'INACTIVE'
                         ? t('vehicleStatus.inaktiv')
-                        : row.status === 'RESERVIERT'
+                        : row.status === 'RESERVED'
                         ? t('vehicleStatus.reserviert')
                         : ''
                     )
