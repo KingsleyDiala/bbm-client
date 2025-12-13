@@ -543,7 +543,8 @@
       "creditStudentAccount": "Credit student account with funds",
       "bookOrRecordDriving": "Book or record a driving appointment",
       "addTheoryTopics": "Add topics for theory class",
-      "viewStudentDocuments": "View all documents for this student"
+      "viewStudentDocuments": "View all documents for this student",
+      "manageStudentClasses": "Manage class assignments for this student"
     }
   },
 
@@ -917,7 +918,8 @@
       "next": "Next",
       "book": "Book",
       "continue": "Continue",
-      "ok": "OK"
+      "ok": "OK",
+      "remove": "Remove"
     },
     "titles": {
       "delete": "Delete Item",
@@ -947,7 +949,8 @@
       "cannotRemoveStudent": "Cannot Remove Student",
       "cannotDeleteInstructor": "Cannot Delete Instructor",
       "actionBlocked": "Action Not Allowed",
-      "operationFailed": "Operation Failed"
+      "operationFailed": "Operation Failed",
+      "removeClass": "Remove Class Assignment"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -972,7 +975,8 @@
       "cancelLessonDescription": "The lesson will be canceled and every student registered for the lesson will be notified. Do you want to continue with the process?",
       "deleteCourseWithCounts": "This course has {lessonCount} lessons and {studentCount} students enrolled. Are you sure you want to delete it?",
       "archiveCourseWithCounts": "This will archive the course along with {lessonCount} lessons ({signedCount} have signed attendance records). {studentCount} students are enrolled. Archived courses can be viewed but not modified. Continue?",
-      "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?"
+      "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?",
+      "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class."
     },
     "errors": {
       "deleteError": "Error deleting item",

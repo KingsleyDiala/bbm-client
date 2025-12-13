@@ -71,6 +71,9 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
         {props.cancelButton && (
           <Button
             isLoading={props.cancelButton.isLoading || cancelLoading}
+            disabled={
+              props.actionButton?.isLoading || props.secondaryButton?.isLoading
+            }
             className="w-auto"
             color={props.cancelButton.color}
             variant={props.cancelButton.variant || 'outline'}

@@ -99,10 +99,10 @@ export function useMarkNotificationAsRead() {
   const queryClient = useQueryClient();
 
   return useMutation((id: string) => notificationsApi.markAsRead(id), {
-    onSuccess: () => {
+    onSuccess: async () => {
       // Invalidate and refetch notifications
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.lists());
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.unreadCount());
+      await queryClient.invalidateQueries(NOTIFICATION_KEYS.lists());
+      await queryClient.invalidateQueries(NOTIFICATION_KEYS.unreadCount());
     },
     onError: (error: any) => {
       toast.error(
@@ -119,12 +119,9 @@ export function useMarkAllNotificationsAsRead() {
   const queryClient = useQueryClient();
 
   return useMutation(() => notificationsApi.markAllAsRead(), {
-    onSuccess: (response) => {
-      toast.success(
-        response.data.message || 'All notifications marked as read'
-      );
+    onSuccess: async () => {
       // Invalidate and refetch notifications
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+      await queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
     },
     onError: (error: any) => {
       toast.error(

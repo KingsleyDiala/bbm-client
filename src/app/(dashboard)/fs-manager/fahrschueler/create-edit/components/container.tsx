@@ -98,15 +98,21 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
           data
         );
 
+        // CRITICAL: Remove classes from the update payload
+        // Classes are now managed through dedicated endpoints:
+        // - POST /api/v1/fahrschule/students/:id/classes
+        // - DELETE /api/v1/fahrschule/students/:id/classes/:classId
+        // Including classes in the student update will result in a 400 error
+        const { classes, ...updateData } = comparedObject;
+
         const updates: Partial<StudentCreateInput> = {
-          ...comparedObject,
-          ...(comparedObject.salutation && {
-            gender:
-              comparedObject.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
+          ...updateData,
+          ...(updateData.salutation && {
+            gender: updateData.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
           }),
-          registration_date: comparedObject.registration_date?.toISOString(),
-          birthday: comparedObject.birthday?.toISOString(),
-          application_date: comparedObject.application_date?.toISOString(),
+          registration_date: updateData.registration_date?.toISOString(),
+          birthday: updateData.birthday?.toISOString(),
+          application_date: updateData.application_date?.toISOString(),
         };
 
         // Make api request and await response

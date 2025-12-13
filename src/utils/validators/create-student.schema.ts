@@ -95,9 +95,12 @@ export const createStudentFormSchema = (
       })
       .min(new Date('1900-01-01'))
       .optional(),
+    // NOTE: Classes field has been moved to dedicated class management
+    // Classes are now managed through separate endpoints after student creation
+    // This field is kept optional for backward compatibility but should not be used for updates
     classes: z
       .array(z.string({ message: t('validation.required') }))
-      .min(1, { message: t('validation.required') }),
+      .optional(),
     issue_type: z
       .string()
       .min(1, { message: t('validation.required') })

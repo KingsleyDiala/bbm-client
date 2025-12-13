@@ -21,6 +21,7 @@ import {
 } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
+import { PiGraduationCap } from 'react-icons/pi';
 
 const StudentDetailHeader = (props: {
   student?: TStudent;
@@ -43,6 +44,7 @@ const StudentDetailHeader = (props: {
     payment: false,
     theoryClass: false,
     newEntry: false,
+    classManagement: false,
   });
 
   useEffect(() => {
@@ -62,6 +64,7 @@ const StudentDetailHeader = (props: {
         payment: false,
         theoryClass: false,
         newEntry: false,
+        classManagement: false,
       };
     };
   }, []);
@@ -271,6 +274,34 @@ const StudentDetailHeader = (props: {
       });
   }, [student, openModal, closeModal]);
 
+  const openClassManagement = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.classManagement) return;
+    isModalOpeningRef.current.classManagement = true;
+
+    import('@/app/shared/student/student-class-management')
+      .then((module) => {
+        const StudentClassManagement = module.default;
+        openModal(
+          <StudentClassManagement student={student} onClose={closeModal} />,
+          {
+            className: 'max-w-[800px]',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.classManagement = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.classManagement = false;
+      });
+  }, [student, openModal, closeModal]);
+
   if (!student) {
     return <div className="flex h-[70px] items-center justify-between"></div>;
   }
@@ -396,6 +427,13 @@ const StudentDetailHeader = (props: {
                   color: 'primary',
                   description: tCommon('forms.messages.viewStudentDocuments'),
                   startContent: <IoDocumentTextOutline size={30} />,
+                },
+                {
+                  onClick: openClassManagement,
+                  label: tCommon('forms.labels.class'),
+                  color: 'primary',
+                  description: tCommon('forms.messages.manageStudentClasses'),
+                  startContent: <PiGraduationCap size={30} />,
                 },
               ]}
             />

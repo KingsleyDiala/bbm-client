@@ -554,7 +554,8 @@
       "creditStudentAccount": "Schüler Konto mit Gutschrift aufladen",
       "bookOrRecordDriving": "Fahrtermin buchen oder protokollieren",
       "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
-      "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen"
+      "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen",
+      "manageStudentClasses": "Klassenzuordnungen für diesen Schüler verwalten"
     }
   },
 
@@ -928,7 +929,8 @@
       "next": "Weiter",
       "book": "Buchen",
       "continue": "Fortsetzen",
-      "ok": "OK"
+      "ok": "OK",
+      "remove": "Entfernen"
     },
     "titles": {
       "delete": "Element löschen",
@@ -958,7 +960,8 @@
       "cannotRemoveStudent": "Schüler kann nicht entfernt werden",
       "cannotDeleteInstructor": "Fahrlehrer kann nicht gelöscht werden",
       "actionBlocked": "Aktion nicht erlaubt",
-      "operationFailed": "Vorgang fehlgeschlagen"
+      "operationFailed": "Vorgang fehlgeschlagen",
+      "removeClass": "Klassenzuordnung entfernen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -983,7 +986,8 @@
       "cancelLessonDescription": "Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?",
       "deleteCourseWithCounts": "Dieser Kurs hat {lessonCount} Unterrichtseinheiten und {studentCount} eingeschriebene Schüler. Bist du sicher, dass du ihn löschen möchtest?",
       "archiveCourseWithCounts": "Dies archiviert den Kurs zusammen mit {lessonCount} Unterrichtseinheiten ({signedCount} haben unterschriebene Anwesenheitsnachweise). {studentCount} Schüler sind eingeschrieben. Archivierte Kurse können angesehen, aber nicht bearbeitet werden. Fortfahren?",
-      "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?"
+      "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?",
+      "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert."
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",

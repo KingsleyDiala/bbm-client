@@ -9,7 +9,6 @@ import 'dayjs/locale/en';
 import { Popover } from '@/components/ui/popover';
 import { Title, Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
 import {
@@ -34,6 +33,7 @@ import {
   useMarkNotificationAsRead,
   useMarkAllNotificationsAsRead,
   useDeleteNotification,
+  NOTIFICATION_KEYS,
 } from '@/hooks/use-notifications';
 import {
   Notification,
@@ -42,8 +42,9 @@ import {
 } from '@/types/notifications';
 import { ActionIcon } from '@/components/ui/action-icon';
 import cn from '@/utils/class-names';
-import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
+import CheckboxComponent from '@/components/ui/checkbox-component';
+import { useQueryClient } from 'react-query';
 
 dayjs.extend(relativeTime);
 
@@ -114,14 +115,10 @@ function getPriorityColor(
   }
 }
 
-function NotificationsList({
-  setIsOpen,
-}: {
-  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}) {
+function NotificationsList() {
   const { t } = useCommonTranslation();
-  const router = useRouter();
   const locale = useLocale();
+  const queryClient = useQueryClient();
   const observerTarget = useRef<HTMLDivElement>(null);
 
   const [page, setPage] = useState(1);
@@ -189,34 +186,65 @@ function NotificationsList({
 
   const hasUnread = allNotifications.some((n) => !n.is_read);
 
-  const handleNotificationClick = async (notification: Notification) => {
-    try {
-      // Mark as read if not already
-      if (!notification.is_read) {
-        await markAsReadMutation.mutateAsync(notification.id);
-      }
+  const handleMarkAsRead = async (notification: Notification) => {
+    if (!notification.is_read) {
+      // Optimistically update UI immediately
+      setAllNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notification.id ? { ...n, is_read: true } : n
+        )
+      );
 
-      // Navigate if action URL exists
-      if (notification.action_url) {
-        router.push(notification.action_url);
-        setIsOpen(false);
-      }
-    } catch (error) {
-      console.error('Failed to mark notification as read:', error);
-      // Still allow navigation even if marking as read fails
-      if (notification.action_url) {
-        router.push(notification.action_url);
-        setIsOpen(false);
+      // Optimistically decrement unread count
+      queryClient.setQueryData<number>(
+        NOTIFICATION_KEYS.unreadCount(),
+        (oldCount) => Math.max(0, (oldCount ?? 1) - 1)
+      );
+
+      try {
+        await markAsReadMutation.mutateAsync(notification.id);
+      } catch (error) {
+        console.error('Failed to mark notification as read:', error);
+        // Revert on error
+        setAllNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id ? { ...n, is_read: false } : n
+          )
+        );
+        // Revert unread count
+        queryClient.setQueryData<number>(
+          NOTIFICATION_KEYS.unreadCount(),
+          (oldCount) => (oldCount ?? 0) + 1
+        );
       }
     }
   };
 
   const handleMarkAllAsRead = async () => {
     if (hasUnread) {
+      // Store previous state for rollback
+      const previousNotifications = [...allNotifications];
+      const previousUnreadCount = allNotifications.filter(
+        (n) => !n.is_read
+      ).length;
+
+      // Optimistically mark all as read immediately
+      setAllNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+
+      // Optimistically set unread count to 0
+      queryClient.setQueryData<number>(NOTIFICATION_KEYS.unreadCount(), 0);
+
       try {
         await markAllAsReadMutation.mutateAsync();
       } catch (error) {
         console.error('Failed to mark all notifications as read:', error);
+        // Revert to previous state on error
+        setAllNotifications(previousNotifications);
+        // Revert unread count
+        queryClient.setQueryData<number>(
+          NOTIFICATION_KEYS.unreadCount(),
+          previousUnreadCount
+        );
       }
     }
   };
@@ -254,11 +282,13 @@ function NotificationsList({
     <div className="w-[320px] text-left sm:w-[360px] 2xl:w-[420px] rtl:text-right">
       <div className="mb-3 flex items-center justify-between ps-6">
         <Title as="h5">{t('notifications')}</Title>
-        <Checkbox
-          disabled={!hasUnread || markAllAsReadMutation.isLoading}
+        <CheckboxComponent
+          value={!hasUnread && allNotifications.length > 0}
+          isDisabled={!hasUnread}
           label={t('markAllAsRead')}
-          checked={false}
+          checked={!hasUnread && allNotifications.length > 0}
           onChange={handleMarkAllAsRead}
+          className="!cursor-pointer"
         />
       </div>
 
@@ -274,7 +304,7 @@ function NotificationsList({
         </div>
       ) : (
         <SimpleBar style={{ maxHeight: getMaxHeight() }}>
-          <div className="grid cursor-pointer grid-cols-1 gap-1 ps-4">
+          <div className="grid grid-cols-1 gap-1 ps-4">
             {allNotifications.length ? (
               <>
                 <AnimatePresence mode="popLayout">
@@ -295,11 +325,10 @@ function NotificationsList({
                       }}
                       transition={{ duration: 0.2 }}
                       layout
-                      onClick={() => handleNotificationClick(notification)}
                       className={cn(
-                        'group grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-md px-2 py-2 pe-3 transition-colors hover:bg-gray-100 dark:hover:bg-gray-50',
+                        'group grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-md border-1 border-gray-100 bg-gray-50 px-2 py-2 pe-3 transition-colors hover:bg-gray-100',
                         !notification.is_read &&
-                          'bg-gray-50/50 dark:bg-gray-100/10'
+                          'bg-gray-50/50 hover:bg-gray-100/80 dark:bg-gray-100/10 dark:hover:bg-gray-100/80'
                       )}
                     >
                       <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded bg-gray-100/70 p-1 dark:bg-gray-50/50">
@@ -339,18 +368,13 @@ function NotificationsList({
                       </div>
 
                       <div className="flex flex-col items-center justify-between gap-1">
-                        {notification.is_read ? (
-                          <span className="inline-block rounded-full bg-gray-100 p-0.5 dark:bg-gray-50">
-                            <PiCheck className="h-auto w-[9px]" />
-                          </span>
-                        ) : (
-                          <Badge
-                            renderAsDot
-                            size="lg"
-                            color={getPriorityColor(notification.priority)}
-                            className="scale-90"
-                          />
-                        )}
+                        <CheckboxComponent
+                          checked={notification.is_read}
+                          isDisabled={notification.is_read}
+                          value={!hasUnread && allNotifications.length > 0}
+                          onChange={() => handleMarkAsRead(notification)}
+                          className="scale-90 !cursor-pointer"
+                        />
 
                         <ActionIcon
                           size="sm"
@@ -402,7 +426,7 @@ export default function NotificationDropdown({
     <Popover
       isOpen={isOpen}
       setIsOpen={setIsOpen}
-      content={() => <NotificationsList setIsOpen={setIsOpen} />}
+      content={() => <NotificationsList />}
       shadow="sm"
       placement={isMobile ? 'bottom' : 'bottom-end'}
       className="z-50 px-0 pb-4 pe-6 pt-5 dark:bg-gray-30 [&>svg]:hidden [&>svg]:dark:fill-gray-100 sm:[&>svg]:inline-flex"

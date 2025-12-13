@@ -77,21 +77,20 @@ type SelectOption = {
 export default function TrainingInfoSection({
   className,
   branches,
-  classes,
+  classes: _classes, // Kept for backward compatibility but not used
   paymentMethods,
   courses,
   tuvs,
   instructors,
   benefactors,
   priceList,
-  ...props
+  student: _student, // Kept for backward compatibility but not used
 }: Props) {
   const { t } = useCommonTranslation();
   // Form context
   const {
     register,
     control,
-    getValues,
     formState: { errors },
   } = useFormContext();
 
@@ -131,61 +130,27 @@ export default function TrainingInfoSection({
   const benefactorOption = getOptions(benefactors);
   const priceListOption = getOptions(priceList);
 
-  // Selected class
-  const selectedClasses: string[] = getValues('classes');
-
+  // NOTE: Class-based course filtering removed - classes are now managed separately
+  // All available courses are shown since classes are no longer selected in this form
+  // See /docs/STUDENT_CLASS_MANAGEMENT_MIGRATION.md for details
   const courseOption = React.useMemo(() => {
-    // Return only available courses for selected class else return all courses
-    if (selectedClasses && selectedClasses.length) {
-      const filteredCourses = courses
-        .filter((course) =>
-          course.classes.some((x) => selectedClasses.includes(x.id))
-        )
-        .filter(
-          (course) =>
-            course.students.length < course.max_participants &&
-            !course.archived_at &&
-            !course.deleted_at
-        );
-      return filteredCourses.map((course) => ({
-        value: course.id,
-        name: course.name,
-        label: course.name,
-        key: course.id,
-        description: `${formatDate(
-          course.start_date,
-          'DD.MM.YYYY'
-        )} - ${formatDate(course.end_date, 'DD.MM.YYYY')}`,
-        ...(course.classes[0]?.category && {
-          category: course.classes[0].category,
-        }),
-      }));
-    } else {
-      return courses.map((course) => ({
-        value: course.id,
-        name: course.name,
-        label: course.name,
-        key: course.id,
-        description: `${formatDate(
-          course.start_date,
-          'DD.MM.YYYY'
-        )} - ${formatDate(course.end_date, 'DD.MM.YYYY')}`,
-        ...(course.classes[0]?.category && {
-          category: course.classes[0].category,
-        }),
-      }));
-    }
-  }, [courses, selectedClasses]);
+    return courses.map((course) => ({
+      value: course.id,
+      name: course.name,
+      label: course.name,
+      key: course.id,
+      description: `${formatDate(
+        course.start_date,
+        'DD.MM.YYYY'
+      )} - ${formatDate(course.end_date, 'DD.MM.YYYY')}`,
+      ...(course.classes[0]?.category && {
+        category: course.classes[0].category,
+      }),
+    }));
+  }, [courses]);
 
-  const classOption = React.useMemo(() => {
-    if (props.student) {
-      const classIds = props.student.classes.map((x) => x.id);
-      const filteredClass = classes.filter(
-        (x) => x.is_active || classIds.includes(x.id)
-      );
-      return getOptions(filteredClass);
-    } else return getOptions(classes);
-  }, [classes]);
+  // NOTE: classOption removed - classes are now managed through dedicated endpoints
+  // See /docs/STUDENT_CLASS_MANAGEMENT_MIGRATION.md for details
 
   return (
     <FormGroup
@@ -236,26 +201,13 @@ export default function TrainingInfoSection({
           );
         }}
       />
-      <Controller
-        name="classes"
-        control={control}
-        render={({ field: { onChange, value, onBlur } }) => (
-          <MultiSelect
-            options={classOption}
-            label={`${t('forms.labels.class')} *`}
-            onBlur={onBlur}
-            value={value}
-            multiple={true}
-            withCheckbox={true}
-            withChips={true}
-            onChange={onChange}
-            error={errors?.classes && (errors?.classes?.message as string)}
-            withSection
-            searchable
-            clearable
-          />
-        )}
-      />
+      {/* NOTE: Class management has been moved to a dedicated section in the student details view. 
+          Classes are no longer managed through the student update endpoint.
+          Use the dedicated class management endpoints instead:
+          - GET /api/v1/fahrschule/students/:id/classes
+          - POST /api/v1/fahrschule/students/:id/classes
+          - DELETE /api/v1/fahrschule/students/:id/classes/:classId
+      */}
 
       <Controller
         name="issue_type"

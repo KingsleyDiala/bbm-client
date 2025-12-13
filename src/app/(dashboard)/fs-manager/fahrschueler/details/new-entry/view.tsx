@@ -23,8 +23,12 @@ const AddToTheoryClassView = dynamic(
 const PaymentView = dynamic(() => import('../../new-entries/payment'), {
   ssr: false,
 });
+const StudentClassManagement = dynamic(
+  () => import('@/app/shared/student/student-class-management'),
+  { ssr: false }
+);
 import { TStudent } from 'store/fs-manager/types';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 interface ViewProps {
   student?: TStudent;
@@ -34,45 +38,47 @@ interface ViewProps {
 const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const { addQuery } = useAddQuery();
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const { t } = useCommonTranslation();
 
   // Memoized modal openers for performance
   const openDrive = useCallback(() => {
-    closeModal();
-    openModal({
-      view: <DriveView student={props.student} closeModal={closeModal} />,
-      className: 'max-w-[1000px] dark:bg-gray-50',
+    openModal(<DriveView student={props.student} closeModal={closeModal} />, {
+      className: 'max-w-[1000px]',
       noPadding: true,
     });
   }, [closeModal, openModal, props.student]);
 
   const openExam = useCallback(() => {
-    closeModal();
-    openModal({
-      view: <ExamView student={props.student} closeModal={closeModal} />,
-      className: 'max-w-[900px] dark:bg-gray-50',
+    openModal(<ExamView student={props.student} closeModal={closeModal} />, {
+      className: 'max-w-[900px]',
       noPadding: true,
     });
   }, [closeModal, openModal, props.student]);
 
   const openTheoryClasses = useCallback(() => {
-    closeModal();
     props.closeModal ? props.closeModal() : safeBack();
-    openModal({
-      view: (
-        <AddToTheoryClassView student={props.student} closeModal={closeModal} />
-      ),
-      className: 'max-w-[1300px] dark:bg-gray-50',
-    });
+    openModal(
+      <AddToTheoryClassView student={props.student} closeModal={closeModal} />,
+      {
+        className: 'max-w-[1300px]',
+      }
+    );
   }, [closeModal, openModal, props.closeModal, props.student, safeBack]);
 
   const openPayment = useCallback(() => {
-    closeModal();
-    openModal({
-      view: <PaymentView student={props.student} closeModal={closeModal} />,
-      className: 'max-w-[800px] dark:bg-gray-50',
+    openModal(<PaymentView student={props.student} closeModal={closeModal} />, {
+      className: 'max-w-[800px]',
     });
+  }, [closeModal, openModal, props.student]);
+
+  const openClassManagement = useCallback(() => {
+    openModal(
+      <StudentClassManagement student={props.student!} onClose={closeModal} />,
+      {
+        className: 'max-w-[800px]',
+      }
+    );
   }, [closeModal, openModal, props.student]);
 
   // Button definitions for entry types
@@ -104,6 +110,13 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
         props.student
           ? openTheoryClasses()
           : addQuery('newTheoryEntry', 'true', { replaceAll: true }),
+    },
+    {
+      name: t('forms.labels.class'),
+      callback: () =>
+        props.student
+          ? openClassManagement()
+          : addQuery('newClassEntry', 'true', { replaceAll: true }),
     },
   ];
 
