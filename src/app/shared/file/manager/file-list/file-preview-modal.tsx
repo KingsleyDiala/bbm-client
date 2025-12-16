@@ -9,7 +9,7 @@ interface FilePreviewModalProps {
     original_name: string;
     type: string;
   };
-  previewUrl: string;
+  previewUrl?: string;
   isHeic?: boolean;
   isLoading?: boolean;
 }
@@ -25,7 +25,7 @@ const officeMimeTypes = [
 
 const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
   file,
-  previewUrl,
+  previewUrl = '',
   isHeic,
   isLoading = false,
 }) => {

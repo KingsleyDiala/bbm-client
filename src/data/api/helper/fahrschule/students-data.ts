@@ -125,6 +125,43 @@ const studentApiHelper = {
     );
     return response;
   },
+  validateEligibility: async (data: {
+    birthday: string;
+    class_ids: string[];
+    existing_licenses?: { class_id: string; issue_date: string }[];
+  }): Promise<
+    AxiosResponse<{
+      eligible: boolean;
+      classes: {
+        class_id: string;
+        class_name: string;
+        eligible: boolean;
+        minimumAge: number;
+        currentAge: number;
+        bf17Eligible: boolean;
+        creditReductions: {
+          trainingType: string;
+          originalHours: number;
+          creditedHours: number;
+          fromClass: string;
+        }[];
+      }[];
+      errors: string[];
+      warnings: string[];
+    }>
+  > => {
+    const response = await accountApi.post(
+      `/fahrschule/students/validate-eligibility`,
+      data
+    );
+    return response;
+  },
+  createStudent: async (
+    data: StudentCreateInput
+  ): Promise<AxiosResponse<TStudent>> => {
+    const response = await accountApi.post('/fahrschule/students', data);
+    return response;
+  },
 };
 
 export default studentApiHelper;
@@ -178,4 +215,11 @@ export type StudentCreateInput = {
   tests?: string[];
   courses?: string[];
   tuvs?: string[];
+  existing_licenses?: {
+    class_id: string;
+    issue_date: string;
+    license_number?: string;
+    issuing_authority?: string;
+    is_bf17?: boolean;
+  }[];
 };

@@ -66,10 +66,12 @@ export default function PriceListsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal(<PriceListFormModalView />);
+      openModal(<PriceListFormModalView onClose={closeModal} />);
     }
     if (shouldOpenEditModal) {
-      openModal(<PriceListFormModalView priceList={priceList} />);
+      openModal(
+        <PriceListFormModalView priceList={priceList} onClose={closeModal} />
+      );
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
 

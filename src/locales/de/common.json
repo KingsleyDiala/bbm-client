@@ -6,8 +6,24 @@
   "save": "Speichern",
   "cancel": "Abbrechen",
   "trainingTypes": {
+    "THEORY": "Theorie",
+    "PRACTICAL": "Fahrstunden",
+    "SPECIAL_HIGHWAY": "Autobahnfahrt",
+    "SPECIAL_RURAL": "Überlandfahrt",
+    "SPECIAL_NIGHT": "Nachtfahrt",
+    "SIMULATOR": "Simulator",
+    "BASIC_DRIVING_TASK": "Grundfahraufgabe",
+    "PRACTICE_TYPE1": "Übungsfahrt Typ 1",
+    "PRACTICE_TYPE2": "Übungsfahrt Typ 2",
+    "MANUAL_TRANSMISSION": "Schaltstunde",
+    "MANUAL_COMPETENCY": "Schaltkompetenz",
+    "TEST_DRIVE": "Testfahrt",
+    "OBSERVATION": "Beobachtungsfahrt",
+    "PRACTICAL_EXERCISE": "Praktische Übung",
+    "EXAM_DRIVE": "Prüfungsfahrt",
+    "MISSED_LESSON": "Fehlstunde",
+    "OTHER": "Sonstige",
     "Theory": "Theorie",
-    "Practical": "Praxis",
     "BasicDrivingTask": "Grundfahraufgabe",
     "PracticeDrive": "Übungsfahrt",
     "HighwayDrive": "Autobahnfahrt",
@@ -114,6 +130,40 @@
     },
     "info": {
       "noMissingDocuments": "Alle Dokumenttypen sind bereits erstellt"
+    }
+  },
+  "studentClassManagement": {
+    "existingLicenses": "Vorhandene Führerscheine",
+    "issuedOn": "Ausgestellt",
+    "expiresOn": "Gültig bis",
+    "noLicenses": "Keine vorhandenen Führerscheine gefunden",
+    "addLicense": "Führerschein hinzufügen",
+    "editLicense": "Führerschein bearbeiten",
+    "verifyLicense": "Führerschein verifizieren",
+    "rejectLicense": "Führerschein ablehnen",
+    "resubmit": "Erneut einreichen",
+    "resubmitLicense": "Führerschein mit aktualisierten Dokumenten erneut einreichen",
+    "confirmVerify": "Möchtest du den Führerschein für {studentName} ({className}) verifizieren?",
+    "confirmReject": "Bitte gib einen Grund für die Ablehnung des Führerscheins für {studentName} ({className}) an:",
+    "rejectionReason": "Ablehnungsgrund",
+    "rejectionReasonPlaceholder": "Gib den Grund für die Ablehnung ein...",
+    "noReason": "Kein Grund angegeben",
+    "expiryDate": "Ablaufdatum",
+    "restrictions": "Einschränkungen",
+    "restrictionsPlaceholder": "Gib eventuelle Einschränkungen ein (optional)...",
+    "proofDocument": "Nachweisdokument",
+    "existingProofDocument": "Vorhandenes Nachweisdokument",
+    "uploadNewToReplace": "Neue Datei hochladen zum Ersetzen",
+    "selectProofFile": "Nachweisdatei auswählen (Bild oder PDF)...",
+    "proofDocumentHint": "Laden Sie einen Scan oder ein Foto des Führerscheins als Nachweis hoch (max. 10 MB, JPG/PNG/PDF)",
+    "licenseStatus": {
+      "verified": "Verifiziert",
+      "pending": "Ausstehend",
+      "rejected": "Abgelehnt"
+    },
+    "errors": {
+      "failedToLoadFile": "Nachweisdokument konnte nicht geladen werden",
+      "fileNotFound": "Nachweisdokument nicht gefunden"
     }
   },
   "back": "Zurück",
@@ -930,7 +980,8 @@
       "book": "Buchen",
       "continue": "Fortsetzen",
       "ok": "OK",
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "verify": "Verifizieren"
     },
     "titles": {
       "delete": "Element löschen",
@@ -943,6 +994,7 @@
       "info": "Information",
       "deleteTitle": "Bist du dir absolut sicher?",
       "deletePayment": "Zahlungseintrag löschen",
+      "deleteLicense": "Führerschein löschen",
       "assignStudents": "Schüler zuweisen",
       "assignVehicles": "Fahrzeuge zuweisen",
       "unassignStudent": "Schüler entfernen",
@@ -977,6 +1029,7 @@
       "actionCannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
       "deleteTitle": "Bist du dir absolut sicher?",
       "deletePaymentDescription": "Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
+      "deleteLicense": "Möchtest du den vorhandenen Führerschein für {studentName} ({className}) wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       "deleteVehicleDescription": "{name} wird gelöscht. Bist du dir absolut sicher, dass du dieses Fahrzeug löschen möchtest?",
       "archiveVehicleDescription": "{name} wird archiviert. Bist du dir absolut sicher, dass du dieses Fahrzeug archivieren möchtest?",
       "restoreVehicleDescription": "{name} wird wiederhergestellt. Bist du dir sicher?",

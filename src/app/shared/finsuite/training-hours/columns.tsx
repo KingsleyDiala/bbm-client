@@ -14,6 +14,7 @@ import { TbRoad } from 'react-icons/tb';
 import { PiArchiveBoxLight, PiTrash } from 'react-icons/pi';
 import AvatarCard from '@/components/ui/avatar-card';
 import { MdSettingsBackupRestore } from 'react-icons/md';
+import { getLocalizedTrainingType } from '@/utils/translation-helpers';
 
 type Columns = {
   data: any[];
@@ -73,7 +74,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('type'),
     dataIndex: 'type',
     key: 'id',
-    width: 200,
+    width: 240,
     render: (_: string, row: TTrainingHour) => (
       <div className="flex items-center gap-3">
         <TbRoad
@@ -88,7 +89,7 @@ export const getColumns = ({
               row.archived_at && 'text-gray-400'
             }`}
           >
-            {row?.type}
+            {getLocalizedTrainingType(row?.type, tCommon)}
           </Title>
         </div>
       </div>

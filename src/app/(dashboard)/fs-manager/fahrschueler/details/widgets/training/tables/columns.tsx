@@ -7,6 +7,7 @@ import { Progress } from '@heroui/react';
 import { TrainingProgressType } from 'store/fs-manager/stammdaten/types';
 import { number, min, multiply, divide, max } from 'mathjs';
 import { TableTranslationFn } from '@/hooks/use-translation';
+import { getLocalizedTrainingType } from '@/utils/translation-helpers';
 
 function getStatusBadge(status: string, translate: TableTranslationFn) {
   switch (status.toLowerCase()) {
@@ -81,7 +82,9 @@ export const getColumns = ({ translate }: Columns) => [
     key: 'id',
     width: 70,
     render: (value: string) => (
-      <Text className="font-medium text-gray-700">{value}</Text>
+      <Text className="font-medium text-gray-700">
+        {getLocalizedTrainingType(value, translate)}
+      </Text>
     ),
   },
   {

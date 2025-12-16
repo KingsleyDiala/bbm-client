@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { usePathname, useParams } from 'next/navigation';
+import { usePathname, useParams, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useStudentStore from 'store/fs-manager/students';
@@ -8,9 +8,11 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import { TStudent } from 'store/fs-manager/types';
 import { isEmpty } from 'lodash';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import StudentRegistrationForm from '../register';
 
 const CreateStudentModal: React.FC = () => {
-  const { openModal } = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
+  const router = useRouter();
   const [shouldOpenRegisterForm, setShouldOpenRegisterForm] = useState(false);
   const [shouldOpenEditForm, setShouldOpenEditForm] = useState(false);
   const [id, setId] = useState<string>('');
@@ -23,6 +25,23 @@ const CreateStudentModal: React.FC = () => {
   // Routes
   const registerUrl = routes.fsManager.fahrschueler.create;
   const editUrl = routes.fsManager.fahrschueler.update(id);
+
+  // Handle successful registration
+  const handleRegistrationSuccess = (student: TStudent) => {
+    closeModal();
+    // Add the newly created student to the store and open the view modal
+    studentStore.addStudent(student);
+    openModal(<View student={student} />, {
+      className: 'max-w-[1900px] dark:bg-gray-30',
+      isDismissible: false,
+    });
+  };
+
+  // Handle cancel
+  const handleCancel = () => {
+    closeModal();
+    router.back();
+  };
 
   // Fetch student data and open the modal
   // Only if the user is on the Update page
@@ -60,15 +79,21 @@ const CreateStudentModal: React.FC = () => {
 
   useEffect(() => {
     if (shouldOpenRegisterForm) {
-      openModal(<View />, {
-        size: '5xl',
-        className: 'max-w-[1600px] dark:bg-gray-30',
-        isDismissible: false,
-      });
+      // Use the new multi-step registration form for creating students
+      openModal(
+        <StudentRegistrationForm
+          onSuccess={handleRegistrationSuccess}
+          onCancel={handleCancel}
+        />,
+        {
+          className: 'max-w-[1500px]',
+          isDismissible: false,
+        }
+      );
     } else if (shouldOpenEditForm) {
+      // Keep using the old form for editing existing students
       if (!isEmpty(studentStore.students)) {
         openModal(<View student={studentStore?.getStudent(id) as TStudent} />, {
-          size: '5xl',
           className: 'max-w-[1600px] dark:bg-gray-30',
           isDismissible: false,
         });

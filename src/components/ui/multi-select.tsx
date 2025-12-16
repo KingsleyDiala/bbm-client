@@ -211,6 +211,8 @@ export type MultiSelectProps = {
   className?: string;
   /** Display function for selected values */
   displayValue?: (values: MultiSelectOption[]) => React.ReactNode;
+  /** Disable portal rendering - use this when MultiSelect is inside a modal to prevent focus issues */
+  disablePortal?: boolean;
 };
 
 const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
@@ -247,12 +249,14 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       emptyMessage,
       className,
       displayValue,
+      disablePortal = false,
     },
     ref
   ) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const selectRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
     const hasInteracted = useRef(false);
     const [setSelectElement, { width: containerWidth }] =
       useElementSize<HTMLDivElement>();
@@ -413,6 +417,21 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       }
     }, [isOpen, handleBlur]);
 
+    // Focus search input when dropdown opens (handles nested modals)
+    useEffect(() => {
+      if (isOpen && searchable && searchInputRef.current) {
+        // Use requestAnimationFrame to ensure the DOM is ready
+        // This is crucial for nested modals where focus trapping may interfere
+        const rafId = requestAnimationFrame(() => {
+          // Use setTimeout to escape any focus traps from parent modals
+          setTimeout(() => {
+            searchInputRef.current?.focus({ preventScroll: true });
+          }, 50);
+        });
+        return () => cancelAnimationFrame(rafId);
+      }
+    }, [isOpen, searchable]);
+
     return (
       <div className={cn('relative', className)} ref={ref}>
         {label && (
@@ -533,29 +552,37 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                       leaveFrom="opacity-100"
                       leaveTo="opacity-0"
                     >
-                      <FloatingPortal preserveTabOrder={false}>
-                        <Listbox.Options
-                          ref={refs.setFloating}
-                          style={{
-                            ...floatingStyles,
-                            width: useContainerWidth
-                              ? `${containerWidth}px`
-                              : 'auto',
-                            minWidth: useContainerWidth
-                              ? `${containerWidth}px`
-                              : '200px',
-                          }}
-                          className={cn(
-                            'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-white pb-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 drop-shadow-xl focus:outline-none dark:border-1 dark:border-gray-200 dark:bg-gray-0',
-                            dropdownClassName
-                          )}
-                          aria-hidden={false}
-                        >
+                      {(() => {
+                        const listboxOptions = (
+                          <Listbox.Options
+                            ref={refs.setFloating}
+                            style={{
+                              ...floatingStyles,
+                              width: useContainerWidth
+                                ? `${containerWidth}px`
+                                : 'auto',
+                              minWidth: useContainerWidth
+                                ? `${containerWidth}px`
+                                : '200px',
+                              // When disablePortal is true, use absolute positioning
+                              ...(disablePortal && {
+                                position: 'absolute' as const,
+                                zIndex: 9999,
+                              }),
+                            }}
+                            className={cn(
+                              'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-white pb-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 drop-shadow-xl focus:outline-none dark:border-1 dark:border-gray-200 dark:bg-gray-0',
+                              disablePortal && 'z-[9999]',
+                              dropdownClassName
+                            )}
+                            aria-hidden={false}
+                          >
                           {searchable && (
                             <div className="sticky top-0 z-20 border-b border-gray-100 bg-white px-2 pb-2 dark:border-gray-200 dark:bg-gray-0">
                               <div className="relative pt-2">
                                 <PiMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 z-20 mt-1 h-4 w-4 -translate-y-1/2 text-gray-400" />
                                 <input
+                                  ref={searchInputRef}
                                   type="text"
                                   className="relative w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-300 dark:bg-gray-0 dark:text-gray-700"
                                   placeholder={finalSearchPlaceholder}
@@ -564,6 +591,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                                     setSearchTerm(e.target.value)
                                   }
                                   onClick={(e) => e.stopPropagation()}
+                                  onMouseDown={(e) => e.stopPropagation()}
                                 />
                               </div>
                             </div>
@@ -755,8 +783,18 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                               );
                             })
                           )}
-                        </Listbox.Options>
-                      </FloatingPortal>
+                          </Listbox.Options>
+                        );
+
+                        // Conditionally wrap with FloatingPortal
+                        return disablePortal ? (
+                          listboxOptions
+                        ) : (
+                          <FloatingPortal preserveTabOrder={false}>
+                            {listboxOptions}
+                          </FloatingPortal>
+                        );
+                      })()}
                     </Transition>
                   </div>
                 </>

@@ -55,14 +55,16 @@ export default function PriceListFormModalView({
           store.setPriceLists(newPriceLists);
         }
         store.updatePriceList(response.data);
-        router.push(routes.fsManager.finSuite.priceList.index);
         toast.success(t('updateSuccess'));
+        props.onClose?.();
+        router.push(routes.fsManager.finSuite.priceList.index);
       } else {
         // Create price list
         const response = await priceListApi.create(data);
         store.addPriceList(response.data);
-        router.push(routes.fsManager.finSuite.priceList.index);
         toast.success(t('createSuccess'));
+        props.onClose?.();
+        router.push(routes.fsManager.finSuite.priceList.index);
       }
     } catch (error: any) {
       toast.error(error?.message);
@@ -72,7 +74,9 @@ export default function PriceListFormModalView({
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-5 py-3 text-lg">
-        {priceList ? t('editTitle', { name: priceList.name }) : t('createTitle')}
+        {priceList
+          ? t('editTitle', { name: priceList.name })
+          : t('createTitle')}
       </Title>
       <Form<AddPriceListInput>
         validationSchema={addPriceListSchema}
@@ -174,9 +178,8 @@ export function PriceListForm({ register, control, errors, priceList }: any) {
         render={({ field: { value, onChange, onBlur } }) => (
           <SwitchComponent
             name="is_standard"
-            value={value}
-            checked={value}
-            onChange={onChange}
+            isSelected={value}
+            onValueChange={onChange}
             onBlur={onBlur}
             className="ml-1 mt-1"
             disabled={Boolean(priceList?.archived_at)}

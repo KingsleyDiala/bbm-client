@@ -13,8 +13,14 @@ import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { TStudent } from 'store/fs-manager/types';
 
-const CreateStudentFormView = dynamic(
+const StudentRegistrationForm = dynamic(
+  () => import('../fs-manager/fahrschueler/register'),
+  { ssr: false }
+);
+
+const StudentView = dynamic(
   () => import('../fs-manager/fahrschueler/create-edit/components/container'),
   { ssr: false }
 );
@@ -143,11 +149,30 @@ export default function TableLayout({
 
   // Handle opening form
   const handleCreateStudent = () => {
-    openModal(<CreateStudentFormView onClose={closeModal} />, {
-      size: '5xl',
-      className: 'max-w-[1600px] dark:bg-gray-30',
-      isDismissible: false,
-    });
+    const handleSuccess = (student: TStudent) => {
+      closeModal();
+      // Add the newly created student to the store and open the view modal
+      studentStore.addStudent(student);
+      openModal(<StudentView student={student} />, {
+        className: 'max-w-[1900px] dark:bg-gray-30',
+        isDismissible: false,
+      });
+    };
+
+    const handleCancel = () => {
+      closeModal();
+    };
+
+    openModal(
+      <StudentRegistrationForm
+        onSuccess={handleSuccess}
+        onCancel={handleCancel}
+      />,
+      {
+        className: 'max-w-[1500px]',
+        isDismissible: false,
+      }
+    );
   };
   return (
     <>

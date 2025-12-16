@@ -24,6 +24,7 @@
     "refresh": "Refresh",
     "close": "Close",
     "cancel": "Cancel",
+    "ok": "OK",
     "save": "Save",
     "assignStudents": "Assign Students",
     "assignVehicles": "Assign Vehicles",
@@ -63,7 +64,8 @@
     "maxFileSize": "File size must not exceed {maxSize}",
     "invalidFileType": "Invalid file type",
     "maxParticipantsExceeded": "Number of students exceeds maximum participants. Enable overbooking or remove students.",
-    "newPasswordSameAsCurrent": "New password must be different from current password"
+    "newPasswordSameAsCurrent": "New password must be different from current password",
+    "selectAtLeastOne": "Please select at least one {field}"
   },
   "error": "Error",
   "warning": "Warning",
@@ -404,6 +406,184 @@
       "upgradePrice": "Upgrade Price",
       "taxRate": "Tax Rate",
       "deleteItemConfirmation": "Are you sure you want to delete this item?"
+    }
+  },
+  "studentRegistration": {
+    "title": "Student Registration",
+    "loading": "Loading registration form...",
+    "steps": {
+      "personal": "Personal Information",
+      "address": "Address & Branch",
+      "training": "Training Setup",
+      "review": "Review & Submit"
+    },
+    "sections": {
+      "basicInfo": "Basic Information",
+      "additionalDetails": "Additional Details",
+      "addressInfo": "Address Information",
+      "branchSelection": "Branch Selection",
+      "trainingConfig": "Training Configuration",
+      "existingLicenses": "Existing Licenses",
+      "paymentSetup": "Payment Setup",
+      "reviewSummary": "Review Summary"
+    },
+    "labels": {
+      "salutation": "Salutation",
+      "title": "Title",
+      "firstName": "First Name",
+      "middleName": "Middle Name",
+      "lastName": "Last Name",
+      "gender": "Gender",
+      "email": "Email",
+      "phone": "Phone",
+      "dateOfBirth": "Date of Birth",
+      "placeOfBirth": "Place of Birth",
+      "citizenship": "Citizenship",
+      "language": "Language",
+      "visualAid": "Visual Aid Required",
+      "street": "Street",
+      "houseNumber": "House No.",
+      "postalCode": "Postal Code",
+      "city": "City",
+      "country": "Country",
+      "branch": "Branch",
+      "classes": "License Classes",
+      "primaryInstructor": "Primary Instructor",
+      "instructors": "Assigned Instructors",
+      "priceList": "Price List",
+      "existingLicense": "Existing License",
+      "issueDate": "Issue Date",
+      "licenseNumber": "License Number",
+      "issuingAuthority": "Issuing Authority",
+      "expiryDate": "Expiry Date",
+      "paymentMethod": "Payment Method",
+      "costBearer": "Cost Bearer",
+      "tuv": "TÜV/DEKRA",
+      "notes": "Notes",
+      "registrationDate": "Registration Date",
+      "profilePhoto": "Profile Photo",
+      "issueType": "Issue Type",
+      "courses": "Training Courses",
+      "applicationDate": "Application Date",
+      "returnNumber": "Return Number",
+      "testCenter": "Test Center",
+      "bf17License": "BF17 License (Accompanied Driving at 17)",
+      "license": "License",
+      "registerBf17": "Register for BF17 (Accompanied Driving at 17)"
+    },
+    "placeholders": {
+      "selectSalutation": "Select salutation",
+      "selectTitle": "Select title",
+      "enterFirstName": "Enter first name",
+      "enterMiddleName": "Enter middle name",
+      "enterLastName": "Enter last name",
+      "selectGender": "Select gender",
+      "enterEmail": "Enter email address",
+      "enterPhone": "Enter phone number",
+      "selectDate": "Select date",
+      "enterPlaceOfBirth": "Enter place of birth",
+      "enterCitizenship": "Enter citizenship",
+      "selectLanguage": "Select language",
+      "enterStreet": "Enter street",
+      "enterHouseNumber": "House no.",
+      "enterPostalCode": "Enter postal code",
+      "enterCity": "Enter city",
+      "selectCountry": "Select country",
+      "selectBranch": "Select branch",
+      "selectClasses": "Select license classes",
+      "selectInstructor": "Select primary instructor",
+      "selectInstructors": "Select instructors",
+      "selectPriceList": "Select price list",
+      "selectLicense": "Select existing license",
+      "enterLicenseNumber": "Enter license number",
+      "enterIssuingAuthority": "Enter issuing authority",
+      "selectPaymentMethod": "Select payment method",
+      "selectCostBearer": "Select cost bearer",
+      "selectTuv": "Select TÜV/DEKRA",
+      "enterNotes": "Enter any additional notes...",
+      "selectCourses": "Select training courses",
+      "enterReturnNumber": "Enter return number",
+      "enterTestCenter": "Enter test center"
+    },
+    "buttons": {
+      "next": "Next",
+      "previous": "Previous",
+      "submit": "Register Student",
+      "submitting": "Registering...",
+      "addLicense": "Add License",
+      "removeLicense": "Remove",
+      "showMore": "Show Additional Details",
+      "showLess": "Hide Additional Details",
+      "edit": "Edit",
+      "uploadPhoto": "Upload Photo",
+      "changePhoto": "Change Photo"
+    },
+    "validation": {
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email address",
+      "emailInUse": "This email is already in use",
+      "phoneRequired": "Phone number is required",
+      "dateOfBirthRequired": "Date of birth is required",
+      "streetRequired": "Street is required",
+      "postalCodeRequired": "Postal code is required",
+      "cityRequired": "City is required",
+      "branchRequired": "Please select a branch",
+      "classRequired": "Please select at least one license class",
+      "instructorRequired": "Please select a primary instructor",
+      "priceListRequired": "Please select a price list",
+      "registrationDateRequired": "Registration date is required"
+    },
+    "eligibility": {
+      "title": "Eligibility Check",
+      "checking": "Checking eligibility...",
+      "eligible": "Eligible for training",
+      "notEligible": "Not eligible",
+      "upgradeAvailable": "Upgrade from existing license available",
+      "classConflict": "Class conflict detected",
+      "warnings": "Warnings",
+      "creditReductions": "Credit Reductions"
+    },
+    "review": {
+      "personalInfo": "Personal Information",
+      "addressInfo": "Address Information",
+      "trainingInfo": "Training Information",
+      "paymentInfo": "Payment Information",
+      "confirmSubmit": "Please review all information before submitting.",
+      "editSection": "Edit this section"
+    },
+    "success": {
+      "title": "Registration Successful",
+      "message": "The student has been successfully registered.",
+      "studentId": "Student ID"
+    },
+    "errors": {
+      "title": "Registration Error",
+      "loadingFailed": "Failed to load form data",
+      "submissionFailed": "Registration failed. Please try again.",
+      "eligibilityCheckFailed": "Could not verify eligibility"
+    },
+    "options": {
+      "salutation": {
+        "mr": "Mr.",
+        "mrs": "Mrs."
+      },
+      "title": {
+        "none": "No Title"
+      },
+      "language": {
+        "german": "German",
+        "english": "English",
+        "turkish": "Turkish",
+        "arabic": "Arabic",
+        "russian": "Russian"
+      },
+      "issueType": {
+        "firstIssue": "First Issue",
+        "extension": "Extension",
+        "conversion": "Conversion"
+      }
     }
   }
 }
