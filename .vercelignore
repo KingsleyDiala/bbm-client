@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+
+# Cache directories
+.cache/
+.parcel-cache/
+.nuxt/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.sublime-*
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment files (except template)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Testing
+coverage/
+.nyc_output/
+.coverage/
+
+# Storybook
+.storybook/
+storybook-static/
+
+# Temporary files
+.tmp/
+temp/
+tmp/
+
+# Documentation (if not needed for build)
+docs/
+*.md
+LICENSE
+
+# Development only scripts
+scripts/generate-translation-types.js
+generate-icons-data.js
+
+# Git
+.git/
+.gitignore
+
+# Husky
+.husky/
