@@ -59,6 +59,7 @@ export default function middleware(req: NextRequest) {
     '/privacy',
     '/terms',
     '/api/auth', // All auth API routes (validate, login, logout, refresh)
+    '/api/proxy', // API proxy route for backend requests
     '/_next',
     '/favicon.ico',
     '/public',
@@ -102,5 +103,7 @@ export const config = {
     '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*$).*)',
     // Include API auth routes for session management
     '/api/auth/:path*',
+    // Include API proxy routes for backend requests
+    '/api/proxy/:path*',
   ],
 };

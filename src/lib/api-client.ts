@@ -3,6 +3,7 @@
  * Based on proven implementation from NextJs-Nodejs-Custom-Auth
  *
  * Features:
+ * - Uses proxy route for mobile browser compatibility
  * - Automatic token refresh on 401 errors
  * - Preserves user location on auto-logout (improved UX)
  * - Handles race conditions with single refresh promise
@@ -11,9 +12,21 @@
 import axios from 'axios';
 import { tokenManager } from './token-manager';
 
+// Determine base URL based on environment
+// In browser, use proxy route to ensure cookies work on mobile
+// On server, call backend directly
+const getBaseUrl = () => {
+  if (typeof window !== 'undefined') {
+    // Browser: use proxy to ensure same-origin cookies work
+    return '/api/proxy';
+  }
+  // Server-side: call backend directly
+  return process.env.NEXT_PUBLIC_API_URL;
+};
+
 // Create axios instance
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: getBaseUrl(),
   withCredentials: true, // Always send cookies (httpOnly tokens)
   timeout: 30000,
 });
