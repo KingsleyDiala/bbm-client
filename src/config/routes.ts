@@ -200,7 +200,6 @@ export const routes = {
     colors: '/settings/colors',
     appearance: '/settings/appearance',
   },
-  emailTemplates: '/email-templates',
   profile: '/profile',
   welcome: '/welcome',
   comingSoon: '/coming-soon',

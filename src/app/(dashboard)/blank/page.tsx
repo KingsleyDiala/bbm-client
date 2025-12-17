@@ -1,10 +1,6 @@
 import PageHeader from '@/app/shared/page-header';
 import { metaObject } from '@/config/site.config';
 
-// Email template'
-import DropboxResetPasswordEmail from '@/email-templates/resset-password';
-
-
 export const metadata = {
   ...metaObject('Blank Page'),
 };
@@ -26,8 +22,12 @@ export default function BlankPage() {
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
-
-      <DropboxResetPasswordEmail />
+      <div className="@container">
+        <p>
+          This is a blank page. You can use it as a starting point for your
+          content.
+        </p>
+      </div>
     </>
   );
 }
