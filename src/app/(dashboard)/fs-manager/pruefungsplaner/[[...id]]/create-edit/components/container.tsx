@@ -81,7 +81,6 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
         const payload = {
           ...data,
           date: new Date(data.date).toISOString(),
-          seats_available: JSON.parse(data.seats_available) as number,
           status: data.status as DrivingTestPlanStatus,
         };
         const response = await testsPlanApi.create(payload);
@@ -203,23 +202,14 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
       defaultValues={TestPlanDefaultValues(testPlan)}
       useFormProps={{ mode: 'all' }}
     >
-      {({
-        register,
-        control,
-        formState: { errors, isSubmitting, isDirty, isValid },
-      }) => {
+      {({ control, formState: { errors, isSubmitting, isDirty, isValid } }) => {
         const isDisabled = Boolean(isDirty && isValid);
         return (
           <>
             <ModalHeader
               heading={!testPlan ? 'Prüfung anlegen' : 'Prüfung bearbeiten'}
             />
-            <Body
-              utils={formUtils}
-              register={register}
-              control={control}
-              errors={errors}
-            />
+            <Body utils={formUtils} control={control} errors={errors} />
             <ModalFooter
               onClose={props.onClose}
               isLoading={isLoading || isSubmitting}

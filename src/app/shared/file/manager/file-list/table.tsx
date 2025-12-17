@@ -12,7 +12,6 @@ import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import ApiError from '@/components/ui/api-error';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import AlertComponent from '@/components/alert';
 import { uploadApi } from '@/data/api/upload-api';
 import { featuredImageApi } from '@/data/api/featured-image-api';
@@ -23,6 +22,7 @@ import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { convertHeicToJpeg } from '@/utils/heic-to-jpeg';
 import FilePreviewModal from './file-preview-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
@@ -45,7 +45,7 @@ export default function FileListTable({
 }) {
   const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
 
@@ -56,36 +56,40 @@ export default function FileListTable({
   });
 
   const onDeleteItem = async (file: TFile) => {
-    openModal({
-      view: (
-        <AlertComponent
-          title="Datei löschen"
-          description={
-            'Diese Datei kann nicht wiederhergestellt werden. Bist du sicher, dass du sie löschen willst?'
-          }
-          cancelButton={{
-            onClick: async () => closeModal(),
-            label: 'Abbrechen',
-            variant: 'flat',
-          }}
-          actionButton={{
-            onClick: async () => await deleteFile(file),
-            label: 'Löschen',
-            color: 'danger',
-            variant: 'solid',
-          }}
-        />
-      ),
-      noPadding: true,
-    });
+    openModal(
+      <AlertComponent
+        title={t('alert.deleteFile.title')}
+        description={t('alert.deleteFile.description')}
+        cancelButton={{
+          onClick: async () => closeModal(),
+          label: t('button.cancel'),
+          variant: 'flat',
+        }}
+        actionButton={{
+          onClick: async () => await deleteFile(file),
+          label: t('button.delete'),
+          color: 'danger',
+          variant: 'solid',
+        }}
+      />,
+      {}
+    );
   };
 
   const deleteFile = async (file: TFile) => {
     try {
-      await uploadApi.deleteFile(file.id);
+      const response = await uploadApi.deleteFile(file.id);
+      const responseData = response.data as any;
+
+      if (responseData.success === false) {
+        toast.error(responseData.message || t('toast.errors.deleteFile'));
+        return;
+      }
+
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
       closeModal();
-      toast.success(t('toast.success.fileDeleted'));
+      toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
       toast.error(t('toast.errors.deleteFile'));
     }
@@ -111,14 +115,14 @@ export default function FileListTable({
           ? file.feat_images[0]
           : null;
       if (!featured || !featured.id) {
-        toast.error('Dieses Bild wird nicht angezeigt');
+        toast.error(t('toast.errors.imageNotDisplayed'));
         return;
       }
       await featuredImageApi.delete(featured.id);
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-      toast.success('Datei wurde aus Featured Images entfernt');
+      toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
-      toast.error('Fehler beim Entfernen aus Featured Images!');
+      toast.error(t('toast.errors.removeFromFeatured'));
     }
   };
 
@@ -214,9 +218,9 @@ export default function FileListTable({
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(link.href);
-      toast.success('Datei wird heruntergeladen');
+      toast.success(t('toast.success.fileDownloading'));
     } catch (error) {
-      toast.error('Fehler beim Herunterladen der Datei!');
+      toast.error(t('toast.errors.downloadFile'));
     }
   };
 
@@ -270,7 +274,7 @@ export default function FileListTable({
       'application/vnd.ms-powerpoint', // .ppt
     ];
     if (!file.url || !previewTypes.includes(file.type)) {
-      toast.error('Dateityp kann nicht angezeigt werden.');
+      toast.error(t('toast.errors.fileTypeNotSupported'));
       return;
     }
     let previewUrl = file.url;
@@ -281,37 +285,37 @@ export default function FileListTable({
     let isLoading = false;
     if (isHeic) {
       isLoading = true;
-      openModal({
-        view: (
-          <FilePreviewModal
-            file={file}
-            previewUrl={''}
-            isHeic={isHeic}
-            isLoading={true}
-          />
-        ),
-        size: '4xl',
-        isDismissible: true,
-      });
+      openModal(
+        <FilePreviewModal
+          file={file}
+          previewUrl={''}
+          isHeic={isHeic}
+          isLoading={true}
+        />,
+        {
+          size: '4xl',
+          isDismissible: true,
+        }
+      );
       previewUrl = (await convertHeicToJpeg(file.url)) || '';
       isLoading = false;
       if (!previewUrl) {
-        toast.error('HEIC-Datei konnte nicht konvertiert werden.');
+        toast.error(t('toast.errors.heicConversionFailed'));
         return;
       }
     }
-    openModal({
-      view: (
-        <FilePreviewModal
-          file={file}
-          previewUrl={previewUrl}
-          isHeic={isHeic}
-          isLoading={isLoading}
-        />
-      ),
-      size: '4xl',
-      isDismissible: true,
-    });
+    openModal(
+      <FilePreviewModal
+        file={file}
+        previewUrl={previewUrl}
+        isHeic={isHeic}
+        isLoading={isLoading}
+      />,
+      {
+        size: '4xl',
+        isDismissible: true,
+      }
+    );
   };
 
   const columns = useMemo(
@@ -368,48 +372,58 @@ export default function FileListTable({
           window.URL.revokeObjectURL(link.href);
         })
       );
-      toast.success('Dateien werden heruntergeladen');
+      toast.success(t('toast.success.filesDownloading'));
     } catch (error) {
-      toast.error('Fehler beim Herunterladen der Dateien!');
+      toast.error(t('toast.errors.downloadFiles'));
     }
   };
 
   // Bulk delete handler
   const handleBulkDelete = async () => {
     if (!selectedRowKeys.length) return;
-    openModal({
-      view: (
-        <AlertComponent
-          title="Dateien löschen"
-          description={`Diese ${selectedRowKeys.length} Datei(en) können nicht wiederhergestellt werden. Bist du sicher, dass du sie löschen willst?`}
-          cancelButton={{
-            onClick: async () => closeModal(),
-            label: 'Abbrechen',
-            variant: 'flat',
-          }}
-          actionButton={{
-            onClick: async () => {
-              try {
-                await uploadApi.deleteFiles(selectedRowKeys);
-                handleDelete(selectedRowKeys);
-                await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-                setSelectedRowKeys([]);
-                closeModal();
-                toast.success('Dateien erfolgreich gelöscht');
-              } catch (error) {
+    openModal(
+      <AlertComponent
+        title={t('alert.deleteFiles.title')}
+        description={t('alert.deleteFiles.description', {
+          count: selectedRowKeys.length,
+        })}
+        cancelButton={{
+          onClick: async () => closeModal(),
+          label: t('button.cancel'),
+          variant: 'flat',
+        }}
+        actionButton={{
+          onClick: async () => {
+            try {
+              const response = await uploadApi.deleteFiles(selectedRowKeys);
+              const responseData = response.data as any;
+
+              if (responseData.success === false) {
                 toast.error(
-                  'Fehler beim Löschen der Dateien! Versuch es noch einmal.'
+                  responseData.message || t('toast.errors.deleteFiles')
                 );
+                return;
               }
-            },
-            label: 'Löschen',
-            color: 'danger',
-            variant: 'solid',
-          }}
-        />
-      ),
-      noPadding: true,
-    });
+
+              handleDelete(selectedRowKeys);
+              await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+              await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
+              setSelectedRowKeys([]);
+              closeModal();
+              toast.success(
+                responseData.message || t('toast.success.filesDeleted')
+              );
+            } catch (error) {
+              toast.error(t('toast.errors.deleteFiles'));
+            }
+          },
+          label: t('button.delete'),
+          color: 'danger',
+          variant: 'solid',
+        }}
+      />,
+      {}
+    );
   };
 
   if (props.isError) {
@@ -458,10 +472,12 @@ export default function FileListTable({
                 className="dark:bg-gray-300 dark:text-gray-800"
                 onClick={handleBulkDownload}
               >
-                Herunterladen
+                {t('button.download')}
               </Button>
               <Button color="danger" size="sm" onClick={handleBulkDelete}>
-                {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'} Löschen
+                {selectedRowKeys.length > 1
+                  ? t('button.deleteFiles')
+                  : t('button.deleteFile')}
               </Button>
             </div>
           </TableFooter>

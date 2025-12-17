@@ -3,8 +3,34 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin();
 
+// Bundle analyzer for debugging
+const withBundleAnalyzer =
+  process.env.ANALYZE === 'true'
+    ? (await import('@next/bundle-analyzer')).default({ enabled: true })
+    : (config) => config;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Performance optimizations for faster builds
+  swcMinify: true,
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
+  experimental: {
+    optimizeCss: true,
+    optimizePackageImports: [
+      'react-icons',
+      'recharts',
+      'lucide-react',
+      'framer-motion',
+      '@tiptap/react',
+      '@tiptap/extensions',
+    ],
+  },
+  // Enable build caching
+  generateBuildId: async () => {
+    return process.env.VERCEL_GIT_COMMIT_SHA || 'development';
+  },
   images: {
     remotePatterns: [
       {
@@ -83,4 +109,4 @@ const nextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withBundleAnalyzer(withNextIntl(nextConfig));

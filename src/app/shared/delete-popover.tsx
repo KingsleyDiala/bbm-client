@@ -11,17 +11,30 @@ import {
   PiArchiveBoxFill,
   PiInfo,
   PiInfoFill,
+  PiCheckCircle,
+  PiCheckCircleFill,
 } from 'react-icons/pi';
 import { MdRestorePage } from 'react-icons/md';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type DeletePopoverProps = {
   title: string;
   description: string;
   onClick: () => void;
-  variant?: 'delete' | 'archive' | 'info' | 'restore';
+  variant?: 'delete' | 'archive' | 'info' | 'restore' | 'success';
+  children?: React.ReactNode;
+  placement?:
+    | 'left'
+    | 'right'
+    | 'top'
+    | 'bottom'
+    | 'bottom-end'
+    | 'bottom-start'
+    | 'top-end'
+    | 'top-start';
 };
 
 export default function ActionPopover({
@@ -29,10 +42,14 @@ export default function ActionPopover({
   description,
   onClick,
   variant = 'delete',
+  children,
+  placement = 'left',
 }: DeletePopoverProps) {
+  const { t } = useCommonTranslation();
+
   return (
     <Popover
-      placement="left"
+      placement={placement}
       className="z-50"
       content={({ setOpen }) => (
         <div className="w-56 pb-2 pt-1 text-left rtl:text-right">
@@ -55,7 +72,7 @@ export default function ActionPopover({
                   setOpen(false);
                 }}
               >
-                Ja
+                {t('yes')}
               </Button>
               <Button
                 size="sm"
@@ -63,30 +80,40 @@ export default function ActionPopover({
                 className="h-7"
                 onClick={() => setOpen(false)}
               >
-                Nein
+                {t('no')}
               </Button>
             </div>
           )}
         </div>
       )}
     >
-      <ActionIcon
-        size="sm"
-        variant="outline"
-        aria-label={'Delete Item'}
-        className={cn(
-          variant === 'restore' && 'hover:!border-success hover:text-success',
-          variant === 'delete' && 'hover:!border-danger hover:text-danger',
-          variant === 'archive' && 'hover:!border-warning hover:text-warning',
-          variant === 'info' && 'hover:!border-info hover:text-info'
-        )}
-      >
-        <Tooltip size="sm" content={() => title} placement="top" color="invert">
-          <div>
-            <GetIcon variant={variant} />
-          </div>
-        </Tooltip>
-      </ActionIcon>
+      {children ? (
+        <span>{children}</span>
+      ) : (
+        <ActionIcon
+          size="sm"
+          variant="outline"
+          aria-label={'Delete Item'}
+          className={cn(
+            variant === 'restore' && 'hover:!border-success hover:text-success',
+            variant === 'delete' && 'hover:!border-danger hover:text-danger',
+            variant === 'archive' && 'hover:!border-warning hover:text-warning',
+            variant === 'info' && 'hover:!border-info hover:text-info',
+            variant === 'success' && 'hover:!border-success hover:text-success'
+          )}
+        >
+          <Tooltip
+            size="sm"
+            content={() => title}
+            placement="top"
+            color="invert"
+          >
+            <div>
+              <GetIcon variant={variant} />
+            </div>
+          </Tooltip>
+        </ActionIcon>
+      )}
     </Popover>
   );
 }
@@ -102,6 +129,8 @@ function GetIcon({ variant }: { variant: string }) {
       return <PiInfo className="h-4 w-4" />;
     case 'restore':
       return <MdSettingsBackupRestore className="h-4 w-4" />;
+    case 'success':
+      return <PiCheckCircle className="h-4 w-4" />;
     default:
       return <TrashIcon className="h-4 w-4" />;
   }
@@ -118,6 +147,10 @@ function getPopupIcon(value: string) {
       return <PiInfoFill className="me-1 h-[17px] w-[17px]" />;
     case 'restore':
       return <MdRestorePage className="me-1 h-[17px] w-[17px]" />;
+    case 'success':
+      return (
+        <PiCheckCircleFill className="me-1 h-[17px] w-[17px] text-green-500" />
+      );
     default:
       return <PiTrashFill className="me-1 h-[17px] w-[17px]" />;
   }

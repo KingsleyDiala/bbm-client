@@ -187,10 +187,17 @@ const DocumentTemplateTable = ({
     []
   );
 
-  // Initial filter state
+  // Initial filter state - exclude ARCHIVED by default (app standard)
   const filterState: FilterState = React.useMemo(
     () => ({
-      status: { type: 'array', value: [] },
+      status: {
+        type: 'array',
+        value: [
+          TDocumentTemplateStatus.ACTIVE,
+          TDocumentTemplateStatus.DRAFT,
+          TDocumentTemplateStatus.INACTIVE,
+        ],
+      },
       document_type: { type: 'array', value: [] },
       priority: { type: 'array', value: [] },
       created_at: { type: 'date', value: [null, null] },

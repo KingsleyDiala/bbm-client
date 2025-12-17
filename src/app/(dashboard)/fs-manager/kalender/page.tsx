@@ -1,32 +1,37 @@
-import { metaObject } from '@/config/site.config';
+'use client';
+
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
-import FSCalendar from './calendar';
-import SelectorComponent from './components/selector-component';
+import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 
-export const metadata = {
-  ...metaObject('Terminkalender'),
-};
-
-const pageHeader = {
-  title: 'Terminkalender',
-  breadcrumb: [
-    {
-      href: '#',
-      name: 'Apps',
-    },
-    {
-      href: '#',
-      name: 'FS Manager',
-    },
-    {
-      href: routes.eventCalendar,
-      name: 'Kalender',
-    },
-  ],
-};
+const FSCalendar = dynamic(() => import('./calendar'), { ssr: false });
+const SelectorComponent = dynamic(
+  () => import('./components/selector-component'),
+  { ssr: false }
+);
 
 export default function EventCalendarPage() {
+  const t = useTranslations('common');
+
+  const pageHeader = {
+    title: t('pageHeaders.calendar'),
+    breadcrumb: [
+      {
+        href: '#',
+        name: t('pageHeaders.apps'),
+      },
+      {
+        href: '#',
+        name: t('pageHeaders.fsManager'),
+      },
+      {
+        href: routes.eventCalendar,
+        name: t('pageHeaders.calendar'),
+      },
+    ],
+  };
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>

@@ -118,6 +118,26 @@ export class DateFormatUtils {
     };
     return this.formatDate(date, formats[context], locale);
   }
+
+  /**
+   * Calculate age from birthday
+   * @param birthday - Birthday as Date object or string (ISO format)
+   * @returns Age in years
+   */
+  static calculateAge(birthday: Date | string): number {
+    const birthDate =
+      typeof birthday === 'string' ? new Date(birthday) : birthday;
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+    return age;
+  }
 }
 
 /**
@@ -482,6 +502,56 @@ export class TranslationHelpers {
       return fallback || key;
     }
   }
+}
+
+/**
+ * Training type localization utilities
+ * Maps API training type values to localized strings
+ */
+export const TRAINING_TYPE_KEYS = [
+  'THEORY',
+  'PRACTICAL',
+  'SPECIAL_HIGHWAY',
+  'SPECIAL_RURAL',
+  'SPECIAL_NIGHT',
+  'SIMULATOR',
+  'BASIC_DRIVING_TASK',
+  'PRACTICE_TYPE1',
+  'PRACTICE_TYPE2',
+  'MANUAL_TRANSMISSION',
+  'MANUAL_COMPETENCY',
+  'TEST_DRIVE',
+  'OBSERVATION',
+  'PRACTICAL_EXERCISE',
+  'EXAM_DRIVE',
+  'MISSED_LESSON',
+  'OTHER',
+] as const;
+
+export type TrainingTypeKey = (typeof TRAINING_TYPE_KEYS)[number];
+
+// Generic type for any translation function
+type AnyTranslationFn = (key: any, options?: any) => string;
+
+/**
+ * Get localized training type name
+ * @param type - The training type from API (e.g., 'THEORY', 'PRACTICAL', 'SPECIAL_HIGHWAY')
+ * @param t - Translation function from useTranslations('common') or similar
+ * @returns Localized training type name
+ */
+export function getLocalizedTrainingType(
+  type: string | undefined | null,
+  t: AnyTranslationFn
+): string {
+  if (!type) return '';
+
+  // Check if it's a known training type key
+  if (TRAINING_TYPE_KEYS.includes(type as TrainingTypeKey)) {
+    return t(`trainingTypes.${type}`);
+  }
+
+  // Return original value if no mapping found
+  return type;
 }
 
 // Export default instance for convenience

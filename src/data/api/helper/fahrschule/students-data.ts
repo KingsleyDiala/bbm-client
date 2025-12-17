@@ -2,6 +2,7 @@ import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
 import type { TStudentDocument } from '@/types/document-templates';
+import apiClient from '@/lib/api-client';
 
 const studentApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TStudent[]>> => {
@@ -79,6 +80,88 @@ const studentApiHelper = {
     );
     return response;
   },
+  signDocument: async (
+    studentId: string,
+    documentId: string,
+    signatureFile: File,
+    signatureType: 'student' | 'instructor' | 'guardian'
+  ): Promise<AxiosResponse<TStudentDocument>> => {
+    const formData = new FormData();
+    formData.append('signature', signatureFile);
+    formData.append('signatureType', signatureType);
+
+    const response = await apiClient.post(
+      `/fahrschule/students/${studentId}/documents/${documentId}/sign`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response;
+  },
+  validateEmail: async (
+    email: string
+  ): Promise<
+    AxiosResponse<{
+      success: boolean;
+      available: boolean;
+      valid: boolean;
+      message: string;
+      details?: {
+        format_valid: boolean;
+        mx_found?: boolean;
+        smtp_valid?: boolean;
+        is_disposable?: boolean;
+        deliverability?: 'DELIVERABLE' | 'UNDELIVERABLE' | 'RISKY' | 'UNKNOWN';
+        quality_score?: number;
+      };
+    }>
+  > => {
+    const response = await accountApi.get(
+      `/fahrschule/students/validate-email`,
+      { email }
+    );
+    return response;
+  },
+  validateEligibility: async (data: {
+    birthday: string;
+    class_ids: string[];
+    existing_licenses?: { class_id: string; issue_date: string }[];
+  }): Promise<
+    AxiosResponse<{
+      eligible: boolean;
+      classes: {
+        class_id: string;
+        class_name: string;
+        eligible: boolean;
+        minimumAge: number;
+        currentAge: number;
+        bf17Eligible: boolean;
+        creditReductions: {
+          trainingType: string;
+          originalHours: number;
+          creditedHours: number;
+          fromClass: string;
+        }[];
+      }[];
+      errors: string[];
+      warnings: string[];
+    }>
+  > => {
+    const response = await accountApi.post(
+      `/fahrschule/students/validate-eligibility`,
+      data
+    );
+    return response;
+  },
+  createStudent: async (
+    data: StudentCreateInput
+  ): Promise<AxiosResponse<TStudent>> => {
+    const response = await accountApi.post('/fahrschule/students', data);
+    return response;
+  },
 };
 
 export default studentApiHelper;
@@ -127,9 +210,16 @@ export type StudentCreateInput = {
   trainings_progress?: string[];
   benefactors?: string[];
   classes?: string[];
-  instructors?: string[];
+  driving_instructors?: string[];
   payment_methods?: string[];
   tests?: string[];
   courses?: string[];
   tuvs?: string[];
+  existing_licenses?: {
+    class_id: string;
+    issue_date: string;
+    license_number?: string;
+    issuing_authority?: string;
+    is_bf17?: boolean;
+  }[];
 };

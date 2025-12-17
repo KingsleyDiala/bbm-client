@@ -8,7 +8,7 @@ import { FieldHelperText } from 'rizzui';
 import { Listbox, Transition } from '@headlessui/react';
 import { ExtractProps } from '@/components/ui/table';
 import cn from '@/utils/class-names';
-import { PiCaretUpDown } from 'react-icons/pi';
+import { HiOutlineSelector } from 'react-icons/hi';
 import { FieldError } from '@/components/ui/field-error';
 import {
   type Placement,
@@ -299,7 +299,9 @@ const SelectBox = forwardRef<HTMLDivElement, SelectBoxProps<SelectOption>>(
       rounded = 'DEFAULT',
       variant = 'outline',
       color = 'DEFAULT',
-      suffix = <PiCaretUpDown className="h-5 w-5" />,
+      suffix = (
+        <HiOutlineSelector className="h-5 w-5 text-gray-600 dark:text-gray-600" />
+      ),
       onFocus,
       onBlur,
       ...props

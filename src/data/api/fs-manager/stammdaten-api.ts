@@ -10,7 +10,10 @@ import type { TBranch } from '@/data/api/helper/fahrschule/branch';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TPaymentMethod } from '../helper/fahrschule/payment-methods-data';
 import type { TTuv } from '@/data/api/helper/fahrschule/tuv';
-import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import type {
+  ApiResponse,
+  TTrainingCourse,
+} from '@/data/api/helper/fahrschule/course';
 import { AxiosResponse } from 'axios';
 
 // This is a hook that fetches data from the server and stores it in the store
@@ -39,7 +42,7 @@ export const fetchTuvs = async (): Promise<AxiosResponse<TTuv[]>> => {
 
 // Get Training Course
 export const fetchTrainingCourse = async (): Promise<
-  AxiosResponse<TTrainingCourse[]>
+  AxiosResponse<ApiResponse<TTrainingCourse[]>>
 > => {
   return await trainingCourse.getAll();
 };

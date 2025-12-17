@@ -7,10 +7,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useMedia } from '@/hooks/use-media';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 type VehicleData = {
   id: string;
@@ -23,11 +27,17 @@ type VehicleData = {
 
 interface IVehicles {
   vehicles: TVehicle[];
+  instructorId: string;
+  onRefresh?: () => void;
 }
 
-const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
+const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) => {
+  const { t } = useCommonTranslation();
   const store = useVehicleStore();
   const isMedium = useMedia('(max-width: 1200px)', false);
+  const { closeModal } = useStackedModal();
+  const confirmationModal = useConfirmationModal();
+  const queryClient = useQueryClient();
 
   // Fetch vehicles
   useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
@@ -35,9 +45,58 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
       store.setVehicles(data.data);
     },
     onError: () => {
-      toast.error('Fehler beim Abrufen von Daten.');
+      toast.error(t('toast.errors.loadError'));
     },
   });
+
+  // Mutation for unassigning vehicle from instructor
+  const unassignMutation = useMutation(
+    (vehicleId: string) =>
+      instructorApi.unassignVehicle(instructorId, vehicleId),
+    {
+      onSuccess: (response) => {
+        // Use API message if available, otherwise use translation
+        const successMessage =
+          response.data?.message || t('toast.success.vehicleUnassigned');
+        toast.success(successMessage);
+        // Refetch instructor data to update the vehicles list
+        queryClient.invalidateQueries([QUERY_KEYS.INSTRUCTORS, instructorId]);
+        // Call onRefresh to update the instructor data in parent component
+        onRefresh?.();
+      },
+      onError: (error: any) => {
+        // Use API error message if available, otherwise use translation
+        const errorMessage =
+          error?.response?.data?.message ||
+          error?.message ||
+          t('toast.errors.unassigningVehicle');
+        toast.error(errorMessage);
+      },
+    }
+  );
+
+  // Handle unassign vehicle with confirmation modal
+  const onUnassignVehicle = React.useCallback(
+    (vehicle: any) => {
+      confirmationModal({
+        title: t('dialogs.titles.unassignVehicle'),
+        description: t('forms.descriptions.unassignVehicleFromInstructor'),
+        confirmLabel: t('forms.buttons.unassignVehicle'),
+        confirmColor: 'danger',
+        onConfirm: async () => {
+          try {
+            await unassignMutation.mutateAsync(vehicle.id);
+            closeModal(); // Close the confirmation modal after successful unassignment
+          } catch (error) {
+            // Error is already handled by the mutation's onError callback
+            // Just close the modal
+            closeModal();
+          }
+        },
+      });
+    },
+    [confirmationModal, t, unassignMutation, closeModal]
+  );
 
   const instructorVehicles = store.vehicles.filter((vehicle) =>
     vehicles.some((x) => x.id === vehicle.id)
@@ -60,7 +119,7 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800">
-              <h2>Fahrzeuge</h2>
+              <h2>{t('forms.labels.vehicle')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -81,10 +140,11 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles }) => {
                   >
                     <VehicleTable
                       variant="classic"
-                      title="Fahrzeuge"
+                      title={t('forms.labels.vehicle')}
                       data={vehiclesData}
                       // @ts-ignore
                       getColumns={getColumns}
+                      onUnassignVehicle={onUnassignVehicle}
                       scroll={{ x: isMedium ? 1000 : 0, y: 360 }}
                     />
                   </Disclosure.Panel>

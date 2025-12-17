@@ -50,7 +50,7 @@ export default function ControlledTable({
   if (isLoading) {
     return (
       <div className="flex h-full min-h-[400px] flex-col items-center justify-center">
-        <Spinner size="xl" />
+        <Spinner color="primary" size="xl" />
         {showLoadingText ? (
           <Title as="h6" className="me-2 mt-4 font-medium text-gray-500">
             {t('loading.loadingData')}

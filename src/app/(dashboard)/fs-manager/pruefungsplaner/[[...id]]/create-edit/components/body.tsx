@@ -2,7 +2,6 @@
 
 import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
-import { Input } from '@/components/ui/input';
 import { Controller } from 'react-hook-form';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -15,7 +14,12 @@ import QuillLoader from '@/components/loader/quill-loader';
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
-import { useCommonTranslation } from '@/hooks/use-translation';
+import {
+  useCommonTranslation,
+  useFormsTranslation,
+} from '@/hooks/use-translation';
+import MultiSelect from '@/components/ui/multi-select';
+import QuantityInput from '@/components/ui/quantity-input';
 
 registerLocale('de', de);
 registerLocale('en', en);
@@ -34,7 +38,6 @@ const SelectDropdown = dynamic(
 );
 
 interface BodyProps {
-  register: any;
   control: any;
   errors: any;
   utils:
@@ -48,12 +51,12 @@ interface BodyProps {
 }
 
 const Body: React.FC<BodyProps> = ({
-  register,
   control,
   errors,
   utils: formUtilities,
 }) => {
   const { t } = useCommonTranslation();
+  const { t: tForms } = useFormsTranslation();
   // Instantiate store
   const classStore = useClassStore();
 
@@ -123,15 +126,23 @@ const Body: React.FC<BodyProps> = ({
             );
           }}
         />
-        <Input
-          maxLength={100}
-          autoComplete="off"
-          type="number"
-          label={t('forms.labels.seats')}
-          labelClassName="text-sm font-medium"
-          placeholder={t('forms.placeholders.enterSeats')}
-          {...register('seats_available')}
-          error={errors?.seats_available?.message}
+        <Controller
+          name="seats_available"
+          control={control}
+          render={({ field: { value, onBlur, onChange } }) => {
+            return (
+              <QuantityInput
+                defaultValue={value ?? 1}
+                onBlur={onBlur}
+                onChange={onChange}
+                name="seats_available"
+                label={`${t('forms.labels.seats')} (${tForms('optional')})`}
+                error={errors?.seats_available?.message}
+                min={1}
+                minDecrement={1}
+              />
+            );
+          }}
         />
 
         <Controller
@@ -153,26 +164,32 @@ const Body: React.FC<BodyProps> = ({
           )}
         />
 
+        {/* Multi-Select Component */}
         <div className="col-span-full">
           <Controller
             control={control}
             name="classes"
             render={({ field: { onChange, value, onBlur } }) => {
+              // Convert the value to array of values if needed
+              const selectedValues: (string | number)[] = Array.isArray(value)
+                ? value.map((v: any) => String(v))
+                : [];
+
               return (
-                <SelectDropdown
-                  name="classes"
-                  label={t('forms.labels.classes')}
-                  options={utils.classOptions}
-                  value={value}
-                  onChange={onChange}
+                <MultiSelect
                   onBlur={onBlur}
-                  selectedKeys={value}
+                  label={t('forms.labels.classes')}
+                  placeholder={t('forms.placeholders.selectClasses')}
+                  options={utils.classOptions}
+                  value={selectedValues}
+                  onChange={onChange}
+                  error={errors?.classes?.message}
+                  searchable
+                  clearable
+                  withCheckbox
                   withChips
-                  selectionMode="multiple"
-                  withCheckBox
                   withSection
-                  errorMessage={errors?.class?.message}
-                  className="col-span-full !w-full "
+                  multiple
                 />
               );
             }}
@@ -205,7 +222,7 @@ const Body: React.FC<BodyProps> = ({
             <SelectDropdown
               returnType="string"
               name="test_center"
-              label={t('forms.labels.tuv')}
+              label={`${t('forms.labels.tuv')} (${tForms('optional')})`}
               options={utils.tuvOptions}
               selectedKeys={[value]}
               value={value}
@@ -225,7 +242,9 @@ const Body: React.FC<BodyProps> = ({
               value={value}
               onChange={onChange}
               onBlur={onBlur}
-              label={t('forms.sections.additionalInfo')}
+              label={`${t('forms.sections.additionalInfo')} (${tForms(
+                'optional'
+              )})`}
               className="col-span-full [&_.ql-editor]:min-h-[100px]"
               labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
             />

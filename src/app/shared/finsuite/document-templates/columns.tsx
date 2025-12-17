@@ -67,6 +67,15 @@ export function getDocumentStatusBadge(
           </Text>
         </div>
       );
+    case TDocumentTemplateStatus.ARCHIVED:
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">
+            {t('table.documentTemplates.archived')}
+          </Text>
+        </div>
+      );
     default:
       return (
         <div className="flex items-center">

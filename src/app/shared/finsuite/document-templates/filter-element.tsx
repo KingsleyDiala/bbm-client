@@ -11,6 +11,13 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from 'react-query';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
 import { QUERY_KEYS } from '@/config/query-config';
+import {
+  TDocumentTemplateStatus,
+  TDocumentPriority,
+} from '@/types/document-templates';
+import { getDocumentStatusBadge } from './columns';
+import { Badge } from '@/components/ui/badge';
+import { Text } from '@/components/ui/text';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -42,67 +49,94 @@ export default function FilterElement({
     }
   );
 
-  // Helper function to get localized status label
-  const getStatusLabel = (statusValue: string): string => {
-    const statusKey = statusValue.toLowerCase();
-    switch (statusKey) {
-      case 'active':
-        return t('table.documentTemplates.active');
-      case 'inactive':
-        return t('table.documentTemplates.inactive');
-      case 'draft':
-        return t('table.documentTemplates.draft');
-      default:
-        return statusValue;
-    }
-  };
+  // Status filter options with proper badge display (standardized to app standards)
+  const statusOptions: SelectOption[] = React.useMemo(() => {
+    const statuses = [
+      TDocumentTemplateStatus.ACTIVE,
+      TDocumentTemplateStatus.DRAFT,
+      TDocumentTemplateStatus.INACTIVE,
+      TDocumentTemplateStatus.ARCHIVED,
+    ];
 
-  // Status filter options from API with localization
-  const statusOptions: SelectOption[] =
-    dependencies?.documentStatuses?.map((status) => {
-      const localizedLabel = getStatusLabel(status.value);
+    return statuses.map((status) => {
+      const translatedName = t(
+        `table.documentTemplates.${status.toLowerCase()}` as any
+      );
       return {
-        value: status.value,
-        name: localizedLabel,
-        label: localizedLabel,
+        value: status,
+        name: translatedName,
+        label: getDocumentStatusBadge(status, t),
       };
-    }) || [];
+    });
+  }, [t]);
 
-  // Helper function to get localized document type label
-  const getDocumentTypeLabel = (docTypeValue: string): string => {
-    // For now, just return the original value to prevent translation errors
-    // TODO: Implement proper localization when translation keys are properly configured
-    return docTypeValue;
-  };
+  // Document type filter options from API with proper localization
+  const documentTypeOptions: SelectOption[] = React.useMemo(() => {
+    if (!dependencies?.documentTypes) return [];
 
-  // Document type filter options from API with localization
-  const documentTypeOptions: SelectOption[] =
-    dependencies?.documentTypes?.map((docType) => {
-      const localizedLabel = getDocumentTypeLabel(docType.value);
+    return dependencies.documentTypes.map((docType) => {
+      // Map document type to translation key
+      const typeKey = docType.value.toLowerCase();
+      const translatedLabel = t(`table.documentTypes.${typeKey}` as any);
+
       return {
         value: docType.value,
-        name: localizedLabel,
-        label: localizedLabel,
+        name: translatedLabel,
+        label: translatedLabel,
       };
-    }) || [];
+    });
+  }, [dependencies?.documentTypes, t]);
 
-  // Helper function to get localized priority label
-  const getPriorityLabel = (priorityValue: string): string => {
-    // For now, just return the original value to prevent translation errors
-    // TODO: Implement proper localization when translation keys are properly configured
-    return priorityValue;
+  // Helper function to get priority badge
+  const getPriorityBadge = (priority: TDocumentPriority) => {
+    const label = t(
+      `table.documentTemplates.form.metadata.priorities.${priority}`
+    );
+
+    let color: 'success' | 'warning' | 'danger' | 'info' = 'info';
+    switch (priority) {
+      case TDocumentPriority.URGENT:
+        color = 'danger';
+        break;
+      case TDocumentPriority.HIGH:
+        color = 'warning';
+        break;
+      case TDocumentPriority.MEDIUM:
+        color = 'info';
+        break;
+      case TDocumentPriority.LOW:
+        color = 'success';
+        break;
+    }
+
+    return (
+      <div className="flex items-center">
+        <Badge color={color} renderAsDot />
+        <Text className="ms-2 font-medium">{label}</Text>
+      </div>
+    );
   };
 
-  // Priority filter options from API with localization
-  const priorityOptions: SelectOption[] =
-    dependencies?.documentPriorities?.map((priority) => {
-      const localizedLabel = getPriorityLabel(priority.value);
+  // Priority filter options with proper localization and badges
+  const priorityOptions: SelectOption[] = React.useMemo(() => {
+    const priorities = [
+      TDocumentPriority.LOW,
+      TDocumentPriority.MEDIUM,
+      TDocumentPriority.HIGH,
+      TDocumentPriority.URGENT,
+    ];
+
+    return priorities.map((priority) => {
+      const translatedName = t(
+        `table.documentTemplates.form.metadata.priorities.${priority}`
+      );
       return {
-        value: priority.value,
-        name: localizedLabel,
-        label: localizedLabel,
+        value: priority,
+        name: translatedName,
+        label: getPriorityBadge(priority),
       };
-    }) || [];
+    });
+  }, [t]);
 
   // Branch filter options from API
   const branchOptions: SelectOption[] =

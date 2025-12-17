@@ -98,9 +98,20 @@ export const hasPermission = (
 export const hasRole = (account: any, requiredRole: string): boolean => {
   if (!account?.roles) return false;
 
-  return account.roles.some((roleObj: any) => {
-    const roleName = roleObj.role?.name || roleObj.role?.german_name;
-    return roleName === requiredRole;
+  return account.roles.some((roleItem: any) => {
+    // Handle simple string array format: ["SUPER_ADMIN", "ADMIN"]
+    if (typeof roleItem === 'string') {
+      return (
+        roleItem === requiredRole ||
+        roleItem.toUpperCase() === requiredRole.toUpperCase()
+      );
+    }
+    // Handle object format: [{ role: { name: "SUPER_ADMIN" } }]
+    const roleName = roleItem.role?.name || roleItem.role?.german_name;
+    return (
+      roleName === requiredRole ||
+      roleName?.toUpperCase() === requiredRole.toUpperCase()
+    );
   });
 };
 

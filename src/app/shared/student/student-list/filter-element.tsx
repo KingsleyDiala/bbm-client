@@ -6,32 +6,24 @@ import PriceField from '@/components/controlled-table/price-field';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { useTranslations } from 'next-intl';
-
 import useClassStore from 'store/fs-manager/class-store';
 import { IFilterCriteria } from '@/hooks/use-table';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import BenefactorField from '@/components/controlled-table/benefactor-field';
 import { SelectOption } from '@/components/ui/select';
 import Select from '@/components/ui/select-dropdown';
-import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
-import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
-import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import { Badge, Text } from 'rizzui';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
-import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import { cn } from '@/lib/utils';
-import { QUERY_KEYS } from '@/config/query-config';
+import studentFormDependenciesApi from '@/data/api/fs-manager/student-form-dependencies-api';
 
 interface FilterElementProps {
   isFiltered: boolean;
@@ -116,67 +108,26 @@ export default function FilterElement({
     },
   ];
 
-  // Individual queries for each data type
-  const branchQuery = useQuery(QUERY_KEYS.BRANCHES, () => branchApi.getAll(), {
-    onSuccess: (data) => branchStore.setBranches(data.data ?? []),
-    onError: () => toast.error(t('errors.loadingBranches')),
-    enabled: !branchStore.branches.length,
-  });
-
-  const classQuery = useQuery(QUERY_KEYS.CLASSES, () => classApi.getAll(), {
-    onSuccess: (data) => classStore.setClasses(data.data ?? []),
-    onError: () => toast.error(t('errors.loadingClasses')),
-    enabled: !classStore.classes.length,
-  });
-
-  const benefactorQuery = useQuery(
-    QUERY_KEYS.BENEFACTORS,
-    () => benefactorApi.getAll(),
+  // Fetch all filter dependencies in a single optimized API call
+  // Shares cache with form component using the same query key
+  const filterDependenciesQuery = useQuery(
+    'STUDENT_DEPENDENCIES', // Shared cache key with form component
+    studentFormDependenciesApi.getAll,
     {
-      onSuccess: (data) => benefactorStore.setBenefactors(data.data ?? []),
-      onError: () => toast.error(t('errors.loadingBenefactors')),
-      enabled: !benefactorStore.benefactors.length,
-    }
-  );
-
-  const instructorQuery = useQuery(
-    QUERY_KEYS.INSTRUCTORS,
-    () => instructorApi.getAll(),
-    {
-      onSuccess: (data) => instructorStore.setInstructor(data.data ?? []),
-      onError: () => toast.error(t('errors.loadingInstructors')),
-      enabled: !instructorStore.instructors.length,
-    }
-  );
-
-  const priceListQuery = useQuery(
-    QUERY_KEYS.PRICE_LISTS,
-    () => priceListApi.getAll(),
-    {
-      onSuccess: (data) => priceListStore.setPriceLists(data.data ?? []),
-      onError: () => toast.error(t('errors.loadingPriceLists')),
-      enabled: !priceListStore.priceLists.length,
-    }
-  );
-
-  const courseQuery = useQuery(
-    QUERY_KEYS.COURSES,
-    () => trainingCourseApi.getAll(),
-    {
-      onSuccess: (data) => courseStore.setCourses(data.data ?? []),
-      onError: () => toast.error(t('errors.loadingCourses')),
-      enabled: !courseStore.courses.length,
-    }
-  );
-
-  const paymentMethodQuery = useQuery(
-    QUERY_KEYS.PAYMENT_METHODS,
-    () => paymentMethodApi.getAll(),
-    {
-      onSuccess: (data) =>
-        paymentMethodStore.setPaymentMethods(data.data ?? []),
-      onError: () => toast.error(t('errors.loadingPaymentMethods')),
-      enabled: !paymentMethodStore.paymentMethods.length,
+      onSuccess: (response) => {
+        const data = response.data.data;
+        // Populate all stores with the fetched data
+        branchStore.setBranches(data.branches ?? []);
+        classStore.setClasses(data.classes ?? []);
+        benefactorStore.setBenefactors(data.benefactors ?? []);
+        instructorStore.setInstructor(data.instructors ?? []);
+        priceListStore.setPriceLists(data.priceLists ?? []);
+        courseStore.setCourses(data.trainingCourses ?? []);
+        paymentMethodStore.setPaymentMethods(data.paymentMethods ?? []);
+      },
+      onError: () => toast.error(t('errors.loadingFilterData')),
+      staleTime: 5 * 60 * 1000, // Cache data for 5 minutes
+      refetchOnWindowFocus: false, // Don't refetch on window focus
     }
   );
 
@@ -336,7 +287,7 @@ export default function FilterElement({
                 'date'
               )
             }
-            value={defaultDate}
+            value={defaultDate as any}
             visibleMonths={2}
             className="min-w-[250px]"
             {...(isMediumScreen && {
@@ -349,7 +300,7 @@ export default function FilterElement({
             '',
             t('forms.placeholders.selectInstructor'),
             instructorOptions,
-            instructorQuery.isLoading
+            filterDependenciesQuery.isLoading
           )}
           {isFiltered && (
             <Button
@@ -379,7 +330,7 @@ export default function FilterElement({
           onChange={(date) =>
             updateFilter('registration_date', [date?.start, date?.end], 'date')
           }
-          value={defaultDate}
+          value={defaultDate as any}
           visibleMonths={2}
           className="min-w-[250px]"
           {...(isMediumScreen && { className: 'w-full' })}
@@ -389,21 +340,21 @@ export default function FilterElement({
           t('forms.labels.instructor'),
           t('forms.placeholders.selectInstructor'),
           instructorOptions,
-          instructorQuery.isLoading
+          filterDependenciesQuery.isLoading
         )}
         {renderFilter(
           'branch',
           t('forms.labels.branch'),
           t('forms.placeholders.selectBranch'),
           branchOptions,
-          branchQuery.isLoading
+          filterDependenciesQuery.isLoading
         )}
         {renderFilter(
           'class',
           t('forms.labels.class'),
           t('forms.placeholders.selectClass'),
           classOptions,
-          classQuery.isLoading,
+          filterDependenciesQuery.isLoading,
           'class',
           true
         )}
@@ -419,7 +370,7 @@ export default function FilterElement({
           t('forms.labels.priceList'),
           t('forms.placeholders.selectPriceList'),
           priceListOptions,
-          priceListQuery.isLoading
+          filterDependenciesQuery.isLoading
         )}
         <BenefactorField
           {...getSelectProps(isMediumScreen)}
@@ -428,7 +379,7 @@ export default function FilterElement({
           aria-label={`${t('forms.labels.benefactor')}-filter`}
           name="benefactor-filter"
           options={benefactorOptions}
-          isLoading={benefactorQuery.isLoading}
+          isLoading={filterDependenciesQuery.isLoading}
           disabled={!benefactorOptions.length}
           value={filters['benefactor']?.value}
           selectedKeys={filters['benefactor']?.value}
@@ -440,14 +391,14 @@ export default function FilterElement({
           t('forms.labels.course'),
           t('forms.placeholders.selectCourse'),
           courseOptions,
-          courseQuery.isLoading
+          filterDependenciesQuery.isLoading
         )}
         {renderFilter(
           'paymentMethod',
           t('forms.labels.paymentMethod'),
           t('forms.placeholders.selectPaymentMethod'),
           paymentMethodOptions,
-          paymentMethodQuery.isLoading
+          filterDependenciesQuery.isLoading
         )}
         {isFiltered && (
           <Button

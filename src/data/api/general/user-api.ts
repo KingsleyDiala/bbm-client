@@ -2,23 +2,30 @@ import { AxiosResponse } from 'axios';
 
 import userApiHelper, { TUser, UserCreateInput } from '../helper/user';
 
+// API Response wrapper
+interface ApiResponse<T> {
+  data: T;
+}
+
 // Functions to fetch data from the server
 const getAll = (): Promise<AxiosResponse<TUser[]>> => {
   return userApiHelper.getAll();
 };
 
-const getOne = (id: string): Promise<AxiosResponse<TUser>> => {
+const getOne = (id: string): Promise<AxiosResponse<ApiResponse<TUser>>> => {
   return userApiHelper.getOne(id);
 };
 
-const create = (data: UserCreateInput): Promise<AxiosResponse<TUser>> => {
+const create = (
+  data: UserCreateInput
+): Promise<AxiosResponse<ApiResponse<TUser>>> => {
   return userApiHelper.create(data);
 };
 
 const update = (
   id: string,
   data: Partial<UserCreateInput>
-): Promise<AxiosResponse<TUser>> => {
+): Promise<AxiosResponse<ApiResponse<TUser>>> => {
   return userApiHelper.update(id, data);
 };
 
@@ -43,7 +50,7 @@ const getInstructors = (
 const resetPassword = (data: {
   current_password: string;
   new_password: string;
-}): Promise<AxiosResponse<TUser>> => {
+}): Promise<AxiosResponse<ApiResponse<TUser>>> => {
   return userApiHelper.resetPassword(data);
 };
 

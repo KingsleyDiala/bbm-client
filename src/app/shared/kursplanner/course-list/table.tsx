@@ -15,12 +15,18 @@ import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from 'react-query';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
+import { useOpenLessonModal } from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit/open-lesson-modal';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 import CoursePlanContainerView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { CourseDetailsModal } from '@/app/shared/kursplanner/course-details-modal';
+import { CourseHistoryModal } from '@/components/audit/course-history-modal';
+
+import { getCourseProtectionStatus } from '@/utils/lesson-protection';
+import { useAlert } from '@/hooks/use-alert';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -33,7 +39,10 @@ const FilterElement = dynamic(
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
   endDate: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['Abgeschlossen', 'Demnächst', 'Abgesagt'] },
+  status: {
+    type: 'array',
+    value: ['UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'],
+  },
   branch: { type: 'array', value: [] },
 };
 
@@ -42,15 +51,30 @@ export default function CourseTable() {
   const store = useTrainingCourseStore();
   const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
+  const showAlert = useAlert();
   const { t } = useCommonTranslation();
+  const openLessonModal = useOpenLessonModal();
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
-    onSuccess: (data) => {
-      store.setCourses(data.data);
+    onSuccess: (response: any) => {
+      // Handle nested API response structure
+      // response = axios response, response.data = ApiResponse, response.data.data = courses array
+      const courses = response?.data?.data;
+
+      if (Array.isArray(courses)) {
+        store.setCourses(courses as TTrainingCourse[]);
+      } else {
+        console.warn('Courses is not an array:', courses);
+        store.setCourses([]);
+      }
     },
-    onError: () => {
-      toast.error('Fehler beim Laden von Daten! Versuch es noch einmal.');
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        'Fehler beim Laden von Daten! Versuch es noch einmal.';
+      toast.error(message);
+      store.setCourses([]);
     },
   });
 
@@ -60,13 +84,15 @@ export default function CourseTable() {
     filters: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const result = data.filter((item) => {
       // Filter by branch
       if (
         filters?.branch?.value?.length &&
         filters.branch.value.some((value: string) => value !== '')
       ) {
-        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+        if (!filters.branch.value?.includes(item.branch?.id)) {
+          return false;
+        }
       }
 
       // Filter by status
@@ -74,7 +100,9 @@ export default function CourseTable() {
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        if (!filters.status.value?.includes(item.status)) return false;
+        if (!filters.status.value?.includes(item.status)) {
+          return false;
+        }
       }
 
       // Filter by date range
@@ -103,6 +131,8 @@ export default function CourseTable() {
 
       return true;
     });
+
+    return result;
   };
 
   const {
@@ -149,9 +179,9 @@ export default function CourseTable() {
     try {
       const response = await courseApi.update(id, {
         archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'Archiviert',
+        status: 'ARCHIVED',
       });
-      store.updateCourse(response.data);
+      store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich archiviert');
     } catch (error) {
       toast.error(t('dialogs.errors.archiveError'));
@@ -162,9 +192,9 @@ export default function CourseTable() {
     try {
       const response = await courseApi.update(id, {
         archived_at: null,
-        status: 'Demnächst',
+        status: 'UPCOMING',
       });
-      store.updateCourse(response.data);
+      store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich wiederhergestellt');
     } catch (error) {
       toast.error(t('dialogs.errors.restoreError'));
@@ -177,14 +207,11 @@ export default function CourseTable() {
         course={course}
         lessons={lessons}
         closeModal={closeModal}
+        refetch={apiRequest.refetch}
       />,
       {
         scrollBehavior: 'inside',
-        header: <div></div>,
-        footer: <div></div>,
-        className: ' max-w-[1400px]',
-        isDismissible: false,
-        isKeyboardDismissDisabled: true,
+        className: ' max-w-[1400px] dark:bg-gray-0',
       }
     );
   };
@@ -201,32 +228,100 @@ export default function CourseTable() {
     [store.courses]
   );
 
+  const onViewDetails = React.useCallback(
+    (course: TTrainingCourse) => {
+      openModal(
+        <CourseDetailsModal course={course} closeModal={closeModal} />,
+        {
+          size: '5xl',
+        }
+      );
+    },
+    [openModal, closeModal]
+  );
+
   const handleConfirmArchive = useCallback(
     async (id: string) => {
+      // Find the course to get lesson, signature, and student counts
+      const course = store.courses.find((c) => c.id === id);
+      const lessonCount = course?.lessons?.length || 0;
+      const studentCount = course?.students?.length || 0;
+      const signedAttendanceCount =
+        course?.lessons?.reduce((count, lesson) => {
+          return (
+            count +
+            (lesson.attendances?.filter((a) => a.signature_id || a.signed_at)
+              ?.length || 0)
+          );
+        }, 0) || 0;
+
+      // Build description with counts
+      let description = t('dialogs.confirmations.archiveWithId', { id });
+      if (lessonCount > 0 || signedAttendanceCount > 0 || studentCount > 0) {
+        description =
+          t('dialogs.confirmations.archiveCourseWithCounts' as any, {
+            lessonCount,
+            signedCount: signedAttendanceCount,
+            studentCount,
+          }) ||
+          `This will archive the course along with ${lessonCount} lessons (${signedAttendanceCount} have signed attendance records). ${studentCount} students are enrolled. Archived courses can be viewed but not modified.`;
+      }
+
       confirmationModal({
         title: t('dialogs.titles.archive'),
-        description: t('dialogs.confirmations.archiveWithId', { id }),
+        description,
         onConfirm: async () => await onArchiveItem(id),
         confirmColor: 'warning',
         confirmLabel: t('dialogs.buttons.archive'),
       });
     },
-    [confirmationModal, onArchiveItem, t]
+    [confirmationModal, onArchiveItem, t, store.courses]
   );
 
   const handleConfirmDelete = useCallback(
     async (id: string) => {
-      confirmationModal({
-        title: t('dialogs.titles.delete'),
-        description: `${t('dialogs.confirmations.deleteWithId', { id })} ${t(
-          'dialogs.confirmations.proceedWithCaution'
-        )}`,
-        onConfirm: async () => await onDeleteItem(id),
-        confirmColor: 'danger',
-        confirmLabel: t('dialogs.buttons.delete'),
-      });
+      // Find the course to check protection and get counts
+      const course = store.courses.find((c) => c.id === id);
+
+      if (course) {
+        const protection = getCourseProtectionStatus(course);
+        const lessonCount = course.lessons?.length || 0;
+        const studentCount = course.students?.length || 0;
+
+        // If protected, show alert instead of confirmation
+        if (!protection.canDelete) {
+          showAlert({
+            title: t('dialogs.titles.cannotDelete' as any) || 'Cannot Delete',
+            description: protection.lockReasonKey
+              ? t(protection.lockReasonKey as any)
+              : t('protection.actionDisabled'),
+          });
+          return;
+        }
+
+        // Build description with counts
+        let description = `${t('dialogs.confirmations.deleteWithId', {
+          id,
+        })} ${t('dialogs.confirmations.proceedWithCaution')}`;
+        if (lessonCount > 0 || studentCount > 0) {
+          description =
+            t('dialogs.confirmations.deleteCourseWithCounts' as any, {
+              lessonCount,
+              studentCount,
+            }) ||
+            `This course has ${lessonCount} lessons and ${studentCount} students enrolled. Are you sure you want to delete it?`;
+        }
+
+        confirmationModal({
+          title: t('dialogs.titles.delete'),
+          description,
+          onConfirm: async () => await onDeleteItem(id),
+          confirmColor: 'danger',
+          confirmLabel: t('dialogs.buttons.delete'),
+        });
+      }
     },
-    [confirmationModal, onDeleteItem, t]
+    [confirmationModal, onDeleteItem, t, store.courses, showAlert]
   );
 
   const handleConfirmRestore = useCallback(
@@ -240,6 +335,25 @@ export default function CourseTable() {
       });
     },
     [confirmationModal, onRestoreItem, t]
+  );
+
+  const onAddLesson = React.useCallback(
+    (course: TTrainingCourse) => {
+      openLessonModal({ course });
+    },
+    [openLessonModal]
+  );
+
+  const onViewHistory = React.useCallback(
+    (course: TTrainingCourse) => {
+      openModal(
+        <CourseHistoryModal courseId={course.id} onClose={closeModal} />,
+        {
+          size: '5xl',
+        }
+      );
+    },
+    [openModal, closeModal]
   );
 
   const columns = React.useMemo(
@@ -256,6 +370,10 @@ export default function CourseTable() {
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
         onCourseInfo,
+        onAddLesson,
+        onViewDetails,
+        onViewHistory,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

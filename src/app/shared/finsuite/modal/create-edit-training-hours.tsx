@@ -4,7 +4,7 @@ import { Controller, SubmitHandler } from 'react-hook-form';
 import { Title } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import Select from '@/components/ui/select-dropdown';
+import MultiSelect from '@/components/ui/multi-select';
 import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import SwitchComponent from '@/components/ui/switch-component';
@@ -218,6 +218,7 @@ export function TrainingHoursForm({
       value: item.id,
       label: item.name,
       name: item.name,
+      category: item.category,
     }));
 
   const classOption = store.classes
@@ -226,13 +227,15 @@ export function TrainingHoursForm({
       value: item.id,
       label: item.name,
       name: item.name,
+      category: item.category,
     }));
 
   const productOptions = entryTypesQuery.data?.data
     ? entryTypesQuery.data.data?.map((entry) => ({
         value: entry.id,
         name: entry.name,
-        label: entry.description,
+        label: entry.name,
+        description: entry.description || undefined,
       }))
     : [];
 
@@ -260,17 +263,16 @@ export function TrainingHoursForm({
           control={control}
           name="duplicate_class_id"
           render={({ field: { onChange, value, onBlur } }) => (
-            <Select
-              name="duplicate_class_id"
+            <MultiSelect
               label={t('transferDataLabel')}
               placeholder={t('selectClassPlaceholder')}
               options={options}
-              onChange={onChange}
-              value={value}
-              errorMessage={errors?.duplicate_class_id?.message as string}
-              returnType="string"
-              selectedKeys={value}
+              onChange={(val) => onChange(val[0])}
+              value={value ? [value] : []}
+              error={errors?.duplicate_class_id?.message as string}
               onBlur={onBlur}
+              multiple={false}
+              searchable
             />
           )}
         />
@@ -279,17 +281,17 @@ export function TrainingHoursForm({
         control={control}
         name="class_id"
         render={({ field: { onChange, value, onBlur } }) => (
-          <Select
-            name="class_id"
+          <MultiSelect
             label={t('classLabel')}
             placeholder={t('selectClassPlaceholder')}
             options={classOption}
-            onChange={onChange}
-            value={value}
-            errorMessage={errors?.class_id?.message as string}
-            returnType="string"
-            selectedKeys={value}
+            onChange={(val) => onChange(val[0])}
+            value={value ? [value] : []}
+            error={errors?.class_id?.message as string}
             onBlur={onBlur}
+            withSection
+            searchable
+            multiple={false}
           />
         )}
       />
@@ -299,17 +301,16 @@ export function TrainingHoursForm({
           name="type"
           render={({ field: { onChange, value, onBlur } }) => {
             return (
-              <Select
-                name="type"
+              <MultiSelect
                 label={t('trainingTypeLabel')}
                 placeholder={t('selectTrainingTypePlaceholder')}
                 options={productOptions}
-                onChange={onChange}
-                value={value}
-                errorMessage={errors?.type?.message as string}
-                returnType="string"
-                selectedKeys={value}
+                onChange={(val) => onChange(val[0])}
+                value={value ? [value] : []}
+                searchable
+                error={errors?.type?.message as string}
                 onBlur={onBlur}
+                multiple={false}
               />
             );
           }}

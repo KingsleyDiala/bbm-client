@@ -3,6 +3,8 @@ type SelectOption = {
   value: string;
   label?: string;
   category?: string;
+  avatar?: string;
+  email?: string;
 };
 
 export function getSelectOptions(
@@ -34,6 +36,8 @@ export function getPersonSelectOptions(
       value: item[valueKey],
       label: `${item[firstName]} ${item[lastName]}`,
       ...(category && { category: item[category] }),
+      ...(item.email && { email: item.email }),
+      ...(item.image?.url && { avatar: item.image.url }),
     };
   });
 }

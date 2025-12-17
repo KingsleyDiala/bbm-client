@@ -40,7 +40,15 @@ const QuantityInput = dynamic(() => import('@/components/ui/quantity-input'), {
   loading: () => <SelectLoader />,
 });
 
-export default function SelectFields(props: { student?: TStudent }) {
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
+
+export default function SelectFields(props: {
+  student?: TStudent;
+  instructor?: TInstructor;
+}) {
   const { t } = useCommonTranslation();
   const { fetchInstructors } = useFetchInstructors();
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
@@ -60,25 +68,34 @@ export default function SelectFields(props: { student?: TStudent }) {
   const store = useStudentStore();
 
   const selectedInstructor: string = watch('instructor');
+  const selectedStudent: string = watch('student');
   const selectedStart: Date = watch('start');
   const selectedEnd: Date = watch('end');
   const selectedUnits: number = watch('units');
+  const selectedClass: string = watch('class');
 
   const { data: instructor } = fetchInstructors(selectedInstructor);
 
   const studentId = React.useMemo(() => {
-    return props.student?.id ?? params?.id?.[0];
-  }, [params, props.student]);
+    return props.student?.id ?? selectedStudent ?? params?.id?.[0];
+  }, [params, props.student, selectedStudent]);
 
   // Query function to fetch instructors for given time range
+  // Skip this query when booking from instructor view since instructor is already selected
   useQuery({
-    queryKey: [QUERY_KEYS.AVAILABLE_INSTRUCTORS, selectedStart, selectedEnd],
+    queryKey: [
+      QUERY_KEYS.AVAILABLE_INSTRUCTORS,
+      selectedStart,
+      selectedEnd,
+      studentId,
+    ],
     queryFn: () =>
       studentApi.getInstructors(studentId, {
         start: selectedStart.toISOString(),
         end: selectedEnd.toISOString(),
       }),
-    enabled: !!selectedStart && !!selectedEnd, // Only run if selectedStart and selectedEnd is provided
+    enabled:
+      !!selectedStart && !!selectedEnd && !!studentId && !props.instructor, // Only run if we have student, dates, and not in instructor view
     onSuccess: (response) => {
       const instructors = store
         .getStudent(studentId)
@@ -101,27 +118,44 @@ export default function SelectFields(props: { student?: TStudent }) {
     },
   });
 
+  // Get current instructor ID (from form selection or props)
+  const currentInstructorId = React.useMemo(() => {
+    return selectedInstructor || props.instructor?.id;
+  }, [selectedInstructor, props.instructor]);
+
   // Make api call to get available vehicles
   useQuery({
     queryKey: [
       QUERY_KEYS.AVAILABLE_VEHICLES,
       selectedEnd,
       selectedStart,
-      selectedInstructor,
+      currentInstructorId,
     ],
     queryFn: () =>
-      instructorApi.getAvailableVehicles(selectedInstructor, {
+      instructorApi.getAvailableVehicles(currentInstructorId as string, {
         start: selectedStart.toISOString(),
         end: selectedEnd.toISOString(),
       }),
-    enabled: !!selectedEnd && !!selectedStart && !!selectedInstructor,
+    enabled: !!selectedEnd && !!selectedStart && !!currentInstructorId,
     onSuccess: (response) => {
       const available = response.data?.map((vehicle) => vehicle.id);
-      const selectOptions = (instructor as TInstructor)?.vehicles
-        ?.filter((vehicle) => !available.includes(vehicle.id))
-        .map((vehicle) => vehicle.id);
+      const currentInstructor = instructor ?? props.instructor;
 
-      setUnavailableVehicle(selectOptions);
+      // Handle different data structures consistently with availableVehicles
+      let instructorData: any;
+      if (Array.isArray(currentInstructor)) {
+        instructorData = currentInstructor[0];
+      } else if (currentInstructor && 'data' in currentInstructor) {
+        instructorData = (currentInstructor as any).data;
+      } else {
+        instructorData = currentInstructor;
+      }
+
+      const selectOptions = instructorData?.vehicles
+        ?.filter((vehicle: any) => !available.includes(vehicle.id))
+        .map((vehicle: any) => vehicle.id);
+
+      setUnavailableVehicle(selectOptions ?? []);
     },
     onError: () => {
       sonner.error(t('forms.validation.apiError'), {
@@ -147,20 +181,39 @@ export default function SelectFields(props: { student?: TStudent }) {
     },
   });
 
-  // Vehicles options
+  // Vehicles options - always show when instructor has vehicles
   const availableVehicles = React.useMemo(() => {
-    if (selectedStart && selectedEnd && selectedInstructor) {
-      const options = instructor
-        ? (instructor as TInstructor)?.vehicles?.map((vehicle) => ({
-            name: vehicle.name,
-            label: vehicle.name,
-            value: vehicle.id,
-            key: vehicle.id,
-          }))
-        : [];
-      return options;
+    // Get instructor from either form selection or props
+    const currentInstructor = instructor ?? props.instructor;
+
+    // Handle different data structures:
+    // 1. Query response: { data: { vehicles: [...] } }
+    // 2. Props: { vehicles: [...] }
+    // 3. Array: [{ vehicles: [...] }]
+    let instructorData: any;
+    if (Array.isArray(currentInstructor)) {
+      instructorData = currentInstructor[0];
+    } else if (currentInstructor && 'data' in currentInstructor) {
+      // Response from query has data property
+      instructorData = (currentInstructor as any).data;
+    } else {
+      // Props data is already the instructor object
+      instructorData = currentInstructor;
     }
-  }, [instructor]);
+
+    if (!instructorData?.vehicles || !Array.isArray(instructorData.vehicles)) {
+      return [];
+    }
+
+    const options = instructorData.vehicles.map((vehicle: any) => ({
+      name: vehicle.name,
+      label: vehicle.name,
+      value: vehicle.id,
+      key: vehicle.id,
+    }));
+
+    return options || [];
+  }, [instructor, props.instructor]);
 
   // Instructor options
   const instructorOptions = React.useMemo(() => {
@@ -178,6 +231,66 @@ export default function SelectFields(props: { student?: TStudent }) {
         }))
       : [];
   }, [store.students, selectedEnd, selectedStart, studentId]);
+
+  // Student options for instructor view
+  const studentOptions = React.useMemo(() => {
+    if (!props.instructor?.students) return [];
+    return props.instructor.students.map((student) => ({
+      name: `${student.first_name} ${student.last_name}`,
+      label: `${student.first_name} ${student.last_name}`,
+      value: student.id,
+      id: student.id,
+      key: student.id,
+      avatar: student.image?.url ?? '',
+      email: student.email,
+    }));
+  }, [props.instructor]);
+
+  // Get the current student (either from props or from store when selected in instructor view)
+  const currentStudent = React.useMemo(() => {
+    if (props.student) return props.student;
+
+    // When booking from instructor view, get student from instructor's students array
+    if (selectedStudent && props.instructor?.students) {
+      const student = props.instructor.students.find(
+        (s) => s.id === selectedStudent
+      );
+      return student || null;
+    }
+
+    // When booking from student view, get from store
+    if (selectedStudent) {
+      const student = store.getStudent(selectedStudent);
+      return student as TStudent | null;
+    }
+
+    return null;
+  }, [props.student, selectedStudent, props.instructor, store.students]);
+
+  const classOption = React.useMemo(() => {
+    if (
+      !currentStudent ||
+      !currentStudent.classes ||
+      currentStudent.classes.length === 0
+    )
+      return [];
+    return getSelectOptions(currentStudent.classes, 'name', 'id', 'category');
+  }, [currentStudent]);
+
+  // Auto-select class if student has only one class
+  React.useEffect(() => {
+    if (currentStudent?.classes) {
+      if (currentStudent.classes.length === 1) {
+        // Auto-select the single class only if not already set or set to empty
+        const currentClassValue = selectedClass;
+        if (!currentClassValue || currentClassValue === '') {
+          setValue('class', currentStudent.classes[0].id, {
+            shouldValidate: true,
+          });
+        }
+      }
+    }
+  }, [currentStudent, setValue, selectedClass]);
 
   // Update date accordingly when unit count changes.
   React.useEffect(() => {
@@ -208,11 +321,6 @@ export default function SelectFields(props: { student?: TStudent }) {
     }
   }, [watch('units')]);
 
-  const classOption = React.useMemo(() => {
-    if (!props.student) return [];
-    return getSelectOptions(props.student?.classes, 'name', 'id', 'category');
-  }, [props.student]);
-
   const trainingTypeOptions = React.useMemo(() => {
     return appointmentTypeQuery.error
       ? []
@@ -227,31 +335,33 @@ export default function SelectFields(props: { student?: TStudent }) {
   return (
     <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
       {/* Class should render only if student is assigned multiple classes */}
-      {props.student && props.student.classes.length > 1 && (
-        <div className={cn('col-span-full')}>
-          <Controller
-            name="class"
-            control={control}
-            render={({ field: { onChange, value, onBlur } }) => {
-              return (
-                <SelectDropdown
-                  returnType="string"
-                  name="class"
-                  withSection
-                  onBlur={onBlur}
-                  options={classOption}
-                  selectedKeys={[value]}
-                  value={value}
-                  onChange={onChange}
-                  label={`${t('forms.labels.class')} *`}
-                  placeholder={t('forms.placeholders.selectClass')}
-                  errorMessage={errors?.class?.message as string}
-                />
-              );
-            }}
-          />
-        </div>
-      )}
+      {currentStudent &&
+        currentStudent.classes &&
+        currentStudent.classes.length > 1 && (
+          <div className={cn('col-span-full')}>
+            <Controller
+              name="class"
+              control={control}
+              render={({ field: { onChange, value, onBlur } }) => {
+                return (
+                  <SelectDropdown
+                    returnType="string"
+                    name="class"
+                    withSection
+                    onBlur={onBlur}
+                    options={classOption}
+                    selectedKeys={[value]}
+                    value={value}
+                    onChange={onChange}
+                    label={`${t('forms.labels.class')} *`}
+                    placeholder={t('forms.placeholders.selectClass')}
+                    errorMessage={errors?.class?.message as string}
+                  />
+                );
+              }}
+            />
+          </div>
+        )}
       <Controller
         name="date"
         control={control}
@@ -343,31 +453,64 @@ export default function SelectFields(props: { student?: TStudent }) {
         />
       </div>
 
-      {/* Instructor */}
-      <div className="col-span-full">
-        <Controller
-          name="instructor"
-          control={control}
-          render={({ field: { onChange, value, onBlur } }) => {
-            return (
-              <UserSelectorComponent
-                onBlur={onBlur}
-                options={instructorOptions}
-                disabledKeys={unavailableInstructors}
-                value={value}
-                isDisabled={areOtherFieldsDisabled}
-                onChange={(e) => {
-                  onChange(e);
-                  setValue('vehicle', undefined);
-                }}
-                label={`${t('forms.labels.instructor')} *`}
-                defaultSelectedKey={value}
-                errorMessage={errors.instructor?.message as string}
-              />
-            );
-          }}
-        />
-      </div>
+      {/* Student Selector - shown when booking from instructor view */}
+      {props.instructor && (
+        <div className="col-span-full">
+          <Controller
+            name="student"
+            control={control}
+            render={({ field: { onChange, value, onBlur } }) => {
+              return (
+                <MultiSelect
+                  onBlur={onBlur}
+                  options={studentOptions}
+                  value={value ? [value] : []}
+                  onChange={(values) => {
+                    const newStudent = values[0] || undefined;
+                    onChange(newStudent);
+                    // Reset class when student changes
+                    setValue('class', '', { shouldValidate: false });
+                  }}
+                  label={`${t('forms.labels.student')} *`}
+                  placeholder={t('forms.placeholders.selectStudent')}
+                  error={errors.student?.message as string}
+                  multiple={false}
+                  searchable
+                  clearable={false}
+                />
+              );
+            }}
+          />
+        </div>
+      )}
+
+      {/* Instructor Selector - shown when booking from student view */}
+      {!props.instructor && (
+        <div className="col-span-full">
+          <Controller
+            name="instructor"
+            control={control}
+            render={({ field: { onChange, value, onBlur } }) => {
+              return (
+                <UserSelectorComponent
+                  onBlur={onBlur}
+                  options={instructorOptions}
+                  disabledKeys={unavailableInstructors}
+                  value={value}
+                  isDisabled={areOtherFieldsDisabled}
+                  onChange={(e) => {
+                    onChange(e);
+                    setValue('vehicle', undefined);
+                  }}
+                  label={`${t('forms.labels.instructor')} *`}
+                  defaultSelectedKey={value}
+                  errorMessage={errors.instructor?.message as string}
+                />
+              );
+            }}
+          />
+        </div>
+      )}
 
       <Controller
         name="product_id"

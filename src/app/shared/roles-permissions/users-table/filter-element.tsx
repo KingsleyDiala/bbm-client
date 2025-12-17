@@ -11,6 +11,7 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import { UserStatus } from '@/data/api/helper/user';
 import dynamic from 'next/dynamic';
 import Spinner from '@/components/ui/spinner';
+import { useTranslations } from 'next-intl';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -80,11 +81,13 @@ export default function FilterElement({
   onSearch,
   searchTerm,
 }: FilterElementProps) {
+  const t = useTranslations('common.account.settings.usersTable.filters');
+  
   return (
     <>
       <div className="relative z-50 mb-4 flex flex-wrap items-center justify-between gap-2.5 @container ">
         <Title as="h5" className="-order-6 basis-2/5 @xl:basis-auto sm:mr-4">
-          Alle Benutzer
+          {t('title')}
         </Title>
         <SelectDropdown
           name="Status filter"
@@ -95,7 +98,7 @@ export default function FilterElement({
           onChange={(value) => {
             updateFilter('status', value as string, 'string');
           }}
-          placeholder="Nach Status filtern"
+          placeholder={t('statusPlaceholder')}
         />
         <SelectDropdown
           name="Rolle filter"
@@ -104,7 +107,7 @@ export default function FilterElement({
           withChips
           selectionMode="multiple"
           value={filters['roles'].value}
-          placeholder="Nach Rolle filtern"
+          placeholder={t('rolePlaceholder')}
           className=" @4xl:-auto -order-2 w-full min-w-[300px] max-w-[300px] @[25rem]:w-[calc(calc(100%_-_10px)_/_2)] @4xl:-order-4 @4xl:w-auto"
           onChange={(value: any) => {
             updateFilter('roles', value, 'array');
@@ -119,12 +122,12 @@ export default function FilterElement({
             className="-order-1 h-8 w-full bg-gray-200/70 @4xl:-order-4 @4xl:w-auto"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Löschen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('resetButton')}
           </Button>
         )}
         <Input
           type="search"
-          placeholder="Benutzer suchen..."
+          placeholder={t('searchPlaceholder')}
           value={searchTerm}
           onClear={() => onSearch('')}
           onChange={(event) => onSearch(event.target.value)}
@@ -135,7 +138,7 @@ export default function FilterElement({
         />
         <div className="-order-5 flex basis-auto justify-end @xl:-order-4 @4xl:-order-1">
           <ModalButton
-            label="Benutzer anlegen"
+            label={t('createButton')}
             view={<CreateUser />}
             customSize="1000px"
             className="mt-0"

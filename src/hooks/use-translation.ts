@@ -13,7 +13,7 @@ import type {
 } from '@/types/i18n';
 
 // Re-export the TableTranslationFn for easier access
-export type { TableTranslationFn } from '@/types/i18n';
+export type { TableTranslationFn, CommonTranslationFn } from '@/types/i18n';
 
 // ============================================================================
 // TYPE-SAFE CLIENT-SIDE TRANSLATION HOOKS USING NEXT-INTL

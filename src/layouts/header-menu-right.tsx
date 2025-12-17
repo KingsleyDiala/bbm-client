@@ -1,6 +1,7 @@
 'use client';
 
 import { ActionIcon } from '@/components/ui/action-icon';
+import { Badge } from '@/components/ui/badge';
 // import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';
 import ProfileMenu from '@/layouts/profile-menu';
@@ -11,10 +12,12 @@ import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import NetworkStatus from '@/components/network-status/network-status';
+import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 // import ChatSolidIcon from '@/components/icons/chat-solid';
 
 export default function HeaderMenuRight() {
   const { t } = useCommonTranslation();
+  const { data: unreadCount } = useUnreadNotificationCount();
 
   return (
     <div className="ms-auto grid shrink-0 grid-cols-7 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
@@ -43,12 +46,15 @@ export default function HeaderMenuRight() {
           className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9"
         >
           <RingBellSolidIcon className="h-[18px] w-auto" />
-          {/* <Badge
-            renderAsDot
-            enableOutlineRing
-            className="absolute right-2.5 top-2.5 -translate-y-1/3 translate-x-1/2"
-            
-          /> */}
+          {unreadCount && unreadCount > 0 ? (
+            <Badge
+              size="lg"
+              renderAsDot
+              color="warning"
+              enableOutlineRing
+              className="absolute right-2.5 top-2.5 -translate-y-1/3 translate-x-1/2"
+            />
+          ) : null}
         </ActionIcon>
       </NotificationDropdown>
       <ThemeButtonSwitcher />

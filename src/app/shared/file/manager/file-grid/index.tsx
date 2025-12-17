@@ -110,11 +110,19 @@ export default function FileGrid(props: FileGridProps) {
 
   const deleteFile = async (file: TFile) => {
     try {
-      await uploadApi.deleteFile(file.id);
+      const response = await uploadApi.deleteFile(file.id);
+      const responseData = response.data as any;
+
+      if (responseData.success === false) {
+        toast.error(responseData.message || t('toast.errors.deleteFile'));
+        return;
+      }
+
       handleDelete(file.id);
       await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
       closeModal();
-      toast.success(t('toast.success.fileDeleted'));
+      toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
       toast.error(t('toast.errors.deleteFile'));
     }

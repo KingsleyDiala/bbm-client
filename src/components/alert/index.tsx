@@ -71,6 +71,9 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
         {props.cancelButton && (
           <Button
             isLoading={props.cancelButton.isLoading || cancelLoading}
+            disabled={
+              props.actionButton?.isLoading || props.secondaryButton?.isLoading
+            }
             className="w-auto"
             color={props.cancelButton.color}
             variant={props.cancelButton.variant || 'outline'}
@@ -96,7 +99,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
               )
             }
             variant={props.secondaryButton.variant || 'solid'}
-            color={props.secondaryButton.color || 'primary'}
+            color={props.secondaryButton.color || 'secondary'}
             isLoading={props.secondaryButton.isLoading || secondaryLoading}
             type={props.secondaryButton.type || 'submit'}
           >
@@ -112,7 +115,7 @@ const AlertComponent: React.FC<AlertComponentProps> = (props) => {
               )
             }
             variant={props.actionButton.variant || 'solid'}
-            color={props.actionButton.color || 'secondary'}
+            color={props.actionButton.color || 'primary'}
             isLoading={props.actionButton.isLoading || actionLoading}
             type={props.actionButton.type || 'submit'}
           >

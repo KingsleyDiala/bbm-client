@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useAlert } from '@/hooks/use-alert';
 import DocumentViewerModal from '@/components/ui/document-viewer-modal';
+import DocumentSignatureModal from '@/components/student-documents/document-signature-modal';
 import ModalHeader from './modal-header';
 import DocumentList from './document-list';
 import { useTranslations } from 'next-intl';
@@ -115,6 +116,14 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     );
   }, [availableDocumentTypes, documents]);
 
+  // Count documents that need signatures
+  const documentsNeedingSignature = useMemo(() => {
+    return documents.filter(
+      (doc) =>
+        doc.signature_required && doc.status === 'GENERATED' && !doc.signed_at
+    ).length;
+  }, [documents]);
+
   const handleViewDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
       toast.error(t('studentDocuments.noFileForViewing'));
@@ -124,6 +133,12 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     try {
       const documentUrl = await filesApi.viewFile(document.pdf_file_id);
 
+      // Determine if document can be signed
+      const canBeSigned =
+        document.signature_required &&
+        document.status === 'GENERATED' &&
+        !document.signed_at;
+
       openModal(
         <DocumentViewerModal
           onClose={closeModal}
@@ -131,6 +146,14 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
           documentName={document.document_name}
           mimeType="application/pdf"
           onDownload={() => handleDownloadDocument(document)}
+          onSign={
+            canBeSigned
+              ? () => {
+                  handleSignDocument(document);
+                }
+              : undefined
+          }
+          canBeSigned={canBeSigned}
         />,
         { size: '5xl', className: 'max-w-[1640px]' }
       );
@@ -169,6 +192,21 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
         `${t('studentDocuments.failedToDownloadDocument')}: ${errorMessage}`
       );
     }
+  };
+
+  const handleSignDocument = (document: TStudentDocument) => {
+    openModal(
+      <DocumentSignatureModal
+        onClose={closeModal}
+        document={document}
+        student={student}
+        onSuccess={() => {
+          refetch();
+          closeModal();
+        }}
+      />,
+      { size: '3xl', noPadding: true }
+    );
   };
 
   const handleGenerateDocument = async (documentType: TDocumentType) => {
@@ -306,47 +344,51 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
   const isGenerating = isAutoGenerating || generatingDocuments.size > 0;
 
   return (
-    <div className="relative">
-      {/* Overlay spinner when generating */}
-      {isGenerating && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-50/80 backdrop-blur-sm">
-          <div className="flex flex-col items-center space-y-4">
-            <Spinner color="primary" size="lg" />
-            <div className="text-center">
-              <h3 className="font-semibold text-gray-900">
-                {t('studentDocuments.generating')}
-              </h3>
-              <p className="text-sm text-gray-600">
-                {isAutoGenerating
-                  ? t('studentDocuments.autoGenerateAllInProgress')
-                  : t('studentDocuments.generationInProgress')}
-              </p>
+    <>
+      <div className="relative">
+        {/* Overlay spinner when generating */}
+        {isGenerating && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-50/80 backdrop-blur-sm">
+            <div className="flex flex-col items-center space-y-4">
+              <Spinner color="primary" size="lg" />
+              <div className="text-center">
+                <h3 className="font-semibold text-gray-900">
+                  {t('studentDocuments.generating')}
+                </h3>
+                <p className="text-sm text-gray-600">
+                  {isAutoGenerating
+                    ? t('studentDocuments.autoGenerateAllInProgress')
+                    : t('studentDocuments.generationInProgress')}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <ModalHeader
-        student={student}
-        missingDocumentTypes={missingDocumentTypes}
-        generatingDocuments={generatingDocuments}
-        isAutoGenerating={isAutoGenerating}
-        onClose={onClose}
-        onGenerateDocument={handleGenerateDocument}
-        onAutoGenerateAll={handleAutoGenerateAll}
-      />
-
-      <div className="max-h-[calc(90vh-120px)] min-h-[500px] overflow-y-auto p-6">
-        <DocumentList
-          documents={documents}
-          groupedDocuments={groupedDocuments}
-          isLoading={isLoading}
-          error={error}
-          onViewDocument={handleViewDocument}
-          onDownloadDocument={handleDownloadDocument}
+        <ModalHeader
+          student={student}
+          missingDocumentTypes={missingDocumentTypes}
+          generatingDocuments={generatingDocuments}
+          isAutoGenerating={isAutoGenerating}
+          documentsNeedingSignature={documentsNeedingSignature}
+          onClose={onClose}
+          onGenerateDocument={handleGenerateDocument}
+          onAutoGenerateAll={handleAutoGenerateAll}
         />
+
+        <div className="max-h-[calc(90vh-120px)] min-h-[500px] overflow-y-auto p-6">
+          <DocumentList
+            documents={documents}
+            groupedDocuments={groupedDocuments}
+            isLoading={isLoading}
+            error={error}
+            onViewDocument={handleViewDocument}
+            onDownloadDocument={handleDownloadDocument}
+            onSignDocument={handleSignDocument}
+          />
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

@@ -8,6 +8,7 @@ import ModalButton from '@/app/shared/modal-button';
 import { LuPencil } from 'react-icons/lu';
 import CreateUpdateInstructorView from '../../../create-edit/components/container';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const ProfileCard = ({
   instructor,
@@ -15,12 +16,13 @@ const ProfileCard = ({
   instructor: TInstructor | undefined;
 }) => {
   const { closeModal } = useStackedModal();
+  const { t } = useCommonTranslation();
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       <Avatar
         // @ts-ignore
         src={instructor?.image?.url}
-        name="Profile Image"
+        name={t('forms.labels.photo')}
         customSize={130}
         className="h-[70px] w-[70px]"
       />
@@ -29,11 +31,11 @@ const ProfileCard = ({
           {instructor?.first_name + ' ' + instructor?.last_name}
         </h3>
         <p className="text-sm">ID: {instructor?.id}</p>
-        <h5 className="text-sm">Fahrlehrer</h5>
+        <h5 className="text-sm">{t('entities.instructor')}</h5>
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
-            content={() => 'Send Email'}
+            content={() => t('forms.labels.email')}
             placement="top"
             color="invert"
           >
@@ -51,7 +53,7 @@ const ProfileCard = ({
           </Tooltip>
           <Tooltip
             size="sm"
-            content={() => 'Call TStudent'}
+            content={() => t('forms.labels.telephone')}
             placement="top"
             color="invert"
           >
@@ -74,8 +76,8 @@ const ProfileCard = ({
       </div>
 
       <ModalButton
-        title="Fahrlehrer bearbeiten"
-        label="Fahrlehrer bearbeiten"
+        title={t('edit') + ' ' + t('entities.instructor')}
+        label={t('edit') + ' ' + t('entities.instructor')}
         customSize="1900px"
         icon={<LuPencil className="me-1.5 " />}
         color="primary"

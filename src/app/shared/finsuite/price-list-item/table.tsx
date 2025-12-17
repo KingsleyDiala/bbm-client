@@ -36,7 +36,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     // Callbacks for success, error, and settled states
     onSuccess: (data) => store.setPriceListItems(data.data),
     onError: () => {
-      toast.error(`Daten konnten nicht geladen werden.`);
+      toast.error(tCommon('toast.errors.loadFailed'));
     },
   });
 
@@ -62,16 +62,16 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         status: 'Archiviert',
       });
       store.updatePriceListItem(response.data);
-      toast.success('Artikel erfolgreich archiviert');
+      toast.success(tCommon('toast.success.archived'));
     } catch (error) {
       if (axios.isAxiosError(error)) {
         toast.error(
           error.response?.data?.message ||
             error.response?.data?.msg ||
-            'Fehler bei der Archivierung des Artikels'
+            tCommon('toast.errors.archiveFailed')
         );
       } else {
-        toast.error('Fehler bei der Archivierung des Artikels');
+        toast.error(tCommon('toast.errors.archiveFailed'));
       }
     }
   };
@@ -83,16 +83,16 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         status: 'Aktiv',
       });
       store.updatePriceListItem(response.data);
-      toast.success('Artikel erfolgreich wiederhergestellt');
+      toast.success(tCommon('toast.success.restored'));
     } catch (error) {
       if (axios.isAxiosError(error)) {
         toast.error(
           error.response?.data?.message ||
             error.response?.data?.msg ||
-            'Fehler bei der Wiederherstellung des Artikels'
+            tCommon('toast.errors.restoreFailed')
         );
       } else {
-        toast.error('Fehler bei der Wiederherstellung des Artikels');
+        toast.error(tCommon('toast.errors.restoreFailed'));
       }
     }
   };
@@ -104,16 +104,16 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
       });
       handleDelete(id.toString());
       store.removePriceListItems([id]);
-      toast.success('Artikel erfolgreich gelöscht');
+      toast.success(tCommon('toast.success.deleted'));
     } catch (error) {
       if (axios.isAxiosError(error)) {
         toast.error(
           error.response?.data?.message ||
             error.response?.data?.msg ||
-            'Fehler bei der Löschung des Artikels'
+            tCommon('toast.errors.deleteFailed')
         );
       } else {
-        toast.error('Fehler bei der Löschung des Artikels');
+        toast.error(tCommon('toast.errors.deleteFailed'));
       }
     }
   };
@@ -329,7 +329,10 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
               className="dark:bg-gray-300 dark:text-gray-800"
             >
               {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Dateien' : 'Datei'} Herunterladen
+              {selectedRowKeys.length > 1
+                ? tCommon('table.files' as any)
+                : tCommon('table.file' as any)}{' '}
+              {tCommon('table.download' as any)}
             </Button>
           </TableFooter>
         }

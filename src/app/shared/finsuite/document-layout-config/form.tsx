@@ -27,6 +27,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import QuantityInput from '@/components/ui/quantity-input';
 import SelectDropdown from '@/components/ui/select-dropdown';
 import { FileInput } from '@/components/ui/file-input';
+import { Button } from 'rizzui';
+import { base64ToFile } from '@/utils/base64ToFile';
+import SignatureModal from './signature-modal';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -48,6 +51,7 @@ import FormFooter from '@/components/form-footer';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import compareObjects from '@/utils/compare-objects';
 import { formatFileSize } from '@/utils/file-size';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 
 /**
  * Get form default values following the API flow:
@@ -70,6 +74,7 @@ const getFormDefaultValues = (
         currentConfig.page_margins
       ),
       logo_file: undefined, // File inputs are always undefined initially
+      signature: undefined, // Signature will be shown as preview, not in form field
     };
   }
 
@@ -82,6 +87,7 @@ const getFormDefaultValues = (
         defaults.default_page_margins
       ),
       logo_file: undefined,
+      signature: undefined,
     };
   }
 
@@ -102,6 +108,10 @@ export default function DocumentLayoutConfigForm({
   onSaveSuccess,
 }: DocumentLayoutConfigFormProps) {
   const { t } = useCommonTranslation();
+  const { openModal } = useStackedModal();
+  const [currentSignaturePreview, setCurrentSignaturePreview] = React.useState<
+    string | null
+  >(null);
 
   // Translation helper for fallback text
   const getTranslatedText = (key: string, fallback: string) => {
@@ -186,12 +196,16 @@ export default function DocumentLayoutConfigForm({
     handleSubmit,
     control,
     reset,
+    watch,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<FormData>({
     resolver: formSchema ? zodResolver(formSchema) : undefined,
     defaultValues: formDefaultValues,
     mode: 'onChange',
   });
+
+  // Watch the remove_signature field to hide preview when set
+  const removeSignature = watch('remove_signature');
 
   /**
    * Form initialization and update logic:
@@ -275,16 +289,30 @@ export default function DocumentLayoutConfigForm({
     try {
       let formData;
 
+      // Convert signature base64 to File if present
+      let signatureFile: File | undefined;
+      if (data.signature) {
+        const timestamp = Date.now();
+        const filename = `school_signature_${timestamp}.png`;
+        signatureFile = base64ToFile(data.signature, filename);
+      }
+
       if (currentConfig) {
         // Update existing configuration - only send changed fields
         const changedData = compareObjects(formDefaultValues, data);
         formData = {
           ...changedData,
           ...(changedData.logo_file && { logo: changedData.logo_file }),
+          ...(signatureFile && { signature: signatureFile }),
+          ...(data.remove_signature === true && { remove_signature: true }),
         };
         // Remove the logo_file key if it exists since API expects 'logo'
         if ('logo_file' in formData) {
           delete formData.logo_file;
+        }
+        // Remove signature string as we're sending the file
+        if ('signature' in formData && typeof formData.signature === 'string') {
+          delete formData.signature;
         }
       } else {
         // Create new configuration - send all data
@@ -293,6 +321,7 @@ export default function DocumentLayoutConfigForm({
           page_margins: data.page_margins,
           ...(data.logo_type && { logo_type: data.logo_type }),
           ...(data.logo_file && { logo: data.logo_file }),
+          ...(signatureFile && { signature: signatureFile }),
         };
       }
 
@@ -564,6 +593,175 @@ export default function DocumentLayoutConfigForm({
                 />
               </div>
             </FormGroup>
+
+            {/* School/Company Signature */}
+            <FormGroup
+              title={getTranslatedText(
+                'documentConfig.signature.title',
+                'School Signature'
+              )}
+              description={getTranslatedText(
+                'documentConfig.signature.description',
+                'Add school/company signature to be used in documents where required'
+              )}
+              className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
+            >
+              <div className="col-span-full space-y-3">
+                <Controller
+                  name="signature"
+                  control={control}
+                  render={({ field }) => {
+                    // Determine which signature to show: new signature preview or existing signature
+                    // Don't show anything if remove_signature is true
+                    const signatureToShow = removeSignature
+                      ? null
+                      : currentSignaturePreview ||
+                        currentConfig?.signature_file?.url;
+
+                    return (
+                      <>
+                        {/* Show signature preview if exists (either new or existing) */}
+                        {signatureToShow ? (
+                          <div className="space-y-4">
+                            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                              <div className="mb-2 text-sm font-medium text-gray-700">
+                                {getTranslatedText(
+                                  'documentConfig.signature.currentSignature',
+                                  'Current Signature:'
+                                )}
+                              </div>
+                              <div className="flex items-center gap-4">
+                                <img
+                                  src={signatureToShow}
+                                  alt="Current signature"
+                                  className="h-20 w-auto max-w-[300px] rounded border border-gray-300 bg-white object-contain p-2"
+                                />
+                                {currentConfig?.signature_file &&
+                                  !currentSignaturePreview && (
+                                    <div className="text-xs text-gray-600">
+                                      <div className="font-medium">
+                                        {
+                                          currentConfig.signature_file
+                                            .original_name
+                                        }
+                                      </div>
+                                      <div className="text-gray-500">
+                                        {formatFileSize(
+                                          currentConfig.signature_file.size
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                {currentSignaturePreview && (
+                                  <div className="text-xs text-gray-600">
+                                    <div className="font-medium text-green-600">
+                                      {getTranslatedText(
+                                        'documentConfig.signature.newSignatureNotSaved',
+                                        'New signature (not saved yet)'
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex gap-3">
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  openModal(
+                                    <SignatureModal
+                                      onSave={(signatureData: string) => {
+                                        field.onChange(signatureData);
+                                        setCurrentSignaturePreview(
+                                          signatureData
+                                        );
+                                      }}
+                                      title={getTranslatedText(
+                                        'documentConfig.signature.changeSignature',
+                                        'Change Signature'
+                                      )}
+                                      description={getTranslatedText(
+                                        'documentConfig.signature.changeDescription',
+                                        'Sign below to replace the current signature'
+                                      )}
+                                    />,
+                                    {
+                                      className: 'max-w-[670px]',
+                                      noPadding: true,
+                                    }
+                                  );
+                                }}
+                              >
+                                {getTranslatedText(
+                                  'documentConfig.signature.changeSignature',
+                                  'Change Signature'
+                                )}
+                              </Button>
+
+                              <Controller
+                                name="remove_signature"
+                                control={control}
+                                render={({ field: removeField }) => (
+                                  <Button
+                                    variant="outline"
+                                    color="danger"
+                                    onClick={() => {
+                                      // Set remove flag
+                                      removeField.onChange(true);
+                                      // Clear signature field
+                                      field.onChange(undefined);
+                                      // Clear preview
+                                      setCurrentSignaturePreview(null);
+                                    }}
+                                  >
+                                    {getTranslatedText(
+                                      'documentConfig.signature.removeSignature',
+                                      'Remove Signature'
+                                    )}
+                                  </Button>
+                                )}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              openModal(
+                                <SignatureModal
+                                  onSave={(signatureData: string) => {
+                                    field.onChange(signatureData);
+                                    setCurrentSignaturePreview(signatureData);
+                                  }}
+                                  title={getTranslatedText(
+                                    'documentConfig.signature.addSignature',
+                                    'Add Signature'
+                                  )}
+                                  description={getTranslatedText(
+                                    'documentConfig.signature.addDescription',
+                                    'Sign below to add the school signature'
+                                  )}
+                                />,
+                                {
+                                  className: 'max-w-[670px]',
+                                  noPadding: true,
+                                }
+                              );
+                            }}
+                          >
+                            {getTranslatedText(
+                              'documentConfig.signature.addSignature',
+                              'Add Signature'
+                            )}
+                          </Button>
+                        )}
+                      </>
+                    );
+                  }}
+                />
+              </div>
+            </FormGroup>
           </div>
         </div>
 
@@ -576,7 +774,14 @@ export default function DocumentLayoutConfigForm({
               ? defaults.translations?.actions?.update || 'Update'
               : defaults.translations?.actions?.create || 'Create'
           }
-          handleAltBtn={onCancel}
+          handleAltBtn={() => {
+            // Reset signature preview when canceling
+            setCurrentSignaturePreview(null);
+            // Reset form to default values (this also sets isDirty to false)
+            reset();
+            // Call the original cancel handler
+            onCancel();
+          }}
         />
       </form>
     </div>

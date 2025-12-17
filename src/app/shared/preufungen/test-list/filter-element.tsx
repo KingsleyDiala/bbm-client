@@ -20,23 +20,7 @@ import { useQuery } from 'react-query';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import { QUERY_KEYS } from '@/config/query-config';
-
-const statusOption = Object.values(DrivingTestPlanStatus).map((item) => ({
-  name: item,
-  value: item,
-}));
-
-const testTypeOption = Object.values(TrainingTestType).map((item) => ({
-  name: item,
-  value: item,
-}));
-
-const statusOptions: { value: string; name: string; label: React.ReactNode }[] =
-  statusOption.map((status) => ({
-    value: status.value as string,
-    name: status.name as string,
-    label: getStatusBadge(status.name),
-  }));
+import { useTranslations } from 'next-intl';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -65,12 +49,29 @@ export default function FilterElement({
   ...props
 }: FilterElementProps) {
   const tuvStore = useTuvStore();
+  const t = useTranslations('common');
+
+  const statusOptions: {
+    value: string;
+    name: string;
+    label: React.ReactNode;
+  }[] = Object.values(DrivingTestPlanStatus).map((status) => ({
+    value: status,
+    name: status,
+    label: getStatusBadge(status, t),
+  }));
+
+  const testTypeOptions = Object.values(TrainingTestType).map((item) => ({
+    name: item,
+    value: item,
+    label: item,
+  }));
 
   const tuvOptions: { value: string; name: string; label: React.ReactNode }[] =
     tuvStore.tuvs.map((tuv) => ({
       value: tuv.id,
       name: tuv.name,
-      label: getStatusBadge(tuv.name),
+      label: tuv.name,
     }));
 
   // Use Query to await al api branches and classes
@@ -84,7 +85,7 @@ export default function FilterElement({
     },
     {
       onError: () => {
-        toast.error('Fehler beim Laden der Daten');
+        toast.error(t('toast.errors.loadError'));
       },
       onSuccess: (data: TData) => {
         tuvStore.setTuvs(data.branches.data ?? []);
@@ -113,36 +114,20 @@ export default function FilterElement({
         <>
           {/* Test date */}
           <DateRangePicker
-            aria-label="Prüfungsdatum"
-            label="Prüfungsdatum"
-            labelPlacement="outside-left"
+            aria-label={t('filters.lessonDate') || 'Test Date'}
             onChange={(date) => {
               updateFilter('date', [date?.start, date?.end], 'date');
             }}
-            value={defaultDate}
+            value={defaultDate as any}
             visibleMonths={2}
-            className="min-w-[200px] max-w-[350px]"
-          />
-          {/* Test type filter */}
-          <Select
-            withCheckBox
-            withChips
-            name="type"
-            placeholder="Prüfungsart auswählen"
-            aria-label="status-select-filter"
-            options={testTypeOption}
-            selectionMode="multiple"
-            value={filters['type']?.value}
-            selectedKeys={filters['type']?.value}
-            onChange={(e) => updateFilter('type', e as any[], 'array')}
-            className="w-full min-w-[200px] max-w-[250px]"
+            className=" w-full min-w-[250px]"
           />
           {/* Test status */}
           <Select
             withCheckBox
             withChips
             name="status"
-            placeholder="Status auswählen"
+            placeholder={t('filters.selectStatus') || 'Select status'}
             aria-label="status-select-filter"
             options={statusOptions}
             selectionMode="multiple"
@@ -156,7 +141,9 @@ export default function FilterElement({
             withCheckBox
             withChips
             name="testCenter"
-            placeholder="Prüfungsort auswählen"
+            placeholder={
+              t('forms.placeholders.selectTestCenter') || 'Select test center'
+            }
             aria-label="status-select-filter"
             options={tuvOptions}
             selectionMode="multiple"
@@ -173,7 +160,7 @@ export default function FilterElement({
               variant="flat"
             >
               <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-              Zurücksetzen
+              {t('filters.reset') || 'Reset'}
             </Button>
           ) : null}
         </>
@@ -183,21 +170,23 @@ export default function FilterElement({
       <>
         {/* Test date */}
         <DateRangePicker
-          aria-label="Anmeldedatum"
+          aria-label={t('filters.lessonDate') || 'Test Date'}
           onChange={(date) => {
             updateFilter('date', [date?.start, date?.end], 'date');
           }}
-          value={defaultDate}
+          value={defaultDate as any}
           visibleMonths={2}
           className=" w-full min-w-[250px]"
-          label="Anmeldedatum"
+          label={t('filters.lessonDate') || 'Test Date'}
         />
         {/* Test center filter */}
         <Select
           withCheckBox
           withChips
           name="testCenter"
-          placeholder="Prüfungsort auswählen"
+          placeholder={
+            t('forms.placeholders.selectTestCenter') || 'Select test center'
+          }
           aria-label="status-select-filter"
           options={tuvOptions}
           selectionMode="multiple"
@@ -205,29 +194,31 @@ export default function FilterElement({
           selectedKeys={filters['testCenter']?.value}
           onChange={(e) => updateFilter('testCenter', e as any[], 'array')}
           className="w-full"
-          label="Prüfungsort"
+          label={t('forms.labels.testCenter') || 'Test Center'}
         />
         {/* Test type filter */}
         <Select
           withCheckBox
           withChips
           name="type"
-          placeholder="Prüfungsart auswählen"
+          placeholder={
+            t('forms.placeholders.selectTestType') || 'Select test type'
+          }
           aria-label="status-select-filter"
-          options={testTypeOption}
+          options={testTypeOptions}
           selectionMode="multiple"
           value={filters['type']?.value}
           selectedKeys={filters['type']?.value}
           onChange={(e) => updateFilter('type', e as any[], 'array')}
           className="w-full"
-          label="Prüfungsart"
+          label={t('forms.labels.testType') || 'Test Type'}
         />
         {/* Test status */}
         <Select
           withCheckBox
           withChips
           name="status"
-          placeholder="Status auswählen"
+          placeholder={t('filters.selectStatus') || 'Select status'}
           aria-label="status-select-filter"
           options={statusOptions}
           selectionMode="multiple"
@@ -235,7 +226,7 @@ export default function FilterElement({
           selectedKeys={filters['status']?.value}
           onChange={(e) => updateFilter('status', e as any[], 'array')}
           className="w-full min-w-[300px]"
-          label="Status"
+          label={t('status') || 'Status'}
         />
         {isFiltered ? (
           <Button
@@ -244,7 +235,8 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('filters.reset') || 'Reset'}
           </Button>
         ) : null}
       </>

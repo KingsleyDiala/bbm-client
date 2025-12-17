@@ -5,6 +5,36 @@
   "success": "Erfolgreich",
   "save": "Speichern",
   "cancel": "Abbrechen",
+  "trainingTypes": {
+    "THEORY": "Theorie",
+    "PRACTICAL": "Fahrstunden",
+    "SPECIAL_HIGHWAY": "Autobahnfahrt",
+    "SPECIAL_RURAL": "Überlandfahrt",
+    "SPECIAL_NIGHT": "Nachtfahrt",
+    "SIMULATOR": "Simulator",
+    "BASIC_DRIVING_TASK": "Grundfahraufgabe",
+    "PRACTICE_TYPE1": "Übungsfahrt Typ 1",
+    "PRACTICE_TYPE2": "Übungsfahrt Typ 2",
+    "MANUAL_TRANSMISSION": "Schaltstunde",
+    "MANUAL_COMPETENCY": "Schaltkompetenz",
+    "TEST_DRIVE": "Testfahrt",
+    "OBSERVATION": "Beobachtungsfahrt",
+    "PRACTICAL_EXERCISE": "Praktische Übung",
+    "EXAM_DRIVE": "Prüfungsfahrt",
+    "MISSED_LESSON": "Fehlstunde",
+    "OTHER": "Sonstige",
+    "Theory": "Theorie",
+    "BasicDrivingTask": "Grundfahraufgabe",
+    "PracticeDrive": "Übungsfahrt",
+    "HighwayDrive": "Autobahnfahrt",
+    "CountryDrive": "Überlandfahrt",
+    "NightDrive": "Nachtfahrt",
+    "GearShiftCompetence": "Schaltkompetenz",
+    "MissedLesson": "Fehlstunde",
+    "Instruction": "Unterweisung",
+    "SimulatorSession": "Simulatorstunde",
+    "ManualTraining": "Schaltstunde"
+  },
   "delete": "Löschen",
   "edit": "Bearbeiten",
   "create": "Erstellen",
@@ -16,10 +46,19 @@
   "status": "Status",
   "active": "Aktiv",
   "archived": "Archiviert",
+  "courseStatus": {
+    "upcoming": "Demnächst",
+    "ongoing": "Laufend",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt",
+    "archived": "Archiviert"
+  },
   "actionsColumn": "Aktionen",
   "restore": "Wiederherstellen",
   "archive": "Archivieren",
   "selectAll": "Alle auswählen",
+  "showMore": "Mehr anzeigen",
+  "showLess": "Weniger anzeigen",
   "studentEntries": {
     "title": "Neuen Eintrag anlegen",
     "description": "Einen neuen Eintrag für den ausgewählten Fahrschüler erfassen.",
@@ -70,6 +109,7 @@
     "downloadDocument": "Dokument herunterladen",
     "generatedOn": "Erstellt am",
     "expiresOn": "Läuft ab am",
+    "signedOn": "Unterschrieben am",
     "status": {
       "generated": "Erstellt",
       "signed": "Unterschrieben",
@@ -92,11 +132,47 @@
       "noMissingDocuments": "Alle Dokumenttypen sind bereits erstellt"
     }
   },
+  "studentClassManagement": {
+    "existingLicenses": "Vorhandene Führerscheine",
+    "issuedOn": "Ausgestellt",
+    "expiresOn": "Gültig bis",
+    "noLicenses": "Keine vorhandenen Führerscheine gefunden",
+    "addLicense": "Führerschein hinzufügen",
+    "editLicense": "Führerschein bearbeiten",
+    "verifyLicense": "Führerschein verifizieren",
+    "rejectLicense": "Führerschein ablehnen",
+    "resubmit": "Erneut einreichen",
+    "resubmitLicense": "Führerschein mit aktualisierten Dokumenten erneut einreichen",
+    "confirmVerify": "Möchtest du den Führerschein für {studentName} ({className}) verifizieren?",
+    "confirmReject": "Bitte gib einen Grund für die Ablehnung des Führerscheins für {studentName} ({className}) an:",
+    "rejectionReason": "Ablehnungsgrund",
+    "rejectionReasonPlaceholder": "Gib den Grund für die Ablehnung ein...",
+    "noReason": "Kein Grund angegeben",
+    "expiryDate": "Ablaufdatum",
+    "restrictions": "Einschränkungen",
+    "restrictionsPlaceholder": "Gib eventuelle Einschränkungen ein (optional)...",
+    "proofDocument": "Nachweisdokument",
+    "existingProofDocument": "Vorhandenes Nachweisdokument",
+    "uploadNewToReplace": "Neue Datei hochladen zum Ersetzen",
+    "selectProofFile": "Nachweisdatei auswählen (Bild oder PDF)...",
+    "proofDocumentHint": "Laden Sie einen Scan oder ein Foto des Führerscheins als Nachweis hoch (max. 10 MB, JPG/PNG/PDF)",
+    "licenseStatus": {
+      "verified": "Verifiziert",
+      "pending": "Ausstehend",
+      "rejected": "Abgelehnt"
+    },
+    "errors": {
+      "failedToLoadFile": "Nachweisdokument konnte nicht geladen werden",
+      "fileNotFound": "Nachweisdokument nicht gefunden"
+    }
+  },
   "back": "Zurück",
   "next": "Weiter",
   "previous": "Vorherige",
   "close": "Schließen",
   "open": "Öffnen",
+  "import": "Importieren",
+  "export": "Exportieren",
   "yes": "Ja",
   "no": "Nein",
   "select": "Auswählen",
@@ -110,7 +186,6 @@
   "loadMore": "Mehr laden",
   "settings": "Einstellungen",
   "profile": "Profil",
-  "account": "Konto",
   "logout": "Abmelden",
   "language": "Sprache",
   "theme": "Design",
@@ -146,6 +221,7 @@
     "close": "Schließen",
     "showResults": "Ergebnisse zeigen",
     "reset": "Zurücksetzen",
+    "refresh": "Aktualisieren",
     "tryAgain": "Erneut versuchen"
   },
 
@@ -199,6 +275,7 @@
       "startDate": "Startdatum",
       "endDate": "Enddatum",
       "date": "Datum",
+      "day": "Tag",
       "time": "Zeit",
       "timeFormat": {
         "suffix": "Uhr",
@@ -228,6 +305,7 @@
       "model": "Modell",
       "year": "Jahr",
       "color": "Farbe",
+      "currentMileage": "Kilometerstand",
       "price": "Preis",
       "amount": "Betrag",
       "balance": "Saldo",
@@ -340,6 +418,7 @@
       "enterVehicleName": "Fahrzeugname eingeben",
       "enterLicensePlate": "Kennzeichen eingeben",
       "enterChassisNumber": "Fahrgestellnummer eingeben",
+      "enterMileage": "Aktuellen Kilometerstand eingeben",
       "enterAmount": "Betrag eingeben",
       "enterPrice": "Preis eingeben",
       "selectBranch": "Filiale auswählen",
@@ -348,6 +427,8 @@
       "selectInstructor": "Fahrlehrer auswählen",
       "selectStudent": "Fahrschüler auswählen",
       "selectVehicle": "Fahrzeug auswählen",
+      "searchAndSelectStudents": "Schüler suchen und auswählen",
+      "searchAndSelectVehicles": "Fahrzeuge suchen und auswählen",
       "selectStatus": "Status auswählen",
       "selectGender": "Geschlecht auswählen",
       "selectCountry": "Land auswählen",
@@ -388,6 +469,7 @@
       "trainingInfo": "Ausbildungsinformationen",
       "vehicleInfo": "Fahrzeuginformationen",
       "courseInfo": "Kursinformationen",
+      "courseLessons": "Unterrichtsstunden",
       "paymentInfo": "Zahlungsinformationen",
       "additionalInfo": "Zusätzliche Informationen",
       "security": "Sicherheit",
@@ -397,7 +479,12 @@
     "descriptions": {
       "personalInfo": "Fügen Sie hier die erforderlichen persönlichen Informationen hinzu",
       "media": "Laden Sie hier ein Schülerbild hoch",
-      "trainingInfo": "Fügen Sie hier die erforderlichen Ausbildungsinformationen hinzu"
+      "trainingInfo": "Fügen Sie hier die erforderlichen Ausbildungsinformationen hinzu",
+      "assignStudentsToInstructor": "Wählen Sie einen oder mehrere Schüler aus, die diesem Fahrlehrer zugewiesen werden sollen.",
+      "assignVehiclesToInstructor": "Wählen Sie ein oder mehrere Fahrzeuge aus, die diesem Fahrlehrer zugewiesen werden sollen.",
+      "unassignStudentFromInstructor": "Möchten Sie diesen Schüler wirklich von diesem Fahrlehrer entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "unassignVehicleFromInstructor": "Möchten Sie dieses Fahrzeug wirklich von diesem Fahrlehrer entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "viewEditAvailability": "Verfügbarkeit anzeigen und bearbeiten"
     },
     "avatars": {
       "selectAvatars": "Avatare zum Auswählen"
@@ -463,12 +550,21 @@
       "browse": "Durchsuchen",
       "preview": "Vorschau",
       "apply": "Anwenden",
-      "book": "Buchen"
+      "book": "Buchen",
+      "assignStudents": "Schüler zuweisen",
+      "assignVehicles": "Fahrzeuge zuweisen",
+      "assign": "Zuweisen",
+      "unassignStudent": "Schüler entfernen",
+      "unassignVehicle": "Fahrzeug entfernen",
+      "availability": "Verfügbarkeit",
+      "refresh": "Aktualisieren",
+      "close": "Schließen"
     },
     "validation": {
       "required": "Dieses Feld ist erforderlich",
       "invalidEmail": "Ungültige E-Mail-Adresse",
       "invalidPhone": "Ungültige Telefonnummer",
+      "invalidNumber": "Bitte geben Sie eine gültige Zahl ein",
       "passwordTooShort": "Passwort zu kurz",
       "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
       "invalidDate": "Ungültiges Datum",
@@ -496,7 +592,8 @@
       "apiError": "Api Fehler",
       "fetchAvailableInstructors": "Fehler beim Abrufen von verfügbaren Fahrlehrern!",
       "fetchAvailableVehicles": "Fehler beim Abrufen von verfügbaren Fahrzeugen!",
-      "fetchAppointmentTypes": "Fehler beim Laden von Termintypen"
+      "fetchAppointmentTypes": "Fehler beim Laden von Termintypen",
+      "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus"
     },
     "messages": {
       "eventCreated": "Event erfolgreich erstellt",
@@ -507,8 +604,59 @@
       "creditStudentAccount": "Schüler Konto mit Gutschrift aufladen",
       "bookOrRecordDriving": "Fahrtermin buchen oder protokollieren",
       "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
-      "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen"
+      "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen",
+      "manageStudentClasses": "Klassenzuordnungen für diesen Schüler verwalten"
     }
+  },
+
+  "appointments": {
+    "editDrivingAppointment": "Fahrtermin bearbeiten",
+    "bookDrivingAppointment": "Fahrtermin buchen",
+    "bookingInfo": "Nur verfügbare Termine können gebucht werden. Jede weitere gebuchte Minute wird als komplette Einheit berechnet.",
+    "notificationSent": "Benachrichtigung gesendet",
+    "studentNotifiedOfChange": "Der Schüler wurde über die Terminänderung informiert.",
+    "emailSent": "Email gesendet",
+    "studentNotifiedOfAppointment": "Der Schüler wurde über den Termin informiert.",
+    "appointmentConflict": "Terminüberschneidung",
+    "appointmentOverlap": "Der Termin überschneidet sich mit einem anderen Termin: {type} der für den {date} von {startTime} bis {endTime} Uhr angesetzt ist. Wähle einen anderen Termin.",
+    "invalidRequest": "Unzulässige Anfrage",
+    "book": "Buchen",
+    "details": "Termin Details",
+    "edit": "Bearbeiten",
+    "editDescription": "Termin bearbeiten",
+    "markAsCompleted": "Als abgeschlossen markieren",
+    "markAsCompletedDescription": "Termin abschließen (Unterschrift erforderlich)",
+    "cancelWithRefund": "Stornieren mit Erstattung",
+    "cancelWithRefundDescription": "Termin stornieren und Gebühren erstatten",
+    "cancelWithRefundTitle": "Termin stornieren mit Erstattung",
+    "cancelWithRefundConfirmation": "Bist du sicher, dass du diesen Termin stornieren und die Gebühren erstatten möchtest?",
+    "cancelWithRefundButton": "Stornieren mit Erstattung",
+    "cancel": "Termin stornieren",
+    "cancelDescription": "Termin stornieren (ohne Erstattung)",
+    "cancelTitle": "Termin stornieren",
+    "cancelConfirmation": "Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler nicht zurückerstattet. Willst du fortfahren?",
+    "cancelButton": "Stornieren",
+    "delete": "Löschen",
+    "deleteDescription": "Termin unwiderruflich löschen",
+    "deleteTitle": "Termin löschen",
+    "deleteConfirmation": "Bist du sicher, dass du diesen Termin unwiderruflich löschen möchtest?",
+    "deleteButton": "Löschen",
+    "cancelSuccess": "Termin erfolgreich storniert",
+    "cancelError": "Fehler beim Stornieren des Termins. Versuch es noch einmal.",
+    "deleteSuccess": "Erfolgreich gelöscht",
+    "deleteError": "Fehler beim Löschen des Termins. Versuch es noch einmal.",
+    "class": "Klasse:",
+    "appointmentStart": "Termin Start:",
+    "appointmentEnd": "Termin Ende:",
+    "address": "Adresse:",
+    "vehicle": "Fahrzeug:",
+    "student": "Fahrschüler:",
+    "instructor": "Fahrlehrer:",
+    "theoryInstructor": "Ausbilder:",
+    "drivingInstructor": "Fahrlehrer:",
+    "createdAt": "Erstellt am:",
+    "updatedAt": "Aktualisiert am:",
+    "close": "Schließen"
   },
 
   "loadingStates": {
@@ -625,6 +773,41 @@
   },
 
   "notifications": "Benachrichtigungen",
+  "notificationSystem": {
+    "failedToLoad": "Benachrichtigungen konnten nicht geladen werden",
+    "noNotifications": "Keine Benachrichtigungen",
+    "errors": {
+      "failedToMarkAsRead": "Benachrichtigung konnte nicht als gelesen markiert werden",
+      "failedToMarkAllAsRead": "Alle Benachrichtigungen konnten nicht als gelesen markiert werden",
+      "failedToArchive": "Benachrichtigung konnte nicht archiviert werden",
+      "failedToDelete": "Benachrichtigung konnte nicht gelöscht werden",
+      "failedToDeleteAll": "Alle Benachrichtigungen konnten nicht gelöscht werden"
+    },
+    "success": {
+      "allMarkedAsRead": "Alle Benachrichtigungen als gelesen markiert",
+      "allDeleted": "Alle Benachrichtigungen gelöscht"
+    },
+    "priority": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch",
+      "urgent": "Dringend"
+    },
+    "types": {
+      "system": "System",
+      "document": "Dokument",
+      "appointment": "Termin",
+      "payment": "Zahlung",
+      "student": "Fahrschüler",
+      "instructor": "Fahrlehrer",
+      "course": "Kurs",
+      "exam": "Prüfung",
+      "warning": "Warnung",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "info": "Info"
+    }
+  },
   "networkStatus": {
     "title": "Netzwerkstatus",
     "offline": "Offline",
@@ -668,6 +851,98 @@
     "unknownUser": "Unbekannter Benutzer",
     "defaultAction": "Aktion"
   },
+
+  "lessonHistory": {
+    "title": "Unterrichtsverlauf",
+    "subtitle": "Alle Änderungen an diesem Unterricht anzeigen",
+    "loading": "Verlauf wird geladen...",
+    "loadingMore": "Weitere laden...",
+    "seeMore": "Mehr anzeigen",
+    "seeLess": "Weniger anzeigen",
+    "errorLoading": "Fehler beim Laden des Verlaufs",
+    "retry": "Erneut versuchen",
+    "noHistory": "Kein Verlauf für diesen Unterricht gefunden",
+    "noChangesRecorded": "Keine spezifischen Änderungen aufgezeichnet",
+    "entriesCount": "{count} Einträge",
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "deleted": "Gelöscht"
+    },
+    "fields": {
+      "instructor": "Fahrlehrer",
+      "status": "Status",
+      "startTime": "Startzeit",
+      "endTime": "Endzeit",
+      "students": "Schüler",
+      "chapters": "Lektionen",
+      "description": "Beschreibung",
+      "course": "Kurs",
+      "archivedAt": "Archiviert am"
+    },
+    "table": {
+      "field": "Feld",
+      "oldValue": "Vorheriger Wert",
+      "newValue": "Neuer Wert",
+      "value": "Wert"
+    }
+  },
+  "courseHistory": {
+    "title": "Kursverlauf",
+    "subtitle": "Alle Änderungen an diesem Kurs anzeigen",
+    "loading": "Verlauf wird geladen...",
+    "loadingMore": "Weitere laden...",
+    "seeMore": "Mehr anzeigen",
+    "seeLess": "Weniger anzeigen",
+    "errorLoading": "Fehler beim Laden des Kursverlaufs",
+    "retry": "Erneut versuchen",
+    "noHistory": "Kein Verlauf für diesen Kurs gefunden",
+    "noChangesRecorded": "Keine spezifischen Änderungen aufgezeichnet",
+    "entriesCount": "{count} Einträge",
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "deleted": "Gelöscht"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Beschreibung",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "maxParticipants": "Max. Teilnehmer",
+      "instructor": "Fahrlehrer",
+      "branch": "Filiale",
+      "status": "Status",
+      "bookableOnline": "Online buchbar",
+      "overbooking": "Überbuchung",
+      "classes": "Klassen",
+      "students": "Schüler",
+      "archivedAt": "Archiviert am"
+    },
+    "table": {
+      "field": "Feld",
+      "oldValue": "Vorheriger Wert",
+      "newValue": "Neuer Wert",
+      "value": "Wert"
+    }
+  },
+
+  "protection": {
+    "lessonHasSignatures": "Unterricht ist gesperrt - Teilnehmer haben Anwesenheit unterschrieben",
+    "lessonCompleted": "Abgeschlossener Unterricht kann nicht geändert werden",
+    "lessonCancelled": "Abgesagter Unterricht kann nicht geändert werden",
+    "lessonArchived": "Archivierter Unterricht kann nicht geändert werden",
+    "courseHasSignatures": "Kurs hat unterschriebene Anwesenheitsnachweise und kann nicht gelöscht werden",
+    "courseCompleted": "Abgeschlossener Kurs kann nicht gelöscht werden",
+    "courseHasProgress": "Kurs hat Schülerfortschritte und kann nicht gelöscht werden",
+    "courseArchived": "Archivierter Kurs kann nicht geändert werden",
+    "actionDisabled": "Diese Aktion ist nicht verfügbar",
+    "locked": "Gesperrt",
+    "studentHasSignature": "Teilnehmer hat Anwesenheit unterschrieben und kann nicht entfernt werden",
+    "someStudentsLocked": "Einige Teilnehmer können nicht entfernt werden, da sie die Anwesenheit unterschrieben haben",
+    "fieldsLockedNotice": "Einige Felder sind gesperrt, da Teilnehmer die Anwesenheit für diesen Unterricht unterschrieben haben"
+  },
+
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
@@ -703,7 +978,10 @@
       "back": "Zurück",
       "next": "Weiter",
       "book": "Buchen",
-      "continue": "Fortsetzen"
+      "continue": "Fortsetzen",
+      "ok": "OK",
+      "remove": "Entfernen",
+      "verify": "Verifizieren"
     },
     "titles": {
       "delete": "Element löschen",
@@ -715,7 +993,27 @@
       "success": "Erfolg",
       "info": "Information",
       "deleteTitle": "Bist du dir absolut sicher?",
-      "deletePayment": "Zahlungseintrag löschen"
+      "deletePayment": "Zahlungseintrag löschen",
+      "deleteLicense": "Führerschein löschen",
+      "assignStudents": "Schüler zuweisen",
+      "assignVehicles": "Fahrzeuge zuweisen",
+      "unassignStudent": "Schüler entfernen",
+      "unassignVehicle": "Fahrzeug entfernen",
+      "deleteVehicle": "Fahrzeug löschen",
+      "archiveVehicle": "Fahrzeug archivieren",
+      "restoreVehicle": "Fahrzeug wiederherstellen",
+      "deleteLesson": "Bist du dir absolut sicher?",
+      "archiveLesson": "Bist du dir absolut sicher?",
+      "restoreLesson": "Bist du dir absolut sicher?",
+      "cancelLesson": "Bist du dir sicher?",
+      "cannotDelete": "Unterricht kann nicht gelöscht werden",
+      "cannotCancel": "Unterricht kann nicht abgesagt werden",
+      "cannotComplete": "Unterricht kann nicht abgeschlossen werden",
+      "cannotRemoveStudent": "Schüler kann nicht entfernt werden",
+      "cannotDeleteInstructor": "Fahrlehrer kann nicht gelöscht werden",
+      "actionBlocked": "Aktion nicht erlaubt",
+      "operationFailed": "Vorgang fehlgeschlagen",
+      "removeClass": "Klassenzuordnung entfernen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -730,7 +1028,19 @@
       "proceedWithCaution": "Bitte mit Vorsicht vorgehen.",
       "actionCannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
       "deleteTitle": "Bist du dir absolut sicher?",
-      "deletePaymentDescription": "Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?"
+      "deletePaymentDescription": "Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
+      "deleteLicense": "Möchtest du den vorhandenen Führerschein für {studentName} ({className}) wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteVehicleDescription": "{name} wird gelöscht. Bist du dir absolut sicher, dass du dieses Fahrzeug löschen möchtest?",
+      "archiveVehicleDescription": "{name} wird archiviert. Bist du dir absolut sicher, dass du dieses Fahrzeug archivieren möchtest?",
+      "restoreVehicleDescription": "{name} wird wiederhergestellt. Bist du dir sicher?",
+      "deleteLessonDescription": "Dieser Eintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden. Möchtest du den Vorgang fortsetzen?",
+      "archiveLessonDescription": "Dieser Eintrag wird archiviert und die damit verbundenen Schüler werden benachrichtigt, wenn der Unterricht noch nicht stattgefunden hat. Möchtest du den Vorgang fortsetzen?",
+      "restoreLessonDescription": "Dieser Eintrag wird wiederhergestellt. Möchtest du den Vorgang fortsetzen?",
+      "cancelLessonDescription": "Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?",
+      "deleteCourseWithCounts": "Dieser Kurs hat {lessonCount} Unterrichtseinheiten und {studentCount} eingeschriebene Schüler. Bist du sicher, dass du ihn löschen möchtest?",
+      "archiveCourseWithCounts": "Dies archiviert den Kurs zusammen mit {lessonCount} Unterrichtseinheiten ({signedCount} haben unterschriebene Anwesenheitsnachweise). {studentCount} Schüler sind eingeschrieben. Archivierte Kurse können angesehen, aber nicht bearbeitet werden. Fortfahren?",
+      "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?",
+      "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert."
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -743,8 +1053,86 @@
       "loadingInstructors": "Fehler beim Laden der Fahrlehrer",
       "loadingPriceLists": "Fehler beim Laden der Preislisten",
       "loadingCourses": "Fehler beim Laden der Kurse",
-      "loadingPaymentMethods": "Fehler beim Laden der Zahlungsarten"
+      "loadingPaymentMethods": "Fehler beim Laden der Zahlungsarten",
+      "cannotDeleteSignedAttendances": "Dieser Unterricht kann nicht gelöscht werden, da bereits ein oder mehrere Schüler ihre Anwesenheit unterschrieben haben. Bitte entferne oder lösche die Unterschriften, bevor du versuchst zu löschen.",
+      "cannotCancelSignedAttendances": "Dieser Unterricht kann nicht abgesagt werden, da bereits ein oder mehrere Schüler ihre Anwesenheit unterschrieben haben. Bitte entferne oder lösche die Unterschriften, bevor du versuchst abzusagen.",
+      "cannotRemoveSignedStudents": "Schüler, die ihre Anwesenheit bereits unterschrieben haben, können nicht entfernt werden. Bitte lösche zuerst die Unterschrift, bevor du den Schüler aus diesem Unterricht entfernst."
     }
+  },
+
+  "tooltips": {
+    "editVehicle": "Fahrzeug bearbeiten",
+    "deleteVehicle": "Fahrzeug löschen",
+    "archiveVehicle": "Fahrzeug archivieren",
+    "restoreVehicle": "Fahrzeug wiederherstellen"
+  },
+
+  "vehicleActions": {
+    "createVehicle": "Fahrzeug anlegen",
+    "editVehicle": "Fahrzeug bearbeiten"
+  },
+
+  "vehicleStatus": {
+    "aktiv": "Aktiv",
+    "inaktiv": "Inaktiv",
+    "inWartung": "In Wartung",
+    "beschadigt": "Beschädigt",
+    "reserviert": "Reserviert",
+    "setAsActive": "Fahrzeug als aktiv setzen",
+    "setAsInactive": "Fahrzeug als inaktiv setzen",
+    "setAsInMaintenance": "Fahrzeug in Wartung setzen",
+    "setAsDamaged": "Fahrzeug als beschädigt markieren",
+    "setAsReserved": "Fahrzeug als reserviert markieren"
+  },
+
+  "vehicleStatuses": {
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "inMaintenance": "In Wartung",
+    "outOfService": "Außer Betrieb",
+    "reserved": "Reserviert",
+    "waitingForApproval": "Warte auf Genehmigung",
+    "pendingMaintenance": "Ausstehende Wartung",
+    "damaged": "Beschädigt",
+    "archived": "Archiviert"
+  },
+
+  "vehicleTransmissions": {
+    "manual": "Schaltung",
+    "automatic": "Automatik"
+  },
+
+  "vehicleOptions": {
+    "fuelTypes": {
+      "petrol": "Benzin",
+      "diesel": "Diesel",
+      "electric": "Elektro",
+      "hybrid": "Hybrid",
+      "plugInHybrid": "Plug-in-Hybrid",
+      "cng": "Erdgas (CNG)",
+      "lpg": "Autogas (LPG)",
+      "hydrogen": "Wasserstoff"
+    },
+    "colors": {
+      "black": "Schwarz",
+      "white": "Weiß",
+      "silver": "Silber",
+      "gray": "Grau",
+      "red": "Rot",
+      "blue": "Blau",
+      "green": "Grün",
+      "yellow": "Gelb",
+      "orange": "Orange",
+      "brown": "Braun",
+      "beige": "Beige",
+      "gold": "Gold",
+      "purple": "Violett"
+    }
+  },
+
+  "vehicleDetails": {
+    "basicInformation": "Grundlegende Informationen",
+    "technicalDetails": "Technische Details"
   },
 
   "toast": {
@@ -755,11 +1143,13 @@
       "saved": "Erfolgreich gespeichert",
       "updated": "Erfolgreich aktualisiert",
       "created": "Erfolgreich erstellt",
-      "createdSuccessfully": "Erfolgreich angelegt",
-      "updatedSuccessfully": "{{item}} erfolgreich aktualisiert",
+      "createdSuccessfully": "{item} erfolgreich angelegt",
+      "updatedSuccessfully": "{item} erfolgreich aktualisiert",
       "booked": "Erfolgreich gebucht",
       "bookingSuccessful": "Erfolgreich gebucht",
       "creditUpdated": "Gutschrift wurde erfolgreich aktualisiert",
+      "vehicleCreated": "Fahrzeug erfolgreich angelegt",
+      "vehicleUpdated": "Fahrzeug erfolgreich aktualisiert",
       "copiedToClipboard": "ID kopiert",
       "appointmentCancelled": "Termin erfolgreich storniert",
       "appointmentCompleted": "Termin als abgeschlossen markiert!",
@@ -767,10 +1157,22 @@
       "creditProcessed": "Gutschrift wurde erfolgreich bearbeitet",
       "accountCredited": "Konto wurde erfolgreich gutgeschrieben",
       "fileDeleted": "Datei erfolgreich gelöscht",
+      "filesDeleted": "Dateien erfolgreich gelöscht",
       "fileDownloading": "Datei wird heruntergeladen",
+      "filesDownloading": "Dateien werden heruntergeladen",
       "linkCopied": "Link wurde in die Zwischenablage kopiert",
+      "lessonCompleted": "Unterricht als abgeschlossen markiert",
+      "lessonMarkedScheduled": "Unterricht auf geplant zurückgesetzt",
       "addedToFeatured": "Bild wurde zu den angezeigten Bildern hinzugefügt",
-      "removedFromFeatured": "Datei wurde aus Featured Images entfernt"
+      "removedFromFeatured": "Datei wurde aus Featured Images entfernt",
+      "studentsAssigned": "{count} Schüler wurde(n) erfolgreich zugewiesen",
+      "studentUnassigned": "Schüler erfolgreich entfernt",
+      "vehiclesAssigned": "{count} Fahrzeug(e) wurde(n) erfolgreich zugewiesen",
+      "vehicleUnassigned": "Fahrzeug erfolgreich entfernt",
+      "vehicleDeleted": "Fahrzeug gelöscht",
+      "vehicleArchived": "Fahrzeug erfolgreich archiviert",
+      "vehicleRestored": "Fahrzeug erfolgreich wiederhergestellt",
+      "vehicleStatusUpdated": "Fahrzeugstatus erfolgreich aktualisiert"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
@@ -795,9 +1197,19 @@
       "appointmentBooking": "Fehler bei der Terminbuchung. Bitte erneut versuchen.",
       "bookingProblem": "Problem bei der Terminbuchung. Erneut versuchen.",
       "deleteAppointment": "Fehler beim Löschen des Termins. Versuchen Sie es noch einmal.",
+      "deletingVehicle": "Fehler beim Löschen des Fahrzeugs",
+      "archivingVehicle": "Fehler beim Archivieren des Fahrzeugs",
+      "restoringVehicle": "Fehler beim Wiederherstellen des Fahrzeugs",
+      "updatingVehicleStatus": "Fehler beim Aktualisieren des Fahrzeugstatus",
       "completingAppointment": "Fehler beim Abschließen des Termins.",
       "generalError": "Fehler aufgetreten",
+      "loadInstructor": "Fehler beim Laden des Fahrlehrers",
       "loadInstructors": "Fehler beim Laden der Fahrlehrer",
+      "loadVehicle": "Fehler beim Laden des Fahrzeugs",
+      "assigningVehicles": "Fehler beim Zuweisen von Fahrzeugen",
+      "creatingVehicle": "Fehler beim Erstellen des Fahrzeugs",
+      "fetchingResources": "Fehler beim Abrufen von Ressourcen",
+      "unassigningVehicle": "Fehler beim Entfernen des Fahrzeugs",
       "loadCourse": "Fehler beim Laden des Kurses",
       "loadVehicles": "Fehler beim Abrufen von Fahrzeugen",
       "loadAppointmentTypes": "Fehler beim Laden von Termintypen",
@@ -810,9 +1222,13 @@
       "fetchAppointmentTypes": "Fehler beim Laden von Termintypen",
       "loadAppointmentTypesError": "Fehler beim Laden von Termintypen",
       "deleteFile": "Fehler beim Löschen der Datei! Versuchen Sie es noch einmal",
+      "deleteFiles": "Fehler beim Löschen der Dateien!",
       "downloadFile": "Fehler beim Herunterladen der Datei!",
+      "downloadFiles": "Fehler beim Herunterladen der Dateien!",
       "addToFeatured": "Fehler beim Hinzufügen als angezeigten Bildern!",
       "removeFromFeatured": "Fehler beim Entfernen aus Featured Images!",
+      "assigningStudents": "Fehler beim Zuweisen der Schüler",
+      "unassigningStudent": "Fehler beim Entfernen des Schülers",
       "saveChanges": "Fehler beim Speichern von Änderungen",
       "createVehicle": "Fehler beim Erstellen des Fahrzeugs!",
       "loadResources": "Fehler beim Abrufen von Ressourcen",
@@ -871,6 +1287,88 @@
   "table": {
     "selected": "ausgewählt",
     "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Bitte mit Vorsicht vorgehen.",
+    "class": "Klasse",
+    "trainingType": "Ausbildungsart",
+    "download": "Herunterladen",
+    "file": "Datei",
+    "files": "Dateien",
+    "filters": {
+      "selectClass": "Klasse auswählen",
+      "selectTrainingType": "Ausbildungsart auswählen",
+      "selectStatus": "Status auswählen",
+      "selectPriceList": "Preisliste auswählen",
+      "priceList": "Preisliste",
+      "reset": "Zurücksetzen"
+    },
+    "columns": {
+      "id": "ID",
+      "instructor": "Fahrlehrer",
+      "createdDate": "Erstellungsdatum",
+      "birthDate": "Geburtsdatum",
+      "trainingClasses": "Ausb. Klassen",
+      "vehicles": "Fahrzeuge",
+      "phone": "Telefon",
+      "gender": "Geschlecht",
+      "status": "Status",
+      "selectAll": "Alle auswählen",
+      "actions": "Aktionen",
+      "notAssignedYet": "Noch nicht zugeordnet",
+      "view": "Ansehen",
+      "viewInstructor": "Details zu diesem Fahrlehrer anzeigen",
+      "edit": "Bearbeiten",
+      "editInstructor": "Schülerinformationen aktualisieren",
+      "availability": "Verfügbarkeit",
+      "viewEditAvailability": "Verfügbarkeit anzeigen und bearbeiten",
+      "dangerZone": "Gefahrenzone",
+      "archive": "Archivieren",
+      "archiveInstructor": "Diesen Fahrlehrer archivieren",
+      "archiveVehicle": "Dieses Fahrzeug archivieren",
+      "restore": "Wiederherstellen",
+      "restoreInstructor": "Diesen Fahrlehrer wiederherstellen",
+      "restoreVehicle": "Dieses Fahrzeug wiederherstellen",
+      "delete": "Löschen",
+      "deleteInstructor": "Diesen Fahrlehrer dauerhaft löschen",
+      "deleteVehicle": "Dieses Fahrzeug dauerhaft löschen",
+      "statusActions": "Status ändern",
+      "viewDetails": "Details anzeigen",
+      "viewDetailsDescription": "Detaillierte Kursinformationen anzeigen",
+      "designation": "Bezeichnung",
+      "branch": "Filiale",
+      "startDate": "Beginn",
+      "endDate": "Ende",
+      "maxParticipants": "Max. Teiln.",
+      "participantCount": "Anzahl TN",
+      "lesson": "Lektion",
+      "chapters": "Lektionen",
+      "start": "Beginn",
+      "end": "Ende",
+      "participants": "Teilnehmer",
+      "courseDetails": "Kursdetails",
+      "addLesson": "Unterricht hinzufügen",
+      "addLessonDescription": "Neue Unterrichtsstunde für diesen Kurs erstellen",
+      "editCourse": "Kurs bearbeiten",
+      "editCourseDescription": "Kursdetails bearbeiten",
+      "archiveCourse": "Diesen Kurs archivieren",
+      "restoreCourse": "Diesen Kurs wiederherstellen",
+      "deleteCourse": "Diesen Kurs dauerhaft löschen",
+      "cancelLesson": "Unterricht Absagen",
+      "cancelLessonDescription": "Unterricht findet nicht mehr statt",
+      "markAsCompleted": "Als abgeschlossen markieren",
+      "markAsCompletedDescription": "Diese Unterrichtsstunde als erfolgreich abgeschlossen markieren",
+      "markAsIncomplete": "Als geplant markieren",
+      "markAsIncompleteDescription": "Diese Unterrichtsstunde auf geplanten Status zurücksetzen",
+      "completed": "Abgeschlossen",
+      "cannotToggleCompletion": "Diese Unterrichtsstunde kann nicht umgeschaltet werden",
+      "archiveLesson": "Diesen Eintrag archivieren",
+      "restoreLesson": "Diesen Eintrag wiederherstellen",
+      "deleteLesson": "Diesen Eintrag dauerhaft löschen",
+      "viewHistory": "Verlauf anzeigen",
+      "viewHistoryDesc": "Änderungsprotokoll und Verlauf anzeigen",
+      "new": "Neu",
+      "classes": "Klassen",
+      "students": "Fahrschüler",
+      "lessons": "Unterrichten"
+    },
     "actions": {
       "edit": "Bearbeiten",
       "delete": "Löschen",
@@ -886,7 +1384,8 @@
       "archived": "Archiviert",
       "pending": "Ausstehend",
       "approved": "Genehmigt",
-      "rejected": "Abgelehnt"
+      "rejected": "Abgelehnt",
+      "workshop": "Werkstatt"
     },
     "appointments": {
       "start": "Beginn",
@@ -969,6 +1468,7 @@
       "active": "Aktiv",
       "inactive": "Inaktiv",
       "draft": "Entwurf",
+      "archived": "Archiviert",
       "new": "Neu",
       "yes": "Ja",
       "no": "Nein",
@@ -1004,7 +1504,7 @@
       "deactivated": "Vorlage erfolgreich deaktiviert",
       "deleted": "Vorlage erfolgreich gelöscht",
       "disabled": "Vorlage erfolgreich deaktiviert",
-      "archived": "Vorlage erfolgreich archiviert",
+      "archivedSuccessfully": "Vorlage erfolgreich archiviert",
       "reactivate": "Reaktivieren",
       "reactivateTemplate": "Vorlage reaktivieren",
       "reactivateTemplateDesc": "Diese Vorlage wieder zur Verwendung verfügbar machen",
@@ -1153,6 +1653,16 @@
       "rechnung": "Rechnung",
       "bescheinigung": "Bescheinigung",
       "sonstiges": "Sonstiges",
+      "training_contract": "Ausbildungsvertrag",
+      "terms_and_conditions": "AGB",
+      "training_certificate": "Ausbildungsnachweis",
+      "exam_application": "Prüfungsantrag",
+      "data_protection": "Datenschutz",
+      "consent_form": "Einverständniserklärung",
+      "cost_estimate": "Kostenvoranschlag",
+      "invoice": "Rechnung",
+      "certificate": "Bescheinigung",
+      "other": "Sonstiges",
       "CONTRACT": "Vertrag",
       "INVOICE": "Rechnung",
       "CERTIFICATE": "Zertifikat",
@@ -1364,5 +1874,526 @@
       "heading6": "Überschrift 6",
       "quote": "Zitat"
     }
+  },
+  "account": {
+    "settings": {
+      "title": "Kontoeinstellungen",
+      "navigation": {
+        "profile": "Profil",
+        "myDetails": "Meine Details",
+        "password": "Passwort",
+        "notifications": "Benachrichtigungen",
+        "users": "Benutzer",
+        "backTo": "Zurück zu"
+      },
+      "profileSettings": {
+        "title": "Profil-Einstellungen",
+        "loading": "Daten werden geladen...",
+        "updateSuccess": "Profil erfolgreich aktualisiert!",
+        "emailVerified": "E-Mail verifiziert",
+        "verifyEmail": "E-Mail verifizieren",
+        "description": "Aktualisieren Sie Ihr Foto und Ihre persönlichen Daten.",
+        "errors": {
+          "loadUser": "Fehler beim Laden von Benutzerdaten",
+          "saveData": "Fehler beim Speichern von Daten"
+        },
+        "sections": {
+          "loginEmail": {
+            "title": "Login-E-Mail-Adresse",
+            "placeholder": "E-Mail"
+          },
+          "photo": {
+            "title": "Dein Foto",
+            "description": "Dies wird in deinem Profil angezeigt."
+          },
+          "bio": {
+            "title": "Deine Bio"
+          },
+          "jobTitle": {
+            "title": "Berufsbezeichnung"
+          },
+          "roles": {
+            "title": "Berufsbezeichnung",
+            "placeholder": "Rolle auswählen"
+          },
+          "alternativeEmail": {
+            "title": "Alternative Kontakt-E-Mail",
+            "description": "Gib eine alternative E-Mail-Adresse an, wenn du über eine andere E-Mail-Adresse kontaktiert werden möchtest.",
+            "placeholder": "max.muller@beispiel.de"
+          },
+          "alternativePhone": {
+            "title": "Alternative Kontakt Telefonnummer",
+            "description": "Gib eine alternative Telefonnummer an, wenn du über eine andere Telefonnummer kontaktiert werden möchtest."
+          }
+        },
+        "buttons": {
+          "cancel": "Abbrechen",
+          "save": "Speichern"
+        }
+      },
+      "personalInfo": {
+        "title": "Persönliche Informationen",
+        "description": "Aktualisiere dein Foto und deine persönlichen Daten hier",
+        "loading": "Daten werden geladen...",
+        "saveSuccess": "Erfolgreich gespeichert!",
+        "errors": {
+          "loadUser": "Fehler beim Laden von Benutzerdaten",
+          "saveData": "Fehler beim Speichern von Daten"
+        },
+        "sections": {
+          "salutation": {
+            "title": "Anrede",
+            "placeholder": "Anrede auswählen"
+          },
+          "name": {
+            "title": "Name",
+            "firstName": "Vorname",
+            "lastName": "Nachname"
+          },
+          "email": {
+            "title": "E-Mail Adresse",
+            "placeholder": "maxwell.schmidt@beispiel.de"
+          },
+          "birthday": {
+            "title": "Geburtsdatum",
+            "placeholder": "Datum auswählen"
+          },
+          "address": {
+            "title": "Anschrift",
+            "description": "Hier kannst du deine Adresse aktualisieren",
+            "searchPlaceholder": "Suchen...",
+            "postcodePlaceholder": "Postleitzahl eingeben",
+            "cityPlaceholder": "Stadt eingeben",
+            "countryPlaceholder": "Land eingeben"
+          },
+          "role": {
+            "title": "Rolle",
+            "placeholder": "Rolle auswählen"
+          },
+          "phone": {
+            "title": "Telefonnummer"
+          },
+          "bio": {
+            "title": "Bio"
+          }
+        },
+        "buttons": {
+          "cancel": "Abbrechen",
+          "save": "Speichern"
+        }
+      },
+      "passwordSettings": {
+        "title": "Passwort",
+        "changeSuccess": "Passwort erfolgreich geändert",
+        "changeSuccessDescription": "Deine Sitzung wird aus Sicherheitsgründen beendet. Bitte meld dich mit deinem neuen Passwort wieder an.",
+        "errors": {
+          "loadUser": "Fehler beim Laden von Benutzerdaten",
+          "tooManyAttempts": "Zu viele Passwort-Änderungsversuche. Bitte versuch es später erneut.",
+          "wrongPassword": "Aktuelles Passwort ist falsch. Bitte überprüf deine Eingabe.",
+          "validationError": "Validierungsfehler aufgetreten.",
+          "changePassword": "Fehler beim Ändern des Passworts. Bitte versuch es erneut."
+        },
+        "sections": {
+          "currentPassword": {
+            "title": "Aktuelles Passwort",
+            "placeholder": "Geben Sie Ihr aktuelles Passwort ein"
+          },
+          "newPassword": {
+            "title": "Neues Passwort",
+            "description": "Ihr neues Passwort muss folgende Anforderungen erfüllen:",
+            "placeholder": "Geben Sie Ihr neues Passwort ein",
+            "requirements": {
+              "title": "Passwort-Anforderungen:",
+              "length": "8-128 Zeichen lang",
+              "uppercase": "Mindestens ein Großbuchstabe (A-Z)",
+              "lowercase": "Mindestens ein Kleinbuchstabe (a-z)",
+              "number": "Mindestens eine Zahl (0-9)",
+              "special": "Mindestens ein Sonderzeichen (@$!%*?&)"
+            }
+          },
+          "confirmPassword": {
+            "title": "Neues Passwort bestätigen",
+            "placeholder": "Neues Passwort bestätigen"
+          }
+        },
+        "buttons": {
+          "cancel": "Abbrechen",
+          "changePassword": "Passwort ändern",
+          "changing": "Wird geändert..."
+        },
+        "loggedDevices": {
+          "title": "Wo du eingeloggt bist",
+          "notificationText": "Wir benachrichtigen dich über {email}, wenn es ungewöhnliche Aktivität auf deinem Konto gibt.",
+          "activeNow": "Jetzt aktiv"
+        }
+      },
+      "usersTable": {
+        "loading": "Fehler beim Laden von Daten",
+        "deleteSuccess": "Benutzer gelöscht",
+        "deleteError": "Fehler beim Löschen eines Benutzers aufgetreten",
+        "deleteConfirmation": {
+          "title": "Bist du dir absolut sicher?",
+          "description": "Dieser Benutzer wird gelöscht und diese Aktion kann nicht rückgängig gemacht werden. Möchtest du immer noch fortfahren?",
+          "confirmButton": "Löschen",
+          "cancelButton": "Abbrechen"
+        },
+        "columns": {
+          "selectAll": "Alle auswählen",
+          "name": "Name",
+          "phone": "Telefon",
+          "activeDate": "Datum aktiv",
+          "createdAt": "Erstellt am",
+          "status": "Status",
+          "editTooltip": "Benutzer bearbeiten",
+          "deleteTooltip": "Löschen"
+        },
+        "filters": {
+          "title": "Alle Benutzer",
+          "statusPlaceholder": "Nach Status filtern",
+          "rolePlaceholder": "Nach Rolle filtern",
+          "resetButton": "Löschen",
+          "searchPlaceholder": "Benutzer suchen...",
+          "createButton": "Benutzer anlegen"
+        }
+      }
+    }
+  },
+  "signature": {
+    "modal_title": "Dokument unterschreiben",
+    "modal_description": "Bitte unterschreiben Sie unten, um dieses Dokument zu bestätigen.",
+    "canvas_title": "Ihre Unterschrift",
+    "submit": "Unterschrift absenden",
+    "save": "Unterschrift speichern",
+    "clear": "Löschen",
+    "sign_document": "Dokument unterschreiben",
+    "error_required": "Unterschrift ist erforderlich",
+    "error_message": "Dokument konnte nicht unterschrieben werden",
+    "success_message": "Dokument erfolgreich unterschrieben!",
+    "signatureRequired": "Unterschrift erforderlich",
+    "needsSignature": "benötigen Unterschrift",
+    "insertPlaceholder": "Unterschriftsplatzhalter einfügen",
+    "labels": {
+      "student": "Unterschrift Fahrschüler/in",
+      "instructor": "Unterschrift Fahrlehrer/in",
+      "guardian": "Unterschrift Erziehungsberechtigte/r",
+      "drivingSchool": "Unterschrift Fahrschule"
+    },
+    "hints": {
+      "student": "Unterschrift des Fahrschülers erforderlich",
+      "instructor": "Unterschrift des Fahrlehrers erforderlich",
+      "guardian": "Unterschrift des Erziehungsberechtigten erforderlich",
+      "drivingSchool": "Unterschrift der Fahrschule erforderlich"
+    }
+  },
+
+  "documentConfig": {
+    "signature": {
+      "title": "Schulunterschrift",
+      "description": "Fügen Sie die Schul-/Firmenunterschrift hinzu, die in Dokumenten verwendet wird, wo erforderlich",
+      "currentSignature": "Aktuelle Unterschrift:",
+      "save": "Unterschrift speichern",
+      "cancel": "Abbrechen",
+      "clear": "Löschen",
+      "addSignature": "Unterschrift hinzufügen",
+      "addDescription": "Unterschreiben Sie unten, um die Schulunterschrift hinzuzufügen",
+      "changeSignature": "Unterschrift ändern",
+      "changeDescription": "Unterschreiben Sie unten, um die aktuelle Unterschrift zu ersetzen",
+      "newSignatureNotSaved": "Neue Unterschrift (noch nicht gespeichert)",
+      "removeSignature": "Unterschrift entfernen"
+    }
+  },
+
+  "button": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "download": "Herunterladen",
+    "deleteFile": "Datei löschen",
+    "deleteFiles": "Dateien löschen",
+    "reset": "Zurücksetzen"
+  },
+
+  "fileManager": {
+    "allFiles": "Alle Dateien",
+    "searchPlaceholder": "Datei suchen...",
+    "fileTypes": "Datei-Typen",
+    "createdOn": "Erstellt am",
+    "title": "Datei-Manager",
+    "list": "Liste"
+  },
+
+  "fileUpload": {
+    "uploadFiles": "Dateien hochladen",
+    "upload": "Hochladen",
+    "reset": "Zurücksetzen",
+    "files": "{count} Dateien",
+    "dropFile": "Bitte lege deine Datei ab",
+    "uploadError": "Fehler beim Hochladen von Dateien in die Cloud.",
+    "uploadSuccess": "Datei erfolgreich hinzugefügt",
+    "dropOrSelect": "Datei ablegen oder auswählen",
+    "dropFilesHere": "Dateien hier ablegen oder Klick",
+    "browse": "durchsuchen",
+    "searchOnDevice": "auf deinem Gerät suchen"
+  },
+
+  "datePicker": {
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "lastWeek": "Letzte Woche",
+    "thisYear": "Dieses Jahr ({year})",
+    "lastYear": "Letztes Jahr ({year})",
+    "custom": "Benutzerdefiniertes",
+    "startDate": "Datum des Beginns",
+    "endDate": "Enddatum",
+    "selectDate": "Datum wählen",
+    "apply": "Übernehmen"
+  },
+
+  "fileTypes": {
+    "image": "Bild",
+    "pdf": "PDF",
+    "doc": "Dokument",
+    "excel": "Excel",
+    "ppt": "PowerPoint",
+    "archive": "Archiv",
+    "audio": "Audio",
+    "video": "Video",
+    "text": "Text",
+    "code": "Code"
+  },
+
+  "alert": {
+    "deleteFile": {
+      "title": "Datei löschen",
+      "description": "Diese Datei kann nicht wiederhergestellt werden. Sind Sie sicher, dass Sie sie löschen möchten?"
+    },
+    "deleteFiles": {
+      "title": "Dateien löschen",
+      "description": "Diese {count} Datei(en) können nicht wiederhergestellt werden. Sind Sie sicher, dass Sie sie löschen möchten?"
+    }
+  },
+
+  "filters": {
+    "lessonDate": "Unterrichtsdatum",
+    "courseDate": "Kursdatum",
+    "statusFilter": "Status",
+    "selectStatus": "Status auswählen",
+    "studentFilter": "Fahrschüler",
+    "selectStudent": "Fahrschüler auswählen",
+    "branch": "Filiale",
+    "selectBranch": "Filiale auswählen",
+    "reset": "Zurücksetzen"
+  },
+
+  "lessons": {
+    "createLesson": "Unterricht anlegen",
+    "editLesson": "Theorieunterricht bearbeiten",
+    "createTheoryLesson": "Theorieunterricht erfassen",
+    "editTheoryLesson": "Theorieunterricht bearbeiten",
+    "importFromCourse": "Aus Kurs importieren",
+    "importLessons": "Unterrichte importieren",
+    "selectCourseToImport": "Wählen Sie einen Kurs aus, aus dem Unterrichte importiert werden sollen",
+    "searchCourses": "Kurse suchen...",
+    "importingLessons": "Importiere Unterrichte...",
+    "importSuccess": "{count} Unterricht(e) erfolgreich importiert",
+    "importError": "Fehler beim Importieren der Unterrichte",
+    "noLessonsToImport": "Der ausgewählte Kurs hat keine Unterrichte zum Importieren",
+    "importConfirmTitle": "Unterrichte aus Kurs importieren",
+    "importConfirmDescription": "Dies wird {count} Unterricht(e) aus {courseName} importieren. Die Unterrichte werden an den Datumsbereich des aktuellen Kurses angepasst. Fortfahren?",
+    "lessonsFound": "{count} Unterricht(e) gefunden",
+    "noCompatibleCourses": "Keine Kurse mit übereinstimmenden Klassen gefunden",
+    "requiredClasses": "Erforderliche Klassen",
+    "classes": "Klassen",
+    "updatedAt": "Aktualisiert am",
+    "at": "um",
+    "cancelledNotice": "Hinweis: Dieser Unterricht wurde abgesagt.",
+    "rescheduledNotice": "Hinweis: Dieser Unterrichtsplan wurde geändert. Der ursprüngliche Termin war der",
+    "until": "bis zum",
+    "date": "Datum",
+    "selectDate": "Datum auswählen",
+    "from": "Von",
+    "to": "Bis",
+    "selectTime": "Uhrzeit auswählen",
+    "instructor": "Fahrlehrer",
+    "selectInstructor": "Fahrlehrer auswählen",
+    "participants": "Teilnehmer",
+    "selectParticipants": "Teilnehmer auswählen",
+    "participantsOptional": "Teilnehmer (optional)",
+    "participantsNotice": "Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt.",
+    "noSuitableStudent": "Kein geeigneter Schüler gefunden.",
+    "chapter": "Lektion",
+    "selectChapter": "Lektion auswählen",
+    "additionalInfo": "Zusätzliche Info. (Optional)",
+    "lessonUpdatedSuccess": "Die Unterrichtsstunde wurde erfolgreich aktualisiert.",
+    "lessonCreatedSuccess": "Unterricht erfolgreich angelegt.",
+    "lessonUpdateError": "Fehler beim Aktualisieren der Unterrichtsstunde. Versuch es noch einmal.",
+    "lessonCreateError": "Fehler beim Erstellen der Unterrichtsstunde. Versuch es noch einmal.",
+    "databaseConflict": "Datenbankkonflikt.",
+    "useTemplate": "Vorlage verwenden (Optional)",
+    "selectTemplate": "Unterrichtsvorlage auswählen",
+    "templateApplied": "Vorlage erfolgreich angewendet",
+    "templateWarningTitle": "Vorlage mit Einschränkungen angewendet",
+    "templateMinorWarning": "Vorlage teilweise angewendet",
+    "templateMajorWarning": "Die meisten Lektionen bereits behandelt",
+    "allChaptersUnavailable": "Keine der Lektionen aus dieser Vorlage ist in diesem Kurs verfügbar.",
+    "templatePartiallyApplied": "Dauer, Fahrlehrer und Beschreibung wurden übernommen. Sie können verfügbare Lektionen manuell auswählen.",
+    "chaptersAlreadyCovered": "bereits in anderen Unterrichtsstunden behandelt",
+    "lessonHistory": "Unterrichtsverlauf",
+    "attendance": {
+      "title": "Anwesenheit",
+      "takeAttendance": "Anwesenheit erfassen",
+      "markAllPresent": "Alle als anwesend markieren",
+      "markAllAbsent": "Alle als abwesend markieren",
+      "markPresent": "Als anwesend markieren",
+      "markAbsent": "Als abwesend markieren",
+      "selected": "{count} ausgewählt",
+      "confirmMarkPresent": "{count} Schüler als anwesend markieren?",
+      "confirmMarkAbsent": "{count} Schüler als abwesend markieren?",
+      "selectedStudentsMarked": "{count} Schüler als {status} markiert",
+      "noStudents": "Keine Schüler dieser Unterrichtsstunde zugewiesen",
+      "status": {
+        "present": "Anwesend",
+        "absent": "Abwesend",
+        "excused": "Entschuldigt",
+        "pending": "Ausstehend"
+      },
+      "statusDescription": {
+        "present": "Schüler hat am Unterricht teilgenommen",
+        "absent": "Schüler hat nicht teilgenommen",
+        "excused": "Schüler mit gültigem Grund abwesend",
+        "pending": "Anwesenheit noch nicht erfasst"
+      },
+      "signature": "Unterschrift",
+      "signedAt": "Unterzeichnet am",
+      "noSignature": "Keine Unterschrift",
+      "statusLockedSigned": "Status gesperrt - Schüler hat Anwesenheit unterschrieben",
+      "statusLockedLesson": "Status gesperrt - Unterricht ist abgeschlossen oder abgesagt",
+      "cannotSignBeforeStart": "Anwesenheit kann nicht vor Unterrichtsbeginn unterschrieben werden",
+      "attendanceRecorded": "Anwesenheit erfolgreich erfasst",
+      "attendanceError": "Fehler beim Erfassen der Anwesenheit",
+      "allStudentsMarked": "Alle Schüler als {status} markiert",
+      "studentMarked": "{name} als {status} markiert"
+    }
+  },
+
+  "courses": {
+    "dateInformation": "Datumsinformationen",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum",
+    "duration": "Dauer",
+    "instructor": "Fahrlehrer",
+    "branch": "Filiale",
+    "students": "Fahrschüler",
+    "lessons": "Unterrichte",
+    "completed": "Abgeschlossen",
+    "classes": "Klassen",
+    "settings": "Einstellungen",
+    "bookableOnline": "Online buchbar",
+    "overbooking": "Überbuchung",
+    "maxParticipants": "Max",
+    "viewHistory": "Verlauf anzeigen",
+    "createCourse": "Kurs erstellen",
+    "editCourse": "Kurs bearbeiten",
+    "createSuccess": "Kurs erfolgreich erstellt",
+    "updateSuccess": "Kurs erfolgreich aktualisiert",
+    "saveError": "Fehler beim Speichern des Kurses",
+    "conflictTitle": "Konfliktfehler",
+    "close": "Schließen",
+    "form": {
+      "name": "Bezeichnung",
+      "nameRequired": "Bezeichnung *",
+      "namePlaceholder": "Kursbezeichnung",
+      "branchRequired": "Filiale *",
+      "branchPlaceholder": "Filiale auswählen",
+      "classesRequired": "Klassen *",
+      "classesPlaceholder": "Klassen auswählen",
+      "startDateRequired": "Startdatum *",
+      "endDateRequired": "Enddatum *",
+      "datePlaceholder": "Datum wählen",
+      "maxParticipantsRequired": "Max Teilnehmer *",
+      "participantsOptional": "Teilnehmer (optional)",
+      "participantsPlaceholder": "Teilnehmer auswählen",
+      "participantsHelperText": "Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt.",
+      "noStudentFound": "Kein geeigneter Schüler gefunden.",
+      "noteOptional": "Notiz (optional)",
+      "allowOverbooking": "Überbuchung zulassen",
+      "bookableOnlineRegistration": "Buchbar bei der Online-Anmeldung",
+      "endDateMustBeAfterStart": "Enddatum muss nach dem Startdatum liegen",
+      "loadingError": "Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal."
+    }
+  },
+
+  "lessonTemplates": {
+    "title": "Unterrichtsvorlagen",
+    "description": "Vorlagen für häufig verwendete Unterrichtskonfigurationen verwalten",
+    "allTemplates": "Alle Vorlagen",
+    "tableDescription": "Übersicht über alle Unterrichtsvorlagen. Hier kannst du Vorlagen bearbeiten, aktualisieren und löschen.",
+    "createNew": "Neue Vorlage erstellen",
+    "createTemplate": "Neue Vorlage erstellen",
+    "editTemplate": "Vorlage bearbeiten",
+    "deleteTemplate": "Vorlage löschen",
+    "deleteConfirmation": "Bist du sicher, dass du diese Vorlage löschen möchtest?",
+    "name": "Name",
+    "description_field": "Beschreibung",
+    "duration": "Dauer",
+    "chapters": "Kapitel",
+    "instructor": "Fahrlehrer",
+    "branch": "Filiale",
+    "branches": "Filialen",
+    "createdAt": "Erstellt am",
+    "notAssigned": "Nicht zugewiesen",
+    "all": "Alle",
+    "minutes": "Min",
+    "success": {
+      "created": "Unterrichtsvorlage erfolgreich erstellt",
+      "updated": "Unterrichtsvorlage erfolgreich aktualisiert",
+      "deleted": "Vorlage erfolgreich gelöscht"
+    },
+    "errors": {
+      "loadFailed": "Fehler beim Laden der Unterrichtsvorlagen",
+      "loadInstructors": "Fehler beim Laden der Fahrlehrer",
+      "loadBranches": "Fehler beim Laden der Filialen",
+      "createFailed": "Fehler beim Erstellen der Unterrichtsvorlage",
+      "updateFailed": "Fehler beim Aktualisieren der Unterrichtsvorlage",
+      "deleteFailed": "Fehler beim Löschen der Vorlage",
+      "noChangesDetected": "Keine Änderungen erkannt",
+      "conflictError": "Konfliktfehler"
+    },
+    "placeholders": {
+      "enterName": "Vorlagennamen eingeben",
+      "enterDescription": "Vorlagenbeschreibung eingeben (optional)",
+      "enterDuration": "Dauer eingeben",
+      "selectChapters": "Kapitel auswählen",
+      "selectInstructor": "Fahrlehrer auswählen",
+      "selectBranch": "Filiale auswählen",
+      "selectBranches": "Filialen auswählen"
+    }
+  },
+
+  "days": "Tage",
+  "enabled": "Aktiviert",
+  "disabled": "Deaktiviert",
+
+  "pageHeaders": {
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "coursePlanner": "Kursplanner",
+    "testPlanner": "Prüfungen",
+    "calendar": "Terminkalender",
+    "vehicles": "Fahrzeuge"
+  },
+
+  "testStatus": {
+    "scheduled": "Geplant",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt",
+    "postponed": "Aufgeschoben",
+    "archived": "Archiviert"
+  },
+
+  "instructorStatus": {
+    "active": "Aktiv",
+    "draft": "Entwurf",
+    "inactive": "Inaktiv",
+    "archived": "Archiviert"
   }
 }

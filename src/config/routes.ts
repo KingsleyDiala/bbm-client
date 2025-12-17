@@ -23,6 +23,7 @@ export const routes = {
     fahrzeuge: {
       index: '/fs-manager/fahrzeuge',
       create: '/fs-manager/fahrzeuge/anlegen',
+      details: (id: string) => `/fs-manager/fahrzeuge/${id}`,
       update: (id: string) => `/fs-manager/fahrzeuge/${id}/bearbeiten`,
     },
     calendar: '/fs-manager/kalender',
@@ -90,6 +91,9 @@ export const routes = {
         index: '/fs-manager/stammdaten/tuv',
         create: '/fs-manager/stammdaten/tuv/anlegen',
         update: (id: string) => `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
+      },
+      lessonTemplates: {
+        index: '/fs-manager/stammdaten/lesson-templates',
       },
     },
   },

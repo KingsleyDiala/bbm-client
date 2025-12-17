@@ -300,22 +300,22 @@ export const getColumns = ({
 
                 {
                   onClick: () =>
-                    row.status === 'Archiviert'
+                    row.status === 'ARCHIVIERT'
                       ? onRestoreItem(row.id)
                       : onArchiveItem(row.id),
                   color: 'warning',
                   className: 'text-warning',
                   descriptionClassName: 'text-warning',
                   title:
-                    row.status !== 'Archiviert'
+                    row.status !== 'ARCHIVIERT'
                       ? 'Archivieren'
                       : 'Wiederherstellen',
                   description:
-                    row.status === 'Archiviert'
+                    row.status === 'ARCHIVIERT'
                       ? `Kostenträger (${row.id}) wird wiederhergestellt.`
                       : `Kostenträger (${row.id}) wird archiviert.`,
                   startContent:
-                    row.status !== 'Archiviert' ? (
+                    row.status !== 'ARCHIVIERT' ? (
                       <IoArchiveOutline
                         className={cn(iconClasses, 'text-warning')}
                       />

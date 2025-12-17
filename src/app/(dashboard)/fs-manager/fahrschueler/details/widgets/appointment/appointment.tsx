@@ -31,7 +31,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const courseQuery = useQuery({
     queryKey: QUERY_KEYS.COURSES,
     queryFn: () => courseApi.getAll(),
-    onSuccess: (data) => coursesStore.setCourses(data.data),
+    onSuccess: (data) => coursesStore.setCourses(data.data.data),
     onError: () => toast.error(t('studentWidgets.appointments.loadingError')),
   });
 

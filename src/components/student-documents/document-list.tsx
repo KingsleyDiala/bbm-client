@@ -16,6 +16,7 @@ interface DocumentListProps {
   error: any;
   onViewDocument: (document: TStudentDocument) => void;
   onDownloadDocument: (document: TStudentDocument) => void;
+  onSignDocument?: (document: TStudentDocument) => void;
 }
 
 const DocumentList: React.FC<DocumentListProps> = ({
@@ -25,6 +26,7 @@ const DocumentList: React.FC<DocumentListProps> = ({
   error,
   onViewDocument,
   onDownloadDocument,
+  onSignDocument,
 }) => {
   const { t } = useCommonTranslation();
 
@@ -93,6 +95,7 @@ const DocumentList: React.FC<DocumentListProps> = ({
           documents={docs}
           onViewDocument={onViewDocument}
           onDownloadDocument={onDownloadDocument}
+          onSignDocument={onSignDocument}
         />
       ))}
     </div>

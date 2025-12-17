@@ -5,6 +5,7 @@ import Body from './body';
 import { Form } from '@/components/ui/form';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import {
   createAddCourseSchema,
   addCourseInput,
@@ -42,6 +43,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const tForm = useTranslations('forms');
+  const { t } = useCommonTranslation();
   const { openModal, closeModal } = useModal();
 
   // Instantiate functions
@@ -55,8 +57,8 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
       // Check if course exists and create or update accordingly
       if (!course) {
         const response = await trainingCourse.create(data);
-        store.addCourse(response.data);
-        toast.success('Kurs erfolgreich angelegt');
+        store.addCourse(response.data.data);
+        toast.success(t('courses.createSuccess'));
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.kursplanner.index);
@@ -66,31 +68,40 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
           data as any
         );
         const response = await trainingCourse.update(course.id, updatedFields);
-        store.updateCourse(response.data);
-        toast.success('Kurs erfolgreich bearbeitet');
+        store.updateCourse(response.data.data);
+        toast.success(t('courses.updateSuccess'));
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.kursplanner.index);
       }
     } catch (error) {
       if (isAxiosError(error)) {
-        if (error.status === 409) {
+        // Handle conflict (409) or validation errors (400, 422) with modal
+        const statusCode = error.response?.status;
+        if (statusCode === 409 || statusCode === 400 || statusCode === 422) {
           openModal({
             view: (
               <AlertComponent
                 cancelButton={{
                   onClick: () => closeModal(),
-                  label: 'schließen',
+                  label: t('dialogs.buttons.ok'),
                   variant: 'solid',
+                  color: 'primary',
                 }}
                 description={error.response?.data.message ?? ''}
-                title={error.response?.data.title ?? 'Datenbankkonflikt.'}
+                title={
+                  error.response?.data.title ??
+                  t('dialogs.titles.actionBlocked')
+                }
               />
             ),
           });
+        } else {
+          // Show generic error for other status codes
+          toast.error(error.response?.data?.message || t('courses.saveError'));
         }
       } else {
-        toast.error('Fehler beim Speichern von Änderungen');
+        toast.error(t('courses.saveError'));
       }
     } finally {
       setIsLoading(false);
@@ -124,7 +135,9 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
         return (
           <>
             <ModalHeader
-              heading={!course ? 'Kurs anlegen' : 'Kurs bearbeiten'}
+              heading={
+                !course ? t('courses.createCourse') : t('courses.editCourse')
+              }
             />
             <Body
               register={register}

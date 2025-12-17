@@ -5,6 +5,36 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "trainingTypes": {
+    "THEORY": "Theory",
+    "PRACTICAL": "Practical Driving",
+    "SPECIAL_HIGHWAY": "Highway Drive",
+    "SPECIAL_RURAL": "Rural/Cross-Country Drive",
+    "SPECIAL_NIGHT": "Night Drive",
+    "SIMULATOR": "Simulator",
+    "BASIC_DRIVING_TASK": "Basic Driving Task",
+    "PRACTICE_TYPE1": "Practice Drive Type 1",
+    "PRACTICE_TYPE2": "Practice Drive Type 2",
+    "MANUAL_TRANSMISSION": "Manual Transmission Lesson",
+    "MANUAL_COMPETENCY": "Manual Competency",
+    "TEST_DRIVE": "Test Drive",
+    "OBSERVATION": "Observation Drive",
+    "PRACTICAL_EXERCISE": "Practical Exercise",
+    "EXAM_DRIVE": "Exam Drive",
+    "MISSED_LESSON": "Missed Lesson",
+    "OTHER": "Other",
+    "Theory": "Theory",
+    "BasicDrivingTask": "Basic Driving Task",
+    "PracticeDrive": "Practice Drive",
+    "HighwayDrive": "Highway Drive",
+    "CountryDrive": "Rural/Cross-Country Drive",
+    "NightDrive": "Night Drive",
+    "GearShiftCompetence": "Manual Competency",
+    "MissedLesson": "Missed Lesson",
+    "Instruction": "Instruction",
+    "SimulatorSession": "Simulator Session",
+    "ManualTraining": "Manual Training"
+  },
   "delete": "Delete",
   "edit": "Edit",
   "create": "Create",
@@ -16,10 +46,19 @@
   "status": "Status",
   "active": "Active",
   "archived": "Archived",
+  "courseStatus": {
+    "upcoming": "Upcoming",
+    "ongoing": "Ongoing",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "archived": "Archived"
+  },
   "actionsColumn": "Actions",
   "restore": "Restore",
   "archive": "Archive",
   "selectAll": "Select All",
+  "showMore": "Show more",
+  "showLess": "Show less",
   "studentEntries": {
     "title": "Create New Entry",
     "description": "Create a new entry for the selected student.",
@@ -70,6 +109,7 @@
     "downloadDocument": "Download document",
     "generatedOn": "Generated on",
     "expiresOn": "Expires on",
+    "signedOn": "Signed on",
     "status": {
       "generated": "Generated",
       "signed": "Signed",
@@ -92,10 +132,46 @@
       "noMissingDocuments": "All document types are already generated"
     }
   },
+  "studentClassManagement": {
+    "existingLicenses": "Existing Licenses",
+    "issuedOn": "Issued",
+    "expiresOn": "Expires",
+    "noLicenses": "No existing licenses found",
+    "addLicense": "Add License",
+    "editLicense": "Edit License",
+    "verifyLicense": "Verify License",
+    "rejectLicense": "Reject License",
+    "resubmit": "Re-submit",
+    "resubmitLicense": "Re-submit license with updated documentation",
+    "confirmVerify": "Are you sure you want to verify the license for {studentName} ({className})?",
+    "confirmReject": "Please provide a reason for rejecting the license for {studentName} ({className}):",
+    "rejectionReason": "Rejection Reason",
+    "rejectionReasonPlaceholder": "Enter the reason for rejection...",
+    "noReason": "No reason provided",
+    "expiryDate": "Expiry Date",
+    "restrictions": "Restrictions",
+    "restrictionsPlaceholder": "Enter any restrictions (optional)...",
+    "proofDocument": "Proof Document",
+    "existingProofDocument": "Existing proof document",
+    "uploadNewToReplace": "Upload a new file to replace",
+    "selectProofFile": "Select proof file (image or PDF)...",
+    "proofDocumentHint": "Upload a scan or photo of the license as proof (max 10MB, JPG/PNG/PDF)",
+    "licenseStatus": {
+      "verified": "Verified",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "errors": {
+      "failedToLoadFile": "Failed to load proof document",
+      "fileNotFound": "Proof document not found"
+    }
+  },
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
   "open": "Open",
+  "import": "Import",
+  "export": "Export",
   "yes": "Yes",
   "no": "No",
   "select": "Select",
@@ -109,7 +185,6 @@
   "loadMore": "Load More",
   "settings": "Settings",
   "profile": "Profile",
-  "account": "Account",
   "logout": "Logout",
   "language": "Language",
   "theme": "Theme",
@@ -145,6 +220,7 @@
     "close": "Close",
     "showResults": "Show Results",
     "reset": "Reset",
+    "refresh": "Refresh",
     "tryAgain": "Try Again"
   },
 
@@ -198,6 +274,7 @@
       "startDate": "Start Date",
       "endDate": "End Date",
       "date": "Date",
+      "day": "Day",
       "time": "Time",
       "timeFormat": {
         "suffix": "",
@@ -227,6 +304,7 @@
       "model": "Model",
       "year": "Year",
       "color": "Color",
+      "currentMileage": "Current Mileage",
       "price": "Price",
       "amount": "Amount",
       "balance": "Balance",
@@ -339,6 +417,7 @@
       "enterVehicleName": "Enter vehicle name",
       "enterLicensePlate": "Enter license plate",
       "enterChassisNumber": "Enter chassis number",
+      "enterMileage": "Enter current mileage",
       "enterAmount": "Enter amount",
       "enterPrice": "Enter price",
       "selectBranch": "Select branch",
@@ -347,6 +426,8 @@
       "selectInstructor": "Select instructor",
       "selectStudent": "Select student",
       "selectVehicle": "Select vehicle",
+      "searchAndSelectStudents": "Search and select students",
+      "searchAndSelectVehicles": "Search and select vehicles",
       "selectStatus": "Select status",
       "selectGender": "Select gender",
       "selectCountry": "Select country",
@@ -387,6 +468,7 @@
       "trainingInfo": "Training Information",
       "vehicleInfo": "Vehicle Information",
       "courseInfo": "Course Information",
+      "courseLessons": "Lessons",
       "paymentInfo": "Payment Information",
       "additionalInfo": "Additional Information",
       "security": "Security",
@@ -396,7 +478,12 @@
     "descriptions": {
       "personalInfo": "Add the required personal information here",
       "media": "Upload a student photo here",
-      "trainingInfo": "Add the required training information here"
+      "trainingInfo": "Add the required training information here",
+      "assignStudentsToInstructor": "Select one or more students to be assigned to this instructor.",
+      "assignVehiclesToInstructor": "Select one or more vehicles to be assigned to this instructor.",
+      "unassignStudentFromInstructor": "Are you sure you want to remove this student from this instructor? This action cannot be undone.",
+      "unassignVehicleFromInstructor": "Are you sure you want to remove this vehicle from this instructor? This action cannot be undone.",
+      "viewEditAvailability": "View and edit availability"
     },
     "avatars": {
       "selectAvatars": "Select Avatars"
@@ -452,12 +539,21 @@
       "browse": "Browse",
       "preview": "Preview",
       "apply": "Apply",
-      "book": "Book"
+      "book": "Book",
+      "assignStudents": "Assign Students",
+      "assignVehicles": "Assign Vehicles",
+      "assign": "Assign",
+      "unassignStudent": "Unassign Student",
+      "unassignVehicle": "Unassign Vehicle",
+      "availability": "Availability",
+      "refresh": "Refresh",
+      "close": "Close"
     },
     "validation": {
       "required": "This field is required",
       "invalidEmail": "Invalid email address",
       "invalidPhone": "Invalid phone number",
+      "invalidNumber": "Please enter a valid number",
       "passwordTooShort": "Password too short",
       "passwordsDoNotMatch": "Passwords do not match",
       "invalidDate": "Invalid date",
@@ -485,7 +581,8 @@
       "apiError": "API Error",
       "fetchAvailableInstructors": "Error fetching available instructors!",
       "fetchAvailableVehicles": "Error fetching available vehicles!",
-      "fetchAppointmentTypes": "Error loading appointment types"
+      "fetchAppointmentTypes": "Error loading appointment types",
+      "selectAtLeastOne": "Please select at least one {field}"
     },
     "messages": {
       "eventCreated": "Event created successfully",
@@ -496,8 +593,59 @@
       "creditStudentAccount": "Credit student account with funds",
       "bookOrRecordDriving": "Book or record a driving appointment",
       "addTheoryTopics": "Add topics for theory class",
-      "viewStudentDocuments": "View all documents for this student"
+      "viewStudentDocuments": "View all documents for this student",
+      "manageStudentClasses": "Manage class assignments for this student"
     }
+  },
+
+  "appointments": {
+    "editDrivingAppointment": "Edit Driving Appointment",
+    "bookDrivingAppointment": "Book Driving Appointment",
+    "bookingInfo": "Only available appointments can be booked. Each additional minute booked will be charged as a complete unit.",
+    "notificationSent": "Notification sent",
+    "studentNotifiedOfChange": "The student has been notified of the appointment change.",
+    "emailSent": "Email sent",
+    "studentNotifiedOfAppointment": "The student has been notified of the appointment.",
+    "appointmentConflict": "Appointment Conflict",
+    "appointmentOverlap": "The appointment overlaps with another appointment: {type} scheduled for {date} from {startTime} to {endTime}. Please choose a different time.",
+    "invalidRequest": "Invalid Request",
+    "book": "Book",
+    "details": "Appointment Details",
+    "edit": "Edit",
+    "editDescription": "Edit appointment",
+    "markAsCompleted": "Mark as completed",
+    "markAsCompletedDescription": "Complete appointment (signature required)",
+    "cancelWithRefund": "Cancel with refund",
+    "cancelWithRefundDescription": "Cancel appointment and refund fees",
+    "cancelWithRefundTitle": "Cancel appointment with refund",
+    "cancelWithRefundConfirmation": "Are you sure you want to cancel this appointment and refund the fees?",
+    "cancelWithRefundButton": "Cancel with refund",
+    "cancel": "Cancel appointment",
+    "cancelDescription": "Cancel appointment (without refund)",
+    "cancelTitle": "Cancel appointment",
+    "cancelConfirmation": "Are you sure you want to cancel this appointment? All fees for this appointment will not be refunded to the student. Do you want to continue?",
+    "cancelButton": "Cancel",
+    "delete": "Delete",
+    "deleteDescription": "Permanently delete appointment",
+    "deleteTitle": "Delete appointment",
+    "deleteConfirmation": "Are you sure you want to permanently delete this appointment?",
+    "deleteButton": "Delete",
+    "cancelSuccess": "Appointment successfully cancelled",
+    "cancelError": "Error cancelling appointment. Try again.",
+    "deleteSuccess": "Successfully deleted",
+    "deleteError": "Error deleting appointment. Try again.",
+    "class": "Class:",
+    "appointmentStart": "Appointment Start:",
+    "appointmentEnd": "Appointment End:",
+    "address": "Address:",
+    "vehicle": "Vehicle:",
+    "student": "Student:",
+    "instructor": "Instructor:",
+    "theoryInstructor": "Instructor:",
+    "drivingInstructor": "Driving Instructor:",
+    "createdAt": "Created on:",
+    "updatedAt": "Updated on:",
+    "close": "Close"
   },
 
   "loadingStates": {
@@ -614,6 +762,41 @@
   },
 
   "notifications": "Notifications",
+  "notificationSystem": {
+    "failedToLoad": "Failed to load notifications",
+    "noNotifications": "No notifications",
+    "errors": {
+      "failedToMarkAsRead": "Failed to mark notification as read",
+      "failedToMarkAllAsRead": "Failed to mark all notifications as read",
+      "failedToArchive": "Failed to archive notification",
+      "failedToDelete": "Failed to delete notification",
+      "failedToDeleteAll": "Failed to delete all notifications"
+    },
+    "success": {
+      "allMarkedAsRead": "All notifications marked as read",
+      "allDeleted": "All notifications deleted"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "types": {
+      "system": "System",
+      "document": "Document",
+      "appointment": "Appointment",
+      "payment": "Payment",
+      "student": "Student",
+      "instructor": "Instructor",
+      "course": "Course",
+      "exam": "Exam",
+      "warning": "Warning",
+      "success": "Success",
+      "error": "Error",
+      "info": "Info"
+    }
+  },
   "networkStatus": {
     "title": "Network Status",
     "offline": "Offline",
@@ -657,6 +840,98 @@
     "unknownUser": "Unknown User",
     "defaultAction": "Action"
   },
+
+  "lessonHistory": {
+    "title": "Lesson History",
+    "subtitle": "View all changes made to this lesson",
+    "loading": "Loading history...",
+    "loadingMore": "Loading more...",
+    "seeMore": "See more",
+    "seeLess": "See less",
+    "errorLoading": "Failed to load lesson history",
+    "retry": "Try Again",
+    "noHistory": "No history found for this lesson",
+    "noChangesRecorded": "No specific changes recorded",
+    "entriesCount": "{count} entries",
+    "actions": {
+      "created": "Created",
+      "updated": "Updated",
+      "deleted": "Deleted"
+    },
+    "fields": {
+      "instructor": "Instructor",
+      "status": "Status",
+      "startTime": "Start Time",
+      "endTime": "End Time",
+      "students": "Students",
+      "chapters": "Chapters",
+      "description": "Description",
+      "course": "Course",
+      "archivedAt": "Archived At"
+    },
+    "table": {
+      "field": "Field",
+      "oldValue": "Previous Value",
+      "newValue": "New Value",
+      "value": "Value"
+    }
+  },
+  "courseHistory": {
+    "title": "Course History",
+    "subtitle": "View all changes made to this course",
+    "loading": "Loading history...",
+    "loadingMore": "Loading more...",
+    "seeMore": "See more",
+    "seeLess": "See less",
+    "errorLoading": "Failed to load course history",
+    "retry": "Try Again",
+    "noHistory": "No history found for this course",
+    "noChangesRecorded": "No specific changes recorded",
+    "entriesCount": "{count} entries",
+    "actions": {
+      "created": "Created",
+      "updated": "Updated",
+      "deleted": "Deleted"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "maxParticipants": "Max Participants",
+      "instructor": "Instructor",
+      "branch": "Branch",
+      "status": "Status",
+      "bookableOnline": "Bookable Online",
+      "overbooking": "Overbooking",
+      "classes": "Classes",
+      "students": "Students",
+      "archivedAt": "Archived At"
+    },
+    "table": {
+      "field": "Field",
+      "oldValue": "Previous Value",
+      "newValue": "New Value",
+      "value": "Value"
+    }
+  },
+
+  "protection": {
+    "lessonHasSignatures": "Lesson is locked - students have signed attendance",
+    "lessonCompleted": "Completed lesson cannot be modified",
+    "lessonCancelled": "Cancelled lesson cannot be modified",
+    "lessonArchived": "Archived lesson cannot be modified",
+    "courseHasSignatures": "Course has signed attendance records and cannot be deleted",
+    "courseCompleted": "Completed course cannot be deleted",
+    "courseHasProgress": "Course has student progress and cannot be deleted",
+    "courseArchived": "Archived course cannot be modified",
+    "actionDisabled": "This action is not available",
+    "locked": "Locked",
+    "studentHasSignature": "Student has signed attendance and cannot be removed",
+    "someStudentsLocked": "Some students cannot be removed because they have signed attendance",
+    "fieldsLockedNotice": "Some fields are locked because students have signed attendance for this lesson"
+  },
+
   "darkMode": "Dark Mode",
   "lightMode": "Light Mode",
   "myProfile": "My Profile",
@@ -692,7 +967,10 @@
       "back": "Back",
       "next": "Next",
       "book": "Book",
-      "continue": "Continue"
+      "continue": "Continue",
+      "ok": "OK",
+      "remove": "Remove",
+      "verify": "Verify"
     },
     "titles": {
       "delete": "Delete Item",
@@ -704,7 +982,27 @@
       "success": "Success",
       "info": "Information",
       "deleteTitle": "Are you absolutely sure?",
-      "deletePayment": "Delete Payment Entry"
+      "deletePayment": "Delete Payment Entry",
+      "deleteLicense": "Delete License",
+      "assignStudents": "Assign Students",
+      "assignVehicles": "Assign Vehicles",
+      "unassignStudent": "Unassign Student",
+      "unassignVehicle": "Unassign Vehicle",
+      "deleteVehicle": "Delete Vehicle",
+      "archiveVehicle": "Archive Vehicle",
+      "restoreVehicle": "Restore Vehicle",
+      "deleteLesson": "Are you absolutely sure?",
+      "archiveLesson": "Are you absolutely sure?",
+      "restoreLesson": "Are you absolutely sure?",
+      "cancelLesson": "Are you sure?",
+      "cannotDelete": "Cannot Delete Lesson",
+      "cannotCancel": "Cannot Cancel Lesson",
+      "cannotComplete": "Cannot Complete Lesson",
+      "cannotRemoveStudent": "Cannot Remove Student",
+      "cannotDeleteInstructor": "Cannot Delete Instructor",
+      "actionBlocked": "Action Not Allowed",
+      "operationFailed": "Operation Failed",
+      "removeClass": "Remove Class Assignment"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -719,7 +1017,19 @@
       "proceedWithCaution": "Please proceed with caution.",
       "actionCannotBeUndone": "This action cannot be undone.",
       "deleteTitle": "Are you absolutely sure?",
-      "deletePaymentDescription": "This payment entry will be permanently deleted and cannot be undone. Do you want to continue with the process?"
+      "deletePaymentDescription": "This payment entry will be permanently deleted and cannot be undone. Do you want to continue with the process?",
+      "deleteLicense": "Are you sure you want to delete the existing license for {studentName} ({className})? This action cannot be undone.",
+      "deleteVehicleDescription": "{name} will be deleted. Are you absolutely sure you want to delete this vehicle?",
+      "archiveVehicleDescription": "{name} will be archived. Are you absolutely sure you want to archive this vehicle?",
+      "restoreVehicleDescription": "{name} will be restored. Are you sure?",
+      "deleteLessonDescription": "This entry will be permanently deleted and cannot be undone. Do you want to continue with the process?",
+      "archiveLessonDescription": "This entry will be archived and the associated students will be notified if the lesson has not yet taken place. Do you want to continue with the process?",
+      "restoreLessonDescription": "This entry will be restored. Do you want to continue with the process?",
+      "cancelLessonDescription": "The lesson will be canceled and every student registered for the lesson will be notified. Do you want to continue with the process?",
+      "deleteCourseWithCounts": "This course has {lessonCount} lessons and {studentCount} students enrolled. Are you sure you want to delete it?",
+      "archiveCourseWithCounts": "This will archive the course along with {lessonCount} lessons ({signedCount} have signed attendance records). {studentCount} students are enrolled. Archived courses can be viewed but not modified. Continue?",
+      "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?",
+      "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class."
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -732,8 +1042,86 @@
       "loadingInstructors": "Error loading instructors",
       "loadingPriceLists": "Error loading price lists",
       "loadingCourses": "Error loading courses",
-      "loadingPaymentMethods": "Error loading payment methods"
+      "loadingPaymentMethods": "Error loading payment methods",
+      "cannotDeleteSignedAttendances": "This lesson cannot be deleted because one or more students have already signed their attendance. Please remove or clear signatures before attempting to delete.",
+      "cannotCancelSignedAttendances": "This lesson cannot be cancelled because one or more students have already signed their attendance. Please remove or clear signatures before attempting to cancel.",
+      "cannotRemoveSignedStudents": "Cannot remove student(s) who have already signed their attendance. Please clear the signature first before removing the student from this lesson."
     }
+  },
+
+  "tooltips": {
+    "editVehicle": "Edit vehicle",
+    "deleteVehicle": "Delete vehicle",
+    "archiveVehicle": "Archive vehicle",
+    "restoreVehicle": "Restore vehicle"
+  },
+
+  "vehicleActions": {
+    "createVehicle": "Create Vehicle",
+    "editVehicle": "Edit Vehicle"
+  },
+
+  "vehicleStatus": {
+    "aktiv": "Active",
+    "inaktiv": "Inactive",
+    "inWartung": "In Maintenance",
+    "beschadigt": "Damaged",
+    "reserviert": "Reserved",
+    "setAsActive": "Set vehicle as active",
+    "setAsInactive": "Set vehicle as inactive",
+    "setAsInMaintenance": "Set vehicle as in maintenance",
+    "setAsDamaged": "Mark vehicle as damaged",
+    "setAsReserved": "Mark vehicle as reserved"
+  },
+
+  "vehicleStatuses": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "inMaintenance": "In Maintenance",
+    "outOfService": "Out of Service",
+    "reserved": "Reserved",
+    "waitingForApproval": "Waiting for Approval",
+    "pendingMaintenance": "Pending Maintenance",
+    "damaged": "Damaged",
+    "archived": "Archived"
+  },
+
+  "vehicleTransmissions": {
+    "manual": "Manual",
+    "automatic": "Automatic"
+  },
+
+  "vehicleOptions": {
+    "fuelTypes": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "electric": "Electric",
+      "hybrid": "Hybrid",
+      "plugInHybrid": "Plug-in Hybrid",
+      "cng": "Natural Gas (CNG)",
+      "lpg": "Autogas (LPG)",
+      "hydrogen": "Hydrogen"
+    },
+    "colors": {
+      "black": "Black",
+      "white": "White",
+      "silver": "Silver",
+      "gray": "Gray",
+      "red": "Red",
+      "blue": "Blue",
+      "green": "Green",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "brown": "Brown",
+      "beige": "Beige",
+      "gold": "Gold",
+      "purple": "Purple"
+    }
+  },
+
+  "vehicleDetails": {
+    "basicInformation": "Basic Information",
+    "technicalDetails": "Technical Details"
   },
 
   "toast": {
@@ -744,8 +1132,8 @@
       "saved": "Successfully saved",
       "updated": "Successfully updated",
       "created": "Successfully created",
-      "createdSuccessfully": "Successfully created",
-      "updatedSuccessfully": "{{item}} successfully updated",
+      "createdSuccessfully": "{item} successfully created",
+      "updatedSuccessfully": "{item} successfully updated",
       "booked": "Successfully booked",
       "bookingSuccessful": "Successfully booked",
       "creditUpdated": "Credit was successfully updated",
@@ -756,10 +1144,24 @@
       "creditProcessed": "Credit was successfully processed",
       "accountCredited": "Account was successfully credited",
       "fileDeleted": "File successfully deleted",
+      "filesDeleted": "Files successfully deleted",
       "fileDownloading": "File is downloading",
+      "filesDownloading": "Files are downloading",
       "linkCopied": "Link copied to clipboard",
+      "vehicleCreated": "Vehicle successfully created",
+      "vehicleUpdated": "Vehicle successfully updated",
+      "lessonCompleted": "Lesson marked as completed",
+      "lessonMarkedScheduled": "Lesson reverted to scheduled",
       "addedToFeatured": "Image added to featured images",
-      "removedFromFeatured": "File removed from featured images"
+      "removedFromFeatured": "File removed from featured images",
+      "studentsAssigned": "{count} student(s) successfully assigned",
+      "studentUnassigned": "Student successfully unassigned",
+      "vehiclesAssigned": "{count} vehicle(s) successfully assigned",
+      "vehicleUnassigned": "Vehicle successfully unassigned",
+      "vehicleDeleted": "Vehicle deleted",
+      "vehicleArchived": "Vehicle successfully archived",
+      "vehicleRestored": "Vehicle successfully restored",
+      "vehicleStatusUpdated": "Vehicle status updated successfully"
     },
     "errors": {
       "deleteError": "Error deleting",
@@ -784,8 +1186,18 @@
       "appointmentBooking": "Error booking appointment. Please try again.",
       "bookingProblem": "Problem with appointment booking. Try again.",
       "deleteAppointment": "Error deleting appointment. Try again.",
+      "deletingVehicle": "Error deleting vehicle",
+      "archivingVehicle": "Error archiving vehicle",
+      "restoringVehicle": "Error restoring vehicle",
+      "updatingVehicleStatus": "Error updating vehicle status",
       "completingAppointment": "Error completing appointment.",
+      "loadInstructor": "Error loading instructor",
       "loadInstructors": "Error loading instructors",
+      "loadVehicle": "Error loading vehicle",
+      "assigningVehicles": "Error assigning vehicles",
+      "creatingVehicle": "Error creating vehicle",
+      "fetchingResources": "Error fetching resources",
+      "unassigningVehicle": "Error unassigning vehicle",
       "loadCourse": "Error loading course",
       "bookingError": "Error booking appointment. Please try again.",
       "generalError": "An error occurred",
@@ -800,9 +1212,13 @@
       "fetchAppointmentTypes": "Error loading appointment types",
       "loadAppointmentTypesError": "Error loading appointment types",
       "deleteFile": "Error deleting file! Try again",
+      "deleteFiles": "Error deleting files! Try again",
       "downloadFile": "Error downloading file!",
+      "downloadFiles": "Error downloading files!",
       "addToFeatured": "Error adding to featured images!",
       "removeFromFeatured": "Error removing from featured images!",
+      "assigningStudents": "Error assigning students",
+      "unassigningStudent": "Error unassigning student",
       "saveChanges": "Error saving changes",
       "createVehicle": "Error creating vehicle!",
       "loadResources": "Error loading resources",
@@ -861,6 +1277,85 @@
   "table": {
     "selected": "selected",
     "deleteWarning": "This action cannot be undone. Please proceed with caution.",
+    "class": "Class",
+    "trainingType": "Training Type",
+    "download": "Download",
+    "file": "File",
+    "files": "Files",
+    "filters": {
+      "selectClass": "Select class",
+      "selectTrainingType": "Select training type",
+      "selectStatus": "Select status",
+      "selectPriceList": "Select price list",
+      "priceList": "Price List",
+      "reset": "Reset"
+    },
+    "columns": {
+      "id": "ID",
+      "instructor": "Instructor",
+      "createdDate": "Created Date",
+      "birthDate": "Birth Date",
+      "trainingClasses": "Training Classes",
+      "vehicles": "Vehicles",
+      "phone": "Phone",
+      "gender": "Gender",
+      "status": "Status",
+      "selectAll": "Select All",
+      "actions": "Actions",
+      "notAssignedYet": "Not assigned yet",
+      "view": "View",
+      "viewInstructor": "View instructor details",
+      "edit": "Edit",
+      "editInstructor": "Update instructor information",
+      "availability": "Availability",
+      "viewEditAvailability": "View and edit availability",
+      "dangerZone": "Danger Zone",
+      "archive": "Archive",
+      "archiveInstructor": "Archive this instructor",
+      "archiveVehicle": "Archive this vehicle",
+      "restore": "Restore",
+      "restoreInstructor": "Restore this instructor",
+      "restoreVehicle": "Restore this vehicle",
+      "delete": "Delete",
+      "deleteInstructor": "Permanently delete this instructor",
+      "deleteVehicle": "Permanently delete this vehicle",
+      "statusActions": "Change Status",
+      "viewDetails": "View Details",
+      "viewDetailsDescription": "View detailed course information",
+      "addLesson": "Add Lesson",
+      "addLessonDescription": "Create a new lesson for this course",
+      "editCourse": "Edit Course",
+      "editCourseDescription": "Edit course details",
+      "archiveCourse": "Archive this course",
+      "restoreCourse": "Restore this course",
+      "deleteCourse": "Permanently delete this course",
+      "cancelLesson": "Cancel Lesson",
+      "cancelLessonDescription": "Lesson will no longer take place",
+      "markAsCompleted": "Mark as Completed",
+      "markAsCompletedDescription": "Mark this lesson as successfully completed",
+      "markAsIncomplete": "Mark as Scheduled",
+      "markAsIncompleteDescription": "Revert this lesson back to scheduled status",
+      "completed": "Completed",
+      "cannotToggleCompletion": "This lesson cannot be toggled",
+      "archiveLesson": "Archive this entry",
+      "restoreLesson": "Restore this entry",
+      "deleteLesson": "Permanently delete this entry",
+      "viewHistory": "View History",
+      "viewHistoryDesc": "View audit log and change history",
+      "new": "New",
+      "classes": "Classes",
+      "students": "Students",
+      "lessons": "Lessons",
+      "designation": "Designation",
+      "start": "Start",
+      "end": "End",
+      "branch": "Branch",
+      "maxParticipants": "Max. Part.",
+      "participantCount": "Participants",
+      "courseDetails": "Course Details",
+      "lesson": "Lesson",
+      "participants": "Participants"
+    },
     "actions": {
       "edit": "Edit",
       "delete": "Delete",
@@ -876,7 +1371,8 @@
       "archived": "Archived",
       "pending": "Pending",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "workshop": "Workshop"
     },
     "appointments": {
       "start": "Start",
@@ -959,6 +1455,7 @@
       "active": "Active",
       "inactive": "Inactive",
       "draft": "Draft",
+      "archived": "Archived",
       "new": "New",
       "yes": "Yes",
       "no": "No",
@@ -994,7 +1491,7 @@
       "deactivated": "Template deactivated successfully",
       "deleted": "Template deleted successfully",
       "disabled": "Template disabled successfully",
-      "archived": "Template archived successfully",
+      "archivedSuccessfully": "Template archived successfully",
       "reactivate": "Reactivate",
       "reactivateTemplate": "Reactivate Template",
       "reactivateTemplateDesc": "Make this template available for use again",
@@ -1143,6 +1640,16 @@
       "rechnung": "Invoice",
       "bescheinigung": "Certificate",
       "sonstiges": "Other",
+      "training_contract": "Training Contract",
+      "terms_and_conditions": "Terms and Conditions",
+      "training_certificate": "Training Certificate",
+      "exam_application": "Examination Application",
+      "data_protection": "Data Protection",
+      "consent_form": "Consent Declaration",
+      "cost_estimate": "Cost Estimate",
+      "invoice": "Invoice",
+      "certificate": "Certificate",
+      "other": "Other",
       "CONTRACT": "Contract",
       "INVOICE": "Invoice",
       "CERTIFICATE": "Certificate",
@@ -1354,5 +1861,526 @@
       "heading6": "Heading 6",
       "quote": "Quote"
     }
+  },
+  "account": {
+    "settings": {
+      "title": "Account Settings",
+      "navigation": {
+        "profile": "Profile",
+        "myDetails": "My Details",
+        "password": "Password",
+        "notifications": "Notifications",
+        "users": "Users",
+        "backTo": "Back to"
+      },
+      "profileSettings": {
+        "title": "Profile Settings",
+        "loading": "Loading data...",
+        "updateSuccess": "Profile successfully updated!",
+        "emailVerified": "Email verified",
+        "verifyEmail": "Verify email",
+        "description": "Update your photo and personal details.",
+        "errors": {
+          "loadUser": "Error loading user data",
+          "saveData": "Error saving data"
+        },
+        "sections": {
+          "loginEmail": {
+            "title": "Login Email Address",
+            "placeholder": "Email"
+          },
+          "photo": {
+            "title": "Your Photo",
+            "description": "This will be displayed on your profile."
+          },
+          "bio": {
+            "title": "Your Bio"
+          },
+          "jobTitle": {
+            "title": "Job Title"
+          },
+          "roles": {
+            "title": "Job Title",
+            "placeholder": "Select role"
+          },
+          "alternativeEmail": {
+            "title": "Alternative Contact Email",
+            "description": "Provide an alternative email address if you wish to be contacted via a different email.",
+            "placeholder": "max.mueller@example.com"
+          },
+          "alternativePhone": {
+            "title": "Alternative Contact Phone Number",
+            "description": "Provide an alternative phone number if you wish to be contacted via a different phone number."
+          }
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "save": "Save"
+        }
+      },
+      "personalInfo": {
+        "title": "Personal Information",
+        "description": "Update your photo and personal details here",
+        "loading": "Loading data...",
+        "saveSuccess": "Successfully saved!",
+        "errors": {
+          "loadUser": "Error loading user data",
+          "saveData": "Error saving data"
+        },
+        "sections": {
+          "salutation": {
+            "title": "Salutation",
+            "placeholder": "Select salutation"
+          },
+          "name": {
+            "title": "Name",
+            "firstName": "First Name",
+            "lastName": "Last Name"
+          },
+          "email": {
+            "title": "Email Address",
+            "placeholder": "maxwell.schmidt@example.com"
+          },
+          "birthday": {
+            "title": "Date of Birth",
+            "placeholder": "Select date"
+          },
+          "address": {
+            "title": "Address",
+            "description": "Here you can update your address",
+            "searchPlaceholder": "Search...",
+            "postcodePlaceholder": "Enter postcode",
+            "cityPlaceholder": "Enter city",
+            "countryPlaceholder": "Enter country"
+          },
+          "role": {
+            "title": "Role",
+            "placeholder": "Select role"
+          },
+          "phone": {
+            "title": "Phone Number"
+          },
+          "bio": {
+            "title": "Bio"
+          }
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "save": "Save"
+        }
+      },
+      "passwordSettings": {
+        "title": "Password",
+        "changeSuccess": "Password changed successfully",
+        "changeSuccessDescription": "Your session will be terminated for security reasons. Please sign in again with your new password.",
+        "errors": {
+          "loadUser": "Error loading user data",
+          "tooManyAttempts": "Too many password change attempts. Please try again later.",
+          "wrongPassword": "Current password is incorrect. Please check your input.",
+          "validationError": "Validation error occurred.",
+          "changePassword": "Error changing password. Please try again."
+        },
+        "sections": {
+          "currentPassword": {
+            "title": "Current Password",
+            "placeholder": "Enter your current password"
+          },
+          "newPassword": {
+            "title": "New Password",
+            "description": "Your new password must meet the following requirements:",
+            "placeholder": "Enter your new password",
+            "requirements": {
+              "title": "Password requirements:",
+              "length": "8-128 characters long",
+              "uppercase": "At least one uppercase letter (A-Z)",
+              "lowercase": "At least one lowercase letter (a-z)",
+              "number": "At least one number (0-9)",
+              "special": "At least one special character (@$!%*?&)"
+            }
+          },
+          "confirmPassword": {
+            "title": "Confirm New Password",
+            "placeholder": "Confirm new password"
+          }
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "changePassword": "Change Password",
+          "changing": "Changing..."
+        },
+        "loggedDevices": {
+          "title": "Where you're logged in",
+          "notificationText": "We'll notify you via {email} if there is unusual activity on your account.",
+          "activeNow": "Active now"
+        }
+      },
+      "usersTable": {
+        "loading": "Error loading data",
+        "deleteSuccess": "User deleted",
+        "deleteError": "Error deleting user",
+        "deleteConfirmation": {
+          "title": "Are you absolutely sure?",
+          "description": "This user will be deleted and this action cannot be undone. Do you still want to proceed?",
+          "confirmButton": "Delete",
+          "cancelButton": "Cancel"
+        },
+        "columns": {
+          "selectAll": "Select all",
+          "name": "Name",
+          "phone": "Phone",
+          "activeDate": "Active since",
+          "createdAt": "Created at",
+          "status": "Status",
+          "editTooltip": "Edit user",
+          "deleteTooltip": "Delete"
+        },
+        "filters": {
+          "title": "All Users",
+          "statusPlaceholder": "Filter by status",
+          "rolePlaceholder": "Filter by role",
+          "resetButton": "Clear",
+          "searchPlaceholder": "Search users...",
+          "createButton": "Create User"
+        }
+      }
+    }
+  },
+  "signature": {
+    "modal_title": "Sign Document",
+    "modal_description": "Please sign below to confirm this document.",
+    "canvas_title": "Your Signature",
+    "submit": "Submit Signature",
+    "save": "Save Signature",
+    "clear": "Clear",
+    "sign_document": "Sign Document",
+    "error_required": "Signature is required",
+    "error_message": "Failed to sign document",
+    "success_message": "Document signed successfully!",
+    "signatureRequired": "Signature Required",
+    "needsSignature": "need signature",
+    "insertPlaceholder": "Insert Signature Placeholder",
+    "labels": {
+      "student": "Student Signature",
+      "instructor": "Instructor Signature",
+      "guardian": "Guardian Signature",
+      "drivingSchool": "Driving School Signature"
+    },
+    "hints": {
+      "student": "Student signature required here",
+      "instructor": "Instructor signature required here",
+      "guardian": "Legal guardian signature required here",
+      "drivingSchool": "Driving school signature required here"
+    }
+  },
+
+  "documentConfig": {
+    "signature": {
+      "title": "School Signature",
+      "description": "Add school/company signature to be used in documents where required",
+      "currentSignature": "Current Signature:",
+      "save": "Save Signature",
+      "cancel": "Cancel",
+      "clear": "Clear",
+      "addSignature": "Add Signature",
+      "addDescription": "Sign below to add the school signature",
+      "changeSignature": "Change Signature",
+      "changeDescription": "Sign below to replace the current signature",
+      "newSignatureNotSaved": "New signature (not saved yet)",
+      "removeSignature": "Remove Signature"
+    }
+  },
+
+  "button": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "download": "Download",
+    "deleteFile": "Delete File",
+    "deleteFiles": "Delete Files",
+    "reset": "Reset"
+  },
+
+  "fileManager": {
+    "allFiles": "All Files",
+    "searchPlaceholder": "Search file...",
+    "fileTypes": "File Types",
+    "createdOn": "Created On",
+    "title": "File Manager",
+    "list": "List"
+  },
+
+  "fileUpload": {
+    "uploadFiles": "Upload Files",
+    "upload": "Upload",
+    "reset": "Reset",
+    "files": "{count} Files",
+    "dropFile": "Please drop your file",
+    "uploadError": "Error uploading files to cloud.",
+    "uploadSuccess": "File successfully added",
+    "dropOrSelect": "Drop or Select File",
+    "dropFilesHere": "Drop files here or Click",
+    "browse": "browse",
+    "searchOnDevice": "to search on your device"
+  },
+
+  "datePicker": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "lastWeek": "Last Week",
+    "thisYear": "This Year ({year})",
+    "lastYear": "Last Year ({year})",
+    "custom": "Custom",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "selectDate": "Select Date",
+    "apply": "Apply"
+  },
+
+  "fileTypes": {
+    "image": "Image",
+    "pdf": "PDF",
+    "doc": "Document",
+    "excel": "Excel",
+    "ppt": "PowerPoint",
+    "archive": "Archive",
+    "audio": "Audio",
+    "video": "Video",
+    "text": "Text",
+    "code": "Code"
+  },
+
+  "alert": {
+    "deleteFile": {
+      "title": "Delete File",
+      "description": "This file cannot be restored. Are you sure you want to delete it?"
+    },
+    "deleteFiles": {
+      "title": "Delete Files",
+      "description": "These {count} file(s) cannot be restored. Are you sure you want to delete them?"
+    }
+  },
+
+  "filters": {
+    "lessonDate": "Lesson Date",
+    "courseDate": "Course Date",
+    "statusFilter": "Status",
+    "selectStatus": "Select status",
+    "studentFilter": "Student",
+    "selectStudent": "Select student",
+    "branch": "Branch",
+    "selectBranch": "Select branch",
+    "reset": "Reset"
+  },
+
+  "lessons": {
+    "createLesson": "Create Lesson",
+    "editLesson": "Edit Theory Lesson",
+    "createTheoryLesson": "Create Theory Lesson",
+    "editTheoryLesson": "Edit Theory Lesson",
+    "importFromCourse": "Import from Course",
+    "importLessons": "Import Lessons",
+    "selectCourseToImport": "Select a course to import lessons from",
+    "searchCourses": "Search courses...",
+    "importingLessons": "Importing lessons...",
+    "importSuccess": "Successfully imported {count} lessons",
+    "importError": "Failed to import lessons",
+    "noLessonsToImport": "The selected course has no lessons to import",
+    "importConfirmTitle": "Import Lessons from Course",
+    "importConfirmDescription": "This will import {count} lessons from {courseName}. The lessons will be adjusted to fit within the current course date range. Continue?",
+    "lessonsFound": "{count} lessons found",
+    "noCompatibleCourses": "No courses found with matching classes",
+    "requiredClasses": "Required classes",
+    "classes": "Classes",
+    "updatedAt": "Updated on",
+    "at": "at",
+    "cancelledNotice": "Note: This lesson was cancelled.",
+    "rescheduledNotice": "Note: This lesson was rescheduled. The original appointment was on",
+    "until": "until",
+    "date": "Date",
+    "selectDate": "Select date",
+    "from": "From",
+    "to": "To",
+    "selectTime": "Select time",
+    "instructor": "Instructor",
+    "selectInstructor": "Select instructor",
+    "participants": "Participants",
+    "selectParticipants": "Select participants",
+    "participantsOptional": "Participants (optional)",
+    "participantsNotice": "Note: Selected participants will be notified.",
+    "noSuitableStudent": "No suitable student found.",
+    "chapter": "Lesson",
+    "selectChapter": "Select lesson",
+    "additionalInfo": "Additional Info (Optional)",
+    "lessonUpdatedSuccess": "The lesson was successfully updated.",
+    "lessonCreatedSuccess": "Lesson successfully created.",
+    "lessonUpdateError": "Error updating the lesson. Please try again.",
+    "lessonCreateError": "Error creating the lesson. Please try again.",
+    "databaseConflict": "Database conflict.",
+    "useTemplate": "Use Template (Optional)",
+    "selectTemplate": "Select a lesson template",
+    "templateApplied": "Template applied successfully",
+    "templateWarningTitle": "Template Applied with Limitations",
+    "templateMinorWarning": "Template partially applied",
+    "templateMajorWarning": "Most chapters not available",
+    "allChaptersUnavailable": "None of the chapters from this template are available in this course.",
+    "templatePartiallyApplied": "Duration, instructor, and description have been applied. You can manually select available chapters.",
+    "chaptersAlreadyCovered": "not available or already used",
+    "lessonHistory": "Lesson History",
+    "attendance": {
+      "title": "Attendance",
+      "takeAttendance": "Take Attendance",
+      "markAllPresent": "Mark All Present",
+      "markAllAbsent": "Mark All Absent",
+      "markPresent": "Mark Present",
+      "markAbsent": "Mark Absent",
+      "selected": "{count} selected",
+      "confirmMarkPresent": "Mark {count} student(s) as present?",
+      "confirmMarkAbsent": "Mark {count} student(s) as absent?",
+      "selectedStudentsMarked": "{count} student(s) marked as {status}",
+      "noStudents": "No students assigned to this lesson",
+      "status": {
+        "present": "Present",
+        "absent": "Absent",
+        "excused": "Excused",
+        "pending": "Pending"
+      },
+      "statusDescription": {
+        "present": "Student attended the lesson",
+        "absent": "Student did not attend",
+        "excused": "Student absent with valid reason",
+        "pending": "Attendance not yet recorded"
+      },
+      "signature": "Signature",
+      "signedAt": "Signed at",
+      "noSignature": "No signature",
+      "statusLockedSigned": "Status locked - student has signed attendance",
+      "statusLockedLesson": "Status locked - lesson is completed or cancelled",
+      "cannotSignBeforeStart": "Cannot sign attendance before lesson starts",
+      "attendanceRecorded": "Attendance recorded successfully",
+      "attendanceError": "Error recording attendance",
+      "allStudentsMarked": "All students marked as {status}",
+      "studentMarked": "{name} marked as {status}"
+    }
+  },
+
+  "courses": {
+    "dateInformation": "Date Information",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "duration": "Duration",
+    "instructor": "Instructor",
+    "branch": "Branch",
+    "students": "Students",
+    "lessons": "Lessons",
+    "completed": "Completed",
+    "classes": "Classes",
+    "settings": "Settings",
+    "bookableOnline": "Bookable Online",
+    "overbooking": "Overbooking",
+    "maxParticipants": "Max",
+    "viewHistory": "View History",
+    "createCourse": "Create Course",
+    "editCourse": "Edit Course",
+    "createSuccess": "Course successfully created",
+    "updateSuccess": "Course successfully updated",
+    "saveError": "Error saving course",
+    "conflictTitle": "Conflict Error",
+    "close": "Close",
+    "form": {
+      "name": "Name",
+      "nameRequired": "Name *",
+      "namePlaceholder": "Course name",
+      "branchRequired": "Branch *",
+      "branchPlaceholder": "Select branch",
+      "classesRequired": "Classes *",
+      "classesPlaceholder": "Select classes",
+      "startDateRequired": "Start Date *",
+      "endDateRequired": "End Date *",
+      "datePlaceholder": "Select date",
+      "maxParticipantsRequired": "Max Participants *",
+      "participantsOptional": "Participants (optional)",
+      "participantsPlaceholder": "Select participants",
+      "participantsHelperText": "Note: Selected participants will be notified.",
+      "noStudentFound": "No suitable student found.",
+      "noteOptional": "Note (optional)",
+      "allowOverbooking": "Allow overbooking",
+      "bookableOnlineRegistration": "Bookable for online registration",
+      "endDateMustBeAfterStart": "End date must be after the start date",
+      "loadingError": "Error loading classes & branches! Please try again."
+    }
+  },
+
+  "lessonTemplates": {
+    "title": "Lesson Templates",
+    "description": "Manage templates for frequently used lesson configurations",
+    "allTemplates": "All Templates",
+    "tableDescription": "Overview of all lesson templates. Here you can edit, update and delete templates.",
+    "createNew": "Create New Template",
+    "createTemplate": "Create New Template",
+    "editTemplate": "Edit Template",
+    "deleteTemplate": "Delete Template",
+    "deleteConfirmation": "Are you sure you want to delete this template?",
+    "name": "Name",
+    "description_field": "Description",
+    "duration": "Duration",
+    "chapters": "Chapters",
+    "instructor": "Instructor",
+    "branch": "Branch",
+    "branches": "Branches",
+    "createdAt": "Created At",
+    "notAssigned": "Not Assigned",
+    "all": "All",
+    "minutes": "Min",
+    "success": {
+      "created": "Lesson template created successfully",
+      "updated": "Lesson template updated successfully",
+      "deleted": "Template deleted successfully"
+    },
+    "errors": {
+      "loadFailed": "Failed to load lesson templates",
+      "loadInstructors": "Failed to load instructors",
+      "loadBranches": "Failed to load branches",
+      "createFailed": "Failed to create lesson template",
+      "updateFailed": "Failed to update lesson template",
+      "deleteFailed": "Failed to delete template",
+      "noChangesDetected": "No changes detected",
+      "conflictError": "Conflict error"
+    },
+    "placeholders": {
+      "enterName": "Enter template name",
+      "enterDescription": "Enter template description (optional)",
+      "enterDuration": "Enter duration",
+      "selectChapters": "Select chapters",
+      "selectInstructor": "Select instructor",
+      "selectBranch": "Select branch",
+      "selectBranches": "Select branches"
+    }
+  },
+
+  "days": "days",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
+
+  "pageHeaders": {
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "coursePlanner": "Course Planner",
+    "testPlanner": "Exams",
+    "calendar": "Calendar",
+    "vehicles": "Vehicles"
+  },
+
+  "testStatus": {
+    "scheduled": "Scheduled",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "postponed": "Postponed",
+    "archived": "Archived"
+  },
+
+  "instructorStatus": {
+    "active": "Active",
+    "draft": "Draft",
+    "inactive": "Inactive",
+    "archived": "Archived"
   }
 }

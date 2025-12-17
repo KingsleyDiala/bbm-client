@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import PersonalInfoSection from './form-personal-info';
 import StudentMedia from './form-media';
@@ -16,21 +16,16 @@ import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-s
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import useInstructorStore from 'store/fs-manager/instructors';
-import instructorApi from '@/data/api/fs-manager/instructor-api';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
-import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
-import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
-import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import { TStudent } from 'store/fs-manager/types';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
-const CreateStudentBody = (props: { student?: TStudent }) => {
+const CreateStudentBody = (props: {
+  student?: TStudent;
+  isLoading: boolean;
+}) => {
   const { t } = useCommonTranslation();
   const branchStore = useBranchStore();
   const classStore = useClassStore();
@@ -41,63 +36,42 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
   const benefactorStore = useBenefactorStore();
   const priceListStore = usePriceListStore();
 
-  // Fetch data
-  const { data, isLoading, error, refetch } = useQuery(
+  // Fetch only countries (the only data not provided by the bulk endpoint)
+  // All other data is fetched by the container component via the bulk endpoint
+  const { data, isLoading, error } = useQuery(
     QUERY_KEYS.STUDENT_FORM_DEPENDENCY_DATA,
+    async () => {
+      const countries = await externalAPI.getCountries();
+      // Use data from stores (already populated by container's bulk API call)
+      return {
+        countries,
+        instructors: instructorStore.instructors,
+        branches: branchStore.branches,
+        classes: classStore.classes,
+        paymentMethods: paymentMethodStore.paymentMethods,
+        tuvs: tuvStore.tuvs,
+        courses: trainingCourseStore.courses,
+        benefactors: benefactorStore.benefactors,
+        priceLists: priceListStore.priceLists,
+      };
+    },
     {
-      queryFn: async () => {
-        const countries = await externalAPI.getCountries();
-        const instructors = instructorStore.instructors.length
-          ? instructorStore.instructors
-          : (await instructorApi.getAll()).data;
-        const branches = branchStore.branches.length
-          ? branchStore.branches
-          : (await branchApi.getAll()).data;
-        const classes = classStore.classes.length
-          ? classStore.classes
-          : (await classApi.getAll()).data;
-        const paymentMethods = paymentMethodStore.paymentMethods.length
-          ? paymentMethodStore.paymentMethods
-          : (await paymentMethodApi.getAll()).data;
-        const tuvs = tuvStore.tuvs.length
-          ? tuvStore.tuvs
-          : (await tuvApi.getAll()).data;
-        const courses = trainingCourseStore.courses.length
-          ? trainingCourseStore.courses
-          : (await trainingCourseApi.getAll()).data;
-        const benefactors = benefactorStore.benefactors.length
-          ? benefactorStore.benefactors
-          : (await benefactorApi.getAll()).data;
-        const priceLists = priceListStore.priceLists.length
-          ? priceListStore.priceLists
-          : (await priceListApi.getAll()).data;
-        return {
-          countries,
-          instructors,
-          branches,
-          classes,
-          paymentMethods,
-          tuvs,
-          courses,
-          benefactors,
-          priceLists,
-        };
-      },
+      // Only fetch countries once stores are populated by container
+      enabled:
+        !!branchStore.branches?.length &&
+        !!classStore.classes?.length &&
+        !!instructorStore.instructors?.length,
+      staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     }
   );
-
-  // Refetch data on mount
-  useEffect(() => {
-    refetch();
-  }, []);
 
   // Error handling
   if (error) {
     toast.error(t('toast.errors.loadFormData'));
   }
 
-  // Loading handling
-  if (isLoading) {
+  // Loading handling - show spinner while waiting for container to load dependencies
+  if (isLoading || props.isLoading) {
     return (
       <div className="relative flex h-[calc(100%-160px)] w-full flex-col items-center justify-center gap-4">
         <LoadingSpinner
@@ -114,10 +88,7 @@ const CreateStudentBody = (props: { student?: TStudent }) => {
       <div className="@container">
         <div className="mb-10 grid gap-7 divide-y divide-dashed divide-gray-200 pt-7 @2xl:gap-9 @2xl:pt-9 @3xl:gap-11 @3xl:pt-11">
           <StudentMedia image={props.student?.image} />
-          <PersonalInfoSection
-            className="pt-9"
-            countries={data?.countries?.data}
-          />
+          <PersonalInfoSection className="pt-9" countries={data?.countries} />
           {data?.branches &&
             data.classes &&
             data.courses &&

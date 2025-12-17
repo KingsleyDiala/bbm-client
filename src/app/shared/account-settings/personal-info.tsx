@@ -36,6 +36,7 @@ import React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import compareObjects from '@/utils/compare-objects';
 import { UserCreateInput } from '@/data/api/helper/user';
+import { useTranslations } from 'next-intl';
 registerLocale('de', de);
 
 const SelectDropdown = dynamic(
@@ -51,6 +52,7 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 });
 
 export default function PersonalInfoView() {
+  const t = useTranslations('common.account.settings.personalInfo');
   const { user: authUser } = useAuth();
   const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
   const queryClient = useQueryClient();
@@ -67,7 +69,7 @@ export default function PersonalInfoView() {
   const user = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    onError: () => toast.error(t('errors.loadUser')),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     refetchOnMount: false, // Don't refetch if cached data is fresh
@@ -76,14 +78,17 @@ export default function PersonalInfoView() {
 
   // Update form values when user data changes
   React.useEffect(() => {
-    if (user.data?.data) {
-      methods.reset(defaultValues(user.data.data));
+    if (user.data?.data.data) {
+      methods.reset(defaultValues(user.data.data.data));
     }
-  }, [user.data?.data, methods]);
+  }, [user.data?.data.data, methods]);
 
   const onSubmit: SubmitHandler<PersonalInfoFormTypes> = async (data) => {
     try {
-      let comparedObj = compareObjects(defaultValues(user?.data?.data), data);
+      let comparedObj = compareObjects(
+        defaultValues(user?.data?.data.data),
+        data
+      );
       if (comparedObj.birthday)
         comparedObj.birthday =
           comparedObj.birthday.toISOString() as unknown as any;
@@ -91,7 +96,7 @@ export default function PersonalInfoView() {
       const payload: Partial<UserCreateInput> = comparedObj as any;
 
       const response = await userApi.update(
-        user.data?.data.id as string,
+        user.data?.data.data.id as string,
         payload
       );
 
@@ -101,11 +106,11 @@ export default function PersonalInfoView() {
       // Note: Session update not needed in our new auth system
       // User data will be updated automatically on next validation
 
-      methods.reset(defaultValues(response.data));
+      methods.reset(defaultValues(response.data.data));
 
-      toast.success(<Text as="b">Erfolgreich gespeichert!</Text>);
+      toast.success(<Text as="b">{t('saveSuccess')}</Text>);
     } catch (error) {
-      toast.error('Fehler beim Speichern von Daten');
+      toast.error(t('errors.saveData'));
     }
   };
 
@@ -116,12 +121,7 @@ export default function PersonalInfoView() {
   );
 
   if (user.isLoading || user.isFetching || user.isRefetching) {
-    return (
-      <LoadingSpinner
-        className={'h-full w-full'}
-        label="Daten werden geladen..."
-      />
-    );
+    return <LoadingSpinner className={'h-full w-full'} label={t('loading')} />;
   }
 
   if (user.isError) {
@@ -132,14 +132,14 @@ export default function PersonalInfoView() {
     <FormProvider {...methods}>
       <form className="@container" onSubmit={methods.handleSubmit(onSubmit)}>
         <FormGroup
-          title="Persönliche Informationen"
-          description="Aktualisiere dein Foto und deine persönlichen Daten hier"
+          title={t('title')}
+          description={t('description')}
           className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
         />
 
         <div className="mb-10 grid gap-7 divide-y divide-dashed divide-gray-200 @2xl:gap-9 @3xl:gap-11">
           <FormGroup
-            title="Anrede"
+            title={t('sections.salutation.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -150,7 +150,7 @@ export default function PersonalInfoView() {
                   returnType="string"
                   name="salutation"
                   onBlur={onBlur}
-                  placeholder="Anrede auswählen"
+                  placeholder={t('sections.salutation.placeholder')}
                   options={salutationOptions}
                   value={value}
                   onChange={onChange}
@@ -165,17 +165,17 @@ export default function PersonalInfoView() {
           </FormGroup>
 
           <FormGroup
-            title="Name"
+            title={t('sections.name.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Input
-              placeholder="Vorname"
+              placeholder={t('sections.name.firstName')}
               {...methods.register('first_name')}
               error={methods.formState.errors.first_name?.message}
               className="flex-grow"
             />
             <Input
-              placeholder="Nachname"
+              placeholder={t('sections.name.lastName')}
               {...methods.register('last_name')}
               error={methods.formState.errors.last_name?.message}
               className="flex-grow"
@@ -183,21 +183,21 @@ export default function PersonalInfoView() {
           </FormGroup>
 
           <FormGroup
-            title="E-Mail Adresse"
+            title={t('sections.email.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Input
               className="col-span-full"
               prefix={<PiEnvelopeSimple className="h-6 w-6 text-gray-500" />}
               type="email"
-              placeholder="maxwell.schmidt@beispiel.de"
+              placeholder={t('sections.email.placeholder')}
               {...methods.register('email')}
               error={methods.formState.errors.email?.message}
             />
           </FormGroup>
 
           <FormGroup
-            title="Geburtsdatum"
+            title={t('sections.birthday.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -209,7 +209,7 @@ export default function PersonalInfoView() {
                     <DatePicker
                       locale={'de'}
                       selected={value}
-                      placeholderText="Datum auswählen"
+                      placeholderText={t('sections.birthday.placeholder')}
                       dateFormat="dd.MM.yyyy"
                       onChange={onChange}
                       onBlur={onBlur}
@@ -234,8 +234,8 @@ export default function PersonalInfoView() {
           </FormGroup>
 
           <FormGroup
-            title="Anschrift"
-            description="Hier kannst du deine Adresse aktualisieren"
+            title={t('sections.address.title')}
+            description={t('sections.address.description')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             {/* @ts-ignore */}
@@ -254,34 +254,34 @@ export default function PersonalInfoView() {
             >
               <Input
                 autoComplete="street-address"
-                placeholder="Suchen..."
+                placeholder={t('sections.address.searchPlaceholder')}
                 {...methods.register('address')}
                 error={methods.formState.errors.address?.message as string}
               />
             </AddressAutofill>
             <Input
               type="text"
-              placeholder="Postleitzahl eingeben"
+              placeholder={t('sections.address.postcodePlaceholder')}
               {...methods.register('postcode')}
               error={methods.formState.errors.email?.message}
             />
             <Input
               type="text"
-              placeholder="Stadt eingeben"
+              placeholder={t('sections.address.cityPlaceholder')}
               {...methods.register('city')}
               error={methods.formState.errors.email?.message}
             />
             <Input
               type="text"
               autoComplete="none"
-              placeholder="Land eingeben"
+              placeholder={t('sections.address.countryPlaceholder')}
               {...methods.register('country')}
               error={methods.formState.errors.country?.message as string}
             />
           </FormGroup>
 
           <FormGroup
-            title="Rolle"
+            title={t('sections.role.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -291,7 +291,7 @@ export default function PersonalInfoView() {
                 <SelectDropdown
                   returnType="string"
                   name="roles"
-                  placeholder="Rolle auswählen"
+                  placeholder={t('sections.role.placeholder')}
                   options={[]}
                   value={value}
                   onBlur={onBlur}
@@ -307,7 +307,7 @@ export default function PersonalInfoView() {
           </FormGroup>
 
           <FormGroup
-            title="Telefonnummer"
+            title={t('sections.phone.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -330,7 +330,7 @@ export default function PersonalInfoView() {
           </FormGroup>
 
           <FormGroup
-            title="Bio"
+            title={t('sections.bio.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -354,8 +354,8 @@ export default function PersonalInfoView() {
             !Boolean(methods.formState.isValid && methods.formState.isDirty)
           }
           isLoading={methods.formState.isSubmitting}
-          altBtnText="Abbrechen"
-          submitBtnText="Speichern"
+          altBtnText={t('buttons.cancel')}
+          submitBtnText={t('buttons.save')}
         />
       </form>
     </FormProvider>

@@ -7,6 +7,8 @@ import type { TStudent } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { Popover } from '@/components/ui/popover';
+import { PiInfoBold } from 'react-icons/pi';
 
 interface PersonalInformationProps {
   student: TStudent | undefined;
@@ -24,6 +26,16 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
     disclosureName,
     true
   );
+
+  const additionalInfo1 = student?.extra_personal_info || '';
+  const additionalInfo2 = student?.extra_training_info || '';
+  const shouldShowPopover1 = additionalInfo1.length > 100;
+  const shouldShowPopover2 = additionalInfo2.length > 100;
+
+  // Function to safely render HTML content
+  const createMarkup = (html: string) => {
+    return { __html: html };
+  };
 
   return (
     <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
@@ -54,7 +66,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.firstName')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p
+                        className="truncate text-sm text-gray-700"
+                        title={student?.first_name || '------'}
+                      >
                         {student?.first_name || '------'}
                       </p>
                     </div>
@@ -62,7 +77,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.middleName')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p
+                        className="truncate text-sm text-gray-700"
+                        title={student?.middle_name || '------'}
+                      >
                         {student?.middle_name || '------'}
                       </p>
                     </div>
@@ -70,7 +88,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.lastName')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p
+                        className="truncate text-sm text-gray-700"
+                        title={student?.last_name || '------'}
+                      >
                         {student?.last_name || '------'}
                       </p>
                     </div>
@@ -96,16 +117,20 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.email')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
-                        <a href="mailto:diala@gmail.com">{student?.email}</a>
+                      <p className="break-words text-sm text-gray-700 hover:text-primary">
+                        <a href={`mailto:${student?.email}`}>
+                          {student?.email}
+                        </a>
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.telephone')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
-                        <a href="tel:1234567890">+{student?.telephone}</a>
+                      <p className="text-sm text-gray-700 hover:text-primary">
+                        <a href={`tel:+${student?.telephone}`}>
+                          +{student?.telephone}
+                        </a>
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
@@ -118,11 +143,11 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         ).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                    <div className="relative flex w-[30%] min-w-[350px] items-start">
+                      <h5 className="h-fit w-[40%] pt-0.5 text-sm font-bold">
                         {t('forms.labels.address')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p className="break-words text-sm text-gray-700">
                         {student?.address || '------'}
                       </p>
                     </div>
@@ -130,7 +155,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.postalCode')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p
+                        className="truncate text-sm text-gray-700"
+                        title={student?.postcode || '------'}
+                      >
                         {student?.postcode || '------'}
                       </p>
                     </div>
@@ -138,7 +166,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.city')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p
+                        className="truncate text-sm text-gray-700"
+                        title={student?.city || '------'}
+                      >
                         {student?.city || '------'}
                       </p>
                     </div>
@@ -146,7 +177,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.country')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
+                      <p
+                        className="truncate text-sm text-gray-700"
+                        title={student?.country || '------'}
+                      >
                         {student?.country || '------'}
                       </p>
                     </div>
@@ -198,21 +232,91 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         {student?.visual_aid ? t('yes') : t('no')}
                       </p>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                    <div className="relative flex w-[30%] min-w-[350px] items-start">
+                      <h5 className="h-fit w-[40%] pt-0.5 text-sm font-bold">
                         {t('forms.labels.additionalInfo1')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
-                        {student?.extra_personal_info || '------'}
-                      </p>
+                      <div className="flex flex-1 items-start gap-2">
+                        {additionalInfo1 && additionalInfo1 !== '------' ? (
+                          <>
+                            <div
+                              className="prose prose-sm line-clamp-2 max-w-none flex-1 break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-4"
+                              dangerouslySetInnerHTML={createMarkup(
+                                additionalInfo1
+                              )}
+                            />
+                            {shouldShowPopover1 && (
+                              <Popover
+                                placement="left"
+                                shadow="sm"
+                                className="z-50"
+                                content={() => (
+                                  <div className="max-h-96 w-96 max-w-md overflow-y-auto p-4">
+                                    <div
+                                      className="prose prose-sm max-w-none break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-4"
+                                      dangerouslySetInnerHTML={createMarkup(
+                                        additionalInfo1
+                                      )}
+                                    />
+                                  </div>
+                                )}
+                              >
+                                <button
+                                  className="flex-shrink-0 text-gray-500 hover:text-primary"
+                                  title={t('showMore')}
+                                >
+                                  <PiInfoBold className="h-4 w-4" />
+                                </button>
+                              </Popover>
+                            )}
+                          </>
+                        ) : (
+                          <p className="text-sm text-gray-700">------</p>
+                        )}
+                      </div>
                     </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                    <div className="relative flex w-[30%] min-w-[350px] items-start">
+                      <h5 className="h-fit w-[40%] pt-0.5 text-sm font-bold">
                         {t('forms.labels.additionalInfo2')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
-                        {student?.extra_training_info || '------'}
-                      </p>
+                      <div className="flex flex-1 items-start gap-2">
+                        {additionalInfo2 && additionalInfo2 !== '------' ? (
+                          <>
+                            <div
+                              className="prose prose-sm line-clamp-2 max-w-none flex-1 break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-4"
+                              dangerouslySetInnerHTML={createMarkup(
+                                additionalInfo2
+                              )}
+                            />
+                            {shouldShowPopover2 && (
+                              <Popover
+                                placement="left"
+                                shadow="sm"
+                                className="z-50"
+                                content={() => (
+                                  <div className="max-h-96 w-96 max-w-md overflow-y-auto p-4">
+                                    <div
+                                      className="prose prose-sm max-w-none break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-4"
+                                      dangerouslySetInnerHTML={createMarkup(
+                                        additionalInfo2
+                                      )}
+                                    />
+                                  </div>
+                                )}
+                              >
+                                <button
+                                  className="flex-shrink-0 text-gray-500 hover:text-primary"
+                                  title={t('showMore')}
+                                >
+                                  <PiInfoBold className="h-4 w-4" />
+                                </button>
+                              </Popover>
+                            )}
+                          </>
+                        ) : (
+                          <p className="text-sm text-gray-700">------</p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </motion.div>

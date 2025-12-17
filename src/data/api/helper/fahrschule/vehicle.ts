@@ -3,30 +3,20 @@ import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
 import { TInstructor } from 'store/fs-manager/types';
 
-
 export const vehicleApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TVehicle[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/vehicles`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/vehicles`, params);
     return response;
   },
   getOne: async (
     id: string,
     params?: any
   ): Promise<AxiosResponse<TVehicle>> => {
-    const response = await accountApi.get(
-      `/fahrschule/students/vehicle/${id}`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/vehicles/${id}`, params);
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TVehicle>> => {
-    const response = await accountApi.post(
-      `/fahrschule/vehicles`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/vehicles`, data);
     return response;
   },
   update: async (data: any): Promise<AxiosResponse<TVehicle>> => {
@@ -57,10 +47,7 @@ export const vehicleApiHelper = {
 
   // Get appointments
   getAppointments: (id: string, params?: Record<string, any>) => {
-    return accountApi.get(
-      `/fahrschule/vehicles/${id}/appointments`,
-      params
-    );
+    return accountApi.get(`/fahrschule/vehicles/${id}/appointments`, params);
   },
 };
 
@@ -70,11 +57,33 @@ export type TVehicle = {
   license_plate: string;
   chassis_no: string;
   transmission: string;
+  current_millage: string;
+  status: string;
+  // Essential fields
+  brand?: string;
+  model?: string;
+  vehicle_type?: string;
+  year?: string;
+  color?: string;
+  vin?: string;
+  // Optional fields
+  fuel_type?: string;
+  seats?: number;
+  registration_date?: string;
+  next_inspection_date?: string;
+  // Additional fields
+  purchase_date?: string;
+  purchase_price?: string;
+  insurance_expiry?: string;
+  maintenance_notes?: string;
+  image_id?: string;
+  // Relations
   driving_instructors: TInstructor[];
   appointments: TrainingAppointment[];
   classes: TClass[];
-  status: string;
+  // Timestamps
   created_at: Date;
+  updated_at?: Date;
   deleted_at?: Date;
   archived_at?: Date;
 };

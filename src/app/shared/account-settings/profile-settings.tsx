@@ -27,21 +27,23 @@ import cn from '@/utils/class-names';
 import { useLayout } from '@/hooks/use-layout';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { LAYOUT_OPTIONS } from '@/config/enums';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/auth-context';
 import { useQuery, useQueryClient } from 'react-query';
 import userApi from '@/data/api/general/user-api';
 import ApiError from '@/components/ui/api-error';
 import { NumberInput } from 'rizzui';
 import compareObjects from '@/utils/compare-objects';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslations } from 'next-intl';
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
 });
 
 export default function ProfileSettingsView() {
-  const session = useSession();
+  const t = useTranslations('common.account.settings.profileSettings');
+  const { user: authUser, refreshAuth } = useAuth();
   const queryClient = useQueryClient();
-  const userId = session.data?.user.id;
+  const userId = authUser?.id;
 
   // Initialize form methods first with empty/default values
   const methods = useForm<ProfileFormTypes>({
@@ -53,7 +55,7 @@ export default function ProfileSettingsView() {
   const user = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error('Fehler beim Laden von Benutzerdaten'),
+    onError: () => toast.error(t('errors.loadUser')),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     refetchOnMount: false, // Don't refetch if cached data is fresh
@@ -62,17 +64,17 @@ export default function ProfileSettingsView() {
 
   // Update form values when user data changes
   React.useEffect(() => {
-    if (user.data?.data) {
-      methods.reset(defaultValues(user.data.data));
+    if (user.data?.data.data) {
+      methods.reset(defaultValues(user.data.data.data));
     }
-  }, [user.data?.data, methods]);
+  }, [user.data?.data.data, methods]);
 
   const onSubmit: SubmitHandler<ProfileFormTypes> = async (data) => {
     try {
-      const userId = user.data?.data.id as string;
+      const userId = user.data?.data.data.id as string;
 
       let comparedObj: any = compareObjects(
-        defaultValues(user?.data?.data),
+        defaultValues(user?.data?.data.data),
         data
       );
 
@@ -82,28 +84,19 @@ export default function ProfileSettingsView() {
 
       user.refetch();
 
-      await session.update({
-        user: {
-          ...session.data?.user,
-          ...response.data,
-        },
-      });
+      // Refresh auth context to update user data
+      await refreshAuth();
 
-      methods.reset(defaultValues(response.data));
+      methods.reset(defaultValues(response.data.data));
 
-      toast.success(<Text as="b">Profil erfolgreich aktualisiert!</Text>);
+      toast.success(<Text as="b">{t('updateSuccess')}</Text>);
     } catch (error) {
-      toast.error('Fehler beim Speichern von Daten');
+      toast.error(t('errors.saveData'));
     }
   };
 
   if (user.isLoading || user.isRefetching) {
-    return (
-      <LoadingSpinner
-        className="h-full w-full"
-        label="Daten werden geladen..."
-      />
-    );
+    return <LoadingSpinner className="h-full w-full" label={t('loading')} />;
   }
 
   if (user.isError) {
@@ -114,36 +107,36 @@ export default function ProfileSettingsView() {
     <FormProvider {...methods}>
       <form className="@container" onSubmit={methods.handleSubmit(onSubmit)}>
         <ProfileHeader
-          isVerified={!!user.data?.data.email_verified}
-          url={user.data?.data.image?.url ?? ''}
-          title={`${user.data?.data.first_name} ${
-            user.data?.data.middle_name ?? ''
-          } ${user.data?.data.last_name}`}
-          description="Aktualisieren Sie Ihr Foto und Ihre persönlichen Daten."
+          isVerified={!!user.data?.data.data.email_verified}
+          url={user.data?.data.data.image?.url ?? ''}
+          title={`${user.data?.data.data.first_name} ${
+            user.data?.data.data.middle_name ?? ''
+          } ${user.data?.data.data.last_name}`}
+          description={t('description')}
         >
           <div className="w-full sm:w-auto md:ms-auto">
             <Button
               tag="span"
               className="dark:bg-gray-100 dark:text-white dark:focus:bg-gray-100"
-              {...(user.data?.data.email_verified && { color: 'success' })}
+              {...(user.data?.data.data.email_verified && { color: 'success' })}
             >
-              {user.data?.data.email_verified
-                ? 'E-Mail verifiziert'
-                : 'E-Mail verifizieren'}
+              {user.data?.data.data.email_verified
+                ? t('emailVerified')
+                : t('verifyEmail')}
             </Button>
           </div>
         </ProfileHeader>
 
         <div className="mx-auto mb-10 grid w-full max-w-screen-2xl gap-7 divide-y divide-dashed divide-gray-200 @2xl:gap-9 @3xl:gap-11">
           <FormGroup
-            title="Login-E-Mail-Adresse"
+            title={t('sections.loginEmail.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Input
               className="col-span-full"
               readOnly
               prefix={<PiEnvelopeSimple className="h-6 w-6 text-gray-500" />}
-              placeholder="E-Mail"
+              placeholder={t('sections.loginEmail.placeholder')}
               prefixClassName="relative pe-2.5 before:w-[1px] before:h-[38px] before:absolute before:bg-gray-300 before:-top-[9px] before:right-0"
               {...methods.register('email')}
               error={methods.formState.errors.email?.message}
@@ -151,8 +144,8 @@ export default function ProfileSettingsView() {
           </FormGroup>
 
           <FormGroup
-            title="Dein Foto"
-            description="Dies wird in deinem Profil angezeigt."
+            title={t('sections.photo.title')}
+            description={t('sections.photo.description')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -180,7 +173,7 @@ export default function ProfileSettingsView() {
           </FormGroup>
 
           <FormGroup
-            title="Deine Bio"
+            title={t('sections.bio.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <div className="@3xl:col-span-2">
@@ -200,7 +193,7 @@ export default function ProfileSettingsView() {
           </FormGroup>
 
           <FormGroup
-            title="Berufsbezeichnung"
+            title={t('sections.jobTitle.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <div className="col-span-full">
@@ -209,7 +202,7 @@ export default function ProfileSettingsView() {
                 name="roles"
                 render={({ field: { value, onChange } }) => (
                   <SelectBox
-                    placeholder="Rolle auswählen"
+                    placeholder={t('sections.roles.placeholder')}
                     options={[]}
                     onChange={onChange}
                     value={value}
@@ -222,23 +215,23 @@ export default function ProfileSettingsView() {
           </FormGroup>
 
           <FormGroup
-            title="Alternative Kontakt-E-Mail"
+            title={t('sections.alternativeEmail.title')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
-            description="Gib eine alternative E-Mail-Adresse an, wenn du über eine andere E-Mail-Adresse kontaktiert werden möchtest."
+            description={t('sections.alternativeEmail.description')}
           >
             <Input
               prefix={<PiEnvelopeSimple className="h-6 w-6 text-gray-500" />}
               type="email"
               className="col-span-full"
-              placeholder="max.muller@beispiel.de"
+              placeholder={t('sections.alternativeEmail.placeholder')}
               {...methods.register('alt_email')}
               error={methods.formState.errors.alt_email?.message}
             />
           </FormGroup>
 
           <FormGroup
-            title="Alternative Kontakt Telefonnummer"
-            description="Gib eine alternative Telefonnummer an, wenn du über eine andere Telefonnummer kontaktiert werden möchtest."
+            title={t('sections.alternativePhone.title')}
+            description={t('sections.alternativePhone.description')}
             className="pt-7 @2xl:pt-9 @3xl:grid-cols-12 @3xl:pt-11"
           >
             <Controller
@@ -263,8 +256,8 @@ export default function ProfileSettingsView() {
         <FormFooter
           isLoading={methods.formState.isSubmitting}
           isDisabled={!methods.formState.isDirty}
-          altBtnText="Abbrechen"
-          submitBtnText="Speichern"
+          altBtnText={t('buttons.cancel')}
+          submitBtnText={t('buttons.save')}
         />
       </form>
     </FormProvider>

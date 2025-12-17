@@ -57,6 +57,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onEdit: (user: TUser) => void;
+  t: any;
 };
 
 export const getColumns = ({
@@ -68,13 +69,14 @@ export const getColumns = ({
   handleSelectAll,
   onChecked,
   onEdit,
+  t,
 }: Columns) => {
   return [
     {
       title: (
         <div className="flex items-center gap-3 whitespace-nowrap ps-2">
           <Checkbox
-            title={'Alle auswählen'}
+            title={t('columns.selectAll')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
             className="cursor-pointer"
@@ -95,7 +97,7 @@ export const getColumns = ({
       ),
     },
     {
-      title: <HeaderCell title="Name" />,
+      title: <HeaderCell title={t('columns.name')} />,
       dataIndex: 'first_name',
       key: 'first_name',
       width: 250,
@@ -127,7 +129,7 @@ export const getColumns = ({
     {
       title: (
         <HeaderCell
-          title="Telefon"
+          title={t('columns.phone')}
           sortable
           ascending={
             sortConfig?.direction === 'asc' && sortConfig?.key === 'phone'
@@ -144,7 +146,7 @@ export const getColumns = ({
     {
       title: (
         <HeaderCell
-          title="Datum aktiv"
+          title={t('columns.activeDate')}
           sortable
           ascending={
             sortConfig?.direction === 'asc' &&
@@ -162,7 +164,7 @@ export const getColumns = ({
     {
       title: (
         <HeaderCell
-          title="Erstellt am"
+          title={t('columns.createdAt')}
           sortable
           ascending={
             sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
@@ -177,7 +179,7 @@ export const getColumns = ({
     },
 
     {
-      title: <HeaderCell title="Status" />,
+      title: <HeaderCell title={t('columns.status')} />,
       dataIndex: 'status',
       key: 'status',
       width: 120,
@@ -192,7 +194,7 @@ export const getColumns = ({
         <div className="flex items-center justify-end gap-3 pe-3">
           <Tooltip
             size="sm"
-            content={() => 'Benutzer bearbeiten'}
+            content={() => t('columns.editTooltip')}
             placement="top"
             color="invert"
           >
@@ -210,7 +212,7 @@ export const getColumns = ({
           </Tooltip>
           <Tooltip
             size="sm"
-            content={() => 'Löschen'}
+            content={() => t('columns.deleteTooltip')}
             placement="top"
             color="invert"
           >

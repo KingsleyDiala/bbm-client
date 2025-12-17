@@ -34,6 +34,8 @@ export const createFormSchema = (
         },
         `Only ${allowedImageTypes.join(', ')} files are allowed`
       ),
+    signature: z.string().optional(), // Base64 signature string
+    remove_signature: z.boolean().optional(), // Flag to remove existing signature
   });
 
 export type FormData = z.infer<ReturnType<typeof createFormSchema>>;

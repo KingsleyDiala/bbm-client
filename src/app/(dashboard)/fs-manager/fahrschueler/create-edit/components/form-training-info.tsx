@@ -9,8 +9,8 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
 import { issueTypeOption } from './form-select-data';
-import { Switch } from '@/components/ui/switch';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { formatDate } from '@/utils/format-date';
 
 // Translations
 import { registerLocale } from 'react-datepicker';
@@ -32,6 +32,7 @@ import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import React from 'react';
+import SwitchComponent from '@/components/ui/switch-component';
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
@@ -46,6 +47,11 @@ const SelectDropdown = dynamic(
     loading: () => <SelectLoader />,
   }
 );
+
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 // Types
 interface Props {
@@ -71,21 +77,20 @@ type SelectOption = {
 export default function TrainingInfoSection({
   className,
   branches,
-  classes,
+  classes: _classes, // Kept for backward compatibility but not used
   paymentMethods,
   courses,
   tuvs,
   instructors,
   benefactors,
   priceList,
-  ...props
+  student: _student, // Kept for backward compatibility but not used
 }: Props) {
   const { t } = useCommonTranslation();
   // Form context
   const {
     register,
     control,
-    getValues,
     formState: { errors },
   } = useFormContext();
 
@@ -106,6 +111,8 @@ export default function TrainingInfoSection({
       .map((instructor: any) => ({
         value: instructor.id,
         name: instructor.first_name + ' ' + instructor.last_name,
+        email: instructor.email,
+        avatar: instructor.image?.url,
       }))
       .sort((a: any, b: any) => {
         if (a.name < b.name) {
@@ -123,35 +130,27 @@ export default function TrainingInfoSection({
   const benefactorOption = getOptions(benefactors);
   const priceListOption = getOptions(priceList);
 
-  // Selected class
-  const selectedClasses: string[] = getValues('classes');
-
+  // NOTE: Class-based course filtering removed - classes are now managed separately
+  // All available courses are shown since classes are no longer selected in this form
+  // See /docs/STUDENT_CLASS_MANAGEMENT_MIGRATION.md for details
   const courseOption = React.useMemo(() => {
-    // Return only available courses for selected class else return all courses
-    if (selectedClasses && selectedClasses.length) {
-      const filteredCourses = courses
-        .filter((course) =>
-          course.classes.some((x) => selectedClasses.includes(x.id))
-        )
-        .filter(
-          (course) =>
-            course.students.length < course.max_participants &&
-            !course.archived_at &&
-            !course.deleted_at
-        );
-      return getOptions(filteredCourses);
-    } else return getOptions(courses);
-  }, [courses, selectedClasses]);
+    return courses.map((course) => ({
+      value: course.id,
+      name: course.name,
+      label: course.name,
+      key: course.id,
+      description: `${formatDate(
+        course.start_date,
+        'DD.MM.YYYY'
+      )} - ${formatDate(course.end_date, 'DD.MM.YYYY')}`,
+      ...(course.classes[0]?.category && {
+        category: course.classes[0].category,
+      }),
+    }));
+  }, [courses]);
 
-  const classOption = React.useMemo(() => {
-    if (props.student) {
-      const classIds = props.student.classes.map((x) => x.id);
-      const filteredClass = classes.filter(
-        (x) => x.is_active || classIds.includes(x.id)
-      );
-      return getOptions(filteredClass);
-    } else return getOptions(classes);
-  }, [classes]);
+  // NOTE: classOption removed - classes are now managed through dedicated endpoints
+  // See /docs/STUDENT_CLASS_MANAGEMENT_MIGRATION.md for details
 
   return (
     <FormGroup
@@ -166,7 +165,7 @@ export default function TrainingInfoSection({
           <SelectDropdown
             onBlur={onBlur}
             options={branchOption}
-            label={t('forms.labels.branch')}
+            label={`${t('forms.labels.branch')} *`}
             name="branch"
             value={value}
             onChange={onChange}
@@ -183,7 +182,9 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: t('forms.labels.startDate') }}
+              inputProps={{
+                label: `${t('forms.labels.startDate')} (optional)`,
+              }}
               placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -200,29 +201,13 @@ export default function TrainingInfoSection({
           );
         }}
       />
-      <Controller
-        name="classes"
-        control={control}
-        render={({ field: { onChange, value, onBlur } }) => (
-          <SelectDropdown
-            options={classOption}
-            label={t('forms.labels.class')}
-            name="classes"
-            onBlur={onBlur}
-            value={value}
-            withCheckBox
-            withChips
-            selectionMode="multiple"
-            onChange={onChange}
-            selectedKeys={value}
-            errorMessage={
-              errors?.classes && (errors?.classes?.message as string)
-            }
-            withSection
-            returnType="array"
-          />
-        )}
-      />
+      {/* NOTE: Class management has been moved to a dedicated section in the student details view. 
+          Classes are no longer managed through the student update endpoint.
+          Use the dedicated class management endpoints instead:
+          - GET /api/v1/fahrschule/students/:id/classes
+          - POST /api/v1/fahrschule/students/:id/classes
+          - DELETE /api/v1/fahrschule/students/:id/classes/:classId
+      */}
 
       <Controller
         name="issue_type"
@@ -246,18 +231,18 @@ export default function TrainingInfoSection({
         name="courses"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => (
-          <SelectDropdown
+          <MultiSelect
             options={courseOption}
-            label={t('forms.labels.course')}
+            label={`${t('forms.labels.course')} (optional)`}
             onBlur={onBlur}
-            name="courses"
             value={value}
-            selectionMode="multiple"
-            withCheckBox
-            withChips
+            multiple={true}
+            withCheckbox={true}
+            withChips={true}
             onChange={onChange}
-            selectedKeys={value}
-            errorMessage={errors?.courses?.message as string}
+            error={errors?.courses?.message as string}
+            searchable
+            clearable
           />
         )}
       />
@@ -267,16 +252,16 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <SelectDropdown
+            <MultiSelect
               options={priceListOption}
-              label={t('forms.labels.price')}
-              name="price_list_id"
+              label={`${t('forms.labels.price')} *`}
               onBlur={onBlur}
-              value={value}
-              onChange={onChange}
-              selectedKeys={value?.toString()}
-              errorMessage={errors?.price_list_id?.message as string}
-              returnType="string"
+              value={value ? [value] : []}
+              onChange={(vals) => onChange(vals[0] || '')}
+              error={errors?.price_list_id?.message as string}
+              searchable
+              clearable
+              withCheckbox={false}
             />
           );
         }}
@@ -289,13 +274,12 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={paymentOption}
-              label={t('forms.labels.paymentMethod')}
+              label={`${t('forms.labels.paymentMethod')} *`}
               name="payment_methods"
               value={value}
               onBlur={onBlur}
               onChange={onChange}
               selectedKeys={value}
-              //@ts-ignore
               errorMessage={
                 errors.payment_methods &&
                 (errors?.payment_methods?.message as string)
@@ -311,38 +295,40 @@ export default function TrainingInfoSection({
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <SelectDropdown
+            <MultiSelect
               options={benefactorOption}
-              label={t('forms.labels.costCenter')}
-              name="benefactors"
+              label={`${t('forms.labels.costCenter')} (optional)`}
               onBlur={onBlur}
               value={value}
               onChange={onChange}
-              selectedKeys={value}
-              errorMessage={errors?.benefactors?.message as string}
+              error={errors?.benefactors?.message as string}
+              multiple={true}
+              withCheckbox={true}
+              withChips={true}
+              searchable
+              clearable
             />
           );
         }}
       />
 
       <Controller
-        name="instructors"
+        name="driving_instructors"
         control={control}
         render={({ field: { onChange, value, onBlur } }) => {
           return (
-            <SelectDropdown
+            <MultiSelect
               options={instructorOption}
-              label={t('forms.labels.instructor')}
-              name="instructors"
+              label={`${t('forms.labels.instructor')} (optional)`}
               value={value}
-              withCheckBox
               onBlur={onBlur}
-              withChips
-              returnType="array"
-              selectionMode="multiple"
+              multiple={true}
+              withCheckbox={true}
+              withChips={true}
               onChange={onChange}
-              selectedKeys={value}
-              errorMessage={errors?.instructors?.message as string}
+              error={errors?.driving_instructors?.message as string}
+              searchable
+              clearable
             />
           );
         }}
@@ -355,7 +341,7 @@ export default function TrainingInfoSection({
           return (
             <DatePicker
               locale={'de'}
-              inputProps={{ label: t('forms.labels.date') }}
+              inputProps={{ label: `${t('forms.labels.date')} (optional)` }}
               placeholderText={t('forms.placeholders.selectDate')}
               dateFormat="dd.MM.yyyy"
               onChange={onChange}
@@ -374,7 +360,7 @@ export default function TrainingInfoSection({
       />
 
       <Input
-        label={t('forms.labels.returnNumber')}
+        label={`${t('forms.labels.returnNumber')} (optional)`}
         autoComplete="off"
         placeholder={t('forms.placeholders.enterReturnNumber')}
         type="number"
@@ -384,7 +370,7 @@ export default function TrainingInfoSection({
       />
 
       <Input
-        label={t('forms.labels.testCenter')}
+        label={`${t('forms.labels.testCenter')} (optional)`}
         autoComplete="off"
         placeholder="Test Center"
         type="text"
@@ -399,7 +385,7 @@ export default function TrainingInfoSection({
           return (
             <SelectDropdown
               options={tuvOption}
-              label={t('forms.labels.tuv')}
+              label={`${t('forms.labels.tuv')} (optional)`}
               name="tuvs"
               onBlur={onBlur}
               value={value}
@@ -418,16 +404,16 @@ export default function TrainingInfoSection({
         name="visual_aid"
         control={control}
         render={({ field: { value, onChange, onBlur } }) => (
-          <Switch
-            label={t('forms.labels.visualAid')}
+          <SwitchComponent
+            color="primary"
             value={value}
             onBlur={onBlur}
             checked={value}
             onChange={onChange}
-            switchClassName="dark:border-gray-400"
-            handlerClassName="dark:bg-gray-400"
             className="mt-5"
-          />
+          >
+            {`${t('forms.labels.visualAid')} (optional)`}
+          </SwitchComponent>
         )}
       />
 
@@ -439,7 +425,7 @@ export default function TrainingInfoSection({
             value={value}
             onBlur={onBlur}
             onChange={onChange}
-            label={t('forms.labels.notes')}
+            label={`${t('forms.labels.notes')} (optional)`}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
             labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
           />

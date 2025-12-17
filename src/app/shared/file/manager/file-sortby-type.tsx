@@ -17,65 +17,56 @@ import {
 } from 'react-icons/fa';
 import { PiCaretDownBold } from 'react-icons/pi';
 import { IFilterCriteria } from '@/hooks/use-table';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const fileTypeOptions = [
   {
     value: 'image',
-    name: 'Bild',
     icon: <FaFileImage className="h-6 w-6 text-pink-500" />,
     id: 1,
   },
   {
     value: 'pdf',
-    name: 'PDF',
     icon: <FaFilePdf className="h-6 w-6 text-red-600" />,
     id: 2,
   },
   {
     value: 'doc',
-    name: 'Dokument',
     icon: <FaFileWord className="h-6 w-6 text-blue-600" />,
     id: 3,
   },
   {
     value: 'excel',
-    name: 'Excel',
     icon: <FaFileExcel className="h-6 w-6 text-green-600" />,
     id: 4,
   },
   {
     value: 'ppt',
-    name: 'PowerPoint',
     icon: <FaFilePowerpoint className="h-6 w-6 text-orange-600" />,
     id: 5,
   },
   {
     value: 'archive',
-    name: 'Archiv',
     icon: <FaFileArchive className="h-6 w-6 text-yellow-700" />,
     id: 6,
   },
   {
     value: 'audio',
-    name: 'Audio',
     icon: <FaFileAudio className="h-6 w-6 text-indigo-600" />,
     id: 7,
   },
   {
     value: 'video',
-    name: 'Video',
     icon: <FaFileVideo className="h-6 w-6 text-red-600" />,
     id: 8,
   },
   {
     value: 'text',
-    name: 'Text',
     icon: <FaFileAlt className="h-6 w-6 text-gray-600" />,
     id: 9,
   },
   {
     value: 'code',
-    name: 'Code',
     icon: <FaFileCode className="h-6 w-6 text-purple-600" />,
     id: 10,
   },
@@ -94,6 +85,8 @@ export default function FileSortbyType({
   ) => void;
   selectedFilter: Partial<Record<string, IFilterCriteria>>;
 }) {
+  const { t } = useCommonTranslation();
+
   // Get selected type filter value
   const selectedType =
     selectedFilter?.type?.value &&
@@ -117,12 +110,7 @@ export default function FileSortbyType({
         <div className="w-full max-w-[460px] px-3 pb-2 pt-1 text-left rtl:text-right">
           <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-1">
             {fileTypeOptions.map(
-              (item: {
-                name: string;
-                value: string;
-                id: number;
-                icon?: React.ReactNode;
-              }) => (
+              (item: { value: string; id: number; icon?: React.ReactNode }) => (
                 <li key={item.id}>
                   <Button
                     type="button"
@@ -168,7 +156,9 @@ export default function FileSortbyType({
                     <span className="inline-flex h-7 w-7 items-center justify-center">
                       {item?.icon}
                     </span>
-                    <span className="inline-block ps-2">{item.name}</span>
+                    <span className="inline-block ps-2">
+                      {t(`fileTypes.${item.value}` as any)}
+                    </span>
                   </Button>
                 </li>
               )
@@ -187,10 +177,10 @@ export default function FileSortbyType({
             <span className="me-1 inline-flex h-5 w-5 items-center justify-center">
               {selectedOption.icon}
             </span>
-            {selectedOption.name}
+            {t(`fileTypes.${selectedOption.value}` as any)}
           </>
         ) : (
-          <>Datei-Typen</>
+          <>{t('fileManager.fileTypes')}</>
         )}
         <PiCaretDownBold className="ms-2 h-4 w-4" />
       </Button>

@@ -2,7 +2,7 @@
 
 import { LiaTimesSolid } from 'react-icons/lia';
 import { Button } from '@/components/ui/button';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BsCalendar2Date } from 'react-icons/bs';
@@ -27,20 +27,17 @@ import cn from '@/utils/class-names';
 import { useQuery } from 'react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import studentApi from '@/data/api/fs-manager/students-api';
-import {
-  TrainingAppointmentStatus,
-  TTrainingAppointment,
-} from 'store/fs-manager/types';
-import { de } from 'date-fns/locale';
+import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import { CalendarEvent } from '@/types';
 import compareObjects from '@/utils/compare-objects';
 import { cleanObject } from '@/utils/clean-object';
 import { toast as sonner } from 'sonner';
 import useEventCalendar from '@/hooks/use-event-calendar';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { QUERY_KEYS } from '@/config/query-config';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import Spinner from '@/components/ui/spinner';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -56,7 +53,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     props.appointment?.instructorId ?? props.selectedInstructor,
   ]);
   const { updateEvent, createEvent } = useEventCalendar();
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const { t } = useCommonTranslation();
 
   // Difference in minutes between initial start and end times
@@ -98,7 +95,10 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     props.appointment?.student?.id ||
     methods.watch('student');
 
-  const prevStudentIdRef = useRef<string | undefined>(undefined);
+  // Initialize with the appointment's student ID if editing
+  const prevStudentIdRef = useRef<string | undefined>(
+    props.isUpdate ? studentId : undefined
+  );
 
   // Fetch student
   const student = useQuery(
@@ -130,6 +130,14 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               shouldTouch: true,
             });
           }
+        } else if (props.isUpdate && !studentIdChanged) {
+          // For updates with same student, preserve the existing class value
+          const existingClass = props.appointment?.class?.id;
+          if (existingClass && !methods.getValues('class')) {
+            methods.setValue('class', existingClass, {
+              shouldValidate: true,
+            });
+          }
         }
         prevStudentIdRef.current = studentId;
       },
@@ -139,9 +147,25 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         );
       },
       enabled: !!studentId,
-      cacheTime: 0,
+      cacheTime: 5 * 60 * 1000, // Cache for 5 minutes
+      staleTime: 2 * 60 * 1000, // Consider data fresh for 2 minutes
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
     }
   );
+
+  // Set class value when editing and data is already available (from cache)
+  useEffect(() => {
+    if (props.isUpdate && props.appointment?.class?.id && student.data?.data) {
+      const currentClassValue = methods.getValues('class');
+      // Only set if the class field is empty
+      if (!currentClassValue) {
+        methods.setValue('class', props.appointment.class.id, {
+          shouldValidate: true,
+        });
+      }
+    }
+  }, [props.isUpdate, props.appointment?.class?.id, student.data, methods]);
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     if (!!props.appointment) {
@@ -240,8 +264,8 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         toast.success(t('toast.success.updated'));
 
-        sonner.success('Benachrichtigung gesendet', {
-          description: 'Der Schüler wurde über die Terminänderung informiert.',
+        sonner.success(t('appointments.notificationSent'), {
+          description: t('appointments.studentNotifiedOfChange'),
           closeButton: true,
         });
 
@@ -249,51 +273,39 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         props.onClose();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
-          const appointment: TTrainingAppointment = error.response?.data;
-          openModal({
-            view: (
-              <AlertComponent
-                description={`Der Termin überschneidet sich mit einem anderen Termin: ${
-                  appointment.type
-                } der für den ${format(
-                  parseISO(appointment.start),
-                  'd.MM.yyyy',
-                  {
-                    locale: de,
-                  }
-                )} von ${format(parseISO(appointment.start), 'HH:mm', {
-                  locale: de,
-                })} bis ${format(parseISO(appointment.end), 'HH:mm', {
-                  locale: de,
-                })} Uhr angesetzt ist. Wähle einen anderen Termin.`}
-                title="Terminüberschneidung"
-                cancelButton={{
-                  variant: 'solid',
-                  color: 'primary',
-                  onClick: () => closeModal(),
-                  label: t('dialogs.buttons.close'),
-                }}
-              />
-            ),
-          });
+          const message =
+            error.response?.data?.message ||
+            t('appointments.appointmentConflict');
+          openModal(
+            <AlertComponent
+              description={message}
+              title={t('appointments.appointmentConflict')}
+              cancelButton={{
+                variant: 'solid',
+                color: 'primary',
+                onClick: () => closeModal(),
+                label: t('dialogs.buttons.close'),
+              }}
+            />,
+            {}
+          );
         }
         // Error with request
         else if (isAxiosError(error) && error.status === 400) {
           const message = error.response?.data.message;
-          openModal({
-            view: (
-              <AlertComponent
-                description={message}
-                title="Unzulässige Anfrage"
-                cancelButton={{
-                  variant: 'solid',
-                  color: 'primary',
-                  onClick: () => closeModal(),
-                  label: t('dialogs.buttons.close'),
-                }}
-              />
-            ),
-          });
+          openModal(
+            <AlertComponent
+              description={message}
+              title={t('appointments.invalidRequest')}
+              cancelButton={{
+                variant: 'solid',
+                color: 'primary',
+                onClick: () => closeModal(),
+                label: t('dialogs.buttons.close'),
+              }}
+            />,
+            {}
+          );
         }
         // Fallback
         else {
@@ -302,9 +314,6 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       }
     } else {
       try {
-        // Trigger a refetch for students
-        await student.refetch();
-
         const payload: CreateDriveAppointment = {
           start: data.start.toISOString(),
           end: data.end.toISOString(),
@@ -319,27 +328,40 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         const response =
           await trainingAppointmentsApi.createNewDriveAppointment(payload);
-        const appointment = response.data;
+
+        // API returns data directly, not nested in response.data
+        const appointment = response.data || response;
+
+        // Validate response data
+        if (
+          !appointment ||
+          !appointment.id ||
+          !appointment.start ||
+          !appointment.end
+        ) {
+          throw new Error('Invalid appointment data received from server');
+        }
 
         // Create event
         const newEvent: CalendarEvent = {
           status: appointment.status as TrainingAppointmentStatus,
           start: new Date(appointment.start),
           end: new Date(appointment.end),
-          title: appointment.type,
+          title: appointment.type || 'Driving Appointment',
           product: appointment.product,
           allDay: false,
           id: appointment.id,
-          description: `${appointment.type} mit ${
-            appointment.student.first_name
-          } ${appointment.student.last_name} um ${format(
-            parseISO(appointment.start),
-            'HH:mm'
-          )} Uhr.`,
+          description: appointment.student
+            ? `${appointment.type} mit ${appointment.student.first_name} ${
+                appointment.student.last_name
+              } um ${format(parseISO(appointment.start), 'HH:mm')} Uhr.`
+            : appointment.type,
           type: appointment.type,
-          participants: [
-            `${appointment.student.first_name} ${appointment.student.last_name}`,
-          ],
+          participants: appointment.student
+            ? [
+                `${appointment.student.first_name} ${appointment.student.last_name}`,
+              ]
+            : [],
           ...(appointment.vehicle && {
             vehicles: [`${appointment.vehicle?.name}`],
           }),
@@ -373,62 +395,54 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
 
         createEvent(newEvent);
 
+        // Force refetch
+        refetchAppointments();
+
         // Display success message
         toast.success(t('toast.success.appointmentBooked'));
 
-        sonner.success('Email gesendet', {
-          description: 'Der Schüler wurde über den Termin informiert.',
+        sonner.success(t('appointments.emailSent'), {
+          description: t('appointments.studentNotifiedOfAppointment'),
           closeButton: true,
         });
+
         // Close modal
         props.onClose();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
-          const appointment: TTrainingAppointment = error.response?.data;
-          openModal({
-            view: (
-              <AlertComponent
-                description={`Der Termin überschneidet sich mit einem anderen Termin: ${
-                  appointment.type
-                } der für den ${format(
-                  parseISO(appointment.start),
-                  'd.MM.yyyy',
-                  {
-                    locale: de,
-                  }
-                )} von ${format(parseISO(appointment.start), 'HH:mm', {
-                  locale: de,
-                })} bis ${format(parseISO(appointment.end), 'HH:mm', {
-                  locale: de,
-                })} Uhr angesetzt ist. Wähle einen anderen Termin.`}
-                title="Terminüberschneidung"
-                cancelButton={{
-                  variant: 'solid',
-                  color: 'primary',
-                  onClick: () => closeModal(),
-                  label: t('dialogs.buttons.close'),
-                }}
-              />
-            ),
-          });
+          const message =
+            error.response?.data?.message ||
+            t('appointments.appointmentConflict');
+          openModal(
+            <AlertComponent
+              description={message}
+              title={t('appointments.appointmentConflict')}
+              cancelButton={{
+                variant: 'solid',
+                color: 'primary',
+                onClick: () => closeModal(),
+                label: t('dialogs.buttons.close'),
+              }}
+            />,
+            {}
+          );
         }
         // Error with request
         else if (isAxiosError(error) && error.status === 400) {
           const message = error.response?.data.message;
-          openModal({
-            view: (
-              <AlertComponent
-                description={message}
-                title="Unzulässige Anfrage"
-                cancelButton={{
-                  variant: 'solid',
-                  color: 'primary',
-                  onClick: () => closeModal(),
-                  label: t('dialogs.buttons.close'),
-                }}
-              />
-            ),
-          });
+          openModal(
+            <AlertComponent
+              description={message}
+              title={t('appointments.invalidRequest')}
+              cancelButton={{
+                variant: 'solid',
+                color: 'primary',
+                onClick: () => closeModal(),
+                label: t('dialogs.buttons.close'),
+              }}
+            />,
+            {}
+          );
         }
         // Fallback
         else {
@@ -442,6 +456,9 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     methods.formState.isDirty && methods.formState.isValid
   );
 
+  // Check if student data is loading
+  const isLoadingStudentData = student.isLoading && !!studentId;
+
   return (
     <FormProvider {...methods}>
       <form
@@ -449,7 +466,18 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 ">
+        <div className="relative flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 ">
+          {/* Loading Overlay */}
+          {isLoadingStudentData && (
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-gray-30/80">
+              <div className="flex flex-col items-center gap-3">
+                <Spinner size="xl" color="primary" />
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  {t('loading')}
+                </p>
+              </div>
+            </div>
+          )}
           {/* Header */}
           <div className="flex w-full items-center justify-end pb-0">
             <Button
@@ -467,12 +495,11 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               <BsCalendar2Date className="text-[3.5rem] text-primary" />
               <h3>
                 {props.appointment
-                  ? 'Fahrtermin bearbeiten.'
-                  : 'Fahrtermin buchen.'}
+                  ? t('appointments.editDrivingAppointment')
+                  : t('appointments.bookDrivingAppointment')}
               </h3>
               <p className="text-default-600 md:max-w-[90%]">
-                Nur verfügbare Termine können gebucht werden. Jede weitere
-                gebuchte Minute wird als komplette Einheit berechnet.
+                {t('appointments.bookingInfo')}
               </p>
               <div className="w-full">
                 <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
@@ -500,7 +527,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                     : 'bg-primary'
                 } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
               )}
-              title={'Buchen'}
+              title={t('appointments.book')}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
               disabled={!methods.formState.isValid}
@@ -508,7 +535,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                 methods.formState.isSubmitting || methods.formState.isValidating
               }
             >
-              Buchen
+              {t('appointments.book')}
             </Button>
           </div>
         </div>

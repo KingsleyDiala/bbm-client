@@ -8,6 +8,12 @@ import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import StudentDetailsView from '@/app/(dashboard)/fs-manager/fahrschueler/details/student-details-view';
+import TableNewBadge from '@/components/table-new-badge';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import { useMutation } from 'react-query';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { toast } from 'sonner';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 // Dynamically import ControlledTable for performance
 const ControlledTable = dynamic(() => import('@/components/controlled-table'), {
@@ -20,9 +26,12 @@ type ColumnTypes = {
   checkedItems?: string[];
   handleSelectAll?: any;
   onDeleteItem: (id: string) => void;
-  onHeaderCellClick: (value: string) => void;
+  onHeaderCellClick: (value: string) => { onClick: () => void };
   onChecked?: (id: string) => void;
   onViewStudent: (student: TStudent) => void;
+  onUnassignStudent: (student: TStudent) => void;
+  newBadge?: React.ReactNode;
+  translate: any;
 };
 
 type BasicTableWidgetProps = {
@@ -40,6 +49,8 @@ type BasicTableWidgetProps = {
     onChecked,
   }: ColumnTypes) => any;
   data: any[];
+  instructorId?: string;
+  onRefresh?: () => void;
   enablePagination?: boolean;
   variant?: 'modern' | 'minimal' | 'classic' | 'elegant' | 'retro';
   enableSearch?: boolean;
@@ -58,6 +69,8 @@ export default function StudentsTable({
   getColumns,
   pageSize = 50,
   setPageSize,
+  instructorId,
+  onRefresh,
   enablePagination,
   variant = 'classic',
   paginatorClassName,
@@ -65,16 +78,38 @@ export default function StudentsTable({
   sticky,
   scroll = { x: 500, y: 400 },
 }: BasicTableWidgetProps) {
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
   const { openModal, closeModal } = useStackedModal();
+  const { t: translate } = useCommonTranslation();
+  const confirmationModal = useConfirmationModal();
 
-  const onDeleteItem = (id: string) => {
-    handleDelete(id);
-  };
+  // Create badge component at top level to avoid hooks violations in column definitions
+  const newBadge = <TableNewBadge text="Neu" />;
+
+  // Unassign student mutation
+  const unassignMutation = useMutation(
+    (studentId: string) => {
+      if (!instructorId) {
+        throw new Error('Instructor ID is required');
+      }
+      return instructorApi.unassignStudent(instructorId, studentId);
+    },
+    {
+      onSuccess: (response: any) => {
+        const successMessage =
+          response.data?.message ||
+          translate('toast.success.studentUnassigned');
+        toast.success(successMessage);
+        onRefresh?.();
+      },
+      onError: (error: any) => {
+        const errorMessage =
+          error?.response?.data?.message ||
+          error?.message ||
+          translate('toast.errors.unassigningStudent');
+        toast.error(errorMessage);
+      },
+    }
+  );
 
   // Filter function
   const applyFilters = (
@@ -82,7 +117,7 @@ export default function StudentsTable({
     _: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -95,6 +130,13 @@ export default function StudentsTable({
 
       return true;
     });
+
+    // Sort by first_name in ascending order
+    return filteredData.sort((a, b) => {
+      const firstNameA = a.first_name?.toLowerCase() || '';
+      const firstNameB = b.first_name?.toLowerCase() || '';
+      return firstNameA.localeCompare(firstNameB);
+    });
   };
 
   const onViewStudent = useCallback(
@@ -106,6 +148,36 @@ export default function StudentsTable({
     },
     [openModal, closeModal]
   );
+
+  // Handle unassign student with confirmation modal
+  const onUnassignStudent = useCallback(
+    (student: TStudent) => {
+      confirmationModal({
+        title: translate('dialogs.titles.unassignStudent'),
+        description: translate(
+          'forms.descriptions.unassignStudentFromInstructor'
+        ),
+        confirmLabel: translate('forms.buttons.unassignStudent'),
+        confirmColor: 'danger',
+        onConfirm: async () => {
+          await unassignMutation.mutateAsync(student.id);
+          closeModal(); // Close the confirmation modal after successful unassignment
+        },
+      });
+    },
+    [confirmationModal, translate, unassignMutation, closeModal]
+  );
+
+  // Define these BEFORE useTable, they'll capture handleSort/handleDelete via closure
+  const onHeaderCellClick = (value: string) => ({
+    onClick: () => {
+      handleSort(value);
+    },
+  });
+
+  const onDeleteItem = (id: string) => {
+    handleDelete(id);
+  };
 
   const {
     isLoading,
@@ -121,7 +193,7 @@ export default function StudentsTable({
     handleSelectAll,
   } = useTable(data, pageSize, applyFilters);
 
-  // Memoize columns to avoid unnecessary recalculations
+  // Memoize columns following the exact pattern from basic-table-widget
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -133,9 +205,12 @@ export default function StudentsTable({
         onChecked: handleRowSelect,
         handleSelectAll,
         onViewStudent,
+        onUnassignStudent,
+        newBadge,
+        translate,
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      data,
       selectedRowKeys,
       onHeaderCellClick,
       sortConfig.key,
@@ -143,6 +218,10 @@ export default function StudentsTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      onViewStudent,
+      onUnassignStudent,
+      newBadge,
+      translate,
     ]
   );
 

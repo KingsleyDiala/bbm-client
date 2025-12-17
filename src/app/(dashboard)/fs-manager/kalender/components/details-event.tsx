@@ -25,6 +25,7 @@ import MarkCompletedWorkflow from './MarkCompletedWorkflow';
 import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import React from 'react';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 function DetailsEvents({
   event: initialEvent,
@@ -33,6 +34,7 @@ function DetailsEvents({
   event: CalendarEvent;
   closeModal: () => void;
 }) {
+  const { t } = useCommonTranslation();
   const { resolvedTheme } = useTheme();
   const { events, deleteEvent, updateEvent } = useEventCalendar();
   // Always use the latest event data from global state
@@ -58,15 +60,14 @@ function DetailsEvents({
         variables.data
       ),
     onError: () => {
-      toast.error(
-        'Fehler beim Stornieren des Termins. Versuch es noch einmal.'
-      );
+      toast.error(t('appointments.cancelError'));
     },
     onSuccess(data) {
-      const appointment = data.data;
+      // API returns data directly, not nested in response.data
+      const appointment = data.data || data;
       updateEvent(createCalendarEvent(appointment));
 
-      toast.success('Termin erfolgreich storniert');
+      toast.success(t('appointments.cancelSuccess'));
       closeModal();
     },
   });
@@ -95,10 +96,10 @@ function DetailsEvents({
     try {
       await deleteMutation.mutateAsync(eventID);
       deleteEvent(eventID);
-      toast.success('Erfolgreich gelöscht');
+      toast.success(t('appointments.deleteSuccess'));
       closeAll();
     } catch (error) {
-      toast.error('Fehler beim Löschen des Termins. Versuch es noch einmal.');
+      toast.error(t('appointments.deleteError'));
     }
   }
 
@@ -139,8 +140,8 @@ function DetailsEvents({
         event.status !== TrainingAppointmentStatus.PASSED
       ) {
         actions.push({
-          label: 'Bearbeiten',
-          description: 'Termin bearbeiten',
+          label: t('appointments.edit'),
+          description: t('appointments.editDescription'),
           onClick: handleEditModal,
           color: 'primary',
         });
@@ -155,8 +156,8 @@ function DetailsEvents({
         event.status !== TrainingAppointmentStatus.PASSED
       ) {
         actions.push({
-          label: 'Als abgeschlossen markieren',
-          description: 'Termin abschließen (Unterschrift erforderlich)',
+          label: t('appointments.markAsCompleted'),
+          description: t('appointments.markAsCompletedDescription'),
           color: 'success',
           onClick: () => {
             const latestEvent = events.find((e) => e.id === event.id) || event;
@@ -188,13 +189,12 @@ function DetailsEvents({
       ) {
         // Refund
         actions.push({
-          label: 'Stornieren mit Erstattung',
-          description: 'Termin stornieren und Gebühren erstatten',
+          label: t('appointments.cancelWithRefund'),
+          description: t('appointments.cancelWithRefundDescription'),
           onClick: () =>
             showConfirmationModal({
-              title: 'Termin stornieren mit Erstattung',
-              description:
-                'Bist du sicher, dass du diesen Termin stornieren und die Gebühren erstatten möchtest?',
+              title: t('appointments.cancelWithRefundTitle'),
+              description: t('appointments.cancelWithRefundConfirmation'),
               onConfirm: async () => {
                 await cancelMutation.mutateAsync({
                   id: event.id as string,
@@ -206,7 +206,7 @@ function DetailsEvents({
                 closeModal();
                 return;
               },
-              confirmLabel: 'Stornieren mit Erstattung',
+              confirmLabel: t('appointments.cancelWithRefundButton'),
               confirmColor: 'warning',
             }),
           startContent: <RiRefund2Fill size={30} />,
@@ -214,13 +214,12 @@ function DetailsEvents({
 
         // Without refund
         actions.push({
-          label: 'Termin stornieren',
-          description: 'Termin stornieren (ohne Erstattung)',
+          label: t('appointments.cancel'),
+          description: t('appointments.cancelDescription'),
           onClick: () =>
             showConfirmationModal({
-              title: 'Termin stornieren',
-              description:
-                'Bist du sicher, dass du diesen Termin stornieren möchtest? Alle für diesen Termin anfallenden Gebühren werden dem Schüler nicht zurückerstattet. Willst du fortfahren?',
+              title: t('appointments.cancelTitle'),
+              description: t('appointments.cancelConfirmation'),
               onConfirm: async () => {
                 await cancelMutation.mutateAsync({
                   id: event.id as string,
@@ -232,7 +231,7 @@ function DetailsEvents({
                 closeModal();
                 return;
               },
-              confirmLabel: 'Stornieren',
+              confirmLabel: t('appointments.cancelButton'),
               confirmColor: 'danger',
             }),
           color: 'danger',
@@ -244,15 +243,14 @@ function DetailsEvents({
     // Only allow delete if cancelled
     if (isCancelled) {
       actions.push({
-        label: 'Löschen',
-        description: 'Termin unwiderruflich löschen',
+        label: t('appointments.delete'),
+        description: t('appointments.deleteDescription'),
         onClick: () =>
           showConfirmationModal({
-            title: 'Termin löschen',
-            description:
-              'Bist du sicher, dass du diesen Termin unwiderruflich löschen möchtest?',
+            title: t('appointments.deleteTitle'),
+            description: t('appointments.deleteConfirmation'),
             onConfirm: () => handleDelete(event.id as string),
-            confirmLabel: 'Löschen',
+            confirmLabel: t('appointments.deleteButton'),
             confirmColor: 'danger',
           }),
         color: 'danger',
@@ -314,7 +312,7 @@ function DetailsEvents({
     <div className="m-auto h-full w-full ">
       <div className="mb-6 flex items-center justify-between">
         <Title as="h3" className="text-xl xl:text-2xl">
-          Termin Details
+          {t('appointments.details')}
         </Title>
       </div>
 
@@ -336,7 +334,7 @@ function DetailsEvents({
           {event.class && (
             <li className="flex gap-2">
               <MdOutlineClass className="h-5 w-5" />
-              <span>Klasse:</span>
+              <span>{t('appointments.class')}</span>
               <span className="font-medium text-gray-1000">
                 {event.class.name}
               </span>
@@ -344,7 +342,7 @@ function DetailsEvents({
           )}
           <li className="flex gap-2">
             <MdOutlineCalendarMonth className="h-5 w-5" />
-            <span>Termin Start:</span>
+            <span>{t('appointments.appointmentStart')}</span>
             <span className="font-medium text-gray-1000">
               {format(event.start, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
                 locale: de,
@@ -353,7 +351,7 @@ function DetailsEvents({
           </li>
           <li className="flex gap-2">
             <MdOutlineCalendarMonth className="h-5 w-5" />
-            <span>Termin Ende:</span>
+            <span>{t('appointments.appointmentEnd')}</span>
             <span className="font-medium text-gray-1000">
               {format(event.end, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
                 locale: de,
@@ -363,7 +361,7 @@ function DetailsEvents({
           {event.location && (
             <li className="flex gap-2">
               <PiMapPin className="h-5 w-5" />
-              <span>Adresse:</span>
+              <span>{t('appointments.address')}</span>
               <span className="font-medium text-gray-1000">
                 {event.location}
               </span>
@@ -372,7 +370,7 @@ function DetailsEvents({
           {event.vehicles && (
             <li className="flex gap-2">
               <IoCarSportOutline className="h-5 w-5" />
-              <span>Fahrzeug:</span>
+              <span>{t('appointments.vehicle')}</span>
               <span className="font-medium text-gray-1000">
                 {event.vehicles.join(', ')}
               </span>
@@ -381,7 +379,7 @@ function DetailsEvents({
           {event.student && (
             <li className="flex gap-2">
               <AiOutlineUser className="h-5 w-5" />
-              <span>Fahrschüler:</span>
+              <span>{t('appointments.student')}</span>
               <span className="font-medium text-gray-1000">
                 {`${event.student.first_name} ${event.student.middle_name} ${event.student.last_name}`}
               </span>
@@ -391,9 +389,9 @@ function DetailsEvents({
             <li className="flex gap-2">
               <PiUserDuotone className="h-5 w-5" />
               {event.type === 'Theoriestunde' ? (
-                <span>Ausbilder:</span>
+                <span>{t('appointments.theoryInstructor')}</span>
               ) : (
-                <span>Fahrlehrer:</span>
+                <span>{t('appointments.drivingInstructor')}</span>
               )}
               <span className="font-medium text-gray-1000">
                 {event.instructor}
@@ -403,7 +401,7 @@ function DetailsEvents({
           {event.created_at && (
             <li className="flex gap-2">
               <MdOutlineCalendarMonth className="h-5 w-5" />
-              <span>Erstellt am:</span>
+              <span>{t('appointments.createdAt')}</span>
               <span className="font-medium text-gray-1000">
                 {format(event.created_at, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
                   locale: de,
@@ -416,7 +414,7 @@ function DetailsEvents({
             !isEqual(event.created_at, event.updated_at) && (
               <li className="flex gap-2">
                 <MdOutlineCalendarMonth className="h-5 w-5" />
-                <span>Aktualisiert am:</span>
+                <span>{t('appointments.updatedAt')}</span>
                 <span className="font-medium text-gray-1000">
                   {format(event.updated_at, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
                     locale: de,
@@ -427,7 +425,7 @@ function DetailsEvents({
         </ul>
         <div className="mt-5 flex justify-end gap-4 pt-2">
           <Button variant={'outline'} onClick={() => props.closeModal()}>
-            Schließen
+            {t('appointments.close')}
           </Button>
           {buttonGroupActions.length > 0 && (
             <ButtonGroupComponent

@@ -26,6 +26,11 @@ const SelectDropdown = dynamic(
   }
 );
 
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
+
 const TextEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => <QuillLoader />,
@@ -44,7 +49,6 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import QuantityInput from '@/components/ui/quantity-input';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import useClassStore from 'store/fs-manager/class-store';
-import Select from '@/components/ui/select-dropdown';
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import QuillLoader from '@/components/loader/quill-loader';
@@ -126,9 +130,7 @@ const Body: React.FC<BodyProps> = ({
         studentsStore.setStudents(data.students);
       },
       onError: () => {
-        toast.error(
-          'Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal.'
-        );
+        toast.error(t('courses.form.loadingError'));
       },
     }
   );
@@ -138,7 +140,7 @@ const Body: React.FC<BodyProps> = ({
       setError(
         'end_date',
         {
-          message: 'Enddatum muss nach dem Startdatum liegen',
+          message: t('courses.form.endDateMustBeAfterStart'),
           type: 'validate',
         },
         { shouldFocus: true }
@@ -146,7 +148,7 @@ const Body: React.FC<BodyProps> = ({
     } else {
       clearErrors('end_date');
     }
-  }, [endDate]);
+  }, [endDate, t]);
 
   const studentOptions = React.useMemo(() => {
     if (selectedClasses && selectedClasses.length) {
@@ -158,7 +160,7 @@ const Body: React.FC<BodyProps> = ({
         id: student.id,
         value: student.id,
         email: student.email,
-        url: student.image?.url as string,
+        avatar: student.image?.url as string,
         key: student.id,
       }));
     } else {
@@ -168,7 +170,7 @@ const Body: React.FC<BodyProps> = ({
             id: student.id,
             value: student.id,
             email: student.email,
-            url: student.image?.url as string,
+            avatar: student.image?.url as string,
             key: student.id,
           }))
         : [];
@@ -215,11 +217,12 @@ const Body: React.FC<BodyProps> = ({
       <div className="grid grid-cols-2 gap-6 text-gray-700">
         <Input
           maxLength={50}
+          color="primary"
           autoComplete="off"
           type="text"
-          label="Bezeichnung *"
+          label={t('courses.form.nameRequired')}
           labelClassName="text-sm font-medium text-gray-900"
-          placeholder="Kursbezeichnung"
+          placeholder={t('courses.form.namePlaceholder')}
           {...register('name')}
           error={errors?.name?.message}
           className="col-span-full"
@@ -231,8 +234,8 @@ const Body: React.FC<BodyProps> = ({
             render={({ field: { onChange, value, onBlur } }) => (
               <SelectDropdown
                 name="branch_id"
-                label="Filiale *"
-                placeholder="Filiale auswählen"
+                label={t('courses.form.branchRequired')}
+                placeholder={t('courses.form.branchPlaceholder')}
                 returnType="string"
                 options={branchOptions}
                 selectedKeys={value}
@@ -252,20 +255,19 @@ const Body: React.FC<BodyProps> = ({
             control={control}
             name="classes"
             render={({ field: { onChange, value, onBlur } }) => (
-              <SelectDropdown
-                name="classes"
-                label="Klassen *"
-                placeholder="Klassen auswählen"
+              <MultiSelect
+                label={t('courses.form.classesRequired')}
+                placeholder={t('courses.form.classesPlaceholder')}
                 options={classOptions}
-                selectedKeys={value}
+                value={value || []}
                 isLoading={apiRequest.isLoading || apiRequest.isFetching}
-                withCheckBox
+                multiple
+                withCheckbox
                 withChips
-                value={value}
+                searchable
                 onBlur={onBlur}
                 onChange={onChange}
-                errorMessage={errors?.classes?.message}
-                selectionMode="multiple"
+                error={errors?.classes?.message}
                 withSection
               />
             )}
@@ -286,9 +288,9 @@ const Body: React.FC<BodyProps> = ({
               }}
               onBlur={onBlur}
               dateFormat="d MMMM yyyy"
-              placeholderText="Datum und Uhrzeit wählen"
+              placeholderText={t('courses.form.datePlaceholder')}
               inputProps={{
-                label: 'Startdatum *',
+                label: t('courses.form.startDateRequired'),
                 error: errors?.start_date?.message,
               }}
               locale={'de'}
@@ -314,9 +316,9 @@ const Body: React.FC<BodyProps> = ({
               }}
               disabled={!watch('start_date')}
               dateFormat="d MMMM yyyy"
-              placeholderText="Datum und Uhrzeit wählen"
+              placeholderText={t('courses.form.datePlaceholder')}
               inputProps={{
-                label: 'Enddatum *',
+                label: t('courses.form.endDateRequired'),
                 error: errors?.end_date?.message,
               }}
               minDate={startDate}
@@ -334,7 +336,7 @@ const Body: React.FC<BodyProps> = ({
                 onBlur={onBlur}
                 onChange={onChange}
                 name="max_participants"
-                label="Max Teilnehmer *"
+                label={t('courses.form.maxParticipantsRequired')}
                 error={errors?.max_participants?.message}
               />
             );
@@ -346,23 +348,21 @@ const Body: React.FC<BodyProps> = ({
           control={control}
           render={({ field: { value, onChange, onBlur } }) => {
             return (
-              <Select
-                name="students"
-                description="Hinweis: Die ausgewählten Teilnehmer werden benachrichtigt."
-                placeholder="Teilnehmer auswählen"
-                emptyMessage="Kein geeigneter Schüler gefunden."
-                onChange={onChange}
-                defaultSelectedKeys={value}
+              <MultiSelect
+                label={t('courses.form.participantsOptional')}
+                placeholder={t('courses.form.participantsPlaceholder')}
+                helperText={t('courses.form.participantsHelperText')}
+                emptyMessage={t('courses.form.noStudentFound')}
                 options={studentOptions}
-                userSelect
-                withCheckBox
-                selectionMode="multiple"
-                withChips
-                value={value}
-                isLoading={apiRequest.isLoading || apiRequest.isFetching}
+                value={value || []}
+                onChange={onChange}
                 onBlur={onBlur}
-                label="Teilnehmer (optional)"
-                errorMessage={errors.students?.message}
+                multiple
+                searchable
+                withCheckbox
+                withChips
+                isLoading={apiRequest.isLoading || apiRequest.isFetching}
+                error={errors.students?.message}
               />
             );
           }}
@@ -374,7 +374,7 @@ const Body: React.FC<BodyProps> = ({
           render={({ field: { value, onChange, onBlur } }) => {
             return (
               <TextEditor
-                label="Notiz (optional)"
+                label={t('courses.form.noteOptional')}
                 onChange={onChange}
                 value={value}
                 onBlur={onBlur}
@@ -395,7 +395,7 @@ const Body: React.FC<BodyProps> = ({
               value={value}
               checked={value}
               onChange={onChange}
-              label="Überbuchung zulassen"
+              label={t('courses.form.allowOverbooking')}
               onBlur={onBlur}
             />
           )}
@@ -410,7 +410,7 @@ const Body: React.FC<BodyProps> = ({
               value={value}
               checked={value}
               onChange={onChange}
-              label="Buchbar bei der Online-Anmeldung"
+              label={t('courses.form.bookableOnlineRegistration')}
               onBlur={onBlur}
             />
           )}

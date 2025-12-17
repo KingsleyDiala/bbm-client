@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import dynamic from 'next/dynamic';
@@ -16,7 +16,7 @@ import cn from '@/utils/class-names';
 import studentsApi from '@/data/api/fs-manager/students-api';
 import { useQuery } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
-import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import studentFormDependenciesApi from '@/data/api/fs-manager/student-form-dependencies-api';
 import { toast as sonner } from 'sonner';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
@@ -27,23 +27,15 @@ import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-
-// for fetching data
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
-import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
-import trainingCourseApi from '@/data/api/fs-manager/stammdaten/training-course-api';
-import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
-import { isEmpty } from 'lodash';
 import useBenefactorStore from 'store/fs-manager/benefactors';
+import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
+import { isEmpty } from 'lodash';
 import { TStudent } from 'store/fs-manager/types';
 import { StudentCreateInput } from '@/data/api/helper/fahrschule/students-data';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { isAxiosError } from 'axios';
 import { cleanObject } from '@/utils/clean-object';
-import { QUERY_KEYS } from '@/config/query-config';
-import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 
 // Dynamically import heavy subcomponents
 const StudentCreateHeader = dynamic(() => import('./header'), { ssr: false });
@@ -71,7 +63,6 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const { t } = useCommonTranslation();
   const tForm = useTranslations('forms');
   const router = useRouter();
-  const [isLoading, setLoading] = useState(false);
   const { openModal, closeModal } = useStackedModal();
   const pathname = usePathname();
 
@@ -84,6 +75,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   const trainingCourseStore = useTrainingCourseStore();
   const instructorStore = useInstructorStore();
   const benefactorStore = useBenefactorStore();
+  const priceListStore = usePriceListStore();
 
   // @ts-ignore
   const defaultValue = defaultValues(student);
@@ -106,15 +98,21 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
           data
         );
 
+        // CRITICAL: Remove classes from the update payload
+        // Classes are now managed through dedicated endpoints:
+        // - POST /api/v1/fahrschule/students/:id/classes
+        // - DELETE /api/v1/fahrschule/students/:id/classes/:classId
+        // Including classes in the student update will result in a 400 error
+        const { classes, ...updateData } = comparedObject;
+
         const updates: Partial<StudentCreateInput> = {
-          ...comparedObject,
-          ...(comparedObject.salutation && {
-            gender:
-              comparedObject.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
+          ...updateData,
+          ...(updateData.salutation && {
+            gender: updateData.salutation === 'Herr' ? 'Männlich' : 'Weiblich',
           }),
-          registration_date: comparedObject.registration_date?.toISOString(),
-          birthday: comparedObject.birthday?.toISOString(),
-          application_date: comparedObject.application_date?.toISOString(),
+          registration_date: updateData.registration_date?.toISOString(),
+          birthday: updateData.birthday?.toISOString(),
+          application_date: updateData.application_date?.toISOString(),
         };
 
         // Make api request and await response
@@ -175,8 +173,14 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         // Add the new student to store
         studentStore.addStudent(response.data);
 
+        closeModal();
+
         // Notify user
-        toast.success(t('toast.success.createdSuccessfully'));
+        toast.success(
+          t('toast.success.createdSuccessfully', {
+            item: t('entities.student'),
+          })
+        );
 
         // Send user to student details page accordingly
         if (pathname === routes.fsManager.fahrschueler.create) {
@@ -198,75 +202,27 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
   };
 
   // ======================== FETCH DATA DEPENDENCIES ========================
-  // Fetch branches
-  const { refetch: refreshBranches } = useQuery(
-    QUERY_KEYS.BRANCHES,
-    branchApi.getAll,
+  // Fetch all student form dependencies in a single API call (optimized bulk endpoint)
+  // Shares cache with filter component using the same query key
+  const { refetch: refreshFormDependencies, isLoading } = useQuery(
+    'STUDENT_DEPENDENCIES', // Shared cache key with filter component
+    studentFormDependenciesApi.getAll,
     {
-      onSuccess: (data) => branchStore.setBranches(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
-  // Fetch classes
-  const { refetch: refreshClasses } = useQuery(
-    QUERY_KEYS.CLASSES,
-    classApi.getAll,
-    {
-      onSuccess: (data) => classStore.setClasses(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
-  // Fetch payment methods
-  const { refetch: refreshPaymentMethods } = useQuery(
-    QUERY_KEYS.PAYMENT_METHODS,
-    paymentMethodApi.getAll,
-    {
-      onSuccess: (data) => paymentMethodStore.setPaymentMethods(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
-  // Fetch tuvs
-  const { refetch: refreshTuvs } = useQuery(QUERY_KEYS.TUVS, tuvApi.getAll, {
-    onSuccess: (data) => tuvStore.setTuvs(data.data),
-    // Prevent refetching data if data is already in the store and the user navigates back to the page
-    enabled: false,
-  });
-
-  // Fetch training course
-  const { refetch: refreshTrainingCourse } = useQuery(
-    QUERY_KEYS.TRAINING_COURSES,
-    trainingCourseApi.getAll,
-    {
-      onSuccess: (data) => trainingCourseStore.setCourses(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
-  // Fetch instructor
-  const { refetch: refreshInstructor } = useQuery(
-    QUERY_KEYS.INSTRUCTORS,
-    instructorApi.getAll,
-    {
-      onSuccess: (data) => instructorStore.setInstructor(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
-      enabled: false,
-    }
-  );
-
-  // Fetch benefactor
-  const { refetch: refreshBenefactor } = useQuery(
-    QUERY_KEYS.BENEFACTORS,
-    benefactorApi.getAll,
-    {
-      onSuccess: (data) => benefactorStore.setBenefactors(data.data),
-      // Prevent refetching data if data is already in the store and the user navigates back to the page
+      onSuccess: (response) => {
+        const data = response.data.data;
+        // Populate all stores with the fetched data
+        branchStore.setBranches(data.branches);
+        classStore.setClasses(data.classes);
+        paymentMethodStore.setPaymentMethods(data.paymentMethods);
+        tuvStore.setTuvs(data.tuvs);
+        trainingCourseStore.setCourses(data.trainingCourses);
+        instructorStore.setInstructor(data.instructors);
+        benefactorStore.setBenefactors(data.benefactors);
+        priceListStore.setPriceLists(data.priceLists);
+      },
+      staleTime: 5 * 60 * 1000, // Cache data for 5 minutes
+      refetchOnWindowFocus: false, // Don't refetch on window focus
+      // Prevent refetching data if data is already in the store
       enabled: false,
     }
   );
@@ -286,34 +242,19 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
         isEmpty(tuvStore.tuvs) ||
         isEmpty(trainingCourseStore.courses) ||
         isEmpty(instructorStore.instructors) ||
-        isEmpty(benefactorStore.benefactors);
+        isEmpty(benefactorStore.benefactors) ||
+        isEmpty(priceListStore.priceLists);
 
       if (!needsFetch) return; // Skip if all data is already loaded
 
-      setLoading(true);
       try {
-        // Fetch data from the server on component mount if the data is not already in the store
-        const promises = [];
-
-        if (isEmpty(branchStore.branches)) promises.push(refreshBranches());
-        if (isEmpty(classStore.classes)) promises.push(refreshClasses());
-        if (isEmpty(paymentMethodStore.paymentMethods))
-          promises.push(refreshPaymentMethods());
-        if (isEmpty(tuvStore.tuvs)) promises.push(refreshTuvs());
-        if (isEmpty(trainingCourseStore.courses))
-          promises.push(refreshTrainingCourse());
-        if (isEmpty(instructorStore.instructors))
-          promises.push(refreshInstructor());
-        if (isEmpty(benefactorStore.benefactors))
-          promises.push(refreshBenefactor());
-
-        await Promise.allSettled(promises);
+        // Fetch all dependencies in a single API call
+        await refreshFormDependencies();
       } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        console.error('Error fetching form dependencies:', error);
+        sonner.error('Failed to load form data', {
+          description: 'Please refresh the page to try again',
+        });
       }
     };
 
@@ -322,22 +263,8 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
     return () => {
       mounted = false;
     };
-  }, [
-    refreshBranches,
-    refreshClasses,
-    refreshPaymentMethods,
-    refreshTuvs,
-    refreshTrainingCourse,
-    refreshInstructor,
-    refreshBenefactor,
-    branchStore.branches,
-    classStore.classes,
-    paymentMethodStore.paymentMethods,
-    tuvStore.tuvs,
-    trainingCourseStore.courses,
-    instructorStore.instructors,
-    benefactorStore.benefactors,
-  ]); // Include refresh functions and store state to ensure proper reactivity
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Only run once on mount - stores are checked inside the effect
 
   // Memoize modal openers for performance
   const openStudentDetailsModal = React.useCallback(
@@ -364,7 +291,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
             autoComplete="none"
             autoSave="off"
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-50 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-30 [&_label.block>span]:font-medium',
               className
             )}
           >
@@ -375,7 +302,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
                   : t('forms.buttons.add') + ' ' + t('forms.labels.student')
               }
             />
-            <CreateStudentBody student={student} />
+            <CreateStudentBody isLoading={isLoading} student={student} />
             <StudentCreateFooter onClose={onClose} isLoading={isLoading} />
           </form>
         </FormProvider>

@@ -2,10 +2,10 @@
   "dashboard": "Dashboard",
   "home": "Home",
   "navigation": "Navigation",
-  
+
   "breadcrumbs": {
     "home": "Home",
-    "dashboard": "Dashboard", 
+    "dashboard": "Dashboard",
     "account": "Account",
     "settings": "Settings",
     "profile": "Profile",
@@ -24,12 +24,13 @@
     "shipmentList": "Shipment List",
     "eventCalendar": "Event Calendar"
   },
-  
+
   "buttons": {
     "createShipment": "Create Shipment",
-    "createEvent": "Create Event", 
+    "createEvent": "Create Event",
     "addCategory": "Add Category"
-  },"menuLabel": "Menu",
+  },
+  "menuLabel": "Menu",
   "sidebar": "Sidebar",
   "header": "Header",
   "footer": "Footer",
@@ -42,7 +43,7 @@
   "userMenu": "User Menu",
   "mainNavigation": "Main Navigation",
   "subNavigation": "Sub Navigation",
-  
+
   "sectionLabels": {
     "overview": "Overview",
     "appsKit": "Apps Kit",
@@ -53,7 +54,7 @@
     "reports": "Reports",
     "analytics": "Analytics"
   },
-  
+
   "menu": {
     "fahrschule": "Driving School",
     "fsManager": "FS Manager",
@@ -65,7 +66,7 @@
     "colors": "Colors",
     "appearance": "Appearance"
   },
-  
+
   "fsManager": {
     "fahrschueler": "Students",
     "fahrlehrer": "Instructors",
@@ -77,7 +78,7 @@
     "finSuite": "FinSuite",
     "stammdaten": "Master Data"
   },
-  
+
   "actions": {
     "refresh": "Refresh",
     "save": "Save",
@@ -89,7 +90,7 @@
     "export": "Export",
     "import": "Import"
   },
-  
+
   "pageHeaders": {
     "dashboard": "Dashboard",
     "analytics": "Analytics",
@@ -115,9 +116,10 @@
     "klassenKategorien": "Class Categories",
     "fahrzeuge": "Vehicles",
     "fahrschueler": "Students",
-    "fahrlehrer": "Instructors"
+    "fahrlehrer": "Instructors",
+    "lessonTemplates": "Lesson Templates"
   },
-  
+
   "tabs": {
     "overview": "Overview",
     "details": "Details",
@@ -130,7 +132,7 @@
     "advanced": "Advanced",
     "security": "Security"
   },
-  
+
   "modals": {
     "createNew": "Create New",
     "editItem": "Edit Item",
@@ -142,7 +144,7 @@
     "upload": "Upload",
     "preview": "Preview"
   },
-  
+
   "drawers": {
     "navigation": "Navigation",
     "settings": "Settings",

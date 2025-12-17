@@ -6,19 +6,21 @@ import { getColumns } from './tables/columns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TTrainingAppointment } from 'store/fs-manager/types';
 import { useMedia } from '@/hooks/use-media';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface IAppointment {
   appointments: TTrainingAppointment[];
 }
 const Appointment: React.FC<IAppointment> = (props) => {
   const isMedium = useMedia('(max-width: 1200px)', false);
+  const { t } = useCommonTranslation();
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>
             <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800">
-              <h2>Termine</h2>
+              <h2>{t('forms.labels.appointments')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -40,7 +42,7 @@ const Appointment: React.FC<IAppointment> = (props) => {
                   >
                     <AppointmentsTable
                       variant="classic"
-                      title="Termin Liste"
+                      title={t('forms.labels.appointments')}
                       data={props.appointments}
                       // @ts-ignore
                       getColumns={getColumns}

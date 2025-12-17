@@ -2,13 +2,9 @@ import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import { TInstructor } from 'store/fs-manager/types';
 
-
 const InstructorApiHelper = {
   getAll: async (params?: any): Promise<AxiosResponse<TInstructor[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/instructors`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/instructors`, params);
     return response;
   },
   getOne: async (
@@ -22,10 +18,7 @@ const InstructorApiHelper = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TInstructor>> => {
-    const response = await accountApi.post(
-      `/fahrschule/instructors`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/instructors`, data);
     return response;
   },
   update: async (
@@ -72,10 +65,53 @@ const InstructorApiHelper = {
 
   // Get appointments
   getAppointments: (id: string, params?: Record<string, any>) => {
-    return accountApi.get(
-      `/fahrschule/instructors/appointments/${id}`,
-      params
+    return accountApi.get(`/fahrschule/instructors/appointments/${id}`, params);
+  },
+
+  // Assign students to instructor
+  assignStudents: async (
+    id: string,
+    data: { student_ids: string[] }
+  ): Promise<AxiosResponse<any>> => {
+    const response = await accountApi.post(
+      `/fahrschule/instructors/${id}/assign-students`,
+      data
     );
+    return response;
+  },
+
+  // Unassign student from instructor
+  unassignStudent: async (
+    instructorId: string,
+    studentId: string
+  ): Promise<AxiosResponse<any>> => {
+    const response = await accountApi.delete(
+      `/fahrschule/instructors/${instructorId}/unassign-student/${studentId}`
+    );
+    return response;
+  },
+
+  // Assign vehicles to instructor
+  assignVehicles: async (
+    id: string,
+    data: { vehicle_ids: string[] }
+  ): Promise<AxiosResponse<any>> => {
+    const response = await accountApi.post(
+      `/fahrschule/instructors/${id}/assign-vehicles`,
+      data
+    );
+    return response;
+  },
+
+  // Unassign vehicle from instructor
+  unassignVehicle: async (
+    instructorId: string,
+    vehicleId: string
+  ): Promise<AxiosResponse<any>> => {
+    const response = await accountApi.delete(
+      `/fahrschule/instructors/${instructorId}/unassign-vehicle/${vehicleId}`
+    );
+    return response;
   },
 };
 

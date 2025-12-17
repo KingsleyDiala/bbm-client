@@ -16,7 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import compareObjects from '@/utils/compare-objects';
 
 // Stores
@@ -51,6 +51,7 @@ const CreateUpdateInstructorView = ({
   const tForm = useTranslations('forms');
   const router = useRouter();
   const [isLoading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   // Instantiate sores
   const instructorStore = useInstructorStore();
@@ -83,6 +84,9 @@ const CreateUpdateInstructorView = ({
 
         // Update instructor in the store
         instructorStore.updateInstructor(response.data);
+
+        // Invalidate the instructor query to refetch the data
+        await queryClient.invalidateQueries(['instructor', instructor.id]);
 
         // Send user to student details page accordingly
         if (pathname === routes.fsManager.fahrlehrer.create) {

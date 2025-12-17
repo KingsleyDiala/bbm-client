@@ -26,6 +26,8 @@ import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details'
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { isAxiosError } from 'axios';
+import AlertComponent from '@/components/alert';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -100,7 +102,7 @@ export interface IFilterState {
 
 const filterState: IFilterState = {
   createdAt: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
+  status: { type: 'array', value: ['ACTIVE', 'DRAFT', 'INACTIVE'] },
   class: { type: 'array', value: [] },
 };
 
@@ -127,7 +129,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     filters: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by branch
       // if (
       //   filters?.branch?.value?.length &&
@@ -186,6 +188,13 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       }
 
       return true;
+    });
+
+    // Sort by first_name in ascending order
+    return filteredData.sort((a, b) => {
+      const firstNameA = a.first_name?.toLowerCase() || '';
+      const firstNameB = b.first_name?.toLowerCase() || '';
+      return firstNameA.localeCompare(firstNameB);
     });
   };
 
@@ -257,9 +266,27 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       store.removeInstructor(id);
       handleDelete(id);
       closeModal();
-      toast.success('gelöscht');
+      toast.success(t('toast.success.deleted'));
     } catch (error) {
-      toast.error(t('toast.errors.deleteFailed'));
+      closeModal();
+      if (isAxiosError(error) && error.response?.data?.message) {
+        // Show backend error message in an alert modal
+        openModal(
+          <AlertComponent
+            title={t('dialogs.titles.cannotDeleteInstructor')}
+            description={error.response.data.message}
+            cancelButton={{
+              onClick: () => closeModal(),
+              label: t('dialogs.buttons.ok'),
+              variant: 'solid',
+              color: 'primary',
+            }}
+          />,
+          { size: 'lg' }
+        );
+      } else {
+        toast.error(t('toast.errors.deleteFailed'));
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -397,6 +424,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         onRestoreItem: handleConfirmRestore,
         onUpdate,
         onView,
+        t,
         onOpenAvailability: (data) => {
           setInstructor(data);
           onOpen();

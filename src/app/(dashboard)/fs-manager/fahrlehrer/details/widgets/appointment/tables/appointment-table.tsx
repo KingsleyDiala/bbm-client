@@ -6,6 +6,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import cn from '@/utils/class-names';
 import { TTrainingAppointment } from 'store/fs-manager/types';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type ColumnTypes = {
   data?: any[];
@@ -15,6 +16,7 @@ type ColumnTypes = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  t?: any;
 };
 
 type BasicTableWidgetProps = {
@@ -57,6 +59,8 @@ export default function AppointmentsTable({
   sticky,
   scroll = { x: 520, y: 400 },
 }: BasicTableWidgetProps) {
+  const { t } = useCommonTranslation();
+
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -73,7 +77,7 @@ export default function AppointmentsTable({
     _: FilterState,
     searchTerm: string
   ) => {
-    return data.filter((item) => {
+    const filteredData = data.filter((item) => {
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
@@ -85,6 +89,13 @@ export default function AppointmentsTable({
       }
 
       return true;
+    });
+
+    // Sort by start descending (most recent first)
+    return filteredData.sort((a, b) => {
+      const dateA = a.start ? new Date(a.start).getTime() : 0;
+      const dateB = b.start ? new Date(b.start).getTime() : 0;
+      return dateB - dateA; // Descending order (most recent first)
     });
   };
 
@@ -112,6 +123,7 @@ export default function AppointmentsTable({
         checkedItems: selectedRowKeys,
         onChecked: handleRowSelect,
         handleSelectAll,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -122,6 +134,7 @@ export default function AppointmentsTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      t,
     ]
   );
 

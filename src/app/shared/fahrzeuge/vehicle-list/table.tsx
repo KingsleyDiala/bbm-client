@@ -15,6 +15,9 @@ import { getColumns } from '@/app/shared/fahrzeuge/vehicle-list/columns';
 import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
 import AlertComponent from '@/components/alert';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import { useQuery } from 'react-query';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
@@ -29,14 +32,14 @@ const filterState: IFilterState = {
   status: {
     type: 'array',
     value: [
-      'Aktiv',
-      'Inaktiv',
-      'In Wartung',
-      'Reserviert',
-      'Warte auf Genehmigung',
-      'Ausstehende Wartung',
-      'Beschädigt',
-      'Außer Betrieb',
+      'ACTIVE',
+      'INACTIVE',
+      'IN_MAINTENANCE',
+      'RESERVED',
+      'AWAITING_APPROVAL',
+      'PENDING_MAINTENANCE',
+      'DAMAGED',
+      'OUT_OF_SERVICE',
     ],
   },
   class: { type: 'array', value: [] },
@@ -48,6 +51,13 @@ export default function VehiclesTable() {
   const [pageSize, setPageSize] = useState(10);
   const store = useVehicleStore();
   const { closeModal, openModal } = useStackedModal();
+  const { t } = useCommonTranslation();
+
+  // Fetch vehicles data
+  const vehicleQuery = useQuery(QUERY_KEYS.VEHICLES, {
+    queryFn: () => vehicleApi.getAll(),
+    onSuccess: (data) => store.setVehicles(data.data),
+  });
 
   // Filter function
   const applyFilters = (
@@ -165,47 +175,72 @@ export default function VehiclesTable() {
     },
   });
 
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await vehicleApi.deleteVehicle(id);
-      store.removeVehicle(id);
-      handleDelete(id);
-      toast.success('Fahrzeug gelöscht');
-      closeModal();
-    } catch (error) {
-      toast.error('Fehler beim Löschen des Fahrzeugs');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await vehicleApi.deleteVehicle(id);
+        store.removeVehicle(id);
+        handleDelete(id);
+        toast.success(t('toast.success.vehicleDeleted'));
+        closeModal();
+      } catch (error) {
+        toast.error(t('toast.errors.deletingVehicle'));
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [t]
+  );
 
-  const onArchiveItem = useCallback(async (id: string) => {
-    try {
-      const vehicle = await vehicleApi.update({
-        id,
-        archived_at: new Date().toISOString() as unknown as Date,
-        status: 'Archiviert',
-      });
-      store.updateVehicle(vehicle.data);
-      toast.success('Fahrzeug erfolgreich archiviert');
-      closeModal();
-    } catch (error) {
-      toast.error('Fehler beim Archivieren des Fahrzeugs');
-    }
-  }, []);
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      const response = await vehicleApi.update({
-        id,
-        archived_at: null as unknown as Date,
-        status: 'Aktiv',
-      });
-      store.updateVehicle(response.data);
-      toast.success('Fahrzeug erfolgreich wiederhergestellt');
-      closeModal();
-    } catch (error) {
-      toast.error('Fehler beim Wiederherstellen des Fahrzeugs');
-    }
-  }, []);
+  const onArchiveItem = useCallback(
+    async (id: string) => {
+      try {
+        const vehicle = await vehicleApi.update({
+          id,
+          archived_at: new Date().toISOString() as unknown as Date,
+          status: 'ARCHIVIERT',
+        });
+        store.updateVehicle(vehicle.data);
+        toast.success(t('toast.success.vehicleArchived'));
+        closeModal();
+      } catch (error) {
+        toast.error(t('toast.errors.archivingVehicle'));
+      }
+    },
+    [t]
+  );
+  const onRestoreItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await vehicleApi.update({
+          id,
+          archived_at: null as unknown as Date,
+          status: 'ACTIVE',
+        });
+        store.updateVehicle(response.data);
+        toast.success(t('toast.success.vehicleRestored'));
+        closeModal();
+      } catch (error) {
+        toast.error(t('toast.errors.restoringVehicle'));
+      }
+    },
+    [t]
+  );
+
+  const onStatusChange = useCallback(
+    async (vehicle: TVehicle, newStatus: string) => {
+      try {
+        const response = await vehicleApi.update({
+          id: vehicle.id,
+          status: newStatus,
+        });
+        store.updateVehicle(response.data);
+        toast.success(t('toast.success.vehicleStatusUpdated'));
+      } catch (error) {
+        toast.error(t('toast.errors.updatingVehicleStatus'));
+      }
+    },
+    [t]
+  );
 
   const onUpdate = React.useCallback(
     (vehicle: TVehicle) => {
@@ -219,27 +254,46 @@ export default function VehiclesTable() {
     [store.vehicles]
   );
 
+  const onViewVehicle = useCallback(
+    (vehicle: TVehicle) => {
+      if (vehicle?.id) {
+        import('@/app/(dashboard)/fs-manager/fahrzeuge/details/index').then(
+          (module) => {
+            const { VehicleView } = module;
+            openModal(<VehicleView vehicle={vehicle} onClose={closeModal} />, {
+              size: '5xl',
+              className: 'max-w-[1900px] dark:bg-gray-30',
+            });
+          }
+        );
+      }
+    },
+    [openModal, closeModal]
+  );
+
   const handleConfirmDelete = useCallback(
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
           <AlertComponent
-            title={`Fahrzeug löschen`}
-            description={`${vehicle.name} wird gelöscht. Bist du dir absolut sicher, dass du dieses Fahrzeug löschen möchtest?`}
+            title={t('dialogs.titles.deleteVehicle')}
+            description={t('dialogs.confirmations.deleteVehicleDescription', {
+              name: vehicle.name,
+            })}
             actionButton={{
               onClick: async () => await onDeleteItem(vehicle.id),
-              label: 'Löschen',
+              label: t('dialogs.buttons.delete'),
               color: 'danger',
             }}
             cancelButton={{
               onClick: closeModal,
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
             }}
           />
         );
       }
     },
-    [openModal, closeModal, onDeleteItem]
+    [openModal, closeModal, onDeleteItem, t]
   );
 
   const handleConfirmArchive = useCallback(
@@ -247,22 +301,24 @@ export default function VehiclesTable() {
       if (vehicle) {
         openModal(
           <AlertComponent
-            title={`Fahrzeug archivieren`}
-            description={`${vehicle.name} wird archiviert. Bist du dir absolut sicher, dass du dieses Fahrzeug archivieren möchtest?`}
+            title={t('dialogs.titles.archiveVehicle')}
+            description={t('dialogs.confirmations.archiveVehicleDescription', {
+              name: vehicle.name,
+            })}
             actionButton={{
               onClick: async () => await onArchiveItem(vehicle.id),
-              label: 'Archivieren',
+              label: t('dialogs.buttons.archive'),
               color: 'warning',
             }}
             cancelButton={{
               onClick: closeModal,
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
             }}
           />
         );
       }
     },
-    [openModal, closeModal, onArchiveItem]
+    [openModal, closeModal, onArchiveItem, t]
   );
 
   const handleConfirmRestore = useCallback(
@@ -270,22 +326,24 @@ export default function VehiclesTable() {
       if (vehicle) {
         openModal(
           <AlertComponent
-            title={`Fahrzeug wiederherstellen`}
-            description={`${vehicle.name} wird wiederhergestellt. Bist du dir sicher?`}
+            title={t('dialogs.titles.restoreVehicle')}
+            description={t('dialogs.confirmations.restoreVehicleDescription', {
+              name: vehicle.name,
+            })}
             actionButton={{
               onClick: async () => await onRestoreItem(vehicle.id),
-              label: 'Wiederherstellen',
+              label: t('dialogs.buttons.restore'),
               color: 'warning',
             }}
             cancelButton={{
               onClick: closeModal,
-              label: 'Abbrechen',
+              label: t('dialogs.buttons.cancel'),
             }}
           />
         );
       }
     },
-    [openModal, closeModal, onRestoreItem]
+    [openModal, closeModal, onRestoreItem, t]
   );
 
   const columns = React.useMemo(
@@ -301,6 +359,9 @@ export default function VehiclesTable() {
         onArchiveItem: handleConfirmArchive,
         onUpdate,
         onRestoreItem: handleConfirmRestore,
+        onStatusChange,
+        onViewVehicle,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -313,6 +374,9 @@ export default function VehiclesTable() {
       handleSelectAll,
       onArchiveItem,
       onRestoreItem,
+      onStatusChange,
+      onViewVehicle,
+      t,
     ]
   );
 
@@ -330,7 +394,7 @@ export default function VehiclesTable() {
         variant="modern"
         scroll={{ x: columnMinWidth }}
         data={tableData}
-        isLoading={isLoading}
+        isLoading={isLoading || vehicleQuery.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}

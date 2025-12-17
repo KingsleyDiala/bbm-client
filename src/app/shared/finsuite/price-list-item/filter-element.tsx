@@ -9,6 +9,7 @@ import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import useClassStore from 'store/fs-manager/class-store';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -30,6 +31,7 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const priceListStore = usePriceListStore();
   const classStore = useClassStore();
+  const { t } = useCommonTranslation();
 
   // Price list filter options
   const priceListOptions: SelectOption[] = priceListStore.priceLists.map(
@@ -63,11 +65,11 @@ export default function FilterElement({
         }}
         className="w-full min-w-[300px] !max-w-[400px]"
         {...(isMediumScreen && {
-          label: 'Preisliste Filter',
+          label: t('table.filters.priceList'),
           labelClassName: 'font-medium text-gray-700',
         })}
         withCheckBox
-        placeholder="Preisliste auswählen"
+        placeholder={t('table.filters.selectPriceList')}
         withChips
         selectionMode="multiple"
       />
@@ -84,10 +86,10 @@ export default function FilterElement({
           updateFilter('classes', value as string[], 'array');
         }}
         {...(isMediumScreen && {
-          label: 'Klasse',
+          label: t('table.class'),
           labelClassName: 'font-medium text-gray-700',
         })}
-        placeholder="Klasse auswählen"
+        placeholder={t('table.filters.selectClass')}
       />
       {isFiltered ? (
         <Button
@@ -96,7 +98,8 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+          {t('table.filters.reset' as any)}
         </Button>
       ) : null}
     </>

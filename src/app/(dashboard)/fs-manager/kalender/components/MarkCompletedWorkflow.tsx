@@ -112,6 +112,12 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
           isLoading={mutation.isLoading}
           initialSignature={state.signature}
           onNext={(sig) => {
+            // Validate signature is not empty
+            if (!sig || sig === '') {
+              toast.error('Unterschrift ist erforderlich.');
+              return;
+            }
+
             // Create a unique filename using appointment details
             const dateStr = currentAppointment.start
               ? new Date(currentAppointment.start)
@@ -122,8 +128,21 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
               ? `${currentAppointment.student.first_name}_${currentAppointment.student.last_name}`
               : 'student';
             const filename = `signature_${student}_${dateStr}_${currentAppointment.type}_${currentAppointment.id}.png`;
-            const signatureFile = base64ToFile(sig, filename);
-            mutation.mutate({ signature: signatureFile, ...state.info });
+
+            try {
+              const signatureFile = base64ToFile(sig, filename);
+
+              // Verify the file was created properly
+              if (!signatureFile || signatureFile.size === 0) {
+                toast.error('Fehler beim Erstellen der Unterschriftsdatei.');
+                return;
+              }
+
+              mutation.mutate({ signature: signatureFile, ...state.info });
+            } catch (error) {
+              toast.error('Fehler beim Verarbeiten der Unterschrift.');
+              console.error('Signature file creation error:', error);
+            }
           }}
           onCancel={() => setStep('info')}
         />

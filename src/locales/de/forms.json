@@ -19,9 +19,22 @@
   "label": "Bezeichnung",
   "placeholder": "Platzhalter",
   "value": "Wert",
+  "buttons": {
+    "edit": "Bearbeiten",
+    "refresh": "Aktualisieren",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "ok": "OK",
+    "save": "Speichern",
+    "assignStudents": "Schüler zuweisen",
+    "assignVehicles": "Fahrzeuge zuweisen",
+    "availability": "Verfügbarkeit"
+  },
   "validation": {
     "required": "Dieses Feld ist erforderlich",
     "invalidEmail": "Ungültige E-Mail-Adresse",
+    "invalidNumber": "Bitte geben Sie eine gültige Nummer ein",
+    "invalidYear": "Bitte geben Sie ein gültiges Jahr ein",
     "minLength": "Mindestens {minLength} Zeichen erforderlich",
     "maxLength": "Maximal {maxLength} Zeichen erlaubt",
     "invalidFormat": "Ungültiges Format",
@@ -51,7 +64,8 @@
     "maxFileSize": "Dateigröße darf {maxSize} nicht überschreiten",
     "invalidFileType": "Ungültiger Dateityp",
     "maxParticipantsExceeded": "Anzahl der Studenten überschreitet die maximale Teilnehmerzahl. Overbooking aktivieren oder Studenten entfernen.",
-    "newPasswordSameAsCurrent": "Neues Passwort muss sich vom aktuellen Passwort unterscheiden"
+    "newPasswordSameAsCurrent": "Neues Passwort muss sich vom aktuellen Passwort unterscheiden",
+    "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus"
   },
   "error": "Fehler",
   "warning": "Warnung",
@@ -102,12 +116,21 @@
     "selectDate": "Datum auswählen",
     "selectTime": "Uhrzeit auswählen",
     "selectClass": "Klasse auswählen",
+    "selectInstructors": "Fahrlehrer auswählen",
+    "selectColor": "Farbe auswählen",
+    "searchColor": "Farbe suchen",
+    "selectFuelType": "Kraftstoffart auswählen",
+    "searchFuelType": "Kraftstoffart suchen",
     "selectInstructorFirst": "Bitte zuerst einen Fahrlehrer auswählen",
     "selectPaymentMethod": "Zahlungsart auswählen",
     "enterAmount": "Betrag eingeben",
     "enterValue": "Wert eingeben",
     "enterDescription": "Beschreibung eingeben",
-    "enterNotes": "Notizen eingeben"
+    "enterNotes": "Notizen eingeben",
+    "enterVehicleName": "Fahrzeugname eingeben",
+    "enterLicensePlate": "Kennzeichen eingeben",
+    "enterChassisNumber": "Fahrgestellnummer eingeben",
+    "enterMileage": "Kilometerstand eingeben"
   },
   "labels": {
     "class": "Klasse",
@@ -117,6 +140,7 @@
     "practicalLessons": "Praxisstunden",
     "minutes": "Minuten",
     "instructor": "Fahrlehrer",
+    "instructors": "Fahrlehrer",
     "drive": "Fahrstunde",
     "vehicle": "Fahrzeug",
     "time": "Uhrzeit",
@@ -125,7 +149,48 @@
     "description": "Beschreibung",
     "amount": "Betrag",
     "paymentMethod": "Zahlungsart",
-    "sendInvoiceByEmail": "Rechnung per E-Mail versenden"
+    "sendInvoiceByEmail": "Rechnung per E-Mail versenden",
+    "startDateTime": "Startdatum & Uhrzeit",
+    "endDateTime": "Enddatum & Uhrzeit",
+    "classes": "Klassen",
+    "selectClass": "Eine Klasse auswählen",
+    "vehicleName": "Fahrzeugname",
+    "licensePlate": "Kennzeichen",
+    "chassisNumber": "Fahrgestellnummer",
+    "status": "Status",
+    "brand": "Marke",
+    "model": "Modell",
+    "vehicleType": "Fahrzeugtyp",
+    "year": "Baujahr",
+    "color": "Farbe",
+    "vin": "Fahrgestellnummer (VIN)",
+    "currentMileage": "Aktueller Kilometerstand",
+    "fuelType": "Kraftstoffart",
+    "transmission": "Getriebe",
+    "seats": "Sitzplätze",
+    "registrationDate": "Erstzulassung",
+    "nextInspection": "Nächste Prüfung (TÜV)",
+    "insuranceExpiry": "Versicherung Ablaufdatum",
+    "purchaseDate": "Kaufdatum",
+    "purchasePrice": "Kaufpreis",
+    "maintenanceNotes": "Wartungshinweise"
+  },
+  "vehicleTypes": {
+    "sedan": "Limousine",
+    "suv": "SUV",
+    "coupe": "Coupé",
+    "convertible": "Cabrio",
+    "hatchback": "Schrägheck",
+    "wagon": "Kombi",
+    "van": "Van",
+    "truck": "LKW",
+    "motorcycle": "Motorrad"
+  },
+  "errors": {
+    "invalidTimeInterval": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
+  },
+  "messages": {
+    "noVehiclesAvailable": "Für die ausgewählten Termine sind keine Fahrzeuge verfügbar."
   },
   "plurals": {
     "item_one": "{{count}} Element",
@@ -342,6 +407,184 @@
       "upgradePrice": "Aufstiegspreis",
       "taxRate": "USt.",
       "deleteItemConfirmation": "Bist du sicher, dass du diesen Artikel löschen möchtest?"
+    }
+  },
+  "studentRegistration": {
+    "title": "Fahrschüler Anmeldung",
+    "loading": "Anmeldeformular wird geladen...",
+    "steps": {
+      "personal": "Persönliche Daten",
+      "address": "Adresse & Filiale",
+      "training": "Ausbildung",
+      "review": "Überprüfung & Absenden"
+    },
+    "sections": {
+      "basicInfo": "Grundinformationen",
+      "additionalDetails": "Zusätzliche Details",
+      "addressInfo": "Adressinformationen",
+      "branchSelection": "Filialauswahl",
+      "trainingConfig": "Ausbildungskonfiguration",
+      "existingLicenses": "Vorhandene Führerscheine",
+      "paymentSetup": "Zahlungseinstellungen",
+      "reviewSummary": "Zusammenfassung"
+    },
+    "labels": {
+      "salutation": "Anrede",
+      "title": "Titel",
+      "firstName": "Vorname",
+      "middleName": "Zweiter Vorname",
+      "lastName": "Nachname",
+      "gender": "Geschlecht",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "dateOfBirth": "Geburtsdatum",
+      "placeOfBirth": "Geburtsort",
+      "citizenship": "Staatsangehörigkeit",
+      "language": "Sprache",
+      "visualAid": "Sehhilfe erforderlich",
+      "street": "Straße",
+      "houseNumber": "Hausnr.",
+      "postalCode": "PLZ",
+      "city": "Stadt",
+      "country": "Land",
+      "branch": "Filiale",
+      "classes": "Führerscheinklassen",
+      "primaryInstructor": "Hauptfahrlehrer",
+      "instructors": "Zugewiesene Fahrlehrer",
+      "priceList": "Preisliste",
+      "existingLicense": "Vorhandener Führerschein",
+      "issueDate": "Ausstellungsdatum",
+      "licenseNumber": "Führerscheinnummer",
+      "issuingAuthority": "Ausstellungsbehörde",
+      "expiryDate": "Ablaufdatum",
+      "paymentMethod": "Zahlungsmethode",
+      "costBearer": "Kostenträger",
+      "tuv": "TÜV/DEKRA",
+      "notes": "Notizen",
+      "registrationDate": "Anmeldedatum",
+      "profilePhoto": "Profilfoto",
+      "issueType": "Ausgabeart",
+      "courses": "Ausbildungskurse",
+      "applicationDate": "Antragsdatum",
+      "returnNumber": "Rückläufernummer",
+      "testCenter": "Prüfzentrum",
+      "bf17License": "BF17 Führerschein (Begleitetes Fahren ab 17)",
+      "license": "Führerschein",
+      "registerBf17": "Für BF17 anmelden (Begleitetes Fahren ab 17)"
+    },
+    "placeholders": {
+      "selectSalutation": "Anrede auswählen",
+      "selectTitle": "Titel auswählen",
+      "enterFirstName": "Vorname eingeben",
+      "enterMiddleName": "Zweiten Vornamen eingeben",
+      "enterLastName": "Nachname eingeben",
+      "selectGender": "Geschlecht auswählen",
+      "enterEmail": "E-Mail-Adresse eingeben",
+      "enterPhone": "Telefonnummer eingeben",
+      "selectDate": "Datum auswählen",
+      "enterPlaceOfBirth": "Geburtsort eingeben",
+      "enterCitizenship": "Staatsangehörigkeit eingeben",
+      "selectLanguage": "Sprache auswählen",
+      "enterStreet": "Straße eingeben",
+      "enterHouseNumber": "Hausnr.",
+      "enterPostalCode": "PLZ eingeben",
+      "enterCity": "Stadt eingeben",
+      "selectCountry": "Land auswählen",
+      "selectBranch": "Filiale auswählen",
+      "selectClasses": "Führerscheinklassen auswählen",
+      "selectInstructor": "Hauptfahrlehrer auswählen",
+      "selectInstructors": "Fahrlehrer auswählen",
+      "selectPriceList": "Preisliste auswählen",
+      "selectLicense": "Vorhandenen Führerschein auswählen",
+      "enterLicenseNumber": "Führerscheinnummer eingeben",
+      "enterIssuingAuthority": "Ausstellungsbehörde eingeben",
+      "selectPaymentMethod": "Zahlungsmethode auswählen",
+      "selectCostBearer": "Kostenträger auswählen",
+      "selectTuv": "TÜV/DEKRA auswählen",
+      "enterNotes": "Zusätzliche Notizen eingeben...",
+      "selectCourses": "Ausbildungskurse auswählen",
+      "enterReturnNumber": "Rückläufernummer eingeben",
+      "enterTestCenter": "Prüfzentrum eingeben"
+    },
+    "buttons": {
+      "next": "Weiter",
+      "previous": "Zurück",
+      "submit": "Fahrschüler anmelden",
+      "submitting": "Wird angemeldet...",
+      "addLicense": "Führerschein hinzufügen",
+      "removeLicense": "Entfernen",
+      "showMore": "Zusätzliche Details anzeigen",
+      "showLess": "Zusätzliche Details ausblenden",
+      "edit": "Bearbeiten",
+      "uploadPhoto": "Foto hochladen",
+      "changePhoto": "Foto ändern"
+    },
+    "validation": {
+      "firstNameRequired": "Vorname ist erforderlich",
+      "lastNameRequired": "Nachname ist erforderlich",
+      "emailRequired": "E-Mail ist erforderlich",
+      "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+      "emailInUse": "Diese E-Mail-Adresse wird bereits verwendet",
+      "phoneRequired": "Telefonnummer ist erforderlich",
+      "dateOfBirthRequired": "Geburtsdatum ist erforderlich",
+      "streetRequired": "Straße ist erforderlich",
+      "postalCodeRequired": "PLZ ist erforderlich",
+      "cityRequired": "Stadt ist erforderlich",
+      "branchRequired": "Bitte wählen Sie eine Filiale",
+      "classRequired": "Bitte wählen Sie mindestens eine Führerscheinklasse",
+      "instructorRequired": "Bitte wählen Sie einen Hauptfahrlehrer",
+      "priceListRequired": "Bitte wählen Sie eine Preisliste",
+      "registrationDateRequired": "Anmeldedatum ist erforderlich"
+    },
+    "eligibility": {
+      "title": "Berechtigungsprüfung",
+      "checking": "Berechtigung wird geprüft...",
+      "eligible": "Berechtigt zur Ausbildung",
+      "notEligible": "Nicht berechtigt",
+      "upgradeAvailable": "Aufstieg von vorhandenem Führerschein möglich",
+      "classConflict": "Klassenkonflikt erkannt",
+      "warnings": "Warnungen",
+      "creditReductions": "Anrechnungen"
+    },
+    "review": {
+      "personalInfo": "Persönliche Daten",
+      "addressInfo": "Adressinformationen",
+      "trainingInfo": "Ausbildungsinformationen",
+      "paymentInfo": "Zahlungsinformationen",
+      "confirmSubmit": "Bitte überprüfen Sie alle Informationen vor dem Absenden.",
+      "editSection": "Diesen Abschnitt bearbeiten"
+    },
+    "success": {
+      "title": "Anmeldung erfolgreich",
+      "message": "Der Fahrschüler wurde erfolgreich angemeldet.",
+      "studentId": "Fahrschüler-ID"
+    },
+    "errors": {
+      "title": "Anmeldefehler",
+      "loadingFailed": "Formulardaten konnten nicht geladen werden",
+      "submissionFailed": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "eligibilityCheckFailed": "Berechtigung konnte nicht überprüft werden"
+    },
+    "options": {
+      "salutation": {
+        "mr": "Herr",
+        "mrs": "Frau"
+      },
+      "title": {
+        "none": "Kein Titel"
+      },
+      "language": {
+        "german": "Deutsch",
+        "english": "Englisch",
+        "turkish": "Türkisch",
+        "arabic": "Arabisch",
+        "russian": "Russisch"
+      },
+      "issueType": {
+        "firstIssue": "Erstausfertigung",
+        "extension": "Erweiterung",
+        "conversion": "Umschreibung"
+      }
     }
   }
 }

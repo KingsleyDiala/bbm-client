@@ -9,6 +9,7 @@ interface CheckboxComponentProps {
   size?: 'sm' | 'md' | 'lg' | undefined;
   label?: string;
   isDisabled?: boolean;
+  className?: string;
 }
 const CheckboxComponent: React.FC<CheckboxComponentProps> = (props) => {
   return (
@@ -16,11 +17,12 @@ const CheckboxComponent: React.FC<CheckboxComponentProps> = (props) => {
       onValueChange={props.onChange}
       aria-label={props.label}
       size={props.size ?? 'md'}
-      defaultSelected
+      isSelected={props.checked}
       radius="none"
+      color="primary"
       isDisabled={props.isDisabled}
       classNames={{
-        base: cn('p-0'),
+        base: cn('p-0', props.className),
         wrapper: cn('rounded-[4px] overflow-hidden'),
       }}
     >

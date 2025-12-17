@@ -21,6 +21,7 @@ import {
 import useInstructorStore from 'store/fs-manager/instructors';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -48,6 +49,7 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const classStore = useClassStore();
   const instructorStore = useInstructorStore();
+  const { t } = useCommonTranslation();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
@@ -78,13 +80,10 @@ export default function FilterElement({
     }
   );
 
-  const statusOptions: SelectOption[] = ['Aktiv', 'Archiviert'].map(
-    (status) => ({
-      name: status,
-      value: status,
-      label: status,
-    })
-  );
+  const statusOptions: SelectOption[] = [
+    { name: t('active'), value: 'AKTIV', label: t('active') },
+    { name: t('archived'), value: 'ARCHIVIERT', label: t('archived') },
+  ];
 
   // Get the classes from the class store and map them to the class options
   const classOptions: SelectOption[] = classStore.classes
@@ -95,14 +94,14 @@ export default function FilterElement({
       label: item.name,
     }));
 
-  // Get the instructor options form enum
-  const trainingTypeOption: SelectOption[] = Object.values({
+  // Get the training type options with proper localization
+  const trainingTypeOption: SelectOption[] = Object.entries({
     Theory: TrainingTestAppointmentTypes.Theory,
     ...DrivingAppointmentTypes,
-  }).map((item) => ({
-    value: item,
-    name: item,
-    label: item,
+  }).map(([key, value]) => ({
+    value: value,
+    name: t(`trainingTypes.${key}` as any),
+    label: t(`trainingTypes.${key}` as any),
   }));
 
   useEffect(() => {
@@ -118,7 +117,7 @@ export default function FilterElement({
         withChips
         withCheckBox
         name="classes"
-        placeholder="Klasse auswählen"
+        placeholder={t('table.filters.selectClass' as any)}
         aria-label="class-select-filter"
         options={classOptions}
         selectionMode="multiple"
@@ -127,19 +126,19 @@ export default function FilterElement({
         onChange={(e) => updateFilter('class', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
-          label: 'Klasse',
+          label: t('table.class' as any),
           labelClassName: 'font-medium text-gray-700',
           className: 'w-ful',
         })}
       />
 
-      {/* FILTER DATA BY INSTRUCTOR */}
+      {/* FILTER DATA BY TRAINING TYPE */}
       <Select
         withChips
         withCheckBox
-        name="Ausbildungsfahrt"
-        placeholder="Ausbildungsfahrt auswählen"
-        aria-label="class-select-filter"
+        name="training-type"
+        placeholder={t('table.filters.selectTrainingType' as any)}
+        aria-label="training-type-select-filter"
         options={trainingTypeOption}
         selectionMode="multiple"
         value={filters['type']?.value}
@@ -147,7 +146,7 @@ export default function FilterElement({
         onChange={(e) => updateFilter('type', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
-          label: 'Ausbildungsfahrt',
+          label: t('table.trainingType' as any),
           labelClassName: 'font-medium text-gray-700',
           className: 'w-full',
         })}
@@ -158,8 +157,8 @@ export default function FilterElement({
         withChips
         withCheckBox
         name="status"
-        placeholder="Status auswählen"
-        aria-label="class-select-filter"
+        placeholder={t('table.filters.selectStatus' as any)}
+        aria-label="status-select-filter"
         options={statusOptions}
         selectionMode="multiple"
         value={filters['status']?.value}
@@ -167,7 +166,7 @@ export default function FilterElement({
         onChange={(e) => updateFilter('status', e as any[], 'array')}
         className="w-fit min-w-[200px]"
         {...(isMediumScreen && {
-          label: 'Status',
+          label: t('status'),
           labelClassName: 'font-medium text-gray-700',
           className: 'w-full',
         })}
@@ -179,7 +178,8 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+          {t('table.filters.reset' as any)}
         </Button>
       ) : null}
     </>

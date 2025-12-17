@@ -8,16 +8,20 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/kursplanner/lesson-list/columns';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
+import { isAxiosError } from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
-import { useModal } from '../../modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { useMutation } from 'react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useLocale } from 'next-intl';
+import { useAlert } from '@/hooks/use-alert';
+import { LessonHistoryModal } from '@/components/audit/lesson-history-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/lesson-list/filter-element'),
@@ -33,10 +37,10 @@ const filterState: IFilterState = {
   status: {
     type: 'array',
     value: [
-      LessonStatus.ABGESAGT,
-      LessonStatus.ABGESCHLOSSEN,
-      LessonStatus.GEPLANT,
-      LessonStatus.VERSCHOBEN,
+      LessonStatus.CANCELLED,
+      LessonStatus.COMPLETED,
+      LessonStatus.SCHEDULED,
+      LessonStatus.RESCHEDULED,
     ],
   },
   students: { type: 'array', value: [] },
@@ -50,9 +54,19 @@ interface LessonTableProps {
 }
 export default function LessonTable(props: LessonTableProps) {
   const { t } = useCommonTranslation();
+  const locale = useLocale() as 'de' | 'en';
   const [pageSize, setPageSize] = useState(10);
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const store = useTrainingCourseStore();
+  const showAlert = useAlert();
+
+  // Helper function to check if any attendance has a signature
+  const hasSignedAttendances = (lessonId: string): boolean => {
+    const lesson = props.lessons.find((l) => l.id === lessonId);
+    return (
+      lesson?.attendances?.some((attendance) => attendance.signature) ?? false
+    );
+  };
 
   // Filter function
   const applyFilters = (
@@ -143,7 +157,7 @@ export default function LessonTable(props: LessonTableProps) {
         // Remove from table
         handleDelete(props.lesson_id);
 
-        store.updateCourse(course.data);
+        store.updateCourse(course.data.data);
         // close prompt
         closeModal();
         toast.success(t('toast.success.deleted'));
@@ -159,31 +173,37 @@ export default function LessonTable(props: LessonTableProps) {
 
   const deletePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
-      openModal({
-        view: (
-          <AlertComponent
-            title="Bist du dir absolut sicher?"
-            description={
-              'Dieser Eintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
-            }
-            actionButton={{
-              isLoading: deleteMutation.isLoading,
-              isDisabled: deleteMutation.isLoading,
-              label: 'Fortsetzen',
-              color: 'danger',
-              onClick: async () =>
-                await deleteMutation.mutateAsync({
-                  course_id: props.course_id,
-                  lesson_id: props.lesson_id,
-                }),
-            }}
-            cancelButton={{
-              label: t('dialogs.buttons.cancel'),
-              onClick: () => closeModal(),
-            }}
-          />
-        ),
-      });
+      // Check if any attendance has a signature - prevent deletion if so
+      if (hasSignedAttendances(props.lesson_id)) {
+        showAlert({
+          title: t('dialogs.titles.cannotDelete' as any),
+          description: t('dialogs.errors.cannotDeleteSignedAttendances' as any),
+        });
+        return;
+      }
+
+      openModal(
+        <AlertComponent
+          title={t('dialogs.titles.deleteLesson')}
+          description={t('dialogs.confirmations.deleteLessonDescription')}
+          actionButton={{
+            isLoading: deleteMutation.isLoading,
+            isDisabled: deleteMutation.isLoading,
+            label: t('dialogs.buttons.continue'),
+            color: 'danger',
+            onClick: async () =>
+              await deleteMutation.mutateAsync({
+                course_id: props.course_id,
+                lesson_id: props.lesson_id,
+              }),
+          }}
+          cancelButton={{
+            label: t('dialogs.buttons.cancel'),
+            onClick: () => closeModal(),
+          }}
+        />,
+        {}
+      );
     },
     [deleteMutation.isLoading]
   );
@@ -195,13 +215,13 @@ export default function LessonTable(props: LessonTableProps) {
     try {
       await lessonApi.update(props.lesson_id, {
         archived_at: new Date().toISOString(),
-        status: LessonStatus.ARCHIVIERT,
+        status: LessonStatus.ARCHIVED,
       });
 
       const course = await courseApi.getOne(props.course_id);
 
       // Update record in the store
-      store.updateCourse(course.data);
+      store.updateCourse(course.data.data);
 
       // Close dialog modal
       closeModal();
@@ -216,30 +236,27 @@ export default function LessonTable(props: LessonTableProps) {
 
   const archivePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
-      openModal({
-        view: (
-          <AlertComponent
-            title="Bist du dir absolut sicher?"
-            description={
-              'Dieser Eintrag wird archiviert und die damit verbundenen Schüler werden benachrichtigt, wenn der Unterricht noch nicht stattgefunden hat. Möchtest du den Vorgang fortsetzen?'
-            }
-            actionButton={{
-              isLoading: archiveMutation.isLoading,
-              isDisabled: archiveMutation.isLoading,
-              label: 'Fortsetzen',
-              onClick: async () =>
-                await archiveMutation.mutateAsync({
-                  course_id: props.course_id,
-                  lesson_id: props.lesson_id,
-                }),
-            }}
-            cancelButton={{
-              label: t('dialogs.buttons.cancel'),
-              onClick: () => closeModal(),
-            }}
-          />
-        ),
-      });
+      openModal(
+        <AlertComponent
+          title={t('dialogs.titles.archiveLesson')}
+          description={t('dialogs.confirmations.archiveLessonDescription')}
+          actionButton={{
+            isLoading: archiveMutation.isLoading,
+            isDisabled: archiveMutation.isLoading,
+            label: t('dialogs.buttons.continue'),
+            onClick: async () =>
+              await archiveMutation.mutateAsync({
+                course_id: props.course_id,
+                lesson_id: props.lesson_id,
+              }),
+          }}
+          cancelButton={{
+            label: t('dialogs.buttons.cancel'),
+            onClick: () => closeModal(),
+          }}
+        />,
+        {}
+      );
     },
     [archiveMutation.isLoading]
   );
@@ -249,13 +266,13 @@ export default function LessonTable(props: LessonTableProps) {
       try {
         await lessonApi.update(props.lesson_id, {
           archived_at: null,
-          status: LessonStatus.GEPLANT,
+          status: LessonStatus.SCHEDULED,
         });
 
         const course = await courseApi.getOne(props.course_id);
 
         // Update record in the store
-        store.updateCourse(course.data);
+        store.updateCourse(course.data.data);
 
         // Close dialog modal
         closeModal();
@@ -271,30 +288,27 @@ export default function LessonTable(props: LessonTableProps) {
 
   const restorePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
-      openModal({
-        view: (
-          <AlertComponent
-            title="Bist du dir absolut sicher?"
-            description={
-              'Dieser Eintrag wird wiederhergestellt. Möchtest du den Vorgang fortsetzen?'
-            }
-            actionButton={{
-              isLoading: restoreMutation.isLoading,
-              isDisabled: restoreMutation.isLoading,
-              label: 'Fortsetzen',
-              onClick: async () =>
-                await restoreMutation.mutateAsync({
-                  course_id: props.course_id,
-                  lesson_id: props.lesson_id,
-                }),
-            }}
-            cancelButton={{
-              label: t('dialogs.buttons.cancel'),
-              onClick: () => closeModal(),
-            }}
-          />
-        ),
-      });
+      openModal(
+        <AlertComponent
+          title={t('dialogs.titles.restoreLesson')}
+          description={t('dialogs.confirmations.restoreLessonDescription')}
+          actionButton={{
+            isLoading: restoreMutation.isLoading,
+            isDisabled: restoreMutation.isLoading,
+            label: t('dialogs.buttons.continue'),
+            onClick: async () =>
+              await restoreMutation.mutateAsync({
+                course_id: props.course_id,
+                lesson_id: props.lesson_id,
+              }),
+          }}
+          cancelButton={{
+            label: t('dialogs.buttons.cancel'),
+            onClick: () => closeModal(),
+          }}
+        />,
+        {}
+      );
     },
     []
   );
@@ -304,13 +318,13 @@ export default function LessonTable(props: LessonTableProps) {
       try {
         const response = await courseApi.update(props.course_id, {
           lesson: {
-            status: LessonStatus.ABGESAGT,
+            status: LessonStatus.CANCELLED,
             id: props.lesson_id,
           },
         });
 
         // Update record in the store
-        store.updateCourse(response.data);
+        store.updateCourse(response.data.data);
 
         // Close dialog modal
         closeModal();
@@ -326,32 +340,89 @@ export default function LessonTable(props: LessonTableProps) {
 
   const cancelPrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
-      openModal({
-        view: (
-          <AlertComponent
-            title="Bist du dir sicher?"
-            description={
-              'Der Unterricht wird abgesagt und jeder Schüler, der für den Unterricht eingetragen ist, wird benachrichtigt. Möchtest du den Vorgang fortsetzen?'
-            }
-            actionButton={{
-              isLoading: cancelMutation.isLoading,
-              isDisabled: cancelMutation.isLoading,
-              label: 'Fortsetzen',
-              onClick: async () =>
-                await cancelMutation.mutateAsync({
-                  course_id: props.course_id,
-                  lesson_id: props.lesson_id,
-                }),
-            }}
-            cancelButton={{
-              label: t('dialogs.buttons.cancel'),
-              onClick: () => closeModal(),
-            }}
-          />
-        ),
-      });
+      // Check if any attendance has a signature - prevent cancellation if so
+      if (hasSignedAttendances(props.lesson_id)) {
+        showAlert({
+          title: t('dialogs.titles.cannotCancel' as any),
+          description: t('dialogs.errors.cannotCancelSignedAttendances' as any),
+        });
+        return;
+      }
+
+      openModal(
+        <AlertComponent
+          title={t('dialogs.titles.cancelLesson')}
+          description={t('dialogs.confirmations.cancelLessonDescription')}
+          actionButton={{
+            isLoading: cancelMutation.isLoading,
+            isDisabled: cancelMutation.isLoading,
+            label: t('dialogs.buttons.continue'),
+            onClick: async () =>
+              await cancelMutation.mutateAsync({
+                course_id: props.course_id,
+                lesson_id: props.lesson_id,
+              }),
+          }}
+          cancelButton={{
+            label: t('dialogs.buttons.cancel'),
+            onClick: () => closeModal(),
+          }}
+        />,
+        {}
+      );
     },
     []
+  );
+
+  // Toggle lesson completion status (mark as completed or revert to scheduled)
+  const onToggleCompletion = useCallback(
+    async (props: {
+      course_id: string;
+      lesson_id: string;
+      newStatus: LessonStatus;
+    }) => {
+      try {
+        await lessonApi.update(props.lesson_id, {
+          status: props.newStatus,
+        });
+
+        const course = await courseApi.getOne(props.course_id);
+
+        // Update record in the store
+        store.updateCourse(course.data.data);
+
+        toast.success(
+          props.newStatus === LessonStatus.COMPLETED
+            ? t('toast.success.lessonCompleted')
+            : t('toast.success.lessonMarkedScheduled')
+        );
+      } catch (error) {
+        // Handle backend error messages (e.g., pending attendances)
+        if (isAxiosError(error) && error.response?.data?.message) {
+          showAlert({
+            title: t('dialogs.titles.cannotComplete'),
+            description: error.response.data.message,
+          });
+        } else {
+          toast.error(t('toast.errors.updateFailed'));
+        }
+      }
+    },
+    [store, t, showAlert]
+  );
+
+  // View lesson history
+  const onViewHistory = useCallback(
+    (lesson: TLesson) => {
+      openModal(
+        <LessonHistoryModal
+          lessonId={lesson.id}
+          onClose={() => closeModal()}
+        />,
+        { size: '5xl' }
+      );
+    },
+    [openModal, closeModal]
   );
 
   const columns = React.useMemo(
@@ -367,6 +438,10 @@ export default function LessonTable(props: LessonTableProps) {
         onArchiveItem: archivePrompt,
         onRestoreItem: restorePrompt,
         onCancelItem: cancelPrompt,
+        onViewHistory,
+        onToggleCompletion,
+        t,
+        locale,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -377,6 +452,7 @@ export default function LessonTable(props: LessonTableProps) {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      locale,
     ]
   );
 

@@ -12,9 +12,7 @@ export const createAddUpdateTrainingLessonSchema = (
       students_id: z
         .array(z.string({ required_error: t('validation.required') }))
         .optional(),
-      instructor_id: z
-        .string()
-        .min(1, { message: t('validation.required') }),
+      instructor_id: z.string().min(1, { message: t('validation.required') }),
       start: z.date({ message: t('validation.invalidDate') }),
       end: z.date({ message: t('validation.invalidDate') }),
       date: z.date({ message: t('validation.invalidDate') }),

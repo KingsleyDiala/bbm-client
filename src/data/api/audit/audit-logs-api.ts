@@ -33,6 +33,10 @@ export const auditLogsApi = {
         queryParams.append('limit', filters.limit.toString());
       }
 
+      if (filters?.offset) {
+        queryParams.append('offset', filters.offset.toString());
+      }
+
       const queryString = queryParams.toString();
       const url = `/audit/entity/${entity}/${entityId}${
         queryString ? `?${queryString}` : ''

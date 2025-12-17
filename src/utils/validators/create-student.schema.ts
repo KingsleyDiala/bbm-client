@@ -73,14 +73,14 @@ export const createStudentFormSchema = (
       .min(2, { message: t('validation.minLength', { minLength: 2 }) }),
     extra_personal_info: z
       .string()
-      .max(100, {
-        message: t('validation.maxLength', { maxLength: 100 }),
+      .max(5000, {
+        message: t('validation.maxLength', { maxLength: 5000 }),
       })
       .optional(),
     extra_training_info: z
       .string()
-      .max(100, {
-        message: t('validation.maxLength', { maxLength: 100 }),
+      .max(5000, {
+        message: t('validation.maxLength', { maxLength: 5000 }),
       })
       .optional(),
 
@@ -95,9 +95,12 @@ export const createStudentFormSchema = (
       })
       .min(new Date('1900-01-01'))
       .optional(),
+    // NOTE: Classes field has been moved to dedicated class management
+    // Classes are now managed through separate endpoints after student creation
+    // This field is kept optional for backward compatibility but should not be used for updates
     classes: z
       .array(z.string({ message: t('validation.required') }))
-      .min(1, { message: t('validation.required') }),
+      .optional(),
     issue_type: z
       .string()
       .min(1, { message: t('validation.required') })
@@ -113,7 +116,7 @@ export const createStudentFormSchema = (
       .array(z.string({ message: t('validation.required') }))
       .min(1, { message: t('validation.required') }),
     benefactors: z.array(z.string()).optional(),
-    instructors: z.array(z.string()).optional(),
+    driving_instructors: z.array(z.string()).optional(),
     application_date: z.date().min(new Date('1900-01-01')).optional(),
     return_number: z
       .string()

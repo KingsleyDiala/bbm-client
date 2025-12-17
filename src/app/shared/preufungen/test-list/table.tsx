@@ -40,10 +40,10 @@ const filterState: IFilterState = {
   status: {
     type: 'array',
     value: [
-      DrivingTestPlanStatus.Cancelled,
-      DrivingTestPlanStatus.Completed,
-      DrivingTestPlanStatus.Postponed,
       DrivingTestPlanStatus.Scheduled,
+      DrivingTestPlanStatus.Completed,
+      DrivingTestPlanStatus.Cancelled,
+      DrivingTestPlanStatus.Postponed,
     ],
   },
   testCenter: { type: 'array', value: [] },
@@ -53,6 +53,7 @@ export default function TestsPlansTable() {
   const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
+  const [initialSortSet, setInitialSortSet] = useState(false);
 
   // Fetch testPlans
   const apiRequest = useQuery(QUERY_KEYS.TEST_PLANS, testsPlanApi.getAll, {
@@ -148,6 +149,15 @@ export default function TestsPlansTable() {
     handleDelete,
     handleReset,
   } = useTable(store.tests, pageSize, applyFilters, filterState);
+
+  // Set initial sort by date (most recent first)
+  React.useEffect(() => {
+    if (!initialSortSet && store.tests.length > 0) {
+      handleSort('date');
+      handleSort('date'); // Call twice to set to 'desc' (most recent first)
+      setInitialSortSet(true);
+    }
+  }, [store.tests.length, initialSortSet, handleSort]);
 
   const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
@@ -271,6 +281,7 @@ export default function TestsPlansTable() {
         handleSelectAll,
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

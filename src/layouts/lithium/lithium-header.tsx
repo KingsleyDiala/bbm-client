@@ -28,6 +28,7 @@ import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
 import NetworkStatus from '@/components/network-status/network-status';
+import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 
 function HeaderMenusLeft() {
   const pathname = usePathname();
@@ -53,6 +54,8 @@ function HeaderMenusLeft() {
 }
 
 function HeaderMenuRight() {
+  const { data: unreadCount } = useUnreadNotificationCount();
+
   return (
     <div className="ms-auto flex shrink-0 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-5">
       {/* <MessagesDropdown>
@@ -84,12 +87,14 @@ function HeaderMenuRight() {
           )}
         >
           <PiBellSimpleRingingDuotone className="h-6 w-auto" />
-          <Badge
-            renderAsDot
-            color="DEFAULT"
-            enableOutlineRing
-            className="absolute right-1 top-2.5 hidden -translate-x-1 -translate-y-1/4"
-          />
+          {unreadCount && unreadCount > 0 ? (
+            <Badge
+              renderAsDot
+              color="warning"
+              enableOutlineRing
+              className="absolute right-1 top-2.5 -translate-x-1 -translate-y-1/4"
+            />
+          ) : null}
         </ActionIcon>
       </NotificationDropdown>
       <ThemeButtonSwitcher />

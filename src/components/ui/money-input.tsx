@@ -38,6 +38,7 @@ const MoneyInput: React.FC<GermanMoneyInputProps> = ({
       label={label}
       placeholder="€ 0,00"
       variant="bordered"
+      labelPlacement="outside"
       isRequired={isRequired}
       classNames={classNames}
       isInvalid={!!props.errorMessage}

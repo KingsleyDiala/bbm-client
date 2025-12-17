@@ -13,71 +13,70 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { RangeValue } from '@heroui/react';
-import CreateUpdateLessonDrawer from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
-import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', en);
 
 export const statusOptions = [
   {
-    value: LessonStatus.ABGESCHLOSSEN,
-    name: LessonStatus.ABGESCHLOSSEN,
+    value: LessonStatus.COMPLETED,
+    name: LessonStatus.COMPLETED,
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.ABGESCHLOSSEN}
+          {LessonStatus.COMPLETED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.GEPLANT,
-    name: LessonStatus.GEPLANT,
+    value: LessonStatus.SCHEDULED,
+    name: LessonStatus.SCHEDULED,
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
         <Text className="ms-2 font-medium text-orange-dark">
-          {LessonStatus.GEPLANT}
+          {LessonStatus.SCHEDULED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.ABGESAGT,
-    name: LessonStatus.ABGESAGT,
+    value: LessonStatus.CANCELLED,
+    name: LessonStatus.CANCELLED,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.ABGESAGT}
+          {LessonStatus.CANCELLED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.VERSCHOBEN,
-    name: LessonStatus.VERSCHOBEN,
+    value: LessonStatus.RESCHEDULED,
+    name: LessonStatus.RESCHEDULED,
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.VERSCHOBEN}
+          {LessonStatus.RESCHEDULED}
         </Text>
       </div>
     ),
   },
   {
-    value: LessonStatus.ARCHIVIERT,
-    name: LessonStatus.ARCHIVIERT,
+    value: LessonStatus.ARCHIVED,
+    name: LessonStatus.ARCHIVED,
     label: (
       <div className="flex items-center">
         <Badge color="DEFAULT" renderAsDot />
         <Text className="ms-2 font-medium text-green-dark">
-          {LessonStatus.ARCHIVIERT}
+          {LessonStatus.ARCHIVED}
         </Text>
       </div>
     ),
@@ -104,9 +103,7 @@ export default function FilterElement({
   handleReset,
   ...props
 }: FilterElementProps) {
-  const courseStore = useTrainingCourseStore();
-
-  const course = courseStore.getCourse(props.course.id) as TTrainingCourse;
+  const { t } = useCommonTranslation();
 
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
@@ -133,7 +130,6 @@ export default function FilterElement({
     if (props.limitFilters) {
       return (
         <>
-          <CreateUpdateLessonDrawer course={course} />
           {isFiltered ? (
             <Button
               size="sm"
@@ -141,8 +137,8 @@ export default function FilterElement({
               className="h-8 bg-gray-200/70"
               variant="flat"
             >
-              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Filter
-              zurücksetzen
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+              {t('button.reset')}
             </Button>
           ) : null}
         </>
@@ -158,7 +154,7 @@ export default function FilterElement({
           value={defaultDate as any}
           visibleMonths={2}
           className="w-full"
-          label="Unterrichtsdatum"
+          label={t('filters.lessonDate')}
         />
         <Select
           name="status-filter"
@@ -171,11 +167,11 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Statusfilter"
+          label={t('filters.statusFilter')}
           onChange={(value) => {
             updateFilter('status', value as any[], 'string');
           }}
-          placeholder="Status auswählen"
+          placeholder={t('filters.selectStatus')}
         />
         <Select
           name="student-filter"
@@ -189,11 +185,11 @@ export default function FilterElement({
           returnType="array"
           selectionMode="multiple"
           className="w-full"
-          label="Schülerfilter"
+          label={t('filters.studentFilter')}
           onChange={(value) => {
             updateFilter('students', value as any[], 'string');
           }}
-          placeholder="Schüler auswählen"
+          placeholder={t('filters.selectStudent')}
         />
         {isFiltered ? (
           <Button
@@ -202,7 +198,8 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('button.reset')}
           </Button>
         ) : null}
       </>

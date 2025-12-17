@@ -41,6 +41,7 @@ export interface AuditLogResponse {
 
 export interface AuditLogFilters {
   limit?: number; // 1-1000, default: 100
+  offset?: number; // Number of records to skip
 }
 
 // Timeline data structure for the Timeline component

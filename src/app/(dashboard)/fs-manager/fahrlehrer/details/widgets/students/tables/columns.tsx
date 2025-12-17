@@ -5,10 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
 import { TStudent } from 'store/fs-manager/types';
 import AvatarCard from '@/components/ui/avatar-card';
-import GetStatusBadge from '@/components/get-status-badge';
 import DateCell from '@/components/ui/date-cell';
 import { ActionIcon, Tooltip } from 'rizzui';
 import { IoEyeOutline } from 'react-icons/io5';
+import { PiUserMinusBold } from 'react-icons/pi';
+import { TableTranslationFn } from '@/types/i18n';
 
 function getStatusBadge(status: string) {
   switch (status.toLowerCase()) {
@@ -49,134 +50,162 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
   onViewStudent: (student: TStudent) => void;
+  onUnassignStudent: (student: TStudent) => void;
+  newBadge?: React.ReactNode;
+  translate: TableTranslationFn;
 };
 
-export const getColumns = (props: Columns) => [
-  {
-    title: <HeaderCell title="Schüler ID" />,
-    dataIndex: 'id',
-    key: 'id',
-    width: 120,
-    render: (id: string) => `#${id}`,
-    hidden: true,
-  },
-  {
-    title: (
-      <HeaderCell
-        sortable
-        ascending={
-          props.sortConfig?.direction === 'asc' &&
-          props.sortConfig?.key === 'first_name'
-        }
-        title="Schüler"
-      />
-    ),
-    dataIndex: 'student',
-    key: 'student',
-    width: 270,
-    onHeaderCell: () => props.onHeaderCellClick('first_name'),
-    render: (_: string, row: TStudent) => (
-      <AvatarCard
-        src={row.image?.url ?? ''}
-        name={row.first_name + ' ' + row.last_name}
-        description={`${row.email}`}
-        // Render badge if created within the last 5 days
-        badge={
-          new Date(row.created_at) >
-            new Date(Date.now() - 120 * 60 * 60 * 1000) && GetStatusBadge('Neu')
-        }
-      />
-    ),
-  },
-  {
-    title: <HeaderCell title="Geschlecht" />,
-    dataIndex: 'gender',
-    key: 'gender',
-    width: 100,
-    render: (value: any) => {
-      return (
-        <Text className="font-medium text-gray-700 dark:text-gray-600">
-          {value}
-        </Text>
-      );
+export const getColumns = ({ translate, ...props }: Columns) => {
+  // Calculate the date threshold once to avoid creating new Date objects on every render
+  const fiveDaysAgo = Date.now() - 120 * 60 * 60 * 1000;
+
+  return [
+    {
+      title: <HeaderCell title={`${translate('forms.labels.student')} ID`} />,
+      dataIndex: 'id',
+      key: 'id',
+      width: 120,
+      render: (id: string) => `#${id}`,
+      hidden: true,
     },
-  },
-  {
-    title: (
-      <HeaderCell
-        title="Geburtsdatum"
-        sortable
-        ascending={
-          props.sortConfig?.direction === 'asc' &&
-          props.sortConfig?.key === 'birthday'
-        }
-      />
-    ),
-    onHeaderCell: () => props.onHeaderCellClick('birthday'),
-    dataIndex: 'birthday',
-    key: 'birthday',
-    width: 150,
-    render: (value: Date) => <DateCell hideTime date={value} />,
-  },
-  {
-    title: <HeaderCell title="Sprache" />,
-    dataIndex: 'language',
-    key: 'language',
-    width: 100,
-    render: (value: any) => {
-      return (
-        <Text className="font-medium text-gray-700 dark:text-gray-600">
-          {value}
-        </Text>
-      );
+    {
+      title: (
+        <HeaderCell
+          sortable
+          ascending={
+            props.sortConfig?.direction === 'asc' &&
+            props.sortConfig?.key === 'first_name'
+          }
+          title={translate('forms.labels.student')}
+        />
+      ),
+      dataIndex: 'student',
+      key: 'student',
+      width: 270,
+      onHeaderCell: () => props.onHeaderCellClick('first_name'),
+      render: (_: string, row: TStudent) => (
+        <AvatarCard
+          src={row.image?.url ?? ''}
+          name={row.first_name + ' ' + row.last_name}
+          description={`${row.email}`}
+          // Render badge if created within the last 5 days
+          badge={
+            new Date(row.created_at).getTime() > fiveDaysAgo
+              ? props.newBadge
+              : false
+          }
+        />
+      ),
     },
-  },
-  {
-    title: <HeaderCell title="Telefon" />,
-    dataIndex: 'telephone',
-    key: 'telephone',
-    width: 150,
-    render: (value: any) => {
-      return (
-        <Text className="font-medium text-gray-800 dark:text-gray-800">
-          +{value}
-        </Text>
-      );
+    {
+      title: <HeaderCell title={translate('forms.labels.gender')} />,
+      dataIndex: 'gender',
+      key: 'gender',
+      width: 100,
+      render: (value: any) => {
+        return (
+          <Text className="font-medium text-gray-700 dark:text-gray-600">
+            {value}
+          </Text>
+        );
+      },
     },
-  },
-  {
-    title: <HeaderCell title="Status" />,
-    dataIndex: 'status',
-    key: 'id',
-    width: 80,
-    render: (value: string) => getStatusBadge(value),
-  },
-  {
-    // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
-    title: <HeaderCell title="Actions" className="opacity-0" />,
-    dataIndex: 'action',
-    key: 'action',
-    width: 50,
-    render: (_: string, row: TStudent) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => 'Ansehen'}
-          placement="top"
-          color="invert"
-          className="z-50"
-        >
-          <ActionIcon
-            tag="span"
+    {
+      title: (
+        <HeaderCell
+          title={translate('forms.labels.birthDate')}
+          sortable
+          ascending={
+            props.sortConfig?.direction === 'asc' &&
+            props.sortConfig?.key === 'birthday'
+          }
+        />
+      ),
+      onHeaderCell: () => props.onHeaderCellClick('birthday'),
+      dataIndex: 'birthday',
+      key: 'birthday',
+      width: 150,
+      render: (value: Date) => <DateCell hideTime date={value} />,
+    },
+    {
+      title: <HeaderCell title={translate('language')} />,
+      dataIndex: 'language',
+      key: 'language',
+      width: 100,
+      render: (value: any) => {
+        return (
+          <Text className="font-medium text-gray-700 dark:text-gray-600">
+            {value}
+          </Text>
+        );
+      },
+    },
+    {
+      title: <HeaderCell title={translate('forms.labels.phone')} />,
+      dataIndex: 'telephone',
+      key: 'telephone',
+      width: 150,
+      render: (value: any) => {
+        return (
+          <Text className="font-medium text-gray-800 dark:text-gray-800">
+            +{value}
+          </Text>
+        );
+      },
+    },
+    {
+      title: <HeaderCell title={translate('status')} />,
+      dataIndex: 'status',
+      key: 'id',
+      width: 80,
+      render: (value: string) => getStatusBadge(value),
+    },
+    {
+      // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
+      title: (
+        <HeaderCell title={translate('actionsColumn')} className="opacity-0" />
+      ),
+      dataIndex: 'action',
+      key: 'action',
+      width: 100,
+      render: (_: string, row: TStudent) => (
+        <div className="flex items-center justify-end gap-3 pe-4">
+          <Tooltip
             size="sm"
-            variant="outline"
-            className="hover:text-gray-700"
-            onClick={() => props.onViewStudent(row)}
+            content={() => translate('forms.buttons.unassignStudent')}
+            placement="top"
+            color="invert"
+            className="z-50"
           >
-            <IoEyeOutline className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
-  },
-];
+            <ActionIcon
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="cursor-pointer hover:border-red-600 hover:text-red-600"
+              onClick={() => props.onUnassignStudent(row)}
+            >
+              <PiUserMinusBold className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+          <Tooltip
+            size="sm"
+            content={() => translate('table.actions.view')}
+            placement="top"
+            color="invert"
+            className="z-50"
+          >
+            <ActionIcon
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="cursor-pointer hover:text-gray-700"
+              onClick={() => props.onViewStudent(row)}
+            >
+              <IoEyeOutline className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        </div>
+      ),
+    },
+  ];
+};

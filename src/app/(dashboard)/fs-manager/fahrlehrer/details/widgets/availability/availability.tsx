@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import AvailabilityTable from './tables/availability-table';
 import { getColumns } from './tables/columns';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface Props {
   availability: TAvailability[];
@@ -27,6 +28,7 @@ interface Props {
 const Availability = (props: Props): JSX.Element => {
   const disclosureName = 'payment';
   const localStorageKey = 'student-detail-view';
+  const { t } = useCommonTranslation();
 
   const { isOpen, toggleDisclosure } = useDisclosureState(
     localStorageKey,
@@ -45,7 +47,7 @@ const Availability = (props: Props): JSX.Element => {
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
             >
-              <h2>Verfügbarkeit</h2>
+              <h2>{t('forms.buttons.availability')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -65,7 +67,7 @@ const Availability = (props: Props): JSX.Element => {
                   <Disclosure.Panel static className="">
                     <AvailabilityTable
                       variant="classic"
-                      title="Verfügbarkeitsliste"
+                      title={t('forms.buttons.availability')}
                       data={props.availability}
                       // @ts-ignore
                       getColumns={getColumns}

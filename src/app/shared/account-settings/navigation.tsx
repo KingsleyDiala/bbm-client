@@ -11,43 +11,10 @@ import { useLayout } from '@/hooks/use-layout';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { routes } from '@/config/routes';
-
-const menuItems = [
-  {
-    label: 'Profil',
-    value: routes.account.personalInformation,
-  },
-  {
-    label: 'Meine Details',
-    value: routes.account.profileSettings,
-  },
-  {
-    label: 'Passwort',
-    value: routes.account.password,
-  },
-  {
-    label: 'Benachrichtigungen',
-    value: routes.account.notificationPreference,
-  },
-  {
-    label: 'Benutzer',
-    value: routes.account.users,
-  },
-  // {
-  //   label: 'Team',
-  //   value: '/forms/profile-settings/team',
-  // },
-  // {
-  //   label: 'Billing',
-  //   value: '/forms/profile-settings/billing',
-  // },
-  // {
-  //   label: 'Integrations',
-  //   value: '/forms/profile-settings/integration',
-  // },
-];
+import { useTranslations } from 'next-intl';
 
 export default function ProfileSettingsNav() {
+  const t = useTranslations('common.account.settings.navigation');
   const pathname = usePathname();
   const { layout } = useLayout();
   const {
@@ -58,6 +25,30 @@ export default function ProfileSettingsNav() {
     scrollToTheLeft,
   } = useScrollableSlider();
   const { expandedLeft } = useBerylliumSidebars();
+
+  const menuItems = [
+    {
+      label: t('profile'),
+      value: routes.account.personalInformation,
+    },
+    {
+      label: t('myDetails'),
+      value: routes.account.profileSettings,
+    },
+    {
+      label: t('password'),
+      value: routes.account.password,
+    },
+    {
+      label: t('notifications'),
+      value: routes.account.notificationPreference,
+    },
+    {
+      label: t('users'),
+      value: routes.account.users,
+    },
+  ];
+
   return (
     <div
       className={cn(
@@ -74,7 +65,7 @@ export default function ProfileSettingsNav() {
     >
       <div className="relative flex items-center overflow-hidden">
         <Button
-          title="Zurück zu"
+          title={t('backTo')}
           variant="text"
           ref={sliderPrevBtn}
           onClick={() => scrollToTheLeft()}
@@ -109,7 +100,7 @@ export default function ProfileSettingsNav() {
           </div>
         </div>
         <Button
-          title="Weiter"
+          title="Next"
           variant="text"
           ref={sliderNextBtn}
           onClick={() => scrollToTheRight()}

@@ -2,6 +2,7 @@ import { ForwardedRef, forwardRef } from 'react';
 import cn from '@/utils/class-names';
 import { DropzoneRootProps, DropzoneInputProps } from 'react-dropzone';
 import UploadIcon from '../shape/upload';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const inputClasses = {
   base: 'p-5 md:ps-10 relative border rounded-xl cursor-pointer duration-75 ease-in-out focus:ring',
@@ -142,6 +143,7 @@ function Upload(
   }: React.PropsWithChildren<UploadProps>,
   ref: ForwardedRef<HTMLInputElement>
 ) {
+  const { t } = useCommonTranslation();
   return (
     <div className={cn(wrapperClassName)}>
       {label && (
@@ -181,10 +183,10 @@ function Upload(
           {placeholderText || (
             <div className="@5xl::ps-10 pt-2 text-center @2xl:ps-5 @2xl:text-left">
               <h5 className="mb-2 text-sm font-bold text-gray-900 @2xl:text-base @3xl:mb-3 @3xl:text-lg">
-                Datei ablegen oder auswählen
+                {t('fileUpload.dropOrSelect')}
               </h5>
               <p className="text-sm leading-relaxed text-gray-900">
-                Dateien hier ablegen oder Klick{' '}
+                {t('fileUpload.dropFilesHere')}{' '}
                 <span
                   className={cn(
                     'font-semibold underline hover:no-underline',
@@ -192,9 +194,9 @@ function Upload(
                     props.disabled && '!text-gray-500'
                   )}
                 >
-                  durchsuchen
+                  {t('fileUpload.browse')}
                 </span>{' '}
-                auf deinem Gerät suchen
+                {t('fileUpload.searchOnDevice')}
               </p>
             </div>
           )}

@@ -17,6 +17,7 @@ import CreateUser from '../create-user';
 import AlertComponent from '@/components/alert';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useTranslations } from 'next-intl';
 const FilterElement = dynamic(
   () => import('@/app/shared/roles-permissions/users-table/filter-element'),
   { ssr: false }
@@ -31,12 +32,13 @@ const filterState: IFilterState = {
 };
 
 export default function UsersTable() {
+  const t = useTranslations('common.account.settings.usersTable');
   const [pageSize, setPageSize] = useState(10);
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const usersQuery = useQuery(QUERY_KEYS.USERS, {
     queryFn: () => userApi.getAll(),
-    onError: () => toast.error(<Text as="b">Fehler beim Laden von Daten</Text>),
+    onError: () => toast.error(<Text as="b">{t('loading')}</Text>),
   });
 
   // Filter function
@@ -105,35 +107,31 @@ export default function UsersTable() {
           await userApi.deleteUser({ ids: [id] });
           await queryClient.invalidateQueries('users');
           closeModal();
-          toast.success(<Text as="b">Benutzer gelöscht</Text>);
+          toast.success(<Text as="b">{t('deleteSuccess')}</Text>);
           handleDelete(id);
         } catch (error) {
-          toast.error(
-            <Text as="b">Fehler beim Löschen eines Benutzers aufgetreten</Text>
-          );
+          toast.error(<Text as="b">{t('deleteError')}</Text>);
         }
       };
 
       openModal(
         <AlertComponent
           className="p-0"
-          title="Bist du dir absolut sicher?"
-          description={
-            'Dieser Benutzer wird gelöscht und diese Aktion kann nicht rückgängig gemacht werden. Möchtest du immer noch fortfahren?'
-          }
+          title={t('deleteConfirmation.title')}
+          description={t('deleteConfirmation.description')}
           actionButton={{
             onClick: handleDeleteClick,
             color: 'danger',
-            label: 'Löschen',
+            label: t('deleteConfirmation.confirmButton'),
           }}
           cancelButton={{
-            label: 'Abbrechen',
+            label: t('deleteConfirmation.cancelButton'),
             onClick: () => closeModal(),
           }}
         />
       );
     },
-    [openModal, closeModal, queryClient, handleDelete]
+    [openModal, closeModal, queryClient, handleDelete, t]
   );
 
   const onHeaderCellClick = useCallback(
@@ -156,6 +154,7 @@ export default function UsersTable() {
         onChecked: handleRowSelect,
         handleSelectAll,
         onEdit,
+        t,
       }),
     [
       tableDataSource,
@@ -167,6 +166,7 @@ export default function UsersTable() {
       handleRowSelect,
       handleSelectAll,
       onEdit,
+      t,
     ]
   );
 

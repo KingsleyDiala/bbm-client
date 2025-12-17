@@ -14,8 +14,17 @@ export type ButtonProps = RizzuiButtonProps & {
 // Create the custom Button component with forwardRef
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (props, ref) => {
+    const { className, variant, ...rest } = props;
+    const outlineHoverClass =
+      variant === 'outline' ? 'hover:!bg-gray-100/30' : '';
+
     return (
-      <RizzuiButton className={`${props.className}`} {...props} ref={ref}>
+      <RizzuiButton
+        className={`${className ?? ''} ${outlineHoverClass}`}
+        variant={variant}
+        {...rest}
+        ref={ref}
+      >
         {props.children}
       </RizzuiButton>
     );

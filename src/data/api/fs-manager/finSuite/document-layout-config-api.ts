@@ -27,6 +27,8 @@ import type {
 // Local interface for form data with file upload
 interface FormDataWithFile extends UpdateLayoutConfigRequest {
   logo?: File;
+  signature?: File;
+  remove_signature?: boolean;
 }
 
 const apiClient = ApiCore;
@@ -73,8 +75,8 @@ export const documentLayoutConfigApi = {
   /**
    * Update the global layout configuration
    * PATCH /api/documents/layout-config
-   * @param configData - Configuration data including optional logo file
-   * Supported fields: logo_position, logo_type, page_margins, logo (file)
+   * @param configData - Configuration data including optional logo file and signature file
+   * Supported fields: logo_position, logo_type, page_margins, logo (file), signature (file)
    * @returns Promise with updated configuration
    */
   updateGlobal: async (
@@ -105,6 +107,16 @@ export const documentLayoutConfigApi = {
           LOGO_UPLOAD_CONSTRAINTS.FORM_FIELD_NAME,
           configData.logo
         );
+      }
+
+      // Add signature file if provided
+      if (configData.signature) {
+        formData.append('signature', configData.signature);
+      }
+
+      // Add remove_signature flag if provided
+      if (configData.remove_signature === true) {
+        formData.append('remove_signature', 'true');
       }
 
       const response = await apiClient.patch(

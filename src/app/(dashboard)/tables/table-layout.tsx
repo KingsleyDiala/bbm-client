@@ -6,16 +6,21 @@ import ExportButton from '@/app/shared/export-button';
 import { Button } from '@/components/ui/button';
 import { PiPlusBold } from 'react-icons/pi';
 import React from 'react';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import dynamic from 'next/dynamic';
 import useStudentStore from 'store/fs-manager/students';
 import { parseISO } from 'date-fns';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
-import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { TStudent } from 'store/fs-manager/types';
 
-const CreateStudentFormView = dynamic(
+const StudentRegistrationForm = dynamic(
+  () => import('../fs-manager/fahrschueler/register'),
+  { ssr: false }
+);
+
+const StudentView = dynamic(
   () => import('../fs-manager/fahrschueler/create-edit/components/container'),
   { ssr: false }
 );
@@ -30,9 +35,8 @@ export default function TableLayout({
   children,
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
   const studentStore = useStudentStore();
-  const theme = useTheme();
   const t = useTranslations('dashboard');
 
   const data: any[] = React.useMemo(() => {
@@ -145,13 +149,30 @@ export default function TableLayout({
 
   // Handle opening form
   const handleCreateStudent = () => {
-    openModal({
-      view: <CreateStudentFormView onClose={closeModal} />,
-      size: '5xl',
-      className: 'max-w-[1600px]',
-      isDismissible: false,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-    });
+    const handleSuccess = (student: TStudent) => {
+      closeModal();
+      // Add the newly created student to the store and open the view modal
+      studentStore.addStudent(student);
+      openModal(<StudentView student={student} />, {
+        className: 'max-w-[1900px] dark:bg-gray-30',
+        isDismissible: false,
+      });
+    };
+
+    const handleCancel = () => {
+      closeModal();
+    };
+
+    openModal(
+      <StudentRegistrationForm
+        onSuccess={handleSuccess}
+        onCancel={handleCancel}
+      />,
+      {
+        className: 'max-w-[1500px]',
+        isDismissible: false,
+      }
+    );
   };
   return (
     <>

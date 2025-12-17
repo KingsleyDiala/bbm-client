@@ -23,21 +23,23 @@ import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
-import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { isPast } from 'date-fns';
 import StudentDetailsView from '../../details/student-details-view';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { TInstructor } from 'store/fs-manager/types';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 interface ViewProps {
   closeModal?: VoidFunction;
   student?: TStudent;
+  instructor?: TInstructor;
 }
 const DriveView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const params = useParams();
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const modal = useCustomModal();
   const studentStore = useStudentStore();
   const { t } = useCommonTranslation();
@@ -53,7 +55,8 @@ const DriveView: React.FC<ViewProps> = (props) => {
       start: undefined,
       end: undefined,
       product_id: undefined,
-      instructor: undefined,
+      instructor: props.instructor?.id ?? undefined,
+      student: undefined,
       vehicle: undefined,
       class: student?.classes
         ? student?.classes.length === 1
@@ -67,6 +70,18 @@ const DriveView: React.FC<ViewProps> = (props) => {
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
     try {
+      // Validate that student is selected
+      const studentId = data.student ?? id;
+      if (!studentId) {
+        return methods.setError(
+          'student',
+          {
+            message: t('forms.validation.required'),
+          },
+          { shouldFocus: true }
+        );
+      }
+
       const combineDateAndTime = (date: Date, time: Date): Date => {
         return new Date(
           date.getFullYear(),
@@ -97,71 +112,83 @@ const DriveView: React.FC<ViewProps> = (props) => {
         product_id: data.product_id,
         units: data.units,
         vehicle: data.vehicle,
-        instructor: data.instructor,
-        student: id,
+        instructor: (data.instructor ?? props.instructor?.id) as string,
+        student: studentId,
         email_invoice: data.email_invoice,
         class: data.class,
       };
 
       await trainingAppointmentsApi.createNewDriveAppointment(payload);
 
-      const students = await studentApi.getOne(id);
-
-      studentStore.updateStudent(students.data);
-
       // Display success message
       toast.success(t('studentEntries.successfullyBooked'));
-      // Push to details view
-      modal.openModal({
-        view: (
-          <StudentDetailsView
-            onClose={modal.closeModal}
-            student={students.data}
-          />
-        ),
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
-      });
+
+      // Fetch and display student details only if we have a valid student ID
+      try {
+        const students = await studentApi.getOne(studentId);
+        studentStore.updateStudent(students.data);
+
+        // Push to details view
+        modal.openModal({
+          view: (
+            <StudentDetailsView
+              onClose={modal.closeModal}
+              student={students.data}
+            />
+          ),
+          size: '5xl',
+          className: 'max-w-[1900px] dark:bg-gray-30',
+          isDismissible: false,
+        });
+      } catch (fetchError) {
+        // If student fetch fails, just close the modal
+        if (props.closeModal) {
+          props.closeModal();
+        } else {
+          safeBack();
+        }
+      }
     } catch (error) {
       if (isAxiosError(error) && error.status === 409) {
         const message =
           error.response?.data.message ||
           t('studentEntries.appointmentConflict');
-        openModal({
-          view: (
-            <AlertComponent
-              description={message}
-              title={t('studentEntries.appointmentConflictTitle')}
-              cancelButton={{
-                variant: 'solid',
-                color: 'primary',
-                onClick: () => closeModal(),
-                label: t('dialogs.buttons.close'),
-              }}
-            />
-          ),
-        });
+        openModal(
+          <AlertComponent
+            description={message}
+            title={t('studentEntries.appointmentConflictTitle')}
+            cancelButton={{
+              variant: 'solid',
+              color: 'primary',
+              onClick: () => closeModal(),
+              label: t('dialogs.buttons.close'),
+            }}
+          />,
+          {
+            size: 'xl',
+          }
+        );
       }
       // Error with request
       else if (isAxiosError(error) && error.status === 400) {
         const message =
           error.response?.data.message ||
           t('studentEntries.invalidRequestMessage');
-        openModal({
-          view: (
-            <AlertComponent
-              description={message}
-              title={t('studentEntries.invalidRequestTitle')}
-              cancelButton={{
-                variant: 'solid',
-                color: 'primary',
-                onClick: () => closeModal(),
-                label: t('dialogs.buttons.close'),
-              }}
-            />
-          ),
-        });
+        openModal(
+          <AlertComponent
+            description={message}
+            title={t('studentEntries.invalidRequestTitle')}
+            cancelButton={{
+              variant: 'solid',
+              color: 'primary',
+              onClick: () => closeModal(),
+              label: t('dialogs.buttons.close'),
+            }}
+          />,
+          {
+            size: 'xl',
+          }
+        );
       }
       // Fallback
       else {
@@ -169,9 +196,6 @@ const DriveView: React.FC<ViewProps> = (props) => {
       }
     }
   };
-  const isDisabled = Boolean(
-    methods.formState.isDirty && methods.formState.isValid
-  );
 
   return (
     <FormProvider {...methods}>
@@ -201,7 +225,10 @@ const DriveView: React.FC<ViewProps> = (props) => {
               <h3>{t('studentEntries.bookDriveAppointment')}</h3>
               <p>{t('studentEntries.driveBookingDescription')}</p>
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
-                <SelectFields student={props.student} />
+                <SelectFields
+                  student={props.student}
+                  instructor={props.instructor}
+                />
               </div>
             </div>
           </SimpleBar>
@@ -224,13 +251,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
               isLoading={
                 methods.formState.isSubmitting || methods.formState.isValidating
               }
-              className={cn(
-                `w-auto ${
-                  !isDisabled
-                    ? 'bg-primary-lighter dark:bg-primary-light'
-                    : 'bg-primary'
-                } ${isDisabled && 'hover:bg-primary-dark'} dark:text-gray-1000`
-              )}
+              className={cn(`w-auto`)}
             >
               {t('studentEntries.book')}
             </Button>

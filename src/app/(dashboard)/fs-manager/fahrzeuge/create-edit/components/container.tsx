@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useClassStore from 'store/fs-manager/class-store';
 import useInstructorStore from 'store/fs-manager/instructors';
+import { useQueryClient } from 'react-query';
 import {
   getPersonSelectOptions,
   getSelectOptions,
@@ -26,7 +27,12 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import compareObjects from '@/utils/compare-objects';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { cleanArray } from '@/utils/clean-array';
-import { VehicleDefaultValues } from '../../[[...id]]/form-default-values';
+import {
+  VehicleDefaultValues,
+  mapTransmissionToGerman,
+  mapStatusToEnum,
+} from '../../[[...id]]/form-default-values';
+import { carBrands } from '@/data/car-brands';
 
 interface IContainer {
   vehicle?: TVehicle;
@@ -36,11 +42,15 @@ interface IContainer {
 export type SelectOption = {
   name: string;
   value: string;
+  category?: string;
+  avatar?: string;
+  email?: string;
 };
 
 interface FormUtils {
   classOptions: SelectOption[];
   instructorOptions: SelectOption[];
+  brandOptions: SelectOption[];
   statusOptions: {
     name: string;
     value: string;
@@ -49,36 +59,101 @@ interface FormUtils {
     name: string;
     value: string;
   }[];
+  fuelTypeOptions: {
+    name: string;
+    value: string;
+  }[];
+  colorOptions: {
+    name: string;
+    value: string;
+  }[];
 }
 
-export const vehicleStatus = [
-  { name: 'Aktiv', value: 'Aktiv' },
-  { name: 'Inaktiv', value: 'Inaktiv' },
-  { name: 'In Wartung', value: 'In Wartung' },
-  { name: 'Außer Betrieb', value: 'Außer Betrieb' },
-  { name: 'Reserviert', value: 'Reserviert' },
-  { name: 'Warte auf Genehmigung', value: 'Warte auf Genehmigung' },
-  { name: 'Ausstehende Wartung', value: 'Ausstehende Wartung' },
-  { name: 'Beschädigt', value: 'Beschädigt' },
-  { name: 'Archiviert', value: 'Archiviert' },
-];
+// Vehicle status keys with English values for API
+const vehicleStatusKeys = [
+  'active',
+  'inactive',
+  'inMaintenance',
+  'outOfService',
+  'reserved',
+  'waitingForApproval',
+  'pendingMaintenance',
+  'damaged',
+  'archived',
+] as const;
 
-export const vehicleTransmission = [
-  { name: 'Schaltung', value: 'Schaltung' },
-  { name: 'Automatik', value: 'Automatik' },
-];
+// Transmission types with English values for API
+const transmissionKeys = ['manual', 'automatic'] as const;
+
+// Fuel types with English values for API
+const fuelTypeKeys = [
+  'petrol',
+  'diesel',
+  'electric',
+  'hybrid',
+  'plugInHybrid',
+  'cng',
+  'lpg',
+  'hydrogen',
+] as const;
+
+// Colors with English values for API
+const colorKeys = [
+  'black',
+  'white',
+  'silver',
+  'gray',
+  'red',
+  'blue',
+  'green',
+  'yellow',
+  'orange',
+  'brown',
+  'beige',
+  'gold',
+  'purple',
+] as const;
+
+// Helper functions to get localized options
+export const getVehicleStatusOptions = (t: any) =>
+  vehicleStatusKeys.map((key) => ({
+    name: t(`vehicleStatuses.${key}`),
+    value: key,
+  }));
+
+export const getTransmissionOptions = (t: any) =>
+  transmissionKeys.map((key) => ({
+    name: t(`vehicleTransmissions.${key}`),
+    value: key,
+  }));
+
+export const getFuelTypeOptions = (t: any) =>
+  fuelTypeKeys.map((key) => ({
+    name: t(`vehicleOptions.fuelTypes.${key}`),
+    value: key,
+  }));
+
+export const getColorOptions = (t: any) =>
+  colorKeys.map((key) => ({
+    name: t(`vehicleOptions.colors.${key}`),
+    value: key,
+  }));
 
 const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
   // @ts-ignore
   const [reset, setReset] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const tForm = useTranslations('forms');
+  const tCommon = useTranslations('common');
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     classOptions: [],
     instructorOptions: [],
-    statusOptions: vehicleStatus,
-    transmissionOptions: vehicleTransmission,
+    brandOptions: carBrands,
+    statusOptions: getVehicleStatusOptions(tCommon),
+    transmissionOptions: getTransmissionOptions(tCommon),
+    fuelTypeOptions: getFuelTypeOptions(tCommon),
+    colorOptions: getColorOptions(tCommon),
   });
 
   // Instantiate functions
@@ -86,19 +161,27 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
   const vehicleStore = useVehicleStore();
   const classStore = useClassStore();
   const instructorStore = useInstructorStore();
+  const queryClient = useQueryClient();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addVehicleInput> = async (data) => {
     setIsLoading(true);
     try {
+      // Convert English values back to German for API
+      const apiData = {
+        ...data,
+        transmission: mapTransmissionToGerman(data.transmission),
+        status: mapStatusToEnum(data.status),
+      };
+
       // Check if vehicle exists and create or update accordingly
       if (!vehicle) {
-        const response = await vehicleApi.create(data);
+        const response = await vehicleApi.create(apiData);
         vehicleStore.addVehicle(response.data);
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.fahrzeuge.index);
-        toast.success('fahrzeug erfolgreich angelegt');
+        toast.success(tCommon('toast.success.vehicleCreated'));
       } else {
         const defaultValue = VehicleDefaultValues(vehicle);
         let updates: Partial<
@@ -106,7 +189,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
         > & {
           classes?: string[];
           driving_instructors?: string[];
-        } = compareObjects(defaultValue, data);
+        } = compareObjects(defaultValue, apiData);
 
         updates = {
           ...updates,
@@ -119,14 +202,16 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
 
         const response = await vehicleApi.update(updates);
         vehicleStore.updateVehicle(response.data);
-        toast.success('fahrzeug erfolgreich bearbeitet');
+        // Invalidate the vehicle query to refresh the data
+        await queryClient.invalidateQueries(['vehicle', vehicle.id]);
+        toast.success(tCommon('toast.success.vehicleUpdated'));
         props.onClose
           ? props.onClose()
           : router.push(routes.fsManager.fahrzeuge.index);
       }
     } catch (error) {
       console.error(error);
-      toast.error('Fehler beim Erstellen des fahrzeugs!');
+      toast.error(tCommon('toast.errors.creatingVehicle'));
     } finally {
       setIsLoading(false);
     }
@@ -142,8 +227,11 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
 
       // Convert response to option structure
       setFormUtils({
-        statusOptions: vehicleStatus,
-        transmissionOptions: vehicleTransmission,
+        statusOptions: getVehicleStatusOptions(tCommon),
+        transmissionOptions: getTransmissionOptions(tCommon),
+        brandOptions: carBrands,
+        fuelTypeOptions: getFuelTypeOptions(tCommon),
+        colorOptions: getColorOptions(tCommon),
         classOptions: getSelectOptions(
           classResponse.data.filter((x) => x.is_active),
           'name',
@@ -162,7 +250,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       classStore.setClasses(classResponse.data);
       instructorStore.setInstructor(instructorResponse.data);
     } catch (error) {
-      toast.error('Fehler beim Abrufen von Ressourcen');
+      toast.error(tCommon('toast.errors.fetchingResources'));
       vehicleStore.setVehicleError(error as string);
       instructorStore.setInstructorError(error as string);
       setFormUtils(undefined);
@@ -178,7 +266,10 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       fetchFormData();
     } else {
       setFormUtils({
-        transmissionOptions: vehicleTransmission,
+        transmissionOptions: getTransmissionOptions(tCommon),
+        brandOptions: carBrands,
+        fuelTypeOptions: getFuelTypeOptions(tCommon),
+        colorOptions: getColorOptions(tCommon),
         instructorOptions: getPersonSelectOptions(
           instructorStore.instructors,
           'first_name',
@@ -186,12 +277,12 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
           'id'
         ),
         classOptions: getSelectOptions(
-          classStore.classes,
+          classStore.classes.filter((x) => x.is_active),
           'name',
           'id',
           'category'
         ),
-        statusOptions: vehicleStatus,
+        statusOptions: getVehicleStatusOptions(tCommon),
       });
     }
   }, []);
@@ -202,6 +293,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
       resetValues={reset}
       onSubmit={onSubmit}
       defaultValues={VehicleDefaultValues(vehicle)}
+      useFormProps={{ mode: 'all' }}
     >
       {({
         register,
@@ -213,7 +305,11 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
         return (
           <>
             <ModalHeader
-              heading={!vehicle ? 'Fahrzeug anlegen' : 'Fahrzeug bearbeiten'}
+              heading={
+                !vehicle
+                  ? tCommon('vehicleActions.createVehicle')
+                  : tCommon('vehicleActions.editVehicle')
+              }
             />
             <Body
               utils={formUtils}
@@ -221,6 +317,7 @@ const VehicleContainerView: React.FC<IContainer> = ({ vehicle, ...props }) => {
               control={control}
               errors={errors}
               trigger={trigger}
+              isEditMode={!!vehicle}
             />
             <ModalFooter
               onClose={props.onClose}
