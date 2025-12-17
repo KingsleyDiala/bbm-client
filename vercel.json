@@ -1,7 +1,8 @@
 {
-  "buildCommand": "pnpm build",
+  "buildCommand": "NODE_OPTIONS='--max-old-space-size=7168' pnpm build",
   "outputDirectory": ".next",
   "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
   "functions": {
     "app/api/**/*.ts": {
       "maxDuration": 10
@@ -10,7 +11,7 @@
   "build": {
     "env": {
       "NEXT_TELEMETRY_DISABLED": "1",
-      "NODE_OPTIONS": "--max-old-space-size=4096"
+      "NODE_OPTIONS": "--max-old-space-size=7168"
     }
   },
   "github": {

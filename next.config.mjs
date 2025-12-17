@@ -17,7 +17,8 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production',
   },
   experimental: {
-    optimizeCss: true,
+    // optimizeCss disabled - causes out of memory errors on Vercel (8GB limit)
+    // optimizeCss: true,
     optimizePackageImports: [
       'react-icons',
       'recharts',
