@@ -65,7 +65,10 @@
     "invalidFileType": "Ungültiger Dateityp",
     "maxParticipantsExceeded": "Anzahl der Studenten überschreitet die maximale Teilnehmerzahl. Overbooking aktivieren oder Studenten entfernen.",
     "newPasswordSameAsCurrent": "Neues Passwort muss sich vom aktuellen Passwort unterscheiden",
-    "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus"
+    "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus",
+    "integer": "Bitte geben Sie eine ganze Zahl ein",
+    "creditValueRequired": "Anrechnungswert ist für diese Anrechnungsart erforderlich",
+    "sameClassNotAllowed": "Quell- und Zielklasse dürfen nicht identisch sein"
   },
   "error": "Fehler",
   "warning": "Warnung",
@@ -598,6 +601,92 @@
         "extension": "Erweiterung",
         "conversion": "Umschreibung"
       }
+    }
+  },
+  "creditRules": {
+    "title": "Anrechnungsregeln",
+    "description": "Legen Sie fest, wie bestehende Führerscheininhaber bei der Erweiterung auf eine neue Klasse Ausbildungsgutschriften erhalten. Zum Beispiel kann ein Klasse-B-Inhaber beim Erwerb der Klasse A reduzierte Praxisstunden haben.",
+    "createButton": "Regel anlegen",
+    "createTitle": "Anrechnungsregel anlegen",
+    "editTitle": "Anrechnungsregel bearbeiten",
+    "allRules": "Alle Anrechnungsregeln",
+    "allRulesDescription": "Übersicht aller Anrechnungsregeln. Hier können Sie Regeln erstellen, bearbeiten und löschen.",
+    "creditTypes": {
+      "reduceHours": "Stunden reduzieren",
+      "reducePercent": "Prozent reduzieren",
+      "waive": "Anforderung erlassen"
+    },
+    "trainingTypes": {
+      "theory": "Theorie",
+      "practical": "Fahrpraxis",
+      "simulator": "Simulator",
+      "specialHighway": "Autobahnfahrt",
+      "specialRural": "Überlandfahrt",
+      "specialNight": "Nachtfahrt",
+      "basicDrivingTask": "Grundfahraufgabe",
+      "practiceType1": "Übungsfahrt Typ 1",
+      "practiceType2": "Übungsfahrt Typ 2",
+      "manualTransmission": "Schaltstunde",
+      "manualCompetency": "Schaltkompetenz (B197)",
+      "observation": "Beobachtungsfahrt",
+      "practicalExercise": "Praktische Übung"
+    },
+    "fields": {
+      "sourceClass": "Quellklasse",
+      "sourceClassPlaceholder": "Quellklasse auswählen",
+      "targetClass": "Zielklasse",
+      "targetClassPlaceholder": "Zielklasse auswählen",
+      "trainingType": "Ausbildungsart",
+      "trainingTypePlaceholder": "Ausbildungsart auswählen",
+      "creditType": "Anrechnungsart",
+      "creditTypePlaceholder": "Anrechnungsart auswählen",
+      "creditValueHours": "Zu reduzierende Stunden",
+      "creditValueHoursPlaceholder": "Stunden eingeben",
+      "creditValuePercent": "Zu reduzierender Prozentsatz",
+      "creditValuePercentPlaceholder": "Prozentsatz eingeben (0-100)",
+      "minMonthsHeld": "Mindestbesitzdauer in Monaten (optional)",
+      "minMonthsHeldPlaceholder": "Mindestmonate eingeben",
+      "isActive": "Aktiv",
+      "isActiveDescription": "Wenn aktiviert, wird diese Regel auf berechtigte Fahrschüler angewendet"
+    },
+    "filters": {
+      "creditType": "Nach Anrechnungsart filtern",
+      "trainingType": "Nach Ausbildungsart filtern",
+      "status": "Nach Status filtern",
+      "sourceClass": "Nach Quellklasse filtern",
+      "targetClass": "Nach Zielklasse filtern"
+    },
+    "table": {
+      "selectAll": "Alle auswählen",
+      "sourceClass": "Quellklasse",
+      "targetClass": "Zielklasse",
+      "trainingType": "Ausbildungsart",
+      "creditType": "Anrechnungsart",
+      "creditValue": "Anrechnungswert",
+      "minMonthsHeld": "Min. Besitzdauer",
+      "status": "Status",
+      "months": "Monate",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "edit": "Bearbeiten",
+      "delete": "Löschen"
+    },
+    "create": {
+      "success": "Anrechnungsregel erfolgreich angelegt!",
+      "error": "Fehler beim Anlegen der Anrechnungsregel. Bitte versuchen Sie es erneut."
+    },
+    "update": {
+      "success": "Anrechnungsregel erfolgreich aktualisiert!",
+      "error": "Fehler beim Aktualisieren der Anrechnungsregel. Bitte versuchen Sie es erneut."
+    },
+    "delete": {
+      "title": "Anrechnungsregel löschen",
+      "description": "Sind Sie sicher, dass Sie diese Anrechnungsregel löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "success": "Anrechnungsregel erfolgreich gelöscht!",
+      "error": "Fehler beim Löschen der Anrechnungsregel. Bitte versuchen Sie es erneut."
+    },
+    "errors": {
+      "loading": "Fehler beim Laden der Anrechnungsregeln!"
     }
   }
 }

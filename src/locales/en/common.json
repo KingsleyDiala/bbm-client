@@ -5,6 +5,7 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "uncategorized": "Uncategorized",
   "trainingTypes": {
     "THEORY": "Theory",
     "PRACTICAL": "Practical Driving",
@@ -52,6 +53,7 @@
   "submit": "Submit",
   "status": "Status",
   "active": "Active",
+  "inactive": "Inactive",
   "archived": "Archived",
   "courseStatus": {
     "upcoming": "Upcoming",
@@ -228,7 +230,10 @@
     "showResults": "Show Results",
     "reset": "Reset",
     "refresh": "Refresh",
-    "tryAgain": "Try Again"
+    "tryAgain": "Try Again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete"
   },
 
   "tableFilter": {

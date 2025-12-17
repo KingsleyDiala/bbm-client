@@ -85,6 +85,10 @@ const nextConfig = {
     ],
   },
   reactStrictMode: false,
+  // Ignore ESLint warnings during build (they are set to "warn" in .eslintrc.json)
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async headers() {
     return [
       {

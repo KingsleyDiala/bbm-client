@@ -1,4 +1,4 @@
-import dynamic from 'next/dynamic';
+import nextDynamic from 'next/dynamic';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@/lib/auth-context';
 import GlobalDrawer from '@/app/shared/drawer-views/container';
@@ -17,7 +17,7 @@ import {
   ModalStackContainer,
 } from '@/app/shared/modal-views/modal-stack';
 
-const NextProgress = dynamic(() => import('@/components/next-progress'), {
+const NextProgress = nextDynamic(() => import('@/components/next-progress'), {
   ssr: false,
 });
 // styles
@@ -28,6 +28,9 @@ export const metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
 };
+
+// Force dynamic rendering to ensure cookies are read fresh on each request
+export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({
   children,
@@ -40,7 +43,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang={locale}
       dir="ltr"
       // required this one for next-themes, remove it if you are not using next-theme
       suppressHydrationWarning

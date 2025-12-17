@@ -61,9 +61,9 @@ export default function LanguageSwitcher({
     ? displayLocale
     : fallbackLanguage;
 
-  const handleLanguageChange = (language: string) => {
+  const handleLanguageChange = async (language: string) => {
     if (language === 'de' || language === 'en') {
-      changeLanguage(language);
+      await changeLanguage(language);
     }
   };
 

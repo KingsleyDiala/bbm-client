@@ -5,6 +5,7 @@
   "success": "Erfolgreich",
   "save": "Speichern",
   "cancel": "Abbrechen",
+  "uncategorized": "Nicht kategorisiert",
   "trainingTypes": {
     "THEORY": "Theorie",
     "PRACTICAL": "Fahrstunden",
@@ -52,6 +53,7 @@
   "submit": "Absenden",
   "status": "Status",
   "active": "Aktiv",
+  "inactive": "Inaktiv",
   "archived": "Archiviert",
   "courseStatus": {
     "upcoming": "Demnächst",
@@ -229,7 +231,10 @@
     "showResults": "Ergebnisse zeigen",
     "reset": "Zurücksetzen",
     "refresh": "Aktualisieren",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen"
   },
 
   "tableFilter": {

@@ -1,22 +1,23 @@
 'use client';
 
 import React, { useState } from 'react';
-import dynamic from 'next/dynamic';
 import { ToggleColumns } from '@/components/ui/table';
-import { PiMagnifyingGlassBold, PiFunnel, PiXBold } from 'react-icons/pi';
+import { PiMagnifyingGlassBold, PiFunnel } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
-import { ActionIcon } from '@/components/ui/action-icon';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import { useMedia } from '@/hooks/use-media';
 import { useTranslations } from 'next-intl';
 import SimpleBar from 'simplebar-react';
-
-const Drawer = dynamic(
-  () => import('@/components/ui/drawer').then((module) => module.Drawer),
-  { ssr: false }
-);
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerBody,
+  DrawerFooter,
+} from '@heroui/react';
+import { useTheme } from 'next-themes';
 
 function FilterDrawerView({
   isOpen,
@@ -30,42 +31,47 @@ function FilterDrawerView({
   isOpen?: boolean;
 }>) {
   const t = useTranslations('common');
+  const theme = useTheme();
+
+  const backdropClass =
+    theme.resolvedTheme === 'dark'
+      ? 'dark:bg-[#292f46]/50 dark:backdrop-opacity-40'
+      : 'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20';
 
   return (
     <Drawer
       isOpen={isOpen ?? false}
       onClose={() => setOpenDrawer(false)}
-      overlayClassName="dark:bg-opacity-20 dark:bg-gray-0 backdrop-blur-md"
-      containerClassName="dark:bg-gray-50"
+      onOpenChange={() => setOpenDrawer((prev) => !prev)}
+      size="md"
+      backdrop={theme.resolvedTheme === 'dark' ? 'blur' : 'opaque'}
+      hideCloseButton
+      classNames={{
+        base: 'data-[placement=right]:sm:m-2 border-gray-200 border-1 data-[placement=left]:sm:m-2 bg-gray-100 dark:bg-gray-0 rounded-medium',
+        backdrop: backdropClass,
+      }}
     >
-      <div className="flex h-full flex-col p-5">
-        <div className="-mx-5 mb-6 flex items-center justify-between border-b border-gray-200 px-5 pb-4">
+      <DrawerContent>
+        <DrawerHeader className="border-b border-gray-200">
           <Title as="h5">{drawerTitle}</Title>
-          <ActionIcon
-            size="sm"
-            rounded="full"
-            variant="text"
-            title={t('actions.close')}
-            onClick={() => setOpenDrawer(false)}
-          >
-            <PiXBold className="h-4 w-4" />
-          </ActionIcon>
-        </div>
-        <div className="flex-grow">
-          <SimpleBar className="h-[calc(100vh-160px)] min-h-[200px]">
-            <div className="grid grid-cols-1 gap-6 [&_.price-field>span.mr-2]:mb-1.5 [&_.price-field]:flex-col [&_.price-field]:items-start [&_.react-datepicker-wrapper]:w-full [&_.react-datepicker-wrapper_.w-72]:w-full [&_.text-gray-500]:text-gray-700 [&_button.h-9]:h-10 sm:[&_button.h-9]:h-11 [&_label>.h-9]:h-10 sm:[&_label>.h-9]:h-11 [&_label>.w-24.h-9]:w-full">
+        </DrawerHeader>
+        <DrawerBody className="px-3">
+          <SimpleBar className="h-[calc(100vh-200px)] min-h-[200px]">
+            <div className="grid grid-cols-1 gap-6 px-0 py-4 [&_.price-field>span.mr-2]:mb-1.5 [&_.price-field]:flex-col [&_.price-field]:items-start [&_.react-datepicker-wrapper]:w-full [&_.react-datepicker-wrapper_.w-72]:w-full [&_.text-gray-500]:text-gray-700 [&_button.h-9]:h-10 sm:[&_button.h-9]:h-11 [&_label>.h-9]:h-10 sm:[&_label>.h-9]:h-11 [&_label>.w-24.h-9]:w-full">
               {children}
             </div>
           </SimpleBar>
-        </div>
-        <Button
-          size="lg"
-          onClick={() => setOpenDrawer(false)}
-          className="mt-5 h-11 w-full bg-primary text-sm hover:bg-primary-dark dark:text-gray-900"
-        >
-          {t('actions.showResults')}
-        </Button>
-      </div>
+        </DrawerBody>
+        <DrawerFooter className="border-t border-gray-200">
+          <Button
+            size="lg"
+            onClick={() => setOpenDrawer(false)}
+            className="w-full bg-primary text-sm hover:bg-primary-dark dark:text-gray-900"
+          >
+            {t('actions.showResults')}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
     </Drawer>
   );
 }
@@ -150,11 +156,7 @@ export default function TableFilter({
 
             {/* Show limited filters inline on larger screens if desired */}
             {!isMediumScreen && (
-              <div
-                className={cn(
-                  'relative flex w-auto items-center overflow-hidden'
-                )}
-              >
+              <div className={cn('relative flex w-auto items-center')}>
                 <div className="flex w-fit items-center gap-5 px-5">
                   {React.cloneElement(children as React.ReactElement, {
                     limitFilters: true,

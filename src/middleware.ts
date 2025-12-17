@@ -32,15 +32,23 @@ export default function middleware(req: NextRequest) {
   }
 
   // Set locale cookie for i18n (without affecting routing)
-  const locale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-  if (!locale || !languages.includes(locale)) {
+  let currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
+
+  if (
+    !currentLocale ||
+    !languages.includes(currentLocale as (typeof languages)[number])
+  ) {
     // Detect browser language preference from Accept-Language header
     const acceptLanguage = req.headers.get('accept-language') || '';
     const browserLang = acceptLanguage.split(',')[0]?.split('-')[0]; // Get primary language
-    const defaultLocale = languages.includes(browserLang) ? browserLang : 'de';
+    currentLocale = languages.includes(
+      browserLang as (typeof languages)[number]
+    )
+      ? browserLang
+      : 'de';
 
     // Set locale cookie based on browser preference, fallback to 'de'
-    response.cookies.set(LOCALE_COOKIE_NAME, defaultLocale, {
+    response.cookies.set(LOCALE_COOKIE_NAME, currentLocale, {
       path: '/',
       maxAge: 365 * 24 * 60 * 60, // 1 year
       sameSite: 'lax',
@@ -49,7 +57,6 @@ export default function middleware(req: NextRequest) {
   }
 
   // Set locale header for next-intl (this is key for server-side rendering)
-  const currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value || 'de';
   response.headers.set('x-locale', currentLocale);
 
   // Public routes that don't require authentication

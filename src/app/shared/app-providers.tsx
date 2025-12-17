@@ -1,20 +1,30 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { ReactQueryDevtools } from 'react-query/devtools';
 import { HeroUIProvider } from '@heroui/react';
+import { useRouter } from 'next/navigation';
 import { QUERY_CONFIG } from '@/config/query-config';
 
 const AppProviders = ({ children }: { children: React.ReactNode }) => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: QUERY_CONFIG,
-    },
-  });
+  // Use useState to create QueryClient once and persist it across renders
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: QUERY_CONFIG,
+        },
+      })
+  );
+
+  const router = useRouter();
+
   return (
     <QueryClientProvider client={queryClient}>
-      <HeroUIProvider locale="de-De">{children}</HeroUIProvider>
+      <HeroUIProvider locale="de-De" navigate={router.push}>
+        {children}
+      </HeroUIProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );
