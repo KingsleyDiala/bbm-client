@@ -2,12 +2,34 @@
 
 import { NextIntlClientProvider } from 'next-intl';
 import { ReactNode, useState, useEffect, useMemo } from 'react';
-import { languages, defaultLanguage } from '@/lib/i18n-constants';
+import {
+  languages,
+  defaultLanguage,
+  type Language,
+} from '@/lib/i18n-constants';
 
 interface I18nProviderProps {
   children: ReactNode;
   messages?: any;
   locale?: string;
+}
+
+/**
+ * Get current locale from cookie
+ */
+function getLocaleFromCookie(): Language {
+  if (typeof document === 'undefined') return defaultLanguage;
+
+  const cookieLocale = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('language='))
+    ?.split('=')[1];
+
+  if (cookieLocale && languages.includes(cookieLocale as Language)) {
+    return cookieLocale as Language;
+  }
+
+  return defaultLanguage;
 }
 
 /**
@@ -21,42 +43,44 @@ export default function I18nProvider({
   messages,
   locale: initialLocale,
 }: I18nProviderProps) {
-  const [currentLocale, setCurrentLocale] = useState(
-    initialLocale || defaultLanguage
-  );
+  // Initialize with server-provided locale or detect from cookie
+  const [currentLocale, setCurrentLocale] = useState<Language>(() => {
+    // During SSR, use server-provided locale
+    if (typeof window === 'undefined') {
+      return (initialLocale as Language) || defaultLanguage;
+    }
+    // On client, check cookie first (in case of page reload after language change)
+    return getLocaleFromCookie();
+  });
+
   const [clientMessages, setClientMessages] = useState(messages || {});
   const [isLoading, setIsLoading] = useState(!messages);
 
   useEffect(() => {
-    // If messages are already provided from server, use them
-    if (messages) {
-      setCurrentLocale(initialLocale || defaultLanguage);
+    // Get the current locale from cookie (handles post-reload state)
+    const cookieLocale = getLocaleFromCookie();
+
+    // If server provided messages and locales match, use them
+    if (messages && initialLocale === cookieLocale) {
+      setCurrentLocale(cookieLocale);
       setClientMessages(messages);
       setIsLoading(false);
       return;
     }
 
-    // Only load messages dynamically if not provided from server
-    const cookieLocale = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith('language='))
-      ?.split('=')[1];
-    const detectedLocale =
-      cookieLocale && languages.includes(cookieLocale)
-        ? cookieLocale
-        : defaultLanguage;
-
-    setCurrentLocale(detectedLocale);
+    // If cookie locale differs from initial (user changed language), reload messages
+    const targetLocale = cookieLocale;
+    setCurrentLocale(targetLocale);
 
     // Load all translation namespaces for the detected locale
     Promise.all([
-      import(`@/locales/${detectedLocale}/common.json`),
-      import(`@/locales/${detectedLocale}/navigation.json`),
-      import(`@/locales/${detectedLocale}/auth.json`),
-      import(`@/locales/${detectedLocale}/dashboard.json`),
-      import(`@/locales/${detectedLocale}/forms.json`),
-      import(`@/locales/${detectedLocale}/errors.json`),
-      import(`@/locales/${detectedLocale}/pages.json`),
+      import(`@/locales/${targetLocale}/common.json`),
+      import(`@/locales/${targetLocale}/navigation.json`),
+      import(`@/locales/${targetLocale}/auth.json`),
+      import(`@/locales/${targetLocale}/dashboard.json`),
+      import(`@/locales/${targetLocale}/forms.json`),
+      import(`@/locales/${targetLocale}/errors.json`),
+      import(`@/locales/${targetLocale}/pages.json`),
     ])
       .then(([common, navigation, auth, dashboard, forms, errors, pages]) => {
         setClientMessages({
@@ -72,6 +96,10 @@ export default function I18nProvider({
       })
       .catch((error) => {
         console.warn('Failed to load translations:', error);
+        // Fallback to provided messages if available
+        if (messages) {
+          setClientMessages(messages);
+        }
         setIsLoading(false);
       });
   }, [messages, initialLocale]);

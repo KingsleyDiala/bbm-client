@@ -140,14 +140,18 @@ export const useLocaleFormatting = () => {
 export const useLanguageSwitcher = () => {
   const locale = useLocale() as Locale;
 
-  const changeLanguage = (newLocale: Locale) => {
-    // Set cookie
+  const changeLanguage = async (newLocale: Locale) => {
+    // Import and call the server action to set the cookie
+    const { setLocaleCookie } = await import('@/lib/server-actions/locale');
+    await setLocaleCookie(newLocale);
+
+    // Also set cookie client-side as backup
     document.cookie = `language=${newLocale}; path=/; max-age=${
       365 * 24 * 60 * 60
     }; SameSite=lax`;
 
-    // Reload the page to apply the new locale
-    window.location.reload();
+    // Hard reload to ensure server picks up the new cookie
+    window.location.href = window.location.href;
   };
 
   return {

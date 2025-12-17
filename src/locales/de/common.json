@@ -5,6 +5,7 @@
   "success": "Erfolgreich",
   "save": "Speichern",
   "cancel": "Abbrechen",
+  "uncategorized": "Nicht kategorisiert",
   "trainingTypes": {
     "THEORY": "Theorie",
     "PRACTICAL": "Fahrstunden",
@@ -35,6 +36,13 @@
     "SimulatorSession": "Simulatorstunde",
     "ManualTraining": "Schaltstunde"
   },
+  "complianceDocumentTypes": {
+    "FIRST_AID": "Erste-Hilfe-Kurs",
+    "EYE_TEST_GROUP1": "Sehtest (Gruppe 1)",
+    "EYE_TEST_GROUP2": "Sehtest (Gruppe 2)",
+    "MEDICAL_EXAM": "Ärztliche Untersuchung",
+    "BIOMETRIC_PHOTO": "Biometrisches Foto"
+  },
   "delete": "Löschen",
   "edit": "Bearbeiten",
   "create": "Erstellen",
@@ -45,6 +53,7 @@
   "submit": "Absenden",
   "status": "Status",
   "active": "Aktiv",
+  "inactive": "Inaktiv",
   "archived": "Archiviert",
   "courseStatus": {
     "upcoming": "Demnächst",
@@ -222,7 +231,10 @@
     "showResults": "Ergebnisse zeigen",
     "reset": "Zurücksetzen",
     "refresh": "Aktualisieren",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen"
   },
 
   "tableFilter": {

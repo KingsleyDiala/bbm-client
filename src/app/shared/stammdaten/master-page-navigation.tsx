@@ -43,6 +43,10 @@ export default function MasterPageNavigation() {
       label: t('pageHeaders.lessonTemplates'),
       value: routes.fsManager.stammdaten.lessonTemplates.index,
     },
+    {
+      label: t('pageHeaders.creditRules'),
+      value: routes.fsManager.stammdaten.creditRules.index,
+    },
   ];
 
   return (

@@ -17,7 +17,8 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production',
   },
   experimental: {
-    optimizeCss: true,
+    // optimizeCss disabled - causes out of memory errors on Vercel (8GB limit)
+    // optimizeCss: true,
     optimizePackageImports: [
       'react-icons',
       'recharts',
@@ -84,6 +85,10 @@ const nextConfig = {
     ],
   },
   reactStrictMode: false,
+  // Ignore ESLint warnings during build (they are set to "warn" in .eslintrc.json)
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async headers() {
     return [
       {

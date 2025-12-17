@@ -44,21 +44,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   /**
    * Validate current authentication status
    * Always attempt validation on initialization to handle edge cases
+   * Uses the proxy route to ensure cookies work on mobile browsers
    */
   const validateAuth = async (): Promise<User | null> => {
     try {
-      // Use the backend validation endpoint
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/validate`,
-        {
-          credentials: 'include',
-        }
-      );
+      // Use the proxy validation endpoint (same-origin for mobile compatibility)
+      const response = await fetch('/api/auth/validate', {
+        credentials: 'include',
+      });
 
       if (response.ok) {
         const result = (await response.json()) as any;
 
-        // Handle the new backend response structure
+        // Handle the proxy route response structure
+        if (result.isAuthenticated && result.user) {
+          return result.user;
+        }
+
+        // Handle the legacy backend response structure
         if (result.success && result.data?.account) {
           const user: User = {
             id: result.data.account.entity_id || result.data.account.id,
@@ -96,6 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Login with email and password
+   * Uses the proxy route to ensure cookies are set on the same domain (mobile compatibility)
    */
   const login = async (
     email: string,
@@ -105,18 +109,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       setAuthState((prev) => ({ ...prev, loading: true }));
 
-      // Direct backend call (like their implementation)
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/login`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
-          credentials: 'include', // Backend sets httpOnly cookies
-        }
-      );
+      // Use the proxy login route (same-origin for mobile compatibility)
+      // This ensures cookies are set on the Vercel app domain, not the backend domain
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+        credentials: 'include',
+      });
 
       if (response.ok) {
         const result = (await response.json()) as any;
@@ -171,16 +173,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Logout user
+   * Uses the proxy route to ensure cookies are properly cleared on the same domain
    */
   const logout = async () => {
     // Store current URL for redirect after login (before any async operations)
     const { storeRedirectUrl } = await import('@/utils/auth-redirect');
     storeRedirectUrl();
-
-    // Check if API URL is configured
-    if (!process.env.NEXT_PUBLIC_API_URL) {
-      throw new Error('API URL not configured');
-    }
 
     try {
       // Set a reasonable timeout (3 seconds as recommended by backend)
@@ -189,18 +187,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         controller.abort();
       }, 3000);
 
-      const logoutUrl = `${process.env.NEXT_PUBLIC_API_URL}/accounts/logout`;
-
-      // Get all cookies to ensure tokens are sent
-      const cookieHeader = document.cookie;
-
-      // Call backend logout with proper headers and cookies
-      const response = await fetch(logoutUrl, {
+      // Use the proxy logout route (same-origin for mobile compatibility)
+      const response = await fetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Cookie: cookieHeader,
         },
         signal: controller.signal,
       });
@@ -210,11 +202,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (response.ok) {
         await response.json();
       } else if (response.status === 401) {
-        // Already logged out on backend
+        // Already logged out
       } else if (response.status === 429) {
         // Rate limited - too many logout attempts
       } else {
-        // Backend logout failed, continue with local logout
+        // Logout failed, continue with local cleanup
         await response.json().catch(() => ({}));
       }
     } catch (error) {
@@ -283,19 +275,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Refresh authentication tokens and update permissions
+   * Uses the proxy route for mobile compatibility
    */
   const refreshTokens = async (): Promise<boolean> => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/refresh-token`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      // Use the proxy refresh route (same-origin for mobile compatibility)
+      const response = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
       if (response.ok) {
         const result = (await response.json()) as any;

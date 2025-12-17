@@ -7,7 +7,7 @@ const StatusField = forwardRef<HTMLDivElement, SelectBoxProps<SelectOption>>(
       <Select
         ref={ref}
         selectClassName="h-10 min-w-[150px]"
-        dropdownClassName="p-1.5"
+        dropdownClassName="p-1.5 !z-[9999]"
         optionClassName="h-9"
         {...props}
       />

@@ -5,6 +5,7 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "uncategorized": "Uncategorized",
   "trainingTypes": {
     "THEORY": "Theory",
     "PRACTICAL": "Practical Driving",
@@ -35,6 +36,13 @@
     "SimulatorSession": "Simulator Session",
     "ManualTraining": "Manual Training"
   },
+  "complianceDocumentTypes": {
+    "FIRST_AID": "First Aid Course",
+    "EYE_TEST_GROUP1": "Eye Test (Group 1)",
+    "EYE_TEST_GROUP2": "Eye Test (Group 2)",
+    "MEDICAL_EXAM": "Medical Examination",
+    "BIOMETRIC_PHOTO": "Biometric Photo"
+  },
   "delete": "Delete",
   "edit": "Edit",
   "create": "Create",
@@ -45,6 +53,7 @@
   "submit": "Submit",
   "status": "Status",
   "active": "Active",
+  "inactive": "Inactive",
   "archived": "Archived",
   "courseStatus": {
     "upcoming": "Upcoming",
@@ -221,7 +230,10 @@
     "showResults": "Show Results",
     "reset": "Reset",
     "refresh": "Refresh",
-    "tryAgain": "Try Again"
+    "tryAgain": "Try Again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete"
   },
 
   "tableFilter": {

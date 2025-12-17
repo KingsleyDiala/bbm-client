@@ -10,6 +10,7 @@ export const QUERY_KEYS = {
   BRANCHES: 'branches',
   TUVS: 'tuvs',
   PAYMENT_METHODS: 'payment_methods',
+  CREDIT_RULES: 'credit_rules',
   TRAINING_COURSES: 'training_courses',
   AVAILABLE_INSTRUCTORS: 'available_instructors',
   AVAILABLE_VEHICLES: 'available_vehicles',

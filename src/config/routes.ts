@@ -95,6 +95,12 @@ export const routes = {
       lessonTemplates: {
         index: '/fs-manager/stammdaten/lesson-templates',
       },
+      creditRules: {
+        index: '/fs-manager/stammdaten/anrechnungsregeln',
+        create: '/fs-manager/stammdaten/anrechnungsregeln/anlegen',
+        update: (id: string) =>
+          `/fs-manager/stammdaten/anrechnungsregeln/${id}/bearbeiten`,
+      },
     },
   },
   eCommerce: {
@@ -200,7 +206,6 @@ export const routes = {
     colors: '/settings/colors',
     appearance: '/settings/appearance',
   },
-  emailTemplates: '/email-templates',
   profile: '/profile',
   welcome: '/welcome',
   comingSoon: '/coming-soon',
