@@ -30,14 +30,12 @@ class TokenManager {
 
   private async performRefresh(): Promise<{ success: boolean }> {
     try {
-      // Direct backend call (exactly like their implementation)
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/accounts/refresh-token`,
-        {
-          method: 'POST',
-          credentials: 'include', // This sends httpOnly cookies automatically
-        }
-      );
+      // Use the proxy route for mobile compatibility
+      // This ensures cookies are set on the same domain (Vercel app domain)
+      const response = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        credentials: 'include', // This sends httpOnly cookies automatically
+      });
 
       if (response.ok) {
         return { success: true };

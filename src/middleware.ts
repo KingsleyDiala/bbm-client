@@ -58,7 +58,7 @@ export default function middleware(req: NextRequest) {
     '/auth',
     '/privacy',
     '/terms',
-    '/api/auth/validate', // Our new auth validation endpoint
+    '/api/auth', // All auth API routes (validate, login, logout, refresh)
     '/_next',
     '/favicon.ico',
     '/public',
