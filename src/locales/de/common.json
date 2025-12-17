@@ -35,6 +35,13 @@
     "SimulatorSession": "Simulatorstunde",
     "ManualTraining": "Schaltstunde"
   },
+  "complianceDocumentTypes": {
+    "FIRST_AID": "Erste-Hilfe-Kurs",
+    "EYE_TEST_GROUP1": "Sehtest (Gruppe 1)",
+    "EYE_TEST_GROUP2": "Sehtest (Gruppe 2)",
+    "MEDICAL_EXAM": "Ärztliche Untersuchung",
+    "BIOMETRIC_PHOTO": "Biometrisches Foto"
+  },
   "delete": "Löschen",
   "edit": "Bearbeiten",
   "create": "Erstellen",

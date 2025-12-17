@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  PiCheckCircle,
-  PiWarning,
-  PiInfo,
-  PiLightning,
-} from 'react-icons/pi';
+import { PiCheckCircle, PiWarning, PiInfo, PiLightning } from 'react-icons/pi';
 import {
   useCommonTranslation,
   useFormsTranslation,
@@ -79,7 +74,7 @@ export default function EligibilityResultsCard({
           <div className="flex items-start gap-3">
             <PiLightning className="mt-0.5 h-5 w-5 text-blue-600" />
             <div>
-              <h4 className="font-medium text-blue-900">
+              <h4 className="font-medium text-blue-900 dark:text-blue-600">
                 {t('studentRegistration.eligibility.creditReductions')}
               </h4>
               <div className="mt-2 space-y-2">

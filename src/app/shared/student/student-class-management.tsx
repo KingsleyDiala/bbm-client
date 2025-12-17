@@ -83,7 +83,11 @@ export default function StudentClassManagement({
   const [warnings, setWarnings] = useState<string[]>([]);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [validationResults, setValidationResults] = useState<
-    Array<{ classId: string; className: string; validation: ValidateForClassData }>
+    Array<{
+      classId: string;
+      className: string;
+      validation: ValidateForClassData;
+    }>
   >([]);
 
   // Fetch classes from API if store is empty
@@ -138,7 +142,10 @@ export default function StudentClassManagement({
       // Validate each class in parallel
       const results = await Promise.all(
         classIds.map(async (classId) => {
-          const response = await studentClassApi.validateForClass(student.id, classId);
+          const response = await studentClassApi.validateForClass(
+            student.id,
+            classId
+          );
           const classInfo = allClasses.find((c) => c.id === classId);
           return {
             classId,
@@ -172,10 +179,12 @@ export default function StudentClassManagement({
     [validationMutation]
   );
 
-  // Determine if submission should be disabled
+  // Determine if submission should be disabled (invalid or has warnings)
   const isIneligible = useMemo(() => {
     if (validationResults.length === 0) return false;
-    return validationResults.some((r) => !r.validation.isValid);
+    return validationResults.some(
+      (r) => !r.validation.isValid || r.validation.warnings.length > 0
+    );
   }, [validationResults]);
 
   // Assign classes mutation
@@ -679,17 +688,18 @@ export default function StudentClassManagement({
               </AnimatePresence>
 
               <AnimatePresence mode="wait">
-                {validationResults.length > 0 && !validationMutation.isLoading && (
-                  <motion.div
-                    key="result"
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
-                  >
-                    <ClassValidationResultsCard results={validationResults} />
-                  </motion.div>
-                )}
+                {validationResults.length > 0 &&
+                  !validationMutation.isLoading && (
+                    <motion.div
+                      key="result"
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                    >
+                      <ClassValidationResultsCard results={validationResults} />
+                    </motion.div>
+                  )}
               </AnimatePresence>
 
               <Button

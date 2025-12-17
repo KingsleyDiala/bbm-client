@@ -35,6 +35,13 @@
     "SimulatorSession": "Simulator Session",
     "ManualTraining": "Manual Training"
   },
+  "complianceDocumentTypes": {
+    "FIRST_AID": "First Aid Course",
+    "EYE_TEST_GROUP1": "Eye Test (Group 1)",
+    "EYE_TEST_GROUP2": "Eye Test (Group 2)",
+    "MEDICAL_EXAM": "Medical Examination",
+    "BIOMETRIC_PHOTO": "Biometric Photo"
+  },
   "delete": "Delete",
   "edit": "Edit",
   "create": "Create",

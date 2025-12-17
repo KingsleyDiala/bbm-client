@@ -554,5 +554,40 @@ export function getLocalizedTrainingType(
   return type;
 }
 
+// Compliance Document Type keys matching ComplianceDocumentType enum
+export const COMPLIANCE_DOCUMENT_TYPE_KEYS = [
+  'FIRST_AID',
+  'EYE_TEST_GROUP1',
+  'EYE_TEST_GROUP2',
+  'MEDICAL_EXAM',
+  'BIOMETRIC_PHOTO',
+] as const;
+
+export type ComplianceDocumentTypeKey =
+  (typeof COMPLIANCE_DOCUMENT_TYPE_KEYS)[number];
+
+/**
+ * Get localized compliance document type name
+ * @param type - The compliance document type from API (e.g., 'FIRST_AID', 'EYE_TEST_GROUP1')
+ * @param t - Translation function from useTranslations('common') or similar
+ * @returns Localized compliance document type name
+ */
+export function getLocalizedComplianceDocumentType(
+  type: string | undefined | null,
+  t: AnyTranslationFn
+): string {
+  if (!type) return '';
+
+  // Check if it's a known compliance document type key
+  if (
+    COMPLIANCE_DOCUMENT_TYPE_KEYS.includes(type as ComplianceDocumentTypeKey)
+  ) {
+    return t(`complianceDocumentTypes.${type}`);
+  }
+
+  // Return original value if no mapping found
+  return type;
+}
+
 // Export default instance for convenience
 export default TranslationHelpers;
