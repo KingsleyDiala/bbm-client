@@ -1,4 +1,4 @@
-import Header from '@/app/multi-step/form-two/header';
+import Header from '@/(other-pages)/multi-step/form-two/header';
 
 export default function MultiStepLayoutOne({
   children,

@@ -16,7 +16,7 @@ import AccommodationInfo, {
   accommodationValues,
 } from '@/app/shared/multi-step/accommodation-info';
 import { useStepperOne } from '@/app/shared/multi-step/multi-step-1';
-import Footer from '@/app/multi-step/form-two/footer';
+import Footer from '@/(other-pages)/multi-step/form-two/footer';
 
 const formStoreAtom = atomWithStorage('multiStepFormOneStore', {
   ...basicInfoValues,

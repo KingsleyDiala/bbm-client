@@ -1,4 +1,4 @@
-import Header from '@/app/multi-step/header';
+import Header from '@/(other-pages)/multi-step/header';
 
 export default function MultiStepLayoutTwo({
   children,

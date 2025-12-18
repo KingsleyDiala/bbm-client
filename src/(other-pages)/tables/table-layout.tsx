@@ -16,12 +16,15 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import { TStudent } from 'store/fs-manager/types';
 
 const StudentRegistrationForm = dynamic(
-  () => import('../fs-manager/fahrschueler/register'),
+  () => import('../../app/(dashboard)/fs-manager/fahrschueler/register'),
   { ssr: false }
 );
 
 const StudentView = dynamic(
-  () => import('../fs-manager/fahrschueler/create-edit/components/container'),
+  () =>
+    import(
+      '../../app/(dashboard)/fs-manager/fahrschueler/create-edit/components/container'
+    ),
   { ssr: false }
 );
 
