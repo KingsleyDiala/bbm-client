@@ -42,6 +42,8 @@ export const QUERY_KEYS = {
   FILES_ANALYTICS: 'files_analytics',
   INSTRUCTOR_EVENTS: 'instructor_events',
   LESSON_TEMPLATES: 'lesson_templates',
+  COMPLIANCE_DOCUMENTS: 'compliance_documents',
+  COMPLIANCE_VALIDATION: 'compliance_validation',
 };
 
 // Default query config for react-query

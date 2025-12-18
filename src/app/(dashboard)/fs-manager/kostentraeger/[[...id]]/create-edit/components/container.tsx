@@ -162,7 +162,9 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
           <>
             <ModalHeader
               heading={
-                !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
+                !benefactor
+                  ? t('operations.benefactor.create')
+                  : t('operations.benefactor.edit')
               }
             />
             <Body

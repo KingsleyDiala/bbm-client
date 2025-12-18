@@ -21,7 +21,7 @@ import {
 } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
-import { PiGraduationCap } from 'react-icons/pi';
+import { PiGraduationCap, PiFileText } from 'react-icons/pi';
 
 const StudentDetailHeader = (props: {
   student?: TStudent;
@@ -45,6 +45,7 @@ const StudentDetailHeader = (props: {
     theoryClass: false,
     newEntry: false,
     classManagement: false,
+    complianceDocuments: false,
   });
 
   useEffect(() => {
@@ -65,6 +66,7 @@ const StudentDetailHeader = (props: {
         theoryClass: false,
         newEntry: false,
         classManagement: false,
+        complianceDocuments: false,
       };
     };
   }, []);
@@ -203,7 +205,7 @@ const StudentDetailHeader = (props: {
       .then((module) => {
         const PaymentView = module.default;
         openModal(<PaymentView student={student} closeModal={closeModal} />, {
-          className: 'max-w-[800px] dark:bg-gray-50',
+          className: 'max-w-[800px]',
         });
 
         // Reset the flag after a short delay
@@ -230,7 +232,7 @@ const StudentDetailHeader = (props: {
         openModal(
           <AddToTheoryClassView student={student} closeModal={closeModal} />,
           {
-            className: 'max-w-[1300px] dark:bg-gray-0',
+            className: 'max-w-[1300px]',
           }
         );
 
@@ -299,6 +301,38 @@ const StudentDetailHeader = (props: {
       .catch(() => {
         // Reset flag on error
         isModalOpeningRef.current.classManagement = false;
+      });
+  }, [student, openModal, closeModal]);
+
+  const openComplianceDocuments = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.complianceDocuments) return;
+    isModalOpeningRef.current.complianceDocuments = true;
+
+    import('@/app/shared/compliance-documents/modal/create-update-document')
+      .then((module) => {
+        const CreateUpdateComplianceDocument = module.default;
+        openModal(
+          <CreateUpdateComplianceDocument
+            studentId={student.id}
+            onClose={closeModal}
+          />,
+          {
+            size: 'lg',
+            className: 'max-w-xl',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.complianceDocuments = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.complianceDocuments = false;
       });
   }, [student, openModal, closeModal]);
 
@@ -434,6 +468,13 @@ const StudentDetailHeader = (props: {
                   color: 'primary',
                   description: tCommon('forms.messages.manageStudentClasses'),
                   startContent: <PiGraduationCap size={30} />,
+                },
+                {
+                  onClick: openComplianceDocuments,
+                  label: tCommon('entities.complianceDocument'),
+                  color: 'primary',
+                  description: tCommon('forms.messages.addComplianceDocument'),
+                  startContent: <PiFileText size={30} />,
                 },
               ]}
             />

@@ -262,7 +262,7 @@ export default function VehiclesTable() {
             const { VehicleView } = module;
             openModal(<VehicleView vehicle={vehicle} onClose={closeModal} />, {
               size: '5xl',
-              className: 'max-w-[1900px] dark:bg-gray-30',
+              className: 'max-w-[1900px]',
             });
           }
         );

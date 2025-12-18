@@ -32,9 +32,7 @@ const StudentDetailView = () => {
   useEffect(() => {
     if (shouldOpenModal) {
       openModal(<StudentDetailsView />, {
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
+        className: 'max-w-[1900px]',
       });
     }
   }, [shouldOpenModal]);

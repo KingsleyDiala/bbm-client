@@ -1,9 +1,17 @@
-import React, { SyntheticEvent, useState } from 'react';
+import React, { SyntheticEvent, useState, useMemo } from 'react';
 import { cn, Input, InputProps } from 'rizzui';
 import { PiCalendarBlank, PiCaretDownBold } from 'react-icons/pi';
-import ReactDatePicker, { type ReactDatePickerProps } from 'react-datepicker';
+import ReactDatePicker, {
+  type ReactDatePickerProps,
+  registerLocale,
+} from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { de } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
+import { useLocale } from 'next-intl';
+
+// Register locales for react-datepicker
+registerLocale('de', de);
+registerLocale('en', enUS);
 
 const calendarContainerClasses = {
   base: '[&.react-datepicker]:shadow-lg [&.react-datepicker]:border-gray-100 [&.react-datepicker]:rounded-md',
@@ -60,11 +68,19 @@ export const DatePicker = ({
   label,
   helperText,
   onChange,
+  locale: localeProp,
   ...props
 }: DatePickerProps<boolean>) => {
+  const appLocale = useLocale();
   const [isCalenderOpen, setIsCalenderOpen] = useState(false);
   const handleCalenderOpen = () => setIsCalenderOpen(true);
   const handleCalenderClose = () => setIsCalenderOpen(false);
+
+  // Use the registered locale string (not the object) to avoid "locale object not found" error
+  const datePickerLocale = useMemo(() => {
+    if (localeProp) return localeProp;
+    return appLocale === 'de' ? 'de' : 'en';
+  }, [appLocale, localeProp]);
 
   const handleChange = (
     date: Date | [Date | null, Date | null] | null,
@@ -114,7 +130,7 @@ export const DatePicker = ({
             />
           )
         }
-        locale={de}
+        locale={datePickerLocale}
         showPopperArrow={showPopperArrow}
         dateFormat={dateFormat}
         {...(selectsRange && { selectsRange })}

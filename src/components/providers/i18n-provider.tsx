@@ -77,23 +77,36 @@ export default function I18nProvider({
       import(`@/locales/${targetLocale}/common.json`),
       import(`@/locales/${targetLocale}/navigation.json`),
       import(`@/locales/${targetLocale}/auth.json`),
+      import(`@/locales/${targetLocale}/compliance.json`),
       import(`@/locales/${targetLocale}/dashboard.json`),
       import(`@/locales/${targetLocale}/forms.json`),
       import(`@/locales/${targetLocale}/errors.json`),
       import(`@/locales/${targetLocale}/pages.json`),
     ])
-      .then(([common, navigation, auth, dashboard, forms, errors, pages]) => {
-        setClientMessages({
-          common: common.default,
-          navigation: navigation.default,
-          auth: auth.default,
-          dashboard: dashboard.default,
-          forms: forms.default,
-          errors: errors.default,
-          pages: pages.default,
-        });
-        setIsLoading(false);
-      })
+      .then(
+        ([
+          common,
+          navigation,
+          auth,
+          compliance,
+          dashboard,
+          forms,
+          errors,
+          pages,
+        ]) => {
+          setClientMessages({
+            common: common.default,
+            navigation: navigation.default,
+            auth: auth.default,
+            compliance: compliance.default,
+            dashboard: dashboard.default,
+            forms: forms.default,
+            errors: errors.default,
+            pages: pages.default,
+          });
+          setIsLoading(false);
+        }
+      )
       .catch((error) => {
         console.warn('Failed to load translations:', error);
         // Fallback to provided messages if available

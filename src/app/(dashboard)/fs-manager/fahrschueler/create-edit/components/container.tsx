@@ -272,10 +272,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
       openModal(
         <StudentDetailsView student={studentData} onClose={closeModal} />,
         {
-          size: '5xl',
-          backdrop: 'opaque',
-          className: 'max-w-[1900px] dark:bg-gray-30',
-          isDismissible: false,
+          className: 'max-w-[1900px]',
         }
       );
     },
@@ -291,7 +288,7 @@ const CreateStudentFormView = ({ student, className, onClose }: IView) => {
             autoComplete="none"
             autoSave="off"
             className={cn(
-              'h-[87vh] min-h-[600px] w-[100%] px-[2%]  dark:bg-gray-30 [&_label.block>span]:font-medium',
+              'h-[87vh] min-h-[600px] w-[100%] px-[2%] [&_label.block>span]:font-medium',
               className
             )}
           >

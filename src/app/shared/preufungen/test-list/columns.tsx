@@ -63,7 +63,9 @@ export function getStatusBadge(status: string, t?: any) {
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {getTranslation('scheduled')}
+          </Text>
         </div>
       );
   }

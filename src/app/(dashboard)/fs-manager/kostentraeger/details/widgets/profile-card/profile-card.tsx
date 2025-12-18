@@ -7,8 +7,10 @@ import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorContainerView from '../../../[[...id]]/create-edit/components/container';
 import { HiBuildingOffice2 } from 'react-icons/hi2';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
+  const { t } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
 
   const handleUpdate = () => {
@@ -20,7 +22,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
     );
   };
   return (
-    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
+    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-30 dark:text-gray-800">
       <HiBuildingOffice2 className="h-[130px] w-[130px]" />
       <div className="flex flex-col gap-2 text-center">
         <h3 className="text-2xl font-bold">{benefactor.name}</h3>
@@ -29,7 +31,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
-            content={() => 'E-Mail senden'}
+            content={() => t('operations.benefactor.sendEmail')}
             placement="top"
             color="invert"
           >
@@ -47,7 +49,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
           </Tooltip>
           <Tooltip
             size="sm"
-            content={() => 'Kostenträger anrufen'}
+            content={() => t('operations.benefactor.call')}
             placement="top"
             color="invert"
           >
@@ -73,7 +75,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
           onClick={handleUpdate}
           className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"
         >
-          Kostenträger bearbeiten
+          {t('operations.benefactor.edit')}
         </Button>
       )}
     </div>

@@ -72,7 +72,7 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
     ) || [];
 
   return (
-    <div className="w-full rounded-lg bg-gray-30">
+    <div className="w-full rounded-lg">
       {/* Header */}
       <div className="mb-6 border-b border-gray-200 pb-6">
         <div className="flex items-start justify-between">

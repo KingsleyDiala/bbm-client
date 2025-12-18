@@ -109,8 +109,7 @@ export default function StudentsTable({
   const onViewStudent = useCallback(
     (student: TStudent) => {
       openModal(<StudentDetailsView onClose={closeModal} student={student} />, {
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
+        className: 'max-w-[1900px]',
       });
     },
     [openModal, closeModal]

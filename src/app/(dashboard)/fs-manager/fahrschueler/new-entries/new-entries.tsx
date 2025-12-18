@@ -3,7 +3,7 @@ import { useSearchParams } from 'next/navigation';
 import NewStudentEntryView from '../details/new-entry/view';
 import ExamView from './exams';
 import DriveView from './drive';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 interface StudentEntriesProps {
   children: React.ReactNode;
@@ -14,7 +14,7 @@ const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
 
   const [isOpen, setIsOpen] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
 
   React.useEffect(() => {
     const params = Object.fromEntries(searchParams.entries());
@@ -33,20 +33,17 @@ const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
   React.useEffect(() => {
     switch (activeKey) {
       case 'newStudentEntry':
-        openModal({
-          view: <NewStudentEntryView closeModal={closeModal} />,
+        openModal(<NewStudentEntryView closeModal={closeModal} />, {
           size: '4xl',
           noPadding: true,
         });
       case 'newTestEntry':
-        openModal({
-          view: <ExamView closeModal={closeModal} />,
+        openModal(<ExamView closeModal={closeModal} />, {
           size: '5xl',
           noPadding: true,
         });
       case 'newDriveEntry':
-        openModal({
-          view: <DriveView closeModal={closeModal} />,
+        openModal(<DriveView closeModal={closeModal} />, {
           size: '5xl',
           noPadding: true,
         });

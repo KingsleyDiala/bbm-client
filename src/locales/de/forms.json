@@ -26,6 +26,7 @@
     "cancel": "Abbrechen",
     "ok": "OK",
     "save": "Speichern",
+    "create": "Erstellen",
     "assignStudents": "Schüler zuweisen",
     "assignVehicles": "Fahrzeuge zuweisen",
     "availability": "Verfügbarkeit"
@@ -68,7 +69,10 @@
     "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus",
     "integer": "Bitte geben Sie eine ganze Zahl ein",
     "creditValueRequired": "Anrechnungswert ist für diese Anrechnungsart erforderlich",
-    "sameClassNotAllowed": "Quell- und Zielklasse dürfen nicht identisch sein"
+    "sameClassNotAllowed": "Quell- und Zielklasse dürfen nicht identisch sein",
+    "expiryDateRequired": "Ablaufdatum ist für diesen Dokumenttyp erforderlich",
+    "expiryAfterIssue": "Ablaufdatum muss nach dem Ausstellungsdatum liegen",
+    "rejectionReasonRequired": "Ablehnungsgrund ist erforderlich"
   },
   "error": "Fehler",
   "warning": "Warnung",

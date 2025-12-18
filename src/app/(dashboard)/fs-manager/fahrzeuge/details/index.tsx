@@ -44,7 +44,7 @@ const VehicleDetailView = () => {
     if (shouldOpenModal) {
       openModal(<VehicleView />, {
         size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
+        className: 'max-w-[1900px]',
         isDismissible: false,
       });
     }

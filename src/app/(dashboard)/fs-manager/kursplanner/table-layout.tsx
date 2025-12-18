@@ -8,6 +8,7 @@ import React from 'react';
 import ModalButton from '@/app/shared/modal-button';
 import CoursePlanContainerView from './[[...id]]/create-edit/components/container';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type TableLayoutProps = {
   data: unknown[];
@@ -23,6 +24,7 @@ export default function TableLayout({
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
   const { closeModal } = useStackedModal();
+  const { t } = useCommonTranslation();
 
   return (
     <>
@@ -35,10 +37,9 @@ export default function TableLayout({
             header={header}
           />
           <ModalButton
-            title="Kurs anlegen"
-            label="Kurs anlegen"
+            title={t('courses.createCourse')}
+            label={t('courses.createCourse')}
             customSize="1000px"
-            modalClassName="dark:bg-gray-30"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
             view={<CoursePlanContainerView onClose={closeModal} />}

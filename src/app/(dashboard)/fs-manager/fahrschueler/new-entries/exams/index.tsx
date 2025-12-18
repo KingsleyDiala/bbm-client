@@ -327,7 +327,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         onSubmit={handleSubmit(onSubmit)}
         autoComplete="off"
         autoSave="off"
-        className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50"
+        className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-0"
       >
         {renderHeader()}
         {renderBody()}

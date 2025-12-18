@@ -15,36 +15,48 @@ export default getRequestConfig(async () => {
     : defaultLanguage;
 
   // Load all translation namespaces for the locale
-  const [auth, common, dashboard, errors, forms, navigation, pages] =
-    await Promise.all([
-      import(`../locales/${validLocale}/auth.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/common.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/dashboard.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/errors.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/forms.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/navigation.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/pages.json`).then(
-        (module) => module.default
-      ),
-    ]);
+  const [
+    auth,
+    common,
+    compliance,
+    dashboard,
+    errors,
+    forms,
+    navigation,
+    pages,
+  ] = await Promise.all([
+    import(`../locales/${validLocale}/auth.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/common.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/compliance.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/dashboard.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/errors.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/forms.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/navigation.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/pages.json`).then(
+      (module) => module.default
+    ),
+  ]);
 
   return {
     locale: validLocale,
     messages: {
       auth,
       common,
+      compliance,
       dashboard,
       errors,
       forms,

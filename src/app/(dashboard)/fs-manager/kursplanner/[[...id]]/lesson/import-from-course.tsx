@@ -228,7 +228,7 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
   };
 
   return (
-    <div className="w-full rounded-lg  bg-gray-30">
+    <div className="w-full rounded-lg">
       <div className="mb-6">
         <h2 className="text-xl font-semibold text-gray-900">
           {t('lessons.importLessons') as string}

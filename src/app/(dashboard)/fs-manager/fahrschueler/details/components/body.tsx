@@ -12,6 +12,7 @@ import Appointment from '../widgets/appointment/appointment';
 import Balance from '../widgets/balance/balance';
 import Payments from '../widgets/payment/index';
 import Exams from '../widgets/exams/exams';
+import ComplianceDocuments from '../widgets/compliance-documents';
 import { useTranslations } from 'next-intl';
 
 const StudentDetailsBody = (props: {
@@ -71,6 +72,7 @@ const StudentDetailsBody = (props: {
           <Appointment student={student} />
           <Payments student={student} />
           <Exams student={student} />
+          <ComplianceDocuments student={student} />
         </div>
       </SimpleBar>
     </div>

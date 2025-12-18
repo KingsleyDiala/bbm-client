@@ -6,10 +6,9 @@ import { routes } from '@/config/routes';
 import { useParams } from 'next/navigation';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { TStudent } from 'store/fs-manager/types';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import dynamic from 'next/dynamic';
-import { useTheme } from 'next-themes';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
 const CreateStudentFormView = dynamic(
   () => import('../../create-edit/components/container'),
@@ -23,20 +22,16 @@ export default function Footer(props: {
   const param = useParams();
   const router = useRouter();
   const safeBack = useSafeBack();
-  const { openModal, closeModal } = useCustomModal();
-  const theme = useTheme();
+  const { openModal, closeModal } = useStackedModal();
   const { t } = useCommonTranslation();
 
   const handleUpdate = () => {
-    openModal({
-      view: (
-        <CreateStudentFormView student={props.student} onClose={closeModal} />
-      ),
-      size: '5xl',
-      className: 'max-w-[1710px]',
-      isDismissible: false,
-      backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-    });
+    openModal(
+      <CreateStudentFormView student={props.student} onClose={closeModal} />,
+      {
+        className: 'max-w-[1710px]',
+      }
+    );
   };
 
   return (

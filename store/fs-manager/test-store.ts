@@ -47,19 +47,28 @@ const useTestPlanStore = create<TestStateType>((set) => ({
   vehicleError: null,
   setTestError: (error) => set({ vehicleError: error }),
   setIsTestLoading: (isLoading) => set({ isTestLoading: isLoading }),
-  setTests: (tests) => set({ tests }),
-  addTest: (test) => set((state) => ({ tests: [...state.tests, test] })),
+  setTests: (tests) => set({ tests: Array.isArray(tests) ? tests : [] }),
+  addTest: (test) =>
+    set((state) => ({
+      tests: Array.isArray(state.tests) ? [...state.tests, test] : [test],
+    })),
   removeTest: (id) =>
     set((state) => ({
-      tests: state.tests.filter((s) => s.id !== id),
+      tests: Array.isArray(state.tests)
+        ? state.tests.filter((s) => s.id !== id)
+        : [],
     })),
   updateTest: (test) =>
     set((state) => ({
-      tests: state.tests?.map((s) => (s.id === test.id ? test : s)),
+      tests: Array.isArray(state.tests)
+        ? state.tests.map((s) => (s.id === test.id ? test : s))
+        : [test],
     })),
   getTest: (id) => {
     const state: TestStateType = useTestPlanStore.getState();
-    return state.tests.find((s) => s.id === id);
+    return Array.isArray(state.tests)
+      ? state.tests.find((s) => s.id === id)
+      : undefined;
   },
 }));
 

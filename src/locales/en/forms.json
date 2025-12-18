@@ -68,7 +68,10 @@
     "selectAtLeastOne": "Please select at least one {field}",
     "integer": "Please enter a whole number",
     "creditValueRequired": "Credit value is required for this credit type",
-    "sameClassNotAllowed": "Source and target class cannot be the same"
+    "sameClassNotAllowed": "Source and target class cannot be the same",
+    "expiryDateRequired": "Expiry date is required for this document type",
+    "expiryAfterIssue": "Expiry date must be after issue date",
+    "rejectionReasonRequired": "Rejection reason is required"
   },
   "error": "Error",
   "warning": "Warning",

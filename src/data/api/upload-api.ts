@@ -1,10 +1,10 @@
 import { ApiCore } from '@/utils/api-core';
-import type { AxiosResponse } from 'axios';
 import { TFile } from './helper/fahrschule/upload';
 
 const api = ApiCore;
 
 // Generic API response wrapper type for new backend structure
+// Note: ApiCore (httpClient) already unwraps response.data, so we return this directly
 export type ApiResponse<T> = {
   success: boolean;
   message: string;
@@ -25,20 +25,25 @@ export type UploadFileParams = {
 };
 
 // Upload API functions
+// Note: ApiCore already unwraps response.data, so return types are ApiResponse<T> not AxiosResponse<ApiResponse<T>>
 export const uploadApi = {
   // Upload a single file
   uploadFile: async (
-    file: any
-  ): Promise<AxiosResponse<ApiResponse<{ fileRecord: TFile }>>> => {
+    file: any,
+    options?: { private?: boolean }
+  ): Promise<ApiResponse<{ file: TFile }>> => {
     const formData = new FormData();
     formData.append('file', file);
+    if (options?.private) {
+      formData.append('private', 'true');
+    }
     return await api.post(`/fahrschule/files/upload`, formData);
   },
 
   // Upload multiple files
   uploadMultipleFiles: async (
     files: File[]
-  ): Promise<AxiosResponse<ApiResponse<{ files: TFile[] }>>> => {
+  ): Promise<ApiResponse<{ files: TFile[] }>> => {
     const formData = new FormData();
     files.forEach((file) => {
       formData.append('file', file);
@@ -50,28 +55,26 @@ export const uploadApi = {
   updateFile: async (
     id: string,
     file: File
-  ): Promise<AxiosResponse<ApiResponse<{ fileRecord: TFile }>>> => {
+  ): Promise<ApiResponse<{ fileRecord: TFile }>> => {
     return await api.put(`/fahrschule/files/upload/${id}`, { file });
   },
 
   // Get a single file by ID
   getFile: async (
     fileId: string
-  ): Promise<AxiosResponse<ApiResponse<{ fileRecord: TFile }>>> => {
+  ): Promise<ApiResponse<{ fileRecord: TFile }>> => {
     return await api.get(`/fahrschule/files/${fileId}`, {});
   },
 
   // Get analytics
   getAnalytics: async (): Promise<
-    AxiosResponse<
-      ApiResponse<{
-        totalStorage: number;
-        storageByType: Record<string, number>;
-        countByType: Record<string, number>;
-        s3ObjectCount: number;
-        s3TotalSize: number;
-      }>
-    >
+    ApiResponse<{
+      totalStorage: number;
+      storageByType: Record<string, number>;
+      countByType: Record<string, number>;
+      s3ObjectCount: number;
+      s3TotalSize: number;
+    }>
   > => {
     return await api.get(`/fahrschule/files/analytics`, {});
   },
@@ -79,7 +82,7 @@ export const uploadApi = {
   // List files with optional query params
   listFiles: async (
     params?: UploadFileParams
-  ): Promise<AxiosResponse<ApiResponse<{ files: TFile[] }>>> => {
+  ): Promise<ApiResponse<{ files: TFile[] }>> => {
     return await api.get(`/fahrschule/files`, params || {});
   },
 
@@ -87,7 +90,7 @@ export const uploadApi = {
   signedUrl: async (
     fileId: string,
     params?: Record<string, any>
-  ): Promise<AxiosResponse<ApiResponse<{ url: string }>>> => {
+  ): Promise<ApiResponse<{ download_url: string; expires_in: number }>> => {
     return await api.get(
       `/fahrschule/files/signed-url/${fileId}`,
       params || {}
@@ -97,7 +100,7 @@ export const uploadApi = {
   // Delete one or more files (by body)
   deleteFiles: async (
     fileIds: string[]
-  ): Promise<AxiosResponse<ApiResponse<{ deletedFiles: TFile[] }>>> => {
+  ): Promise<ApiResponse<{ deletedFiles: TFile[] }>> => {
     const response = await api.delete(`/fahrschule/files/`, {
       data: { fileIds },
     });
@@ -106,7 +109,7 @@ export const uploadApi = {
   // Delete a single file by ID
   deleteFile: async (
     fileId: string
-  ): Promise<AxiosResponse<ApiResponse<{ deletedFiles: TFile[] }>>> => {
+  ): Promise<ApiResponse<{ deletedFiles: TFile[] }>> => {
     return await api.delete(`/fahrschule/files/${fileId}`);
   },
 };

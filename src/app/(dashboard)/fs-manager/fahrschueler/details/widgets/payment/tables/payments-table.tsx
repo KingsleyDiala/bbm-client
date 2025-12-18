@@ -110,7 +110,7 @@ export default function PaymentTable({
             closeModal={closeModal}
           />,
           {
-            className: 'max-w-[800px] dark:bg-gray-50',
+            className: 'max-w-[800px]',
           }
         );
       }

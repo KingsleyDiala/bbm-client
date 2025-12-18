@@ -55,7 +55,7 @@ export default function NewRecord(props: RoleCardProps) {
 
   const openPayment = () => {
     openModal(<PaymentView student={props.student} closeModal={closeModal} />, {
-      className: 'max-w-[800px] dark:bg-gray-50',
+      className: 'max-w-[800px]',
     });
   };
 
@@ -63,7 +63,7 @@ export default function NewRecord(props: RoleCardProps) {
     openModal(
       <AddToTheoryClassView student={props.student} closeModal={closeModal} />,
       {
-        className: 'max-w-[1300px] dark:bg-gray-0',
+        className: 'max-w-[1300px]',
       }
     );
   };

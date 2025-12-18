@@ -412,7 +412,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'lg',
-            backdrop: 'opaque',
             isDismissible: true,
             noPadding: true,
             isOpen: true,
@@ -450,7 +449,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'lg',
-            backdrop: 'opaque',
             noPadding: true,
             isDismissible: true,
             isOpen: true,
@@ -489,7 +487,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'lg',
-            backdrop: 'opaque',
             isDismissible: true,
             noPadding: true,
             isOpen: true,
@@ -513,8 +510,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const onViewStudent = useCallback(
     (student: TStudent) => {
       openModal(<StudentDetailsView onClose={closeModal} student={student} />, {
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
+        className: 'max-w-[1900px]',
       });
     },
     [openModal, closeModal]
@@ -555,7 +551,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           openModal(
             <StudentDocumentsModal student={student} onClose={closeModal} />,
             {
-              size: '5xl',
               className: 'max-w-[1200px]',
             }
           );

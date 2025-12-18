@@ -7,6 +7,7 @@ import {
   DrawerProps,
 } from '@heroui/react';
 import { Button } from '@/components/ui/button';
+import { useTheme } from 'next-themes';
 
 /**
  * DrawerComponent is a reusable component that renders a customizable drawer using the @heroui/react library.
@@ -53,8 +54,14 @@ interface IDrawerComponent extends Omit<DrawerProps, 'children'> {
 const DrawerComponent: React.FC<IDrawerComponent> = ({
   bodyContent,
   footerActionButtons,
+  classNames,
+  backdrop,
   ...props
 }) => {
+  const { resolvedTheme } = useTheme();
+  const effectiveBackdrop =
+    backdrop ?? (resolvedTheme === 'dark' ? 'blur' : 'opaque');
+
   return (
     <>
       <Drawer
@@ -63,13 +70,28 @@ const DrawerComponent: React.FC<IDrawerComponent> = ({
         onClose={props.onClose}
         isOpen={props.isOpen}
         onOpenChange={props.onOpenChange}
+        backdrop={effectiveBackdrop}
+        classNames={{
+          ...classNames,
+          ...(effectiveBackdrop === 'opaque' && {
+            backdrop:
+              'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',
+          }),
+          ...(effectiveBackdrop === 'blur' && {
+            backdrop: 'dark:bg-[#292f46]/50 dark:backdrop-opacity-40',
+          }),
+        }}
       >
         <DrawerContent>
           <>
-            {props.header && <DrawerHeader>{props.header}</DrawerHeader>}
+            {props.header && (
+              <DrawerHeader className="border-b-1 border-gray-200">
+                {props.header}
+              </DrawerHeader>
+            )}
             {bodyContent && <DrawerBody>{bodyContent}</DrawerBody>}
             {footerActionButtons && (
-              <DrawerFooter>
+              <DrawerFooter className="border-t-1 border-gray-200">
                 {footerActionButtons.map((button, index) => {
                   return (
                     <Button

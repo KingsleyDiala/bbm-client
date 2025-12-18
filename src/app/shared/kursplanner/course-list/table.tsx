@@ -95,12 +95,16 @@ export default function CourseTable() {
         }
       }
 
-      // Filter by status
+      // Filter by status (case-insensitive)
       if (
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        if (!filters.status.value?.includes(item.status)) {
+        const statusMatches = filters.status.value.some(
+          (filterStatus: string) =>
+            filterStatus?.toLowerCase() === item.status?.toLowerCase()
+        );
+        if (!statusMatches) {
           return false;
         }
       }
@@ -211,7 +215,7 @@ export default function CourseTable() {
       />,
       {
         scrollBehavior: 'inside',
-        className: ' max-w-[1400px] dark:bg-gray-0',
+        className: ' max-w-[1400px]',
       }
     );
   };
@@ -221,7 +225,7 @@ export default function CourseTable() {
       openModal(
         <CoursePlanContainerView course={course} onClose={closeModal} />,
         {
-          className: 'max-w-[1000px] dark:bg-gray-30',
+          className: 'max-w-[1000px]',
         }
       );
     },

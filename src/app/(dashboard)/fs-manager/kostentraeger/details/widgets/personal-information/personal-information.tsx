@@ -4,6 +4,7 @@ import { Disclosure } from '@headlessui/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface PersonalInformationProps {
   benefactor: TBenefactor;
@@ -12,6 +13,7 @@ interface PersonalInformationProps {
 const PersonalInformation: React.FC<PersonalInformationProps> = ({
   benefactor,
 }) => {
+  const { t } = useCommonTranslation();
   const disclosureName = 'personal-information';
   const localStorageKey = 'benefactor-detail-view';
 
@@ -22,15 +24,15 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   );
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-30 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
+              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800"
             >
-              <h2>Persönliche Informationen</h2>
+              <h2>{t('forms.sections.personalInfo')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -48,7 +50,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                   <div className="relative flex flex-wrap justify-between gap-6 px-5 py-6">
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Firmenname:
+                        {t('operations.benefactor.companyName')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {benefactor?.name || '------'}
@@ -56,23 +58,31 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        E-Mail:
+                        {t('forms.labels.email')}:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        <a href={`mailto:${benefactor?.email || 'fallback@example.com'}`}>{benefactor?.email || 'fallback@example.com'}</a>
+                        <a
+                          href={`mailto:${
+                            benefactor?.email || 'fallback@example.com'
+                          }`}
+                        >
+                          {benefactor?.email || 'fallback@example.com'}
+                        </a>
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Telefon:
+                        {t('forms.labels.telephone')}:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        <a href={`tel:${benefactor?.telephone}`}>+{benefactor?.telephone}</a>
+                        <a href={`tel:${benefactor?.telephone}`}>
+                          +{benefactor?.telephone}
+                        </a>
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Anmeldedatum:
+                        {t('forms.labels.registrationDate')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {new Date(benefactor?.created_at).toLocaleDateString()}
@@ -80,8 +90,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {' '}
-                        Adresse:
+                        {t('forms.labels.address')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {benefactor?.address || '------'}
@@ -89,7 +98,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        Postleitzahl:
+                        {t('forms.labels.postalCode')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {benefactor?.postcode || '------'}
@@ -97,8 +106,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {' '}
-                        Stadt:
+                        {t('forms.labels.city')}:
                       </h5>
                       <p className="text-sm text-gray-700">
                         {benefactor?.city || '------'}

@@ -27,6 +27,11 @@ const StudentClassManagement = dynamic(
   () => import('@/app/shared/student/student-class-management'),
   { ssr: false }
 );
+const CreateUpdateComplianceDocument = dynamic(
+  () =>
+    import('@/app/shared/compliance-documents/modal/create-update-document'),
+  { ssr: false }
+);
 import { TStudent } from 'store/fs-manager/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
@@ -57,7 +62,6 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   }, [closeModal, openModal, props.student]);
 
   const openTheoryClasses = useCallback(() => {
-    props.closeModal ? props.closeModal() : safeBack();
     openModal(
       <AddToTheoryClassView student={props.student} closeModal={closeModal} />,
       {
@@ -77,6 +81,18 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       <StudentClassManagement student={props.student!} onClose={closeModal} />,
       {
         className: 'max-w-[800px]',
+      }
+    );
+  }, [closeModal, openModal, props.student]);
+
+  const openComplianceDocument = useCallback(() => {
+    openModal(
+      <CreateUpdateComplianceDocument
+        studentId={props.student!.id.toString()}
+        onClose={closeModal}
+      />,
+      {
+        size: 'xl',
       }
     );
   }, [closeModal, openModal, props.student]);
@@ -118,10 +134,17 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
           ? openClassManagement()
           : addQuery('newClassEntry', 'true', { replaceAll: true }),
     },
+    {
+      name: t('studentEntries.complianceDocument'),
+      callback: () =>
+        props.student
+          ? openComplianceDocument()
+          : addQuery('newComplianceDocEntry', 'true', { replaceAll: true }),
+    },
   ];
 
   return (
-    <div className="flex h-fit min-h-[400px] flex-col items-center justify-start gap-2 rounded-2xl !bg-gray-50">
+    <div className="flex h-fit min-h-[400px] flex-col items-center justify-start gap-2 rounded-2xl">
       {/* Header */}
       <div className="flex w-full items-center justify-end p-6 pb-0">
         <Button
@@ -146,7 +169,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
           {buttons.map((item, index) => (
             <Button
               key={index}
-              className="w-full border border-solid border-gray-300  hover:border-primary dark:bg-gray-50 dark:text-primary-900 dark:hover:border-primary dark:hover:bg-gray-0"
+              className="w-full border border-solid border-gray-300  hover:border-primary dark:bg-gray-0 dark:text-primary-900 dark:hover:border-primary dark:hover:bg-gray-30"
               title={item.name}
               variant="flat"
               onClick={item.callback}

@@ -83,13 +83,13 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         store.updateBenefactor(benefactor.data);
 
         // Display success message
-        toast.success('Gutschrift wurde erfolgreich aktualisiert');
+        toast.success(t('studentEntries.creditProcessedSuccessfully'));
         // Push to details view
         closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
-          toast.error('Fehler bei der Datenspeicherung.');
+          toast.error(t('studentEntries.dataSaveError'));
         }
       }
     }
@@ -112,12 +112,12 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         store.updateBenefactor(benefactor.data);
 
         // Display success message
-        toast.success('Konto wurde erfolgreich gutgeschrieben');
+        toast.success(t('studentEntries.accountCreditedSuccessfully'));
         closeModal();
       } catch (error) {
         if (isAxiosError(error) && error.status === 409) {
         } else {
-          toast.error('Fehler bei der Datenspeicherung.');
+          toast.error(t('studentEntries.dataSaveError'));
         }
       }
     }
@@ -133,7 +133,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl dark:bg-gray-50">
+        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl">
           {/* Header */}
           <div className="flex w-full items-center justify-end pb-0">
             <Button
@@ -152,14 +152,12 @@ const PaymentView: React.FC<ViewProps> = (props) => {
             <div className="flex min-h-[400px] w-full  flex-col items-center justify-center gap-4 px-2 text-center">
               <GiTakeMyMoney size={70} className=" text-gray-400" />
               {props.credit_transaction ? (
-                <h3>Guthaben bearbeiten.</h3>
+                <h3>{t('studentEntries.editCredit')}</h3>
               ) : (
-                <h3>Guthaben aufladen.</h3>
+                <h3>{t('studentEntries.topUpCredit')}</h3>
               )}
               <p className="w-[100%] md:w-[90%]">
-                Füg Guthaben hinzu, um zukünftige Fahrstunden oder Prüfungen zu
-                bezahlen. Der Betrag wird das Konto von dem Kostenträger
-                gutgeschrieben und kann bei Buchungen verwendet werden.
+                {t('studentEntries.benefactorCreditDescription')}
               </p>
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
                 <InputFields
@@ -181,7 +179,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
               {t('cancel')}
             </Button>
             <Button
-              title={'Buchen'}
+              title={t('studentEntries.book')}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
               disabled={

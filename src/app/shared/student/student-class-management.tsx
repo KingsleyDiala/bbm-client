@@ -646,7 +646,7 @@ export default function StudentClassManagement({
       <SimpleBar className="max-h-[calc(100vh-200px)] flex-1 pt-5">
         <div className="space-y-6 pr-2">
           {/* Add Classes Section */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:bg-gray-30">
             <h3 className="mb-4 text-lg font-semibold text-gray-900 ">
               {t('forms.buttons.add')} {t('forms.labels.class')}
             </h3>
@@ -718,7 +718,7 @@ export default function StudentClassManagement({
           </div>
 
           {/* Assigned Classes List */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:bg-gray-30">
             <h3 className="mb-4 text-lg font-semibold text-gray-900">
               {t('forms.labels.class')} ({studentClassesArray.length})
             </h3>
@@ -813,7 +813,7 @@ export default function StudentClassManagement({
           </div>
 
           {/* Existing Licenses Section */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:bg-gray-30">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <PiIdentificationCard className="h-5 w-5 text-gray-500" />

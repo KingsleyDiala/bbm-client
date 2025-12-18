@@ -27,7 +27,6 @@ import AlertComponent from '@/components/alert';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { isPast } from 'date-fns';
 import StudentDetailsView from '../../details/student-details-view';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { TInstructor } from 'store/fs-manager/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
@@ -40,7 +39,6 @@ const DriveView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
   const params = useParams();
   const { openModal, closeModal } = useStackedModal();
-  const modal = useCustomModal();
   const studentStore = useStudentStore();
   const { t } = useCommonTranslation();
   const id = props.student?.id ?? params?.id?.[0];
@@ -129,17 +127,12 @@ const DriveView: React.FC<ViewProps> = (props) => {
         studentStore.updateStudent(students.data);
 
         // Push to details view
-        modal.openModal({
-          view: (
-            <StudentDetailsView
-              onClose={modal.closeModal}
-              student={students.data}
-            />
-          ),
-          size: '5xl',
-          className: 'max-w-[1900px] dark:bg-gray-30',
-          isDismissible: false,
-        });
+        openModal(
+          <StudentDetailsView onClose={closeModal} student={students.data} />,
+          {
+            className: 'max-w-[1900px]',
+          }
+        );
       } catch (fetchError) {
         // If student fetch fails, just close the modal
         if (props.closeModal) {
@@ -204,7 +197,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-50">
+        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-0">
           {/* Header */}
           <div className="flex w-full items-center justify-end p-6 pb-0">
             <Button

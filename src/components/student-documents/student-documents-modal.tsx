@@ -318,10 +318,6 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
             typeof errorMessage === 'string'
               ? errorMessage
               : JSON.stringify(errorMessage),
-          actionButton: {
-            label: tCommon('close'),
-            onClick: () => {},
-          },
         });
       } else {
         // Use toast for other status codes

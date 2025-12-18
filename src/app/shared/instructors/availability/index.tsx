@@ -2,9 +2,9 @@ import SelectLoader from '@/components/loader/select-loader';
 import DrawerComponent from '@/components/ui/drawer-component';
 import SwitchComponent from '@/components/ui/switch-component';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { generateTimes } from '@/utils/times';
-import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import React from 'react';
 import {
@@ -33,6 +33,7 @@ interface IUpdateAvailability {
   instructor: TInstructor;
 }
 const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
+  const { t } = useCommonTranslation();
   const defaultValues = React.useMemo(() => {
     return props.instructor.availability.reduce(
       (acc: Record<string, any>, availability) => {
@@ -44,8 +45,6 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
       {}
     );
   }, [props.instructor]);
-
-  const theme = useTheme();
 
   const methods = useForm({
     defaultValues: defaultValues,
@@ -90,10 +89,10 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
       });
 
       store.updateInstructor(response.data);
-      toast.success('Aktualisierung erfolgreich');
+      toast.success(t('table.columns.availabilityUpdateSuccess'));
       props.onClose();
     } catch (error) {
-      toast.error('Fehler beim Datenspeichern. Versuch es noch einmal.');
+      toast.error(t('table.columns.availabilityUpdateError'));
     }
   };
 
@@ -104,27 +103,27 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
         onOpenChange={props.onOpenChange}
         isOpen={props.isOpen}
         size="4xl"
-        backdrop={theme.resolvedTheme === 'dark' ? 'blur' : 'opaque'}
         hideCloseButton
         classNames={{
-          base: 'data-[placement=right]:sm:m-2 data-[placement=left]:sm:m-2 bg-gray-100 dark:bg-gray-50 rounded-medium',
+          base: 'data-[placement=right]:sm:m-2 data-[placement=left]:sm:m-2 bg-gray-100 dark:bg-gray-0 rounded-medium',
         }}
         header={
           <>
             <Header
               name={`${props.instructor.first_name} ${props.instructor.last_name}`}
+              t={t}
             />
           </>
         }
         bodyContent={<Body instructor={props.instructor} />}
         footerActionButtons={[
           {
-            text: 'Abbrechen',
+            text: t('cancel'),
             onClick: props.onClose,
             variant: 'flat',
           },
           {
-            text: 'Speichern',
+            text: t('save'),
             onClick: () => methods.handleSubmit(onSubmit)(),
             color: 'primary',
             type: 'submit',
@@ -139,17 +138,25 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
 
 export default UpdateAvailability;
 
-const Header = (props: { name: string }) => {
+const Header = (props: {
+  name: string;
+  t: ReturnType<typeof useCommonTranslation>['t'];
+}) => {
   return (
     <div>
-      <h2>Verfügbarkeit anpassen</h2>
-      <p className="text-[0.9rem] font-[400]">{`Anpassung der wöchentlichen Verfügbarkeit von ${props.name}`}</p>
+      <h2>{props.t('table.columns.adjustAvailability')}</h2>
+      <p className="text-[0.9rem] font-[400]">
+        {props.t('table.columns.weeklyAvailabilityDescription', {
+          name: props.name,
+        })}
+      </p>
     </div>
   );
 };
 
 const Body = (props: { instructor: TInstructor }) => {
   const { control, watch } = useFormContext();
+  const { t } = useCommonTranslation();
   const timeOptions = getSelectOptions(
     generateTimes(30, '00:00', '24:00'),
     'value',
@@ -191,7 +198,7 @@ const Body = (props: { instructor: TInstructor }) => {
                       <SelectDropdown
                         name={'from-time'}
                         onChange={onChange}
-                        placeholder="Von"
+                        placeholder={t('lessons.from')}
                         value={value}
                         isDisabled={!watch(`${availability.id}-available`)}
                         selectedKeys={value}
@@ -209,7 +216,7 @@ const Body = (props: { instructor: TInstructor }) => {
                     return (
                       <SelectDropdown
                         name="till-time"
-                        placeholder="Bis"
+                        placeholder={t('lessons.to')}
                         onChange={onChange}
                         value={value}
                         selectedKeys={value}

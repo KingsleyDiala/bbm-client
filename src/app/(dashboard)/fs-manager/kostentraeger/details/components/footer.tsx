@@ -9,11 +9,13 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import BenefactorContainerView from '../../[[...id]]/create-edit/components/container';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { BenefactorDetailsView } from '..';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 export default function Footer(props: {
   benefactor: TBenefactor;
   onClose?: VoidFunction;
 }) {
+  const { t } = useCommonTranslation();
   const param = useParams();
   const router = useRouter();
   const safeBack = useSafeBack();
@@ -32,9 +34,7 @@ export default function Footer(props: {
                   benefactor={benefactor}
                 />
               ),
-              size: '5xl',
-              className: 'max-w-[1900px] dark:bg-gray-30',
-              isDismissible: false,
+              className: 'max-w-[1900px]',
             });
           }}
         />
@@ -50,7 +50,7 @@ export default function Footer(props: {
           variant="outline"
           onClick={() => (props.onClose ? props.onClose() : safeBack())}
         >
-          Schließen
+          {t('close')}
         </Button>
 
         {props.benefactor && (
@@ -62,7 +62,7 @@ export default function Footer(props: {
                 : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
             }
           >
-            Bearbeiten
+            {t('edit')}
           </Button>
         )}
       </div>

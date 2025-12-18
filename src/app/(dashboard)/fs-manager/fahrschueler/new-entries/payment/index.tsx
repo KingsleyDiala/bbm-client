@@ -135,7 +135,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl dark:bg-gray-50">
+        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl">
           {/* Header */}
           <div className="flex w-full items-center justify-end pb-0">
             <Button
