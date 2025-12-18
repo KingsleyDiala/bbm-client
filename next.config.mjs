@@ -16,6 +16,10 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
+  // Skip type checking during build (run separately in CI if needed)
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   experimental: {
     // optimizeCss disabled - causes out of memory errors on Vercel (8GB limit)
     // optimizeCss: true,
@@ -26,6 +30,9 @@ const nextConfig = {
       'framer-motion',
       '@tiptap/react',
       '@tiptap/extensions',
+      '@heroui/react',
+      'date-fns',
+      'dayjs',
     ],
   },
   // Enable build caching

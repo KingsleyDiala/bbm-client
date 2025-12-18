@@ -2,7 +2,7 @@
   "buildCommand": "NODE_OPTIONS='--max-old-space-size=7168' pnpm build",
   "outputDirectory": ".next",
   "framework": "nextjs",
-  "installCommand": "pnpm install --frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile --prefer-offline",
   "functions": {
     "app/api/**/*.ts": {
       "maxDuration": 10
