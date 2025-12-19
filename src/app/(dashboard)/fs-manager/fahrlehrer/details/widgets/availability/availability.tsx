@@ -38,7 +38,7 @@ const Availability = (props: Props): JSX.Element => {
 
   return (
     <div
-      className={`${props.className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 dark:bg-gray-30  dark:text-gray-800 xl:w-full`}
+      className={`${props.className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 dark:bg-gray-50  dark:text-gray-800 xl:w-full`}
     >
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (

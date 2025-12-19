@@ -26,7 +26,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   };
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-30 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>

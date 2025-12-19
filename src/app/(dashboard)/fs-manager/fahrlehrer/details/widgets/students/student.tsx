@@ -26,7 +26,7 @@ const Students: React.FC<IStudents> = (props) => {
   const columns = React.useMemo(() => getColumns, []);
 
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-30 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>

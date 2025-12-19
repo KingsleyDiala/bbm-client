@@ -22,7 +22,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
     );
   };
   return (
-    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-30 dark:text-gray-800">
+    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       <HiBuildingOffice2 className="h-[130px] w-[130px]" />
       <div className="flex flex-col gap-2 text-center">
         <h3 className="text-2xl font-bold">{benefactor.name}</h3>

@@ -44,8 +44,7 @@ const CustomRadio = (props: CustomRadioProps) => {
         'group inline-flex w-full items-center justify-between hover:bg-content2',
         'cursor-pointer gap-4 rounded-md border-1 border-default bg-gray-100 px-4 py-2',
         'data-[selected=true]:border-primary data-[selected=true]:bg-primary',
-        isDisabled && 'cursor-not-allowed opacity-50',
-        showWarning && !isSelected && 'border-amber-300 bg-amber-50'
+        isDisabled && 'cursor-not-allowed opacity-50'
       )}
       data-disabled={isDisabled}
     >

@@ -129,7 +129,7 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
     verifyMutation.isLoading;
 
   return (
-    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-30 dark:text-gray-800">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>

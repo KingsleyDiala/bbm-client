@@ -30,7 +30,7 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   }, [openModal, closeModal, student]);
 
   return (
-    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-30 dark:text-gray-800">
+    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       {student?.image?.url ? (
         <Avatar
           src={student?.image?.url ?? ''}
