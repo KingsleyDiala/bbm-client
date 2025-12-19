@@ -35,6 +35,8 @@ export const QUERY_KEYS = {
   BENEFACTORS: 'benefactors',
   COURSES: 'courses',
   TEST_PLANS: 'test_plans',
+  STUDENT_EXAMS: 'student_exams',
+  STUDENT_EXAM_STATS: 'student_exam_stats',
   USERS: 'users',
   COUNTRIES: 'countries',
   ADDRESS_SEARCH: 'address_search',

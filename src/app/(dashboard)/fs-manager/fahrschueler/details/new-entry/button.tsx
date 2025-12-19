@@ -49,7 +49,6 @@ export default function NewRecord(props: RoleCardProps) {
   const openExam = () => {
     openModal(<ExamView student={props.student} closeModal={closeModal} />, {
       className: 'max-w-[900px]',
-      noPadding: true,
     });
   };
 

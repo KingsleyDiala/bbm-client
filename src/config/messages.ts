@@ -138,6 +138,7 @@ export const messages = {
   transmissionIsRequired: 'Getriebe ist erforderlich',
   // Driving instructor
   vehicleIsRequired: 'Fahrzeug ist erforderlich',
+  classIdIsRequired: 'Führerscheinklasse ist erforderlich',
   // Test planner
   dateIsRequired: 'Datum ist erforderlich',
   seatsAvailableIsRequired: 'Plätze ist erforderlich',

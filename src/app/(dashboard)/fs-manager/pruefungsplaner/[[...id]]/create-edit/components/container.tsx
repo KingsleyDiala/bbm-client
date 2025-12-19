@@ -11,8 +11,10 @@ import {
 import { SubmitHandler } from 'react-hook-form';
 import {
   DrivingTestPlanStatus,
+  DrivingTestPlanStatusLabels,
   TestPlanDefaultValues,
   TrainingTestType,
+  TrainingTestTypeLabels,
 } from '../../form-default-values';
 import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import { useRouter } from 'next/navigation';
@@ -27,7 +29,8 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import axios from 'axios';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import useClassStore from 'store/fs-manager/class-store';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
+import { Language } from '@/lib/i18n-constants';
 
 interface IContainer {
   testPlan?: Omit<TTestPlan, 'class'> & { class: string };
@@ -52,16 +55,25 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const tForm = useTranslations('forms');
+  const locale = useLocale() as Language;
+
+  // Helper to get localized type options
+  const getTypeOptions = () =>
+    Object.values(TrainingTestType).map((item) => ({
+      name: TrainingTestTypeLabels[locale]?.[item] || item,
+      value: item,
+    }));
+
+  // Helper to get localized status options
+  const getStatusOptions = () =>
+    Object.values(DrivingTestPlanStatus).map((item) => ({
+      name: DrivingTestPlanStatusLabels[locale]?.[item] || item,
+      value: item,
+    }));
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
-    typeOptions: Object.values(TrainingTestType).map((item) => ({
-      name: item,
-      value: item,
-    })),
-    statusOptions: Object.values(DrivingTestPlanStatus).map((item) => ({
-      name: item,
-      value: item,
-    })),
+    typeOptions: getTypeOptions(),
+    statusOptions: getStatusOptions(),
     tuvOptions: [],
     classOptions: [],
   });
@@ -141,14 +153,8 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
 
       // Convert response to option structure
       setFormUtils({
-        statusOptions: Object.values(DrivingTestPlanStatus).map((item) => ({
-          name: item,
-          value: item,
-        })),
-        typeOptions: Object.values(TrainingTestType).map((item) => ({
-          name: item,
-          value: item,
-        })),
+        statusOptions: getStatusOptions(),
+        typeOptions: getTypeOptions(),
         tuvOptions: getSelectOptions(tuvResponse.data, 'name', 'id'),
         classOptions: getSelectOptions(
           classResponse.data.filter((x) => x.is_active),
@@ -175,15 +181,9 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
       fetchFormData();
     } else {
       setFormUtils({
-        typeOptions: Object.values(TrainingTestType).map((item) => ({
-          name: item,
-          value: item,
-        })),
+        typeOptions: getTypeOptions(),
         tuvOptions: getSelectOptions(tuvStore.tuvs, 'name', 'id'),
-        statusOptions: Object.values(DrivingTestPlanStatus).map((item) => ({
-          name: item,
-          value: item,
-        })),
+        statusOptions: getStatusOptions(),
         classOptions: getSelectOptions(
           classStore.classes,
           'name',

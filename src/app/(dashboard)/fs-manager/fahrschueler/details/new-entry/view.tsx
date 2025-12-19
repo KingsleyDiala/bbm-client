@@ -57,7 +57,6 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const openExam = useCallback(() => {
     openModal(<ExamView student={props.student} closeModal={closeModal} />, {
       className: 'max-w-[900px]',
-      noPadding: true,
     });
   }, [closeModal, openModal, props.student]);
 

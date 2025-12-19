@@ -40,7 +40,6 @@ const StudentEntries: React.FC<StudentEntriesProps> = ({ children }) => {
       case 'newTestEntry':
         openModal(<ExamView closeModal={closeModal} />, {
           size: '5xl',
-          noPadding: true,
         });
       case 'newDriveEntry':
         openModal(<DriveView closeModal={closeModal} />, {

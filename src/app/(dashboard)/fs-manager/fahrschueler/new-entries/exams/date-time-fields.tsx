@@ -18,6 +18,7 @@ import {
   useCommonTranslation,
   useFormsTranslation,
 } from '@/hooks/use-translation';
+import { TClassEligibility } from '@/types/student-exam';
 
 interface DateTimeFieldsProps {
   selectedDate: Date | null;
@@ -25,6 +26,8 @@ interface DateTimeFieldsProps {
   setSelectedTime: (value: Date | null) => void;
   selectedTime: Date | null;
   student?: TStudent;
+  selectedClassId?: string;
+  onEligibilityChange?: (eligibility: TClassEligibility | undefined) => void;
 }
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   const { t } = useCommonTranslation();
@@ -39,14 +42,17 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
     watch,
   } = useFormContext();
 
+  const selectedClassId = props.selectedClassId || watch('class_id');
+
   async function fetchAvailableTests() {
     return await testsPlanApi.getAvailablePlans({
       student_id: studentId,
+      include_eligibility: true,
     });
   }
 
   const queryExams = useQuery(
-    [QUERY_KEYS.AVAILABLE_EXAMS, studentId],
+    [QUERY_KEYS.AVAILABLE_EXAMS, studentId, 'with-eligibility'],
     fetchAvailableTests,
     {
       enabled: !!studentId,
@@ -79,7 +85,29 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
     }
   );
 
-  // Available dates for booking
+  // Get eligibility for selected time slot
+  const getSelectedTimeEligibility = React.useCallback(():
+    | TClassEligibility
+    | undefined => {
+    if (!props.selectedTime || !selectedClassId) return undefined;
+
+    const selectedPlan = testPlans.find(
+      (test) => new Date(test.date).getTime() === props.selectedTime?.getTime()
+    );
+
+    if (!selectedPlan?.eligibility) return undefined;
+
+    return selectedPlan.eligibility[selectedClassId];
+  }, [props.selectedTime, selectedClassId, testPlans]);
+
+  // Notify parent of eligibility changes
+  React.useEffect(() => {
+    if (props.onEligibilityChange) {
+      props.onEligibilityChange(getSelectedTimeEligibility());
+    }
+  }, [props.selectedTime, selectedClassId, testPlans]);
+
+  // Available dates for booking (show all with seats, eligibility shown in time selector)
   const availableDates: Date[] = React.useMemo(() => {
     // Filter tests that still have open seats available
     const filterAvailableSeats = testPlans?.filter(
@@ -110,7 +138,7 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
           {queryExams.isLoading ? (
             <div
               className={cn(
-                'm-0 flex min-h-[240px] w-full items-center justify-center bg-transparent shadow-none dark:bg-gray-100'
+                'm-0 flex min-h-[240px] w-full items-center justify-center bg-transparent shadow-none'
               )}
             >
               <LoadingSpinner />
@@ -121,6 +149,8 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
               selectedTime={props.selectedTime}
               onSelect={props.setSelectedTime}
               selectedDate={props.selectedDate}
+              testPlans={testPlans}
+              selectedClassId={selectedClassId}
             />
           )}
         </SimpleBar>

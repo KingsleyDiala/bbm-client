@@ -1,6 +1,7 @@
 import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import { TTestPlan as TestPlan } from 'store/fs-manager/test-store';
+import { GetAvailablePlansParams } from '@/types/student-exam';
 
 // API response wrapper type
 type ApiResponse<T> = {
@@ -34,10 +35,10 @@ export const testsPlanApiHelper = {
     return { ...response, data: testPlans } as AxiosResponse<TestPlan[]>;
   },
   getAvailablePlans: async (
-    params?: any
+    params?: GetAvailablePlansParams
   ): Promise<AxiosResponse<TestPlan[]>> => {
     const response = await accountApi.get(
-      `/fahrschule/test-plans/available`,
+      `/fahrschule/available-test-plans`,
       params
     );
     const apiResponse = response.data as ApiResponse<TestPlan[]>;

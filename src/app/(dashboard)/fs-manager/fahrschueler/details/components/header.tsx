@@ -180,7 +180,6 @@ const StudentDetailHeader = (props: {
         const ExamView = module.default;
         openModal(<ExamView student={student} closeModal={closeModal} />, {
           className: 'max-w-[900px]',
-          noPadding: true,
         });
 
         // Reset the flag after a short delay

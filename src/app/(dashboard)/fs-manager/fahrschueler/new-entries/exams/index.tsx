@@ -11,19 +11,12 @@ import { BsCalendar2Date } from 'react-icons/bs';
 import { AnimatePresence, motion } from 'framer-motion';
 import SelectFields from './select-fields';
 import SelectFieldsSchema, { addTestInput } from './validatorSchema';
-import { TrainingTestType } from '../../../pruefungsplaner/[[...id]]/form-default-values';
 import DateTimeFields from './date-time-fields';
-import {
-  TrainingAppointmentApiBody,
-  trainingAppointmentsApi,
-} from '@/data/api/fs-manager/training-appointments';
 import { useParams, useRouter } from 'next/navigation';
 import useTestPlanStore, { ExamStatus } from 'store/fs-manager/test-store';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
-import useInvalidateQuery from '@/hooks/use-invalidate-query';
 import { routes } from '@/config/routes';
-import { cleanObject } from '@/utils/clean-object';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { toast as sonner } from 'sonner';
@@ -31,7 +24,9 @@ import { TStudent } from 'store/fs-manager/types';
 import useStudentStore from 'store/fs-manager/students';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { QUERY_KEYS } from '@/config/query-config';
+import { useCreateStudentExam } from '@/hooks/api/use-student-exams';
+import { ExamType, CreateStudentExamBody, TClassEligibility } from '@/types/student-exam';
+import { EligibilityMessage } from './eligibility-indicator';
 
 // Form schema (assumed from validatorSchema.ts)
 export const appointmentDataSchema = SelectFieldsSchema;
@@ -64,7 +59,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const testPlanStore = useTestPlanStore();
   const studentStore = useStudentStore();
   const { openModal, closeModal } = useStackedModal();
-  const refetchAppointments = useInvalidateQuery([QUERY_KEYS.STUDENTS]);
+  const createExamMutation = useCreateStudentExam();
   const { t } = useCommonTranslation();
   const studentId = props.student ? props.student.id : params.id?.[0];
 
@@ -72,6 +67,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
   const [selectedDate, setSelectedDate] = React.useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = React.useState<Date | null>(null);
+  const [selectedEligibility, setSelectedEligibility] = React.useState<TClassEligibility | undefined>(undefined);
 
   const student = studentStore.getStudent(studentId as string);
 
@@ -82,8 +78,11 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
       start_date: undefined,
       time: undefined,
       type: undefined,
+      class_id: '',
       instructor: '',
       vehicle: '',
+      examiner_name: '',
+      notes: '',
     },
   });
 
@@ -96,17 +95,24 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const type = watch('type');
   const vehicle = watch('vehicle');
   const instructor = watch('instructor');
+  const classId = watch('class_id');
 
   // Memoized disable state for next/submit button
   const isNextDisabled = React.useMemo(() => {
-    if (type === TrainingTestType.Theory) return false;
-    if (type === TrainingTestType.Practical) return !(instructor && vehicle);
+    if (!classId) return true;
+    if (type === ExamType.THEORY) return false;
+    if (type === ExamType.PRACTICAL) return !(instructor && vehicle);
     return true;
-  }, [type, instructor, vehicle]);
+  }, [type, instructor, vehicle, classId]);
+
+  // Check if selected time slot is eligible for booking
+  const isEligible = React.useMemo(() => {
+    return selectedEligibility?.canBook !== false;
+  }, [selectedEligibility]);
 
   const isSubmitDisabled = React.useMemo(
-    () => !selectedDate || !selectedTime,
-    [selectedDate, selectedTime]
+    () => !selectedDate || !selectedTime || !isEligible,
+    [selectedDate, selectedTime, isEligible]
   );
 
   // Update form values on date/time change
@@ -114,6 +120,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
     if (selectedDate) {
       setValue('start_date', selectedDate, { shouldValidate: true });
       setSelectedTime(null);
+      setSelectedEligibility(undefined);
       // @ts-ignore
       setValue('time', undefined, { shouldValidate: true });
     }
@@ -121,7 +128,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Reset vehicle/instructor for Theory type
   React.useEffect(() => {
-    if (type === TrainingTestType.Theory) {
+    if (type === ExamType.THEORY) {
       setValue('vehicle', undefined, { shouldValidate: true });
       setValue('instructor', undefined, { shouldValidate: true });
     }
@@ -155,20 +162,20 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         throw new Error('No matching test plan found');
       }
 
-      const payload: TrainingAppointmentApiBody = {
-        start: dateTime.toISOString(),
-        type: data.type,
-        vehicle: data.vehicle,
-        instructor: data.instructor,
-        student: studentId,
-        test_info: selectedPlan.id,
-        email_invoice: true, // TODO: Add checkbox for user control
-        units: 1,
+      // data.type is already ExamType enum value (THEORY or PRACTICAL)
+      const payload: CreateStudentExamBody = {
+        class_id: data.class_id,
+        exam_type: data.type as ExamType,
+        scheduled_date: dateTime.toISOString(),
+        test_planner_id: selectedPlan.id,
+        examiner_name: data.examiner_name || undefined,
+        notes: data.notes || undefined,
       };
 
-      await trainingAppointmentsApi.create(cleanObject(payload));
-      await refetchAppointments();
-      toast.success(t('studentEntries.successfullyBooked'));
+      await createExamMutation.mutateAsync({
+        studentId: studentId as string,
+        data: payload,
+      });
 
       if (props.closeModal) {
         props.closeModal();
@@ -230,7 +237,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Render header
   const renderHeader = () => (
-    <div className="flex w-full items-center justify-end p-6 pb-0">
+    <div className="flex w-full items-center justify-end pb-6">
       <Button
         className="text-gray-900"
         title={t('cancel')}
@@ -245,7 +252,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Render body
   const renderBody = () => (
-    <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
+    <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 pb-6 text-center">
       <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
       <h3 className="text-lg font-semibold">{t('studentEntries.bookExam')}</h3>
       <p className="text-sm text-gray-600">
@@ -267,14 +274,22 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
               <SelectFields student={props.student} />
             </div>
           ) : (
-            <div className="mt-6 flex h-[350px] w-full flex-col overflow-hidden rounded-lg border border-gray-300 md:flex-row">
-              <DateTimeFields
-                student={props.student}
-                selectedDate={selectedDate}
-                setSelectedDate={setSelectedDate}
-                selectedTime={selectedTime}
-                setSelectedTime={setSelectedTime}
-              />
+            <div className="mt-6 flex flex-col gap-4">
+              <div className="flex h-[350px] w-full flex-col overflow-hidden rounded-lg border border-gray-300 md:flex-row">
+                <DateTimeFields
+                  student={props.student}
+                  selectedDate={selectedDate}
+                  setSelectedDate={setSelectedDate}
+                  selectedTime={selectedTime}
+                  setSelectedTime={setSelectedTime}
+                  selectedClassId={classId}
+                  onEligibilityChange={setSelectedEligibility}
+                />
+              </div>
+              {/* Eligibility warning message */}
+              {selectedTime && selectedEligibility && !selectedEligibility.canBook && (
+                <EligibilityMessage eligibility={selectedEligibility} />
+              )}
             </div>
           )}
         </motion.div>
@@ -284,7 +299,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Render footer
   const renderFooter = () => (
-    <div className="flex w-full items-center justify-end gap-4 border-t border-gray-300 p-6">
+    <div className="flex w-full items-center justify-end gap-4 border-t border-gray-300 pt-6">
       <Button
         title={
           stepIndex === 0

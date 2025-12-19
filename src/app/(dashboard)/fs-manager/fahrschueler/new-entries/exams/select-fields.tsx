@@ -3,7 +3,7 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
-import { TrainingTestType } from '../../../pruefungsplaner/[[...id]]/form-default-values';
+import { ExamType } from '@/types/student-exam';
 import React from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
@@ -14,6 +14,8 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useLocale } from 'next-intl';
+import { Language } from '@/lib/i18n-constants';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -25,6 +27,7 @@ const SelectDropdown = dynamic(
 
 export default function SelectFields(props: { student?: TStudent }) {
   const { t } = useCommonTranslation();
+  const locale = useLocale() as Language;
   const {
     control,
     watch,
@@ -70,14 +73,37 @@ export default function SelectFields(props: { student?: TStudent }) {
       label: `${instructor.first_name} ${instructor.last_name}`,
       value: instructor.id,
     }));
-  }, [studentId, watch('type') === TrainingTestType.Practical, props.student]);
+  }, [studentId, watch('type') === ExamType.PRACTICAL, props.student]);
 
-  const trainingTypeOptions = React.useMemo(() => {
-    return Object.values(TrainingTestType).map((type) => ({
-      name: type,
-      value: type,
-    }));
-  }, []);
+  // Exam type options with API values and localized display names
+  const examTypeOptions = React.useMemo(() => {
+    return [
+      {
+        name: locale === 'de' ? 'Theorie' : 'Theory',
+        label: locale === 'de' ? 'Theorie' : 'Theory',
+        value: ExamType.THEORY,
+      },
+      {
+        name: locale === 'de' ? 'Praxis' : 'Practical',
+        label: locale === 'de' ? 'Praxis' : 'Practical',
+        value: ExamType.PRACTICAL,
+      },
+    ];
+  }, [locale]);
+
+  // Get student's enrolled classes for the dropdown
+  const classOptions = React.useMemo(() => {
+    const currentStudent = props.student
+      ? props.student
+      : (store.getStudent(studentId) as TStudent);
+    return (
+      currentStudent?.classes?.map((cls) => ({
+        name: cls.name,
+        label: cls.name,
+        value: cls.id,
+      })) ?? []
+    );
+  }, [studentId, props.student, store]);
 
   return (
     <div className="flex !w-full flex-col items-start justify-center gap-5">
@@ -89,7 +115,7 @@ export default function SelectFields(props: { student?: TStudent }) {
             <SelectDropdown
               returnType="string"
               name="type"
-              options={trainingTypeOptions}
+              options={examTypeOptions}
               value={value}
               onChange={onChange}
               label={`${t('forms.labels.examType')} *`}
@@ -101,7 +127,28 @@ export default function SelectFields(props: { student?: TStudent }) {
         }}
       />
 
-      {watch('type') === TrainingTestType.Practical && instructorOptions && (
+      {/* License Class */}
+      <Controller
+        name="class_id"
+        control={control}
+        render={({ field: { onChange, value } }) => {
+          return (
+            <SelectDropdown
+              returnType="string"
+              name="class_id"
+              options={classOptions}
+              value={value}
+              onChange={onChange}
+              label={`${t('forms.labels.class')} *`}
+              selectedKeys={value}
+              errorMessage={errors?.class_id?.message as string}
+              className="w-full"
+            />
+          );
+        }}
+      />
+
+      {watch('type') === ExamType.PRACTICAL && instructorOptions && (
         <>
           {/* Instructor */}
           <Controller
@@ -127,7 +174,7 @@ export default function SelectFields(props: { student?: TStudent }) {
         </>
       )}
 
-      {watch('instructor') && watch('type') === TrainingTestType.Practical && (
+      {watch('instructor') && watch('type') === ExamType.PRACTICAL && (
         <>
           {/* Vehicle */}
           <Controller
