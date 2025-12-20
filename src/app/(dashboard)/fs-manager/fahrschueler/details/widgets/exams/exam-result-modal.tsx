@@ -146,9 +146,9 @@ export default function ExamResultModal({
   const dateLocale = locale === 'de' ? de : undefined;
 
   return (
-    <div className="flex h-fit w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50">
+    <div className="flex h-fit w-full flex-col items-center justify-start gap-2 rounded-2xl">
       {/* Header */}
-      <div className="flex w-full items-center justify-between border-b border-gray-200 p-6">
+      <div className="flex w-full items-center justify-between border-b border-gray-200 pb-6">
         <div>
           <h3 className="text-lg font-semibold">{labels.recordResult}</h3>
           <p className="text-sm text-gray-500">
@@ -166,7 +166,7 @@ export default function ExamResultModal({
       </div>
 
       {/* Exam Info Summary */}
-      <div className="w-full border-b border-gray-200 bg-gray-100 px-6 py-4">
+      <div className="w-full rounded-lg border-b border-gray-200 bg-gray-100 px-5 py-4 dark:bg-gray-50">
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <span className="text-gray-500">{labels.exam}:</span>
@@ -211,7 +211,7 @@ export default function ExamResultModal({
       {/* Form */}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex w-full flex-col gap-4 p-6"
+        className="flex w-full flex-col gap-4 pt-6"
       >
         {/* Result */}
         <Controller

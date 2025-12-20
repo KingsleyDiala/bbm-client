@@ -134,7 +134,11 @@ export const useCreateStudentExam = () => {
     },
     {
       onSuccess: (_, { studentId }) => {
-        toast.success(t('toast.success.createdSuccessfully'));
+        toast.success(
+          t('toast.success.createdSuccessfully', {
+            item: t('studentEntries.exam'),
+          })
+        );
         // Invalidate related queries
         queryClient.invalidateQueries([QUERY_KEYS.STUDENT_EXAMS, studentId]);
         queryClient.invalidateQueries([
@@ -169,7 +173,7 @@ export const useUpdateStudentExam = () => {
     },
     {
       onSuccess: (_, { studentId, examId }) => {
-        toast.success(t('toast.success.updatedSuccessfully'));
+        toast.success(t('toast.success.updatedSuccessfully', { item: t('studentEntries.exam') }));
         // Invalidate related queries
         queryClient.invalidateQueries([QUERY_KEYS.STUDENT_EXAMS, studentId]);
         queryClient.invalidateQueries([

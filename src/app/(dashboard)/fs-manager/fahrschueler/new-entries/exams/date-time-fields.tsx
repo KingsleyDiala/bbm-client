@@ -28,6 +28,8 @@ interface DateTimeFieldsProps {
   student?: TStudent;
   selectedClassId?: string;
   onEligibilityChange?: (eligibility: TClassEligibility | undefined) => void;
+  onLoadingChange?: (isLoading: boolean) => void; // Notify parent of API loading state
+  refetchTrigger?: number; // Incremented to trigger refetch when navigating back to this step
 }
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   const { t } = useCommonTranslation();
@@ -52,7 +54,12 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   }
 
   const queryExams = useQuery(
-    [QUERY_KEYS.AVAILABLE_EXAMS, studentId, 'with-eligibility'],
+    [
+      QUERY_KEYS.AVAILABLE_EXAMS,
+      studentId,
+      'with-eligibility',
+      props.refetchTrigger,
+    ],
     fetchAvailableTests,
     {
       enabled: !!studentId,
@@ -106,6 +113,13 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
       props.onEligibilityChange(getSelectedTimeEligibility());
     }
   }, [props.selectedTime, selectedClassId, testPlans]);
+
+  // Notify parent of loading state changes
+  React.useEffect(() => {
+    if (props.onLoadingChange) {
+      props.onLoadingChange(queryExams.isLoading || queryExams.isFetching);
+    }
+  }, [queryExams.isLoading, queryExams.isFetching, props.onLoadingChange]);
 
   // Available dates for booking (show all with seats, eligibility shown in time selector)
   const availableDates: Date[] = React.useMemo(() => {

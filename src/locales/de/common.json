@@ -83,6 +83,7 @@
     "bookExam": "Prüfungstermin buchen",
     "examBookingDescription": "Nur verfügbare Prüfungstermine können gebucht werden. Nicht verfügbare Tage werden durchgestrichen.",
     "bookingError": "Fehler bei der Terminbuchung. Bitte erneut versuchen.",
+    "bookingErrorDescription": "Bei der Bearbeitung Ihrer Buchung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht.",
     "pendingExamTitle": "Ungelöste Prüfung",
     "pendingExamDescription": "Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.",
     "creditProcessedSuccessfully": "Gutschrift wurde erfolgreich bearbeitet",
@@ -110,7 +111,11 @@
     "editCredit": "Guthaben bearbeiten",
     "studentLoadError": "Fehler beim Laden der Schülerdaten",
     "studentLoadFailure": "Fehler beim Laden des Schülers",
-    "studentFetchError": "Fehler beim Abrufen der Schülerinformationen"
+    "studentFetchError": "Fehler beim Abrufen der Schülerinformationen",
+    "bookingNotPossible": "Buchung nicht möglich",
+    "canBook": "Buchbar",
+    "cannotBook": "Nicht buchbar",
+    "bookingRestricted": "Buchung eingeschränkt"
   },
   "studentDocuments": {
     "title": "Schülerdokumente",

@@ -19,13 +19,16 @@ import { isAxiosError } from 'axios';
 import { routes } from '@/config/routes';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { toast as sonner } from 'sonner';
 import { TStudent } from 'store/fs-manager/types';
 import useStudentStore from 'store/fs-manager/students';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useCreateStudentExam } from '@/hooks/api/use-student-exams';
-import { ExamType, CreateStudentExamBody, TClassEligibility } from '@/types/student-exam';
+import {
+  ExamType,
+  CreateStudentExamBody,
+  TClassEligibility,
+} from '@/types/student-exam';
 import { EligibilityMessage } from './eligibility-indicator';
 
 // Form schema (assumed from validatorSchema.ts)
@@ -67,7 +70,11 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
   const [selectedDate, setSelectedDate] = React.useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = React.useState<Date | null>(null);
-  const [selectedEligibility, setSelectedEligibility] = React.useState<TClassEligibility | undefined>(undefined);
+  const [selectedEligibility, setSelectedEligibility] = React.useState<
+    TClassEligibility | undefined
+  >(undefined);
+  const [refetchTrigger, setRefetchTrigger] = React.useState(0); // Triggers API refetch when incremented
+  const [isApiLoading, setIsApiLoading] = React.useState(true); // Track API loading state for step 2
 
   const student = studentStore.getStudent(studentId as string);
 
@@ -111,8 +118,8 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   }, [selectedEligibility]);
 
   const isSubmitDisabled = React.useMemo(
-    () => !selectedDate || !selectedTime || !isEligible,
-    [selectedDate, selectedTime, isEligible]
+    () => isApiLoading || !selectedDate || !selectedTime || !isEligible,
+    [isApiLoading, selectedDate, selectedTime, isEligible]
   );
 
   // Update form values on date/time change
@@ -143,6 +150,19 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Form submission
   const onSubmit: SubmitHandler<addTestInput> = async (data) => {
+    // CRITICAL: Only allow submission from step 1 (date/time selection)
+    // This prevents accidental form submissions during navigation
+    if (stepIndex !== 1) {
+      console.warn('Form submission blocked: not on step 1');
+      return;
+    }
+
+    // Double-check required fields before submission
+    if (!selectedDate || !selectedTime) {
+      toast.error(t('forms.validation.required'));
+      return;
+    }
+
     try {
       // Validate that studentId exists
       if (!studentId) {
@@ -183,17 +203,46 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         router.push(routes.fsManager.fahrschueler.details(studentId));
       }
     } catch (error) {
-      if (isAxiosError(error) && error.response?.status === 409) {
-        sonner.warning(t('studentEntries.appointmentConflictTitle'), {
-          description:
-            error.response?.data.message ??
-            t('studentEntries.appointmentConflictMessage'),
-          closeButton: true,
-        });
-      } else {
-        toast.error(t('studentEntries.bookingError'));
-        console.error('Booking error:', error);
+      // Extract error message from API response, prioritizing API message
+      let errorTitle = t('studentEntries.bookingError');
+      let errorDescription = t('studentEntries.bookingErrorDescription');
+
+      if (isAxiosError(error)) {
+        const apiMessage =
+          error.response?.data?.message ||
+          error.response?.data?.msg ||
+          error.response?.data?.error;
+
+        if (error.response?.status === 409) {
+          errorTitle = t('studentEntries.appointmentConflictTitle');
+          errorDescription =
+            apiMessage || t('studentEntries.appointmentConflictMessage');
+        } else if (apiMessage) {
+          // Use API message if available
+          errorDescription = apiMessage;
+        }
+      } else if (error instanceof Error && error.message) {
+        errorDescription = error.message;
       }
+
+      // Display error in alert modal
+      openModal(
+        <AlertComponent
+          cancelButton={{
+            onClick: closeModal,
+            label: t('dialogs.buttons.close'),
+            variant: 'solid',
+          }}
+          description={errorDescription}
+          title={errorTitle}
+          className="dark:bg-30 p-0"
+        />,
+        {
+          className: 'dark:bg-gray-30',
+        }
+      );
+
+      console.error('Booking error:', error);
     }
   };
 
@@ -233,12 +282,15 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const handleNext = () => {
     setStepIndex(1);
     setDirection(1);
+    // Trigger a fresh API fetch for available dates when entering step 2
+    setRefetchTrigger((prev) => prev + 1);
   };
 
   // Render header
   const renderHeader = () => (
     <div className="flex w-full items-center justify-end pb-6">
       <Button
+        type="button"
         className="text-gray-900"
         title={t('cancel')}
         variant="text"
@@ -284,12 +336,16 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
                   setSelectedTime={setSelectedTime}
                   selectedClassId={classId}
                   onEligibilityChange={setSelectedEligibility}
+                  onLoadingChange={setIsApiLoading}
+                  refetchTrigger={refetchTrigger}
                 />
               </div>
               {/* Eligibility warning message */}
-              {selectedTime && selectedEligibility && !selectedEligibility.canBook && (
-                <EligibilityMessage eligibility={selectedEligibility} />
-              )}
+              {selectedTime &&
+                selectedEligibility &&
+                !selectedEligibility.canBook && (
+                  <EligibilityMessage eligibility={selectedEligibility} />
+                )}
             </div>
           )}
         </motion.div>
@@ -301,6 +357,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const renderFooter = () => (
     <div className="flex w-full items-center justify-end gap-4 border-t border-gray-300 pt-6">
       <Button
+        type="button"
         title={
           stepIndex === 0
             ? t('dialogs.buttons.cancel')
@@ -336,10 +393,25 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
     </div>
   );
 
+  // Safe form submission handler that prevents accidental submissions
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    // Prevent default form submission behavior first
+    e.preventDefault();
+
+    // Only allow submission on step 1 (date/time selection step)
+    if (stepIndex !== 1) {
+      console.warn('Form submission blocked at form level: not on step 1');
+      return;
+    }
+
+    // Proceed with React Hook Form's handleSubmit
+    handleSubmit(onSubmit)(e);
+  };
+
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleFormSubmit}
         autoComplete="off"
         autoSave="off"
         className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-0"

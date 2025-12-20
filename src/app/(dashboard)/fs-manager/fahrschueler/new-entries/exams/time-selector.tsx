@@ -13,7 +13,7 @@ import { Empty, Tooltip } from 'rizzui';
 import { TTestPlan } from 'store/fs-manager/test-store';
 import { TClassEligibility } from '@/types/student-exam';
 import { PiCheckCircleFill, PiWarningCircleFill } from 'react-icons/pi';
-import { useLocale } from 'next-intl';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface CustomRadioProps extends RadioProps {
   eligibility?: TClassEligibility;
@@ -22,7 +22,7 @@ interface CustomRadioProps extends RadioProps {
 
 const CustomRadio = (props: CustomRadioProps) => {
   const { eligibility, isDisabled, ...radioProps } = props;
-  const locale = useLocale() as 'de' | 'en';
+  const { t } = useCommonTranslation();
   const {
     Component,
     children,
@@ -101,9 +101,7 @@ const CustomRadio = (props: CustomRadioProps) => {
         content={() => (
           <div className="max-w-xs p-2">
             <p className="mb-1 font-medium text-amber-600">
-              {locale === 'de'
-                ? 'Buchung eingeschränkt:'
-                : 'Booking restricted:'}
+              {t('studentEntries.bookingRestricted')}:
             </p>
             <ul className="list-inside list-disc space-y-1 text-sm text-gray-700">
               {eligibility.reasons.map((reason, index) => (

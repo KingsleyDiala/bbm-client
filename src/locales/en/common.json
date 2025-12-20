@@ -83,6 +83,7 @@
     "bookExam": "Book Exam Appointment",
     "examBookingDescription": "Only available exam appointments can be booked. Unavailable days are crossed out.",
     "bookingError": "Error booking appointment. Please try again.",
+    "bookingErrorDescription": "An error occurred while processing your booking. Please try again or contact support if the problem persists.",
     "pendingExamTitle": "Pending Exam",
     "pendingExamDescription": "This student has one or more exams to complete. Please note that the exams must be completed before proceeding.",
     "creditProcessedSuccessfully": "Credit was processed successfully",
@@ -110,7 +111,11 @@
     "editCredit": "Edit Credit",
     "studentLoadError": "Error loading student data",
     "studentLoadFailure": "Failed to load student",
-    "studentFetchError": "Error fetching student information"
+    "studentFetchError": "Error fetching student information",
+    "bookingNotPossible": "Booking not possible",
+    "canBook": "Can book",
+    "cannotBook": "Cannot book",
+    "bookingRestricted": "Booking restricted"
   },
   "studentDocuments": {
     "title": "Student Documents",

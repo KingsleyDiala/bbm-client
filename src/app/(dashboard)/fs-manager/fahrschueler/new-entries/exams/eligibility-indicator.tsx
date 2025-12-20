@@ -6,6 +6,7 @@ import { Tooltip } from 'rizzui';
 import cn from '@/utils/class-names';
 import { PiCheckCircleFill, PiWarningCircleFill } from 'react-icons/pi';
 import { useLocale } from 'next-intl';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface EligibilityIndicatorProps {
   eligibility: TClassEligibility | undefined;
@@ -21,7 +22,10 @@ const checkNameLabels: Record<string, { de: string; en: string }> = {
   prerequisiteCheck: { de: 'Voraussetzungen', en: 'Prerequisites' },
   duplicateCheck: { de: 'Doppelbuchung', en: 'Duplicate Booking' },
   applicationCheck: { de: 'Antrag', en: 'Application' },
-  trainingProgressCheck: { de: 'Ausbildungsfortschritt', en: 'Training Progress' },
+  trainingProgressCheck: {
+    de: 'Ausbildungsfortschritt',
+    en: 'Training Progress',
+  },
   documentSignatureCheck: { de: 'Unterschriften', en: 'Signatures' },
 };
 
@@ -32,6 +36,7 @@ const EligibilityIndicator: React.FC<EligibilityIndicatorProps> = ({
   size = 'md',
 }) => {
   const locale = useLocale() as 'de' | 'en';
+  const { t } = useCommonTranslation();
 
   if (!eligibility) {
     return null;
@@ -70,12 +75,12 @@ const EligibilityIndicator: React.FC<EligibilityIndicatorProps> = ({
     <div className="max-w-xs space-y-2 p-2">
       {eligibility.canBook ? (
         <p className="font-medium text-green-600">
-          {locale === 'de' ? 'Buchbar' : 'Can book'}
+          {t('studentEntries.canBook')}
         </p>
       ) : (
         <>
           <p className="font-medium text-red-600">
-            {locale === 'de' ? 'Nicht buchbar' : 'Cannot book'}
+            {t('studentEntries.cannotBook')}
           </p>
           {eligibility.reasons.length > 0 && (
             <ul className="list-inside list-disc space-y-1 text-sm text-gray-700">
@@ -133,6 +138,7 @@ export const EligibilityBadge: React.FC<EligibilityBadgeProps> = ({
   className,
 }) => {
   const locale = useLocale() as 'de' | 'en';
+  const { t } = useCommonTranslation();
 
   if (!eligibility) {
     return null;
@@ -147,7 +153,7 @@ export const EligibilityBadge: React.FC<EligibilityBadgeProps> = ({
         )}
       >
         <PiCheckCircleFill className="h-3 w-3" />
-        {locale === 'de' ? 'Buchbar' : 'Eligible'}
+        {t('studentEntries.canBook')}
       </span>
     );
   }
@@ -191,7 +197,7 @@ export const EligibilityMessage: React.FC<EligibilityMessageProps> = ({
   eligibility,
   className,
 }) => {
-  const locale = useLocale() as 'de' | 'en';
+  const { t } = useCommonTranslation();
 
   if (!eligibility || eligibility.canBook) {
     return null;
@@ -207,12 +213,10 @@ export const EligibilityMessage: React.FC<EligibilityMessageProps> = ({
       <div className="flex items-start gap-2">
         <PiWarningCircleFill className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
         <div className="flex-1">
-          <p className="font-medium text-amber-800">
-            {locale === 'de'
-              ? 'Buchung nicht möglich'
-              : 'Booking not possible'}
+          <p className="mb-2 text-left font-medium text-amber-800">
+            {t('studentEntries.bookingNotPossible')}
           </p>
-          <ul className="mt-1 list-inside list-disc space-y-0.5 text-sm text-amber-700">
+          <ul className="mt-1 list-inside list-disc space-y-0.5 text-left text-sm text-amber-700">
             {eligibility.reasons.map((reason, index) => (
               <li key={index}>{reason}</li>
             ))}

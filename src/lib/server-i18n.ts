@@ -25,34 +25,44 @@ export function getServerSideLocale(): Language {
  */
 export async function getServerSideMessages(locale: Language) {
   try {
-    const [auth, common, dashboard, errors, forms, navigation, pages] =
-      await Promise.all([
-        import(`../locales/${locale}/auth.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/common.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/dashboard.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/errors.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/forms.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/navigation.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/pages.json`).then(
-          (module) => module.default
-        ),
-      ]);
+    const [
+      auth,
+      common,
+      compliance,
+      dashboard,
+      errors,
+      forms,
+      navigation,
+      pages,
+    ] = await Promise.all([
+      import(`../locales/${locale}/auth.json`).then((module) => module.default),
+      import(`../locales/${locale}/common.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/compliance.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/dashboard.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/errors.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/forms.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/navigation.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/pages.json`).then(
+        (module) => module.default
+      ),
+    ]);
 
     return {
       auth,
       common,
+      compliance,
       dashboard,
       errors,
       forms,
@@ -71,6 +81,7 @@ export async function getServerSideMessages(locale: Language) {
     return {
       auth: {},
       common: {},
+      compliance: {},
       dashboard: {},
       errors: {},
       forms: {},
