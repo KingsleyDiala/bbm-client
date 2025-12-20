@@ -82,6 +82,7 @@ export default function I18nProvider({
       import(`@/locales/${targetLocale}/forms.json`),
       import(`@/locales/${targetLocale}/errors.json`),
       import(`@/locales/${targetLocale}/pages.json`),
+      import(`@/locales/${targetLocale}/licenseApplications.json`),
     ])
       .then(
         ([
@@ -93,6 +94,7 @@ export default function I18nProvider({
           forms,
           errors,
           pages,
+          licenseApplications,
         ]) => {
           setClientMessages({
             common: common.default,
@@ -103,6 +105,7 @@ export default function I18nProvider({
             forms: forms.default,
             errors: errors.default,
             pages: pages.default,
+            licenseApplications: licenseApplications.default,
           });
           setIsLoading(false);
         }

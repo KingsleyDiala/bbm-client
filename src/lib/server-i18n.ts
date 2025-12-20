@@ -32,6 +32,7 @@ export async function getServerSideMessages(locale: Language) {
       dashboard,
       errors,
       forms,
+      licenseApplications,
       navigation,
       pages,
     ] = await Promise.all([
@@ -51,6 +52,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/forms.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/licenseApplications.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/navigation.json`).then(
         (module) => module.default
       ),
@@ -66,6 +70,7 @@ export async function getServerSideMessages(locale: Language) {
       dashboard,
       errors,
       forms,
+      licenseApplications,
       navigation,
       pages,
     };
@@ -85,6 +90,7 @@ export async function getServerSideMessages(locale: Language) {
       dashboard: {},
       errors: {},
       forms: {},
+      licenseApplications: {},
       navigation: {},
       pages: {},
     };

@@ -46,6 +46,7 @@ export const QUERY_KEYS = {
   LESSON_TEMPLATES: 'lesson_templates',
   COMPLIANCE_DOCUMENTS: 'compliance_documents',
   COMPLIANCE_VALIDATION: 'compliance_validation',
+  LICENSE_APPLICATIONS: 'license_applications',
 };
 
 // Default query config for react-query

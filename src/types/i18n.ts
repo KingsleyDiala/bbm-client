@@ -249,6 +249,7 @@ export type CommonKeys =
   | 'studentEntries.driveAppointment'
   | 'studentEntries.theoryClass'
   | 'studentEntries.complianceDocument'
+  | 'studentEntries.licenseApplication'
   | 'studentEntries.bookDriveAppointment'
   | 'studentEntries.driveBookingDescription'
   | 'studentEntries.successfullyBooked'
@@ -748,6 +749,7 @@ export type CommonKeys =
   | 'forms.messages.viewStudentDocuments'
   | 'forms.messages.manageStudentClasses'
   | 'forms.messages.addComplianceDocument'
+  | 'forms.messages.createLicenseApplication'
   | 'appointments.editDrivingAppointment'
   | 'appointments.bookDrivingAppointment'
   | 'appointments.bookingInfo'
@@ -3003,6 +3005,84 @@ export type FormsKeys =
   | 'creditRules.delete.error'
   | 'creditRules.errors.loading';
 
+// LicenseApplications translation keys
+export type LicenseApplicationsKeys =
+  | 'title'
+  | 'application'
+  | 'description'
+  | 'status.NOT_STARTED'
+  | 'status.DOCUMENTS_PENDING'
+  | 'status.SUBMITTED'
+  | 'status.APPROVED'
+  | 'status.REJECTED'
+  | 'status.EXPIRED'
+  | 'fields.class'
+  | 'fields.status'
+  | 'fields.submissionDate'
+  | 'fields.approvalDate'
+  | 'fields.expiryDate'
+  | 'fields.rejectionReason'
+  | 'fields.authorityReference'
+  | 'fields.notes'
+  | 'fields.createdAt'
+  | 'fields.updatedAt'
+  | 'modal.createTitle'
+  | 'modal.editTitle'
+  | 'modal.deleteTitle'
+  | 'modal.deleteDescription'
+  | 'modal.selectClass'
+  | 'modal.selectStatus'
+  | 'actions.create'
+  | 'actions.edit'
+  | 'actions.delete'
+  | 'actions.save'
+  | 'actions.cancel'
+  | 'actions.submit'
+  | 'actions.approve'
+  | 'actions.reject'
+  | 'messages.noApplications'
+  | 'messages.noApplicationsDescription'
+  | 'messages.documentsRequired'
+  | 'messages.applicationApproved'
+  | 'messages.applicationRejected'
+  | 'messages.applicationExpired'
+  | 'messages.applicationRequired'
+  | 'expiry.expiresIn'
+  | 'expiry.expiresInDays'
+  | 'expiry.expiresInOneDay'
+  | 'expiry.expiresInDaysWarning'
+  | 'expiry.expiresToday'
+  | 'expiry.expired'
+  | 'banner.expiryWarningTitle'
+  | 'banner.expiryWarningDescription'
+  | 'banner.expiryUrgentTitle'
+  | 'banner.expiryUrgentDescription'
+  | 'banner.expiredTitle'
+  | 'banner.expiredDescription'
+  | 'validation.classRequired'
+  | 'validation.statusRequired'
+  | 'validation.rejectionReasonRequired'
+  | 'validation.expiryDateRequired'
+  | 'validation.approvalDateRequired'
+  | 'validation.submissionDateRequired'
+  | 'validation.duplicateApplication'
+  | 'validation.maxLength'
+  | 'stats.total'
+  | 'stats.approved'
+  | 'stats.pending'
+  | 'stats.rejected'
+  | 'table.noData'
+  | 'table.class'
+  | 'table.status'
+  | 'table.submissionDate'
+  | 'table.expiryDate'
+  | 'table.actions'
+  | 'documentsCheck.title'
+  | 'documentsCheck.description'
+  | 'documentsCheck.allVerified'
+  | 'documentsCheck.missingDocuments'
+  | 'documentsCheck.cannotSubmit';
+
 // Navigation translation keys
 export type NavigationKeys =
   | 'dashboard'
@@ -3193,6 +3273,7 @@ export type TranslationKeys =
   | DashboardKeys
   | ErrorsKeys
   | FormsKeys
+  | LicenseApplicationsKeys
   | NavigationKeys
   | PagesKeys
   | TablesKeys;
@@ -3212,6 +3293,7 @@ export interface ComplianceTranslationFn extends TypeSafeTranslationFn<Complianc
 export interface DashboardTranslationFn extends TypeSafeTranslationFn<DashboardKeys> {}
 export interface ErrorsTranslationFn extends TypeSafeTranslationFn<ErrorsKeys> {}
 export interface FormsTranslationFn extends TypeSafeTranslationFn<FormsKeys> {}
+export interface LicenseApplicationsTranslationFn extends TypeSafeTranslationFn<LicenseApplicationsKeys> {}
 export interface NavigationTranslationFn extends TypeSafeTranslationFn<NavigationKeys> {}
 export interface PagesTranslationFn extends TypeSafeTranslationFn<PagesKeys> {}
 export interface TablesTranslationFn extends TypeSafeTranslationFn<TablesKeys> {}

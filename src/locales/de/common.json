@@ -77,6 +77,7 @@
     "driveAppointment": "Fahrtermin",
     "theoryClass": "Theorieunterricht",
     "complianceDocument": "Ausweisdokument",
+    "licenseApplication": "Führerscheinantrag",
     "bookDriveAppointment": "Fahrtermin buchen",
     "driveBookingDescription": "Nur verfügbare Termine können gebucht werden. Nicht verfügbare Tage werden durchgestrichen.",
     "successfullyBooked": "Erfolgreich gebucht",
@@ -627,7 +628,8 @@
       "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
       "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen",
       "manageStudentClasses": "Klassenzuordnungen für diesen Schüler verwalten",
-      "addComplianceDocument": "Nachweisdokument hinzufügen (Erste-Hilfe, Sehtest, etc.)"
+      "addComplianceDocument": "Nachweisdokument hinzufügen (Erste-Hilfe, Sehtest, etc.)",
+      "createLicenseApplication": "Führerscheinantrag für TÜV erstellen"
     }
   },
 

@@ -77,6 +77,7 @@
     "driveAppointment": "Driving Appointment",
     "theoryClass": "Theory Class",
     "complianceDocument": "Compliance Document",
+    "licenseApplication": "License Application",
     "bookDriveAppointment": "Book Driving Appointment",
     "driveBookingDescription": "Only available appointments can be booked. Unavailable days are crossed out.",
     "successfullyBooked": "Successfully booked",
@@ -615,7 +616,9 @@
       "bookOrRecordDriving": "Book or record a driving appointment",
       "addTheoryTopics": "Add topics for theory class",
       "viewStudentDocuments": "View all documents for this student",
-      "manageStudentClasses": "Manage class assignments for this student"
+      "manageStudentClasses": "Manage class assignments for this student",
+      "addComplianceDocument": "Add compliance document (First aid, Eye test, etc.)",
+      "createLicenseApplication": "Create license application for TÜV"
     }
   },
 

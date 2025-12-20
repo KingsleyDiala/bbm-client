@@ -78,25 +78,25 @@ export default function ExamStatsCards({
         title={labels.total}
         value={stats.total}
         icon={<PiChartBar className="h-5 w-5 text-blue-600" />}
-        colorClass="border-blue-200 bg-blue-50 dark:bg-blue-600/10"
+        colorClass="border-gray-300 bg-gray-50 dark:bg-gray-30"
       />
       <StatCard
         title={labels.passed}
         value={stats.passed}
         icon={<PiCheckCircle className="h-5 w-5 text-green-600" />}
-        colorClass="border-green-200 bg-green-50 dark:bg-green-600/10"
+        colorClass="border-green-500 bg-green-50 dark:bg-green-600/10"
       />
       <StatCard
         title={labels.failed}
         value={stats.failed}
         icon={<PiXCircle className="h-5 w-5 text-red-600" />}
-        colorClass="border-red-200 bg-red-50 dark:bg-red-600/10"
+        colorClass="border-red-500 bg-red-50 dark:bg-red-600/10"
       />
       <StatCard
         title={labels.passRate}
         value={passRate}
         icon={<PiClock className="h-5 w-5 text-purple-600" />}
-        colorClass="border-purple-200 bg-purple-50 dark:bg-purple-600/10"
+        colorClass="border-purple-500 bg-purple-50 dark:bg-purple-600/10"
       />
     </div>
   );
