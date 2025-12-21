@@ -16,7 +16,6 @@ interface LicenseApplicationTableProps {
   getColumns: (props: any) => any;
   data: TLicenseApplication[];
   onEditItem: (application: TLicenseApplication) => void;
-  onDeleteItem: (id: string) => void;
   variant?: 'modern' | 'minimal' | 'classic' | 'elegant' | 'retro';
   noGutter?: boolean;
   sticky?: boolean;
@@ -35,7 +34,6 @@ export default function LicenseApplicationTable({
   noGutter,
   sticky,
   onEditItem,
-  onDeleteItem,
   scroll = { x: 800 },
   isLoading: externalLoading,
 }: LicenseApplicationTableProps) {
@@ -79,19 +77,11 @@ export default function LicenseApplicationTable({
         data,
         sortConfig,
         onHeaderCellClick,
-        onDeleteItem,
         onEditItem,
         t,
         locale,
       }),
-    [
-      sortConfig.key,
-      sortConfig.direction,
-      onDeleteItem,
-      onEditItem,
-      data,
-      locale,
-    ]
+    [sortConfig.key, sortConfig.direction, onEditItem, data, locale]
   );
 
   const { visibleColumns } = useColumn(columns);

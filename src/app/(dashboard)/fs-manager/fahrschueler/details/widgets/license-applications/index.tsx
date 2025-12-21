@@ -11,17 +11,13 @@ import {
   TLicenseApplication,
   ApplicationStatus,
 } from '@/types/license-application';
-import {
-  useLicenseApplications,
-  useDeleteLicenseApplication,
-} from '@/hooks/api/use-license-applications';
+import { useLicenseApplications } from '@/hooks/api/use-license-applications';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import CreateUpdateLicenseApplication from '@/app/shared/license-applications/modal/create-update';
 import LicenseApplicationTable from './table';
 import { getLicenseApplicationColumns } from './columns';
 import LicenseApplicationStats from './stats';
 import LicenseApplicationExpiryBanner from './expiry-banner';
-import AlertComponent from '@/components/alert';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 
@@ -50,8 +46,6 @@ const LicenseApplications: React.FC<LicenseApplicationsProps> = ({
     isLoading,
     isFetching,
   } = useLicenseApplications(student?.id);
-
-  const deleteMutation = useDeleteLicenseApplication();
 
   // Get existing application class IDs
   const existingApplicationClassIds = useMemo(() => {
@@ -102,38 +96,7 @@ const LicenseApplications: React.FC<LicenseApplicationsProps> = ({
     );
   };
 
-  const handleDelete = (applicationId: string) => {
-    openModal(
-      <AlertComponent
-        title={t('modal.deleteTitle')}
-        description={t('modal.deleteDescription')}
-        actionButton={{
-          onClick: async () => {
-            if (student?.id) {
-              await deleteMutation.mutateAsync({
-                studentId: student.id,
-                applicationId,
-              });
-            }
-            closeModal();
-          },
-          label: t('actions.delete'),
-          variant: 'solid',
-          color: 'danger',
-          isLoading: deleteMutation.isLoading,
-        }}
-        cancelButton={{
-          onClick: closeModal,
-          label: t('actions.cancel'),
-          variant: 'outline',
-        }}
-        className="p-0"
-      />,
-      { className: 'max-w-md' }
-    );
-  };
-
-  const tableLoading = isLoading || isFetching || deleteMutation.isLoading;
+  const tableLoading = isLoading || isFetching;
 
   return (
     <div className="w-full rounded-lg bg-gray-50 transition-all duration-200 ease-in-out">
@@ -199,7 +162,6 @@ const LicenseApplications: React.FC<LicenseApplicationsProps> = ({
                             data={applications}
                             getColumns={getLicenseApplicationColumns}
                             onEditItem={handleEdit}
-                            onDeleteItem={handleDelete}
                             isLoading={tableLoading}
                           />
                         ) : (

@@ -12,7 +12,7 @@ import { format, parseISO } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Language } from '@/lib/i18n-constants';
 import { ActionIcon, Tooltip } from 'rizzui';
-import { PiPencilSimple, PiTrash } from 'react-icons/pi';
+import { PiPencilSimple } from 'react-icons/pi';
 import ApplicationStatusBadge from '@/components/license-applications/application-status-badge';
 
 interface DateCellProps {
@@ -82,7 +82,6 @@ function DateCell({
 interface ColumnProps {
   data?: TLicenseApplication[];
   sortConfig?: any;
-  onDeleteItem: (id: string) => void;
   onEditItem: (application: TLicenseApplication) => void;
   onHeaderCellClick: (value: string) => void;
   t: (key: string, params?: any) => string;
@@ -92,7 +91,6 @@ interface ColumnProps {
 export function getLicenseApplicationColumns({
   sortConfig,
   onHeaderCellClick,
-  onDeleteItem,
   onEditItem,
   t,
   locale = 'de',
@@ -181,9 +179,9 @@ export function getLicenseApplicationColumns({
       title: <HeaderCell title={t('table.actions')} />,
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 80,
       render: (_: string, row: TLicenseApplication) => (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end">
           <Tooltip
             content={() => t('actions.edit')}
             placement="top"
@@ -195,20 +193,6 @@ export function getLicenseApplicationColumns({
               onClick={() => onEditItem(row)}
             >
               <PiPencilSimple className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip
-            content={() => t('actions.delete')}
-            placement="top"
-            className="text-xs"
-          >
-            <ActionIcon
-              size="sm"
-              variant="outline"
-              color="danger"
-              onClick={() => onDeleteItem(row.id)}
-            >
-              <PiTrash className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>
         </div>

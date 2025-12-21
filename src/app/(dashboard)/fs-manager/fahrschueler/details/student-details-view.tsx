@@ -20,7 +20,7 @@ export default function StudentDetailsView(props: {
     enabled: !!props.student?.id,
   });
 
-  const isLoading = studentQuery.isLoading;
+  const isLoading = studentQuery.isLoading || studentQuery.isRefetching;
 
   return (
     <StudentEntries>
