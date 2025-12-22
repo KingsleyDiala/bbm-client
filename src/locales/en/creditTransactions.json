@@ -1,0 +1,323 @@
+{
+  "title": "Credit Transactions",
+  "description": "Manage student credit balance and transactions",
+
+  "transactionTypes": {
+    "TOP_UP": "Top-Up",
+    "DEDUCTION": "Deduction",
+    "ADJUSTMENT": "Adjustment",
+    "REFUND": "Refund"
+  },
+
+  "invoiceTypes": {
+    "ADVANCE_PAYMENT": "Advance Payment",
+    "SERVICE": "Service Invoice",
+    "CREDIT_NOTE": "Credit Note",
+    "STATEMENT": "Statement"
+  },
+
+  "invoiceStatus": {
+    "DRAFT": "Draft",
+    "SENT": "Sent",
+    "PAID": "Paid",
+    "OVERDUE": "Overdue",
+    "VOID": "Void"
+  },
+
+  "coverageCategories": {
+    "THEORY": "Theory",
+    "PRACTICE": "Practice",
+    "SPECIAL_TRIP": "Special Trip",
+    "FEE": "Fee",
+    "EXAM": "Exam",
+    "MATERIAL": "Material",
+    "ALL": "All Categories"
+  },
+
+  "coverageTypes": {
+    "FULL": "Full Coverage",
+    "PERCENTAGE": "Percentage",
+    "FIXED_AMOUNT": "Fixed Amount",
+    "CATEGORY_SPECIFIC": "Category Specific"
+  },
+
+  "discountTypes": {
+    "PERCENTAGE": "Percentage",
+    "FIXED_AMOUNT": "Fixed Amount"
+  },
+
+  "fields": {
+    "amount": "Amount",
+    "balance": "Balance",
+    "description": "Description",
+    "date": "Date",
+    "type": "Type",
+    "status": "Status",
+    "gatewayProvider": "Payment Provider",
+    "gatewayReference": "Reference Number",
+    "refundReason": "Refund Reason"
+  },
+
+  "balance": {
+    "title": "Account Balance",
+    "currentBalance": "Current Balance",
+    "toPay": "To Pay",
+    "paid": "Paid",
+    "credit": "Credit",
+    "debit": "Debit"
+  },
+
+  "booking": {
+    "restricted": "Booking Restricted",
+    "restrictedTitle": "Booking is Currently Restricted",
+    "restrictedDescription": "This student cannot book new appointments.",
+    "reason": "Reason",
+    "canBook": "Booking Allowed",
+    "clearRestriction": "Clear Restriction"
+  },
+
+  "topUp": {
+    "title": "Add Credit",
+    "description": "Record a payment received from the student",
+    "success": "Credit added successfully",
+    "amountRequired": "Amount is required",
+    "amountPositive": "Amount must be positive"
+  },
+
+  "deduct": {
+    "title": "Charge Student",
+    "description": "Record a charge for services rendered",
+    "success": "Charge recorded successfully"
+  },
+
+  "refund": {
+    "title": "Refund Transaction",
+    "description": "Issue a refund for a previous transaction",
+    "success": "Refund processed successfully",
+    "reasonRequired": "Refund reason is required",
+    "exceedsOriginal": "Refund amount cannot exceed original transaction",
+    "history": "Refund History",
+    "refundNumber": "Refund #{number}",
+    "totalRefunded": "Total Refunded",
+    "maxRefundable": "Maximum refundable",
+    "alreadyFullyRefunded": "This transaction has already been fully refunded"
+  },
+
+  "table": {
+    "noTransactions": "No transactions found",
+    "noTransactionsDescription": "Transactions will appear here when payments are made",
+    "date": "Date",
+    "type": "Type",
+    "description": "Description",
+    "amount": "Amount",
+    "balance": "Balance",
+    "actions": "Actions"
+  },
+
+  "actions": {
+    "topUp": "Add Credit",
+    "deduct": "Charge",
+    "refund": "Refund",
+    "viewDetails": "View Details",
+    "export": "Export",
+    "cancel": "Cancel"
+  },
+
+  "form": {
+    "description": "Description",
+    "originalAmount": "Original Amount",
+    "amount": "Amount",
+    "amountPlaceholder": "Enter amount",
+    "refundReason": "Refund Reason",
+    "refundReasonPlaceholder": "Enter reason for refund (optional)",
+    "characters": "characters"
+  },
+
+  "filters": {
+    "allTypes": "All Types",
+    "dateRange": "Date Range",
+    "startDate": "Start Date",
+    "endDate": "End Date"
+  },
+
+  "coupons": {
+    "title": "Coupons",
+    "code": "Coupon Code",
+    "name": "Name",
+    "description": "Description",
+    "discountType": "Discount Type",
+    "discountValue": "Discount Value",
+    "validFrom": "Valid From",
+    "validUntil": "Valid Until",
+    "maxUses": "Max Uses",
+    "currentUses": "Current Uses",
+    "isActive": "Active",
+    "validate": "Validate Coupon",
+    "redeem": "Redeem Coupon",
+    "invalid": "Invalid Coupon",
+    "expired": "Coupon Expired",
+    "maxUsesReached": "Maximum uses reached",
+    "notApplicable": "Not applicable for this category",
+    "minPurchaseNotMet": "Minimum purchase amount not met"
+  },
+
+  "errors": {
+    "fetchFailed": "Failed to load transactions",
+    "topUpFailed": "Failed to add credit",
+    "deductFailed": "Failed to record charge",
+    "refundFailed": "Failed to process refund",
+    "invalidAmount": "Invalid amount",
+    "insufficientBalance": "Insufficient balance"
+  },
+
+  "success": {
+    "transactionCreated": "Transaction created successfully",
+    "balanceUpdated": "Balance updated successfully"
+  },
+
+  "lineItems": {
+    "title": "Invoice Line Items",
+    "description": "Detailed breakdown of invoice charges",
+    "invoiceDetails": "Invoice Details",
+    "amount": "Amount",
+    "date": "Date",
+    "transactionId": "Transaction ID",
+    "lineItems": "Line Items",
+    "pdfPreview": "PDF Preview",
+    "close": "Close",
+    "noDescription": "No description",
+    "addItem": "Add Item",
+    "editItem": "Edit Item",
+    "deleteItem": "Delete Item",
+    "category": "Category",
+    "itemDescription": "Description",
+    "quantity": "Quantity",
+    "unitPrice": "Unit Price",
+    "taxRate": "Tax Rate",
+    "discount": "Discount",
+    "lineTotal": "Line Total",
+    "lineTax": "Tax Amount",
+    "noItems": "No line items",
+    "noItemsDescription": "Add items to this invoice to see them here",
+    "categories": {
+      "THEORY": "Theory",
+      "THEORY_LESSON": "Theory Lesson",
+      "PRACTICE": "Practice",
+      "PRACTICE_LESSON": "Practice Lesson",
+      "SPECIAL_TRIP": "Special Trip",
+      "EXAM": "Exam",
+      "EXAM_FEE": "Exam Fee",
+      "FEE": "Fee",
+      "REGISTRATION_FEE": "Registration Fee",
+      "MATERIAL": "Material",
+      "ALL": "All Categories",
+      "OTHER": "Other"
+    },
+    "success": {
+      "added": "Line item added successfully",
+      "updated": "Line item updated successfully",
+      "deleted": "Line item deleted successfully"
+    },
+    "errors": {
+      "fetchFailed": "Failed to load line items",
+      "addFailed": "Failed to add line item",
+      "updateFailed": "Failed to update line item",
+      "deleteFailed": "Failed to delete line item"
+    }
+  },
+
+  "reminders": {
+    "title": "Payment Reminders",
+    "description": "Automated payment reminder escalation",
+    "sendReminder": "Send Reminder",
+    "reminderHistory": "Reminder History",
+    "overdueInvoices": "Overdue Invoices",
+    "clearRestriction": "Clear Restriction",
+    "clearRestrictionReason": "Reason for Clearing Restriction",
+    "reminderTypes": {
+      "FIRST_REMINDER": "First Reminder",
+      "SECOND_REMINDER": "Second Reminder",
+      "THIRD_REMINDER": "Third Reminder",
+      "FINAL_NOTICE": "Final Notice"
+    },
+    "reminderTimeline": {
+      "FIRST_REMINDER": "7 days overdue",
+      "SECOND_REMINDER": "14 days overdue",
+      "THIRD_REMINDER": "21 days overdue",
+      "FINAL_NOTICE": "30 days overdue - Booking Restricted"
+    },
+    "status": {
+      "sent": "Sent",
+      "pending": "Pending",
+      "failed": "Failed"
+    },
+    "emailStatus": {
+      "sent": "Email Sent",
+      "notSent": "Email Not Sent"
+    },
+    "bookingRestricted": "Booking Restricted",
+    "bookingRestrictedDescription": "This student's booking has been restricted due to overdue payment. A final notice has been sent.",
+    "noReminders": "No reminders sent",
+    "noRemindersDescription": "Payment reminders will appear here when sent",
+    "noOverdue": "No overdue invoices",
+    "noOverdueDescription": "All invoices are paid or within due dates",
+    "daysOverdue": "days overdue",
+    "success": {
+      "sent": "Payment reminder sent successfully",
+      "restrictionCleared": "Booking restriction cleared successfully"
+    },
+    "errors": {
+      "fetchFailed": "Failed to load payment reminders",
+      "fetchOverdueFailed": "Failed to load overdue invoices",
+      "sendFailed": "Failed to send payment reminder",
+      "clearRestrictionFailed": "Failed to clear booking restriction"
+    }
+  },
+
+  "benefactorCoverage": {
+    "title": "Benefactor Coverage",
+    "description": "Configure how benefactors cover student costs",
+    "addConfig": "Add Coverage Configuration",
+    "editConfig": "Edit Coverage Configuration",
+    "deleteConfig": "Remove Coverage",
+    "benefactor": "Benefactor",
+    "selectBenefactor": "Select a benefactor",
+    "coveragePercentage": "Coverage Percentage",
+    "priority": "Priority",
+    "priorityDescription": "Lower number = higher priority. Benefactors are charged in priority order.",
+    "categoryRules": "Category-Specific Rules",
+    "categoryRulesDescription": "Override default coverage for specific categories",
+    "validFrom": "Valid From",
+    "validUntil": "Valid Until",
+    "isActive": "Active",
+    "noConfigs": "No coverage configurations",
+    "noConfigsDescription": "Add benefactor coverage to split costs between student and benefactors",
+    "totalCoverage": "Total Coverage",
+    "studentPays": "Student Pays",
+    "fullCoverage": "Full Coverage",
+    "partialCoverage": "Partial Coverage",
+    "noCoverage": "No Coverage",
+    "coveragePreview": {
+      "title": "Cost Split Preview",
+      "description": "How this booking cost will be split",
+      "payer": "Payer",
+      "amount": "Amount",
+      "percentage": "Percentage",
+      "studentPortion": "Student Portion",
+      "benefactorPortion": "Benefactor Portion"
+    },
+    "success": {
+      "added": "Coverage configuration added successfully",
+      "updated": "Coverage configuration updated successfully",
+      "deleted": "Coverage configuration removed successfully"
+    },
+    "errors": {
+      "fetchFailed": "Failed to load coverage configurations",
+      "addFailed": "Failed to add coverage configuration",
+      "updateFailed": "Failed to update coverage configuration",
+      "deleteFailed": "Failed to remove coverage configuration",
+      "calculateFailed": "Failed to calculate coverage split",
+      "totalExceeds100": "Total coverage cannot exceed 100%"
+    }
+  }
+}

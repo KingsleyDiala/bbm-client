@@ -26,6 +26,8 @@ import {
   PriceListProductsCategory,
 } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
 import { QUERY_KEYS } from '@/config/query-config';
+import { CoverageCategory } from '@/data/api/helper/fahrschule/credit-transaction-data';
+import CoveragePreview from '@/components/benefactor-coverage/coverage-preview';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -332,6 +334,47 @@ export default function SelectFields(props: {
         }));
   }, [appointmentTypeQuery.data]);
 
+  // Watch the selected product for coverage preview
+  const selectedProductId: string | undefined = watch('product_id');
+
+  // Calculate coverage preview data
+  const coveragePreviewData = React.useMemo(() => {
+    if (!selectedProductId || !appointmentTypeQuery.data?.data) {
+      return { category: CoverageCategory.PRACTICE, amount: 0 };
+    }
+
+    const selectedProduct = appointmentTypeQuery.data.data.find(
+      (p) => p.id === selectedProductId
+    );
+
+    if (!selectedProduct) {
+      return { category: CoverageCategory.PRACTICE, amount: 0 };
+    }
+
+    // Map PriceListProductsCategory to CoverageCategory
+    const categoryMap: Record<PriceListProductsCategory, CoverageCategory> = {
+      [PriceListProductsCategory.PRAXIS]: CoverageCategory.PRACTICE,
+      [PriceListProductsCategory.SONDERFAHRT]: CoverageCategory.SPECIAL_TRIP,
+      [PriceListProductsCategory.THEORIE]: CoverageCategory.THEORY,
+      [PriceListProductsCategory.PRÜFUNG]: CoverageCategory.EXAM,
+      [PriceListProductsCategory.GEBÜHR]: CoverageCategory.FEE,
+      [PriceListProductsCategory.MATERIAL]: CoverageCategory.MATERIAL,
+      [PriceListProductsCategory.VERMISST]: CoverageCategory.FEE,
+      [PriceListProductsCategory.SONSTIGE]: CoverageCategory.ALL,
+    };
+
+    const category =
+      categoryMap[selectedProduct.category] || CoverageCategory.PRACTICE;
+
+    // Get price from price_list_items - use main_class_price as default
+    const priceItem = selectedProduct.price_list_items?.[0];
+    const unitPrice = priceItem?.main_class_price ?? 0;
+    const units = selectedUnits || 1;
+    const amount = unitPrice * units;
+
+    return { category, amount };
+  }, [selectedProductId, appointmentTypeQuery.data, selectedUnits]);
+
   return (
     <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
       {/* Class should render only if student is assigned multiple classes */}
@@ -575,6 +618,17 @@ export default function SelectFields(props: {
           )}
         />
       </div>
+
+      {/* Coverage Preview - shows how cost will be split between student and benefactors */}
+      {selectedProductId && coveragePreviewData.amount > 0 && (
+        <div className="col-span-full">
+          <CoveragePreview
+            studentId={studentId}
+            category={coveragePreviewData.category}
+            amount={coveragePreviewData.amount}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import Payments from '../widgets/payment/index';
 import Exams from '../widgets/exams/exams';
 import ComplianceDocuments from '../widgets/compliance-documents';
 import LicenseApplications from '../widgets/license-applications';
+import BenefactorCoverage from '../widgets/benefactor-coverage';
 import { useTranslations } from 'next-intl';
 
 const StudentDetailsBody = (props: {
@@ -72,6 +73,7 @@ const StudentDetailsBody = (props: {
           <Training student={student} />
           <Appointment student={student} />
           <Payments student={student} />
+          <BenefactorCoverage student={student} />
           <Exams student={student} />
           <ComplianceDocuments student={student} />
           <LicenseApplications student={student} />

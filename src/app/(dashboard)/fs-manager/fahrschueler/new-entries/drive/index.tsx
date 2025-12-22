@@ -1,6 +1,7 @@
 'use client';
 
 import { LiaTimesSolid } from 'react-icons/lia';
+import { PiWarningCircle } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import React from 'react';
@@ -25,6 +26,8 @@ import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import AlertComponent from '@/components/alert';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
+import { useCanBook } from '@/hooks/api/use-credit-transactions';
 import { isPast } from 'date-fns';
 import StudentDetailsView from '../../details/student-details-view';
 import { TInstructor } from 'store/fs-manager/types';
@@ -41,9 +44,18 @@ const DriveView: React.FC<ViewProps> = (props) => {
   const { openModal, closeModal } = useStackedModal();
   const studentStore = useStudentStore();
   const { t } = useCommonTranslation();
+  const { t: tCredit } = useCreditTransactionsTranslation();
   const id = props.student?.id ?? params?.id?.[0];
 
   const student = useStudentStore().getStudent(id);
+
+  // Check booking eligibility for the student
+  const { data: canBookData } = useCanBook(id, {
+    enabled: !!id,
+  });
+
+  const isBookingRestricted = canBookData?.canBook === false;
+  const restrictionReason = canBookData?.reason;
 
   const methods = useForm<addTestInput>({
     mode: 'all',
@@ -217,6 +229,24 @@ const DriveView: React.FC<ViewProps> = (props) => {
               <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
               <h3>{t('studentEntries.bookDriveAppointment')}</h3>
               <p>{t('studentEntries.driveBookingDescription')}</p>
+
+              {/* Booking restriction warning */}
+              {isBookingRestricted && (
+                <div className="flex w-full items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3 text-left dark:border-orange-800 dark:bg-orange-900/20">
+                  <PiWarningCircle className="h-5 w-5 flex-shrink-0 text-orange-500" />
+                  <div className="text-sm">
+                    <p className="font-medium text-orange-800 dark:text-orange-200">
+                      {tCredit('booking.restricted')}
+                    </p>
+                    {restrictionReason && (
+                      <p className="mt-1 text-orange-600 dark:text-orange-300">
+                        {restrictionReason}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
                 <SelectFields
                   student={props.student}
@@ -240,7 +270,7 @@ const DriveView: React.FC<ViewProps> = (props) => {
               title={t('studentEntries.book')}
               variant="solid"
               type={'submit'} // Automatically set the type based on index
-              disabled={!methods.formState.isValid}
+              disabled={!methods.formState.isValid || isBookingRestricted}
               isLoading={
                 methods.formState.isSubmitting || methods.formState.isValidating
               }

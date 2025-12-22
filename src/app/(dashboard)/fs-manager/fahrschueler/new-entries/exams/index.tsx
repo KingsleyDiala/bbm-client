@@ -1,6 +1,7 @@
 'use client';
 
 import { LiaTimesSolid } from 'react-icons/lia';
+import { PiWarningCircle } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import React from 'react';
@@ -19,6 +20,8 @@ import { isAxiosError } from 'axios';
 import { routes } from '@/config/routes';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
+import { useCanBook } from '@/hooks/api/use-credit-transactions';
 import { TStudent } from 'store/fs-manager/types';
 import useStudentStore from 'store/fs-manager/students';
 import AlertComponent from '@/components/alert';
@@ -64,7 +67,16 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const { openModal, closeModal } = useStackedModal();
   const createExamMutation = useCreateStudentExam();
   const { t } = useCommonTranslation();
+  const { t: tCredit } = useCreditTransactionsTranslation();
   const studentId = props.student ? props.student.id : params.id?.[0];
+
+  // Check booking eligibility for the student
+  const { data: canBookData } = useCanBook(studentId, {
+    enabled: !!studentId,
+  });
+
+  const isBookingRestricted = canBookData?.canBook === false;
+  const restrictionReason = canBookData?.reason;
 
   const [stepIndex, setStepIndex] = React.useState(0);
   const [direction, setDirection] = React.useState(0); // -1 for left, 1 for right
@@ -106,11 +118,12 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Memoized disable state for next/submit button
   const isNextDisabled = React.useMemo(() => {
+    if (isBookingRestricted) return true;
     if (!classId) return true;
     if (type === ExamType.THEORY) return false;
     if (type === ExamType.PRACTICAL) return !(instructor && vehicle);
     return true;
-  }, [type, instructor, vehicle, classId]);
+  }, [type, instructor, vehicle, classId, isBookingRestricted]);
 
   // Check if selected time slot is eligible for booking
   const isEligible = React.useMemo(() => {
@@ -118,8 +131,13 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   }, [selectedEligibility]);
 
   const isSubmitDisabled = React.useMemo(
-    () => isApiLoading || !selectedDate || !selectedTime || !isEligible,
-    [isApiLoading, selectedDate, selectedTime, isEligible]
+    () =>
+      isBookingRestricted ||
+      isApiLoading ||
+      !selectedDate ||
+      !selectedTime ||
+      !isEligible,
+    [isBookingRestricted, isApiLoading, selectedDate, selectedTime, isEligible]
   );
 
   // Update form values on date/time change
@@ -310,6 +328,24 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
       <p className="text-sm text-gray-600">
         {t('studentEntries.examBookingDescription')}
       </p>
+
+      {/* Booking restriction warning */}
+      {isBookingRestricted && (
+        <div className="flex w-full items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3 text-left dark:border-orange-800 dark:bg-orange-900/20">
+          <PiWarningCircle className="h-5 w-5 flex-shrink-0 text-orange-500" />
+          <div className="text-sm">
+            <p className="font-medium text-orange-800 dark:text-orange-200">
+              {tCredit('booking.restricted')}
+            </p>
+            {restrictionReason && (
+              <p className="mt-1 text-orange-600 dark:text-orange-300">
+                {restrictionReason}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div
           key={stepIndex}

@@ -2,7 +2,6 @@ import {
   TuvType,
   StudentPaymentMethodType,
   BenefactorType,
-  TrainingPaymentType,
   TrainingProgressType,
 } from './stammdaten/types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
@@ -11,10 +10,22 @@ import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { TTestPlan } from './test-store';
-import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
-import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
+import {
+  TCreditTransaction,
+  TTrainingInvoice,
+} from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { TPriceListEntryType } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
+
+export enum Day {
+  Montag = 'Montag',
+  Dienstag = 'Dienstag',
+  Mittwoch = 'Mittwoch',
+  Donnerstag = 'Donnerstag',
+  Freitag = 'Freitag',
+  Samstag = 'Samstag',
+  Sonntag = 'Sonntag',
+}
 
 export type TInstructor = {
   id: string; // VarChar(10)
@@ -83,22 +94,22 @@ export type TStudent = {
   visual_aid?: boolean;
   total?: number;
   to_pay?: number;
-  balance?: number;
   status?: string;
   deleted_at?: string;
   eye_aid?: boolean;
   tuvs?: TuvType[];
-  tickets?: Ticket[];
-  orders?: Order[];
-  invoices?: Invoice[];
+  invoices?: TTrainingInvoice[];
   payment_methods?: StudentPaymentMethodType[];
   benefactors?: BenefactorType[];
   driving_instructors?: TInstructor[];
   trainings_progress?: TrainingProgressType[];
   appointments?: TTrainingAppointment[];
-  payments?: TrainingPaymentType[];
   classes: TClass[];
   credit_transactions: TCreditTransaction[];
+  // New unified balance fields from CreditTransaction system
+  balance: number; // Current credit balance (positive = credit, negative = owes)
+  booking_restricted: boolean; // Whether booking is blocked
+  restriction_reason: string | null; // Reason for restriction (if any)
   created_at: string;
   archived_at?: string;
   image?: TFile;
@@ -109,43 +120,15 @@ export type TStudent = {
 };
 
 export type TAvailability = {
-  id: string; // Matches Int in Prisma
-  day: Day; // Assuming Day is an enum or type defined elsewhere
-  is_available: boolean; // Adjusted to camelCase for TypeScript conventions
-  from_time: string; // Matches String in Prisma
-  till_time: string; // Matches String in Prisma
-  created_at: Date; // Matches DateTime in Prisma
-  deleted_at?: Date | null; // Matches optional DateTime in Prisma
-  instructor: TInstructor; // Matches DrivingInstructor relation
-  instructor_id: string; // Matches instructor_id in Prisma
-};
-
-type Ticket = {
-  // Define the properties of the Ticket type if not already defined
-};
-
-type Order = {
-  // Define the properties of the Order type if not already defined
-};
-
-type Invoice = {
-  // Define the properties of the Invoice type if not already defined
-};
-
-export type TTrainingPayment = {
   id: string;
-  subject: string;
-  price: number;
-  class_id?: string | null;
-  student_id: string;
+  day: Day;
+  is_available: boolean;
+  from_time: string;
+  till_time: string;
   created_at: Date;
   deleted_at?: Date | null;
-  archived_at?: Date | null;
-  training_appointment_id?: string | null;
-  class?: TClass | null;
-  student: TStudent;
-  training_appointment?: TTrainingAppointment | null;
-  payment_method: TPaymentMethod[];
+  instructor: TInstructor;
+  instructor_id: string;
 };
 
 export type TTrainingAppointment = {
@@ -175,7 +158,6 @@ export type TTrainingAppointment = {
   student: TStudent;
   test_info: TTestPlan;
   vehicle?: TVehicle | null;
-  payments: TTrainingPayment[];
   email_invoice: boolean;
   product_id?: string;
   product: TPriceListEntryType;

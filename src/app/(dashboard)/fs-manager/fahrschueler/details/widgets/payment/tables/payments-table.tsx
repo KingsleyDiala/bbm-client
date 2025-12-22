@@ -16,7 +16,6 @@ import dynamic from 'next/dynamic';
 import { useCallback } from 'react';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { TStudent } from 'store/fs-manager/types';
-import ApiError from '@/components/ui/api-error';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy modal/view components for performance
@@ -26,10 +25,11 @@ const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
 const AlertComponent = dynamic(() => import('@/components/alert'), {
   ssr: false,
 });
-const InvoicePdfModal = dynamic(
-  () => import('@/components/invoice/transaction-payment'),
+const InvoiceDetailModal = dynamic(
+  () => import('@/components/invoice/invoice-detail-modal'),
   { ssr: false }
 );
+const RefundModal = dynamic(() => import('../refund-modal'), { ssr: false });
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -101,7 +101,9 @@ export default function PaymentTable({
   // Memoized modal openers for performance
   const onEdit = useCallback(
     (data: TCreditTransaction) => {
-      const student = studentStore.getStudent(data.student_id);
+      const student = data.student_id
+        ? studentStore.getStudent(data.student_id)
+        : null;
       if (student) {
         openModal(
           <PaymentView
@@ -120,25 +122,44 @@ export default function PaymentTable({
 
   const onInvoicePdfView = useCallback(
     (data: TCreditTransaction) => {
-      const student = studentStore.getStudent(data.student_id) as TStudent;
-      if (data.invoice?.file_id) {
-        openModal(
-          <InvoicePdfModal
-            student={student}
-            id={data.invoice?.file_id as string}
-          />,
-          {
-            size: '5xl',
-          }
-        );
-      } else {
-        openModal(<ApiError error={{ status: 404 }} />, {
+      const student = data.student_id
+        ? (studentStore.getStudent(data.student_id) as TStudent)
+        : null;
+
+      // Open the detailed invoice modal with line items
+      openModal(
+        <InvoiceDetailModal
+          transaction={data}
+          student={student || undefined}
+          onClose={closeModal}
+        />,
+        {
           size: '5xl',
-          isDismissible: true,
-        });
-      }
+        }
+      );
     },
-    [openModal, studentStore]
+    [openModal, closeModal, studentStore]
+  );
+
+  const onRefund = useCallback(
+    (data: TCreditTransaction) => {
+      openModal(
+        <RefundModal
+          transaction={data}
+          onClose={closeModal}
+          onSuccess={() => {
+            // Invalidate queries to refresh the transaction list
+            if (data.student_id) {
+              invalidateQuery.invalidateQueries(data.student_id);
+            }
+          }}
+        />,
+        {
+          size: 'lg',
+        }
+      );
+    },
+    [openModal, closeModal, invalidateQuery]
   );
 
   const deletePrompt = useCallback(
@@ -218,6 +239,7 @@ export default function PaymentTable({
         onEdit: onEdit,
         onCopy,
         onInvoicePdfView,
+        onRefund,
         translate: t,
         locale,
       }),

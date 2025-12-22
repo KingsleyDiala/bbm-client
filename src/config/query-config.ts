@@ -11,6 +11,10 @@ export const QUERY_KEYS = {
   TUVS: 'tuvs',
   PAYMENT_METHODS: 'payment_methods',
   CREDIT_RULES: 'credit_rules',
+  CREDIT_TRANSACTIONS: 'credit_transactions',
+  STUDENT_BALANCE: 'student_balance',
+  CAN_BOOK: 'can_book',
+  COUPONS: 'coupons',
   TRAINING_COURSES: 'training_courses',
   AVAILABLE_INSTRUCTORS: 'available_instructors',
   AVAILABLE_VEHICLES: 'available_vehicles',
@@ -47,6 +51,12 @@ export const QUERY_KEYS = {
   COMPLIANCE_DOCUMENTS: 'compliance_documents',
   COMPLIANCE_VALIDATION: 'compliance_validation',
   LICENSE_APPLICATIONS: 'license_applications',
+  // Phase 4-6: Payment System
+  INVOICE_LINE_ITEMS: 'invoice_line_items',
+  PAYMENT_REMINDERS: 'payment_reminders',
+  OVERDUE_INVOICES: 'overdue_invoices',
+  STUDENT_BENEFACTOR_CONFIGS: 'student_benefactor_configs',
+  COVERAGE_CALCULATION: 'coverage_calculation',
 };
 
 // Default query config for react-query

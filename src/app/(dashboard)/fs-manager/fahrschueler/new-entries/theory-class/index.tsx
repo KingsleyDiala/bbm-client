@@ -9,10 +9,13 @@ import { de } from 'date-fns/locale';
 import dynamic from 'next/dynamic';
 import React from 'react';
 import toast from 'react-hot-toast';
+import { PiWarningCircle } from 'react-icons/pi';
 import { useQuery } from 'react-query';
 import { TStudent } from 'store/fs-manager/types';
 import SelectDropdown from '@/components/ui/select-dropdown';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
+import { useCanBook } from '@/hooks/api/use-credit-transactions';
 
 interface AddToTheoryClassViewProps {
   student?: TStudent;
@@ -21,6 +24,7 @@ interface AddToTheoryClassViewProps {
 
 const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   const { t } = useCommonTranslation();
+  const { t: tCredit } = useCreditTransactionsTranslation();
   const [selectedCourse, setSelectedCourse] = React.useState<
     TTrainingCourse | undefined
   >(
@@ -28,6 +32,14 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
       ?.slice()
       .sort((a, b) => a.name.localeCompare(b.name))[0]
   );
+
+  // Check booking eligibility for the student
+  const { data: canBookData } = useCanBook(props.student?.id, {
+    enabled: !!props.student?.id,
+  });
+
+  const isBookingRestricted = canBookData?.canBook === false;
+  const restrictionReason = canBookData?.reason;
 
   // Dynamically import heavy table component for performance
   const LessonTable = dynamic(
@@ -73,6 +85,22 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   return (
     <div className=" flex min-h-[500px] w-[100%] flex-col justify-between gap-5">
       <div>
+        {/* Booking restriction warning */}
+        {isBookingRestricted && (
+          <div className="mb-4 flex w-full items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3 text-left dark:border-orange-800 dark:bg-orange-900/20">
+            <PiWarningCircle className="h-5 w-5 flex-shrink-0 text-orange-500" />
+            <div className="text-sm">
+              <p className="font-medium text-orange-800 dark:text-orange-200">
+                {tCredit('booking.restricted')}
+              </p>
+              {restrictionReason && (
+                <p className="mt-1 text-orange-600 dark:text-orange-300">
+                  {restrictionReason}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         <div className="relative flex w-full items-center justify-between gap-4">
           <SelectDropdown
             options={CourseOption}

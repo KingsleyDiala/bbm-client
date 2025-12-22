@@ -66,6 +66,7 @@ export const routes = {
         update: (id: string) =>
           `/fs-manager/finsuite/dokument-konfiguration/${id}/bearbeiten`,
       },
+      overdueInvoices: '/fs-manager/finsuite/offene-rechnungen',
     },
     stammdaten: {
       index: '/fs-manager/stammdaten',

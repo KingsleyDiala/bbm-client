@@ -1,0 +1,323 @@
+{
+  "title": "Zahlungstransaktionen",
+  "description": "Guthaben und Transaktionen von Fahrschülern verwalten",
+
+  "transactionTypes": {
+    "TOP_UP": "Aufladung",
+    "DEDUCTION": "Abbuchung",
+    "ADJUSTMENT": "Korrektur",
+    "REFUND": "Erstattung"
+  },
+
+  "invoiceTypes": {
+    "ADVANCE_PAYMENT": "Vorauszahlung",
+    "SERVICE": "Rechnung",
+    "CREDIT_NOTE": "Gutschrift",
+    "STATEMENT": "Kontoauszug"
+  },
+
+  "invoiceStatus": {
+    "DRAFT": "Entwurf",
+    "SENT": "Gesendet",
+    "PAID": "Bezahlt",
+    "OVERDUE": "Überfällig",
+    "VOID": "Storniert"
+  },
+
+  "coverageCategories": {
+    "THEORY": "Theorie",
+    "PRACTICE": "Praxis",
+    "SPECIAL_TRIP": "Sonderfahrt",
+    "FEE": "Gebühr",
+    "EXAM": "Prüfung",
+    "MATERIAL": "Lehrmaterial",
+    "ALL": "Alle Kategorien"
+  },
+
+  "coverageTypes": {
+    "FULL": "Vollständige Deckung",
+    "PERCENTAGE": "Prozentual",
+    "FIXED_AMOUNT": "Festbetrag",
+    "CATEGORY_SPECIFIC": "Kategoriespezifisch"
+  },
+
+  "discountTypes": {
+    "PERCENTAGE": "Prozentual",
+    "FIXED_AMOUNT": "Festbetrag"
+  },
+
+  "fields": {
+    "amount": "Betrag",
+    "balance": "Kontostand",
+    "description": "Beschreibung",
+    "date": "Datum",
+    "type": "Typ",
+    "status": "Status",
+    "gatewayProvider": "Zahlungsanbieter",
+    "gatewayReference": "Referenznummer",
+    "refundReason": "Erstattungsgrund"
+  },
+
+  "balance": {
+    "title": "Kontostand",
+    "currentBalance": "Aktueller Kontostand",
+    "toPay": "Zu zahlen",
+    "paid": "Bezahlt",
+    "credit": "Guthaben",
+    "debit": "Schulden"
+  },
+
+  "booking": {
+    "restricted": "Buchung gesperrt",
+    "restrictedTitle": "Buchung derzeit gesperrt",
+    "restrictedDescription": "Dieser Fahrschüler kann keine neuen Termine buchen.",
+    "reason": "Grund",
+    "canBook": "Buchung erlaubt",
+    "clearRestriction": "Sperre aufheben"
+  },
+
+  "topUp": {
+    "title": "Guthaben aufladen",
+    "description": "Zahlung vom Fahrschüler erfassen",
+    "success": "Guthaben erfolgreich aufgeladen",
+    "amountRequired": "Betrag ist erforderlich",
+    "amountPositive": "Betrag muss positiv sein"
+  },
+
+  "deduct": {
+    "title": "Betrag abbuchen",
+    "description": "Gebühr für erbrachte Leistung erfassen",
+    "success": "Abbuchung erfolgreich erfasst"
+  },
+
+  "refund": {
+    "title": "Erstattung durchführen",
+    "description": "Erstattung für eine frühere Transaktion ausstellen",
+    "success": "Erstattung erfolgreich durchgeführt",
+    "reasonRequired": "Erstattungsgrund ist erforderlich",
+    "exceedsOriginal": "Erstattungsbetrag darf die ursprüngliche Transaktion nicht überschreiten",
+    "history": "Erstattungsverlauf",
+    "refundNumber": "Erstattung #{number}",
+    "totalRefunded": "Gesamtbetrag erstattet",
+    "maxRefundable": "Maximal erstattbar",
+    "alreadyFullyRefunded": "Diese Transaktion wurde bereits vollständig erstattet"
+  },
+
+  "table": {
+    "noTransactions": "Keine Transaktionen gefunden",
+    "noTransactionsDescription": "Transaktionen werden hier angezeigt, wenn Zahlungen erfolgen",
+    "date": "Datum",
+    "type": "Typ",
+    "description": "Beschreibung",
+    "amount": "Betrag",
+    "balance": "Kontostand",
+    "actions": "Aktionen"
+  },
+
+  "actions": {
+    "topUp": "Aufladen",
+    "deduct": "Abbuchen",
+    "refund": "Erstatten",
+    "viewDetails": "Details anzeigen",
+    "export": "Exportieren",
+    "cancel": "Abbrechen"
+  },
+
+  "form": {
+    "description": "Beschreibung",
+    "originalAmount": "Ursprünglicher Betrag",
+    "amount": "Betrag",
+    "amountPlaceholder": "Betrag eingeben",
+    "refundReason": "Erstattungsgrund",
+    "refundReasonPlaceholder": "Grund für die Erstattung eingeben (optional)",
+    "characters": "Zeichen"
+  },
+
+  "filters": {
+    "allTypes": "Alle Typen",
+    "dateRange": "Zeitraum",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum"
+  },
+
+  "coupons": {
+    "title": "Gutscheine",
+    "code": "Gutscheincode",
+    "name": "Name",
+    "description": "Beschreibung",
+    "discountType": "Rabattart",
+    "discountValue": "Rabattwert",
+    "validFrom": "Gültig ab",
+    "validUntil": "Gültig bis",
+    "maxUses": "Max. Verwendungen",
+    "currentUses": "Aktuelle Verwendungen",
+    "isActive": "Aktiv",
+    "validate": "Gutschein prüfen",
+    "redeem": "Gutschein einlösen",
+    "invalid": "Ungültiger Gutschein",
+    "expired": "Gutschein abgelaufen",
+    "maxUsesReached": "Maximale Verwendungen erreicht",
+    "notApplicable": "Nicht anwendbar für diese Kategorie",
+    "minPurchaseNotMet": "Mindestbestellwert nicht erreicht"
+  },
+
+  "errors": {
+    "fetchFailed": "Transaktionen konnten nicht geladen werden",
+    "topUpFailed": "Guthaben konnte nicht aufgeladen werden",
+    "deductFailed": "Abbuchung konnte nicht erfasst werden",
+    "refundFailed": "Erstattung konnte nicht durchgeführt werden",
+    "invalidAmount": "Ungültiger Betrag",
+    "insufficientBalance": "Unzureichendes Guthaben"
+  },
+
+  "success": {
+    "transactionCreated": "Transaktion erfolgreich erstellt",
+    "balanceUpdated": "Kontostand erfolgreich aktualisiert"
+  },
+
+  "lineItems": {
+    "title": "Rechnungspositionen",
+    "description": "Detaillierte Aufschlüsselung der Rechnungsgebühren",
+    "invoiceDetails": "Rechnungsdetails",
+    "amount": "Betrag",
+    "date": "Datum",
+    "transactionId": "Transaktions-ID",
+    "lineItems": "Positionen",
+    "pdfPreview": "PDF-Vorschau",
+    "close": "Schließen",
+    "noDescription": "Keine Beschreibung",
+    "addItem": "Position hinzufügen",
+    "editItem": "Position bearbeiten",
+    "deleteItem": "Position löschen",
+    "category": "Kategorie",
+    "itemDescription": "Beschreibung",
+    "quantity": "Menge",
+    "unitPrice": "Einzelpreis",
+    "taxRate": "Steuersatz",
+    "discount": "Rabatt",
+    "lineTotal": "Gesamtbetrag",
+    "lineTax": "Steuerbetrag",
+    "noItems": "Keine Positionen",
+    "noItemsDescription": "Fügen Sie Positionen zu dieser Rechnung hinzu",
+    "categories": {
+      "THEORY": "Theorie",
+      "THEORY_LESSON": "Theoriestunde",
+      "PRACTICE": "Praxis",
+      "PRACTICE_LESSON": "Fahrstunde",
+      "SPECIAL_TRIP": "Sonderfahrt",
+      "EXAM": "Prüfung",
+      "EXAM_FEE": "Prüfungsgebühr",
+      "FEE": "Gebühr",
+      "REGISTRATION_FEE": "Anmeldegebühr",
+      "MATERIAL": "Lernmaterial",
+      "ALL": "Alle Kategorien",
+      "OTHER": "Sonstiges"
+    },
+    "success": {
+      "added": "Position erfolgreich hinzugefügt",
+      "updated": "Position erfolgreich aktualisiert",
+      "deleted": "Position erfolgreich gelöscht"
+    },
+    "errors": {
+      "fetchFailed": "Positionen konnten nicht geladen werden",
+      "addFailed": "Position konnte nicht hinzugefügt werden",
+      "updateFailed": "Position konnte nicht aktualisiert werden",
+      "deleteFailed": "Position konnte nicht gelöscht werden"
+    }
+  },
+
+  "reminders": {
+    "title": "Zahlungserinnerungen",
+    "description": "Automatische Zahlungserinnerungs-Eskalation",
+    "sendReminder": "Erinnerung senden",
+    "reminderHistory": "Erinnerungsverlauf",
+    "overdueInvoices": "Überfällige Rechnungen",
+    "clearRestriction": "Sperre aufheben",
+    "clearRestrictionReason": "Grund für Aufhebung der Sperre",
+    "reminderTypes": {
+      "FIRST_REMINDER": "Erste Mahnung",
+      "SECOND_REMINDER": "Zweite Mahnung",
+      "THIRD_REMINDER": "Dritte Mahnung",
+      "FINAL_NOTICE": "Letzte Mahnung"
+    },
+    "reminderTimeline": {
+      "FIRST_REMINDER": "7 Tage überfällig",
+      "SECOND_REMINDER": "14 Tage überfällig",
+      "THIRD_REMINDER": "21 Tage überfällig",
+      "FINAL_NOTICE": "30 Tage überfällig - Buchung gesperrt"
+    },
+    "status": {
+      "sent": "Gesendet",
+      "pending": "Ausstehend",
+      "failed": "Fehlgeschlagen"
+    },
+    "emailStatus": {
+      "sent": "E-Mail gesendet",
+      "notSent": "E-Mail nicht gesendet"
+    },
+    "bookingRestricted": "Buchung gesperrt",
+    "bookingRestrictedDescription": "Die Buchung dieses Schülers wurde aufgrund überfälliger Zahlung gesperrt. Eine letzte Mahnung wurde gesendet.",
+    "noReminders": "Keine Erinnerungen gesendet",
+    "noRemindersDescription": "Zahlungserinnerungen werden hier angezeigt, wenn sie gesendet werden",
+    "noOverdue": "Keine überfälligen Rechnungen",
+    "noOverdueDescription": "Alle Rechnungen sind bezahlt oder innerhalb der Fälligkeitsdaten",
+    "daysOverdue": "Tage überfällig",
+    "success": {
+      "sent": "Zahlungserinnerung erfolgreich gesendet",
+      "restrictionCleared": "Buchungssperre erfolgreich aufgehoben"
+    },
+    "errors": {
+      "fetchFailed": "Zahlungserinnerungen konnten nicht geladen werden",
+      "fetchOverdueFailed": "Überfällige Rechnungen konnten nicht geladen werden",
+      "sendFailed": "Zahlungserinnerung konnte nicht gesendet werden",
+      "clearRestrictionFailed": "Buchungssperre konnte nicht aufgehoben werden"
+    }
+  },
+
+  "benefactorCoverage": {
+    "title": "Kostenträger-Abdeckung",
+    "description": "Konfigurieren Sie, wie Kostenträger die Schülerkosten übernehmen",
+    "addConfig": "Abdeckungskonfiguration hinzufügen",
+    "editConfig": "Abdeckungskonfiguration bearbeiten",
+    "deleteConfig": "Abdeckung entfernen",
+    "benefactor": "Kostenträger",
+    "selectBenefactor": "Kostenträger auswählen",
+    "coveragePercentage": "Abdeckungsprozentsatz",
+    "priority": "Priorität",
+    "priorityDescription": "Niedrigere Zahl = höhere Priorität. Kostenträger werden in Prioritätsreihenfolge belastet.",
+    "categoryRules": "Kategoriespezifische Regeln",
+    "categoryRulesDescription": "Standard-Abdeckung für bestimmte Kategorien überschreiben",
+    "validFrom": "Gültig ab",
+    "validUntil": "Gültig bis",
+    "isActive": "Aktiv",
+    "noConfigs": "Keine Abdeckungskonfigurationen",
+    "noConfigsDescription": "Fügen Sie Kostenträger-Abdeckung hinzu, um Kosten zwischen Schüler und Kostenträgern aufzuteilen",
+    "totalCoverage": "Gesamtabdeckung",
+    "studentPays": "Schüler zahlt",
+    "fullCoverage": "Vollständige Abdeckung",
+    "partialCoverage": "Teilweise Abdeckung",
+    "noCoverage": "Keine Abdeckung",
+    "coveragePreview": {
+      "title": "Kostenaufteilungs-Vorschau",
+      "description": "Wie diese Buchungskosten aufgeteilt werden",
+      "payer": "Zahler",
+      "amount": "Betrag",
+      "percentage": "Prozentsatz",
+      "studentPortion": "Schüleranteil",
+      "benefactorPortion": "Kostenträgeranteil"
+    },
+    "success": {
+      "added": "Abdeckungskonfiguration erfolgreich hinzugefügt",
+      "updated": "Abdeckungskonfiguration erfolgreich aktualisiert",
+      "deleted": "Abdeckungskonfiguration erfolgreich entfernt"
+    },
+    "errors": {
+      "fetchFailed": "Abdeckungskonfigurationen konnten nicht geladen werden",
+      "addFailed": "Abdeckungskonfiguration konnte nicht hinzugefügt werden",
+      "updateFailed": "Abdeckungskonfiguration konnte nicht aktualisiert werden",
+      "deleteFailed": "Abdeckungskonfiguration konnte nicht entfernt werden",
+      "calculateFailed": "Kostenaufteilung konnte nicht berechnet werden",
+      "totalExceeds100": "Gesamtabdeckung darf 100% nicht überschreiten"
+    }
+  }
+}

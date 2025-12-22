@@ -14,7 +14,7 @@ import { HiDotsVertical } from 'react-icons/hi';
 import { FaRegFilePdf } from 'react-icons/fa6';
 import { IoTrashOutline } from 'react-icons/io5';
 import { LuPencil } from 'react-icons/lu';
-import { PiCopySimpleLight } from 'react-icons/pi';
+import { PiCopySimpleLight, PiArrowCounterClockwise } from 'react-icons/pi';
 import { Language } from '@/lib/i18n-constants';
 import { TableTranslationFn } from '@/hooks/use-translation';
 
@@ -26,9 +26,21 @@ type Columns = {
   onCopy: (id: string) => void;
   onEdit: (data: TCreditTransaction) => void;
   onInvoicePdfView: (data: TCreditTransaction) => void;
+  onRefund: (data: TCreditTransaction) => void;
   translate: TableTranslationFn;
   locale: Language;
 };
+
+// Helper to check if transaction is fully refunded
+function isFullyRefunded(transaction: TCreditTransaction): boolean {
+  if (!transaction.refund_transactions?.length) return false;
+  const originalAmount = Math.abs(Number(transaction.amount));
+  const refundedAmount = transaction.refund_transactions.reduce(
+    (sum, refund) => sum + Number(refund.amount),
+    0
+  );
+  return refundedAmount >= originalAmount;
+}
 
 function getPaymentType(
   type: CreditTransactionType,
@@ -83,7 +95,7 @@ export const getColumns = ({
     key: 'date',
     width: 150,
     render: (_: Date, row: TCreditTransaction) => {
-      return <DateCell hideTime date={parseISO(row.date)} />;
+      return row.date ? <DateCell hideTime date={parseISO(row.date)} /> : null;
     },
   },
   {
@@ -100,13 +112,34 @@ export const getColumns = ({
     dataIndex: 'amount',
     key: 'amount',
     width: 150,
-    render: (value: string) => {
-      return value !== undefined ? (
-        <Text className="font-medium text-gray-700">
-          € {value ? formatNumber(JSON.parse(value) as number) : '0,00'}
-        </Text>
-      ) : (
-        <Text className="font-medium text-gray-700">--</Text>
+    render: (value: string, row: TCreditTransaction) => {
+      const amount = value ? (JSON.parse(value) as number) : 0;
+      const hasRefunds =
+        row.refund_transactions && row.refund_transactions.length > 0;
+      const refundedAmount = hasRefunds
+        ? row.refund_transactions!.reduce((sum, r) => sum + Number(r.amount), 0)
+        : 0;
+      const fullyRefunded = isFullyRefunded(row);
+
+      return (
+        <div className="flex flex-col">
+          <Text className="font-medium text-gray-700">
+            € {formatNumber(amount)}
+          </Text>
+          {hasRefunds && (
+            <Text
+              className={`text-xs ${
+                fullyRefunded ? 'text-red-500' : 'text-orange-500'
+              }`}
+            >
+              {fullyRefunded
+                ? translate('table.payment.fullyRefunded')
+                : `${translate(
+                    'table.payment.partiallyRefunded'
+                  )} (€${formatNumber(refundedAmount)})`}
+            </Text>
+          )}
+        </div>
       );
     },
   },
@@ -180,6 +213,22 @@ export const getColumns = ({
                   onClick: () => props.onCopy(row.id),
                   color: 'primary',
                 },
+                // Refund action - for TOP_UP and DEDUCTION transactions that aren't fully refunded
+                ...((row.type === CreditTransactionType.DEDUCTION ||
+                  row.type === CreditTransactionType.TOP_UP) &&
+                !isFullyRefunded(row)
+                  ? [
+                      {
+                        title: translate('table.payment.refund'),
+                        description: translate(
+                          'table.payment.refundDescription'
+                        ),
+                        startContent: <PiArrowCounterClockwise size={20} />,
+                        onClick: () => props.onRefund(row),
+                        color: 'warning' as const,
+                      },
+                    ]
+                  : []),
               ],
             },
             {
@@ -189,7 +238,8 @@ export const getColumns = ({
                   title: translate('table.payment.delete'),
                   description: translate('table.payment.deleteDescription'),
                   startContent: <IoTrashOutline size={25} />,
-                  onClick: () => props.onDeleteItem(row.id, row.student_id),
+                  onClick: () =>
+                    props.onDeleteItem(row.id, row.student_id ?? ''),
                   className: 'text-danger',
                   color: 'danger',
                 },

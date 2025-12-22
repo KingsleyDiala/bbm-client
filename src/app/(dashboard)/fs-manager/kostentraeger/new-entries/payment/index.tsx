@@ -42,7 +42,7 @@ const PaymentView: React.FC<ViewProps> = (props) => {
     date: transaction?.date ? parseISO(transaction.date) : new Date(),
     payment_method_id: transaction?.payment_method_id ?? '',
     benefactor_id: transaction?.benefactor_id ?? props.benefactor?.id ?? '',
-    amount: transaction?.amount ? JSON.parse(transaction.amount) : null,
+    amount: transaction?.amount ?? null,
     email_invoice: true,
     description: transaction?.description ?? '',
   };

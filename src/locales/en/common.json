@@ -1468,6 +1468,10 @@
       "invoiceDescription": "Generate invoice for this payment",
       "copyId": "Copy ID",
       "copyIdDescription": "Copy payment ID to clipboard",
+      "refund": "Refund",
+      "refundDescription": "Issue a refund for this payment",
+      "fullyRefunded": "Fully refunded",
+      "partiallyRefunded": "Partially refunded",
       "dangerZone": "Danger Zone",
       "delete": "Delete",
       "deleteDescription": "Permanently delete this payment record"

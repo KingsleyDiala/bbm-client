@@ -96,6 +96,18 @@ export const usePagesTranslation = () => {
   };
 };
 
+// Credit Transactions translations hook - CLIENT ONLY
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const useCreditTransactionsTranslation = () => {
+  const t = useTranslations('creditTransactions') as (key: string) => string;
+  const locale = useLocale() as Locale;
+
+  return {
+    t,
+    locale,
+  };
+};
+
 // Locale formatting utilities
 export const useLocaleFormatting = () => {
   const locale = useLocale() as Locale;

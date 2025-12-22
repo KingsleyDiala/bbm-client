@@ -1483,6 +1483,10 @@
       "invoiceDescription": "Rechnung für diese Zahlung erstellen",
       "copyId": "ID kopieren",
       "copyIdDescription": "Zahlungs-ID in die Zwischenablage kopieren",
+      "refund": "Erstatten",
+      "refundDescription": "Erstattung für diese Zahlung ausstellen",
+      "fullyRefunded": "Vollständig erstattet",
+      "partiallyRefunded": "Teilweise erstattet",
       "dangerZone": "Gefahrenbereich",
       "delete": "Löschen",
       "deleteDescription": "Diesen Zahlungseintrag dauerhaft löschen"

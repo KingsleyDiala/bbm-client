@@ -19,6 +19,7 @@ export default getRequestConfig(async () => {
     auth,
     common,
     compliance,
+    creditTransactions,
     dashboard,
     errors,
     forms,
@@ -33,6 +34,9 @@ export default getRequestConfig(async () => {
       (module) => module.default
     ),
     import(`../locales/${validLocale}/compliance.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/creditTransactions.json`).then(
       (module) => module.default
     ),
     import(`../locales/${validLocale}/dashboard.json`).then(
@@ -61,6 +65,7 @@ export default getRequestConfig(async () => {
       auth,
       common,
       compliance,
+      creditTransactions,
       dashboard,
       errors,
       forms,
