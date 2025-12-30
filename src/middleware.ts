@@ -29,6 +29,23 @@ export default function middleware(req: NextRequest) {
       'Strict-Transport-Security',
       'max-age=31536000; includeSubDomains'
     );
+
+    // Content Security Policy - permissive for Next.js/Tailwind compatibility
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
+    response.headers.set(
+      'Content-Security-Policy',
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Required for Next.js
+        "style-src 'self' 'unsafe-inline'", // Required for Tailwind
+        "img-src 'self' data: https: blob:",
+        "font-src 'self' data:",
+        `connect-src 'self' https://*.amazonaws.com ${apiUrl}`.trim(),
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ')
+    );
   }
 
   // Set locale cookie for i18n (without affecting routing)

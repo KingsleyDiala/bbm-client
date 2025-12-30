@@ -16,6 +16,7 @@ import { DateFormatUtils, SupportedLocale } from '@/utils/translation-helpers';
 import { useLocale } from 'next-intl';
 import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
 import { differenceInDays, parseISO } from 'date-fns';
+import { sanitizeHtml } from '@/utils/sanitize-html';
 
 interface CourseDetailsModalProps {
   course: TTrainingCourse;
@@ -81,7 +82,7 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
             {course.description && (
               <div
                 className="prose prose-sm mt-2 max-w-none text-gray-600"
-                dangerouslySetInnerHTML={{ __html: course.description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(course.description) }}
               />
             )}
           </div>

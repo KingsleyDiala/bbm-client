@@ -21,6 +21,7 @@ import { getDocumentTypeLabel } from '@/utils/document-types';
 import { getDocumentStatusBadge } from '@/app/shared/finsuite/document-templates/columns';
 import cn from '@/utils/class-names';
 import { Accordion, AccordionItem } from '@heroui/react';
+import { sanitizeHtml } from '@/utils/sanitize-html';
 
 interface DocumentPreviewModalProps {
   template: TDocumentTemplate;
@@ -226,8 +227,8 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
         </div>
       );
     } else {
-      // HTML preview
-      const htmlContent = atob(preview_data);
+      // HTML preview - sanitize decoded content to prevent XSS
+      const htmlContent = sanitizeHtml(atob(preview_data));
       return (
         <div className="h-full w-full overflow-auto rounded-lg border bg-white">
           <div className="flex min-h-full items-start justify-center p-2 sm:p-4 lg:p-8">

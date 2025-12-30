@@ -7,6 +7,7 @@ import { formatDate } from '@/utils/format-date';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { Popover } from '@/components/ui/popover';
 import { PiInfoBold } from 'react-icons/pi';
+import { createSafeMarkup } from '@/utils/sanitize-html';
 
 interface PersonalInformationProps {
   instructor: TInstructor | undefined;
@@ -20,10 +21,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   const additionalInfo = instructor?.additional_info || '';
   const shouldShowPopover = additionalInfo.length > 100;
 
-  // Function to safely render HTML content
-  const createMarkup = (html: string) => {
-    return { __html: html };
-  };
+  // Note: HTML sanitization is handled by createSafeMarkup from @/utils/sanitize-html
 
   return (
     <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
@@ -179,7 +177,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                           <>
                             <div
                               className="prose prose-sm line-clamp-2 max-w-none flex-1 break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-4"
-                              dangerouslySetInnerHTML={createMarkup(
+                              dangerouslySetInnerHTML={createSafeMarkup(
                                 additionalInfo
                               )}
                             />
@@ -192,7 +190,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                                   <div className="max-h-96 w-96 max-w-md overflow-y-auto p-2">
                                     <div
                                       className="prose prose-sm max-w-none break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-4"
-                                      dangerouslySetInnerHTML={createMarkup(
+                                      dangerouslySetInnerHTML={createSafeMarkup(
                                         additionalInfo
                                       )}
                                     />
