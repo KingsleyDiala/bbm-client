@@ -89,7 +89,7 @@ export default function RoleCard({
             className="gap-2 p-2 text-xs sm:text-sm"
             activeClassName="bg-gray-100 rounded-md"
           >
-            {({ }) => (
+            {({}) => (
               <span
                 onClick={() =>
                   openModal({
@@ -105,13 +105,13 @@ export default function RoleCard({
             className="gap-2 p-2 text-xs sm:text-sm"
             activeClassName="bg-gray-100 rounded-md"
           >
-            {({ }) => <>Rename</>}
+            {({}) => <>Rename</>}
           </DropdownItem>
           <DropdownItem
             className="gap-2 p-2 text-xs sm:text-sm"
             activeClassName="bg-gray-100 rounded-md"
           >
-            {({ }) => <>Remove Role</>}
+            {({}) => <>Remove Role</>}
           </DropdownItem>
         </Dropdown>
       </header>

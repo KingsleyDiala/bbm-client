@@ -1,4 +1,3 @@
-
 import TeamSettingsView from '@/app/shared/account-settings/team-settings';
 import { metaObject } from '@/config/site.config';
 

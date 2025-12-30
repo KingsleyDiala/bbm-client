@@ -5,7 +5,6 @@ import type {
   TPriceListItem,
 } from 'store/fs-manager/finsuite/price-list-store';
 
-
 export const priceListProductData = {
   // Fetch all price lists with optional query parameters
   getAll: async (params?: {
@@ -17,10 +16,7 @@ export const priceListProductData = {
     includeItems?: boolean;
   }): Promise<AxiosResponse<TPriceListEntryType[]>> => {
     try {
-      return await accountApi.get(
-        `/fahrschule/price-list-products`,
-        params
-      );
+      return await accountApi.get(`/fahrschule/price-list-products`, params);
     } catch (error) {
       console.error('Failed to fetch all price lists:', error);
       throw error;
@@ -48,10 +44,7 @@ export const priceListProductData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await accountApi.post(
-        `/fahrschule/price-list-products`,
-        data
-      );
+      return await accountApi.post(`/fahrschule/price-list-products`, data);
     } catch (error) {
       console.error('Failed to create price list:', error);
       throw error;

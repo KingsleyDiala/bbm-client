@@ -14,7 +14,7 @@ const initialValues = {
   email: '',
 };
 
-export default function NewsLetterForm({ }: { className?: string }) {
+export default function NewsLetterForm({}: { className?: string }) {
   const [reset, setReset] = useState({});
 
   const onSubmit: SubmitHandler<NewsLetterFormSchema> = (data) => {

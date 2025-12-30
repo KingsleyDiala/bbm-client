@@ -4,12 +4,12 @@ Application layout components (header, sidebar, navigation).
 
 ## Available Layouts
 
-| Layout | Description |
-|--------|-------------|
-| `hydrogen/` | Main dashboard layout (default) |
-| `lithium/` | Alternative dashboard layout |
-| `helium/` | Minimal layout variant |
-| `beryllium/` | Expanded sidebar layout |
+| Layout       | Description                     |
+| ------------ | ------------------------------- |
+| `hydrogen/`  | Main dashboard layout (default) |
+| `lithium/`   | Alternative dashboard layout    |
+| `helium/`    | Minimal layout variant          |
+| `beryllium/` | Expanded sidebar layout         |
 
 ## Structure
 
@@ -103,25 +103,26 @@ export default function Sidebar() {
 // layouts/hydrogen/menu-items.tsx
 export const menuItems = [
   {
-    name: "Dashboard",
-    href: "/dashboard",
-    icon: HomeIcon
+    name: 'Dashboard',
+    href: '/dashboard',
+    icon: HomeIcon,
   },
   {
-    name: "Students",
-    href: "/students",
+    name: 'Students',
+    href: '/students',
     icon: UsersIcon,
     children: [
-      { name: "All Students", href: "/students" },
-      { name: "Add Student", href: "/students/create" }
-    ]
-  }
+      { name: 'All Students', href: '/students' },
+      { name: 'Add Student', href: '/students/create' },
+    ],
+  },
 ];
 ```
 
 ## Responsive Design
 
 Layouts support mobile with:
+
 - Collapsible sidebar
 - Hamburger menu toggle
 - Touch-friendly navigation

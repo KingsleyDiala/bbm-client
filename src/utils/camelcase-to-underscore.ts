@@ -1,4 +1,3 @@
-
 export function camelCaseToUnderscore(obj: any): any {
   if (obj === null || typeof obj !== 'object') {
     return obj;

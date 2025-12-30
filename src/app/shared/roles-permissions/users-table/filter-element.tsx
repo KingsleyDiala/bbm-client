@@ -82,7 +82,7 @@ export default function FilterElement({
   searchTerm,
 }: FilterElementProps) {
   const t = useTranslations('common.account.settings.usersTable.filters');
-  
+
   return (
     <>
       <div className="relative z-50 mb-4 flex flex-wrap items-center justify-between gap-2.5 @container ">
@@ -122,7 +122,8 @@ export default function FilterElement({
             className="-order-1 h-8 w-full bg-gray-200/70 @4xl:-order-4 @4xl:w-auto"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('resetButton')}
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('resetButton')}
           </Button>
         )}
         <Input

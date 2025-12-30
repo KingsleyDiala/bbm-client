@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { APPLICATION_STATUSES, ApplicationStatus } from '@/types/license-application';
+import {
+  APPLICATION_STATUSES,
+  ApplicationStatus,
+} from '@/types/license-application';
 
 /**
  * Validation schema for creating a license application
@@ -34,7 +37,10 @@ export const createLicenseApplicationSchema = (
     })
     .superRefine((data, ctx) => {
       // Rejection reason required when status is REJECTED
-      if (data.status === ApplicationStatus.REJECTED && !data.rejection_reason) {
+      if (
+        data.status === ApplicationStatus.REJECTED &&
+        !data.rejection_reason
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t('validation.rejectionReasonRequired'),
@@ -105,7 +111,10 @@ export const updateLicenseApplicationSchema = (
     })
     .superRefine((data, ctx) => {
       // Rejection reason required when status is REJECTED
-      if (data.status === ApplicationStatus.REJECTED && !data.rejection_reason) {
+      if (
+        data.status === ApplicationStatus.REJECTED &&
+        !data.rejection_reason
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t('validation.rejectionReasonRequired'),

@@ -105,7 +105,10 @@ export default function FilterElement({
     queryFn: () => branchApi.getAll(),
     onSuccess: (data) => branchStore.setBranches(data.data),
     onError: () =>
-      toast.error(t('errors.loadingBranches') || 'Error loading branches! Please try again.'),
+      toast.error(
+        t('errors.loadingBranches') ||
+          'Error loading branches! Please try again.'
+      ),
   });
 
   // Set the date value
@@ -242,7 +245,8 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('filters.reset') || 'Reset'}
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('filters.reset') || 'Reset'}
           </Button>
         ) : null}
       </>

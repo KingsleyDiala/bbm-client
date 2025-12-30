@@ -42,31 +42,35 @@ import cn from "@/utils/class-names";
 ### Date Formatting
 
 ```typescript
-import { formatDate, formatDateTime, formatDateI18n } from "@/utils/format-date";
+import {
+  formatDate,
+  formatDateTime,
+  formatDateI18n,
+} from '@/utils/format-date';
 
-formatDate(new Date());          // "01.01.2024"
-formatDateTime(new Date());      // "01.01.2024 14:30"
-formatDateI18n(new Date(), "de"); // Localized format
+formatDate(new Date()); // "01.01.2024"
+formatDateTime(new Date()); // "01.01.2024 14:30"
+formatDateI18n(new Date(), 'de'); // Localized format
 ```
 
 ### Currency Formatting
 
 ```typescript
-import { toCurrency } from "@/utils/to-currency";
+import { toCurrency } from '@/utils/to-currency';
 
-toCurrency(1234.56);        // "1.234,56 €"
-toCurrency(1234.56, "USD"); // "$1,234.56"
+toCurrency(1234.56); // "1.234,56 €"
+toCurrency(1234.56, 'USD'); // "$1,234.56"
 ```
 
 ### CSV Export
 
 ```typescript
-import { exportToCSV } from "@/utils/export-to-csv";
+import { exportToCSV } from '@/utils/export-to-csv';
 
-exportToCSV(data, "students.csv", [
-  { key: "firstName", label: "First Name" },
-  { key: "lastName", label: "Last Name" },
-  { key: "email", label: "Email" }
+exportToCSV(data, 'students.csv', [
+  { key: 'firstName', label: 'First Name' },
+  { key: 'lastName', label: 'Last Name' },
+  { key: 'email', label: 'Email' },
 ]);
 ```
 
@@ -74,13 +78,13 @@ exportToCSV(data, "students.csv", [
 
 ```typescript
 // validators/create-student.schema.ts
-import { z } from "zod";
+import { z } from 'zod';
 
 export const createStudentSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  email: z.string().email("Invalid email"),
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format")
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
+  email: z.string().email('Invalid email'),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format'),
 });
 
 export type CreateStudentInput = z.infer<typeof createStudentSchema>;

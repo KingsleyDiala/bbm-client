@@ -221,7 +221,6 @@ export const PhoneNumber = ({
   value,
   ...props
 }: PhoneNumberProps) => {
-
   return (
     <div className={cn('rizzui-phone-number', className)}>
       {label && (
@@ -284,4 +283,4 @@ export const PhoneNumber = ({
       )}
     </div>
   );
-}
+};

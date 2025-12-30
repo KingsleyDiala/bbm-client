@@ -41,7 +41,7 @@ export default function Grid({
   onPreview: (file: TFile) => void;
 }) {
   const { t } = useCommonTranslation();
-  
+
   if (!data.length) {
     return (
       <Empty

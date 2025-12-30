@@ -5,13 +5,15 @@ import { parseISO } from 'date-fns';
  * @param dateValue - The date value to parse (string | Date | null | undefined)
  * @returns Date object or undefined
  */
-export const parseDateValue = (dateValue?: string | Date | null): Date | undefined => {
+export const parseDateValue = (
+  dateValue?: string | Date | null
+): Date | undefined => {
   if (!dateValue) return undefined;
-  
+
   if (typeof dateValue === 'string') {
     return parseISO(dateValue);
   }
-  
+
   return dateValue;
 };
 
@@ -22,7 +24,7 @@ export const parseDateValue = (dateValue?: string | Date | null): Date | undefin
  * @returns Date object (never undefined)
  */
 export const parseDateWithFallback = (
-  dateValue?: string | Date | null, 
+  dateValue?: string | Date | null,
   fallback: Date = new Date()
 ): Date => {
   const parsed = parseDateValue(dateValue);
@@ -38,8 +40,8 @@ export const extractRoleNames = (
   roles?: Array<{ role?: { name?: string; id?: string } }>
 ): string[] => {
   if (!roles) return [];
-  
-  return roles.map(roleWrapper => 
-    roleWrapper.role?.name || roleWrapper.role?.id || ''
-  ).filter(Boolean);
+
+  return roles
+    .map((roleWrapper) => roleWrapper.role?.name || roleWrapper.role?.id || '')
+    .filter(Boolean);
 };

@@ -51,7 +51,10 @@ export const createAddVehicleSchema = (
       .optional()
       .refine(
         (val) =>
-          !val || !isNaN(Number(val)) && Number(val) >= 1900 && Number(val) <= new Date().getFullYear() + 1,
+          !val ||
+          (!isNaN(Number(val)) &&
+            Number(val) >= 1900 &&
+            Number(val) <= new Date().getFullYear() + 1),
         {
           message: t('validation.invalidYear'),
         }

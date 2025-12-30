@@ -105,9 +105,15 @@ export interface ExamEligibilityValidation {
 }
 
 // Status display helpers
-export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, { en: string; de: string }> = {
+export const APPLICATION_STATUS_LABELS: Record<
+  ApplicationStatus,
+  { en: string; de: string }
+> = {
   [ApplicationStatus.NOT_STARTED]: { en: 'Not Started', de: 'Nicht gestartet' },
-  [ApplicationStatus.DOCUMENTS_PENDING]: { en: 'Documents Pending', de: 'Dokumente ausstehend' },
+  [ApplicationStatus.DOCUMENTS_PENDING]: {
+    en: 'Documents Pending',
+    de: 'Dokumente ausstehend',
+  },
   [ApplicationStatus.SUBMITTED]: { en: 'Submitted', de: 'Eingereicht' },
   [ApplicationStatus.APPROVED]: { en: 'Approved', de: 'Genehmigt' },
   [ApplicationStatus.REJECTED]: { en: 'Rejected', de: 'Abgelehnt' },
@@ -130,13 +136,17 @@ export const canBookExamWithStatus = (status: ApplicationStatus): boolean => {
 };
 
 // Helper to check if application is expired
-export const isApplicationExpired = (application: TLicenseApplication): boolean => {
+export const isApplicationExpired = (
+  application: TLicenseApplication
+): boolean => {
   if (!application.expiry_date) return false;
   return new Date(application.expiry_date) < new Date();
 };
 
 // Helper to get days until expiry
-export const getDaysUntilExpiry = (expiryDate: string | null): number | null => {
+export const getDaysUntilExpiry = (
+  expiryDate: string | null
+): number | null => {
   if (!expiryDate) return null;
   const expiry = new Date(expiryDate);
   const today = new Date();

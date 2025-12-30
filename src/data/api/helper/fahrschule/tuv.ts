@@ -1,12 +1,8 @@
 import { accountApi } from '@/utils/api-core';
 
-
 export const tuvsData = {
   getAll: async (params?: any) => {
-    const response = await accountApi.get(
-      `/fahrschule/tuvs`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/tuvs`, params);
     return response;
   },
   getOne: async (id: string, params?: any) => {
@@ -17,25 +13,16 @@ export const tuvsData = {
     return response;
   },
   create: async (data: any) => {
-    const response = await accountApi.post(
-      `/fahrschule/tuvs`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/tuvs`, data);
     return response;
   },
   update: async (data: any) => {
-    const response = await accountApi.patch(
-      `/fahrschule/tuvs/tuv`,
-      data
-    );
+    const response = await accountApi.patch(`/fahrschule/tuvs/tuv`, data);
     return response;
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await accountApi.post(
-      `/fahrschule/tuvs/delete`,
-      payload
-    );
+    const response = await accountApi.post(`/fahrschule/tuvs/delete`, payload);
     return response;
   },
 };

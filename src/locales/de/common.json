@@ -1760,7 +1760,8 @@
       "trainingHours": "Ausbildungsstunden",
       "documentTemplates": "Dokumentvorlagen",
       "documentConfig": "Dokumentkonfiguration",
-      "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest."
+      "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest.",
+      "invoices": "Rechnungen"
     }
   },
 

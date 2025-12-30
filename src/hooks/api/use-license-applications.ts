@@ -27,7 +27,9 @@ export const useLicenseApplications = (studentId: string | undefined) => {
       onError: (error) => {
         toast.error(
           error.message ||
-            t('toast.errors.fetchError', { item: t('studentEntries.licenseApplication') })
+            t('toast.errors.fetchError', {
+              item: t('studentEntries.licenseApplication'),
+            })
         );
         console.error('Error fetching license applications:', error);
       },
@@ -48,7 +50,10 @@ export const useLicenseApplication = (
     [QUERY_KEYS.LICENSE_APPLICATIONS, studentId, applicationId],
     async () => {
       if (!studentId || !applicationId) throw new Error('Missing IDs');
-      const response = await licenseApplicationsApi.getOne(studentId, applicationId);
+      const response = await licenseApplicationsApi.getOne(
+        studentId,
+        applicationId
+      );
       return response.data;
     },
     {
@@ -56,7 +61,9 @@ export const useLicenseApplication = (
       onError: (error) => {
         toast.error(
           error.message ||
-            t('toast.errors.fetchError', { item: t('studentEntries.licenseApplication') })
+            t('toast.errors.fetchError', {
+              item: t('studentEntries.licenseApplication'),
+            })
         );
         console.error('Error fetching license application:', error);
       },
@@ -88,7 +95,10 @@ export const useCreateLicenseApplication = () => {
           })
         );
         // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.LICENSE_APPLICATIONS, studentId]);
+        queryClient.invalidateQueries([
+          QUERY_KEYS.LICENSE_APPLICATIONS,
+          studentId,
+        ]);
         queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
       },
       onError: (error) => {
@@ -109,7 +119,11 @@ export const useUpdateLicenseApplication = () => {
   return useMutation<
     TLicenseApplication,
     Error,
-    { studentId: string; applicationId: string; data: UpdateLicenseApplicationBody }
+    {
+      studentId: string;
+      applicationId: string;
+      data: UpdateLicenseApplicationBody;
+    }
   >(
     async ({ studentId, applicationId, data }) => {
       const response = await licenseApplicationsApi.update(
@@ -127,7 +141,10 @@ export const useUpdateLicenseApplication = () => {
           })
         );
         // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.LICENSE_APPLICATIONS, studentId]);
+        queryClient.invalidateQueries([
+          QUERY_KEYS.LICENSE_APPLICATIONS,
+          studentId,
+        ]);
         queryClient.invalidateQueries([
           QUERY_KEYS.LICENSE_APPLICATIONS,
           studentId,
@@ -158,7 +175,10 @@ export const useDeleteLicenseApplication = () => {
       onSuccess: (_, { studentId }) => {
         toast.success(t('toast.success.deleted'));
         // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.LICENSE_APPLICATIONS, studentId]);
+        queryClient.invalidateQueries([
+          QUERY_KEYS.LICENSE_APPLICATIONS,
+          studentId,
+        ]);
         queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
       },
       onError: (error) => {

@@ -3374,6 +3374,7 @@ export type NavigationKeys =
   | 'pageHeaders.fahrlehrer'
   | 'pageHeaders.lessonTemplates'
   | 'pageHeaders.creditRules'
+  | 'pageHeaders.companySettings'
   | 'menu.fahrschule'
   | 'menu.fsManager'
   | 'menu.fileManager'
@@ -3502,7 +3503,6 @@ export type TablesKeys =
   | 'priceListItems.taxRate'
   | 'priceListItems.deleteItemConfirmation';
 
-
 // Main unified type for all keys (used where namespace is not specific)
 export type TranslationKeys =
   | AuthKeys
@@ -3527,16 +3527,24 @@ export interface TypeSafeTranslationFn<T extends string> {
 
 // Specialized interfaces for each namespace
 export interface AuthTranslationFn extends TypeSafeTranslationFn<AuthKeys> {}
-export interface CommonTranslationFn extends TypeSafeTranslationFn<CommonKeys> {}
-export interface ComplianceTranslationFn extends TypeSafeTranslationFn<ComplianceKeys> {}
-export interface CreditTransactionsTranslationFn extends TypeSafeTranslationFn<CreditTransactionsKeys> {}
-export interface DashboardTranslationFn extends TypeSafeTranslationFn<DashboardKeys> {}
-export interface ErrorsTranslationFn extends TypeSafeTranslationFn<ErrorsKeys> {}
+export interface CommonTranslationFn
+  extends TypeSafeTranslationFn<CommonKeys> {}
+export interface ComplianceTranslationFn
+  extends TypeSafeTranslationFn<ComplianceKeys> {}
+export interface CreditTransactionsTranslationFn
+  extends TypeSafeTranslationFn<CreditTransactionsKeys> {}
+export interface DashboardTranslationFn
+  extends TypeSafeTranslationFn<DashboardKeys> {}
+export interface ErrorsTranslationFn
+  extends TypeSafeTranslationFn<ErrorsKeys> {}
 export interface FormsTranslationFn extends TypeSafeTranslationFn<FormsKeys> {}
-export interface LicenseApplicationsTranslationFn extends TypeSafeTranslationFn<LicenseApplicationsKeys> {}
-export interface NavigationTranslationFn extends TypeSafeTranslationFn<NavigationKeys> {}
+export interface LicenseApplicationsTranslationFn
+  extends TypeSafeTranslationFn<LicenseApplicationsKeys> {}
+export interface NavigationTranslationFn
+  extends TypeSafeTranslationFn<NavigationKeys> {}
 export interface PagesTranslationFn extends TypeSafeTranslationFn<PagesKeys> {}
-export interface TablesTranslationFn extends TypeSafeTranslationFn<TablesKeys> {}
+export interface TablesTranslationFn
+  extends TypeSafeTranslationFn<TablesKeys> {}
 
 // Table-specific translation function (defaults to common namespace)
 export interface TableTranslationFn extends CommonTranslationFn {}

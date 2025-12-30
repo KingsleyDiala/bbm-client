@@ -25,11 +25,11 @@ declare module '@tiptap/react' {
 
 /**
  * PlaceholderMark extension for TipTap
- * 
+ *
  * This extension creates inline placeholders that can be styled and managed
  * as marks (similar to bold/italic). This matches the existing data structure
  * where placeholders are stored as marks with a 'name' attribute.
- * 
+ *
  * Usage:
  * - Text like "{{student.name}}" will be automatically detected and marked
  * - Marks can be applied to text with formatting (bold, italic, etc.)
@@ -48,7 +48,8 @@ export const PlaceholderMark = Mark.create<PlaceholderMarkOptions>({
     return {
       name: {
         default: null,
-        parseHTML: (element: HTMLElement) => element.getAttribute('data-placeholder-name'),
+        parseHTML: (element: HTMLElement) =>
+          element.getAttribute('data-placeholder-name'),
         renderHTML: (attributes: any) => {
           if (!attributes.name) {
             return {};
@@ -105,7 +106,9 @@ export const PlaceholderMark = Mark.create<PlaceholderMarkOptions>({
     return {
       // Allow users to easily create placeholders with Ctrl/Cmd + Shift + P
       'Mod-Shift-p': () => {
-        const variable = prompt('Enter variable name (e.g., student.first_name):');
+        const variable = prompt(
+          'Enter variable name (e.g., student.first_name):'
+        );
         if (variable && variable.trim()) {
           const name = variable.trim();
           // Insert the placeholder text with the mark

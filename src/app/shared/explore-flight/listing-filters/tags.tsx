@@ -1,12 +1,14 @@
 import cn from '@/utils/class-names';
-import { initialState, tags } from '@/app/shared/explore-flight/listing-filters/filter-utils';
+import {
+  initialState,
+  tags,
+} from '@/app/shared/explore-flight/listing-filters/filter-utils';
 import { useFilterControls } from '@/hooks/use-filter-control';
 import Filter from '@/app/shared/explore-flight/listing-filters/filter';
 
 function Tag({ name, value }: { name: string; value: string }) {
-  const { state, applyFilter } = useFilterControls<typeof initialState>(
-    initialState
-  );
+  const { state, applyFilter } =
+    useFilterControls<typeof initialState>(initialState);
 
   const isActive = state['tag'] === name;
 
@@ -41,9 +43,8 @@ export function Tags({
   className?: string;
   title?: string;
 }) {
-  const { state, applyFilter } = useFilterControls<typeof initialState>(
-    initialState
-  );
+  const { state, applyFilter } =
+    useFilterControls<typeof initialState>(initialState);
 
   return (
     <div className="relative z-10 flex w-full flex-col items-center rounded-lg border border-x-gray-200 @container md:flex-row md:divide-x">

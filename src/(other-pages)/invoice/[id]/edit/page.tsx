@@ -1,4 +1,3 @@
-
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import CreateInvoice from '@/app/shared/invoice/create-invoice';

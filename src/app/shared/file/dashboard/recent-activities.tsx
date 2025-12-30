@@ -51,7 +51,7 @@ const activities = [
 export function ActivityThreadCard({ thread }: any) {
   const { avatar, username, logMessage, alias, date, files } = thread;
   return (
-    <div className="relative flex items-start gap-x-2.5 pb-8 before:absolute before:top-0 before:z-0 before:h-full before:w-[1px] before:bg-gray-300 last:pb-0 last:before:hidden before:start-[17px]">
+    <div className="relative flex items-start gap-x-2.5 pb-8 before:absolute before:start-[17px] before:top-0 before:z-0 before:h-full before:w-[1px] before:bg-gray-300 last:pb-0 last:before:hidden">
       <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full">
         <Image
           className="aspect-square object-cover"

@@ -16,7 +16,8 @@ function getIndexByValue(arr: any[], value: string) {
 export default function POSProductCategory() {
   const ref = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const { state, applyFilter, reset } = useFilterControls<typeof initialState>(initialState);
+  const { state, applyFilter, reset } =
+    useFilterControls<typeof initialState>(initialState);
 
   useElementRePosition({ ref, activeTab: activeIndex });
 

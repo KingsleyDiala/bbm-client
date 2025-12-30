@@ -30,12 +30,12 @@ data/
 
 ```typescript
 // data/api/fs-manager/students-api.ts
-import { apiClient } from "@/lib/api-client";
-import { Student, CreateStudentInput } from "@/types";
+import { apiClient } from '@/lib/api-client';
+import { Student, CreateStudentInput } from '@/types';
 
 export const studentsApi = {
   getAll: async (params?: { page?: number; limit?: number }) => {
-    const response = await apiClient.get("/students", { params });
+    const response = await apiClient.get('/students', { params });
     return response.data;
   },
 
@@ -45,7 +45,7 @@ export const studentsApi = {
   },
 
   create: async (data: CreateStudentInput) => {
-    const response = await apiClient.post("/students", data);
+    const response = await apiClient.post('/students', data);
     return response.data;
   },
 
@@ -57,7 +57,7 @@ export const studentsApi = {
   delete: async (id: string) => {
     const response = await apiClient.delete(`/students/${id}`);
     return response.data;
-  }
+  },
 };
 ```
 
@@ -67,30 +67,27 @@ Transform and validate API data:
 
 ```typescript
 // data/api/helper/fahrschule/students-data.ts
-import { Student } from "@/types";
+import { Student } from '@/types';
 
 export const formatStudentForDisplay = (student: Student) => ({
   ...student,
   fullName: `${student.firstName} ${student.lastName}`,
-  formattedBirthDate: formatDate(student.birthDate)
+  formattedBirthDate: formatDate(student.birthDate),
 });
 
 export const hasCompletedCourse = (student: Student) =>
-  student.courses.some(c => c.status === "COMPLETED");
+  student.courses.some((c) => c.status === 'COMPLETED');
 ```
 
 ## Usage in Hooks
 
 ```typescript
 // hooks/api/use-fetch-students.ts
-import { useQuery } from "react-query";
-import { studentsApi } from "@/data/api/fs-manager/students-api";
+import { useQuery } from 'react-query';
+import { studentsApi } from '@/data/api/fs-manager/students-api';
 
 export const useFetchStudents = (params?: { page?: number }) => {
-  return useQuery(
-    ["students", params],
-    () => studentsApi.getAll(params)
-  );
+  return useQuery(['students', params], () => studentsApi.getAll(params));
 };
 ```
 

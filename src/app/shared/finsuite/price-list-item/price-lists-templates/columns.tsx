@@ -174,7 +174,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">{t('students')}</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">{t('students')}</span>}
+      />
     ),
     dataIndex: '_count',
     key: 'student',
@@ -214,7 +216,9 @@ export const getColumns = ({
     title: (
       <HeaderCell
         className="ps-3"
-        title={<span className="whitespace-nowrap">{tCommon('actionsColumn')}</span>}
+        title={
+          <span className="whitespace-nowrap">{tCommon('actionsColumn')}</span>
+        }
       />
     ),
     dataIndex: 'action',

@@ -4,16 +4,16 @@ Global configuration constants and settings.
 
 ## Files
 
-| File | Purpose |
-|------|---------|
-| `routes.ts` | Centralized route definitions |
-| `constants.ts` | App-wide constants |
-| `enums.ts` | TypeScript enums |
-| `color-presets.ts` | Color theme definitions |
-| `query-config.ts` | React Query settings |
-| `site.config.tsx` | Site metadata |
-| `local-storage.ts` | LocalStorage keys |
-| `messages.ts` | Message templates |
+| File               | Purpose                       |
+| ------------------ | ----------------------------- |
+| `routes.ts`        | Centralized route definitions |
+| `constants.ts`     | App-wide constants            |
+| `enums.ts`         | TypeScript enums              |
+| `color-presets.ts` | Color theme definitions       |
+| `query-config.ts`  | React Query settings          |
+| `site.config.tsx`  | Site metadata                 |
+| `local-storage.ts` | LocalStorage keys             |
+| `messages.ts`      | Message templates             |
 
 ## Routes (`routes.ts`)
 
@@ -32,25 +32,31 @@ import { routes } from "@/config/routes";
 ```
 
 Route structure:
+
 ```typescript
 export const routes = {
-  home: "/",
-  dashboard: "/dashboard",
+  home: '/',
+  dashboard: '/dashboard',
   fsManager: {
     fahrschueler: {
-      list: "/fs-manager/students",
+      list: '/fs-manager/students',
       details: (id: string) => `/fs-manager/students/${id}`,
-      create: "/fs-manager/students/create"
+      create: '/fs-manager/students/create',
     },
     // ... more routes
-  }
+  },
 };
 ```
 
 ## Constants (`constants.ts`)
 
 ```typescript
-import { CART_KEY, CURRENCY_CODE, LOCALE, ROW_PER_PAGE_OPTIONS } from "@/config/constants";
+import {
+  CART_KEY,
+  CURRENCY_CODE,
+  LOCALE,
+  ROW_PER_PAGE_OPTIONS,
+} from '@/config/constants';
 
 // Usage
 localStorage.getItem(CART_KEY);
@@ -63,10 +69,10 @@ React Query defaults:
 
 ```typescript
 export const queryConfig = {
-  staleTime: 5 * 60 * 1000,     // 5 minutes
-  cacheTime: 10 * 60 * 1000,    // 10 minutes
+  staleTime: 5 * 60 * 1000, // 5 minutes
+  cacheTime: 10 * 60 * 1000, // 10 minutes
   retry: 1,
-  refetchOnWindowFocus: true
+  refetchOnWindowFocus: true,
 };
 ```
 
@@ -74,9 +80,9 @@ export const queryConfig = {
 
 ```typescript
 // Import specific config
-import { routes } from "@/config/routes";
-import { CURRENCY_CODE } from "@/config/constants";
-import { queryConfig } from "@/config/query-config";
+import { routes } from '@/config/routes';
+import { CURRENCY_CODE } from '@/config/constants';
+import { queryConfig } from '@/config/query-config';
 ```
 
 ## Adding Configuration

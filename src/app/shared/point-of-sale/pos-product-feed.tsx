@@ -48,9 +48,12 @@ export default function POSProductsFeed() {
             ))}
         </div>
       ) : (
-        <Empty image={<SearchNotFoundIcon />} text="No Result Found" className='h-full justify-center' />
-      )
-      }
+        <Empty
+          image={<SearchNotFoundIcon />}
+          text="No Result Found"
+          className="h-full justify-center"
+        />
+      )}
 
       {nextPage < productItemsFiltered?.length ? (
         <div className="mb-4 mt-5 flex flex-col items-center xs:pt-6 sm:pt-8">

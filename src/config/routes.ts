@@ -67,6 +67,7 @@ export const routes = {
           `/fs-manager/finsuite/dokument-konfiguration/${id}/bearbeiten`,
       },
       overdueInvoices: '/fs-manager/finsuite/offene-rechnungen',
+      invoices: '/fs-manager/finsuite/rechnungen',
     },
     stammdaten: {
       index: '/fs-manager/stammdaten',
@@ -101,6 +102,9 @@ export const routes = {
         create: '/fs-manager/stammdaten/anrechnungsregeln/anlegen',
         update: (id: string) =>
           `/fs-manager/stammdaten/anrechnungsregeln/${id}/bearbeiten`,
+      },
+      companySettings: {
+        index: '/fs-manager/stammdaten/unternehmen',
       },
     },
   },

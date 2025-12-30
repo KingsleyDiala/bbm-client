@@ -37,7 +37,10 @@ const DocumentGenerationControls: React.FC<DocumentGenerationControlsProps> = ({
       menuClassName="max-w-[400px]"
       disableDropdown={!hasMissingDocuments || isAutoGenerating}
       mainButton={{
-        onClick: isAutoGenerating || !hasMissingDocuments ? () => {} : onAutoGenerateAll,
+        onClick:
+          isAutoGenerating || !hasMissingDocuments
+            ? () => {}
+            : onAutoGenerateAll,
         label: isAutoGenerating
           ? t('studentDocuments.generating')
           : t('studentDocuments.autoGenerateAll'),
@@ -47,9 +50,7 @@ const DocumentGenerationControls: React.FC<DocumentGenerationControlsProps> = ({
       dropdownButtons={missingDocumentTypes.map((docType) => {
         const isGenerating = generatingDocuments.has(docType.value);
         return {
-          onClick: isGenerating
-            ? () => {}
-            : () => onGenerateDocument(docType),
+          onClick: isGenerating ? () => {} : () => onGenerateDocument(docType),
           label: isGenerating
             ? t('studentDocuments.generatingDocument', {
                 documentType: docType.label,

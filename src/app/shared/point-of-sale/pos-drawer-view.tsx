@@ -43,7 +43,7 @@ export default function POSDrawerView({
   return (
     <div
       className={cn(
-        'sticky top-3 xl:top-24 flex h-[calc(100vh-120px)] flex-col justify-between rounded-lg border border-gray-200 pb-7',
+        'sticky top-3 flex h-[calc(100vh-120px)] flex-col justify-between rounded-lg border border-gray-200 pb-7 xl:top-24',
         className
       )}
     >
@@ -129,9 +129,7 @@ export function PriceCalculation() {
       </p>
       <p className="flex items-center justify-between border-t border-gray-300 pt-3.5 text-base font-semibold">
         <span className="text-gray-900">Total:</span>
-        <span className="text-gray-900">
-          ${subTotal.toFixed(2)}
-        </span>
+        <span className="text-gray-900">${subTotal.toFixed(2)}</span>
       </p>
     </div>
   );

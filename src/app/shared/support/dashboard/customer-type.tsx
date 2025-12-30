@@ -61,7 +61,7 @@ export default function CustomerType({ className }: { className?: string }) {
               label
             >
               {/* @ts-ignore */}
-              {data.map(( item, index) => (
+              {data.map((item, index) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={COLORS[index % COLORS.length]}

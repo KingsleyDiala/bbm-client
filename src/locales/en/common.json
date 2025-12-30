@@ -1745,7 +1745,8 @@
       "trainingHours": "Training Hours",
       "documentTemplates": "Document Templates",
       "documentConfig": "Document Configuration",
-      "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers."
+      "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers.",
+      "invoices": "Invoices"
     }
   },
 

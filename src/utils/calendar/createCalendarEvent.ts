@@ -1,8 +1,13 @@
-import { TrainingAppointmentStatus, TTrainingAppointment } from 'store/fs-manager/types';
+import {
+  TrainingAppointmentStatus,
+  TTrainingAppointment,
+} from 'store/fs-manager/types';
 import { CalendarEvent } from '@/types';
 import { format, parseISO, isFuture } from 'date-fns';
 
-export function createCalendarEvent(appointment: TTrainingAppointment): CalendarEvent {
+export function createCalendarEvent(
+  appointment: TTrainingAppointment
+): CalendarEvent {
   return {
     status: appointment.status as TrainingAppointmentStatus,
     start: new Date(appointment.start),
@@ -12,12 +17,9 @@ export function createCalendarEvent(appointment: TTrainingAppointment): Calendar
     allDay: false,
     id: appointment.id,
     product: appointment.product,
-    description: `${appointment.type} mit ${
-      appointment.student.first_name
-    } ${appointment.student.last_name} um ${format(
-      parseISO(appointment.start),
-      'HH:mm'
-    )} Uhr.`,
+    description: `${appointment.type} mit ${appointment.student.first_name} ${
+      appointment.student.last_name
+    } um ${format(parseISO(appointment.start), 'HH:mm')} Uhr.`,
     type: appointment.type,
     participants: [
       `${appointment.student.first_name} ${appointment.student.last_name}`,

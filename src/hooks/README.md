@@ -47,10 +47,10 @@ function MyComponent() {
 ### `useDebounce`
 
 ```typescript
-import { useDebounce } from "@/hooks/use-debounce";
+import { useDebounce } from '@/hooks/use-debounce';
 
 function SearchInput() {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
 
   useEffect(() => {
@@ -137,7 +137,7 @@ function StudentList() {
 
 ```typescript
 // hooks/use-my-feature.ts
-import { useState, useCallback } from "react";
+import { useState, useCallback } from 'react';
 
 export function useMyFeature(initialValue: string) {
   const [value, setValue] = useState(initialValue);

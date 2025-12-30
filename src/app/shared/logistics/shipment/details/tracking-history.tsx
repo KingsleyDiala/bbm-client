@@ -144,7 +144,7 @@ export const getColumns = () => [
   },
 ];
 
-export default function TrackingHistoryTable({}: { className?: string; }) {
+export default function TrackingHistoryTable({}: { className?: string }) {
   return (
     <BasicTableWidget
       title="Tracking History"

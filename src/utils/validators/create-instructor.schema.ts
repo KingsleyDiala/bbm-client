@@ -52,12 +52,8 @@ export const createInstructorFormSchema = (
       .or(z.string().min(1, { message: t('validation.required') })),
 
     // Training Info
-    classes: z
-      .array(z.string())
-      .min(1, { message: t('validation.required') }),
-    vehicles: z
-      .array(z.string())
-      .min(1, { message: t('validation.required') }),
+    classes: z.array(z.string()).min(1, { message: t('validation.required') }),
+    vehicles: z.array(z.string()).min(1, { message: t('validation.required') }),
     image_id: z.any().optional(),
     additional_info: z
       .string()

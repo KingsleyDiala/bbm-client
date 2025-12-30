@@ -28,6 +28,10 @@ export default function MasterPageNavigation() {
 
   const menuItems = [
     {
+      label: t('pageHeaders.companySettings'),
+      value: routes.fsManager.stammdaten.companySettings.index,
+    },
+    {
       label: t('pageHeaders.niederlassungen'),
       value: routes.fsManager.stammdaten.branches.index,
     },
@@ -36,16 +40,16 @@ export default function MasterPageNavigation() {
       value: routes.fsManager.stammdaten.classes.index,
     },
     {
-      label: t('pageHeaders.zahlungsarten'),
-      value: routes.fsManager.stammdaten.paymentMethods.index,
-    },
-    {
       label: t('pageHeaders.lessonTemplates'),
       value: routes.fsManager.stammdaten.lessonTemplates.index,
     },
     {
       label: t('pageHeaders.creditRules'),
       value: routes.fsManager.stammdaten.creditRules.index,
+    },
+    {
+      label: t('pageHeaders.zahlungsarten'),
+      value: routes.fsManager.stammdaten.paymentMethods.index,
     },
   ];
 

@@ -58,7 +58,13 @@ export type TCompanySettings = {
 // Type for update payload (exclude file IDs and timestamps)
 export type TCompanySettingsUpdate = Omit<
   TCompanySettings,
-  'id' | 'created_at' | 'updated_at' | 'logo_file_id' | 'favicon_file_id' | 'logo_file' | 'favicon_file'
+  | 'id'
+  | 'created_at'
+  | 'updated_at'
+  | 'logo_file_id'
+  | 'favicon_file_id'
+  | 'logo_file'
+  | 'favicon_file'
 >;
 
 // API response with message
@@ -100,7 +106,9 @@ export const companySettingsData = {
 
   // Delete logo
   deleteLogo: async (): Promise<AxiosResponse<TCompanySettingsResponse>> => {
-    const response = await accountApi.delete('/fahrschule/company-settings/logo');
+    const response = await accountApi.delete(
+      '/fahrschule/company-settings/logo'
+    );
     return response;
   },
 
@@ -122,7 +130,9 @@ export const companySettingsData = {
 
   // Delete favicon
   deleteFavicon: async (): Promise<AxiosResponse<TCompanySettingsResponse>> => {
-    const response = await accountApi.delete('/fahrschule/company-settings/favicon');
+    const response = await accountApi.delete(
+      '/fahrschule/company-settings/favicon'
+    );
     return response;
   },
 };

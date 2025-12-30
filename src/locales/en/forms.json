@@ -26,6 +26,8 @@
     "cancel": "Cancel",
     "ok": "OK",
     "save": "Save",
+    "reset": "Reset",
+    "create": "Create",
     "assignStudents": "Assign Students",
     "assignVehicles": "Assign Vehicles",
     "availability": "Availability"

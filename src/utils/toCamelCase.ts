@@ -1,4 +1,3 @@
-
 export function toCamelCase(obj: any): any {
   if (typeof obj !== 'object') {
     return obj;
@@ -15,4 +14,4 @@ export function toCamelCase(obj: any): any {
     result[camelCaseKey] = toCamelCase(obj[key]);
     return result;
   }, {});
-};
+}

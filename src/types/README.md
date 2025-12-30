@@ -4,17 +4,17 @@ TypeScript type definitions.
 
 ## Files
 
-| File | Purpose |
-|------|---------|
-| `index.ts` | Main type exports |
-| `i18n.ts` | Translation types |
-| `messages.ts` | Message types |
-| `notifications.ts` | Notification types |
-| `audit-logs.ts` | Audit log types |
-| `document-templates.ts` | Document types |
-| `student-exam.ts` | Exam types |
-| `license-application.ts` | License types |
-| `compliance-documents.ts` | Compliance types |
+| File                      | Purpose            |
+| ------------------------- | ------------------ |
+| `index.ts`                | Main type exports  |
+| `i18n.ts`                 | Translation types  |
+| `messages.ts`             | Message types      |
+| `notifications.ts`        | Notification types |
+| `audit-logs.ts`           | Audit log types    |
+| `document-templates.ts`   | Document types     |
+| `student-exam.ts`         | Exam types         |
+| `license-application.ts`  | License types      |
+| `compliance-documents.ts` | Compliance types   |
 
 ## Common Types (`index.ts`)
 
@@ -42,7 +42,7 @@ export interface CalendarEvent {
   type: TEventType;
 }
 
-export type TEventType = "lesson" | "exam" | "meeting" | "holiday";
+export type TEventType = 'lesson' | 'exam' | 'meeting' | 'holiday';
 ```
 
 ## Entity Types
@@ -92,10 +92,12 @@ export interface PaginatedResponse<T> {
 ## Usage
 
 ```typescript
-import { Student, CreateStudentInput, ApiResponse } from "@/types";
+import { Student, CreateStudentInput, ApiResponse } from '@/types';
 
-const createStudent = async (data: CreateStudentInput): Promise<ApiResponse<Student>> => {
-  const response = await apiClient.post("/students", data);
+const createStudent = async (
+  data: CreateStudentInput
+): Promise<ApiResponse<Student>> => {
+  const response = await apiClient.post('/students', data);
   return response.data;
 };
 ```

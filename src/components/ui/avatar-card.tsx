@@ -4,7 +4,7 @@ import { Avatar, AvatarProps } from '@/components/ui/avatar';
 
 interface AvatarCardProps {
   src: string | React.ReactNode;
-  name: string ;
+  name: string;
   className?: string;
   description?: string;
   avatarProps?: AvatarProps;
@@ -28,7 +28,9 @@ export default function AvatarCard({
       )}
       <figcaption className="grid gap-0.5">
         <Text className="font-lexend text-sm font-medium text-gray-900 dark:text-gray-700">
-          <span>{name} {badge}</span>
+          <span>
+            {name} {badge}
+          </span>
         </Text>
         {description && (
           <Text className="text-[13px] text-gray-500">{description}</Text>

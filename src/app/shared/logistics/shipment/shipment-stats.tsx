@@ -53,7 +53,7 @@ interface IndexProps {
   className?: string;
 }
 
-export default function ShipmentStats({ }: IndexProps) {
+export default function ShipmentStats({}: IndexProps) {
   return (
     <SimpleBar>
       <div className="grid grid-flow-col gap-5">

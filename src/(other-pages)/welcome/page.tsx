@@ -22,7 +22,9 @@ export default function WelcomePage() {
             BA Business Manager.
           </Title>
           <Text className="mb-6 max-w-[612px] text-sm leading-loose text-gray-500 md:mb-8 xl:mb-10 xl:text-base xl:leading-loose">
-            Eine einfache, benutzerfreundliche und leistungsstarke Software für die Unternehmensverwaltung, mit der Sie das Wachstum Ihres Unternehmens steuern und Ihre Finanzen im Auge behalten können.
+            Eine einfache, benutzerfreundliche und leistungsstarke Software für
+            die Unternehmensverwaltung, mit der Sie das Wachstum Ihres
+            Unternehmens steuern und Ihre Finanzen im Auge behalten können.
             <br className="hidden sm:inline-block lg:hidden" />
           </Text>
           <div className="mt-8 flex flex-col justify-center gap-4 lg:flex-row lg:justify-start xl:gap-6">

@@ -3,7 +3,6 @@ import type { AxiosResponse } from 'axios';
 import { TClass } from '../class';
 import { TPriceListEntryType } from './price-list-products';
 
-
 export interface createTrainingHourData {
   class_id: string;
   mandatory_hours?: number;

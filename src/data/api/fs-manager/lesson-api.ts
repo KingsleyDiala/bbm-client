@@ -15,11 +15,16 @@ const create = (data: any): Promise<AxiosResponse<ApiResponse<TLesson>>> => {
   return lesson.create(data);
 };
 
-const update = (id: string, data: any): Promise<AxiosResponse<ApiResponse<TLesson>>> => {
+const update = (
+  id: string,
+  data: any
+): Promise<AxiosResponse<ApiResponse<TLesson>>> => {
   return lesson.update(id, data);
 };
 
-const deleteLesson = (ids: string | string[]): Promise<AxiosResponse<ApiResponse<any>>> => {
+const deleteLesson = (
+  ids: string | string[]
+): Promise<AxiosResponse<ApiResponse<any>>> => {
   return lesson.delete(ids);
 };
 

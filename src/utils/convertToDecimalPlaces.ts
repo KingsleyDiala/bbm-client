@@ -19,4 +19,4 @@ export function convertToDecimalPlaces(number: any, decimalPlaces = 2) {
   // Check if the result has ".00" and convert it to a string
   // This is to handle cases where the original number is an integer
   return result.includes('.00') ? result : parseFloat(result);
-};
+}

@@ -4,15 +4,15 @@ Core library functions and providers.
 
 ## Files
 
-| File | Purpose |
-|------|---------|
-| `auth-context.tsx` | Authentication provider and hooks |
-| `api-client.ts` | Axios instance with interceptors |
-| `token-manager.ts` | JWT token management |
-| `server-i18n.ts` | Server-side i18n helpers |
-| `utils.ts` | Utility functions (cn, clsx) |
-| `tiptap-utils.ts` | Rich text editor utilities |
-| `i18n-constants.ts` | i18n configuration |
+| File                | Purpose                           |
+| ------------------- | --------------------------------- |
+| `auth-context.tsx`  | Authentication provider and hooks |
+| `api-client.ts`     | Axios instance with interceptors  |
+| `token-manager.ts`  | JWT token management              |
+| `server-i18n.ts`    | Server-side i18n helpers          |
+| `utils.ts`          | Utility functions (cn, clsx)      |
+| `tiptap-utils.ts`   | Rich text editor utilities        |
+| `i18n-constants.ts` | i18n configuration                |
 
 ## Auth Context (`auth-context.tsx`)
 
@@ -60,14 +60,15 @@ if (can.writeStudents()) {
 Axios instance with automatic token refresh:
 
 ```typescript
-import { apiClient } from "@/lib/api-client";
+import { apiClient } from '@/lib/api-client';
 
 // All requests go through proxy for mobile compatibility
-const response = await apiClient.get("/students");
-const data = await apiClient.post("/students", { name: "John" });
+const response = await apiClient.get('/students');
+const data = await apiClient.post('/students', { name: 'John' });
 ```
 
 Features:
+
 - Base URL: `/api/proxy` (browser) or backend URL (server)
 - Automatic token refresh on 401
 - Redirect on auth failure
@@ -78,7 +79,7 @@ Features:
 Handles JWT tokens:
 
 ```typescript
-import { refreshAccessToken, clearTokens } from "@/lib/token-manager";
+import { refreshAccessToken, clearTokens } from '@/lib/token-manager';
 
 // Token refresh is automatic via interceptors
 // Manual refresh if needed:

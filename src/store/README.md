@@ -17,14 +17,14 @@ store/
 ## Jotai Atoms (`checkout.ts`)
 
 ```typescript
-import { atom } from "jotai";
-import { atomWithStorage } from "jotai/utils";
+import { atom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
 
 // Persisted to localStorage
-export const checkoutDataAtom = atomWithStorage("checkout", {
+export const checkoutDataAtom = atomWithStorage('checkout', {
   items: [],
   total: 0,
-  discount: 0
+  discount: 0,
 });
 
 // Derived atom
@@ -92,11 +92,14 @@ export const useCart = () => useContext(CartContext);
 // cart.reducer.tsx
 export const cartReducer = (state, action) => {
   switch (action.type) {
-    case "ADD_ITEM":
+    case 'ADD_ITEM':
       return { ...state, items: [...state.items, action.payload] };
-    case "REMOVE_ITEM":
-      return { ...state, items: state.items.filter(i => i.id !== action.payload) };
-    case "CLEAR_CART":
+    case 'REMOVE_ITEM':
+      return {
+        ...state,
+        items: state.items.filter((i) => i.id !== action.payload),
+      };
+    case 'CLEAR_CART':
       return { ...state, items: [] };
     default:
       return state;
@@ -129,10 +132,10 @@ function CartButton() {
 
 ## When to Use What
 
-| Use Case | Solution |
-|----------|----------|
-| Simple global state | Jotai atom |
-| Persisted state | `atomWithStorage` |
-| Complex state logic | Context + Reducer |
-| Derived values | Derived atoms |
-| Server state | React Query (not here) |
+| Use Case            | Solution               |
+| ------------------- | ---------------------- |
+| Simple global state | Jotai atom             |
+| Persisted state     | `atomWithStorage`      |
+| Complex state logic | Context + Reducer      |
+| Derived values      | Derived atoms          |
+| Server state        | React Query (not here) |

@@ -85,7 +85,7 @@ export const getColumns = () => [
   },
 ];
 
-export default function ShippingDetails({ }: DeliveryDetailsProps) {
+export default function ShippingDetails({}: DeliveryDetailsProps) {
   return (
     <BasicTableWidget
       title="Shipping Details"

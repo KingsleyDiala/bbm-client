@@ -7,7 +7,10 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import TrashIcon from '@/components/icons/trash';
-import { TCreditRule, TrainingType } from '@/data/api/helper/fahrschule/credit-rule';
+import {
+  TCreditRule,
+  TrainingType,
+} from '@/data/api/helper/fahrschule/credit-rule';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { PiArrowRight } from 'react-icons/pi';
 

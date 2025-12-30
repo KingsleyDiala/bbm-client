@@ -33,8 +33,14 @@ export default function SignUpForm() {
 
   const entityTypeOptions = [
     { name: authT('pages.signUp.fields.entityTypes.user'), value: 'USER' },
-    { name: authT('pages.signUp.fields.entityTypes.student'), value: 'STUDENT' },
-    { name: authT('pages.signUp.fields.entityTypes.instructor'), value: 'INSTRUCTOR' },
+    {
+      name: authT('pages.signUp.fields.entityTypes.student'),
+      value: 'STUDENT',
+    },
+    {
+      name: authT('pages.signUp.fields.entityTypes.instructor'),
+      value: 'INSTRUCTOR',
+    },
   ];
 
   const signUpInitialValues: SignUpSchema = {
@@ -199,7 +205,9 @@ export default function SignUpForm() {
 
             <Password
               label={authT('pages.signUp.fields.confirmPassword.label')}
-              placeholder={authT('pages.signUp.fields.confirmPassword.placeholder')}
+              placeholder={authT(
+                'pages.signUp.fields.confirmPassword.placeholder'
+              )}
               size="lg"
               className="[&>label>span]:"
               {...register('confirmPassword')}

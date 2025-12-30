@@ -2,17 +2,13 @@ import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 
-
 export const priceListData = {
   // Fetch all price lists with optional query parameters
   getAll: async (
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceList[]>> => {
     try {
-      return await accountApi.get(
-        `/fahrschule/price-lists`,
-        params
-      );
+      return await accountApi.get(`/fahrschule/price-lists`, params);
     } catch (error) {
       console.error('Failed to fetch all price lists:', error);
       throw error;
@@ -25,10 +21,7 @@ export const priceListData = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TPriceList>> => {
     try {
-      return await accountApi.get(
-        `/fahrschule/price-lists/${id}`,
-        params
-      );
+      return await accountApi.get(`/fahrschule/price-lists/${id}`, params);
     } catch (error) {
       console.error(`Failed to fetch price list with ID ${id}:`, error);
       throw error;
@@ -40,10 +33,7 @@ export const priceListData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceList>> => {
     try {
-      return await accountApi.post(
-        `/fahrschule/price-lists`,
-        data
-      );
+      return await accountApi.post(`/fahrschule/price-lists`, data);
     } catch (error) {
       console.error('Failed to create price list:', error);
       throw error;
@@ -56,10 +46,7 @@ export const priceListData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceList>> => {
     try {
-      return await accountApi.patch(
-        `/fahrschule/price-lists/${id}`,
-        data
-      );
+      return await accountApi.patch(`/fahrschule/price-lists/${id}`, data);
     } catch (error) {
       console.error(`Failed to update price list with ID ${id}:`, error);
       throw error;
@@ -70,10 +57,7 @@ export const priceListData = {
   delete: async (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
-      return await accountApi.delete(
-        `/fahrschule/price-lists`,
-        payload
-      );
+      return await accountApi.delete(`/fahrschule/price-lists`, payload);
     } catch (error) {
       console.error(`Failed to delete price list(s) with ID(s): ${ids}`, error);
       throw error;

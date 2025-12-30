@@ -9,7 +9,9 @@ import { AxiosResponse } from 'axios';
 /**
  * Get all license applications for a student
  */
-const getAll = (studentId: string): Promise<AxiosResponse<TLicenseApplication[]>> => {
+const getAll = (
+  studentId: string
+): Promise<AxiosResponse<TLicenseApplication[]>> => {
   return licenseApplicationsApiHelper.getAll(studentId);
 };
 

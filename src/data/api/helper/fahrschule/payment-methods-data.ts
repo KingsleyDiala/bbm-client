@@ -2,7 +2,6 @@ import { accountApi } from '@/utils/api-core';
 import type { TStudent } from 'store/fs-manager/types';
 import type { TBenefactor } from './benefactor';
 
-
 export const paymentMethodApiHelper = {
   getAll: async (params?: any) => {
     const response = await accountApi.get(
@@ -19,10 +18,7 @@ export const paymentMethodApiHelper = {
     return response;
   },
   create: async (data: any) => {
-    const response = await accountApi.post(
-      `/fahrschule/payment-methods`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/payment-methods`, data);
     return response;
   },
   update: async (id: string, data: any) => {

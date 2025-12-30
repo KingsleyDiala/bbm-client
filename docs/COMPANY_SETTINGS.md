@@ -42,6 +42,7 @@ Main view component with tabbed interface.
 **Location:** `src/app/shared/stammdaten/company-settings-view.tsx`
 
 **Features:**
+
 - Animated tab navigation (Framer Motion)
 - Drag-and-drop logo upload
 - Color picker for branding
@@ -50,6 +51,7 @@ Main view component with tabbed interface.
 - i18n support (German/English)
 
 **Dependencies:**
+
 - `react-hook-form` - Form management
 - `@hookform/resolvers/zod` - Validation
 - `react-query` - Data fetching
@@ -81,27 +83,27 @@ isValidBic(val: string): boolean
 ### Exported Types
 
 ```typescript
-type CompanySettingsFormData = z.infer<typeof schema>
+type CompanySettingsFormData = z.infer<typeof schema>;
 ```
 
 ### Exported Constants
 
 ```typescript
-const companySettingsDefaultValues: CompanySettingsFormData
+const companySettingsDefaultValues: CompanySettingsFormData;
 ```
 
 ### Validation Rules
 
-| Field | Validation |
-|-------|------------|
-| company_name | Required, max 200 chars |
-| company_email | Optional, email format |
-| company_website | Optional, URL format |
-| company_phone_* | Optional, min 6 digits |
-| bank_iban | Optional, IBAN format (2 letters + 2 digits + 11-30 alphanumeric) |
-| bank_bic | Optional, BIC format (8 or 11 chars: XXXXCCLL[BBB]) |
-| *_color | Optional, hex format (#RRGGBB) |
-| *_url | Optional, URL format |
+| Field            | Validation                                                        |
+| ---------------- | ----------------------------------------------------------------- |
+| company_name     | Required, max 200 chars                                           |
+| company_email    | Optional, email format                                            |
+| company_website  | Optional, URL format                                              |
+| company*phone*\* | Optional, min 6 digits                                            |
+| bank_iban        | Optional, IBAN format (2 letters + 2 digits + 11-30 alphanumeric) |
+| bank_bic         | Optional, BIC format (8 or 11 chars: XXXXCCLL[BBB])               |
+| \*\_color        | Optional, hex format (#RRGGBB)                                    |
+| \*\_url          | Optional, URL format                                              |
 
 ### Regex Patterns
 
@@ -159,7 +161,7 @@ const companySettingsData = {
 export const QUERY_KEYS = {
   COMPANY_SETTINGS: 'company-settings',
   // ...
-}
+};
 ```
 
 ---
@@ -290,7 +292,7 @@ const { getRootProps, getInputProps, isDragActive } = useDropzone({
 <div {...getRootProps()}>
   <input {...getInputProps()} />
   {isDragActive ? 'Drop file here' : 'Drag file or click to browse'}
-</div>
+</div>;
 ```
 
 ### File Constraints
@@ -397,12 +399,12 @@ The page requires Admin or Owner role. Menu item is shown in the Stammdaten navi
 
 ## Related Files
 
-| File | Description |
-|------|-------------|
-| `src/app/(dashboard)/fs-manager/stammdaten/unternehmen/[[...id]]/page.tsx` | Page route |
-| `src/app/shared/stammdaten/company-settings-view.tsx` | Main view |
-| `src/app/shared/stammdaten/company-settings-schema.ts` | Validation schema |
-| `src/data/api/helper/fahrschule/company-settings.ts` | API client |
-| `src/locales/de/companySettings.json` | German translations |
-| `src/locales/en/companySettings.json` | English translations |
-| `src/config/query-config.ts` | Query key configuration |
+| File                                                                       | Description             |
+| -------------------------------------------------------------------------- | ----------------------- |
+| `src/app/(dashboard)/fs-manager/stammdaten/unternehmen/[[...id]]/page.tsx` | Page route              |
+| `src/app/shared/stammdaten/company-settings-view.tsx`                      | Main view               |
+| `src/app/shared/stammdaten/company-settings-schema.ts`                     | Validation schema       |
+| `src/data/api/helper/fahrschule/company-settings.ts`                       | API client              |
+| `src/locales/de/companySettings.json`                                      | German translations     |
+| `src/locales/en/companySettings.json`                                      | English translations    |
+| `src/config/query-config.ts`                                               | Query key configuration |

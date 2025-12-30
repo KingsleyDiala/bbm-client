@@ -11,12 +11,8 @@ export const createAddPriceListSchema = (
       .max(25, { message: t('validation.maxLength', { maxLength: 25 }) })
       .transform((val) => val.trim()), // trims
     is_standard: z.boolean(),
-    archived_at: z
-      .date({ message: t('validation.invalidDate') })
-      .optional(),
-    deleted_at: z
-      .date({ message: t('validation.invalidDate') })
-      .optional(),
+    archived_at: z.date({ message: t('validation.invalidDate') }).optional(),
+    deleted_at: z.date({ message: t('validation.invalidDate') }).optional(),
     copy_price_list: z
       .number()
       .int({ message: t('validation.invalidFormat') })

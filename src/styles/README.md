@@ -4,12 +4,12 @@ Global and component-specific CSS.
 
 ## Files
 
-| File | Purpose |
-|------|---------|
-| `globals.css` | Global styles and Tailwind imports |
-| `_variables.css` | CSS custom properties |
-| `_keyframe-animations.css` | Animation definitions |
-| `tiptap.css` | Tiptap editor styles |
+| File                       | Purpose                            |
+| -------------------------- | ---------------------------------- |
+| `globals.css`              | Global styles and Tailwind imports |
+| `_variables.css`           | CSS custom properties              |
+| `_keyframe-animations.css` | Animation definitions              |
+| `tiptap.css`               | Tiptap editor styles               |
 
 ## Global Styles (`globals.css`)
 
@@ -27,7 +27,7 @@ Global and component-specific CSS.
 
 @layer components {
   .btn-primary {
-    @apply px-4 py-2 bg-blue-500 text-white rounded-md;
+    @apply rounded-md bg-blue-500 px-4 py-2 text-white;
   }
 }
 ```
@@ -48,7 +48,7 @@ Global and component-specific CSS.
   --header-height: 4rem;
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --background: 220 10% 10%;
   --foreground: 0 0% 100%;
 }
@@ -58,13 +58,23 @@ Global and component-specific CSS.
 
 ```css
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
-  from { transform: translateY(10px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .animate-fadeIn {
@@ -82,7 +92,7 @@ Import in layout:
 
 ```typescript
 // app/layout.tsx
-import "@/styles/globals.css";
+import '@/styles/globals.css';
 ```
 
 Use CSS variables in Tailwind:
@@ -101,10 +111,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "hsl(var(--primary))",
-        secondary: "hsl(var(--secondary))"
-      }
-    }
-  }
+        primary: 'hsl(var(--primary))',
+        secondary: 'hsl(var(--secondary))',
+      },
+    },
+  },
 };
 ```

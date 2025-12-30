@@ -30,7 +30,7 @@ export default function FlightFilter({
   state: InitialStateType;
   applyFilter: (query: string, value: any) => void;
   setOpen?: any;
-  }) {
+}) {
   // @ts-ignore
   const [selected, setSelected] = useState('');
   const [value, setValue] = useState('round-way');

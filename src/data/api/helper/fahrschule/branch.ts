@@ -1,42 +1,26 @@
 import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 
-
 export const branchesData = {
   getAll: async (params?: any): Promise<AxiosResponse<TBranch[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/branches`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/branches`, params);
     return response;
   },
   getOne: async (id: string, params?: any): Promise<AxiosResponse<TBranch>> => {
-    const response = await accountApi.get(
-      `/fahrschule/branches/${id}`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/branches/${id}`, params);
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TBranch>> => {
-    const response = await accountApi.post(
-      `/fahrschule/branches`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/branches`, data);
     return response;
   },
   update: async (id: string, data: any): Promise<AxiosResponse<TBranch>> => {
-    const response = await accountApi.patch(
-      `/fahrschule/branches/${id}`,
-      data
-    );
+    const response = await accountApi.patch(`/fahrschule/branches/${id}`, data);
     return response;
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await accountApi.delete(
-      `/fahrschule/branches`,
-      payload
-    );
+    const response = await accountApi.delete(`/fahrschule/branches`, payload);
     return response;
   },
 };

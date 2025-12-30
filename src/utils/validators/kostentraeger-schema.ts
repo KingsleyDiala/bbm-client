@@ -48,9 +48,7 @@ export const createAddBenefactorSchema = (
       .string()
       .min(1, { message: t('validation.required') })
       .nullable(),
-    payment_method_id: z
-      .string()
-      .min(1, { message: t('validation.required') }),
+    payment_method_id: z.string().min(1, { message: t('validation.required') }),
   });
 
 // generate form types from zod validation schema
