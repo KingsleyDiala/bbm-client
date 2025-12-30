@@ -1,0 +1,100 @@
+{
+  "title": "Company Settings",
+  "description": "Manage the basic information of your company here.",
+
+  "tabs": {
+    "basic": "Basic Info",
+    "address": "Address",
+    "legal": "Legal",
+    "social": "Social Media",
+    "branding": "Branding",
+    "banking": "Banking"
+  },
+
+  "fields": {
+    "companyName": "Company Name *",
+    "email": "Email",
+    "website": "Website",
+    "phone1": "Phone 1",
+    "phone2": "Phone 2",
+    "address": "Street and House Number",
+    "postcode": "Postal Code",
+    "city": "City",
+    "country": "Country",
+    "taxId": "Tax ID",
+    "vatNumber": "VAT Number",
+    "registrationNumber": "Registration Number",
+    "registrationCourt": "Registration Court",
+    "managingDirectors": "Managing Directors",
+    "bankName": "Bank",
+    "accountHolder": "Account Holder",
+    "iban": "IBAN",
+    "bic": "BIC"
+  },
+
+  "placeholders": {
+    "companyName": "BA-Bildungsakademie GmbH",
+    "email": "service@example.de",
+    "website": "https://www.example.de",
+    "phone": "+49 123 456789",
+    "address": "Mittelhäuser Str. 70",
+    "postcode": "99860",
+    "city": "Erfurt",
+    "country": "Germany",
+    "taxId": "12/345/67890",
+    "vatNumber": "DE123456789",
+    "registrationNumber": "HRB 12345",
+    "registrationCourt": "Amtsgericht Erfurt",
+    "managingDirectors": "Max Mustermann, Erika Musterfrau",
+    "socialUrl": "https://{platform}/yourcompany",
+    "bankName": "Sparkasse Erfurt",
+    "accountHolder": "BA-Bildungsakademie GmbH",
+    "iban": "DE89 3704 0044 0532 0130 00",
+    "bic": "COBADEFFXXX"
+  },
+
+  "validation": {
+    "companyNameRequired": "Company name is required",
+    "invalidEmail": "Invalid email address",
+    "invalidPhone": "Invalid phone number (e.g. +49 123 456789)",
+    "invalidUrl": "Invalid URL",
+    "invalidHex": "Invalid hex format",
+    "invalidIban": "Invalid IBAN (e.g. DE89 3704 0044 0532 0130 00)",
+    "invalidBic": "Invalid BIC/SWIFT code (e.g. COBADEFFXXX)"
+  },
+
+  "logo": {
+    "title": "Company Logo",
+    "altText": "Company Logo",
+    "noLogo": "No Logo",
+    "description": "Upload your company logo. Recommended format: PNG or SVG with transparent background.",
+    "maxSize": "Maximum file size: 5 MB",
+    "upload": "Upload Logo",
+    "uploading": "Uploading...",
+    "remove": "Remove",
+    "deleteTitle": "Delete Logo",
+    "deleteDescription": "Are you sure you want to delete the company logo? This action cannot be undone.",
+    "dropHere": "Drop file here",
+    "dragOrClick": "Drag file here or click to browse"
+  },
+
+  "colors": {
+    "title": "Company Colors",
+    "primary": "Primary Color",
+    "secondary": "Secondary Color"
+  },
+
+  "banking": {
+    "description": "This information will be displayed on invoices."
+  },
+
+  "messages": {
+    "loadError": "Error loading settings",
+    "saved": "Settings saved",
+    "saveError": "Error saving settings",
+    "logoUploaded": "Logo uploaded",
+    "logoUploadError": "Error uploading logo",
+    "logoDeleted": "Logo deleted",
+    "logoDeleteError": "Error deleting logo"
+  }
+}
