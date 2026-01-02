@@ -197,8 +197,10 @@ const Body: React.FC<BodyProps> = ({
   // Render loading spinner if data is still loading
   if (apiRequest.isLoading) {
     return (
-      <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
-        <LoadingSpinner label={t('loadingStates.loadingData')} />
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="flex h-full w-full items-center justify-center pb-8 pt-7">
+          <LoadingSpinner label={t('loadingStates.loadingData')} />
+        </div>
       </div>
     );
   }
@@ -206,15 +208,18 @@ const Body: React.FC<BodyProps> = ({
   // Render error message if data fetching fails
   if (apiRequest.isError) {
     return (
-      <div className=" flex h-[500px] w-full items-center justify-center">
-        <FetchingError />
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="flex h-full w-full items-center justify-center">
+          <FetchingError />
+        </div>
       </div>
     );
   }
 
   return (
-    <SimpleBar className="relative h-[600px] w-full pb-8 pt-7">
-      <div className="grid grid-cols-2 gap-6 text-gray-700">
+    <div className="min-h-0 flex-1 overflow-hidden">
+      <SimpleBar className="h-full w-full pb-8 pt-7">
+        <div className="grid grid-cols-2 gap-6 text-gray-700">
         <Input
           maxLength={50}
           color="primary"
@@ -415,8 +420,9 @@ const Body: React.FC<BodyProps> = ({
             />
           )}
         />
-      </div>
-    </SimpleBar>
+        </div>
+      </SimpleBar>
+    </div>
   );
 };
 

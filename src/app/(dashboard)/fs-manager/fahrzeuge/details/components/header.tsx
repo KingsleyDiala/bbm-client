@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import { Skeleton } from '@/components/ui/skeleton';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { Button } from 'rizzui';
 import { GrUpdate } from 'react-icons/gr';
 import { useTranslations } from 'next-intl';
+import { DetailViewHeaderSkeleton } from '@/components/ui/detail-view-skeletons';
 
 const VehicleDetailHeader = (props: {
   vehicle?: TVehicle;
@@ -28,15 +28,8 @@ const VehicleDetailHeader = (props: {
     ? props.vehicle
     : store?.vehicles?.find((vehicle) => vehicle.id === id);
 
-  if (props.isLoading) {
-    return (
-      <div className="flex h-[70px] items-center justify-between">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-80" />
-          <Skeleton className="h-4 w-28" />
-        </div>
-      </div>
-    );
+  if (props.isLoading || !vehicle) {
+    return <DetailViewHeaderSkeleton />;
   }
 
   return (

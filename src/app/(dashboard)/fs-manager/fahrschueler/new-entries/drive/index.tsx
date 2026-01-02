@@ -209,9 +209,9 @@ const DriveView: React.FC<ViewProps> = (props) => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-0">
+        <div className="flex max-h-[85vh] min-h-[400px] w-full flex-col overflow-hidden rounded-2xl bg-gray-50 dark:bg-gray-0">
           {/* Header */}
-          <div className="flex w-full items-center justify-end p-6 pb-0">
+          <div className="flex w-full flex-shrink-0 items-center justify-end p-6 pb-0">
             <Button
               className="dark:text-primary-900"
               title={t('dialogs.buttons.cancel')}
@@ -224,8 +224,9 @@ const DriveView: React.FC<ViewProps> = (props) => {
             </Button>
           </div>
           {/* Body */}
-          <SimpleBar className="max-h-[700px] w-full">
-            <div className="flex min-h-[400px] w-full  flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <SimpleBar className="h-full w-full">
+              <div className="flex min-h-[400px] w-full  flex-col items-center justify-center gap-4 px-6 pb-6 text-center">
               <BsCalendar2Date className="text-[3.5rem] text-gray-400" />
               <h3>{t('studentEntries.bookDriveAppointment')}</h3>
               <p>{t('studentEntries.driveBookingDescription')}</p>
@@ -254,9 +255,10 @@ const DriveView: React.FC<ViewProps> = (props) => {
                 />
               </div>
             </div>
-          </SimpleBar>
+            </SimpleBar>
+          </div>
           {/* Footer */}
-          <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6">
+          <div className="flex w-full flex-shrink-0 items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6">
             <Button
               title={t('cancel')}
               variant="flat"

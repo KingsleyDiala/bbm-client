@@ -607,6 +607,25 @@
       }
     }
   },
+  "studentEdit": {
+    "title": "Edit Student",
+    "branchReadOnlyTooltip": "To change the branch, please contact an administrator.",
+    "existingLicensesReadOnly": "Existing licenses can be edited via license management.",
+    "noExistingLicenses": "No existing licenses registered.",
+    "manageLicenses": "Manage Licenses",
+    "buttons": {
+      "update": "Save Changes",
+      "updating": "Saving..."
+    },
+    "success": {
+      "title": "Successfully Updated",
+      "message": "Student data has been updated successfully."
+    },
+    "errors": {
+      "title": "Update Error",
+      "updateFailed": "Update failed. Please try again."
+    }
+  },
   "creditRules": {
     "title": "Credit Rules",
     "description": "Define how existing license holders receive training credits when upgrading to a new class. For example, a Class B holder may have reduced practical hours when obtaining Class A.",

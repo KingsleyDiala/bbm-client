@@ -25,23 +25,35 @@ const MemoModalContent = memo(function MemoModalContent({
 }) {
   return header || footer ? (
     <ModalContent
-      className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
+      className={cn(
+        'flex max-h-[95vh] flex-col',
+        !noPadding && 'border-1 border-gray-500 p-6'
+      )}
       style={{ willChange: 'transform, opacity, filter' }}
     >
       {header && (
-        <ModalHeader className="border-b border-gray-200">{header}</ModalHeader>
+        <ModalHeader className="flex-shrink-0 border-b border-gray-200">
+          {header}
+        </ModalHeader>
       )}
-      <ModalBody>{view}</ModalBody>
+      <ModalBody className="flex-1 overflow-y-auto">{view}</ModalBody>
       {footer && (
-        <ModalFooter className="border-t border-gray-200">{footer}</ModalFooter>
+        <ModalFooter className="flex-shrink-0 border-t border-gray-200">
+          {footer}
+        </ModalFooter>
       )}
     </ModalContent>
   ) : (
     <ModalContent
-      className={cn(!noPadding && 'border-1 border-gray-500 p-6')}
+      className={cn(
+        'flex max-h-[95vh] flex-col overflow-hidden',
+        !noPadding && 'border-1 border-gray-500 p-6'
+      )}
       style={{ willChange: 'transform, opacity, filter' }}
     >
-      {view}
+      <div className="flex h-full min-h-0 flex-col overflow-hidden">
+        {view}
+      </div>
     </ModalContent>
   );
 });
@@ -78,6 +90,7 @@ export default function ModalStackContainer() {
             isOpen={!isClosing}
             onClose={isTop ? popModal : undefined}
             backdrop={backdrop}
+            scrollBehavior="normal"
             isDismissable={
               typeof options.isDismissible === 'boolean'
                 ? options.isDismissible
@@ -85,11 +98,14 @@ export default function ModalStackContainer() {
             }
             className={cn(
               `z-[${zIndex}] border-1 p-0 dark:border-gray-200 dark:bg-gray-0`,
+              'max-h-[95vh] overflow-hidden',
               className
             )}
             hideCloseButton={!isTop}
             {...modalRest}
             classNames={{
+              wrapper: 'overflow-hidden',
+              base: 'overflow-hidden',
               ...(backdrop === 'opaque' && {
                 backdrop:
                   'bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20',

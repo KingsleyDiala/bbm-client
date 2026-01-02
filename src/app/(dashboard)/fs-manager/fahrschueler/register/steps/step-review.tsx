@@ -26,7 +26,7 @@ import { useQuery } from 'react-query';
 import { toast } from 'sonner';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
-import FeaturedAvatars from '../../create-edit/components/featured-avatars';
+import FeaturedAvatars from '@/app/shared/fs-manager/featured-avatars';
 import { formatDate } from '@/utils/format-date';
 
 interface StepReviewProps {
@@ -104,18 +104,18 @@ export default function StepReview({
       const reader = new FileReader();
       reader.onload = (e) => {
         const result = e.target?.result as string;
-        setValue('review.image_preview', result);
-        setValue('review.image_id', undefined); // Clear avatar when custom image is uploaded
+        setValue('review.image_preview', result, { shouldDirty: true });
+        setValue('review.image_id', undefined, { shouldDirty: true }); // Clear avatar when custom image is uploaded
       };
       reader.readAsDataURL(file);
-      setValue('review.new_image', file);
+      setValue('review.new_image', file, { shouldDirty: true });
     }
   };
 
   // Handle remove custom image
   const handleRemoveImage = () => {
-    setValue('review.new_image', undefined);
-    setValue('review.image_preview', undefined);
+    setValue('review.new_image', undefined, { shouldDirty: true });
+    setValue('review.image_preview', undefined, { shouldDirty: true });
   };
 
   // Get current display image
@@ -212,9 +212,9 @@ export default function StepReview({
             )}
             defaultOpen={false}
             onSelect={(image) => {
-              setValue('review.image_id', image ? image.id : undefined);
-              setValue('review.new_image', undefined);
-              setValue('review.image_preview', undefined);
+              setValue('review.image_id', image ? image.id : undefined, { shouldDirty: true });
+              setValue('review.new_image', undefined, { shouldDirty: true });
+              setValue('review.image_preview', undefined, { shouldDirty: true });
             }}
           />
         </div>

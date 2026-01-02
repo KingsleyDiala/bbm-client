@@ -21,10 +21,7 @@ const StudentRegistrationForm = dynamic(
 );
 
 const StudentView = dynamic(
-  () =>
-    import(
-      '../../app/(dashboard)/fs-manager/fahrschueler/create-edit/components/container'
-    ),
+  () => import('../../app/(dashboard)/fs-manager/fahrschueler/edit'),
   { ssr: false }
 );
 

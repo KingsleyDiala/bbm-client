@@ -31,10 +31,7 @@ const FilterElement = dynamic(
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
-const CreateStudentFormView = dynamic(
-  () => import('./create-edit/components/container'),
-  { ssr: false }
-);
+const StudentEditForm = dynamic(() => import('./edit'), { ssr: false });
 const ActionConfirmationBody = dynamic(
   () => import('@/app/shared/action-confirmation-body'),
   { ssr: false }
@@ -519,7 +516,11 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const onUpdateStudent = useCallback(
     (student: TStudent) => {
       openModal(
-        <CreateStudentFormView onClose={closeModal} student={student} />,
+        <StudentEditForm
+          student={student}
+          onSuccess={closeModal}
+          onCancel={closeModal}
+        />,
         {
           size: '5xl',
           className: 'max-w-[1710px]',

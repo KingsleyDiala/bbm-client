@@ -74,6 +74,29 @@ const authMethods = {
     const response = await apiClient.post('/accounts/verify-email', { token });
     return response;
   },
+
+  // Student-specific endpoints (for onboarding flow)
+  verifyStudentEmail: async (token: string) => {
+    const response = await apiClient.post('/accounts/verify-student-email', {
+      token,
+    });
+    return response;
+  },
+
+  setInitialPassword: async (token: string, password: string) => {
+    const response = await apiClient.post('/accounts/set-initial-password', {
+      token,
+      password,
+    });
+    return response;
+  },
+
+  resendStudentVerification: async (email: string) => {
+    const response = await apiClient.post('/accounts/resend-verification', {
+      email,
+    });
+    return response;
+  },
 };
 
 export const httpClient = {

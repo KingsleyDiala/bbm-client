@@ -3,22 +3,15 @@ import React, { useEffect, useState } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
-import dynamic from 'next/dynamic';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
-
-// Dynamically import heavy detail subcomponents for performance
-const VehicleDetailsHeader = dynamic(() => import('./components/header'), {
-  ssr: false,
-});
-const VehicleDetailsBody = dynamic(() => import('./components/body'), {
-  ssr: false,
-});
-const Footer = dynamic(() => import('./components/footer'), { ssr: false });
+import VehicleDetailsHeader from './components/header';
+import VehicleDetailsBody from './components/body';
+import Footer from './components/footer';
 
 const VehicleDetailView = () => {
   const { openModal } = useStackedModal();
@@ -84,20 +77,30 @@ export function VehicleView(props: {
     vehicleQuery.isRefetching;
 
   return (
-    <div className=" relative h-[80vh] min-h-[700px] w-[100%] px-[5px]">
-      <VehicleDetailsHeader
-        isLoading={isLoading}
-        vehicle={vehicleQuery.data?.data}
-        refresh={vehicleQuery.refetch}
-      />
-      <VehicleDetailsBody
-        vehicle={vehicleQuery.data?.data}
-        isLoading={isLoading}
-      />
-      <Footer
-        vehicle={vehicleQuery.data?.data as TVehicle}
-        onClose={props.onClose}
-      />
+    <div className="relative flex h-[95vh] w-full flex-col px-[5px]">
+      {/* Header - fixed at top */}
+      <div className="flex-shrink-0">
+        <VehicleDetailsHeader
+          isLoading={isLoading}
+          vehicle={vehicleQuery.data?.data}
+          refresh={vehicleQuery.refetch}
+        />
+      </div>
+      {/* Body - scrollable */}
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <VehicleDetailsBody
+          vehicle={vehicleQuery.data?.data}
+          isLoading={isLoading}
+        />
+      </div>
+      {/* Footer - fixed at bottom */}
+      <div className="flex-shrink-0">
+        <Footer
+          vehicle={vehicleQuery.data?.data as TVehicle}
+          onClose={props.onClose}
+          isLoading={isLoading}
+        />
+      </div>
     </div>
   );
 }

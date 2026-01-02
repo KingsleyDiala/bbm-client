@@ -43,6 +43,7 @@ export default function ModalButton({
       onClick={() =>
         openModal(view, {
           className: cn(`max-w-[${customSize}]`, modalClassName),
+          noPadding: true,
         })
       }
       {...rest}

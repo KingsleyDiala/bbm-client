@@ -40,8 +40,8 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
     formsT(key as any, params)
   );
 
-  useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
-    onSuccess: (data) => countryStore.setCountries(data.data as any),
+  useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
+    onSuccess: (data) => countryStore.setCountries(data as any),
     onError: () => {
       toast.error(
         <Text as="b" className="font-semibold">

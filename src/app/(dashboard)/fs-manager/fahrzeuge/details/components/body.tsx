@@ -4,7 +4,7 @@ import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import SimpleBar from 'simplebar-react';
 import BasicInformation from '../widgets/basic-information';
 import TechnicalDetails from '../widgets/technical-details';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { VehicleDetailsSkeleton } from '@/components/ui/detail-view-skeletons';
 
 type Props = {
   vehicle?: TVehicle;
@@ -14,15 +14,15 @@ type Props = {
 export default function VehicleDetailsBody({ vehicle, isLoading }: Props) {
   if (isLoading || !vehicle) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <LoadingSpinner />
-      </div>
+      <SimpleBar className="h-full">
+        <VehicleDetailsSkeleton />
+      </SimpleBar>
     );
   }
 
   return (
-    <SimpleBar className="h-[calc(100%-140px)]">
-      <div className="space-y-5 @container">
+    <SimpleBar className="h-full">
+      <div className="space-y-5 pb-5 @container">
         <BasicInformation vehicle={vehicle} />
         <TechnicalDetails vehicle={vehicle} />
       </div>

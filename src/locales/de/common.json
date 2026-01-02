@@ -1005,7 +1005,13 @@
       "continue": "Fortsetzen",
       "ok": "OK",
       "remove": "Entfernen",
-      "verify": "Verifizieren"
+      "verify": "Verifizieren",
+      "stay": "Bleiben",
+      "discard": "Verwerfen"
+    },
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen",
+      "message": "Sie haben ungespeicherte Änderungen. Sind Sie sicher, dass Sie die Seite verlassen möchten? Ihre Änderungen gehen verloren."
     },
     "titles": {
       "delete": "Element löschen",

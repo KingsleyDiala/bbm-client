@@ -65,8 +65,10 @@ const Body: React.FC<BodyProps> = ({
   // Render loading spinner if data is still loading
   if (isDataLoading) {
     return (
-      <div className="relative flex h-[500px] w-full items-center justify-center pb-8 pt-7">
-        <LoadingSpinner />
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="flex h-full w-full items-center justify-center pb-8 pt-7">
+          <LoadingSpinner />
+        </div>
       </div>
     );
   }
@@ -74,8 +76,10 @@ const Body: React.FC<BodyProps> = ({
   // Render error message if data fetching fails
   if (isLoadingError) {
     return (
-      <div className=" flex h-[500px] w-full items-center justify-center">
-        <FetchingError />
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="flex h-full w-full items-center justify-center">
+          <FetchingError />
+        </div>
       </div>
     );
   }
@@ -83,16 +87,19 @@ const Body: React.FC<BodyProps> = ({
   // Render Skeleton Loader if no data is available
   if (!utils) {
     return (
-      <SimpleBar className="relative h-[500px] w-full pb-8 pt-7">
-        <div className="flex flex-col gap-6 text-gray-700">
-          <InputSkeleton numberOfItems={8} />
-        </div>
-      </SimpleBar>
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <SimpleBar className="h-full w-full pb-8 pt-7">
+          <div className="flex flex-col gap-6 text-gray-700">
+            <InputSkeleton numberOfItems={8} />
+          </div>
+        </SimpleBar>
+      </div>
     );
   }
 
   return (
-    <SimpleBar className="relative h-[650px] w-full pb-8 pt-7">
+    <div className="min-h-0 flex-1 overflow-hidden">
+      <SimpleBar className="h-full w-full pb-8 pt-7">
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
         <Controller
           control={control}
@@ -244,7 +251,8 @@ const Body: React.FC<BodyProps> = ({
           )}
         />
       </div>
-    </SimpleBar>
+      </SimpleBar>
+    </div>
   );
 };
 

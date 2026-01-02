@@ -3,22 +3,15 @@ import React, { useEffect, useState } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
-import dynamic from 'next/dynamic';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
-
-// Dynamically import heavy detail subcomponents for performance
-const InstructorDetailsHeader = dynamic(() => import('./components/header'), {
-  ssr: false,
-});
-const InstructorDetailsBody = dynamic(() => import('./components/body'), {
-  ssr: false,
-});
-const Footer = dynamic(() => import('./components/footer'), { ssr: false });
+import InstructorDetailsHeader from './components/header';
+import InstructorDetailsBody from './components/body';
+import Footer from './components/footer';
 
 const InstructorDetailView = () => {
   const { openModal } = useStackedModal();
@@ -88,21 +81,31 @@ export function InstructorView(props: {
     instructorQuery.isRefetching;
 
   return (
-    <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-      <InstructorDetailsHeader
-        isLoading={isLoading}
-        instructor={instructorQuery.data?.data}
-        refresh={instructorQuery.refetch}
-      />
-      <InstructorDetailsBody
-        instructor={instructorQuery.data?.data}
-        isLoading={isLoading}
-        onRefresh={instructorQuery.refetch}
-      />
-      <Footer
-        instructor={instructorQuery.data?.data as TInstructor}
-        onClose={props.onClose}
-      />
+    <div className="relative flex h-[95vh] w-full flex-col">
+      {/* Header - fixed at top */}
+      <div className="flex-shrink-0">
+        <InstructorDetailsHeader
+          isLoading={isLoading}
+          instructor={instructorQuery.data?.data}
+          refresh={instructorQuery.refetch}
+        />
+      </div>
+      {/* Body - scrollable */}
+      <div className="h-full min-h-0 flex-1 overflow-hidden">
+        <InstructorDetailsBody
+          instructor={instructorQuery.data?.data}
+          isLoading={isLoading}
+          onRefresh={instructorQuery.refetch}
+        />
+      </div>
+      {/* Footer - fixed at bottom */}
+      <div className="flex-shrink-0">
+        <Footer
+          instructor={instructorQuery.data?.data as TInstructor}
+          onClose={props.onClose}
+          isLoading={isLoading}
+        />
+      </div>
     </div>
   );
 }

@@ -10,10 +10,12 @@ import BenefactorContainerView from '../../[[...id]]/create-edit/components/cont
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { BenefactorDetailsView } from '..';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Footer(props: {
-  benefactor: TBenefactor;
+  benefactor?: TBenefactor;
   onClose?: VoidFunction;
+  isLoading?: boolean;
 }) {
   const { t } = useCommonTranslation();
   const param = useParams();
@@ -53,17 +55,21 @@ export default function Footer(props: {
           {t('close')}
         </Button>
 
-        {props.benefactor && (
-          <Button
-            variant="flat"
-            onClick={() =>
-              props.benefactor
-                ? handleUpdate(props.benefactor)
-                : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
-            }
-          >
-            {t('edit')}
-          </Button>
+        {props.isLoading ? (
+          <Skeleton className="h-10 w-[110px] rounded-md" />
+        ) : (
+          props.benefactor && (
+            <Button
+              variant="flat"
+              onClick={() =>
+                props.benefactor
+                  ? handleUpdate(props.benefactor)
+                  : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
+              }
+            >
+              {t('edit')}
+            </Button>
+          )
         )}
       </div>
     </div>

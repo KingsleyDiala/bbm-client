@@ -5,7 +5,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { useFormsTranslation } from '@/hooks/use-translation';
+import { useFormsTranslation, useCommonTranslation } from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
 import {
   PiUser,
@@ -15,6 +15,7 @@ import {
   PiCaretLeft,
   PiCaretRight,
   PiSpinner,
+  PiX,
 } from 'react-icons/pi';
 import { useMutation, useQuery } from 'react-query';
 import { toast } from 'sonner';
@@ -89,6 +90,7 @@ export default function StudentRegistrationForm({
   onCancel,
 }: StudentRegistrationFormProps) {
   const { t } = useFormsTranslation();
+  const { t: tCommon } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
   const [currentStep, setCurrentStep] = useState<RegistrationStep>(
     RegistrationStep.Personal
@@ -119,8 +121,8 @@ export default function StudentRegistrationForm({
   const benefactors = benefactorStore.benefactors;
 
   // Fetch countries
-  const countries = useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
-    onSuccess: (response) => countriesStore.setCountries(response.data as any),
+  const countries = useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
+    onSuccess: (response) => countriesStore.setCountries(response as any),
     staleTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
     enabled: isEmpty(countriesStore.countries),
@@ -236,11 +238,41 @@ export default function StudentRegistrationForm({
     handleSubmit,
     trigger,
     watch,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = methods;
 
   // Watch form values to determine if Next button should be enabled
   const formValues = watch();
+
+  // Handle close with confirmation if form is dirty
+  const handleClose = useCallback(() => {
+    if (isDirty) {
+      openModal(
+        <AlertComponent
+          title={(tCommon as any)('dialogs.unsavedChanges.title')}
+          description={(tCommon as any)('dialogs.unsavedChanges.message')}
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: (tCommon as any)('dialogs.buttons.stay'),
+            variant: 'outline',
+            color: 'primary',
+          }}
+          actionButton={{
+            onClick: () => {
+              closeModal();
+              onCancel?.();
+            },
+            label: (tCommon as any)('dialogs.buttons.discard'),
+            variant: 'solid',
+            color: 'danger',
+          }}
+        />,
+        { size: 'md' }
+      );
+    } else {
+      onCancel?.();
+    }
+  }, [isDirty, openModal, closeModal, onCancel, tCommon]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {
@@ -470,7 +502,21 @@ export default function StudentRegistrationForm({
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={onSubmit} className="flex h-full flex-col">
+      <form onSubmit={onSubmit} className="flex max-h-[85vh] flex-col">
+        {/* Close Button */}
+        {onCancel && (
+          <div className="mb-4 flex justify-end">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              aria-label={tCommon('dialogs.buttons.close')}
+            >
+              <PiX className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+
         {/* Progress Indicator */}
         <div className="mb-8">
           <div className="relative">
@@ -543,7 +589,7 @@ export default function StudentRegistrationForm({
         </div>
 
         {/* Step Content */}
-        <div className="max-h-[70vh] flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -588,7 +634,7 @@ export default function StudentRegistrationForm({
         </div>
 
         {/* Navigation Buttons */}
-        <div className="mt-8 flex items-center justify-between border-t border-gray-200 pt-6">
+        <div className="mt-8 flex flex-shrink-0 items-center justify-between border-t border-gray-200 pt-6">
           <div>
             {onCancel && currentStep === RegistrationStep.Personal && (
               <Button

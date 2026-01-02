@@ -9,15 +9,14 @@ import { TStudent } from 'store/fs-manager/types';
 import dynamic from 'next/dynamic';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const CreateStudentFormView = dynamic(
-  () => import('../../create-edit/components/container'),
-  { ssr: false }
-);
+const StudentEditForm = dynamic(() => import('../../edit'), { ssr: false });
 
 export default function Footer(props: {
   student?: TStudent;
   onClose?: VoidFunction;
+  isLoading?: boolean;
 }) {
   const param = useParams();
   const router = useRouter();
@@ -26,8 +25,13 @@ export default function Footer(props: {
   const { t } = useCommonTranslation();
 
   const handleUpdate = () => {
+    if (!props.student) return;
     openModal(
-      <CreateStudentFormView student={props.student} onClose={closeModal} />,
+      <StudentEditForm
+        student={props.student}
+        onSuccess={closeModal}
+        onCancel={closeModal}
+      />,
       {
         className: 'max-w-[1710px]',
       }
@@ -44,17 +48,21 @@ export default function Footer(props: {
           {t('dialogs.buttons.close')}
         </Button>
 
-        {props.student && (
-          <Button
-            variant="flat"
-            onClick={() =>
-              props.student
-                ? handleUpdate()
-                : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
-            }
-          >
-            {t('edit')}
-          </Button>
+        {props.isLoading ? (
+          <Skeleton className="h-10 w-[110px] rounded-md" />
+        ) : (
+          props.student && (
+            <Button
+              variant="flat"
+              onClick={() =>
+                props.student
+                  ? handleUpdate()
+                  : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
+              }
+            >
+              {t('edit')}
+            </Button>
+          )
         )}
       </div>
     </div>

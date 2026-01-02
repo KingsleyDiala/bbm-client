@@ -24,20 +24,33 @@ export default function StudentDetailsView(props: {
 
   return (
     <StudentEntries>
-      <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-        <StudentDetailsHeader
-          isLoading={isLoading}
-          student={studentQuery.data?.data}
-          refresh={studentQuery.refetch}
-        />
-        <StudentDetailsBody
-          error={studentQuery.error}
-          refetch={studentQuery.refetch}
-          student={studentQuery.data?.data}
-          isLoading={isLoading}
-          isError={studentQuery.isError}
-        />
-        <Footer student={studentQuery.data?.data} onClose={props.onClose} />
+      <div className="relative flex h-[95vh] w-full flex-col px-[5px]">
+        {/* Header - fixed at top */}
+        <div className="flex-shrink-0">
+          <StudentDetailsHeader
+            isLoading={isLoading}
+            student={studentQuery.data?.data}
+            refresh={studentQuery.refetch}
+          />
+        </div>
+        {/* Body - scrollable */}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <StudentDetailsBody
+            error={studentQuery.error}
+            refetch={studentQuery.refetch}
+            student={studentQuery.data?.data}
+            isLoading={isLoading}
+            isError={studentQuery.isError}
+          />
+        </div>
+        {/* Footer - fixed at bottom */}
+        <div className="flex-shrink-0">
+          <Footer
+            student={studentQuery.data?.data}
+            onClose={props.onClose}
+            isLoading={isLoading}
+          />
+        </div>
       </div>
     </StudentEntries>
   );

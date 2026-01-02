@@ -133,7 +133,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
         return (
-          <>
+          <div className="flex max-h-[85vh] flex-col overflow-hidden">
             <ModalHeader
               heading={
                 !course ? t('courses.createCourse') : t('courses.editCourse')
@@ -153,7 +153,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
               isLoading={isLoading || isSubmitting}
               isDisabled={!isDisabled}
             />
-          </>
+          </div>
         );
       }}
     </Form>

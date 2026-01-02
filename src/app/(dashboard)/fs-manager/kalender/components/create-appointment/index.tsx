@@ -466,7 +466,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         autoComplete="none"
         autoSave="off"
       >
-        <div className="relative flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 ">
+        <div className="relative flex max-h-[85vh] min-h-[400px] w-full flex-col overflow-hidden">
           {/* Loading Overlay */}
           {isLoadingStudentData && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-gray-30/80">
@@ -479,7 +479,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
             </div>
           )}
           {/* Header */}
-          <div className="flex w-full items-center justify-end pb-0">
+          <div className="flex w-full flex-shrink-0 items-center justify-end pb-0">
             <Button
               className="dark:text-primary-900"
               title={t('cancel')}
@@ -490,8 +490,9 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
             </Button>
           </div>
           {/* Body */}
-          <SimpleBar className="max-h-[700px] w-full">
-            <div className="flex min-h-[400px] w-full max-w-[1000px] flex-col items-center justify-center gap-4 pb-3 text-center">
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <SimpleBar className="h-full w-full">
+              <div className="flex min-h-[400px] w-full max-w-[1000px] flex-col items-center justify-center gap-4 pb-3 text-center">
               <BsCalendar2Date className="text-[3.5rem] text-primary" />
               <h3>
                 {props.appointment
@@ -512,10 +513,11 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
                   />
                 </div>
               </div>
-            </div>
-          </SimpleBar>
+              </div>
+            </SimpleBar>
+          </div>
           {/* Footer */}
-          <div className="flex w-full items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6 pb-3">
+          <div className="flex w-full flex-shrink-0 items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6 pb-3">
             <Button title={t('cancel')} variant="flat" onClick={props.onClose}>
               {t('cancel')}
             </Button>

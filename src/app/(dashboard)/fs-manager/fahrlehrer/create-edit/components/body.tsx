@@ -55,14 +55,14 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
   // Loading handling
   if (isLoading) {
     return (
-      <div className="relative flex h-[calc(100%-160px)] w-full items-center justify-center">
+      <div className="relative flex min-h-0 flex-1 w-full items-center justify-center">
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <SimpleBar className="relative h-[calc(100%-160px)] w-full">
+    <SimpleBar className="relative min-h-0 flex-1 w-full">
       <div className="@container">
         <div className="mb-10 grid gap-7 divide-y divide-dashed divide-gray-200 pt-7 @2xl:gap-9 @2xl:pt-9 @3xl:gap-11 @3xl:pt-11">
           <InstructorMedia image={props.instructor?.image} />

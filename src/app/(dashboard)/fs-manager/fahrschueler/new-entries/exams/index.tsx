@@ -306,7 +306,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Render header
   const renderHeader = () => (
-    <div className="flex w-full items-center justify-end pb-6">
+    <div className="flex w-full flex-shrink-0 items-center justify-end pb-6">
       <Button
         type="button"
         className="text-gray-900"
@@ -391,7 +391,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
   // Render footer
   const renderFooter = () => (
-    <div className="flex w-full items-center justify-end gap-4 border-t border-gray-300 pt-6">
+    <div className="flex w-full flex-shrink-0 items-center justify-end gap-4 border-t border-gray-300 pt-6">
       <Button
         type="button"
         title={
@@ -450,10 +450,12 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         onSubmit={handleFormSubmit}
         autoComplete="off"
         autoSave="off"
-        className="flex h-fit min-h-[400px] w-full flex-col items-center justify-start gap-2 rounded-2xl bg-gray-50 dark:bg-gray-0"
+        className="flex max-h-[85vh] min-h-[400px] w-full flex-col overflow-hidden rounded-2xl bg-gray-50 p-6 dark:bg-gray-0"
       >
         {renderHeader()}
-        {renderBody()}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {renderBody()}
+        </div>
         {renderFooter()}
       </form>
     </FormProvider>

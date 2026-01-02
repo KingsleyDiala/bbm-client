@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
-import { Skeleton } from '@/components/ui/skeleton';
 import { TStudent } from 'store/fs-manager/types';
+import { DetailViewHeaderSkeleton } from '@/components/ui/detail-view-skeletons';
 import { Button } from 'rizzui';
 import { GrUpdate } from 'react-icons/gr';
 import { useTranslations } from 'next-intl';
@@ -340,25 +340,7 @@ const StudentDetailHeader = (props: {
   }
 
   if (props.isLoading) {
-    return (
-      <div className="flex h-[70px] items-center justify-between">
-        <div className="flex flex-col justify-center gap-2">
-          <Skeleton className="h-9 w-80" />
-          <Skeleton className="h-4 w-28" />
-        </div>
-        <div className="flex gap-3">
-          <Button
-            onClick={props.refresh}
-            isLoading={props.isLoading}
-            title={t('actions.refresh')}
-            variant="flat"
-          >
-            <GrUpdate size={15} />
-          </Button>
-          <Skeleton className="h-10 w-44" />
-        </div>
-      </div>
-    );
+    return <DetailViewHeaderSkeleton showDocumentsButton />;
   }
 
   return (

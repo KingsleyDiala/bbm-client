@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
@@ -15,7 +14,7 @@ import Exams from '../widgets/exams/exams';
 import ComplianceDocuments from '../widgets/compliance-documents';
 import LicenseApplications from '../widgets/license-applications';
 import BenefactorCoverage from '../widgets/benefactor-coverage';
-import { useTranslations } from 'next-intl';
+import { DetailViewBodySkeleton } from '@/components/ui/detail-view-skeletons';
 
 const StudentDetailsBody = (props: {
   student?: TStudent;
@@ -28,7 +27,6 @@ const StudentDetailsBody = (props: {
   const isLoading = store.isStudentLoading;
   const param = useParams();
   const [id, setId] = React.useState('');
-  const t = useTranslations('dashboard');
 
   const student = props.student
     ? props.student
@@ -42,43 +40,53 @@ const StudentDetailsBody = (props: {
   }, [param]);
 
   if (isLoading || props.isLoading) {
-    return (
-      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
-        <LoadingSpinner label={t('loading.loadingData')} />
-      </div>
-    );
+    return <DetailViewBodySkeleton sidebarType="student" contentPanels={8} />;
   }
 
   if (props.isError) {
     return (
-      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
+      <div className="relative flex h-full w-full items-center justify-center gap-5">
         <ApiError retry={props.refetch} error={props.error} />
       </div>
     );
   }
 
   return (
-    <div className="mb-5 flex h-[calc(100%-150px)] w-full flex-col justify-center gap-5 xl:flex-row">
-      <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
-        <ProfileCard student={student} />
-        <Balance student={student} />
+    <div className="flex h-full w-full gap-5 pb-5">
+      {/* Left sidebar - scrollable when needed */}
+      <div className="relative hidden w-[350px] flex-shrink-0 xl:block">
+        <div className="absolute inset-0">
+          <SimpleBar className="h-full">
+            <div className="flex flex-col items-center gap-5">
+              <ProfileCard student={student} />
+              <Balance student={student} />
+            </div>
+          </SimpleBar>
+        </div>
       </div>
-      <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
-        <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:visible xl:mb-0 xl:hidden">
-          <ProfileCard student={student} />
-          <Balance className="w-full min-w-5" student={student} />
+      {/* Right content - scrollable */}
+      <div className="relative min-h-0 w-full flex-1 xl:w-auto">
+        <div className="absolute inset-0">
+          <SimpleBar className="h-full">
+            {/* Mobile view - profile and balance inline */}
+            <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
+              <ProfileCard student={student} />
+              <Balance className="w-full min-w-5" student={student} />
+            </div>
+            {/* Disclosure panels */}
+            <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
+              <PersonalInformation student={student} />
+              <Training student={student} />
+              <Appointment student={student} />
+              <Payments student={student} />
+              <BenefactorCoverage student={student} />
+              <Exams student={student} />
+              <ComplianceDocuments student={student} />
+              <LicenseApplications student={student} />
+            </div>
+          </SimpleBar>
         </div>
-        <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
-          <PersonalInformation student={student} />
-          <Training student={student} />
-          <Appointment student={student} />
-          <Payments student={student} />
-          <BenefactorCoverage student={student} />
-          <Exams student={student} />
-          <ComplianceDocuments student={student} />
-          <LicenseApplications student={student} />
-        </div>
-      </SimpleBar>
+      </div>
     </div>
   );
 };

@@ -223,6 +223,29 @@ export const authApiHelper = {
   verifyEmail: async (token: string): Promise<AxiosResponse<void>> => {
     return httpClient.auth.verifyEmail(token);
   },
+
+  // Student-specific endpoints (for onboarding flow)
+  // Verify student email and trigger set-password email
+  verifyStudentEmail: async (
+    token: string
+  ): Promise<AxiosResponse<{ message: string }>> => {
+    return httpClient.auth.verifyStudentEmail(token);
+  },
+
+  // Set initial password for student (after email verification)
+  setInitialPassword: async (
+    token: string,
+    password: string
+  ): Promise<AxiosResponse<{ message: string }>> => {
+    return httpClient.auth.setInitialPassword(token, password);
+  },
+
+  // Resend verification email for student
+  resendStudentVerification: async (
+    email: string
+  ): Promise<AxiosResponse<{ message: string }>> => {
+    return httpClient.auth.resendStudentVerification(email);
+  },
 };
 
 export default authApiHelper;

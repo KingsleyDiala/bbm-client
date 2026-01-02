@@ -608,6 +608,25 @@
       }
     }
   },
+  "studentEdit": {
+    "title": "Fahrschüler bearbeiten",
+    "branchReadOnlyTooltip": "Um die Filiale zu ändern, wenden Sie sich bitte an einen Administrator.",
+    "existingLicensesReadOnly": "Vorhandene Führerscheine können über die Lizenzverwaltung bearbeitet werden.",
+    "noExistingLicenses": "Keine vorhandenen Führerscheine registriert.",
+    "manageLicenses": "Führerscheine verwalten",
+    "buttons": {
+      "update": "Änderungen speichern",
+      "updating": "Wird gespeichert..."
+    },
+    "success": {
+      "title": "Erfolgreich aktualisiert",
+      "message": "Die Fahrschülerdaten wurden erfolgreich aktualisiert."
+    },
+    "errors": {
+      "title": "Aktualisierungsfehler",
+      "updateFailed": "Aktualisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+    }
+  },
   "creditRules": {
     "title": "Anrechnungsregeln",
     "description": "Legen Sie fest, wie bestehende Führerscheininhaber bei der Erweiterung auf eine neue Klasse Ausbildungsgutschriften erhalten. Zum Beispiel kann ein Klasse-B-Inhaber beim Erwerb der Klasse A reduzierte Praxisstunden haben.",

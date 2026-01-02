@@ -1,10 +1,7 @@
 import React, { useCallback } from 'react';
 import dynamic from 'next/dynamic';
-// Dynamically import CreateStudentFormView for performance
-const CreateStudentFormView = dynamic(
-  () => import('../../../create-edit/components/container'),
-  { ssr: false }
-);
+// Dynamically import StudentEditForm for performance
+const StudentEditForm = dynamic(() => import('../../../edit'), { ssr: false });
 import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
@@ -21,8 +18,13 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
 
   // Memoized modal opener for performance
   const handleUpdateStudent = useCallback(() => {
+    if (!student) return;
     openModal(
-      <CreateStudentFormView onClose={closeModal} student={student} />,
+      <StudentEditForm
+        student={student}
+        onSuccess={closeModal}
+        onCancel={closeModal}
+      />,
       {
         className: 'max-w-[1710px]',
       }

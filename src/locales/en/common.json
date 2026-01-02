@@ -994,7 +994,13 @@
       "continue": "Continue",
       "ok": "OK",
       "remove": "Remove",
-      "verify": "Verify"
+      "verify": "Verify",
+      "stay": "Stay",
+      "discard": "Discard"
+    },
+    "unsavedChanges": {
+      "title": "Unsaved Changes",
+      "message": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost."
     },
     "titles": {
       "delete": "Delete Item",
