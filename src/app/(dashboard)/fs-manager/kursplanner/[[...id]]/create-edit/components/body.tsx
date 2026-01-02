@@ -244,7 +244,7 @@ const Body: React.FC<BodyProps> = ({
                 returnType="string"
                 options={branchOptions}
                 selectedKeys={value}
-                isLoading={apiRequest.isLoading || apiRequest.isFetching}
+                isLoading={apiRequest.isLoading}
                 value={value}
                 onBlur={onBlur}
                 onChange={onChange}
@@ -265,7 +265,7 @@ const Body: React.FC<BodyProps> = ({
                 placeholder={t('courses.form.classesPlaceholder')}
                 options={classOptions}
                 value={value || []}
-                isLoading={apiRequest.isLoading || apiRequest.isFetching}
+                isLoading={apiRequest.isLoading}
                 multiple
                 withCheckbox
                 withChips
@@ -366,7 +366,7 @@ const Body: React.FC<BodyProps> = ({
                 searchable
                 withCheckbox
                 withChips
-                isLoading={apiRequest.isLoading || apiRequest.isFetching}
+                isLoading={apiRequest.isLoading}
                 error={errors.students?.message}
               />
             );

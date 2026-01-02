@@ -277,12 +277,17 @@
   "benefactorCoverage": {
     "title": "Benefactor Coverage",
     "description": "Configure how benefactors cover student costs",
-    "addConfig": "Add Coverage Configuration",
-    "editConfig": "Edit Coverage Configuration",
+    "addConfig": "Add Configuration",
+    "editConfig": "Edit Configuration",
     "deleteConfig": "Remove Coverage",
     "benefactor": "Benefactor",
     "selectBenefactor": "Select a benefactor",
+    "coverageType": "Coverage Type",
     "coveragePercentage": "Coverage Percentage",
+    "fixedAmount": "Fixed Amount",
+    "fixedAmounts": "Fixed Amounts",
+    "maxAmount": "Maximum Amount (optional)",
+    "maxAmountDescription": "Optional cap on total coverage amount",
     "priority": "Priority",
     "priorityDescription": "Lower number = higher priority. Benefactors are charged in priority order.",
     "categoryRules": "Category-Specific Rules",
@@ -290,13 +295,36 @@
     "validFrom": "Valid From",
     "validUntil": "Valid Until",
     "isActive": "Active",
+    "isActiveDescription": "Enable or disable this coverage configuration",
     "noConfigs": "No coverage configurations",
     "noConfigsDescription": "Add benefactor coverage to split costs between student and benefactors",
+    "defaultFullCoverage": "Benefactor covers 100%",
+    "defaultFullCoverageDescription": "The assigned benefactor covers all costs by default. Add a configuration to customize coverage.",
+    "noBenefactors": "No benefactors available",
+    "noBenefactorsDescription": "Create benefactors in the benefactor management section first",
+    "noBenefactorAssigned": "No benefactor assigned",
+    "noBenefactorAssignedDescription": "Assign a benefactor to enable cost coverage for this student",
+    "assignBenefactor": "Assign Benefactor",
     "totalCoverage": "Total Coverage",
+    "activeConfigs": "Active Configs",
     "studentPays": "Student Pays",
     "fullCoverage": "Full Coverage",
     "partialCoverage": "Partial Coverage",
     "noCoverage": "No Coverage",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "scheduled": "Scheduled",
+      "expired": "Expired"
+    },
+    "priorityConflict": {
+      "title": "Priority Already Taken",
+      "description": "\"{benefactor}\" already has priority {priority}.",
+      "willShift": "Saving will shift the following configurations:"
+    },
     "coveragePreview": {
       "title": "Cost Split Preview",
       "description": "How this booking cost will be split",
@@ -317,7 +345,14 @@
       "updateFailed": "Failed to update coverage configuration",
       "deleteFailed": "Failed to remove coverage configuration",
       "calculateFailed": "Failed to calculate coverage split",
-      "totalExceeds100": "Total coverage cannot exceed 100%"
+      "totalExceeds100": "Total coverage cannot exceed 100%",
+      "benefactorRequired": "Please select a benefactor",
+      "percentageRange": "Percentage must be between 1 and 100",
+      "fixedAmountPositive": "Fixed amount must be positive",
+      "validFromRequired": "Valid from date is required",
+      "validUntilAfterFrom": "End date must be after start date",
+      "required": "This field is required",
+      "minValue": "Minimum {min} required"
     }
   }
 }

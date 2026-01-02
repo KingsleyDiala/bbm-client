@@ -7,7 +7,7 @@ import {
   SubmitHandler,
   FieldNamesMarkedBoolean,
 } from 'react-hook-form';
-import { Title } from '@/components/ui/text';
+import { Title, Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,12 +15,13 @@ import {
   ComplianceDocumentCreateInput,
   createComplianceDocumentSchema,
 } from '@/utils/validators/compliance-document-schema';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient, useQuery } from 'react-query';
 import {
   TComplianceDocument,
   COMPLIANCE_DOCUMENT_TYPES,
   DOCUMENT_TYPE_LABELS,
   documentTypeExpires,
+  ComplianceDocumentType,
 } from '@/types/compliance-documents';
 import complianceDocumentsApi from '@/data/api/fs-manager/compliance-documents-api';
 import Select from '@/components/ui/select-dropdown';
@@ -35,6 +36,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { format } from 'date-fns';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { PiCheckCircle } from 'react-icons/pi';
 
 interface CreateUpdateComplianceDocumentProps {
   studentId: string;
@@ -59,6 +61,37 @@ export default function CreateUpdateComplianceDocument({
 
   const isEdit = !!document;
 
+  // Fetch existing documents for this student to filter out already-uploaded types
+  const existingDocsQuery = useQuery({
+    queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, studentId],
+    queryFn: () => complianceDocumentsApi.getAll(studentId),
+    enabled: !isEdit && !!studentId, // Only fetch when creating, not editing
+    staleTime: 30000, // Use cached data for 30 seconds
+  });
+
+  // Get document types that have already been uploaded
+  const uploadedDocumentTypes = useMemo(() => {
+    const docs = existingDocsQuery.data?.data?.data || [];
+    return docs.map((doc) => doc.document_type as ComplianceDocumentType);
+  }, [existingDocsQuery.data]);
+
+  // Check if all document types have been uploaded
+  const allDocumentsUploaded = useMemo(() => {
+    if (isEdit) return false;
+    return COMPLIANCE_DOCUMENT_TYPES.every((type) =>
+      uploadedDocumentTypes.includes(type)
+    );
+  }, [uploadedDocumentTypes, isEdit]);
+
+  // Get first available document type for default value
+  const firstAvailableType = useMemo(() => {
+    if (isEdit) return document?.document_type ?? 'FIRST_AID';
+    const availableType = COMPLIANCE_DOCUMENT_TYPES.find(
+      (type) => !uploadedDocumentTypes.includes(type)
+    );
+    return availableType ?? 'FIRST_AID';
+  }, [isEdit, uploadedDocumentTypes, document?.document_type]);
+
   // Ref to track if form was successfully submitted (to prevent file deletion on unmount)
   const wasSubmittedRef = useRef(false);
 
@@ -81,7 +114,7 @@ export default function CreateUpdateComplianceDocument({
   );
 
   const defaultValues: ComplianceDocumentCreateInput = {
-    document_type: document?.document_type ?? 'FIRST_AID',
+    document_type: firstAvailableType,
     issue_date: document?.issue_date
       ? format(new Date(document.issue_date), 'yyyy-MM-dd')
       : '',
@@ -174,16 +207,20 @@ export default function CreateUpdateComplianceDocument({
     }
   };
 
-  // Document type options
-  const documentTypeOptions = useMemo(
-    () =>
-      COMPLIANCE_DOCUMENT_TYPES.map((type) => ({
-        value: type,
-        name: DOCUMENT_TYPE_LABELS[type]?.[locale as 'de' | 'en'] || type,
-        label: DOCUMENT_TYPE_LABELS[type]?.[locale as 'de' | 'en'] || type,
-      })),
-    [locale]
-  );
+  // Document type options - filter out already-uploaded types when creating
+  const documentTypeOptions = useMemo(() => {
+    const availableTypes = isEdit
+      ? COMPLIANCE_DOCUMENT_TYPES // Show all types when editing
+      : COMPLIANCE_DOCUMENT_TYPES.filter(
+          (type) => !uploadedDocumentTypes.includes(type)
+        );
+
+    return availableTypes.map((type) => ({
+      value: type,
+      name: DOCUMENT_TYPE_LABELS[type]?.[locale as 'de' | 'en'] || type,
+      label: DOCUMENT_TYPE_LABELS[type]?.[locale as 'de' | 'en'] || type,
+    }));
+  }, [locale, isEdit, uploadedDocumentTypes]);
 
   // Translation function for validation schema
   const getValidationMessage = (key: string, params?: any) => {
@@ -197,6 +234,28 @@ export default function CreateUpdateComplianceDocument({
     const mappedKey = keyMap[key] || `validation.${key.split('.').pop()}`;
     return tForms(mappedKey as any, params);
   };
+
+  // Show message when all documents have been uploaded
+  if (allDocumentsUploaded) {
+    return (
+      <div className="m-auto w-full max-w-xl">
+        <div className="flex flex-col items-center justify-center py-8 text-center">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+            <PiCheckCircle className="h-10 w-10 text-green-600" />
+          </div>
+          <Title as="h3" className="mb-2 text-lg text-green-700">
+            {t('modal.allDocumentsUploadedTitle')}
+          </Title>
+          <Text className="mb-6 text-gray-500">
+            {t('modal.allDocumentsUploadedMessage')}
+          </Text>
+          <Button variant="outline" onClick={onClose}>
+            {tForms('buttons.close')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="m-auto w-full max-w-xl">

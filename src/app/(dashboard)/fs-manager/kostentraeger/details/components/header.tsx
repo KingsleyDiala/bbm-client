@@ -28,7 +28,7 @@ const BenefactorDetailHeader = (props: {
   }
 
   return (
-    <div className="flex h-[70px] items-center justify-between">
+    <div className="flex pb-3 items-center justify-between">
       {props.benefactor && (
         <>
           <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">

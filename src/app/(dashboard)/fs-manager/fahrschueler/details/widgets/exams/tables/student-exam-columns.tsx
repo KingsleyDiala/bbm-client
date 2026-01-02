@@ -10,7 +10,8 @@ import { de, enUS } from 'date-fns/locale';
 import { Language } from '@/lib/i18n-constants';
 import { TableTranslationFn } from '@/hooks/use-translation';
 import { ActionIcon } from 'rizzui';
-import { PiPencilSimple, PiTrash } from 'react-icons/pi';
+import { PiTrash } from 'react-icons/pi';
+import PencilIcon from '@/components/icons/pencil';
 
 interface DateCellProps {
   date: string;
@@ -260,7 +261,7 @@ export const getStudentExamColumns = ({
           onClick={() => onEditItem(row)}
           title={locale === 'de' ? 'Bearbeiten' : 'Edit'}
         >
-          <PiPencilSimple className="h-4 w-4" />
+          <PencilIcon className="h-4 w-4" />
         </ActionIcon>
         <ActionIcon
           size="sm"

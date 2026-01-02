@@ -256,26 +256,91 @@ export const useDeleteBenefactorConfig = () => {
 // ============================================================================
 
 /**
- * Hook to get total coverage percentage for a student across all benefactors
+ * Hook to get total coverage percentage for a student across all benefactors.
+ * Only counts active configurations within their valid date range.
+ *
+ * Coverage types:
+ * - FULL: Always counts as 100%
+ * - PERCENTAGE: Uses the coverage_percentage value
+ * - FIXED_AMOUNT: Not percentage-based, tracked separately
+ * - CATEGORY_SPECIFIC: Not percentage-based, tracked separately
+ *
+ * IMPORTANT: If a student has benefactors assigned but NO configs exist,
+ * this is treated as FULL coverage (benefactor pays 100%).
+ * Configs are only needed to customize coverage (percentage, limits, etc.)
  */
-export const useStudentTotalCoverage = (studentId: string | undefined) => {
+export const useStudentTotalCoverage = (
+  studentId: string | undefined,
+  options?: { benefactorCount?: number }
+) => {
   const { data: configs, ...rest } = useStudentBenefactorConfigs(studentId);
 
-  const totalCoverage = configs?.reduce((sum, config) => {
-    return sum + (config.coverage_percentage || 0);
+  // Filter to only active configs within valid date range
+  const now = new Date();
+  const activeConfigs = configs?.filter((config) => {
+    if (!config.is_active) return false;
+
+    const validFrom = new Date(config.valid_from);
+    if (validFrom > now) return false;
+
+    if (config.valid_until) {
+      const validUntil = new Date(config.valid_until);
+      if (validUntil < now) return false;
+    }
+
+    return true;
+  });
+
+  // Check if student has benefactors but no configs (implicit full coverage)
+  const hasBenefactorsWithoutConfig =
+    (options?.benefactorCount ?? 0) > 0 && (!configs || configs.length === 0);
+
+  // Calculate percentage-based coverage (FULL and PERCENTAGE types)
+  let percentageCoverage = activeConfigs?.reduce((sum, config) => {
+    if (config.coverage_type === 'FULL') {
+      return sum + 100;
+    }
+    if (config.coverage_type === 'PERCENTAGE') {
+      return sum + (config.coverage_percentage || 0);
+    }
+    // FIXED_AMOUNT and CATEGORY_SPECIFIC are not percentage-based
+    return sum;
   }, 0);
 
-  const hasFullCoverage = totalCoverage === 100;
+  // If benefactors exist but no configs, treat as 100% coverage
+  if (hasBenefactorsWithoutConfig) {
+    percentageCoverage = 100;
+  }
+
+  // Cap at 100% (in case multiple FULL configs or overlapping percentages)
+  const totalCoverage =
+    percentageCoverage !== undefined ? Math.min(percentageCoverage, 100) : 0;
+
+  // Check for non-percentage coverage (FIXED_AMOUNT, CATEGORY_SPECIFIC)
+  const hasFixedAmountCoverage = activeConfigs?.some(
+    (config) => config.coverage_type === 'FIXED_AMOUNT' && config.fixed_amount
+  );
+  const hasCategorySpecificCoverage = activeConfigs?.some(
+    (config) => config.coverage_type === 'CATEGORY_SPECIFIC'
+  );
+
+  const hasFullCoverage = totalCoverage >= 100 || hasBenefactorsWithoutConfig;
   const hasPartialCoverage =
-    totalCoverage !== undefined && totalCoverage > 0 && totalCoverage < 100;
-  const studentPays = totalCoverage !== undefined ? 100 - totalCoverage : 100;
+    totalCoverage > 0 && totalCoverage < 100 && !hasBenefactorsWithoutConfig;
+
+  // Student pays the remainder (but if there's fixed amount coverage, it's more complex)
+  const studentPays = hasFullCoverage ? 0 : 100 - totalCoverage;
 
   return {
     ...rest,
     data: configs,
+    activeConfigs,
     totalCoverage,
     hasFullCoverage,
     hasPartialCoverage,
+    hasFixedAmountCoverage,
+    hasCategorySpecificCoverage,
+    hasBenefactorsWithoutConfig,
     studentPays,
   };
 };

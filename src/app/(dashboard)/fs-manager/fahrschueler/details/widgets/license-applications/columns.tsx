@@ -12,7 +12,7 @@ import { format, parseISO } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Language } from '@/lib/i18n-constants';
 import { ActionIcon, Tooltip } from 'rizzui';
-import { PiPencilSimple } from 'react-icons/pi';
+import PencilIcon from '@/components/icons/pencil';
 import ApplicationStatusBadge from '@/components/license-applications/application-status-badge';
 
 interface DateCellProps {
@@ -192,7 +192,7 @@ export function getLicenseApplicationColumns({
               variant="outline"
               onClick={() => onEditItem(row)}
             >
-              <PiPencilSimple className="h-4 w-4" />
+              <PencilIcon className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>
         </div>

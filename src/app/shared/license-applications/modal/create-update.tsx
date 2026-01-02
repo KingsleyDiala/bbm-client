@@ -25,6 +25,10 @@ import {
   APPLICATION_STATUSES,
   APPLICATION_STATUS_LABELS,
 } from '@/types/license-application';
+import {
+  DOCUMENT_TYPE_LABELS,
+  ComplianceDocumentType,
+} from '@/types/compliance-documents';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import {
   useCreateLicenseApplication,
@@ -54,6 +58,7 @@ interface FormContentProps {
   allDocumentsVerified: boolean;
   unverifiedDocuments: any[];
   t: (key: string, params?: any) => string;
+  locale: string;
   onClose?: VoidFunction;
 }
 
@@ -71,6 +76,7 @@ function FormContent({
   allDocumentsVerified,
   unverifiedDocuments,
   t,
+  locale,
   onClose,
 }: FormContentProps) {
   const currentStatus = watch('status');
@@ -230,7 +236,13 @@ function FormContent({
                 {unverifiedDocuments.length > 0 && (
                   <ul className="mt-2 list-inside list-disc text-sm text-amber-700 dark:text-amber-100">
                     {unverifiedDocuments.map((doc) => (
-                      <li key={doc.id}>{doc.document_type}</li>
+                      <li key={doc.id}>
+                        {doc.document_type_name ||
+                          DOCUMENT_TYPE_LABELS[
+                            doc.document_type as ComplianceDocumentType
+                          ]?.[locale as 'de' | 'en'] ||
+                          doc.document_type}
+                      </li>
                     ))}
                   </ul>
                 )}
@@ -335,6 +347,7 @@ function FormContent({
                 placeholder={t('fields.rejectionReason')}
                 value={value || ''}
                 onChange={onChange}
+                color="primary"
                 onBlur={onBlur}
                 error={errors?.rejection_reason?.message as string}
                 rows={3}
@@ -352,6 +365,7 @@ function FormContent({
               label={t('fields.authorityReference')}
               placeholder={t('fields.authorityReference')}
               value={value || ''}
+              color="primary"
               onChange={onChange}
               onBlur={onBlur}
               error={errors?.authority_reference?.message as string}
@@ -368,6 +382,7 @@ function FormContent({
               label={t('fields.notes')}
               placeholder={t('fields.notes')}
               value={value || ''}
+              color="primary"
               onChange={onChange}
               onBlur={onBlur}
               error={errors?.notes?.message as string}
@@ -650,6 +665,7 @@ export default function CreateUpdateLicenseApplication({
             allDocumentsVerified={allDocumentsVerified}
             unverifiedDocuments={unverifiedDocuments}
             t={t}
+            locale={locale}
             onClose={onClose}
           />
         )}

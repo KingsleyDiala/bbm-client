@@ -51,6 +51,9 @@ export const QUERY_KEYS = {
   COMPLIANCE_DOCUMENTS: 'compliance_documents',
   COMPLIANCE_VALIDATION: 'compliance_validation',
   LICENSE_APPLICATIONS: 'license_applications',
+  EXPIRED_LICENSE_APPLICATIONS: 'expired_license_applications',
+  REAPPLY_ELIGIBILITY: 'reapply_eligibility',
+  EXAM_ELIGIBILITY: 'exam_eligibility',
   COMPANY_SETTINGS: 'company_settings',
   // Phase 4-6: Payment System
   INVOICE_LINE_ITEMS: 'invoice_line_items',

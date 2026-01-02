@@ -12,9 +12,12 @@ import {
   rejectionReasonSchema,
 } from '@/utils/validators/compliance-document-schema';
 import { useMutation, useQueryClient } from 'react-query';
-import { TComplianceDocument } from '@/types/compliance-documents';
+import {
+  TComplianceDocument,
+  DOCUMENT_TYPE_LABELS,
+} from '@/types/compliance-documents';
 import complianceDocumentsApi from '@/data/api/fs-manager/compliance-documents-api';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { QUERY_KEYS } from '@/config/query-config';
 import { PiWarningCircle } from 'react-icons/pi';
 
@@ -34,7 +37,14 @@ export default function RejectDocumentModal({
   const [reset] = useState({});
   const t = useTranslations('compliance');
   const tForms = useTranslations('forms');
+  const locale = useLocale();
   const queryClient = useQueryClient();
+
+  // Get localized document type name
+  const documentTypeName =
+    document.document_type_name ||
+    DOCUMENT_TYPE_LABELS[document.document_type]?.[locale as 'de' | 'en'] ||
+    document.document_type;
 
   const defaultValues: RejectionReasonInput = {
     rejection_reason: '',
@@ -78,7 +88,7 @@ export default function RejectDocumentModal({
   };
 
   return (
-    <div className="m-auto w-full max-w-md p-6">
+    <div className="m-auto w-full max-w-md ">
       <div className="mb-6 flex items-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
           <PiWarningCircle className="h-6 w-6" />
@@ -87,9 +97,7 @@ export default function RejectDocumentModal({
           <Title as="h3" className="text-lg">
             {t('modal.rejectTitle')}
           </Title>
-          <p className="text-sm text-gray-500">
-            {document.document_type_name || document.document_type}
-          </p>
+          <p className="text-sm text-gray-500">{documentTypeName}</p>
         </div>
       </div>
 
@@ -124,7 +132,7 @@ export default function RejectDocumentModal({
                 onClick={onClose}
                 disabled={isSubmitting}
               >
-                {tForms('actions.cancel')}
+                {tForms('buttons.cancel')}
               </Button>
               <Button
                 type="submit"

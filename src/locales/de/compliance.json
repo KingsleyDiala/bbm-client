@@ -12,7 +12,9 @@
     "allVerified": "Alle erforderlichen Dokumente verifiziert",
     "incompleteTitle": "Dokumente unvollständig",
     "missing": "Fehlend",
-    "expired": "Abgelaufen"
+    "pendingVerification": "Wartet auf Prüfung",
+    "expired": "Abgelaufen",
+    "rejected": "Abgelehnt"
   },
   "documentTypes": {
     "FIRST_AID": "Erste-Hilfe-Kurs",
@@ -79,7 +81,9 @@
     "updateError": "Fehler beim Aktualisieren des Dokuments",
     "deleteError": "Fehler beim Löschen des Dokuments",
     "verifyError": "Fehler beim Verifizieren des Dokuments",
-    "rejectError": "Fehler beim Ablehnen des Dokuments"
+    "rejectError": "Fehler beim Ablehnen des Dokuments",
+    "allDocumentsUploadedTitle": "Alle Dokumente hochgeladen",
+    "allDocumentsUploadedMessage": "Alle erforderlichen Dokumente wurden bereits hochgeladen. Sie können die vorhandenen Dokumente in der Dokumentenübersicht einsehen und bearbeiten."
   },
   "upload": {
     "placeholder": "Datei hier ablegen oder klicken zum Auswählen",

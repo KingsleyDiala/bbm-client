@@ -116,7 +116,16 @@
     "bookingNotPossible": "Booking not possible",
     "canBook": "Can book",
     "cannotBook": "Cannot book",
-    "bookingRestricted": "Booking restricted"
+    "bookingRestricted": "Booking restricted",
+    "expiredApplicationWarning": "Expired Application",
+    "expiredApplicationTooltip": "The license application for class {{className}} expired on {{expiryDate}}. Exam bookings are not possible until a new application is submitted.",
+    "expiredApplicationsMultiple": "{{count}} expired applications",
+    "reapplyForClass": "Reapply",
+    "reapplyDescription": "Submit a new license application for this class as the previous one has expired.",
+    "applicationExpired": "Application expired",
+    "cannotBookExamExpired": "Exam booking not possible - license application expired",
+    "examBookingBlockedExpired": "The license application for class {{className}} has expired. Please submit a new application to book exams.",
+    "noExpiredApplications": "No expired applications found"
   },
   "studentDocuments": {
     "title": "Student Documents",
@@ -1281,7 +1290,9 @@
     "drivingAppointment": "Driving Appointment",
     "drivingAppointments": "Driving Appointments",
     "theoryClass": "Theory Class",
-    "theoryClasses": "Theory Classes"
+    "theoryClasses": "Theory Classes",
+    "complianceDocument": "Compliance Document",
+    "complianceDocuments": "Compliance Documents"
   },
 
   "operations": {

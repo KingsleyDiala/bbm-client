@@ -13,16 +13,15 @@ import {
   FilePreviewModal,
 } from '@/components/compliance-documents';
 import { Button } from '@/components/ui/button';
-import { ActionIcon } from '@/components/ui/action-icon';
-import { Tooltip } from '@/components/ui/tooltip';
+import { ActionIcon, Tooltip } from 'rizzui';
 import {
-  PiPencilSimple,
   PiTrash,
   PiCheckCircle,
   PiXCircle,
   PiFile,
   PiWarning,
 } from 'react-icons/pi';
+import PencilIcon from '@/components/icons/pencil';
 import { useTranslations, useLocale } from 'next-intl';
 import { format, differenceInDays, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -258,69 +257,64 @@ export default function ComplianceDocumentsTable({
         title: <HeaderCell title={t('table.actions')} align="right" />,
         dataIndex: 'actions',
         key: 'actions',
-        width: 160,
+        width: 140,
         render: (_, row) => {
-          const canVerify = row.status === 'PENDING_VERIFICATION';
-          const canReject = row.status === 'PENDING_VERIFICATION';
+          // Allow verify/reject for any pending document (not already verified/rejected/expired)
+          const isPending =
+            row.status === 'PENDING_VERIFICATION' ||
+            row.status === 'PENDING_SUBMISSION';
 
           return (
             <div className="flex items-center justify-end gap-1">
-              {canVerify && (
-                <Tooltip
-                  size="sm"
-                  placement="top"
-                  color="invert"
-                  content={() => t('actions.verify')}
-                >
-                  <ActionIcon
-                    size="sm"
-                    variant="outline"
-                    color="success"
-                    onClick={() => onVerify(row.id)}
+              {isPending && (
+                <>
+                  <Tooltip
+                    content={() => t('actions.verify')}
+                    placement="top"
+                    className="text-xs"
                   >
-                    <PiCheckCircle className="h-4 w-4" />
-                  </ActionIcon>
-                </Tooltip>
-              )}
-
-              {canReject && (
-                <Tooltip
-                  size="sm"
-                  placement="top"
-                  color="invert"
-                  content={() => t('actions.reject')}
-                >
-                  <ActionIcon
-                    size="sm"
-                    variant="outline"
-                    color="danger"
-                    onClick={() => handleReject(row)}
+                    <ActionIcon
+                      size="sm"
+                      variant="outline"
+                      color="success"
+                      onClick={() => onVerify(row.id)}
+                    >
+                      <PiCheckCircle className="h-4 w-4" />
+                    </ActionIcon>
+                  </Tooltip>
+                  <Tooltip
+                    content={() => t('actions.reject')}
+                    placement="top"
+                    className="text-xs"
                   >
-                    <PiXCircle className="h-4 w-4" />
-                  </ActionIcon>
-                </Tooltip>
+                    <ActionIcon
+                      size="sm"
+                      variant="outline"
+                      color="danger"
+                      onClick={() => handleReject(row)}
+                    >
+                      <PiXCircle className="h-4 w-4" />
+                    </ActionIcon>
+                  </Tooltip>
+                </>
               )}
-
               <Tooltip
-                size="sm"
-                placement="top"
-                color="invert"
                 content={() => t('actions.edit')}
+                placement="top"
+                className="text-xs"
               >
                 <ActionIcon
                   size="sm"
                   variant="outline"
                   onClick={() => onEdit(row)}
                 >
-                  <PiPencilSimple className="h-4 w-4" />
+                  <PencilIcon className="h-4 w-4" />
                 </ActionIcon>
               </Tooltip>
-
               <Tooltip
-                size="sm"
-                placement="top"
-                color="invert"
                 content={() => t('actions.delete')}
+                placement="top"
+                className="text-xs"
               >
                 <ActionIcon
                   size="sm"

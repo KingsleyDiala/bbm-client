@@ -10,7 +10,7 @@ const MoneyInput: React.FC<GermanMoneyInputProps> = ({
   ...props
 }) => {
   const classNames = {
-    label: cn('!text-gray-600 font-medium', {
+    label: cn('!text-gray-600 font-medium z-0', {
       'mt-[10px]': props.labelPlacement === 'outside-left',
     }),
     base: cn('h-fit text-gray-700 rounded-md'),

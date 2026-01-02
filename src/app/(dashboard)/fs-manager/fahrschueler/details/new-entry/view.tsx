@@ -2,14 +2,18 @@
 
 import { IoCreateOutline } from 'react-icons/io5';
 import { LiaTimesSolid } from 'react-icons/lia';
-import { PiWarningCircle } from 'react-icons/pi';
+import { PiWarningCircle, PiArrowClockwise } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useAddQuery } from '@/hooks/use-add-query';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import { useCanBook } from '@/hooks/api/use-credit-transactions';
+import {
+  useExpiredApplications,
+  useReapplyForClass,
+} from '@/hooks/api/use-license-applications';
 import dynamic from 'next/dynamic';
 
 // Dynamically import heavy entry view components
@@ -35,6 +39,7 @@ const CreateUpdateComplianceDocument = dynamic(
     import('@/app/shared/compliance-documents/modal/create-update-document'),
   { ssr: false }
 );
+const ReapplyModal = dynamic(() => import('../reapply-modal'), { ssr: false });
 import { TStudent } from 'store/fs-manager/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
@@ -57,6 +62,18 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
 
   const isBookingRestricted = canBookData?.canBook === false;
   const restrictionReason = canBookData?.reason;
+
+  // Check for expired license applications
+  const { data: expiredApplications = [] } = useExpiredApplications(
+    props.student?.id
+  );
+  const reapplyMutation = useReapplyForClass();
+
+  // Filter to get only reapplyable applications
+  const reapplyableApps = useMemo(
+    () => expiredApplications.filter((app) => app.can_reapply),
+    [expiredApplications]
+  );
 
   // Memoized modal openers for performance
   const openDrive = useCallback(() => {
@@ -108,10 +125,41 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     );
   }, [closeModal, openModal, props.student]);
 
+  const openReapply = useCallback(() => {
+    if (!props.student) return;
+    openModal(
+      <ReapplyModal
+        student={props.student}
+        expiredApplications={expiredApplications}
+        onReapply={(classId: string) => {
+          reapplyMutation.mutate(
+            { studentId: props.student!.id, classId },
+            { onSuccess: () => closeModal() }
+          );
+        }}
+        isLoading={reapplyMutation.isLoading}
+        onClose={closeModal}
+      />,
+      {
+        size: 'lg',
+        className: 'max-w-xl',
+      }
+    );
+  }, [closeModal, openModal, props.student, expiredApplications, reapplyMutation]);
+
+  // Button type definition
+  interface EntryButton {
+    name: string;
+    callback: () => void;
+    disabled?: boolean;
+    highlight?: boolean;
+    icon?: React.ReactNode;
+  }
+
   // Button definitions for entry types
   // Booking-restricted buttons (exam, drive, theory) are disabled when student cannot book
-  const buttons: { name: string; callback: () => void; disabled?: boolean }[] =
-    [
+  const buttons: EntryButton[] = useMemo(() => {
+    const baseButtons: EntryButton[] = [
       {
         name: t('studentEntries.exam'),
         callback: () =>
@@ -160,6 +208,32 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
       },
     ];
 
+    // Add reapply button if there are reapplyable expired applications
+    if (reapplyableApps.length > 0 && props.student) {
+      baseButtons.push({
+        name: t('studentEntries.reapplyForClass' as any),
+        callback: openReapply,
+        highlight: true,
+        icon: <PiArrowClockwise className="mr-2 h-4 w-4" />,
+      });
+    }
+
+    return baseButtons;
+  }, [
+    t,
+    props.student,
+    openExam,
+    openPayment,
+    openDrive,
+    openTheoryClasses,
+    openClassManagement,
+    openComplianceDocument,
+    openReapply,
+    addQuery,
+    isBookingRestricted,
+    reapplyableApps.length,
+  ]);
+
   return (
     <div className="flex h-fit min-h-[400px] flex-col items-center justify-start gap-2 rounded-2xl">
       {/* Header */}
@@ -204,7 +278,11 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
           {buttons.map((item, index) => (
             <Button
               key={index}
-              className={`w-full border border-solid border-gray-300 hover:border-primary dark:bg-gray-0 dark:text-primary-900 dark:hover:border-primary dark:hover:bg-gray-30 ${
+              className={`w-full border border-solid ${
+                item.highlight
+                  ? 'border-orange-300 bg-orange-50 hover:border-orange-400 hover:bg-orange-100'
+                  : 'border-gray-300 hover:border-primary dark:bg-gray-0 dark:hover:border-primary dark:hover:bg-gray-30'
+              } dark:text-primary-900 ${
                 item.disabled ? 'cursor-not-allowed opacity-50' : ''
               }`}
               title={item.name}
@@ -212,7 +290,14 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
               onClick={item.disabled ? undefined : item.callback}
               disabled={item.disabled}
             >
-              <span className="text-gray-700">{item.name}</span>
+              <span
+                className={`flex items-center ${
+                  item.highlight ? 'text-orange-700' : 'text-gray-700'
+                }`}
+              >
+                {item.icon}
+                {item.name}
+              </span>
             </Button>
           ))}
         </div>

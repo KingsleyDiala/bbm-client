@@ -33,8 +33,8 @@ const Footer = (props: {
   };
 
   return (
-    <div className="flex h-[80px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
-      <div className="mt-3 flex items-center gap-3">
+    <div className="flex pt-3 items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
+      <div className="flex items-center gap-3">
         <Button
           variant="outline"
           onClick={() => (props.onClose ? props.onClose() : safeBack())}

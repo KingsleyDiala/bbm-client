@@ -13,7 +13,7 @@ import { ActionIcon, Tooltip } from 'rizzui';
 import { HiDotsVertical } from 'react-icons/hi';
 import { FaRegFilePdf } from 'react-icons/fa6';
 import { IoTrashOutline } from 'react-icons/io5';
-import { LuPencil } from 'react-icons/lu';
+import PencilIcon from '@/components/icons/pencil';
 import { PiCopySimpleLight, PiArrowCounterClockwise } from 'react-icons/pi';
 import { Language } from '@/lib/i18n-constants';
 import { TableTranslationFn } from '@/hooks/use-translation';
@@ -195,7 +195,7 @@ export const getColumns = ({
                 {
                   title: translate('table.payment.edit'),
                   description: translate('table.payment.editDescription'),
-                  startContent: <LuPencil size={20} />,
+                  startContent: <PencilIcon className="h-4 w-4" />,
                   color: 'primary',
                   onClick: () => props.onEdit(row),
                 },

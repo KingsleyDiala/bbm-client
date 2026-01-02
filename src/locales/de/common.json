@@ -116,7 +116,16 @@
     "bookingNotPossible": "Buchung nicht möglich",
     "canBook": "Buchbar",
     "cannotBook": "Nicht buchbar",
-    "bookingRestricted": "Buchung eingeschränkt"
+    "bookingRestricted": "Buchung eingeschränkt",
+    "expiredApplicationWarning": "Abgelaufener Antrag",
+    "expiredApplicationTooltip": "Der Führerscheinantrag für Klasse {{className}} ist am {{expiryDate}} abgelaufen. Prüfungsbuchungen sind nicht möglich, bis ein neuer Antrag gestellt wird.",
+    "expiredApplicationsMultiple": "{{count}} abgelaufene Anträge",
+    "reapplyForClass": "Neu beantragen",
+    "reapplyDescription": "Stellen Sie einen neuen Führerscheinantrag für diese Klasse, da der vorherige abgelaufen ist.",
+    "applicationExpired": "Antrag abgelaufen",
+    "cannotBookExamExpired": "Prüfungsbuchung nicht möglich - Führerscheinantrag abgelaufen",
+    "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {{className}} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
+    "noExpiredApplications": "Keine abgelaufenen Anträge gefunden"
   },
   "studentDocuments": {
     "title": "Schülerdokumente",

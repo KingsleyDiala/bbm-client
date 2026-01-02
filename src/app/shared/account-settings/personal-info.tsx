@@ -120,7 +120,9 @@ export default function PersonalInfoView() {
     'value'
   );
 
-  if (user.isLoading || user.isFetching || user.isRefetching) {
+  // Only show loading spinner on initial fetch (when no cached data exists)
+  // Background refetches keep showing existing data for better UX
+  if (user.isLoading) {
     return <LoadingSpinner className={'h-full w-full'} label={t('loading')} />;
   }
 

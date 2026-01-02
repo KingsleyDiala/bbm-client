@@ -20,6 +20,9 @@ const calendarContainerClasses = {
   },
 };
 
+// High z-index for the popper to appear above modals and other overlays
+const popperClasses = 'z-[9999]';
+
 const prevNextButtonClasses = {
   base: '[&.react-datepicker>button]:items-baseline [&.react-datepicker>button]:top-7',
   border:
@@ -148,6 +151,7 @@ export const DatePicker = ({
           timeOnlyClasses.base,
           calendarClassName
         )}
+        popperClassName={popperClasses}
         {...props}
         onChange={handleChange}
         onBlur={props.onBlur}

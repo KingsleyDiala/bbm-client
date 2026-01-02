@@ -277,12 +277,17 @@
   "benefactorCoverage": {
     "title": "Kostenträger-Abdeckung",
     "description": "Konfigurieren Sie, wie Kostenträger die Schülerkosten übernehmen",
-    "addConfig": "Abdeckungskonfiguration hinzufügen",
-    "editConfig": "Abdeckungskonfiguration bearbeiten",
+    "addConfig": "Konfiguration hinzufügen",
+    "editConfig": "Konfiguration bearbeiten",
     "deleteConfig": "Abdeckung entfernen",
     "benefactor": "Kostenträger",
     "selectBenefactor": "Kostenträger auswählen",
+    "coverageType": "Abdeckungsart",
     "coveragePercentage": "Abdeckungsprozentsatz",
+    "fixedAmount": "Festbetrag",
+    "fixedAmounts": "Festbeträge",
+    "maxAmount": "Maximalbetrag (optional)",
+    "maxAmountDescription": "Optionale Obergrenze für den Gesamtabdeckungsbetrag",
     "priority": "Priorität",
     "priorityDescription": "Niedrigere Zahl = höhere Priorität. Kostenträger werden in Prioritätsreihenfolge belastet.",
     "categoryRules": "Kategoriespezifische Regeln",
@@ -290,13 +295,36 @@
     "validFrom": "Gültig ab",
     "validUntil": "Gültig bis",
     "isActive": "Aktiv",
+    "isActiveDescription": "Aktivieren oder deaktivieren Sie diese Abdeckungskonfiguration",
     "noConfigs": "Keine Abdeckungskonfigurationen",
     "noConfigsDescription": "Fügen Sie Kostenträger-Abdeckung hinzu, um Kosten zwischen Schüler und Kostenträgern aufzuteilen",
+    "defaultFullCoverage": "Kostenträger übernimmt vollständig",
+    "defaultFullCoverageDescription": "Der zugewiesene Kostenträger übernimmt standardmäßig 100% der Kosten. Fügen Sie eine Konfiguration hinzu, um dies anzupassen.",
+    "noBenefactors": "Keine Kostenträger verfügbar",
+    "noBenefactorsDescription": "Erstellen Sie zuerst Kostenträger in der Kostenträgerverwaltung",
+    "noBenefactorAssigned": "Kein Kostenträger zugewiesen",
+    "noBenefactorAssignedDescription": "Weisen Sie einen Kostenträger zu, um die Kostenübernahme für diesen Schüler zu aktivieren",
+    "assignBenefactor": "Kostenträger zuweisen",
     "totalCoverage": "Gesamtabdeckung",
+    "activeConfigs": "Aktive Konfig.",
     "studentPays": "Schüler zahlt",
     "fullCoverage": "Vollständige Abdeckung",
     "partialCoverage": "Teilweise Abdeckung",
     "noCoverage": "Keine Abdeckung",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "scheduled": "Geplant",
+      "expired": "Abgelaufen"
+    },
+    "priorityConflict": {
+      "title": "Priorität bereits vergeben",
+      "description": "\"{benefactor}\" hat bereits Priorität {priority}.",
+      "willShift": "Beim Speichern werden folgende Konfigurationen verschoben:"
+    },
     "coveragePreview": {
       "title": "Kostenaufteilungs-Vorschau",
       "description": "Wie diese Buchungskosten aufgeteilt werden",
@@ -317,7 +345,14 @@
       "updateFailed": "Abdeckungskonfiguration konnte nicht aktualisiert werden",
       "deleteFailed": "Abdeckungskonfiguration konnte nicht entfernt werden",
       "calculateFailed": "Kostenaufteilung konnte nicht berechnet werden",
-      "totalExceeds100": "Gesamtabdeckung darf 100% nicht überschreiten"
+      "totalExceeds100": "Gesamtabdeckung darf 100% nicht überschreiten",
+      "benefactorRequired": "Bitte wählen Sie einen Kostenträger aus",
+      "percentageRange": "Prozentsatz muss zwischen 1 und 100 liegen",
+      "fixedAmountPositive": "Festbetrag muss positiv sein",
+      "validFromRequired": "Gültig ab ist erforderlich",
+      "validUntilAfterFrom": "Enddatum muss nach dem Startdatum liegen",
+      "required": "Dieses Feld ist erforderlich",
+      "minValue": "Mindestens {min} erforderlich"
     }
   }
 }

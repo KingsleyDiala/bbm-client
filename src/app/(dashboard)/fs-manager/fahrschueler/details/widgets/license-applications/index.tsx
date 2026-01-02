@@ -41,11 +41,7 @@ const LicenseApplications: React.FC<LicenseApplicationsProps> = ({
   );
 
   // Fetch license applications
-  const {
-    data: applications,
-    isLoading,
-    isFetching,
-  } = useLicenseApplications(student?.id);
+  const { data: applications, isLoading } = useLicenseApplications(student?.id);
 
   // Get existing application class IDs
   const existingApplicationClassIds = useMemo(() => {
@@ -96,7 +92,8 @@ const LicenseApplications: React.FC<LicenseApplicationsProps> = ({
     );
   };
 
-  const tableLoading = isLoading || isFetching;
+  // Only show loading on initial fetch, not on background refetches
+  const tableLoading = isLoading;
 
   return (
     <div className="w-full rounded-lg bg-gray-50 transition-all duration-200 ease-in-out">

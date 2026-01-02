@@ -153,3 +153,39 @@ export const getDaysUntilExpiry = (
   const diffTime = expiry.getTime() - today.getTime();
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 };
+
+// Expired application response from API
+export interface ExpiredApplication {
+  id: string;
+  student_id: string;
+  class_id: string;
+  class_name: string;
+  status: string;
+  submission_date: string | null;
+  approval_date: string | null;
+  expiry_date: string | null;
+  created_at: string;
+  can_reapply: boolean;
+}
+
+// Reapply eligibility check response
+export interface ReapplyEligibility {
+  eligible: boolean;
+  class_id: string;
+  class_name: string;
+  expired_application_id: string | null;
+  expiry_date: string | null;
+  has_new_application: boolean;
+  reason?: string;
+}
+
+// Exam eligibility check response
+export interface ExamEligibilityResponse {
+  eligible: boolean;
+  class_id: string;
+  class_name: string;
+  exam_type: 'THEORY' | 'PRACTICAL';
+  reason?: string;
+  application_status?: ApplicationStatus;
+  expiry_date?: string | null;
+}

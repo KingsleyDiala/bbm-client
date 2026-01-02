@@ -104,7 +104,7 @@
     "title": "Dokumente überprüfen",
     "description": "Die folgenden Dokumente müssen verifiziert werden, bevor der Antrag eingereicht werden kann:",
     "allVerified": "Alle erforderlichen Dokumente wurden verifiziert",
-    "missingDocuments": "Fehlende oder nicht verifizierte Dokumente",
-    "cannotSubmit": "Der Antrag kann nicht eingereicht werden, solange nicht alle Dokumente verifiziert sind."
+    "missingDocuments": "Hinweis: Dokumente noch nicht vollständig verifiziert",
+    "cannotSubmit": "Es wird empfohlen, alle Dokumente zu verifizieren, bevor der Antrag bei der Behörde eingereicht wird. Sie können den Status trotzdem ändern."
   }
 }

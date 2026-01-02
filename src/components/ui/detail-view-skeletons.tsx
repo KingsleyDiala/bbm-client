@@ -16,7 +16,7 @@ export function DetailViewHeaderSkeleton({
 }) {
   return (
     <div
-      className={cn('flex h-[70px] items-center justify-between', className)}
+      className={cn('flex pb-3 items-center justify-between', className)}
     >
       {/* Left side - Name and ID */}
       <div className="flex flex-col justify-center gap-2">
@@ -45,7 +45,7 @@ export function DetailViewFooterSkeleton({ className }: { className?: string }) 
   return (
     <div
       className={cn(
-        'flex h-[70px] items-center justify-end border-t border-gray-200',
+        'flex pt-3 items-center justify-end border-t border-gray-200',
         className
       )}
     >
@@ -254,7 +254,7 @@ export function ContentPanelSkeleton({
 export function VehicleDetailsSkeleton() {
   return (
     <SimpleBar className="h-full">
-      <div className="min-h-[400px] space-y-5 pb-5">
+      <div className="space-y-5 pb-5">
         <ContentPanelSkeleton rows={8} />
         <ContentPanelSkeleton rows={6} />
       </div>
@@ -275,8 +275,9 @@ export function DetailViewBodySkeleton({
   contentPanels?: number;
 }) {
   return (
-    <SimpleBar className="h-full">
-      <div className="flex min-h-[400px] w-full gap-5 pb-5">
+    <div className="flex h-full w-full gap-5">
+      <SimpleBar className="h-full w-full">
+        <div className="flex w-full gap-5 pb-5">
         {/* Left sidebar */}
         <div className="hidden w-[350px] flex-shrink-0 xl:block">
           <div className="flex flex-col items-center gap-5">
@@ -309,6 +310,7 @@ export function DetailViewBodySkeleton({
           </div>
         </div>
       </div>
-    </SimpleBar>
+      </SimpleBar>
+    </div>
   );
 }

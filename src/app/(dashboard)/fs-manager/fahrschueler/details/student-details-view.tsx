@@ -20,7 +20,9 @@ export default function StudentDetailsView(props: {
     enabled: !!props.student?.id,
   });
 
-  const isLoading = studentQuery.isLoading || studentQuery.isRefetching;
+  // Only show loading spinner on initial fetch (when no cached data exists)
+  // Background refetches keep showing existing data for better UX
+  const isLoading = studentQuery.isLoading;
 
   return (
     <StudentEntries>
@@ -29,6 +31,7 @@ export default function StudentDetailsView(props: {
         <div className="flex-shrink-0">
           <StudentDetailsHeader
             isLoading={isLoading}
+            isRefreshing={studentQuery.isFetching}
             student={studentQuery.data?.data}
             refresh={studentQuery.refetch}
           />

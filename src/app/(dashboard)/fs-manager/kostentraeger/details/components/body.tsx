@@ -35,7 +35,9 @@ const BenefactorDetailsBody = (props: {
   }, [param]);
 
   if (isLoading) {
-    return <DetailViewBodySkeleton sidebarType="benefactor" contentPanels={3} />;
+    return (
+      <DetailViewBodySkeleton sidebarType="benefactor" contentPanels={3} />
+    );
   }
 
   if (props.isError) {
@@ -47,7 +49,7 @@ const BenefactorDetailsBody = (props: {
   }
 
   return (
-    <div className="flex h-full w-full gap-5 pb-5">
+    <div className="flex h-full w-full gap-5">
       {/* Left sidebar - scrollable when needed */}
       <div className="relative hidden w-[350px] flex-shrink-0 xl:block">
         <div className="absolute inset-0">
@@ -64,14 +66,16 @@ const BenefactorDetailsBody = (props: {
         <div className="absolute inset-0">
           <SimpleBar className="h-full">
             {/* Mobile view - profile and balance inline */}
-            <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
+            <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 pb-3 md:flex-row xl:mb-0 xl:hidden">
               <ProfileCard benefactor={benefactor} />
               <Balance className="w-full min-w-5" benefactor={benefactor} />
             </div>
             {/* Disclosure panels */}
             <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
               <PersonalInformation benefactor={benefactor} />
-              {benefactor?.students && <Students students={benefactor.students} />}
+              {benefactor?.students && (
+                <Students students={benefactor.students} />
+              )}
               <Payments benefactor={benefactor} />
             </div>
           </SimpleBar>

@@ -104,7 +104,7 @@
     "title": "Document Verification",
     "description": "The following documents must be verified before the application can be submitted:",
     "allVerified": "All required documents have been verified",
-    "missingDocuments": "Missing or unverified documents",
-    "cannotSubmit": "The application cannot be submitted until all documents are verified."
+    "missingDocuments": "Note: Documents not yet fully verified",
+    "cannotSubmit": "It is recommended to verify all documents before submitting the application to the authority. You can still change the status."
   }
 }

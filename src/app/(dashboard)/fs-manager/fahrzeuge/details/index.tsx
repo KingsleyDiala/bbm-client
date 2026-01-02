@@ -71,10 +71,9 @@ export function VehicleView(props: {
     enabled: !!props.vehicle?.id,
   });
 
-  const isLoading =
-    vehicleQuery.isLoading ||
-    vehicleQuery.isFetching ||
-    vehicleQuery.isRefetching;
+  // Only show loading spinner on initial fetch (when no cached data exists)
+  // Background refetches keep showing existing data for better UX
+  const isLoading = vehicleQuery.isLoading;
 
   return (
     <div className="relative flex h-[95vh] w-full flex-col px-[5px]">

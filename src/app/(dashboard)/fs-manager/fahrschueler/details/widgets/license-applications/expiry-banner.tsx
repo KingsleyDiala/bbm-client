@@ -75,7 +75,8 @@ export default function LicenseApplicationExpiryBanner({
   if (expiredApplications.length > 0) {
     banners.push({
       type: 'expired',
-      className: 'bg-red-50 dark:bg-red-600/20 border-red-200 text-red-800',
+      className:
+        'bg-red-50 dark:bg-red-600/20 border-red-200 text-red-800 dark:text-red-800',
       applications: expiredApplications,
     });
   }
@@ -88,7 +89,7 @@ export default function LicenseApplicationExpiryBanner({
     banners.push({
       type: 'urgent',
       className:
-        'bg-orange-50 dark:bg-orange-600/20 border-orange-200 text-orange-800',
+        'bg-orange-50 dark:bg-orange-600/20 border-orange-200 text-orange-800 dark:text-orange-800',
       applications: urgentApps,
     });
   }
@@ -101,7 +102,7 @@ export default function LicenseApplicationExpiryBanner({
     banners.push({
       type: 'warning',
       className:
-        'bg-amber-50 dark:bg-amber-600/20 border-amber-200 text-amber-800',
+        'bg-amber-50 dark:bg-amber-600/20 border-amber-200 text-amber-800 dark:text-amber-200',
       applications: warningApps,
     });
   }

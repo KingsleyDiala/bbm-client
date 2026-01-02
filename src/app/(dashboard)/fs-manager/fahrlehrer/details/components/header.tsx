@@ -24,6 +24,7 @@ const UpdateAvailability = dynamic(
 const InstructorDetailHeader = (props: {
   instructor?: TInstructor;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   refresh?: () => void;
 }) => {
   const { t } = useCommonTranslation();
@@ -111,7 +112,7 @@ const InstructorDetailHeader = (props: {
   }
 
   return (
-    <div className="flex h-[70px] items-center justify-between">
+    <div className="flex pb-3 items-center justify-between">
       {instructor && (
         <UpdateAvailability
           onClose={onClose}
@@ -133,11 +134,14 @@ const InstructorDetailHeader = (props: {
       <div className="flex items-center gap-3">
         <Button
           onClick={props.refresh}
-          isLoading={props.isLoading}
+          disabled={props.isRefreshing}
           title={t('actions.refresh')}
           variant="flat"
         >
-          <GrUpdate size={15} />
+          <GrUpdate
+            size={15}
+            className={props.isRefreshing ? 'animate-spin' : ''}
+          />
         </Button>
         <ButtonGroupComponent
           menuClassName="max-w-[400px]"

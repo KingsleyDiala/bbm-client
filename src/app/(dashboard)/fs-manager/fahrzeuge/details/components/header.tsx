@@ -33,7 +33,7 @@ const VehicleDetailHeader = (props: {
   }
 
   return (
-    <div className="flex h-[70px] items-center justify-between">
+    <div className="flex pb-3 items-center justify-between">
       <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
         <h1>{vehicle?.name}</h1>
         <p>{vehicle?.license_plate}</p>

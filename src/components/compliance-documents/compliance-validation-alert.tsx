@@ -41,9 +41,13 @@ export function ComplianceValidationAlert({
     return null;
   }
 
-  const { isValid, missingDocumentNames, expiredDocumentNames } = validation;
-  const hasMissing = missingDocumentNames.length > 0;
-  const hasExpired = expiredDocumentNames.length > 0;
+  const { isValid, documents } = validation;
+
+  // Group documents by status (excluding verified)
+  const missingDocs = documents.filter((d) => d.status === 'missing');
+  const pendingDocs = documents.filter((d) => d.status === 'pending');
+  const expiredDocs = documents.filter((d) => d.status === 'expired');
+  const rejectedDocs = documents.filter((d) => d.status === 'rejected');
 
   // All documents verified
   if (isValid) {
@@ -61,16 +65,26 @@ export function ComplianceValidationAlert({
     );
   }
 
-  // Build warning message
+  // Build warning message with all non-verified documents
   const issues: string[] = [];
-  if (hasMissing) {
+  if (missingDocs.length > 0) {
     issues.push(
-      `${t('validation.missing')}: ${missingDocumentNames.join(', ')}`
+      `${t('validation.missing')}: ${missingDocs.map((d) => d.typeName).join(', ')}`
     );
   }
-  if (hasExpired) {
+  if (pendingDocs.length > 0) {
     issues.push(
-      `${t('validation.expired')}: ${expiredDocumentNames.join(', ')}`
+      `${t('validation.pendingVerification')}: ${pendingDocs.map((d) => d.typeName).join(', ')}`
+    );
+  }
+  if (expiredDocs.length > 0) {
+    issues.push(
+      `${t('validation.expired')}: ${expiredDocs.map((d) => d.typeName).join(', ')}`
+    );
+  }
+  if (rejectedDocs.length > 0) {
+    issues.push(
+      `${t('validation.rejected')}: ${rejectedDocs.map((d) => d.typeName).join(', ')}`
     );
   }
 

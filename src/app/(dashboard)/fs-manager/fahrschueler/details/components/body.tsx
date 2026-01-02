@@ -52,7 +52,7 @@ const StudentDetailsBody = (props: {
   }
 
   return (
-    <div className="flex h-full w-full gap-5 pb-5">
+    <div className="flex h-full w-full gap-5">
       {/* Left sidebar - scrollable when needed */}
       <div className="relative hidden w-[350px] flex-shrink-0 xl:block">
         <div className="absolute inset-0">
@@ -74,7 +74,7 @@ const StudentDetailsBody = (props: {
               <Balance className="w-full min-w-5" student={student} />
             </div>
             {/* Disclosure panels */}
-            <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
+            <div className="flex h-fit w-full flex-col items-center gap-5 pb-3 transition-all duration-200 ease-in-out">
               <PersonalInformation student={student} />
               <Training student={student} />
               <Appointment student={student} />

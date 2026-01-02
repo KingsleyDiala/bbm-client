@@ -122,9 +122,10 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
     verifyMutation.mutate(id);
   };
 
+  // Only show loading on initial fetch, not on background refetches
+  // Mutations loading states are kept as they should block UI during operations
   const isLoading =
     documentsQuery.isLoading ||
-    documentsQuery.isFetching ||
     deleteMutation.isLoading ||
     verifyMutation.isLoading;
 

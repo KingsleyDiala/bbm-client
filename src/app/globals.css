@@ -414,6 +414,10 @@ select:-webkit-autofill:focus {
 /* ................................................... */
 /* ?React Datepicker Styling */
 /* ................................................... */
+.react-datepicker-popper {
+  z-index: 99999 !important;
+}
+
 .react-datepicker-popper .react-datepicker {
   @apply bg-gray-0 font-inter text-gray-600 dark:border-gray-300 dark:bg-gray-100;
 }

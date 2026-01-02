@@ -75,10 +75,9 @@ export function InstructorView(props: {
     enabled: !!props.instructor?.id,
   });
 
-  const isLoading =
-    instructorQuery.isLoading ||
-    instructorQuery.isFetching ||
-    instructorQuery.isRefetching;
+  // Only show loading spinner on initial fetch (when no cached data exists)
+  // Background refetches keep showing existing data for better UX
+  const isLoading = instructorQuery.isLoading;
 
   return (
     <div className="relative flex h-[95vh] w-full flex-col">
@@ -86,6 +85,7 @@ export function InstructorView(props: {
       <div className="flex-shrink-0">
         <InstructorDetailsHeader
           isLoading={isLoading}
+          isRefreshing={instructorQuery.isFetching}
           instructor={instructorQuery.data?.data}
           refresh={instructorQuery.refetch}
         />

@@ -13,11 +13,7 @@ type Props = {
 
 export default function VehicleDetailsBody({ vehicle, isLoading }: Props) {
   if (isLoading || !vehicle) {
-    return (
-      <SimpleBar className="h-full">
-        <VehicleDetailsSkeleton />
-      </SimpleBar>
-    );
+    return <VehicleDetailsSkeleton />;
   }
 
   return (

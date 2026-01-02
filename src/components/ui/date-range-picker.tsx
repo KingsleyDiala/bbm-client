@@ -66,6 +66,11 @@ export default function DateRangePicker({
         errorMessage={errorMessage}
         labelPlacement={labelPlacement}
         value={date}
+        popoverProps={{
+          classNames: {
+            content: 'z-[9999]',
+          },
+        }}
         {...props}
       />
     </I18nProvider>
