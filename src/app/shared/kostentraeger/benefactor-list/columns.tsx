@@ -16,7 +16,7 @@ import { LuPencil } from 'react-icons/lu';
 import { IoArchiveOutline } from 'react-icons/io5';
 import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
-import { RiMoneyEuroCircleLine } from 'react-icons/ri';
+import { RiMoneyEuroCircleLine, RiMoneyEuroBoxLine } from 'react-icons/ri';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -90,6 +90,7 @@ type Columns = {
   onCopy: (id: string) => void;
   onViewBenefactor: (benefactor: TBenefactor) => void;
   onAddCredit: (benefactor: TBenefactor) => void;
+  onEditCreditLimit: (benefactor: TBenefactor) => void;
 };
 
 const iconClasses =
@@ -288,6 +289,17 @@ export const getColumns = ({
                     />
                   ),
                   onClick: () => props.onAddCredit(row),
+                  color: 'primary',
+                },
+                {
+                  title: 'Kreditlimit',
+                  description: 'Kreditlimit anpassen',
+                  startContent: (
+                    <RiMoneyEuroBoxLine
+                      className={cn(iconClasses, 'h-6 w-6')}
+                    />
+                  ),
+                  onClick: () => props.onEditCreditLimit(row),
                   color: 'primary',
                 },
                 {

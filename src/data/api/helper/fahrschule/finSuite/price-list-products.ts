@@ -16,7 +16,7 @@ export const priceListProductData = {
     includeItems?: boolean;
   }): Promise<AxiosResponse<TPriceListEntryType[]>> => {
     try {
-      return await accountApi.get(`/fahrschule/price-list-products`, params);
+      return await accountApi.get(`/fahrschule/price-list-entry-types`, params);
     } catch (error) {
       console.error('Failed to fetch all price lists:', error);
       throw error;
@@ -30,7 +30,7 @@ export const priceListProductData = {
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
       return await accountApi.get(
-        `/fahrschule/price-list-products/${id}`,
+        `/fahrschule/price-list-entry-types/${id}`,
         params
       );
     } catch (error) {
@@ -44,7 +44,7 @@ export const priceListProductData = {
     data: Partial<TPriceList>
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
-      return await accountApi.post(`/fahrschule/price-list-products`, data);
+      return await accountApi.post(`/fahrschule/price-list-entry-types`, data);
     } catch (error) {
       console.error('Failed to create price list:', error);
       throw error;
@@ -58,7 +58,7 @@ export const priceListProductData = {
   ): Promise<AxiosResponse<TPriceListEntryType>> => {
     try {
       return await accountApi.patch(
-        `/fahrschule/price-list-products/${id}`,
+        `/fahrschule/price-list-entry-types/${id}`,
         data
       );
     } catch (error) {
@@ -72,7 +72,7 @@ export const priceListProductData = {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     try {
       return await accountApi.delete(
-        `/fahrschule/price-list-products`,
+        `/fahrschule/price-list-entry-types`,
         payload
       );
     } catch (error) {
@@ -95,12 +95,12 @@ export type TPriceListEntryType = {
 };
 
 export enum PriceListProductsCategory {
-  THEORIE = 'THEORIE',
-  PRAXIS = 'PRAXIS',
-  PRÜFUNG = 'PRÜFUNG',
-  SONDERFAHRT = 'SONDERFAHRT',
-  GEBÜHR = 'GEBÜHR',
-  VERMISST = 'VERMISST',
+  THEORY = 'THEORY',
+  PRACTICE = 'PRACTICE',
+  EXAM = 'EXAM',
+  SPECIAL_TRIP = 'SPECIAL_TRIP',
+  FEE = 'FEE',
+  MISSING = 'MISSING',
   MATERIAL = 'MATERIAL',
-  SONSTIGE = 'SONSTIGE',
+  OTHER = 'OTHER',
 }

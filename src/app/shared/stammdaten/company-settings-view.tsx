@@ -31,7 +31,9 @@ import {
   PiBankBold,
   PiUploadSimpleBold,
   PiTrashBold,
+  PiCurrencyEurBold,
 } from 'react-icons/pi';
+import MoneyInput from '@/components/ui/money-input';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import Image from 'next/image';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
@@ -69,6 +71,7 @@ export default function CompanySettingsView() {
       { id: 'social', name: t('tabs.social'), icon: PiShareNetworkBold },
       { id: 'branding', name: t('tabs.branding'), icon: PiPaletteBold },
       { id: 'banking', name: t('tabs.banking'), icon: PiBankBold },
+      { id: 'financial', name: t('tabs.financial'), icon: PiCurrencyEurBold },
     ],
     [t]
   );
@@ -143,11 +146,11 @@ export default function CompanySettingsView() {
     control,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<CompanySettingsFormData>({
     resolver: zodResolver(companySettingsSchema),
     defaultValues: companySettingsDefaultValues,
-    mode: 'all',
+    mode: 'onChange',
   });
 
   // Reset form when settings load
@@ -180,13 +183,91 @@ export default function CompanySettingsView() {
         bank_iban: settings.bank_iban || '',
         bank_bic: settings.bank_bic || '',
         bank_account_holder: settings.bank_account_holder || '',
+        default_student_credit_limit: settings.default_student_credit_limit
+          ? Number(settings.default_student_credit_limit)
+          : 500,
+        default_benefactor_credit_limit: settings.default_benefactor_credit_limit
+          ? Number(settings.default_benefactor_credit_limit)
+          : 500,
       });
     }
   }, [settings, reset]);
 
   const onSubmit = (data: CompanySettingsFormData) => {
-    updateMutation.mutate(data);
+    if (!settings) return;
+
+    // Only send fields that have changed
+    const changedFields: Partial<TCompanySettingsUpdate> = {};
+
+    // Helper to normalize values for comparison (treat empty string as null)
+    const normalize = (val: string | number | null | undefined) => {
+      if (val === '' || val === undefined) return null;
+      return val;
+    };
+
+    // Compare each field and only include changed ones
+    const fieldsToCheck: (keyof CompanySettingsFormData)[] = [
+      'company_name',
+      'company_email',
+      'company_website',
+      'company_phone_1',
+      'company_phone_2',
+      'address',
+      'city',
+      'postcode',
+      'country',
+      'tax_id',
+      'vat_number',
+      'registration_number',
+      'registration_court',
+      'managing_directors',
+      'facebook_url',
+      'instagram_url',
+      'twitter_url',
+      'linkedin_url',
+      'youtube_url',
+      'tiktok_url',
+      'primary_color',
+      'secondary_color',
+      'bank_name',
+      'bank_iban',
+      'bank_bic',
+      'bank_account_holder',
+      'default_student_credit_limit',
+      'default_benefactor_credit_limit',
+    ];
+
+    for (const field of fieldsToCheck) {
+      const newValue = normalize(data[field]);
+      const oldValue = normalize(settings[field as keyof typeof settings] as string | number | null);
+
+      // For credit limits, compare as numbers
+      if (field === 'default_student_credit_limit' || field === 'default_benefactor_credit_limit') {
+        const newNum = data[field] ?? null;
+        const oldNum = settings[field] ? Number(settings[field]) : null;
+        if (newNum !== oldNum) {
+          (changedFields as Record<string, unknown>)[field] = newNum;
+        }
+      } else if (newValue !== oldValue) {
+        // For string fields, send null for empty values
+        (changedFields as Record<string, unknown>)[field] = newValue;
+      }
+    }
+
+    // Only submit if there are changes
+    if (Object.keys(changedFields).length === 0) {
+      return;
+    }
+
+    updateMutation.mutate(changedFields);
   };
+
+  // Log validation errors for debugging
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log('Form validation errors:', errors);
+    }
+  }, [errors]);
 
   // Dropzone for logo upload
   const onLogoDrop = useCallback(
@@ -246,6 +327,12 @@ export default function CompanySettingsView() {
         bank_iban: settings.bank_iban || '',
         bank_bic: settings.bank_bic || '',
         bank_account_holder: settings.bank_account_holder || '',
+        default_student_credit_limit: settings.default_student_credit_limit
+          ? Number(settings.default_student_credit_limit)
+          : 500,
+        default_benefactor_credit_limit: settings.default_benefactor_credit_limit
+          ? Number(settings.default_benefactor_credit_limit)
+          : 500,
       });
     }
   };
@@ -810,6 +897,54 @@ export default function CompanySettingsView() {
     </>
   );
 
+  const renderFinancial = () => (
+    <>
+      <Title as="h3" className="mb-4 text-lg font-semibold">
+        {t('tabs.financial')}
+      </Title>
+      <Text className="mb-10 text-sm text-gray-500">
+        {t('financial.description')}
+      </Text>
+      <div className="grid gap-8 md:grid-cols-2">
+        <Controller
+          name="default_student_credit_limit"
+          control={control}
+          render={({ field }) => (
+            <MoneyInput
+              label={t('financial.studentCreditLimit')}
+              value={field.value ?? 500}
+              onValueChange={(val) => field.onChange(val ?? 500)}
+              placeholder="€ 500,00"
+              errorMessage={errors.default_student_credit_limit?.message}
+              minValue={0}
+              maxValue={999999.99}
+            />
+          )}
+        />
+        <Controller
+          name="default_benefactor_credit_limit"
+          control={control}
+          render={({ field }) => (
+            <MoneyInput
+              label={t('financial.benefactorCreditLimit')}
+              value={field.value ?? 500}
+              onValueChange={(val) => field.onChange(val ?? 500)}
+              placeholder="€ 500,00"
+              errorMessage={errors.default_benefactor_credit_limit?.message}
+              minValue={0}
+              maxValue={999999.99}
+            />
+          )}
+        />
+      </div>
+      <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <Text className="text-sm text-blue-800">
+          {t('financial.note')}
+        </Text>
+      </div>
+    </>
+  );
+
   const getTabContent = () => {
     switch (selectedTab) {
       case 'basic':
@@ -824,6 +959,8 @@ export default function CompanySettingsView() {
         return renderBranding();
       case 'banking':
         return renderBanking();
+      case 'financial':
+        return renderFinancial();
       default:
         return renderBasicInfo();
     }
@@ -894,14 +1031,14 @@ export default function CompanySettingsView() {
             type="button"
             variant="outline"
             onClick={handleResetForm}
-            disabled={!isDirty || updateMutation.isLoading}
+            disabled={!isDirty || updateMutation.isLoading || isSubmitting}
           >
             {tForms('buttons.reset')}
           </Button>
           <Button
             type="submit"
-            isLoading={updateMutation.isLoading}
-            disabled={!isDirty}
+            isLoading={updateMutation.isLoading || isSubmitting}
+            disabled={!isDirty || Object.keys(errors).length > 0}
             color="primary"
           >
             {tForms('buttons.save')}

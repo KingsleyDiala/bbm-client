@@ -125,7 +125,8 @@
     "applicationExpired": "Application expired",
     "cannotBookExamExpired": "Exam booking not possible - license application expired",
     "examBookingBlockedExpired": "The license application for class {{className}} has expired. Please submit a new application to book exams.",
-    "noExpiredApplications": "No expired applications found"
+    "noExpiredApplications": "No expired applications found",
+    "noStudentFound": "No student found"
   },
   "studentDocuments": {
     "title": "Student Documents",

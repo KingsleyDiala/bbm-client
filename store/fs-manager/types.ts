@@ -110,6 +110,7 @@ export type TStudent = {
   balance: number; // Current credit balance (positive = credit, negative = owes)
   booking_restricted: boolean; // Whether booking is blocked
   restriction_reason: string | null; // Reason for restriction (if any)
+  credit_limit: number | null; // Individual credit limit for this student
   created_at: string;
   archived_at?: string;
   image?: TFile;

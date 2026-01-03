@@ -17,6 +17,7 @@ export default getRequestConfig(async () => {
   // Load all translation namespaces for the locale
   const [
     auth,
+    booking,
     common,
     compliance,
     creditTransactions,
@@ -28,6 +29,9 @@ export default getRequestConfig(async () => {
     pages,
   ] = await Promise.all([
     import(`../locales/${validLocale}/auth.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/booking.json`).then(
       (module) => module.default
     ),
     import(`../locales/${validLocale}/common.json`).then(
@@ -63,6 +67,7 @@ export default getRequestConfig(async () => {
     locale: validLocale,
     messages: {
       auth,
+      booking,
       common,
       compliance,
       creditTransactions,

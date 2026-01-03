@@ -62,4 +62,5 @@ export type TBenefactor = {
   status: string;
   students: TStudent[];
   archived_at?: Date | null;
+  credit_limit?: number | null;
 };

@@ -56,7 +56,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const { t: tCredit } = useCreditTransactionsTranslation();
 
   // Check booking eligibility for the student
-  const { data: canBookData } = useCanBook(props.student?.id, {
+  const { data: canBookData, isLoading: isCheckingEligibility } = useCanBook(props.student?.id, {
     enabled: !!props.student?.id,
   });
 
@@ -275,31 +275,43 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
         )}
 
         <div className="flex max-h-[350px] w-[300px] flex-col items-center justify-start gap-2 overflow-y-auto py-4 sm:w-[90%]">
-          {buttons.map((item, index) => (
-            <Button
-              key={index}
-              className={`w-full border border-solid ${
-                item.highlight
-                  ? 'border-orange-300 bg-orange-50 hover:border-orange-400 hover:bg-orange-100'
-                  : 'border-gray-300 hover:border-primary dark:bg-gray-0 dark:hover:border-primary dark:hover:bg-gray-30'
-              } dark:text-primary-900 ${
-                item.disabled ? 'cursor-not-allowed opacity-50' : ''
-              }`}
-              title={item.name}
-              variant="flat"
-              onClick={item.disabled ? undefined : item.callback}
-              disabled={item.disabled}
-            >
-              <span
-                className={`flex items-center ${
-                  item.highlight ? 'text-orange-700' : 'text-gray-700'
+          {isCheckingEligibility ? (
+            // Skeleton loading state while checking eligibility
+            <>
+              {[...Array(6)].map((_, index) => (
+                <div
+                  key={index}
+                  className="h-10 w-full animate-pulse rounded-md bg-gray-200 dark:bg-gray-700"
+                />
+              ))}
+            </>
+          ) : (
+            buttons.map((item, index) => (
+              <Button
+                key={index}
+                className={`w-full border border-solid ${
+                  item.highlight
+                    ? 'border-orange-300 bg-orange-50 hover:border-orange-400 hover:bg-orange-100'
+                    : 'border-gray-300 hover:border-primary dark:bg-gray-0 dark:hover:border-primary dark:hover:bg-gray-30'
+                } dark:text-primary-900 ${
+                  item.disabled ? 'cursor-not-allowed opacity-50' : ''
                 }`}
+                title={item.name}
+                variant="flat"
+                onClick={item.disabled ? undefined : item.callback}
+                disabled={item.disabled}
               >
-                {item.icon}
-                {item.name}
-              </span>
-            </Button>
-          ))}
+                <span
+                  className={`flex items-center ${
+                    item.highlight ? 'text-orange-700' : 'text-gray-700'
+                  }`}
+                >
+                  {item.icon}
+                  {item.name}
+                </span>
+              </Button>
+            ))
+          )}
         </div>
       </div>
 

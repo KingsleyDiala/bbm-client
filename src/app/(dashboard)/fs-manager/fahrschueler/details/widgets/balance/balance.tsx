@@ -59,15 +59,7 @@ const Balance = ({ student, className }: Props): JSX.Element => {
               onClick={toggleDisclosure}
               className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800"
             >
-              <div className="flex items-center gap-2">
-                <h2>{t('forms.labels.accountBalance')}</h2>
-                {isRestricted && (
-                  <span className="flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                    <PiWarningCircle className="h-3 w-3" />
-                    {tCredit('booking.restricted')}
-                  </span>
-                )}
-              </div>
+              <h2>{t('forms.labels.accountBalance')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''

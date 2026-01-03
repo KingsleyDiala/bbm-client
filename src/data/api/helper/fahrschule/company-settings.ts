@@ -50,6 +50,9 @@ export type TCompanySettings = {
   bank_iban?: string | null;
   bank_bic?: string | null;
   bank_account_holder?: string | null;
+  // Credit Limits
+  default_student_credit_limit?: number | string | null;
+  default_benefactor_credit_limit?: number | string | null;
   // Timestamps
   created_at: string;
   updated_at?: string | null;

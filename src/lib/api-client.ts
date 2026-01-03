@@ -31,11 +31,26 @@ const api = axios.create({
   timeout: 30000,
 });
 
-// Request interceptor - Backend handles device ID via HTTP-only cookies
+// Helper to get locale from cookie
+const getLocaleFromCookie = (): string => {
+  if (typeof document !== 'undefined') {
+    const cookies = document.cookie.split(';');
+    for (const cookie of cookies) {
+      const [name, value] = cookie.trim().split('=');
+      if (name === 'NEXT_LOCALE') {
+        return value || 'de';
+      }
+    }
+  }
+  return 'de'; // Default to German
+};
+
+// Request interceptor - Add Accept-Language header for localized responses
 api.interceptors.request.use(
   (config) => {
-    // Device ID is now managed automatically by backend via HTTP-only cookies
-    // No client-side device ID header needed
+    // Add Accept-Language header for localized API responses
+    const locale = getLocaleFromCookie();
+    config.headers['Accept-Language'] = locale;
     return config;
   },
   (error) => {

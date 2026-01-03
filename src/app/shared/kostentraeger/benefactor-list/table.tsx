@@ -24,6 +24,7 @@ import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
 import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
+import BenefactorCreditLimitModal from '@/app/(dashboard)/fs-manager/kostentraeger/details/credit-limit-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
@@ -375,6 +376,18 @@ export default function CourseTable() {
     });
   };
 
+  const onEditCreditLimit = (benefactor: TBenefactor) => {
+    openModal(
+      <BenefactorCreditLimitModal
+        benefactor={benefactor}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+      }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -391,6 +404,7 @@ export default function CourseTable() {
         onCopy: handleCopyToClipboard,
         onViewBenefactor,
         onAddCredit,
+        onEditCreditLimit,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

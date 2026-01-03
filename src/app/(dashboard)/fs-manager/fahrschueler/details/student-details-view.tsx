@@ -6,6 +6,7 @@ import StudentEntries from '../new-entries/new-entries';
 import StudentDetailsBody from './components/body';
 import Footer from './components/footer';
 import StudentDetailsHeader from './components/header';
+import { QUERY_KEYS } from '@/config/query-config';
 
 // StudentDetailsView is now the default export for dynamic import
 export default function StudentDetailsView(props: {
@@ -13,8 +14,9 @@ export default function StudentDetailsView(props: {
   onClose?: VoidFunction;
 }) {
   // Fetch the student from database
+  // Uses QUERY_KEYS.STUDENT for consistent cache invalidation
   const studentQuery = useQuery({
-    queryKey: ['student', props.student?.id ?? ''],
+    queryKey: [QUERY_KEYS.STUDENT, props.student?.id ?? ''],
     queryFn: () => studentApi.getOne(props.student?.id ?? ''),
     onError: () => toast.error('Fehler beim Laden des Schülers.'),
     enabled: !!props.student?.id,

@@ -47,6 +47,12 @@ async function handleRequest(request: NextRequest, method: string) {
       headers['Accept'] = acceptHeader;
     }
 
+    // Forward Accept-Language header for localized API responses
+    const acceptLanguageHeader = request.headers.get('accept-language');
+    if (acceptLanguageHeader) {
+      headers['Accept-Language'] = acceptLanguageHeader;
+    }
+
     // Build fetch options
     const fetchOptions: RequestInit = {
       method,

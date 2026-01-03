@@ -8,7 +8,8 @@
     "legal": "Rechtliches",
     "social": "Social Media",
     "branding": "Branding",
-    "banking": "Bankverbindung"
+    "banking": "Bankverbindung",
+    "financial": "Finanzen"
   },
 
   "fields": {
@@ -60,7 +61,8 @@
     "invalidUrl": "Ungültige URL",
     "invalidHex": "Ungültiges Hex-Format",
     "invalidIban": "Ungültige IBAN (z.B. DE89 3704 0044 0532 0130 00)",
-    "invalidBic": "Ungültiger BIC/SWIFT-Code (z.B. COBADEFFXXX)"
+    "invalidBic": "Ungültiger BIC/SWIFT-Code (z.B. COBADEFFXXX)",
+    "creditLimitPositive": "Kreditlimit muss positiv sein"
   },
 
   "logo": {
@@ -86,6 +88,13 @@
 
   "banking": {
     "description": "Diese Informationen werden auf Rechnungen angezeigt."
+  },
+
+  "financial": {
+    "description": "Legen Sie die Standard-Kreditlimits für neue Schüler und Kostenträger fest. Diese Werte werden als Standardwerte verwendet und können pro Person überschrieben werden.",
+    "studentCreditLimit": "Standard-Kreditlimit für Schüler",
+    "benefactorCreditLimit": "Standard-Kreditlimit für Kostenträger",
+    "note": "Diese Limits gelten als Standardwerte für neu angelegte Schüler und Kostenträger. Individuelle Limits können in den jeweiligen Profilseiten angepasst werden."
   },
 
   "messages": {

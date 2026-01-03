@@ -15,6 +15,7 @@ import AssignVehicleModal from '../widgets/vehicles/assign-vehicle-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useDisclosure } from '@heroui/react';
 import dynamic from 'next/dynamic';
+import { InstructorBookingWizard } from '@/components/booking';
 
 const UpdateAvailability = dynamic(
   () => import('@/app/shared/instructors/availability'),
@@ -55,27 +56,24 @@ const InstructorDetailHeader = (props: {
     if (isModalOpeningRef.current.appointment) return;
     isModalOpeningRef.current.appointment = true;
 
-    import('../../../fahrschueler/new-entries/drive')
-      .then((module) => {
-        const DriveView = module.default;
-        openModal(
-          <DriveView instructor={instructor} closeModal={closeModal} />,
-          {
-            className: 'max-w-[1000px]',
-            noPadding: true,
-          }
-        );
+    openModal(
+      <InstructorBookingWizard
+        instructor={instructor}
+        onClose={closeModal}
+        onSuccess={props.refresh}
+      />,
+      {
+        size: '4xl',
+        isDismissible: false,
+        isKeyboardDismissDisabled: true,
+      }
+    );
 
-        // Reset the flag after a short delay
-        setTimeout(() => {
-          isModalOpeningRef.current.appointment = false;
-        }, 300);
-      })
-      .catch(() => {
-        // Reset flag on error
-        isModalOpeningRef.current.appointment = false;
-      });
-  }, [instructor, openModal, closeModal]);
+    // Reset the flag after a short delay
+    setTimeout(() => {
+      isModalOpeningRef.current.appointment = false;
+    }, 300);
+  }, [instructor, openModal, closeModal, props.refresh]);
 
   const handleAssignStudent = () => {
     openModal(
@@ -112,7 +110,7 @@ const InstructorDetailHeader = (props: {
   }
 
   return (
-    <div className="flex pb-3 items-center justify-between">
+    <div className="flex items-center justify-between pb-3">
       {instructor && (
         <UpdateAvailability
           onClose={onClose}

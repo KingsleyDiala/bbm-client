@@ -76,6 +76,25 @@
     "clearRestriction": "Clear Restriction"
   },
 
+  "bookingBlocked": "Booking Blocked",
+  "creditLimitExceeded": "Credit limit exceeded. Please top up the account before booking.",
+
+  "creditLimit": {
+    "title": "Credit Limit",
+    "description": "Set the maximum credit limit for this student",
+    "currentLimit": "Current Limit",
+    "newLimit": "New Limit",
+    "placeholder": "Enter credit limit",
+    "update": "Update Credit Limit",
+    "updating": "Updating...",
+    "success": "Credit limit updated successfully",
+    "error": "Failed to update credit limit",
+    "validation": {
+      "required": "Credit limit is required",
+      "positive": "Credit limit must be a positive number"
+    }
+  },
+
   "topUp": {
     "title": "Add Credit",
     "description": "Record a payment received from the student",

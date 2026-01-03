@@ -8,7 +8,8 @@
     "legal": "Legal",
     "social": "Social Media",
     "branding": "Branding",
-    "banking": "Banking"
+    "banking": "Banking",
+    "financial": "Financial"
   },
 
   "fields": {
@@ -60,7 +61,8 @@
     "invalidUrl": "Invalid URL",
     "invalidHex": "Invalid hex format",
     "invalidIban": "Invalid IBAN (e.g. DE89 3704 0044 0532 0130 00)",
-    "invalidBic": "Invalid BIC/SWIFT code (e.g. COBADEFFXXX)"
+    "invalidBic": "Invalid BIC/SWIFT code (e.g. COBADEFFXXX)",
+    "creditLimitPositive": "Credit limit must be positive"
   },
 
   "logo": {
@@ -86,6 +88,13 @@
 
   "banking": {
     "description": "This information will be displayed on invoices."
+  },
+
+  "financial": {
+    "description": "Set the default credit limits for new students and benefactors. These values will be used as defaults and can be overridden per person.",
+    "studentCreditLimit": "Default Student Credit Limit",
+    "benefactorCreditLimit": "Default Benefactor Credit Limit",
+    "note": "These limits serve as default values for newly created students and benefactors. Individual limits can be adjusted on their respective profile pages."
   },
 
   "messages": {

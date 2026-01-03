@@ -14,7 +14,7 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
 import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
-import NewAppointmentView from './components/create-appointment';
+import { InstructorBookingWizard } from '@/components/booking';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns';
 import {
@@ -168,6 +168,64 @@ export default function FSCalendar() {
     }
   }, [calendarMode, instructorId, vehicleId]);
 
+  // Map JavaScript day index (0=Sunday) to database day enum values (English uppercase)
+  const dayMap: Record<number, string> = {
+    0: 'SUNDAY',
+    1: 'MONDAY',
+    2: 'TUESDAY',
+    3: 'WEDNESDAY',
+    4: 'THURSDAY',
+    5: 'FRIDAY',
+    6: 'SATURDAY',
+  };
+
+  // Helper to check if a time range is within instructor availability
+  const isWithinAvailability = useCallback(
+    (
+      start: Date,
+      end: Date
+    ): {
+      isWithin: boolean;
+      availableFrom?: string;
+      availableTill?: string;
+    } => {
+      if (!instructorAvailability) return { isWithin: true };
+
+      const dayOfWeek = start.getDay();
+      const dayName = dayMap[dayOfWeek];
+
+      const availability = instructorAvailability.find(
+        (a) => a.day.toString().toUpperCase() === dayName
+      );
+
+      if (!availability || !availability.is_available) {
+        return { isWithin: false };
+      }
+
+      const startHour = start.getHours();
+      const startMinutes = start.getMinutes();
+      const endHour = end.getHours();
+      const endMinutes = end.getMinutes();
+
+      const [fromHour, fromMin] = availability.from_time.split(':').map(Number);
+      const [tillHour, tillMin] = availability.till_time.split(':').map(Number);
+
+      const startTime = startHour * 60 + startMinutes;
+      const endTime = endHour * 60 + endMinutes;
+      const availFrom = fromHour * 60 + fromMin;
+      const availTill = tillHour * 60 + tillMin;
+
+      const isWithin = startTime >= availFrom && endTime <= availTill;
+
+      return {
+        isWithin,
+        availableFrom: availability.from_time,
+        availableTill: availability.till_time,
+      };
+    },
+    [instructorAvailability]
+  );
+
   const handleSelectSlot = useCallback(
     ({ start, end }: { start: Date; end: Date }) => {
       // Ensure both dates and times are not in the past
@@ -176,20 +234,78 @@ export default function FSCalendar() {
       const isEndValid = isAfter(end, start);
 
       if (isStartValid && isEndValid) {
-        instructorId &&
-          openModal(
-            <NewAppointmentView
-              startDate={start}
-              selectedInstructor={instructorId}
-              endDate={end}
-              onClose={closeModal}
-            />,
-            {
-              size: '5xl',
-              isDismissible: false,
-              isKeyboardDismissDisabled: true,
-            }
-          );
+        // Get the full instructor object from the store
+        const instructor = instructorId
+          ? store.getInstructor(instructorId)
+          : null;
+
+        if (instructor && instructorId) {
+          // Check if the selected time is within instructor availability
+          const availabilityCheck = isWithinAvailability(start, end);
+
+          // Calculate duration from selected time range
+          const durationMins = differenceInMinutes(end, start);
+
+          const openBookingWizard = () => {
+            openModal(
+              <InstructorBookingWizard
+                instructor={instructor}
+                initialSlot={{
+                  date: start,
+                  startTime: start,
+                  endTime: end,
+                  durationMins,
+                }}
+                onClose={closeModal}
+                onSuccess={() => {
+                  // Refetch appointments after successful booking
+                  calendarEvents.refetch();
+                }}
+              />,
+              {
+                size: '4xl',
+                isDismissible: false,
+                isKeyboardDismissDisabled: true,
+              }
+            );
+          };
+
+          // Show warning if booking outside availability hours
+          if (!availabilityCheck.isWithin) {
+            const dayName = format(start, 'EEEE', { locale: de });
+            const availabilityInfo = availabilityCheck.availableFrom
+              ? `Der Fahrlehrer ist an diesem Tag von ${availabilityCheck.availableFrom} bis ${availabilityCheck.availableTill} Uhr verfügbar.`
+              : `Der Fahrlehrer ist an diesem Tag nicht verfügbar.`;
+
+            showAlert({
+              title: 'Außerhalb der Verfügbarkeit',
+              description: (
+                <>
+                  Der ausgewählte Zeitraum ({format(start, 'HH:mm')} -{' '}
+                  {format(end, 'HH:mm')} Uhr am {dayName}) liegt außerhalb der
+                  regulären Verfügbarkeit des Fahrlehrers.
+                  <br />
+                  <br />
+                  {availabilityInfo}
+                  <br />
+                  <br />
+                  Möchten Sie trotzdem fortfahren?
+                </>
+              ),
+              actionButton: {
+                label: 'Trotzdem fortfahren',
+                onClick: openBookingWizard,
+              },
+              cancelButton: {
+                label: t('dialogs.buttons.cancel'),
+                onClick: closeModal,
+              },
+            });
+          } else {
+            // Within availability - open booking wizard directly
+            openBookingWizard();
+          }
+        }
       } else {
         showAlert({
           title: 'Unzulässiger Zeitraum',
@@ -207,7 +323,16 @@ export default function FSCalendar() {
         });
       }
     },
-    [openModal, instructorId, showAlert]
+    [
+      openModal,
+      instructorId,
+      showAlert,
+      store,
+      calendarEvents,
+      isWithinAvailability,
+      closeModal,
+      t,
+    ]
   );
 
   const handleSelectEvent = React.useCallback(
@@ -379,19 +504,40 @@ export default function FSCalendar() {
     [setEvents, events, mutateEvent]
   );
 
-  const dayMap: Record<number, string> = {
-    0: 'Sonntag',
-    1: 'Montag',
-    2: 'Dienstag',
-    3: 'Mittwoch',
-    4: 'Donnerstag',
-    5: 'Freitag',
-    6: 'Samstag',
-  };
-
   const today = new Date();
 
-  const { views, scrollToTime, formats } = useMemo(
+  // Calculate scroll time based on instructor availability
+  const scrollToTime = useMemo(() => {
+    const viewDate = currentDate || today;
+    const dayOfWeek = viewDate.getDay();
+    const dayName = dayMap[dayOfWeek];
+
+    // Find availability for the current view day
+    const availability = instructorAvailability?.find(
+      (a) => a.day.toString().toUpperCase() === dayName
+    );
+
+    // Default to 8:00 AM, or use instructor's availability start time
+    let scrollHour = 8;
+    let scrollMinutes = 0;
+
+    if (availability?.is_available && availability.from_time) {
+      const [hour, minutes] = availability.from_time.split(':').map(Number);
+      // Scroll to 30 minutes before availability starts for better UX
+      scrollHour = Math.max(0, hour - 1);
+      scrollMinutes = minutes;
+    }
+
+    return new Date(
+      viewDate.getFullYear(),
+      viewDate.getMonth(),
+      viewDate.getDate(),
+      scrollHour,
+      scrollMinutes
+    );
+  }, [currentDate, instructorAvailability, today]);
+
+  const { views, formats } = useMemo(
     () => ({
       views: {
         month: true,
@@ -399,12 +545,6 @@ export default function FSCalendar() {
         day: true,
         agenda: true,
       },
-      scrollToTime: new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate(),
-        8
-      ),
       formats: {
         dateFormat: 'd', // Day of the month
         weekdayFormat: (date: Date, culture: any, localizer: any) =>
@@ -423,7 +563,7 @@ export default function FSCalendar() {
     const dayOfWeek = date.getDay(); // Get the day index (0=Sunday, 1=Monday, etc.)
     const hour = date.getHours();
     const minutes = date.getMinutes();
-    const germanDay = dayMap[dayOfWeek]; // Convert to German day name
+    const dayName = dayMap[dayOfWeek]; // Get database day enum (MONDAY, TUESDAY, etc.)
 
     // If calendarMode is 'vehicle', only weekends are unavailable
     if (calendarMode === 'vehicle' && vehicleId) {
@@ -435,10 +575,10 @@ export default function FSCalendar() {
       );
     }
 
-    // Find availability for the given day
+    // Find availability for the given day (compare uppercase day names)
     const availability = instructorAvailability
       ? instructorAvailability.find(
-          (a) => a.day.toString().toLowerCase() === germanDay.toLowerCase()
+          (a) => a.day.toString().toUpperCase() === dayName
         )
       : null;
 

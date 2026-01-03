@@ -194,6 +194,7 @@ export type StudentCreateInput = {
   title?: string | null;
   balance?: number | string | null;
   paid?: number | string | null;
+  credit_limit?: number | null;
   country?: string;
   expiration_date?: string | null;
   total?: number | string | null;

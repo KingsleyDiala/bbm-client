@@ -125,7 +125,8 @@
     "applicationExpired": "Antrag abgelaufen",
     "cannotBookExamExpired": "Prüfungsbuchung nicht möglich - Führerscheinantrag abgelaufen",
     "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {{className}} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
-    "noExpiredApplications": "Keine abgelaufenen Anträge gefunden"
+    "noExpiredApplications": "Keine abgelaufenen Anträge gefunden",
+    "noStudentFound": "Kein Schüler gefunden"
   },
   "studentDocuments": {
     "title": "Schülerdokumente",

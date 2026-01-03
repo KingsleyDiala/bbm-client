@@ -12,21 +12,21 @@ import { useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
 
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation, useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import ButtonGroupComponent from '@/components/ui/button-group';
-import { PiPlusBold, PiWarningCircle } from 'react-icons/pi';
+import { PiPlusBold, PiWarningCircle, PiGraduationCap, PiFileText, PiArrowClockwise } from 'react-icons/pi';
 import {
   IoCalendarNumberOutline,
   IoCalendarOutline,
   IoDocumentTextOutline,
 } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
-import { RiMoneyEuroCircleLine } from 'react-icons/ri';
-import { PiGraduationCap, PiFileText, PiArrowClockwise } from 'react-icons/pi';
+import { RiMoneyEuroCircleLine, RiScales2Line } from 'react-icons/ri';
 import {
   useExpiredApplications,
   useReapplyForClass,
 } from '@/hooks/api/use-license-applications';
+import { useCanBook } from '@/hooks/api/use-credit-transactions';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -41,6 +41,7 @@ const StudentDetailHeader = (props: {
   const [id, setId] = useState('');
   const t = useTranslations('dashboard');
   const { t: tCommon } = useCommonTranslation();
+  const { t: tCredit } = useCreditTransactionsTranslation();
   const locale = useLocale();
 
   const { openModal, closeModal } = useStackedModal();
@@ -56,6 +57,7 @@ const StudentDetailHeader = (props: {
     classManagement: false,
     complianceDocuments: false,
     reapply: false,
+    creditLimit: false,
   });
 
   // Reapply mutation
@@ -81,6 +83,7 @@ const StudentDetailHeader = (props: {
         classManagement: false,
         complianceDocuments: false,
         reapply: false,
+        creditLimit: false,
       };
     };
   }, []);
@@ -93,6 +96,16 @@ const StudentDetailHeader = (props: {
   const { data: expiredApplications = [] } = useExpiredApplications(
     student?.id
   );
+
+  // Check if student can book (credit limit check)
+  const { data: canBookData, isLoading: isCheckingCanBook } = useCanBook(
+    student?.id,
+    { enabled: !!student?.id }
+  );
+
+  // Determine if booking is blocked due to credit limit
+  const isBookingBlocked = !isCheckingCanBook && canBookData?.canBook === false;
+  const bookingBlockedReason = canBookData?.reason;
 
   // Build tooltip content for expired applications
   const expiredApplicationsTooltip = useMemo(() => {
@@ -428,15 +441,55 @@ const StudentDetailHeader = (props: {
     reapplyMutation,
   ]);
 
+  const openCreditLimit = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.creditLimit) return;
+    isModalOpeningRef.current.creditLimit = true;
+
+    import('../credit-limit-modal')
+      .then((module) => {
+        const CreditLimitModal = module.default;
+        openModal(
+          <CreditLimitModal
+            student={student}
+            onClose={closeModal}
+            onSuccess={() => {
+              // Refresh parent data on success
+              props.refresh();
+            }}
+          />,
+          {
+            size: 'lg',
+            className: 'max-w-md',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.creditLimit = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.creditLimit = false;
+      });
+  }, [student, openModal, closeModal, props]);
+
   // Build dropdown buttons - conditionally include reapply button
+  // Booking-related buttons (exam, drive, theory) are disabled when credit limit is exceeded
   const dropdownButtons = useMemo(() => {
     const baseButtons = [
       {
         onClick: openExam,
         label: tCommon('entities.exam'),
         color: 'primary' as const,
-        description: tCommon('forms.messages.bookOrRecordExam'),
+        description: isBookingBlocked
+          ? bookingBlockedReason || tCredit('creditLimitExceeded')
+          : tCommon('forms.messages.bookOrRecordExam'),
         startContent: <IoCalendarOutline size={30} />,
+        disabled: isBookingBlocked,
       },
       {
         onClick: openPayment,
@@ -444,20 +497,27 @@ const StudentDetailHeader = (props: {
         color: 'primary' as const,
         description: tCommon('forms.messages.creditStudentAccount'),
         startContent: <RiMoneyEuroCircleLine size={30} />,
+        // Payment is always allowed - students can still top up their balance
       },
       {
         onClick: openDrive,
         label: tCommon('entities.drivingAppointment'),
         color: 'primary' as const,
-        description: tCommon('forms.messages.bookOrRecordDriving'),
+        description: isBookingBlocked
+          ? bookingBlockedReason || tCredit('creditLimitExceeded')
+          : tCommon('forms.messages.bookOrRecordDriving'),
         startContent: <IoCalendarNumberOutline size={30} />,
+        disabled: isBookingBlocked,
       },
       {
         onClick: openTheoryClasses,
         label: tCommon('entities.theoryClass'),
         color: 'primary' as const,
-        description: tCommon('forms.messages.addTheoryTopics'),
+        description: isBookingBlocked
+          ? bookingBlockedReason || tCredit('creditLimitExceeded')
+          : tCommon('forms.messages.addTheoryTopics'),
         startContent: <MdOutlinePlayLesson size={30} />,
+        disabled: isBookingBlocked,
       },
       {
         onClick: openDocuments,
@@ -479,6 +539,13 @@ const StudentDetailHeader = (props: {
         color: 'primary' as const,
         description: tCommon('forms.messages.addComplianceDocument'),
         startContent: <PiFileText size={30} />,
+      },
+      {
+        onClick: openCreditLimit,
+        label: tCredit('creditLimit.title'),
+        color: 'primary' as const,
+        description: tCredit('creditLimit.description'),
+        startContent: <RiScales2Line size={30} />,
       },
     ];
 
@@ -503,9 +570,13 @@ const StudentDetailHeader = (props: {
     openDocuments,
     openClassManagement,
     openComplianceDocuments,
+    openCreditLimit,
     openReapplyModal,
     expiredApplications,
     tCommon,
+    tCredit,
+    isBookingBlocked,
+    bookingBlockedReason,
   ]);
 
   if (!student) {

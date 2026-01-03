@@ -76,6 +76,25 @@
     "clearRestriction": "Sperre aufheben"
   },
 
+  "bookingBlocked": "Buchung gesperrt",
+  "creditLimitExceeded": "Kreditlimit überschritten. Bitte das Konto aufladen, bevor Sie buchen.",
+
+  "creditLimit": {
+    "title": "Kreditlimit",
+    "description": "Maximales Kreditlimit für diesen Fahrschüler festlegen",
+    "currentLimit": "Aktuelles Limit",
+    "newLimit": "Neues Limit",
+    "placeholder": "Kreditlimit eingeben",
+    "update": "Kreditlimit aktualisieren",
+    "updating": "Wird aktualisiert...",
+    "success": "Kreditlimit erfolgreich aktualisiert",
+    "error": "Kreditlimit konnte nicht aktualisiert werden",
+    "validation": {
+      "required": "Kreditlimit ist erforderlich",
+      "positive": "Kreditlimit muss eine positive Zahl sein"
+    }
+  },
+
   "topUp": {
     "title": "Guthaben aufladen",
     "description": "Zahlung vom Fahrschüler erfassen",

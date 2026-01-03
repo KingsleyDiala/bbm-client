@@ -19,6 +19,25 @@ export const isValidPhone = (val: string): boolean => {
   return PHONE_REGEX.test(cleaned);
 };
 
+export const isValidUrl = (val: string): boolean => {
+  if (!val || val === '') return true;
+  try {
+    // If no protocol, try adding https://
+    const urlToTest = val.startsWith('http://') || val.startsWith('https://')
+      ? val
+      : `https://${val}`;
+    new URL(urlToTest);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const isValidHexColor = (val: string): boolean => {
+  if (!val || val === '') return true;
+  return HEX_COLOR_REGEX.test(val);
+};
+
 export const isValidIban = (val: string): boolean => {
   if (!val || val === '') return true;
   const cleaned = val.replace(/\s/g, '').toUpperCase();
@@ -53,8 +72,8 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
       .or(z.literal('')),
     company_website: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(200)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     company_phone_1: z
@@ -80,48 +99,48 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
     managing_directors: z.string().max(500).optional().or(z.literal('')),
     facebook_url: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(300)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     instagram_url: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(300)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     twitter_url: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(300)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     linkedin_url: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(300)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     youtube_url: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(300)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     tiktok_url: z
       .string()
-      .url(t('validation.invalidUrl'))
       .max(300)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
       .optional()
       .or(z.literal('')),
     primary_color: z
       .string()
-      .regex(HEX_COLOR_REGEX, t('validation.invalidHex'))
+      .refine(isValidHexColor, { message: t('validation.invalidHex') })
       .optional()
       .or(z.literal('')),
     secondary_color: z
       .string()
-      .regex(HEX_COLOR_REGEX, t('validation.invalidHex'))
+      .refine(isValidHexColor, { message: t('validation.invalidHex') })
       .optional()
       .or(z.literal('')),
     bank_name: z.string().max(100).optional().or(z.literal('')),
@@ -138,6 +157,19 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
       .optional()
       .or(z.literal('')),
     bank_account_holder: z.string().max(100).optional().or(z.literal('')),
+    // Credit Limits
+    default_student_credit_limit: z
+      .number()
+      .min(0, t('validation.creditLimitPositive'))
+      .max(999999.99)
+      .optional()
+      .nullable(),
+    default_benefactor_credit_limit: z
+      .number()
+      .min(0, t('validation.creditLimitPositive'))
+      .max(999999.99)
+      .optional()
+      .nullable(),
   });
 
 // Type for the schema
@@ -173,4 +205,6 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   bank_iban: '',
   bank_bic: '',
   bank_account_holder: '',
+  default_student_credit_limit: 500,
+  default_benefactor_credit_limit: 500,
 };
