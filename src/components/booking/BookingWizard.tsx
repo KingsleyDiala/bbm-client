@@ -35,6 +35,7 @@ import EligibilityBlocker from './EligibilityBlocker';
 import LessonTypeStep from './steps/LessonTypeStep';
 import InstructorStep from './steps/InstructorStep';
 import DateTimeStep from './steps/DateTimeStep';
+import AppointmentOptionsStep from './steps/AppointmentOptionsStep';
 import ConfirmationStep from './steps/ConfirmationStep';
 
 // Animations
@@ -161,6 +162,8 @@ export default function BookingWizard({
         );
       case 'datetime':
         return <DateTimeStep student={student} />;
+      case 'options':
+        return <AppointmentOptionsStep />;
       case 'confirm':
         return <ConfirmationStep student={student} />;
       default:

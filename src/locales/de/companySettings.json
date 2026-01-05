@@ -4,6 +4,7 @@
 
   "tabs": {
     "basic": "Stammdaten",
+    "openingHours": "Öffnungszeiten",
     "address": "Adresse",
     "legal": "Rechtliches",
     "social": "Social Media",
@@ -62,7 +63,8 @@
     "invalidHex": "Ungültiges Hex-Format",
     "invalidIban": "Ungültige IBAN (z.B. DE89 3704 0044 0532 0130 00)",
     "invalidBic": "Ungültiger BIC/SWIFT-Code (z.B. COBADEFFXXX)",
-    "creditLimitPositive": "Kreditlimit muss positiv sein"
+    "creditLimitPositive": "Kreditlimit muss positiv sein",
+    "invalidTime": "Ungültiges Zeitformat (z.B. 09:00)"
   },
 
   "logo": {
@@ -90,11 +92,35 @@
     "description": "Diese Informationen werden auf Rechnungen angezeigt."
   },
 
+  "openingHours": {
+    "description": "Legen Sie die Öffnungszeiten Ihrer Fahrschule fest.",
+    "days": {
+      "monday": "Montag",
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch",
+      "thursday": "Donnerstag",
+      "friday": "Freitag",
+      "saturday": "Samstag",
+      "sunday": "Sonntag"
+    },
+    "from": "Von",
+    "to": "Bis",
+    "closed": "Geschlossen"
+  },
+
   "financial": {
     "description": "Legen Sie die Standard-Kreditlimits für neue Schüler und Kostenträger fest. Diese Werte werden als Standardwerte verwendet und können pro Person überschrieben werden.",
     "studentCreditLimit": "Standard-Kreditlimit für Schüler",
     "benefactorCreditLimit": "Standard-Kreditlimit für Kostenträger",
-    "note": "Diese Limits gelten als Standardwerte für neu angelegte Schüler und Kostenträger. Individuelle Limits können in den jeweiligen Profilseiten angepasst werden."
+    "note": "Diese Limits gelten als Standardwerte für neu angelegte Schüler und Kostenträger. Individuelle Limits können in den jeweiligen Profilseiten angepasst werden.",
+    "billingTiming": {
+      "title": "Abrechnungszeitpunkt",
+      "description": "Wann sollen Schüler für Fahrstunden belastet werden?",
+      "immediate": "Bei Buchungsbestätigung (Sofort)",
+      "immediateDesc": "Der Betrag wird sofort bei Bestätigung der Buchung abgebucht.",
+      "onCompletion": "Nach Abschluss der Fahrstunde",
+      "onCompletionDesc": "Der Betrag wird erst nach Abschluss der Fahrstunde durch den Fahrlehrer abgebucht."
+    }
   },
 
   "messages": {

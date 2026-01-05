@@ -6,6 +6,7 @@ import React, { useEffect, useRef } from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BsCalendar2Date } from 'react-icons/bs';
+import { PiCheckBold } from 'react-icons/pi';
 import SelectFields from './form-fields';
 import SelectFieldsSchema, { addTestInput } from './validatorSchema';
 import {
@@ -314,6 +315,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       }
     } else {
       try {
+        // Create appointment
         const payload: CreateDriveAppointment = {
           start: data.start.toISOString(),
           end: data.end.toISOString(),
@@ -493,36 +495,39 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
           <div className="min-h-0 flex-1 overflow-hidden">
             <SimpleBar className="h-full w-full">
               <div className="flex min-h-[400px] w-full max-w-[1000px] flex-col items-center justify-center gap-4 pb-3 text-center">
-              <BsCalendar2Date className="text-[3.5rem] text-primary" />
-              <h3>
-                {props.appointment
-                  ? t('appointments.editDrivingAppointment')
-                  : t('appointments.bookDrivingAppointment')}
-              </h3>
-              <p className="text-default-600 md:max-w-[90%]">
-                {t('appointments.bookingInfo')}
-              </p>
-              <div className="w-full">
-                <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
-                  <SelectFields
-                    student={student.data?.data}
-                    isUpdate={props.isUpdate}
-                    start={props.startDate}
-                    end={props.endDate}
-                    instructorId={props.selectedInstructor}
-                  />
+                <BsCalendar2Date className="text-[3.5rem] text-primary" />
+                <h3>
+                  {props.appointment
+                    ? t('appointments.editDrivingAppointment')
+                    : t('appointments.bookDrivingAppointment')}
+                </h3>
+                <p className="text-default-600 md:max-w-[90%]">
+                  {t('appointments.bookingInfo')}
+                </p>
+
+                <div className="w-full">
+                  <div className="mt-6 h-fit w-full rounded-lg px-0 py-5">
+                    <SelectFields
+                      student={student.data?.data}
+                      isUpdate={props.isUpdate}
+                      start={props.startDate}
+                      end={props.endDate}
+                      instructorId={props.selectedInstructor}
+                    />
+                  </div>
                 </div>
-              </div>
               </div>
             </SimpleBar>
           </div>
           {/* Footer */}
-          <div className="flex w-full flex-shrink-0 items-center justify-end gap-4 border-t-1 border-solid border-gray-300 p-6 pb-3">
+          <div className="flex w-full flex-shrink-0 items-center justify-between gap-4 border-t-1 border-solid border-gray-300 p-6 pb-3">
             <Button title={t('cancel')} variant="flat" onClick={props.onClose}>
               {t('cancel')}
             </Button>
+
             <Button
               className={cn(
+                'flex items-center gap-2',
                 `w-auto ${
                   !isDisabled
                     ? 'bg-primary-lighter dark:bg-primary-light'
@@ -531,13 +536,14 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               )}
               title={t('appointments.book')}
               variant="solid"
-              type={'submit'} // Automatically set the type based on index
+              type="submit"
               disabled={!methods.formState.isValid}
               isLoading={
                 methods.formState.isSubmitting || methods.formState.isValidating
               }
             >
-              {t('appointments.book')}
+              <PiCheckBold className="h-4 w-4" />
+              {props.isUpdate ? t('save') : t('appointments.book')}
             </Button>
           </div>
         </div>

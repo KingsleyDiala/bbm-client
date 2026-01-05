@@ -208,7 +208,7 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
       <div className="flex-shrink-0 border-b border-gray-200 px-6 py-4">
         <button
           type="button"
-          onClick={() => setStep('datetime')}
+          onClick={() => setStep('options')}
           className="mb-2 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
         >
           <PiArrowLeft className="h-4 w-4" />
@@ -275,7 +275,7 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
                 <SummaryRow
                   icon={PiCar}
                   label={t('confirmation.vehicle')}
-                  value={bookingState.selectedVehicleId || '-'}
+                  value={bookingState.selectedVehicle?.name || '-'}
                 />
               </div>
             </div>
@@ -382,7 +382,7 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
           <Button
             variant="outline"
             className="flex-1"
-            onClick={() => setStep('datetime')}
+            onClick={() => setStep('options')}
           >
             {t('confirmation.editSelection')}
           </Button>

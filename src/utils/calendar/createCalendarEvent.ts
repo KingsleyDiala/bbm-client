@@ -4,6 +4,7 @@ import {
 } from 'store/fs-manager/types';
 import { CalendarEvent } from '@/types';
 import { format, parseISO, isFuture } from 'date-fns';
+import type { PendingBookingRequest } from '@/data/api/fs-manager/training-appointments';
 
 export function createCalendarEvent(
   appointment: TTrainingAppointment
@@ -53,5 +54,48 @@ export function createCalendarEvent(
         updated_at: parseISO(appointment.updated_at),
       }),
     }),
+  };
+}
+
+/**
+ * Create a calendar event from a pending booking request
+ * These are displayed differently (striped pattern, yellow color) to distinguish
+ * them from confirmed appointments
+ */
+export function createPendingRequestEvent(
+  request: PendingBookingRequest
+): CalendarEvent {
+  const studentName = request.student
+    ? `${request.student.first_name} ${request.student.last_name}`
+    : 'Unbekannter Fahrschüler';
+
+  const lessonType = request.product?.name || request.lesson_type || 'Fahrstunde';
+
+  // Determine initiative source label
+  const initiatorLabel =
+    request.initiated_by === 'STUDENT'
+      ? 'Anfrage vom Schüler'
+      : request.initiated_by === 'ADMIN'
+        ? 'Anfrage vom Admin'
+        : 'Angebot';
+
+  return {
+    id: `pending-${request.id}`,
+    start: new Date(request.requested_start),
+    end: new Date(request.requested_end),
+    title: `⏳ ${lessonType}`,
+    allDay: false,
+    description: `${initiatorLabel}: ${lessonType} mit ${studentName}`,
+    participants: [studentName],
+    isDraggable: false,
+    isResizable: false,
+    instructorId: request.instructor_id,
+    student_id: request.student_id,
+    vehicle_id: request.vehicle_id,
+    status: TrainingAppointmentStatus.PENDING,
+    isPendingRequest: true,
+    initiatedBy: request.initiated_by,
+    ...(request.student && { student: request.student as any }),
+    ...(request.product && { product: request.product as any }),
   };
 }

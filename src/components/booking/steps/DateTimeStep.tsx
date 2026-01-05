@@ -21,10 +21,11 @@ import { Button } from '@/components/ui/button';
 
 import { TStudent } from 'store/fs-manager/types';
 import {
+  bookingStateAtom,
   selectedInstructorAtom,
   selectedDateAtom,
   selectedSlotAtom,
-  selectedVehicleIdAtom,
+  selectedVehicleAtom,
   selectedProductAtom,
   initialCalendarSlotAtom,
   setDateAtom,
@@ -34,6 +35,7 @@ import {
   confirmSlotSelectionAtom,
   clearInitialCalendarSlotAtom,
   SelectedSlot,
+  SelectedVehicle,
 } from '@/store/booking';
 import { useAvailableSlots } from '@/hooks/api/booking';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -61,15 +63,15 @@ interface DateTimeStepProps {
 
 interface VehicleSelectorProps {
   instructorId: string;
-  selectedVehicleId: string | null;
-  onSelect: (vehicleId: string) => void;
+  selectedVehicle: SelectedVehicle | null;
+  onSelect: (vehicle: SelectedVehicle) => void;
   selectedDate: string | null;
   selectedSlot: SelectedSlot | null;
 }
 
 function VehicleSelector({
   instructorId,
-  selectedVehicleId,
+  selectedVehicle,
   onSelect,
   selectedDate,
   selectedSlot,
@@ -146,18 +148,18 @@ function VehicleSelector({
         animate="animate"
         className="flex flex-wrap gap-2"
       >
-        {vehicles.map(vehicle => (
+        {vehicles.map((vehicle) => (
           <motion.button
             key={vehicle.id}
             type="button"
             variants={cardVariants}
             whileTap={{ scale: 0.98 }}
-            onClick={() => onSelect(vehicle.id)}
+            onClick={() => onSelect({ id: vehicle.id, name: vehicle.name })}
             className={cn(
               'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ease-in-out',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
-              selectedVehicleId === vehicle.id
-                ? 'bg-primary text-gray-0'
+              selectedVehicle?.id === vehicle.id
+                ? 'bg-primary text-gray-0 dark:text-gray-700'
                 : 'border border-gray-200 bg-gray-0 text-gray-700 hover:border-primary'
             )}
           >
@@ -178,10 +180,11 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
   const t = useTranslations('booking');
 
   // Atoms
+  const [bookingState] = useAtom(bookingStateAtom);
   const [selectedInstructor] = useAtom(selectedInstructorAtom);
   const [selectedDate] = useAtom(selectedDateAtom);
   const [selectedSlot] = useAtom(selectedSlotAtom);
-  const [selectedVehicleId] = useAtom(selectedVehicleIdAtom);
+  const [selectedVehicle] = useAtom(selectedVehicleAtom);
   const [selectedProduct] = useAtom(selectedProductAtom);
   const [initialCalendarSlot] = useAtom(initialCalendarSlotAtom);
   const setDate = useSetAtom(setDateAtom);
@@ -242,7 +245,10 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
       // Calculate adjusted end time if duration was changed
       const adjustedEndTime =
         validation.wasExtended || validation.wasTruncated
-          ? calculateEndTime(initialCalendarSlot.startTime, validation.adjustedDuration)
+          ? calculateEndTime(
+              initialCalendarSlot.startTime,
+              validation.adjustedDuration
+            )
           : initialCalendarSlot.endTime;
 
       // Create the slot with potentially adjusted duration
@@ -251,7 +257,9 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
         startTime: initialCalendarSlot.startTime,
         endTime: adjustedEndTime,
         durationMins: validation.adjustedDuration,
-        slotCount: Math.ceil(validation.adjustedDuration / (settings?.slot_duration_mins || 45)),
+        slotCount: Math.ceil(
+          validation.adjustedDuration / (settings?.slot_duration_mins || 45)
+        ),
         slotIds: [], // Will be populated when grid renders
       };
 
@@ -284,7 +292,7 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
   // Auto-select first available date (only if no pre-fill)
   useEffect(() => {
     if (!selectedDate && !initialCalendarSlot && days.length > 0) {
-      const firstAvailable = days.find(d => d.hasAvailability);
+      const firstAvailable = days.find((d) => d.hasAvailability);
       if (firstAvailable) {
         setDate(firstAvailable.date);
       }
@@ -292,7 +300,7 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
   }, [days, selectedDate, initialCalendarSlot, setDate]);
 
   // Check if can proceed
-  const canProceed = !!selectedDate && !!selectedSlot && !!selectedVehicleId;
+  const canProceed = !!selectedDate && !!selectedSlot && !!selectedVehicle;
 
   // Calculate default units based on pre-filled slot or selection
   const defaultUnits = useMemo(() => {
@@ -303,11 +311,18 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
     }
     // If we have a duration adjustment from pre-fill, use that
     if (durationAdjustment?.adjustedDuration) {
-      return Math.max(1, Math.round(durationAdjustment.adjustedDuration / unitDuration));
+      return Math.max(
+        1,
+        Math.round(durationAdjustment.adjustedDuration / unitDuration)
+      );
     }
     // Default to 1 unit (changed from 2 to be more sensible default)
     return 1;
-  }, [selectedSlot?.durationMins, durationAdjustment?.adjustedDuration, settings?.slot_duration_mins]);
+  }, [
+    selectedSlot?.durationMins,
+    durationAdjustment?.adjustedDuration,
+    settings?.slot_duration_mins,
+  ]);
 
   // Handle continue
   const handleContinue = () => {
@@ -322,7 +337,11 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
       <div className="flex-shrink-0 border-b border-gray-200 px-6 py-4">
         <button
           type="button"
-          onClick={() => setStep('instructor')}
+          onClick={() =>
+            setStep(
+              bookingState.mode === 'instructor' ? 'lesson-type' : 'instructor'
+            )
+          }
           className="mb-2 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
         >
           <PiArrowLeft className="h-4 w-4" />
@@ -365,7 +384,7 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
                 className={cn(
                   'flex items-start gap-3 rounded-lg p-3',
                   durationAdjustment.wasExtended
-                    ? 'bg-amber-50 text-amber-800'
+                    ? 'bg-amber-50 text-amber-800 dark:bg-amber-800 dark:text-amber-50'
                     : 'bg-blue-50 text-blue-800'
                 )}
               >
@@ -413,8 +432,9 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <span className="text-4xl">📅</span>
-                  <p className="mt-2 text-gray-500">{t('datetime.selectDate')}</p>
+                  <p className="mt-2 text-gray-500">
+                    {t('datetime.selectDate')}
+                  </p>
                 </div>
               )}
             </motion.div>
@@ -423,7 +443,7 @@ export default function DateTimeStep({ student: _student }: DateTimeStepProps) {
             {selectedInstructor && (
               <VehicleSelector
                 instructorId={selectedInstructor.id}
-                selectedVehicleId={selectedVehicleId}
+                selectedVehicle={selectedVehicle}
                 onSelect={setVehicle}
                 selectedDate={selectedDate}
                 selectedSlot={selectedSlot}

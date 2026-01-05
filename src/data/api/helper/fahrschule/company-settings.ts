@@ -53,6 +53,30 @@ export type TCompanySettings = {
   // Credit Limits
   default_student_credit_limit?: number | string | null;
   default_benefactor_credit_limit?: number | string | null;
+  // Billing Configuration
+  billing_timing?: 'IMMEDIATE' | 'ON_COMPLETION' | null;
+  // Opening Hours
+  monday_is_open?: boolean;
+  monday_open_time?: string | null;
+  monday_close_time?: string | null;
+  tuesday_is_open?: boolean;
+  tuesday_open_time?: string | null;
+  tuesday_close_time?: string | null;
+  wednesday_is_open?: boolean;
+  wednesday_open_time?: string | null;
+  wednesday_close_time?: string | null;
+  thursday_is_open?: boolean;
+  thursday_open_time?: string | null;
+  thursday_close_time?: string | null;
+  friday_is_open?: boolean;
+  friday_open_time?: string | null;
+  friday_close_time?: string | null;
+  saturday_is_open?: boolean;
+  saturday_open_time?: string | null;
+  saturday_close_time?: string | null;
+  sunday_is_open?: boolean;
+  sunday_open_time?: string | null;
+  sunday_close_time?: string | null;
   // Timestamps
   created_at: string;
   updated_at?: string | null;

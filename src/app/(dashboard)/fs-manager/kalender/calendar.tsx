@@ -43,7 +43,7 @@ import useLocalStorage from 'react-use/lib/useLocalStorage';
 import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
-import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
+import { createCalendarEvent, createPendingRequestEvent } from '@/utils/calendar/createCalendarEvent';
 import { useAlert } from '@/hooks/use-alert';
 
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -142,11 +142,6 @@ export default function FSCalendar() {
       return Promise.resolve({ data: [] });
     },
     {
-      onSuccess: (response) => {
-        const data = response.data;
-        const eventData: CalendarEvent[] = data.map(createCalendarEvent);
-        setEvents(eventData);
-      },
       onError: () => {
         toast.error('Fehler beim Laden von Terminen. Versuch es noch einmal.');
       },
@@ -157,12 +152,45 @@ export default function FSCalendar() {
     }
   );
 
+  // Fetch pending booking requests for the instructor (shows on calendar as pending)
+  const pendingRequestsQuery = useQuery(
+    ['pending-booking-requests', instructorId, fetchStart.toISOString(), fetchEnd.toISOString()],
+    async () => {
+      if (!instructorId || calendarMode !== 'instructor') {
+        return { data: [] };
+      }
+      return trainingAppointmentsApi.getPendingBookingRequests({
+        instructor_id: instructorId,
+        start_date: fetchStart.toISOString(),
+        end_date: fetchEnd.toISOString(),
+      });
+    },
+    {
+      enabled: calendarMode === 'instructor' && Boolean(instructorId),
+      refetchInterval: 1 * 60 * 1000,
+    }
+  );
+
+  // Merge appointments and pending requests into events
+  React.useEffect(() => {
+    if (calendarEvents.data?.data) {
+      const appointmentEvents: CalendarEvent[] = calendarEvents.data.data.map(createCalendarEvent);
+      const pendingEvents: CalendarEvent[] = (pendingRequestsQuery.data?.data || []).map(createPendingRequestEvent);
+
+      // Merge both arrays - pending requests appear alongside appointments
+      setEvents([...appointmentEvents, ...pendingEvents]);
+    }
+  }, [calendarEvents.data, pendingRequestsQuery.data, setEvents]);
+
   React.useEffect(() => {
     if (
       (calendarMode === 'instructor' && instructorId) ||
       (calendarMode === 'vehicle' && vehicleId)
     ) {
       calendarEvents.refetch();
+      if (calendarMode === 'instructor') {
+        pendingRequestsQuery.refetch();
+      }
     } else {
       setEvents([]);
     }

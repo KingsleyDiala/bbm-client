@@ -27,7 +27,9 @@ export async function getServerSideMessages(locale: Language) {
   try {
     const [
       auth,
+      booking,
       common,
+      companySettings,
       compliance,
       creditTransactions,
       dashboard,
@@ -38,7 +40,13 @@ export async function getServerSideMessages(locale: Language) {
       pages,
     ] = await Promise.all([
       import(`../locales/${locale}/auth.json`).then((module) => module.default),
+      import(`../locales/${locale}/booking.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/common.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/companySettings.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/compliance.json`).then(
@@ -69,7 +77,9 @@ export async function getServerSideMessages(locale: Language) {
 
     return {
       auth,
+      booking,
       common,
+      companySettings,
       compliance,
       creditTransactions,
       dashboard,
@@ -90,7 +100,9 @@ export async function getServerSideMessages(locale: Language) {
     // If default language also fails, return empty object
     return {
       auth: {},
+      booking: {},
       common: {},
+      companySettings: {},
       compliance: {},
       creditTransactions: {},
       dashboard: {},

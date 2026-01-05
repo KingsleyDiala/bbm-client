@@ -4,6 +4,7 @@
 
   "tabs": {
     "basic": "Basic Info",
+    "openingHours": "Opening Hours",
     "address": "Address",
     "legal": "Legal",
     "social": "Social Media",
@@ -62,7 +63,8 @@
     "invalidHex": "Invalid hex format",
     "invalidIban": "Invalid IBAN (e.g. DE89 3704 0044 0532 0130 00)",
     "invalidBic": "Invalid BIC/SWIFT code (e.g. COBADEFFXXX)",
-    "creditLimitPositive": "Credit limit must be positive"
+    "creditLimitPositive": "Credit limit must be positive",
+    "invalidTime": "Invalid time format (e.g. 09:00)"
   },
 
   "logo": {
@@ -90,11 +92,35 @@
     "description": "This information will be displayed on invoices."
   },
 
+  "openingHours": {
+    "description": "Set the opening hours for your driving school.",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "from": "From",
+    "to": "To",
+    "closed": "Closed"
+  },
+
   "financial": {
     "description": "Set the default credit limits for new students and benefactors. These values will be used as defaults and can be overridden per person.",
     "studentCreditLimit": "Default Student Credit Limit",
     "benefactorCreditLimit": "Default Benefactor Credit Limit",
-    "note": "These limits serve as default values for newly created students and benefactors. Individual limits can be adjusted on their respective profile pages."
+    "note": "These limits serve as default values for newly created students and benefactors. Individual limits can be adjusted on their respective profile pages.",
+    "billingTiming": {
+      "title": "Billing Timing",
+      "description": "When should students be charged for driving lessons?",
+      "immediate": "On Booking Confirmation (Immediate)",
+      "immediateDesc": "The amount is charged immediately when the booking is confirmed.",
+      "onCompletion": "After Lesson Completion",
+      "onCompletionDesc": "The amount is charged only after the lesson is marked as completed by the instructor."
+    }
   },
 
   "messages": {

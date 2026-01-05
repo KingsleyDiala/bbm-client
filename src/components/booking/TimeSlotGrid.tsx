@@ -8,7 +8,13 @@
  * based on the selected unit count.
  */
 
-import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
+import React, {
+  useMemo,
+  useCallback,
+  useState,
+  useEffect,
+  useRef,
+} from 'react';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import cn from '@/utils/class-names';
@@ -80,11 +86,15 @@ function UnitSelector({
                   : 'border border-gray-200 bg-gray-0 text-gray-700 hover:border-primary'
               )}
             >
-              <span className="text-lg font-semibold">{units}</span>
+              <span className="text-lg font-semibold dark:text-gray-700">
+                {units}
+              </span>
               <span
                 className={cn(
                   'text-xs',
-                  selectedUnits === units ? 'text-gray-0/80' : 'text-gray-500'
+                  selectedUnits === units
+                    ? 'text-gray-0/80 dark:text-gray-700'
+                    : 'text-gray-500'
                 )}
               >
                 {duration} {t('slots.minutes')}
@@ -115,7 +125,11 @@ function findConsecutiveSlots(
   const result: TimeSlot[] = [];
 
   // Collect consecutive available slots
-  for (let i = startIndex; i < allSlots.length && result.length < requiredCount; i++) {
+  for (
+    let i = startIndex;
+    i < allSlots.length && result.length < requiredCount;
+    i++
+  ) {
     const slot = allSlots[i];
 
     // Check if slot is available
@@ -136,7 +150,11 @@ function findConsecutiveSlots(
 /**
  * Calculate how many consecutive slots are needed for the given units and duration
  */
-function calculateRequiredSlots(units: number, unitDuration: number, slotDuration: number): number {
+function calculateRequiredSlots(
+  units: number,
+  unitDuration: number,
+  slotDuration: number
+): number {
   const totalMinutes = units * unitDuration;
   return Math.ceil(totalMinutes / slotDuration);
 }
@@ -149,7 +167,7 @@ function getSlotDuration(slots: TimeSlot[]): number {
   const slot = slots[0];
   const [startH, startM] = slot.startTime.split(':').map(Number);
   const [endH, endM] = slot.endTime.split(':').map(Number);
-  return (endH * 60 + endM) - (startH * 60 + startM);
+  return endH * 60 + endM - (startH * 60 + startM);
 }
 
 /**
@@ -221,10 +239,12 @@ function SlotCell({
         position === 'single' && 'rounded-lg',
         position === 'start' && 'rounded-l-lg rounded-r-none',
         position === 'middle' && 'rounded-none',
-        position === 'end' && 'rounded-r-lg rounded-l-none',
+        position === 'end' && 'rounded-l-none rounded-r-lg',
         // Colors
-        isSelected && 'bg-primary text-gray-0',
-        !isSelected && !isDisabled && 'bg-gray-50 hover:border hover:border-primary',
+        isSelected && 'bg-primary text-gray-0 dark:text-gray-700',
+        !isSelected &&
+          !isDisabled &&
+          'bg-gray-50 hover:border hover:border-primary',
         isDisabled && 'cursor-not-allowed bg-gray-100 text-gray-400'
       )}
       title={isDisabled ? reasonText : undefined}
@@ -236,7 +256,7 @@ function SlotCell({
       <span
         className={cn(
           'text-xs',
-          isSelected ? 'text-gray-0/80' : 'text-gray-500',
+          isSelected ? 'text-gray-0/80 dark:text-gray-700' : 'text-gray-500',
           isDisabled && 'text-gray-400'
         )}
       >
@@ -333,7 +353,11 @@ export default function TimeSlotGrid({
   // We need to find the matching slots and populate slotIds for visual selection
   useEffect(() => {
     // Skip if no selectedSlot or if slotIds are already populated
-    if (!selectedSlot || selectedSlot.slotIds.length > 0 || !selectedSlot.startTime) {
+    if (
+      !selectedSlot ||
+      selectedSlot.slotIds.length > 0 ||
+      !selectedSlot.startTime
+    ) {
       return;
     }
 
@@ -395,7 +419,11 @@ export default function TimeSlotGrid({
     const neededSlots = Math.ceil(selectedSlot.durationMins / slotDuration);
 
     // Find consecutive slots from the start
-    const consecutiveSlots = findConsecutiveSlots(startSlot, slots, neededSlots);
+    const consecutiveSlots = findConsecutiveSlots(
+      startSlot,
+      slots,
+      neededSlots
+    );
 
     if (consecutiveSlots.length > 0) {
       // Update the selection with proper slotIds
@@ -404,7 +432,7 @@ export default function TimeSlotGrid({
       const endTime = consecutiveSlots[consecutiveSlots.length - 1].endTime;
       const [startH, startM] = startTime.split(':').map(Number);
       const [endH, endM] = endTime.split(':').map(Number);
-      const durationMins = (endH * 60 + endM) - (startH * 60 + startM);
+      const durationMins = endH * 60 + endM - (startH * 60 + startM);
 
       onSlotSelect({
         date: selectedDate,
@@ -442,7 +470,11 @@ export default function TimeSlotGrid({
       const startSlotId = selectedSlot.slotIds[0];
       const startSlot = slots.find((s) => s.id === startSlotId);
       if (startSlot && startSlot.isAvailable) {
-        const consecutiveSlots = findConsecutiveSlots(startSlot, slots, requiredSlots);
+        const consecutiveSlots = findConsecutiveSlots(
+          startSlot,
+          slots,
+          requiredSlots
+        );
         if (consecutiveSlots.length === requiredSlots) {
           // Can re-select with new unit count
           const slotIds = consecutiveSlots.map((s) => s.id);
@@ -450,7 +482,7 @@ export default function TimeSlotGrid({
           const endTime = consecutiveSlots[consecutiveSlots.length - 1].endTime;
           const [startH, startM] = startTime.split(':').map(Number);
           const [endH, endM] = endTime.split(':').map(Number);
-          const durationMins = (endH * 60 + endM) - (startH * 60 + startM);
+          const durationMins = endH * 60 + endM - (startH * 60 + startM);
 
           onSlotSelect({
             date: selectedDate,
@@ -495,7 +527,7 @@ export default function TimeSlotGrid({
       const endTime = consecutiveSlots[consecutiveSlots.length - 1].endTime;
       const [startH, startM] = startTime.split(':').map(Number);
       const [endH, endM] = endTime.split(':').map(Number);
-      const durationMins = (endH * 60 + endM) - (startH * 60 + startM);
+      const durationMins = endH * 60 + endM - (startH * 60 + startM);
 
       onSlotSelect({
         date: selectedDate,
@@ -557,7 +589,8 @@ export default function TimeSlotGrid({
               {selectedSlot.startTime} - {selectedSlot.endTime}
             </span>
             <span className="ml-2 text-sm text-gray-500">
-              ({actualUnits} {actualUnits === 1 ? t('slots.unit') : t('slots.units')})
+              ({actualUnits}{' '}
+              {actualUnits === 1 ? t('slots.unit') : t('slots.units')})
             </span>
           </div>
           <button
@@ -597,7 +630,10 @@ export default function TimeSlotGrid({
 
       {/* Help text */}
       <p className="text-center text-xs text-gray-400">
-        {t('slots.helpTextUnits', { units: selectedUnits, duration: selectedUnits * unitDuration })}
+        {t('slots.helpTextUnits', {
+          units: selectedUnits,
+          duration: selectedUnits * unitDuration,
+        })}
       </p>
     </div>
   );

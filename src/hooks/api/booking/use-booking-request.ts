@@ -67,7 +67,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 /**
- * Transform booking input to API payload
+ * Transform booking input to API payload for regular booking
  */
 function transformToApiPayload(input: CreateBookingInput): CreateDriveAppointment {
   return {
@@ -81,6 +81,27 @@ function transformToApiPayload(input: CreateBookingInput): CreateDriveAppointmen
     units: input.units,
     notes: input.notes,
     email_invoice: input.emailInvoice,
+  };
+}
+
+/**
+ * Transform booking input to admin request API payload
+ */
+function transformToAdminRequestPayload(input: CreateBookingInput) {
+  const config = input.adminRequestConfig!;
+  return {
+    student_id: input.studentId,
+    instructor_id: input.instructorId,
+    class_id: input.classId,
+    product_id: input.productId,
+    requested_start: input.start,
+    requested_end: input.end,
+    price: input.price ?? 0,
+    vehicle_id: input.vehicleId,
+    notes: input.notes,
+    requires_instructor_approval: config.requiresInstructorApproval,
+    requires_student_approval: config.requiresStudentApproval,
+    expires_in_hours: config.expiresInHours,
   };
 }
 
@@ -127,26 +148,34 @@ export function useBookingRequest(
       // Clear previous error
       setErrorMessage(null);
 
-      // Transform input to API payload
-      const payload = transformToApiPayload(input);
+      // Check if this is an admin request
+      const isAdminRequest = input.adminRequestConfig?.createAsRequest === true;
 
-      // Make API call
-      // Note: httpClient.post already returns response.data, not the full AxiosResponse
-      const response = await trainingAppointmentsApi.createNewDriveAppointment(payload);
+      let response;
+
+      if (isAdminRequest) {
+        // Create as admin request - requires approval
+        const payload = transformToAdminRequestPayload(input);
+        response = await trainingAppointmentsApi.createAdminAppointmentRequest(payload);
+      } else {
+        // Regular booking - direct appointment creation
+        const payload = transformToApiPayload(input);
+        response = await trainingAppointmentsApi.createNewDriveAppointment(payload);
+      }
 
       // Handle response - API may return { data: appointment } or appointment directly
       // Also handle the case where httpClient.post unwraps to { success, data }
       const appointment = response?.data || response;
 
       if (!appointment?.id) {
-        throw new Error(t('errors.invalidResponse'));
+        throw new Error(t('errors.bookingFailed'));
       }
 
       // Transform response to BookingResult
       const result: BookingResult = {
         id: appointment.id,
-        status: 'pending', // Default status for new bookings
-        message: t('success.bookingCreated'),
+        status: isAdminRequest ? 'pending' : 'pending', // Admin requests are always pending approval
+        message: isAdminRequest ? t('adminRequest.requestCreated') : t('success.bookingCreated'),
         canBookAgain: true,
       };
 
@@ -236,7 +265,7 @@ export function useBookingSubmit(studentId: string) {
       toast.error(t('validation.selectTimeSlot'));
       return null;
     }
-    if (!bookingState.selectedVehicleId) {
+    if (!bookingState.selectedVehicle) {
       toast.error(t('validation.selectVehicle'));
       return null;
     }
@@ -256,10 +285,14 @@ export function useBookingSubmit(studentId: string) {
     const unitDurationMins = bookingState.selectedProduct.unitDurationMins || 45;
     const trainingUnits = Math.ceil(selectedSlot.durationMins / unitDurationMins);
 
+    // Calculate price from product price per unit * training units
+    const pricePerUnit = bookingState.selectedProduct.pricePerUnit || 0;
+    const totalPrice = pricePerUnit * trainingUnits;
+
     const input: CreateBookingInput = {
       studentId,
       instructorId: bookingState.selectedInstructor.id,
-      vehicleId: bookingState.selectedVehicleId,
+      vehicleId: bookingState.selectedVehicle.id,
       productId: bookingState.selectedProduct.id,
       classId: bookingState.selectedClass.id,
       start: startDateTime.toISOString(),
@@ -268,6 +301,12 @@ export function useBookingSubmit(studentId: string) {
       notes: bookingState.notes || undefined,
       pickupLocation: bookingState.pickupLocation || undefined,
       emailInvoice: bookingState.emailInvoice,
+      // Include admin request config if creating as request
+      adminRequestConfig: bookingState.adminRequestConfig.createAsRequest
+        ? bookingState.adminRequestConfig
+        : undefined,
+      // Include price for admin requests
+      price: totalPrice,
     };
 
     try {
@@ -294,7 +333,7 @@ export function useBookingSubmit(studentId: string) {
       !!bookingState.selectedInstructor &&
       !!bookingState.selectedDate &&
       !!bookingState.selectedSlot &&
-      !!bookingState.selectedVehicleId &&
+      !!bookingState.selectedVehicle &&
       !!bookingState.selectedClass?.id,
   };
 }

@@ -18,12 +18,15 @@ import {
   SelectedInstructor,
   SelectedStudent,
   SelectedSlot,
+  SelectedVehicle,
   PriceBreakdown,
   BookingResult,
   BookingPrefillData,
   InitialCalendarSlot,
+  AdminRequestConfig,
   initialBookingState,
   initialInstructorBookingState,
+  defaultAdminRequestConfig,
   STEP_ORDER,
 } from './booking.types';
 
@@ -87,8 +90,8 @@ export const selectedDateAtom = atom((get) => get(bookingStateAtom).selectedDate
 /** Selected time slot(s) */
 export const selectedSlotAtom = atom((get) => get(bookingStateAtom).selectedSlot);
 
-/** Selected vehicle ID */
-export const selectedVehicleIdAtom = atom((get) => get(bookingStateAtom).selectedVehicleId);
+/** Selected vehicle */
+export const selectedVehicleAtom = atom((get) => get(bookingStateAtom).selectedVehicle);
 
 /** Pickup location */
 export const pickupLocationAtom = atom((get) => get(bookingStateAtom).pickupLocation);
@@ -98,6 +101,9 @@ export const notesAtom = atom((get) => get(bookingStateAtom).notes);
 
 /** Email invoice preference */
 export const emailInvoiceAtom = atom((get) => get(bookingStateAtom).emailInvoice);
+
+/** Admin request configuration */
+export const adminRequestConfigAtom = atom((get) => get(bookingStateAtom).adminRequestConfig);
 
 /** Price breakdown */
 export const priceBreakdownAtom = atom((get) => get(bookingStateAtom).priceBreakdown);
@@ -143,8 +149,8 @@ export const isInstructorCompleteAtom = atom((get) => {
  * Check if step 3 (date/time) is complete
  */
 export const isDateTimeCompleteAtom = atom((get) => {
-  const { selectedDate, selectedSlot, selectedVehicleId } = get(bookingStateAtom);
-  return selectedDate !== null && selectedSlot !== null && selectedVehicleId !== null;
+  const { selectedDate, selectedSlot, selectedVehicle } = get(bookingStateAtom);
+  return selectedDate !== null && selectedSlot !== null && selectedVehicle !== null;
 });
 
 /**
@@ -157,7 +163,7 @@ export const isBookingCompleteAtom = atom((get) => {
     state.selectedInstructor !== null &&
     state.selectedDate !== null &&
     state.selectedSlot !== null &&
-    state.selectedVehicleId !== null
+    state.selectedVehicle !== null
   );
 });
 
@@ -307,7 +313,7 @@ export const setStudentAtom = atom(
       selectedProduct: null,
       selectedDate: null,
       selectedSlot: null,
-      selectedVehicleId: null,
+      selectedVehicle: null,
       step: 'lesson-type',
       direction: 'forward',
     });
@@ -329,7 +335,7 @@ export const setStudentOnlyAtom = atom(
       selectedProduct: null,
       selectedDate: null,
       selectedSlot: null,
-      selectedVehicleId: null,
+      selectedVehicle: null,
     });
   }
 );
@@ -381,7 +387,7 @@ export const setInstructorAtom = atom(
       // Clear datetime selection when instructor changes
       selectedDate: null,
       selectedSlot: null,
-      selectedVehicleId: null,
+      selectedVehicle: null,
       step: 'datetime',
       direction: 'forward',
     });
@@ -401,7 +407,7 @@ export const setInstructorOnlyAtom = atom(
       // Clear datetime selection when instructor changes
       selectedDate: null,
       selectedSlot: null,
-      selectedVehicleId: null,
+      selectedVehicle: null,
     });
   }
 );
@@ -441,24 +447,27 @@ export const setSlotAtom = atom(
  */
 export const setVehicleAtom = atom(
   null,
-  (get, set, vehicleId: string | null) => {
+  (get, set, vehicle: SelectedVehicle | null) => {
     const currentState = get(bookingStateAtom);
     set(bookingStateAtom, {
       ...currentState,
-      selectedVehicleId: vehicleId,
+      selectedVehicle: vehicle,
     });
   }
 );
 
 /**
- * Confirm slot selection and advance to confirmation step
+ * Confirm slot selection and advance to options step
+ * Both modes now have the options step to allow choosing between
+ * direct booking and request with approval
  */
 export const confirmSlotSelectionAtom = atom(null, (get, set) => {
   const currentState = get(bookingStateAtom);
-  if (currentState.selectedSlot && currentState.selectedVehicleId) {
+  if (currentState.selectedSlot && currentState.selectedVehicle) {
+    // Both modes now go to options step
     set(bookingStateAtom, {
       ...currentState,
-      step: 'confirm',
+      step: 'options',
       direction: 'forward',
     });
   }
@@ -487,6 +496,38 @@ export const setBookingDetailsAtom = atom(
     });
   }
 );
+
+/**
+ * Set admin request configuration
+ */
+export const setAdminRequestConfigAtom = atom(
+  null,
+  (
+    get,
+    set,
+    config: Partial<AdminRequestConfig>
+  ) => {
+    const currentState = get(bookingStateAtom);
+    set(bookingStateAtom, {
+      ...currentState,
+      adminRequestConfig: {
+        ...currentState.adminRequestConfig,
+        ...config,
+      },
+    });
+  }
+);
+
+/**
+ * Reset admin request configuration to defaults
+ */
+export const resetAdminRequestConfigAtom = atom(null, (get, set) => {
+  const currentState = get(bookingStateAtom);
+  set(bookingStateAtom, {
+    ...currentState,
+    adminRequestConfig: { ...defaultAdminRequestConfig },
+  });
+});
 
 /**
  * Set price breakdown
@@ -558,7 +599,7 @@ export const clearDateTimeAtom = atom(null, (get, set) => {
     ...currentState,
     selectedDate: null,
     selectedSlot: null,
-    selectedVehicleId: null,
+    selectedVehicle: null,
   });
 });
 
@@ -590,7 +631,7 @@ export const prefillBookingAtom = atom(
       selectedClass: data.selectedClass || null,
       selectedProduct: data.product || null,
       selectedInstructor: data.instructor || null,
-      selectedVehicleId: data.vehicleId || null,
+      selectedVehicle: data.vehicle || null,
       step: skipToStep,
       direction: 'forward',
     });
@@ -663,4 +704,5 @@ export type {
   BookingResult,
   BookingPrefillData,
   InitialCalendarSlot,
+  AdminRequestConfig,
 };

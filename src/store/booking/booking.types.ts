@@ -26,20 +26,24 @@ export type BookingMode = 'student' | 'instructor';
 /**
  * Wizard step identifiers
  * Note: 'student' step is only used in instructor mode
+ * Note: 'options' step is only used in instructor mode for choosing direct vs request
  */
 export type BookingStep =
   | 'student'
   | 'lesson-type'
   | 'instructor'
   | 'datetime'
+  | 'options'
   | 'confirm';
 
 /**
  * Step order for each booking mode
+ * Both modes now include the 'options' step to allow admins to choose between
+ * direct booking and request with approval
  */
 export const STEP_ORDER: Record<BookingMode, BookingStep[]> = {
-  student: ['lesson-type', 'instructor', 'datetime', 'confirm'],
-  instructor: ['student', 'lesson-type', 'datetime', 'confirm'],
+  student: ['lesson-type', 'instructor', 'datetime', 'options', 'confirm'],
+  instructor: ['student', 'lesson-type', 'datetime', 'options', 'confirm'],
 };
 
 /**
@@ -80,6 +84,25 @@ export interface ProductOption {
   description?: string;
   /** Whether this product is available for the selected class */
   isAvailable: boolean;
+}
+
+// ============================================================================
+// Vehicle Selection
+// ============================================================================
+
+/**
+ * Selected vehicle with display information
+ */
+export interface SelectedVehicle {
+  id: string;
+  /** Display name (e.g., "VW Golf") */
+  name: string;
+  /** Brand/manufacturer (optional) */
+  brand?: string;
+  /** Model (optional) */
+  model?: string;
+  /** License plate (optional) */
+  licensePlate?: string;
 }
 
 // ============================================================================
@@ -332,6 +355,37 @@ export type EligibilityIssueType =
   | 'account_inactive';
 
 // ============================================================================
+// Admin Request Configuration
+// ============================================================================
+
+/**
+ * Configuration for admin-initiated appointment requests
+ * When createAsRequest is true, the appointment requires approval
+ */
+export interface AdminRequestConfig {
+  /** Create as a request instead of direct booking */
+  createAsRequest: boolean;
+  /** Whether instructor must approve */
+  requiresInstructorApproval: boolean;
+  /** Whether student must approve */
+  requiresStudentApproval: boolean;
+  /** Hours until request expires (1-168) */
+  expiresInHours: number;
+}
+
+/**
+ * Default admin request configuration
+ * By default, creates a direct appointment (no approval required)
+ * Admin can choose to create as request on the options step
+ */
+export const defaultAdminRequestConfig: AdminRequestConfig = {
+  createAsRequest: false,
+  requiresInstructorApproval: false,
+  requiresStudentApproval: false,
+  expiresInHours: 48,
+};
+
+// ============================================================================
 // Booking State
 // ============================================================================
 
@@ -357,8 +411,8 @@ export interface BookingState {
   selectedDate: string | null;
   /** Selected time slot(s) */
   selectedSlot: SelectedSlot | null;
-  /** Selected vehicle ID */
-  selectedVehicleId: string | null;
+  /** Selected vehicle */
+  selectedVehicle: SelectedVehicle | null;
   /** Pickup location/notes */
   pickupLocation: string;
   /** Additional notes */
@@ -373,6 +427,8 @@ export interface BookingState {
   bookingResult: BookingResult | null;
   /** Initial slot from calendar selection (null if wizard opened without pre-selection) */
   initialCalendarSlot: InitialCalendarSlot | null;
+  /** Admin request configuration (only for instructor mode) */
+  adminRequestConfig: AdminRequestConfig;
 }
 
 /**
@@ -388,7 +444,7 @@ export const initialBookingState: BookingState = {
   selectedInstructor: null,
   selectedDate: null,
   selectedSlot: null,
-  selectedVehicleId: null,
+  selectedVehicle: null,
   pickupLocation: '',
   notes: '',
   emailInvoice: true,
@@ -396,6 +452,7 @@ export const initialBookingState: BookingState = {
   isSubmitting: false,
   bookingResult: null,
   initialCalendarSlot: null,
+  adminRequestConfig: { ...defaultAdminRequestConfig },
 };
 
 /**
@@ -411,7 +468,7 @@ export const initialInstructorBookingState: BookingState = {
   selectedInstructor: null,
   selectedDate: null,
   selectedSlot: null,
-  selectedVehicleId: null,
+  selectedVehicle: null,
   pickupLocation: '',
   notes: '',
   emailInvoice: true,
@@ -419,6 +476,7 @@ export const initialInstructorBookingState: BookingState = {
   isSubmitting: false,
   bookingResult: null,
   initialCalendarSlot: null,
+  adminRequestConfig: { ...defaultAdminRequestConfig },
 };
 
 // ============================================================================
@@ -442,6 +500,10 @@ export interface CreateBookingInput {
   notes?: string;
   pickupLocation?: string;
   emailInvoice: boolean;
+  /** Admin request configuration (optional) */
+  adminRequestConfig?: AdminRequestConfig;
+  /** Price for admin request (calculated from product * units) */
+  price?: number;
 }
 
 /**
@@ -538,7 +600,7 @@ export interface BookingPrefillData {
   classId?: string;
   productId?: string;
   instructorId?: string;
-  vehicleId?: string;
+  vehicle?: SelectedVehicle;
   /** Skip to datetime step if instructor is already selected */
   skipToStep?: BookingStep;
 }

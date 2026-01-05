@@ -35,6 +35,7 @@ import BookingProgress from './BookingProgress';
 import StudentStep from './steps/StudentStep';
 import LessonTypeStep from './steps/LessonTypeStep';
 import DateTimeStep from './steps/DateTimeStep';
+import AppointmentOptionsStep from './steps/AppointmentOptionsStep';
 import ConfirmationStep from './steps/ConfirmationStep';
 
 // Animations
@@ -196,6 +197,8 @@ export default function InstructorBookingWizard({
       case 'datetime':
         if (!mockStudent) return null;
         return <DateTimeStep student={mockStudent as any} />;
+      case 'options':
+        return <AppointmentOptionsStep />;
       case 'confirm':
         if (!mockStudent) return null;
         return <ConfirmationStep student={mockStudent as any} />;

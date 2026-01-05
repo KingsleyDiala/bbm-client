@@ -679,7 +679,12 @@
     "drivingInstructor": "Driving Instructor:",
     "createdAt": "Created on:",
     "updatedAt": "Updated on:",
-    "close": "Close"
+    "close": "Close",
+    "requestCreated": "Appointment request created",
+    "requestWaitingForApproval": "The request is waiting for approval.",
+    "appointmentOptions": "Appointment Options",
+    "chooseAppointmentType": "Choose how the appointment should be created: directly or as a request requiring approval.",
+    "createRequest": "Create Request"
   },
 
   "loadingStates": {
@@ -1181,6 +1186,7 @@
       "appointmentCancelled": "Appointment successfully cancelled",
       "appointmentCompleted": "Appointment marked as completed!",
       "appointmentBooked": "Driving appointment was booked",
+      "requestCreated": "Appointment request was created",
       "creditProcessed": "Credit was successfully processed",
       "accountCredited": "Account was successfully credited",
       "fileDeleted": "File successfully deleted",
@@ -2439,5 +2445,22 @@
     "draft": "Draft",
     "inactive": "Inactive",
     "archived": "Archived"
+  },
+
+  "calendar": {
+    "pendingRequest": {
+      "title": "Pending Request",
+      "studentRequest": "Student Request",
+      "adminRequest": "Admin Request",
+      "instructorOffer": "Instructor Offer",
+      "request": "Request",
+      "lesson": "Driving Lesson",
+      "warningTitle": "This request is not yet confirmed",
+      "warningDescription": "This time slot is reserved for a pending booking request. The request still needs to be approved or declined.",
+      "requestedStart": "Requested start:",
+      "requestedEnd": "Requested end:",
+      "lessonType": "Lesson type:",
+      "manageHint": "To approve or decline this request, go to Requests & Offers."
+    }
   }
 }

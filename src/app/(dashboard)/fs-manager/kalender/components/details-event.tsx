@@ -1,7 +1,7 @@
 import { CalendarEvent } from '@/types';
-import { PiMapPin, PiUserDuotone, PiCheckCircleBold } from 'react-icons/pi';
-import { Button, Text, Title } from 'rizzui';
-import { MdOutlineCalendarMonth, MdOutlineClass } from 'react-icons/md';
+import { PiMapPin, PiUserDuotone, PiCheckCircleBold, PiWarning } from 'react-icons/pi';
+import { Button, Text, Title, Badge } from 'rizzui';
+import { MdOutlineCalendarMonth, MdOutlineClass, MdOutlineDelete, MdOutlineCancel } from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture } from 'date-fns';
 import de from 'date-fns/locale/de';
@@ -18,7 +18,6 @@ import {
 import { getAppointmentStatusChip } from './get-appointment-status-chip';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import ButtonGroupComponent from '@/components/ui/button-group';
-import { MdOutlineDelete, MdOutlineCancel } from 'react-icons/md';
 import { RiRefund2Fill } from 'react-icons/ri';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import MarkCompletedWorkflow from './MarkCompletedWorkflow';
@@ -26,6 +25,139 @@ import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import React from 'react';
 import { useCommonTranslation } from '@/hooks/use-translation';
+
+// ============================================================================
+// Pending Request Details Component
+// ============================================================================
+
+function PendingRequestDetails({
+  event,
+  closeModal,
+}: {
+  event: CalendarEvent;
+  closeModal: () => void;
+}) {
+  const { t } = useCommonTranslation();
+
+  // Get the initiator label
+  const getInitiatorLabel = () => {
+    switch (event.initiatedBy) {
+      case 'STUDENT':
+        return t('calendar.pendingRequest.studentRequest');
+      case 'ADMIN':
+        return t('calendar.pendingRequest.adminRequest');
+      case 'INSTRUCTOR':
+        return t('calendar.pendingRequest.instructorOffer');
+      default:
+        return t('calendar.pendingRequest.request');
+    }
+  };
+
+  // Get the initiator badge color
+  const getInitiatorColor = (): 'warning' | 'info' | 'success' => {
+    switch (event.initiatedBy) {
+      case 'STUDENT':
+        return 'warning';
+      case 'ADMIN':
+        return 'info';
+      case 'INSTRUCTOR':
+        return 'success';
+      default:
+        return 'warning';
+    }
+  };
+
+  return (
+    <div className="m-auto h-full w-full">
+      <div className="mb-6 flex items-center justify-between">
+        <Title as="h3" className="text-xl xl:text-2xl">
+          {t('calendar.pendingRequest.title')}
+        </Title>
+      </div>
+
+      {/* Warning banner */}
+      <div className="mb-6 flex items-start gap-3 rounded-lg bg-amber-50 p-4 dark:bg-amber-900/20">
+        <PiWarning className="h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+        <div>
+          <Text className="font-medium text-amber-800 dark:text-amber-200">
+            {t('calendar.pendingRequest.warningTitle')}
+          </Text>
+          <Text className="text-sm text-amber-700 dark:text-amber-300">
+            {t('calendar.pendingRequest.warningDescription')}
+          </Text>
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2">
+          <Title
+            as="h4"
+            className="text-lg font-medium xl:text-xl xl:leading-7"
+          >
+            {event.title?.replace('⏳ ', '') || t('calendar.pendingRequest.lesson')}
+          </Title>
+          <Badge color={getInitiatorColor()} variant="flat">
+            {getInitiatorLabel()}
+          </Badge>
+        </div>
+        {event.description && (
+          <Text className="mt-3 xl:leading-6">{event.description}</Text>
+        )}
+
+        <ul className="mt-7 flex flex-col gap-[18px] text-gray-600">
+          <li className="flex gap-2">
+            <MdOutlineCalendarMonth className="h-5 w-5" />
+            <span>{t('calendar.pendingRequest.requestedStart')}</span>
+            <span className="font-medium text-gray-1000">
+              {format(event.start, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
+                locale: de,
+              })}
+            </span>
+          </li>
+          <li className="flex gap-2">
+            <MdOutlineCalendarMonth className="h-5 w-5" />
+            <span>{t('calendar.pendingRequest.requestedEnd')}</span>
+            <span className="font-medium text-gray-1000">
+              {format(event.end, "d. MMMM yyyy 'um' HH:mm 'Uhr'", {
+                locale: de,
+              })}
+            </span>
+          </li>
+          {event.student && (
+            <li className="flex gap-2">
+              <AiOutlineUser className="h-5 w-5" />
+              <span>{t('appointments.student')}</span>
+              <span className="font-medium text-gray-1000">
+                {`${event.student.first_name} ${event.student.middle_name || ''} ${event.student.last_name}`.trim()}
+              </span>
+            </li>
+          )}
+          {event.product && (
+            <li className="flex gap-2">
+              <MdOutlineClass className="h-5 w-5" />
+              <span>{t('calendar.pendingRequest.lessonType')}</span>
+              <span className="font-medium text-gray-1000">
+                {event.product.name}
+              </span>
+            </li>
+          )}
+        </ul>
+
+        <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+          <Text className="text-sm text-gray-600 dark:text-gray-400">
+            {t('calendar.pendingRequest.manageHint')}
+          </Text>
+        </div>
+
+        <div className="mt-5 flex justify-end gap-4 pt-2">
+          <Button variant="solid" onClick={closeModal}>
+            {t('appointments.close')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function DetailsEvents({
   event: initialEvent,
@@ -37,13 +169,13 @@ function DetailsEvents({
   const { t } = useCommonTranslation();
   const { resolvedTheme } = useTheme();
   const { events, deleteEvent, updateEvent } = useEventCalendar();
+  const { openModal, closeModal, closeAll } = useStackedModal();
+  const showConfirmationModal = useConfirmationModal();
+
   // Always use the latest event data from global state
   const event = React.useMemo(() => {
     return events.find((e) => e.id === initialEvent.id) || initialEvent;
   }, [events, initialEvent]);
-
-  const { openModal, closeModal, closeAll } = useStackedModal();
-  const showConfirmationModal = useConfirmationModal();
 
   // Delete event mutation
   const deleteMutation = useMutation({
@@ -72,6 +204,11 @@ function DetailsEvents({
     },
   });
 
+  // If this is a pending request, show the pending request details view
+  if (event.isPendingRequest) {
+    return <PendingRequestDetails event={event} closeModal={props.closeModal} />;
+  }
+
   const isInFuture = isFuture(event.start);
 
   function handleEditModal() {
@@ -98,7 +235,7 @@ function DetailsEvents({
       deleteEvent(eventID);
       toast.success(t('appointments.deleteSuccess'));
       closeAll();
-    } catch (error) {
+    } catch {
       toast.error(t('appointments.deleteError'));
     }
   }

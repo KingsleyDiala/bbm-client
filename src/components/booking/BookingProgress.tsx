@@ -39,6 +39,7 @@ const STEP_LABELS: Record<BookingStep, string> = {
   'lesson-type': 'progress.lessonType',
   instructor: 'progress.instructor',
   datetime: 'progress.dateTime',
+  options: 'progress.options',
   confirm: 'progress.confirm',
 };
 

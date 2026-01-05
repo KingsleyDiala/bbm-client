@@ -829,6 +829,11 @@ export type CommonKeys =
   | 'appointments.createdAt'
   | 'appointments.updatedAt'
   | 'appointments.close'
+  | 'appointments.requestCreated'
+  | 'appointments.requestWaitingForApproval'
+  | 'appointments.appointmentOptions'
+  | 'appointments.chooseAppointmentType'
+  | 'appointments.createRequest'
   | 'loadingStates.loading'
   | 'loadingStates.loadingData'
   | 'loadingStates.loadingContent'
@@ -1244,6 +1249,7 @@ export type CommonKeys =
   | 'toast.success.vehicleArchived'
   | 'toast.success.vehicleRestored'
   | 'toast.success.vehicleStatusUpdated'
+  | 'toast.success.requestCreated'
   | 'toast.errors.deleteError'
   | 'toast.errors.deleteFailed'
   | 'toast.errors.archiveError'
@@ -2215,7 +2221,19 @@ export type CommonKeys =
   | 'instructorStatus.active'
   | 'instructorStatus.draft'
   | 'instructorStatus.inactive'
-  | 'instructorStatus.archived';
+  | 'instructorStatus.archived'
+  | 'calendar.pendingRequest.title'
+  | 'calendar.pendingRequest.studentRequest'
+  | 'calendar.pendingRequest.adminRequest'
+  | 'calendar.pendingRequest.instructorOffer'
+  | 'calendar.pendingRequest.request'
+  | 'calendar.pendingRequest.lesson'
+  | 'calendar.pendingRequest.warningTitle'
+  | 'calendar.pendingRequest.warningDescription'
+  | 'calendar.pendingRequest.requestedStart'
+  | 'calendar.pendingRequest.requestedEnd'
+  | 'calendar.pendingRequest.lessonType'
+  | 'calendar.pendingRequest.manageHint';
 
 // Compliance translation keys
 export type ComplianceKeys =
@@ -2875,6 +2893,7 @@ export type FormsKeys =
   | 'vehicleTypes.truck'
   | 'vehicleTypes.motorcycle'
   | 'errors.invalidTimeInterval'
+  | 'errors.atLeastOneApprover'
   | 'messages.noVehiclesAvailable'
   | 'plurals.item_one'
   | 'plurals.item_other'

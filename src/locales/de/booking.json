@@ -8,6 +8,7 @@
     "lessonType": "Fahrstunde",
     "instructor": "Fahrlehrer",
     "dateTime": "Termin",
+    "options": "Optionen",
     "confirm": "Bestätigen",
     "success": "Fertig",
     "step": "Schritt {current} von {total}",
@@ -182,5 +183,50 @@
     "bookingFailed": "Buchung fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "bookingErrorTitle": "Buchung nicht möglich",
     "understood": "Verstanden"
+  },
+
+  "adminRequest": {
+    "sectionTitle": "Terminoptionen",
+    "createAsRequest": "Als Anfrage erstellen (Genehmigung erforderlich)",
+    "createAsRequestHint": "Der Termin wird erst bestätigt, wenn die ausgewählten Parteien zugestimmt haben",
+    "whoMustApprove": "Wer muss zustimmen?",
+    "requireInstructor": "Fahrlehrer",
+    "requireStudent": "Fahrschüler",
+    "expiresIn": "Ablauf nach",
+    "hours": "Stunden",
+    "selectAtLeastOne": "Mindestens eine Genehmigung erforderlich",
+    "requestCreated": "Terminanfrage erstellt. Wartet auf Genehmigung."
+  },
+
+  "appointmentOptions": {
+    "title": "Terminoptionen",
+    "description": "Wählen Sie, wie dieser Termin erstellt werden soll",
+    "directAppointment": "Direkter Termin",
+    "directDescription": "Termin wird sofort erstellt und bestätigt",
+    "directFeature1": "Sofortige Bestätigung",
+    "directFeature2": "Keine Genehmigung erforderlich",
+    "requestApproval": "Genehmigung erforderlich",
+    "requestDescription": "Termin erfordert Genehmigung vor der Bestätigung",
+    "requestFeature1": "Fahrlehrer/Schüler müssen zustimmen",
+    "requestFeature2": "Automatischer Ablauf nach Zeitlimit",
+    "approvalSettings": "Genehmigungseinstellungen",
+    "whoMustApprove": "Wer muss diesem Termin zustimmen?",
+    "instructor": "Fahrlehrer",
+    "instructorMustConfirm": "Fahrlehrer muss den Termin bestätigen",
+    "student": "Fahrschüler",
+    "studentMustConfirm": "Fahrschüler muss den Termin bestätigen",
+    "atLeastOneApprover": "Mindestens eine Person muss zur Genehmigung ausgewählt werden",
+    "bothMustApprove": "Beide Parteien müssen zustimmen, bevor der Termin bestätigt wird",
+    "expirationTime": "Ablaufzeit",
+    "expirationDescription": "Die Anfrage läuft automatisch ab, wenn nicht innerhalb dieser Zeit genehmigt",
+    "hours": "Stunden",
+    "summaryRequest": "Dieser Termin wird als Anfrage erstellt",
+    "summaryDirect": "Dieser Termin wird direkt erstellt",
+    "summaryBothApprovers": "Fahrlehrer und Fahrschüler müssen zustimmen",
+    "summaryInstructorOnly": "Nur Fahrlehrer muss zustimmen",
+    "summaryStudentOnly": "Nur Fahrschüler muss zustimmen",
+    "summaryNoApprover": "Bitte wählen Sie mindestens eine Person aus",
+    "summaryDirectDetail": "Der Termin wird sofort bestätigt ohne Genehmigung",
+    "continue": "Weiter"
   }
 }

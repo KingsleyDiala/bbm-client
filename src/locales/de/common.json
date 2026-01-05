@@ -690,7 +690,12 @@
     "drivingInstructor": "Fahrlehrer:",
     "createdAt": "Erstellt am:",
     "updatedAt": "Aktualisiert am:",
-    "close": "Schließen"
+    "close": "Schließen",
+    "requestCreated": "Terminanfrage erstellt",
+    "requestWaitingForApproval": "Die Anfrage wartet auf Genehmigung.",
+    "appointmentOptions": "Terminoptionen",
+    "chooseAppointmentType": "Wählen Sie, wie der Termin erstellt werden soll: direkt oder als Anfrage mit Genehmigung.",
+    "createRequest": "Anfrage erstellen"
   },
 
   "loadingStates": {
@@ -1194,6 +1199,7 @@
       "appointmentCancelled": "Termin erfolgreich storniert",
       "appointmentCompleted": "Termin als abgeschlossen markiert!",
       "appointmentBooked": "Der Fahrtermin wurde gebucht",
+      "requestCreated": "Terminanfrage wurde erstellt",
       "creditProcessed": "Gutschrift wurde erfolgreich bearbeitet",
       "accountCredited": "Konto wurde erfolgreich gutgeschrieben",
       "fileDeleted": "Datei erfolgreich gelöscht",
@@ -2452,5 +2458,22 @@
     "draft": "Entwurf",
     "inactive": "Inaktiv",
     "archived": "Archiviert"
+  },
+
+  "calendar": {
+    "pendingRequest": {
+      "title": "Ausstehende Anfrage",
+      "studentRequest": "Schüleranfrage",
+      "adminRequest": "Admin-Anfrage",
+      "instructorOffer": "Fahrlehrer-Angebot",
+      "request": "Anfrage",
+      "lesson": "Fahrstunde",
+      "warningTitle": "Diese Anfrage ist noch nicht bestätigt",
+      "warningDescription": "Dieser Zeitraum ist für eine ausstehende Buchungsanfrage reserviert. Die Anfrage muss noch genehmigt oder abgelehnt werden.",
+      "requestedStart": "Angefragter Beginn:",
+      "requestedEnd": "Angefragtes Ende:",
+      "lessonType": "Fahrstundenart:",
+      "manageHint": "Um diese Anfrage zu genehmigen oder abzulehnen, gehen Sie zu Anfragen & Angebote."
+    }
   }
 }

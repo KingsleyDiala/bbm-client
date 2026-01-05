@@ -181,7 +181,14 @@
     "insuranceExpiry": "Versicherung Ablaufdatum",
     "purchaseDate": "Kaufdatum",
     "purchasePrice": "Kaufpreis",
-    "maintenanceNotes": "Wartungshinweise"
+    "maintenanceNotes": "Wartungshinweise",
+    "createAsRequest": "Als Anfrage erstellen",
+    "createAsRequestDescription": "Erfordert Genehmigung vor der Terminerstellung",
+    "whoMustApprove": "Wer muss zustimmen?",
+    "instructorApproval": "Fahrlehrer",
+    "studentApproval": "Fahrschüler",
+    "expiresInHours": "Ablauf nach",
+    "hours": "Stunden"
   },
   "vehicleTypes": {
     "sedan": "Limousine",
@@ -195,7 +202,37 @@
     "motorcycle": "Motorrad"
   },
   "errors": {
-    "invalidTimeInterval": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
+    "invalidTimeInterval": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.",
+    "atLeastOneApprover": "Mindestens ein Genehmiger muss ausgewählt werden."
+  },
+  "appointmentOptions": {
+    "title": "Terminoptionen",
+    "description": "Wählen Sie, wie der Termin erstellt werden soll",
+    "directAppointment": "Direkter Termin",
+    "directDescription": "Der Termin wird sofort erstellt und bestätigt",
+    "directFeature1": "Sofort im Kalender sichtbar",
+    "directFeature2": "Benachrichtigung an Schüler",
+    "requestApproval": "Genehmigung anfordern",
+    "requestDescription": "Der Termin muss erst genehmigt werden",
+    "requestFeature1": "Wartet auf Bestätigung",
+    "requestFeature2": "Kann abgelehnt werden",
+    "approvalSettings": "Genehmigungseinstellungen",
+    "whoMustApprove": "Wer muss den Termin bestätigen?",
+    "instructor": "Fahrlehrer",
+    "instructorMustConfirm": "Muss den Termin bestätigen",
+    "student": "Fahrschüler",
+    "studentMustConfirm": "Muss den Termin bestätigen",
+    "bothMustApprove": "Beide müssen zustimmen, bevor der Termin erstellt wird",
+    "expirationTime": "Ablaufzeit",
+    "expirationDescription": "Nach dieser Zeit wird die Anfrage automatisch abgelehnt",
+    "hours": "Stunden",
+    "summaryDirect": "Der Termin wird sofort erstellt",
+    "summaryDirectDetail": "Der Termin erscheint direkt im Kalender und der Schüler wird benachrichtigt",
+    "summaryRequest": "Der Termin wird als Anfrage erstellt",
+    "summaryBothApprovers": "Fahrlehrer und Schüler müssen beide zustimmen",
+    "summaryInstructorOnly": "Nur der Fahrlehrer muss zustimmen",
+    "summaryStudentOnly": "Nur der Schüler muss zustimmen",
+    "summaryNoApprover": "Bitte wählen Sie mindestens einen Genehmiger"
   },
   "messages": {
     "noVehiclesAvailable": "Für die ausgewählten Termine sind keine Fahrzeuge verfügbar."

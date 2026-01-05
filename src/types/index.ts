@@ -118,4 +118,8 @@ export interface CalendarEvent {
   status?: TrainingAppointmentStatus;
   product?: TPriceListEntryType;
   class?: TClass;
+  /** Whether this is a pending booking request (not yet an appointment) */
+  isPendingRequest?: boolean;
+  /** Who initiated the pending request */
+  initiatedBy?: 'STUDENT' | 'ADMIN' | 'INSTRUCTOR';
 }

@@ -8,6 +8,7 @@
     "lessonType": "Lesson Type",
     "instructor": "Instructor",
     "dateTime": "Date & Time",
+    "options": "Options",
     "confirm": "Confirm",
     "success": "Done",
     "step": "Step {current} of {total}",
@@ -182,5 +183,50 @@
     "bookingFailed": "Booking failed. Please try again.",
     "bookingErrorTitle": "Booking Not Possible",
     "understood": "Understood"
+  },
+
+  "adminRequest": {
+    "sectionTitle": "Appointment Options",
+    "createAsRequest": "Create as request (approval required)",
+    "createAsRequestHint": "The appointment will only be confirmed once the selected parties have approved",
+    "whoMustApprove": "Who must approve?",
+    "requireInstructor": "Instructor",
+    "requireStudent": "Student",
+    "expiresIn": "Expires in",
+    "hours": "hours",
+    "selectAtLeastOne": "At least one approval is required",
+    "requestCreated": "Appointment request created. Waiting for approval."
+  },
+
+  "appointmentOptions": {
+    "title": "Appointment Options",
+    "description": "Choose how this appointment should be created",
+    "directAppointment": "Direct Appointment",
+    "directDescription": "Appointment is created and confirmed immediately",
+    "directFeature1": "Immediate confirmation",
+    "directFeature2": "No approval required",
+    "requestApproval": "Approval Required",
+    "requestDescription": "Appointment requires approval before confirmation",
+    "requestFeature1": "Instructor/student must approve",
+    "requestFeature2": "Automatic expiration after time limit",
+    "approvalSettings": "Approval Settings",
+    "whoMustApprove": "Who must approve this appointment?",
+    "instructor": "Instructor",
+    "instructorMustConfirm": "Instructor must confirm the appointment",
+    "student": "Student",
+    "studentMustConfirm": "Student must confirm the appointment",
+    "atLeastOneApprover": "At least one person must be selected for approval",
+    "bothMustApprove": "Both parties must approve before the appointment is confirmed",
+    "expirationTime": "Expiration Time",
+    "expirationDescription": "The request will automatically expire if not approved within this time",
+    "hours": "hours",
+    "summaryRequest": "This appointment will be created as a request",
+    "summaryDirect": "This appointment will be created directly",
+    "summaryBothApprovers": "Instructor and student must both approve",
+    "summaryInstructorOnly": "Only instructor must approve",
+    "summaryStudentOnly": "Only student must approve",
+    "summaryNoApprover": "Please select at least one person",
+    "summaryDirectDetail": "The appointment will be confirmed immediately without approval",
+    "continue": "Continue"
   }
 }

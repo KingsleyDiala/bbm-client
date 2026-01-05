@@ -130,4 +130,66 @@ export const trainingAppointmentsApi = {
       { data: payload }
     );
   },
+
+  // Create an admin-initiated appointment request
+  createAdminAppointmentRequest: (data: {
+    student_id: string;
+    instructor_id: string;
+    class_id: string;
+    product_id?: string;
+    lesson_type?: string;
+    requested_start: string;
+    requested_end: string;
+    price: number;
+    vehicle_id?: string;
+    notes?: string;
+    requires_instructor_approval: boolean;
+    requires_student_approval: boolean;
+    expires_in_hours?: number;
+  }): Promise<AxiosResponse<any>> =>
+    api.post(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/booking-requests/admin`,
+      data
+    ),
+
+  // Get pending booking requests for calendar display
+  getPendingBookingRequests: (params: {
+    instructor_id?: string;
+    start_date?: string;
+    end_date?: string;
+  }): Promise<AxiosResponse<PendingBookingRequest[]>> =>
+    api.get(
+      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/booking-requests`,
+      {
+        ...params,
+        status: 'PENDING',
+        initiated_by: 'ALL', // Get all types (STUDENT, ADMIN, INSTRUCTOR_OFFER) for calendar
+      }
+    ),
 };
+
+// Type for pending booking request (for calendar display)
+export interface PendingBookingRequest {
+  id: string;
+  student_id: string;
+  instructor_id: string;
+  vehicle_id?: string;
+  requested_start: string;
+  requested_end: string;
+  status: 'PENDING';
+  initiated_by: 'STUDENT' | 'ADMIN' | 'INSTRUCTOR'; // INSTRUCTOR = instructor-initiated offers
+  lesson_type?: string;
+  price: number;
+  expires_at?: string;
+  student?: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    image?: { url: string };
+  };
+  product?: {
+    id: string;
+    name: string;
+    category: string;
+  };
+}

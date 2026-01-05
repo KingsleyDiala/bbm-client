@@ -41,35 +41,42 @@ interface EligibilityBlockerProps {
 
 const ISSUE_CONFIG: Record<
   EligibilityIssueType,
-  { icon: React.ElementType; color: string }
+  { icon: React.ElementType; iconColor: string; bgColor: string }
 > = {
   documents_unsigned: {
     icon: PiFileText,
-    color: 'bg-orange-100 text-orange-700',
+    iconColor: 'text-orange-500',
+    bgColor: 'bg-orange-500/10',
   },
   balance_exceeded: {
     icon: PiWallet,
-    color: 'bg-red-100 text-red-700',
+    iconColor: 'text-red-500',
+    bgColor: 'bg-red-500/10',
   },
   booking_restricted: {
     icon: PiWarningCircle,
-    color: 'bg-red-100 text-red-700',
+    iconColor: 'text-red-500',
+    bgColor: 'bg-red-500/10',
   },
   no_class_assigned: {
     icon: PiTag,
-    color: 'bg-yellow-100 text-yellow-700',
+    iconColor: 'text-yellow-500',
+    bgColor: 'bg-yellow-500/10',
   },
   no_price_list: {
     icon: PiTag,
-    color: 'bg-yellow-100 text-yellow-700',
+    iconColor: 'text-yellow-500',
+    bgColor: 'bg-yellow-500/10',
   },
   no_instructors: {
     icon: PiUser,
-    color: 'bg-yellow-100 text-yellow-700',
+    iconColor: 'text-yellow-500',
+    bgColor: 'bg-yellow-500/10',
   },
   account_inactive: {
     icon: PiWarningCircle,
-    color: 'bg-gray-100 text-gray-700',
+    iconColor: 'text-gray-500',
+    bgColor: 'bg-gray-500/10',
   },
 };
 
@@ -85,31 +92,35 @@ interface IssueCardProps {
 function IssueCard({ issue, onAction }: IssueCardProps) {
   const config = ISSUE_CONFIG[issue.type] || {
     icon: PiWarningCircle,
-    color: 'bg-gray-100 text-gray-700',
+    iconColor: 'text-gray-500',
+    bgColor: 'bg-gray-500/10',
   };
   const Icon = config.icon;
+
+  const isBlockingIssue =
+    issue.type === 'booking_restricted' || issue.type === 'balance_exceeded';
 
   return (
     <motion.div
       variants={cardVariants}
       className={cn(
-        'rounded-xl border p-4',
-        issue.type === 'booking_restricted' || issue.type === 'balance_exceeded'
-          ? 'border-red-200 bg-red-50'
-          : 'border-yellow-200 bg-yellow-50'
+        'rounded-xl border p-4 bg-gray-100',
+        isBlockingIssue
+          ? 'border-red-500/30'
+          : 'border-yellow-500/30'
       )}
     >
       <div className="flex items-start gap-3">
         <div
           className={cn(
             'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg',
-            config.color
+            config.bgColor
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className={cn('h-5 w-5', config.iconColor)} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-gray-900">{issue.message}</p>
+          <p className="font-medium text-gray-1000">{issue.message}</p>
           {issue.actionUrl && issue.actionLabel && (
             <button
               type="button"
@@ -154,10 +165,10 @@ export default function EligibilityBlocker({
     <div className="flex h-full flex-col rounded-2xl bg-gray-0">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-lg font-semibold text-gray-1000">
           {t('eligibility.title')}
         </h2>
-        <Button variant="text" className="text-gray-500" onClick={onClose}>
+        <Button variant="text" className="text-gray-600" onClick={onClose}>
           <PiX className="h-5 w-5" />
         </Button>
       </div>
@@ -173,24 +184,24 @@ export default function EligibilityBlocker({
         <div
           className={cn(
             'flex h-20 w-20 items-center justify-center rounded-full',
-            hasBlockingIssue ? 'bg-red-100' : 'bg-yellow-100'
+            hasBlockingIssue ? 'bg-red-500/15' : 'bg-yellow-500/15'
           )}
         >
           <PiWarningCircle
             className={cn(
               'h-10 w-10',
-              hasBlockingIssue ? 'text-red-600' : 'text-yellow-600'
+              hasBlockingIssue ? 'text-red-500' : 'text-yellow-500'
             )}
           />
         </div>
 
         {/* Title */}
-        <h3 className="mt-4 text-xl font-semibold text-gray-900">
+        <h3 className="mt-4 text-xl font-semibold text-gray-1000">
           {t('eligibility.cannotBook')}
         </h3>
 
         {/* Description */}
-        <p className="mt-2 text-center text-gray-500">
+        <p className="mt-2 text-center text-gray-600">
           {t('eligibility.resolveIssues')}
         </p>
 

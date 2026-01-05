@@ -6,6 +6,7 @@ const PHONE_REGEX = /^\+?[0-9]{6,}$/;
 const IBAN_REGEX = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/;
 const BIC_REGEX = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+const TIME_FORMAT_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/; // HH:MM in 24-hour format
 
 // Validation helper functions
 export const isValidEmail = (val: string): boolean => {
@@ -48,6 +49,11 @@ export const isValidBic = (val: string): boolean => {
   if (!val || val === '') return true;
   const cleaned = val.replace(/\s/g, '').toUpperCase();
   return BIC_REGEX.test(cleaned);
+};
+
+export const isValidTime = (val: string): boolean => {
+  if (!val || val === '') return true;
+  return TIME_FORMAT_REGEX.test(val);
 };
 
 // Translation function type
@@ -170,6 +176,86 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
       .max(999999.99)
       .optional()
       .nullable(),
+    // Billing Configuration
+    billing_timing: z.enum(['IMMEDIATE', 'ON_COMPLETION']).optional().nullable(),
+    // Opening Hours
+    monday_is_open: z.boolean().optional(),
+    monday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    monday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    tuesday_is_open: z.boolean().optional(),
+    tuesday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    tuesday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    wednesday_is_open: z.boolean().optional(),
+    wednesday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    wednesday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    thursday_is_open: z.boolean().optional(),
+    thursday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    thursday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    friday_is_open: z.boolean().optional(),
+    friday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    friday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    saturday_is_open: z.boolean().optional(),
+    saturday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    saturday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    sunday_is_open: z.boolean().optional(),
+    sunday_open_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
+    sunday_close_time: z
+      .string()
+      .refine(isValidTime, { message: t('validation.invalidTime') })
+      .optional()
+      .or(z.literal('')),
   });
 
 // Type for the schema
@@ -207,4 +293,27 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   bank_account_holder: '',
   default_student_credit_limit: 500,
   default_benefactor_credit_limit: 500,
+  billing_timing: 'IMMEDIATE',
+  // Opening Hours - Weekdays open 09:00-18:00, Weekends closed
+  monday_is_open: true,
+  monday_open_time: '09:00',
+  monday_close_time: '18:00',
+  tuesday_is_open: true,
+  tuesday_open_time: '09:00',
+  tuesday_close_time: '18:00',
+  wednesday_is_open: true,
+  wednesday_open_time: '09:00',
+  wednesday_close_time: '18:00',
+  thursday_is_open: true,
+  thursday_open_time: '09:00',
+  thursday_close_time: '18:00',
+  friday_is_open: true,
+  friday_open_time: '09:00',
+  friday_close_time: '18:00',
+  saturday_is_open: false,
+  saturday_open_time: '',
+  saturday_close_time: '',
+  sunday_is_open: false,
+  sunday_open_time: '',
+  sunday_close_time: '',
 };

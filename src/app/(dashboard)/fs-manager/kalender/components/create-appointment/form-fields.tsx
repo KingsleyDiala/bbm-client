@@ -455,6 +455,8 @@ export default function FormFields(props: SelectFieldsProps) {
           />
         </div>
       )}
+
+      {/* Note: Admin Request Configuration has been moved to a dedicated step (AppointmentOptionsStep) */}
     </div>
   );
 }
