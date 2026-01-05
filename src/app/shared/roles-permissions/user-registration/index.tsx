@@ -78,6 +78,7 @@ export default function UserRegistrationForm({
 }: UserRegistrationFormProps) {
   const isEditMode = Boolean(user);
   const tForm = useTranslations('forms');
+  const t = useTranslations('roles.userRegistration');
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useStackedModal();
 
@@ -131,17 +132,17 @@ export default function UserRegistrationForm({
   const createMutation = useMutation({
     mutationFn: (data: any) => userApi.create(data),
     onSuccess: () => {
-      toast.success('Benutzer erfolgreich angelegt');
+      toast.success(t('success.created'));
       queryClient.invalidateQueries('users');
       onSuccess?.();
       closeModal();
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        toast.error('E-Mail bereits vergeben');
+        toast.error(t('errors.emailTaken'));
       } else {
         toast.error(
-          error?.response?.data?.message || 'Fehler beim Anlegen des Benutzers'
+          error?.response?.data?.message || t('errors.createFailed')
         );
       }
     },
@@ -151,18 +152,17 @@ export default function UserRegistrationForm({
   const updateMutation = useMutation({
     mutationFn: (data: any) => userApi.update(user!.id, data),
     onSuccess: () => {
-      toast.success('Benutzer erfolgreich aktualisiert');
+      toast.success(t('success.updated'));
       queryClient.invalidateQueries('users');
       onSuccess?.();
       closeModal();
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        toast.error('E-Mail bereits vergeben');
+        toast.error(t('errors.emailTaken'));
       } else {
         toast.error(
-          error?.response?.data?.message ||
-            'Fehler beim Aktualisieren des Benutzers'
+          error?.response?.data?.message || t('errors.updateFailed')
         );
       }
     },
@@ -272,11 +272,11 @@ export default function UserRegistrationForm({
     if (isDirty) {
       openModal(
         <AlertComponent
-          title="Ungespeicherte Änderungen"
-          description="Sie haben ungespeicherte Änderungen. Möchten Sie wirklich fortfahren?"
+          title={t('unsavedChanges.title')}
+          description={t('unsavedChanges.message')}
           cancelButton={{
             onClick: () => closeModal(),
-            label: 'Bleiben',
+            label: t('unsavedChanges.stay'),
             variant: 'outline',
             color: 'primary',
           }}
@@ -286,7 +286,7 @@ export default function UserRegistrationForm({
               closeModal(); // Close the form modal
               onCancel?.();
             },
-            label: 'Verwerfen',
+            label: t('unsavedChanges.discard'),
             variant: 'solid',
             color: 'danger',
           }}
@@ -297,7 +297,7 @@ export default function UserRegistrationForm({
       onCancel?.();
       closeModal();
     }
-  }, [isDirty, openModal, closeModal, onCancel]);
+  }, [isDirty, openModal, closeModal, onCancel, t]);
 
   // Render step content
   const renderStep = () => {
@@ -332,7 +332,7 @@ export default function UserRegistrationForm({
         {/* Header */}
         <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 px-6 py-4">
           <Title as="h3" className="font-semibold">
-            {isEditMode ? 'Benutzer bearbeiten' : 'Benutzer anlegen'}
+            {isEditMode ? t('editUser') : t('createUser')}
           </Title>
           <ActionIcon size="sm" variant="text" onClick={handleClose}>
             <PiXBold className="h-auto w-5" />
@@ -382,10 +382,7 @@ export default function UserRegistrationForm({
                       )}
                     </div>
                     <span className="hidden text-sm font-medium sm:block">
-                      {step.key === 'personal' && 'Persönlich'}
-                      {step.key === 'contact' && 'Kontakt'}
-                      {step.key === 'access' && 'Zugang'}
-                      {step.key === 'review' && 'Prüfung'}
+                      {t(`steps.${step.key}`)}
                     </span>
                   </button>
                   {index < USER_STEPS.length - 1 && (
@@ -433,12 +430,12 @@ export default function UserRegistrationForm({
             className={cn(isFirstStep && 'invisible')}
           >
             <PiCaretLeft className="mr-1 h-4 w-4" />
-            Zurück
+            {t('actions.back')}
           </Button>
 
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" onClick={handleClose}>
-              Abbrechen
+              {t('actions.cancel')}
             </Button>
 
             {isLastStep ? (
@@ -448,11 +445,11 @@ export default function UserRegistrationForm({
                 isLoading={isSubmitting || createMutation.isLoading || updateMutation.isLoading}
                 disabled={isSubmitting || createMutation.isLoading || updateMutation.isLoading}
               >
-                {isEditMode ? 'Aktualisieren' : 'Speichern'}
+                {isEditMode ? t('actions.update') : t('actions.save')}
               </Button>
             ) : (
               <Button type="button" color="primary" onClick={goNext}>
-                Weiter
+                {t('actions.next')}
                 <PiCaretRight className="ml-1 h-4 w-4" />
               </Button>
             )}

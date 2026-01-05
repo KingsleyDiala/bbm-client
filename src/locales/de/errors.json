@@ -48,6 +48,8 @@
     "sessionExpired": "Sitzung abgelaufen - Bitte melde dich erneut an",
     "tokenInvalid": "Ungültiger Token - Authentifizierung erforderlich",
     "permissionDenied": "Berechtigung verweigert - Unzureichende Rollen oder Berechtigungen",
+    "accessDenied": "Zugang verweigert",
+    "roleRequired": "Rolle erforderlich",
     "accountNotVerified": "Konto nicht verifiziert",
     "passwordExpired": "Passwort abgelaufen"
   },

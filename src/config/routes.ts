@@ -204,7 +204,7 @@ export const routes = {
     personalInformation: '/account/profile-settings/personal-information',
     password: '/account/profile-settings/password',
     users: '/account/profile-settings/users',
-    rolePermission: '/account/permissions',
+    rolePermission: '/roles-permissions',
   },
   settings: {
     layout: '/settings/layout',

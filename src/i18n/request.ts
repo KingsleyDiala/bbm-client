@@ -19,6 +19,7 @@ export default getRequestConfig(async () => {
     auth,
     booking,
     common,
+    companySettings,
     compliance,
     creditTransactions,
     dashboard,
@@ -27,6 +28,7 @@ export default getRequestConfig(async () => {
     licenseApplications,
     navigation,
     pages,
+    roles,
   ] = await Promise.all([
     import(`../locales/${validLocale}/auth.json`).then(
       (module) => module.default
@@ -35,6 +37,9 @@ export default getRequestConfig(async () => {
       (module) => module.default
     ),
     import(`../locales/${validLocale}/common.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/companySettings.json`).then(
       (module) => module.default
     ),
     import(`../locales/${validLocale}/compliance.json`).then(
@@ -61,6 +66,9 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/pages.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/roles.json`).then(
+      (module) => module.default
+    ),
   ]);
 
   return {
@@ -69,6 +77,7 @@ export default getRequestConfig(async () => {
       auth,
       booking,
       common,
+      companySettings,
       compliance,
       creditTransactions,
       dashboard,
@@ -77,6 +86,7 @@ export default getRequestConfig(async () => {
       licenseApplications,
       navigation,
       pages,
+      roles,
     },
   };
 });

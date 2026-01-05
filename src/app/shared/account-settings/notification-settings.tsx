@@ -5,8 +5,7 @@ import { Text } from '@/components/ui/text';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Radio } from '@/components/ui/radio';
 
@@ -126,44 +125,62 @@ export default function NotificationSettingsView() {
         descriptionClassName="max-w-[344px]"
       >
         <div className="col-span-2">
-          <CheckboxGroup
-            values={values}
-            setValues={setValues}
-            className="flex flex-col"
-          >
-            <Checkbox
-              name="app_notification"
-              label="News and updates"
-              value="news_updates"
-              variant="active"
-              className="mb-5"
-              inputClassName="checked:!bg-gray-900 border-gray-300"
-              labelClassName="pl-2 text-sm font-medium !text-gray-900"
-              helperClassName="text-gray-500 text-sm mt-3 ms-8"
-              helperText="News about product and feature updates."
-            />
-            <Checkbox
-              name="app_notification"
-              label="Tips and tutorials"
-              value="tips_tutorials"
-              variant="active"
-              className="mb-5"
-              inputClassName="checked:!bg-gray-900 border-gray-300"
-              labelClassName="pl-2 text-sm font-medium text-gray-900"
-              helperClassName="text-gray-500 text-sm mt-3 ms-8"
-              helperText="Tips on getting more out of Untitled."
-            />
-            <Checkbox
-              name="app_notification"
-              label="User research"
-              value="user_research"
-              variant="active"
-              inputClassName="checked:!bg-gray-900 border-gray-300"
-              labelClassName="pl-2 text-sm font-medium text-gray-900"
-              helperClassName="text-gray-500 text-sm mt-3 ms-8"
-              helperText="Get involved in our beta testing program or participate in paid product user research."
-            />
-          </CheckboxGroup>
+          <div className="flex flex-col">
+            <div className="mb-5">
+              <CheckboxComponent
+                checked={values.includes('news_updates')}
+                value={values.includes('news_updates')}
+                onChange={(checked: boolean) => {
+                  if (checked) {
+                    setValues([...values, 'news_updates']);
+                  } else {
+                    setValues(values.filter((v) => v !== 'news_updates'));
+                  }
+                }}
+                label="News and updates"
+                className="mb-3"
+              />
+              <Text className="text-gray-500 text-sm ms-8">
+                News about product and feature updates.
+              </Text>
+            </div>
+            <div className="mb-5">
+              <CheckboxComponent
+                checked={values.includes('tips_tutorials')}
+                value={values.includes('tips_tutorials')}
+                onChange={(checked: boolean) => {
+                  if (checked) {
+                    setValues([...values, 'tips_tutorials']);
+                  } else {
+                    setValues(values.filter((v) => v !== 'tips_tutorials'));
+                  }
+                }}
+                label="Tips and tutorials"
+                className="mb-3"
+              />
+              <Text className="text-gray-500 text-sm ms-8">
+                Tips on getting more out of Untitled.
+              </Text>
+            </div>
+            <div>
+              <CheckboxComponent
+                checked={values.includes('user_research')}
+                value={values.includes('user_research')}
+                onChange={(checked: boolean) => {
+                  if (checked) {
+                    setValues([...values, 'user_research']);
+                  } else {
+                    setValues(values.filter((v) => v !== 'user_research'));
+                  }
+                }}
+                label="User research"
+                className="mb-3"
+              />
+              <Text className="text-gray-500 text-sm ms-8">
+                Get involved in our beta testing program or participate in paid product user research.
+              </Text>
+            </div>
+          </div>
         </div>
       </HorizontalFormBlockWrapper>
       <HorizontalFormBlockWrapper

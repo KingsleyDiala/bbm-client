@@ -8,7 +8,7 @@ import {
 } from 'react-icons/pi';
 import { HeaderCell } from '@/components/ui/table';
 import { Title } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
@@ -57,10 +57,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems?.length === data?.length}
-          onChange={handleSelectAll}
+          value={checkedItems?.length === data?.length}
+          onChange={() => handleSelectAll()}
         />
       </div>
     ),
@@ -69,10 +70,11 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
-          {...(onChecked && { onChange: () => onChecked(row.id) })}
+          value={checkedItems.includes(row.id)}
+          onChange={() => onChecked && onChecked(row.id)}
         />
       </div>
     ),

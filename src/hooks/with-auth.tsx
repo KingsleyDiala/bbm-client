@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import useAuth from './use-auth';
 import { ROLES } from '@/data/api/helper/auth';
 
@@ -14,6 +17,8 @@ export function withAuth<P extends object>(
 ) {
   const ProtectedComponent = (props: P) => {
     const auth = useAuth();
+    const t = useTranslations('errors.auth');
+    const tCommon = useTranslations('common');
     const {
       requireAuth = true,
       requiredPermission,
@@ -23,24 +28,24 @@ export function withAuth<P extends object>(
 
     // Show loading state
     if (auth.isLoading) {
-      return Fallback ? <Fallback /> : <div>Lädt...</div>;
+      return Fallback ? <Fallback /> : <div>{tCommon('loading')}</div>;
     }
 
     // Check authentication
     if (requireAuth && !auth.isAuthenticated) {
-      return Fallback ? <Fallback /> : <div>Zugang verweigert</div>;
+      return Fallback ? <Fallback /> : <div>{t('accessDenied')}</div>;
     }
 
     // Check permission
     if (requiredPermission && !auth.can.hasPermission(requiredPermission)) {
-      return Fallback ? <Fallback /> : <div>Erlaubnis verweigert</div>;
+      return Fallback ? <Fallback /> : <div>{t('permissionDenied')}</div>;
     }
 
     // Check role
     if (requiredRole) {
       const roleChecker = auth.isRole[requiredRole as keyof typeof auth.isRole];
       if (typeof roleChecker === 'function' && !roleChecker()) {
-        return Fallback ? <Fallback /> : <div>Rolle erforderlich</div>;
+        return Fallback ? <Fallback /> : <div>{t('roleRequired')}</div>;
       }
     }
 
@@ -71,10 +76,11 @@ export function PermissionGate({
   requireAuth = true,
 }: PermissionGateProps) {
   const auth = useAuth();
+  const tCommon = useTranslations('common');
 
   // Show loading state
   if (auth.isLoading) {
-    return <div>Lädt...</div>;
+    return <div>{tCommon('loading')}</div>;
   }
 
   // Check authentication
@@ -111,9 +117,10 @@ export function RoleBased({
   fallback = null,
 }: RoleBasedProps) {
   const auth = useAuth();
+  const tCommon = useTranslations('common');
 
   if (auth.isLoading) {
-    return <div>Lädt...</div>;
+    return <div>{tCommon('loading')}</div>;
   }
 
   if (!auth.isAuthenticated) {
@@ -147,9 +154,10 @@ export function EntityAccess({
   fallback = null,
 }: EntityAccessProps) {
   const auth = useAuth();
+  const tCommon = useTranslations('common');
 
   if (auth.isLoading) {
-    return <div>Lädt...</div>;
+    return <div>{tCommon('loading')}</div>;
   }
 
   if (!auth.isAuthenticated) {

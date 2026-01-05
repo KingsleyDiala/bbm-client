@@ -65,6 +65,9 @@ export const QUERY_KEYS = {
   INVOICES: 'invoices',
   INVOICE: 'invoice',
   STUDENT_INVOICES: 'student_invoices',
+  // RBAC Management
+  ROLES: 'roles',
+  PERMISSIONS: 'permissions',
 };
 
 // Default query config for react-query

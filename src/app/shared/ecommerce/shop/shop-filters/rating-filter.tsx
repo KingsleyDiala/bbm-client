@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { Title } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { PiStar, PiStarFill } from 'react-icons/pi';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
 import { ratingData } from './filter-utils';
 
 // get rating calculation
@@ -47,27 +46,27 @@ export default function RatingFilter({
       <Title as="h6" className="font-semibold">
         Rating
       </Title>
-      <div className="flex flex-col space-y-3 pt-5">
-        <CheckboxGroup
-          values={values}
-          setValues={setValues}
-          className="space-y-3.5"
-        >
-          {ratingData?.map((item: any) => (
-            <Checkbox
-              key={`${item.name}-key-${item.id}`}
-              label={
-                <div className="flex items-center justify-between">
-                  {getRating(item.id)}
-                  <span className="text-xs opacity-80">({item.products})</span>
-                </div>
-              }
-              labelClassName="w-full"
-              name={`item-${item.id}`}
-              value={item.id.toString()}
+      <div className="flex flex-col space-y-3.5 pt-5">
+        {ratingData?.map((item: any) => (
+          <div key={`${item.name}-key-${item.id}`} className="flex items-center justify-between">
+            <CheckboxComponent
+              label=""
+              checked={values.includes(item.id.toString())}
+              value={values.includes(item.id.toString())}
+              onChange={(checked: boolean) => {
+                if (checked) {
+                  setValues([...values, item.id.toString()]);
+                } else {
+                  setValues(values.filter((v) => v !== item.id.toString()));
+                }
+              }}
             />
-          ))}
-        </CheckboxGroup>
+            <div className="flex flex-1 items-center justify-between ms-2">
+              {getRating(item.id)}
+              <span className="text-xs opacity-80">({item.products})</span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -50,9 +50,24 @@ export default function UsersTable() {
           if (filters.status.value !== (item.status as any)) return false;
         }
 
+        // Filter by roles
+        if (
+          filters?.roles?.value &&
+          Array.isArray(filters.roles.value) &&
+          filters.roles.value.length > 0
+        ) {
+          const selectedRoleIds = filters.roles.value as string[];
+          // Check if user has any of the selected roles
+          const userRoleIds =
+            item.roles?.map((accountRole) => accountRole.role?.id) ?? [];
+          const hasMatchingRole = selectedRoleIds.some((roleId) =>
+            userRoleIds.includes(roleId)
+          );
+          if (!hasMatchingRole) return false;
+        }
+
         // Filter by search term
         if (searchTerm) {
-          filters;
           const searchTermLower = searchTerm.toLowerCase();
           const itemMatchesSearch = Object.values(item).some(
             (value) =>
@@ -197,7 +212,7 @@ export default function UsersTable() {
         variant="modern"
         scroll={{ x: columnMinWidth }}
         data={tableData}
-        isLoading={isLoading || usersQuery.isLoading || usersQuery.isRefetching}
+        isLoading={isLoading || usersQuery.isLoading}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}

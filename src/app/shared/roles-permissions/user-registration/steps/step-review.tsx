@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import cn from '@/utils/class-names';
 import type { FullUserSchemaType, UserRegistrationStep } from '../types';
 import { format } from 'date-fns';
@@ -18,6 +19,7 @@ interface ReviewSectionProps {
   title: string;
   stepIndex: number;
   onEdit: (step: number) => void;
+  editLabel: string;
   children: React.ReactNode;
 }
 
@@ -25,6 +27,7 @@ function ReviewSection({
   title,
   stepIndex,
   onEdit,
+  editLabel,
   children,
 }: ReviewSectionProps) {
   return (
@@ -39,7 +42,7 @@ function ReviewSection({
           className="text-primary hover:text-primary-dark"
         >
           <PiPencilSimple className="mr-1 h-4 w-4" />
-          Bearbeiten
+          {editLabel}
         </Button>
       </div>
       <div className="grid gap-2 text-sm">{children}</div>
@@ -67,6 +70,7 @@ export default function StepReview({
   onGoToStep,
   isSubmitting,
 }: StepReviewProps) {
+  const t = useTranslations('roles.userRegistration');
   const { watch } = useFormContext<FullUserSchemaType>();
 
   const formData = watch();
@@ -89,9 +93,9 @@ export default function StepReview({
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">Zusammenfassung</h3>
+        <h3 className="text-lg font-semibold text-gray-900">{t('review.title')}</h3>
         <p className="mt-1 text-sm text-gray-500">
-          Überprüfen Sie die eingegebenen Daten vor dem Speichern
+          {t('review.description')}
         </p>
       </div>
 
@@ -99,63 +103,66 @@ export default function StepReview({
       <div className="space-y-4">
         {/* Personal Info */}
         <ReviewSection
-          title="Persönliche Informationen"
+          title={t('personal.title')}
           stepIndex={0}
           onEdit={handleEdit}
+          editLabel={t('review.edit')}
         >
           <ReviewField
-            label="Anrede"
+            label={t('review.salutation')}
             value={formData.personal?.salutation}
           />
           <ReviewField
-            label="Vorname"
+            label={t('review.firstName')}
             value={formData.personal?.first_name}
           />
           <ReviewField
-            label="Mittlerer Name"
+            label={t('review.middleName')}
             value={formData.personal?.middle_name}
           />
           <ReviewField
-            label="Nachname"
+            label={t('review.lastName')}
             value={formData.personal?.last_name}
           />
           <ReviewField
-            label="Geburtsdatum"
+            label={t('review.birthday')}
             value={formatDate(formData.personal?.birthday)}
           />
         </ReviewSection>
 
         {/* Contact Info */}
         <ReviewSection
-          title="Kontakt & Adresse"
+          title={t('contact.title')}
           stepIndex={1}
           onEdit={handleEdit}
+          editLabel={t('review.edit')}
         >
-          <ReviewField label="E-Mail" value={formData.contact?.email} />
-          <ReviewField label="Telefon" value={formData.contact?.phone} />
-          <ReviewField label="Adresse" value={formData.contact?.address} />
-          <ReviewField label="Postleitzahl" value={formData.contact?.postcode} />
-          <ReviewField label="Stadt" value={formData.contact?.city} />
-          <ReviewField label="Land" value={formData.contact?.country} />
+          <ReviewField label={t('review.email')} value={formData.contact?.email} />
+          <ReviewField label={t('review.phone')} value={formData.contact?.phone} />
+          <ReviewField label={t('review.address')} value={formData.contact?.address} />
+          <ReviewField label={t('review.postcode')} value={formData.contact?.postcode} />
+          <ReviewField label={t('review.city')} value={formData.contact?.city} />
+          <ReviewField label={t('review.country')} value={formData.contact?.country} />
         </ReviewSection>
 
         {/* Access Info */}
         <ReviewSection
-          title="Zugang & Sicherheit"
+          title={t('access.title')}
           stepIndex={2}
           onEdit={handleEdit}
+          editLabel={t('review.edit')}
         >
           <ReviewField
-            label="Rollen"
+            label={t('review.roles')}
             value={formData.access?.roles?.join(', ')}
           />
-          <ReviewField label="Status" value={formData.access?.status} />
+          <ReviewField label={t('review.status')} value={formData.access?.status} />
           <ReviewField
-            label="Aktiv ab"
+            label={t('review.activeSince')}
             value={formatDate(formData.access?.active_since)}
           />
           <ReviewField
-            label="Passwort"
+            label={t('review.password')}
             value={
               formData.access?.temporary_password ? '••••••••' : undefined
             }
@@ -167,7 +174,7 @@ export default function StepReview({
         <div className="flex items-center justify-center py-4">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="ml-2 text-sm text-gray-500">
-            Wird gespeichert...
+            {t('review.saving')}
           </span>
         </div>
       )}

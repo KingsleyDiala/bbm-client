@@ -38,6 +38,7 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications,
       navigation,
       pages,
+      roles,
     ] = await Promise.all([
       import(`../locales/${locale}/auth.json`).then((module) => module.default),
       import(`../locales/${locale}/booking.json`).then(
@@ -73,6 +74,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/pages.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/roles.json`).then(
+        (module) => module.default
+      ),
     ]);
 
     return {
@@ -88,6 +92,7 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications,
       navigation,
       pages,
+      roles,
     };
   } catch (error) {
     console.warn(`Failed to load messages for locale ${locale}:`, error);
@@ -111,6 +116,7 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications: {},
       navigation: {},
       pages: {},
+      roles: {},
     };
   }
 }

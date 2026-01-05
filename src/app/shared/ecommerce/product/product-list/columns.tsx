@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Progressbar } from '@/components/ui/progressbar';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -131,10 +131,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-3.5">
-        <Checkbox
-          title={'Select All'}
-          onChange={handleSelectAll}
+        <CheckboxComponent
+          label="Select All"
+          onChange={(checked: boolean) => handleSelectAll({ target: { checked } } as React.ChangeEvent<HTMLInputElement>)}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -144,9 +145,10 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-3.5">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>

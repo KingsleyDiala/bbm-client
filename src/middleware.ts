@@ -16,8 +16,46 @@ export default function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL('/fs-manager/fahrschueler', req.url));
   }
 
-  // Create a standard response
-  const response = NextResponse.next();
+  // Set locale cookie for i18n (without affecting routing)
+  let currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
+  let needsLocaleCookie = false;
+
+  if (
+    !currentLocale ||
+    !languages.includes(currentLocale as (typeof languages)[number])
+  ) {
+    // Detect browser language preference from Accept-Language header
+    const acceptLanguage = req.headers.get('accept-language') || '';
+    const browserLang = acceptLanguage.split(',')[0]?.split('-')[0]; // Get primary language
+    currentLocale = languages.includes(
+      browserLang as (typeof languages)[number]
+    )
+      ? browserLang
+      : 'de';
+    needsLocaleCookie = true;
+  }
+
+  // Create request headers with locale for server components
+  // This is the correct way to pass data from middleware to server components
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-locale', currentLocale);
+
+  // Create response with modified request headers
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  // Set locale cookie if it was missing or invalid
+  if (needsLocaleCookie) {
+    response.cookies.set(LOCALE_COOKIE_NAME, currentLocale, {
+      path: '/',
+      maxAge: 365 * 24 * 60 * 60, // 1 year
+      sameSite: 'lax',
+      httpOnly: false, // Allow client-side access
+    });
+  }
 
   // Add security headers for production
   if (process.env.NODE_ENV === 'production') {
@@ -47,34 +85,6 @@ export default function middleware(req: NextRequest) {
       ].join('; ')
     );
   }
-
-  // Set locale cookie for i18n (without affecting routing)
-  let currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
-
-  if (
-    !currentLocale ||
-    !languages.includes(currentLocale as (typeof languages)[number])
-  ) {
-    // Detect browser language preference from Accept-Language header
-    const acceptLanguage = req.headers.get('accept-language') || '';
-    const browserLang = acceptLanguage.split(',')[0]?.split('-')[0]; // Get primary language
-    currentLocale = languages.includes(
-      browserLang as (typeof languages)[number]
-    )
-      ? browserLang
-      : 'de';
-
-    // Set locale cookie based on browser preference, fallback to 'de'
-    response.cookies.set(LOCALE_COOKIE_NAME, currentLocale, {
-      path: '/',
-      maxAge: 365 * 24 * 60 * 60, // 1 year
-      sameSite: 'lax',
-      httpOnly: false, // Allow client-side access
-    });
-  }
-
-  // Set locale header for next-intl (this is key for server-side rendering)
-  response.headers.set('x-locale', currentLocale);
 
   // Public routes that don't require authentication
   const publicRoutes = [

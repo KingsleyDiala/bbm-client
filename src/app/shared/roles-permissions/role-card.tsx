@@ -1,48 +1,94 @@
 'use client';
 
-import Image from 'next/image';
-import { PiDotsThreeBold } from 'react-icons/pi';
+import { useTranslations } from 'next-intl';
+import {
+  PiDotsThreeBold,
+  PiLockSimpleBold,
+  PiTrashBold,
+  PiPencilSimpleBold,
+  PiUserPlusBold,
+  PiUserMinusBold,
+} from 'react-icons/pi';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import UserCog from '@/components/icons/user-cog';
-import { ROLES } from '@/config/constants';
 import { ActionIcon } from '@/components/ui/action-icon';
-import { Dropdown, DropdownItem } from '@/components/ui/dropdown ';
-import { useModal } from '@/app/shared/modal-views/use-modal';
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownItem,
+} from '@heroui/react';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { Tooltip } from '@/components/ui/tooltip';
 import ModalButton from '@/app/shared/modal-button';
 import EditRole from '@/app/shared/roles-permissions/edit-role';
-import CreateUser from '@/app/shared/roles-permissions/create-user';
+import AddUsersToRole from '@/app/shared/roles-permissions/add-users-to-role';
+import RemoveUsersFromRole from '@/app/shared/roles-permissions/remove-users-from-role';
+import DeleteRoleConfirmation from '@/app/shared/roles-permissions/delete-role-confirmation';
+import { TRole } from '@/data/api/helper/roles';
 
-type User = {
-  id: number;
-  role: keyof typeof ROLES;
-  avatar: string;
-};
+// Color palette for roles based on name hash
+const roleColors = [
+  '#2465FF', // Blue
+  '#F5A623', // Orange
+  '#11A849', // Green
+  '#8A63D2', // Purple
+  '#FF1A1A', // Red
+  '#0070F3', // Light Blue
+  '#4E36F5', // Indigo
+  '#FF6B6B', // Coral
+];
 
-interface RoleCardProps {
-  name: string;
-  color?: string;
-  className?: string;
-  icon?: React.ReactNode;
-  users: User[];
+function getRoleColor(name: string): string {
+  const hash = name
+    .split('')
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return roleColors[hash % roleColors.length];
 }
 
-export default function RoleCard({
-  name,
-  color,
-  users,
-  className,
-}: RoleCardProps) {
-  const { openModal } = useModal();
+/**
+ * Convert role name from UPPER_CASE to Title Case
+ * e.g., "ADMIN" -> "Admin", "FS_MANAGER" -> "Fs Manager"
+ */
+function formatRoleName(name: string): string {
+  return name
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
+interface RoleCardProps {
+  role: TRole;
+  className?: string;
+}
+
+export default function RoleCard({ role, className }: RoleCardProps) {
+  const t = useTranslations('roles');
+  const { openModal } = useStackedModal();
+
+  const color = getRoleColor(role.name);
+  const isSystemRole = role.is_system;
+
+  const handleDelete = () => {
+    openModal(
+      <DeleteRoleConfirmation
+        roleId={role.id}
+        roleName={role.name}
+        formattedRoleName={formatRoleName(role.name)}
+        userCount={role.user_count}
+      />,
+      { size: 'sm' }
+    );
+  };
+
   return (
     <div className={cn('rounded-lg border border-gray-200 p-6', className)}>
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <span
-            className="grid h-10 w-10 place-content-center rounded-lg text-white"
-            style={{
-              backgroundColor: color,
-            }}
+            className="grid h-10 w-10 place-content-center rounded-lg text-gray-0"
+            style={{ backgroundColor: color }}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -69,76 +115,110 @@ export default function RoleCard({
               />
             </svg>
           </span>
-          <Title as="h4" className="font-medium">
-            {name}
-          </Title>
+          <div className="flex items-center gap-2">
+            <Title as="h4" className="font-medium">
+              {formatRoleName(role.name)}
+            </Title>
+            {isSystemRole && (
+              <Tooltip content={() => t('protectedTooltip')} placement="top">
+                <span className="text-gray-400">
+                  <PiLockSimpleBold className="h-4 w-4" />
+                </span>
+              </Tooltip>
+            )}
+          </div>
         </div>
-        {/* <button className="ml-auto h-7 w-7 rounded px-0.5 transition duration-300 hover:bg-gray-100">
-          <PiDotsThreeBold size={26} />
-        </button> */}
-        <Dropdown
-          className={className}
-          trigger={
-            <ActionIcon variant="text" className="ml-auto h-auto w-auto p-1">
-              <PiDotsThreeBold className="h-auto w-6" />
-            </ActionIcon>
-          }
-          dropdownClassName="w-48 z-30 right-0 p-2 gap-1 grid mt-0"
-        >
-          <DropdownItem
-            className="gap-2 p-2 text-xs sm:text-sm"
-            activeClassName="bg-gray-100 rounded-md"
-          >
-            {({}) => (
-              <span
-                onClick={() =>
-                  openModal({
-                    view: <CreateUser />,
+        {!isSystemRole && (
+          <Dropdown>
+            <DropdownTrigger>
+              <ActionIcon variant="text" className="ml-auto h-auto w-auto p-1">
+                <PiDotsThreeBold className="h-auto w-6" />
+              </ActionIcon>
+            </DropdownTrigger>
+            <DropdownMenu
+              aria-label={t('roleActions')}
+              className="w-48"
+              itemClasses={{
+                base: 'gap-2 p-2 text-xs sm:text-sm data-[hover=true]:bg-gray-100 rounded-md',
+              }}
+            >
+              <DropdownItem
+                key="add-user"
+                startContent={<PiUserPlusBold className="h-4 w-4" />}
+                onPress={() =>
+                  openModal(
+                    <AddUsersToRole roleId={role.id} roleName={role.name} />,
+                    {
+                      size: 'md',
+                    }
+                  )
+                }
+              >
+                {t('addUser')}
+              </DropdownItem>
+              {role.user_count > 0 ? (
+                <DropdownItem
+                  key="remove-user"
+                  startContent={<PiUserMinusBold className="h-4 w-4" />}
+                  onPress={() =>
+                    openModal(
+                      <RemoveUsersFromRole
+                        roleId={role.id}
+                        roleName={role.name}
+                      />,
+                      {
+                        size: 'md',
+                      }
+                    )
+                  }
+                >
+                  {t('removeUser')}
+                </DropdownItem>
+              ) : null}
+              <DropdownItem
+                key="edit-role"
+                startContent={<PiPencilSimpleBold className="h-4 w-4" />}
+                onPress={() =>
+                  openModal(<EditRole roleId={role.id} />, {
+                    className: 'max-w-[1000px]',
                   })
                 }
               >
-                Add User
-              </span>
-            )}
-          </DropdownItem>
-          <DropdownItem
-            className="gap-2 p-2 text-xs sm:text-sm"
-            activeClassName="bg-gray-100 rounded-md"
-          >
-            {({}) => <>Rename</>}
-          </DropdownItem>
-          <DropdownItem
-            className="gap-2 p-2 text-xs sm:text-sm"
-            activeClassName="bg-gray-100 rounded-md"
-          >
-            {({}) => <>Remove Role</>}
-          </DropdownItem>
-        </Dropdown>
+                {t('editRole')}
+              </DropdownItem>
+              <DropdownItem
+                key="delete-role"
+                className="text-red-600"
+                startContent={<PiTrashBold className="h-4 w-4" />}
+                onPress={handleDelete}
+              >
+                {t('deleteRole')}
+              </DropdownItem>
+            </DropdownMenu>
+          </Dropdown>
+        )}
       </header>
-      <div className="mt-4 flex items-center gap-2">
-        <div className="flex items-center">
-          {users?.slice(0, 4).map((user) => (
-            <figure
-              key={user.id}
-              className="relative z-10 -ml-1.5 h-8 w-8 rounded-full border-2 border-white"
-            >
-              <Image
-                src={user.avatar}
-                alt="user avatar"
-                fill
-                className="rounded-full"
-              />
-            </figure>
-          ))}
-        </div>
-        <span>Total {users.length} users</span>
+      <div className="mt-4 flex flex-col gap-1">
+        <span className="text-sm text-gray-500">
+          {t('permissionsCount', { count: role.permissions.length })}
+        </span>
+        <span className="text-sm text-gray-500">
+          {role.user_count > 0
+            ? t('totalUsers', { count: role.user_count })
+            : t('noUsers')}
+        </span>
       </div>
+      {role.description && (
+        <p className="mt-2 line-clamp-2 text-sm text-gray-600">
+          {role.description}
+        </p>
+      )}
       <ModalButton
-        customSize="700px"
+        customSize="1000px"
         variant="outline"
-        label="Edit Role"
+        label={isSystemRole ? t('viewRole') : t('editRole')}
         icon={<UserCog className="h-5 w-5" />}
-        view={<EditRole />}
+        view={<EditRole roleId={role.id} readOnly={isSystemRole} />}
         className="items-center gap-1 text-gray-800 @lg:w-full lg:mt-6"
       />
     </div>

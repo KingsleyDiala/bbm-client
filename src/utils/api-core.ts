@@ -39,13 +39,13 @@ export interface AccountProfile {
 
 export interface AccountRole {
   id: string;
+  account_id: string;
   role: {
     id: string;
     name: string;
     german_name: string;
     permissions: string[];
   };
-  // Add other properties as needed
 }
 
 // Auth-specific methods

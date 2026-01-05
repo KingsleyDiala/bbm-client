@@ -1,6 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
@@ -30,6 +31,7 @@ export default function StepAccess({
   className,
   isEditMode = false,
 }: StepAccessProps) {
+  const t = useTranslations('roles.userRegistration');
   const {
     register,
     control,
@@ -48,10 +50,10 @@ export default function StepAccess({
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">
-          Zugang & Sicherheit
+          {t('access.title')}
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Konfigurieren Sie die Zugriffsrechte und das Passwort
+          {t('access.description')}
         </p>
       </div>
 
@@ -68,7 +70,7 @@ export default function StepAccess({
               onBlur={onBlur}
               onChange={onChange}
               name={name}
-              label="Rolle *"
+              label={t('access.role')}
               className="col-span-full"
               errorMessage={errors?.access?.roles?.message}
             />
@@ -86,7 +88,7 @@ export default function StepAccess({
               onBlur={onBlur}
               onChange={onChange}
               name={name}
-              label="Status *"
+              label={t('access.status')}
               returnType="string"
               errorMessage={errors?.access?.status?.message}
             />
@@ -102,10 +104,10 @@ export default function StepAccess({
               <DatePicker
                 locale={'de'}
                 selected={value}
-                placeholderText="Datum auswählen"
+                placeholderText={t('common.selectDate')}
                 dateFormat="dd.MM.yyyy"
                 onChange={onChange}
-                label="Aktiv ab *"
+                label={t('access.activeSince')}
                 onBlur={onBlur}
                 showYearDropdown
                 className="w-full"
@@ -123,12 +125,12 @@ export default function StepAccess({
         <Password
           autoComplete="off"
           {...register('access.temporary_password')}
-          label={isEditMode ? 'Neues Passwort (optional)' : 'Passwort *'}
+          label={isEditMode ? t('access.newPassword') : t('access.password')}
           autoSave="off"
           autoCorrect="off"
-          helperText="Achtung: dieses Passwort ist vorübergehend und muss bei der ersten Anmeldung geändert werden."
+          helperText={t('access.passwordHelperText')}
           className="col-span-full"
-          placeholder="Ein Passwort für den Benutzer eingeben"
+          placeholder={t('access.passwordPlaceholder')}
           error={errors?.access?.temporary_password?.message}
         />
       </div>

@@ -9,7 +9,7 @@ import PencilIcon from '@/components/icons/pencil';
 import { IoCarSport } from 'react-icons/io5';
 import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import AvatarCard from '@/components/ui/avatar-card';
 import { PiArchiveBoxLight } from 'react-icons/pi';
 import { MdSettingsBackupRestore } from 'react-icons/md';
@@ -163,10 +163,11 @@ export const getColumns = ({
     {
       title: (
         <div className="ps-2">
-          <Checkbox
-            title={t('selectAll')}
+          <CheckboxComponent
+            label={t('selectAll')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
+            value={checkedItems.length === data.length}
             className="cursor-pointer"
           />
         </div>
@@ -177,9 +178,10 @@ export const getColumns = ({
       fixed: 'left',
       render: (_: any, row: any) => (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>

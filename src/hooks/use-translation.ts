@@ -153,17 +153,34 @@ export const useLanguageSwitcher = () => {
   const locale = useLocale() as Locale;
 
   const changeLanguage = async (newLocale: Locale) => {
-    // Import and call the server action to set the cookie
-    const { setLocaleCookie } = await import('@/lib/server-actions/locale');
-    await setLocaleCookie(newLocale);
-
-    // Also set cookie client-side as backup
-    document.cookie = `language=${newLocale}; path=/; max-age=${
+    // Set cookie client-side (this is the most reliable method)
+    // Use both expires and max-age for maximum browser compatibility
+    const expires = new Date();
+    expires.setTime(expires.getTime() + 365 * 24 * 60 * 60 * 1000); // 1 year
+    document.cookie = `language=${newLocale}; expires=${expires.toUTCString()}; path=/; max-age=${
       365 * 24 * 60 * 60
-    }; SameSite=lax`;
+    }; SameSite=Lax`;
 
-    // Hard reload to ensure server picks up the new cookie
-    window.location.href = window.location.href;
+    // Verify the cookie was set correctly
+    const verifyCookie = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith('language='))
+      ?.split('=')[1];
+
+    if (verifyCookie !== newLocale) {
+      console.error('Cookie was not set correctly:', {
+        expected: newLocale,
+        actual: verifyCookie,
+      });
+    }
+
+    // Small delay to ensure cookie is fully persisted before reload
+    // This prevents race conditions with browser cookie storage
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    // Force a hard reload to ensure the server sees the new cookie
+    // Using assign instead of reload to ensure a fresh request
+    window.location.assign(window.location.href);
   };
 
   return {

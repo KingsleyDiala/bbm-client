@@ -30,7 +30,7 @@ import cn from '@/utils/class-names';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 
 import { TStudent } from 'store/fs-manager/types';
 import {
@@ -192,8 +192,8 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
     setBookingDetails({ pickupLocation: e.target.value });
   };
 
-  const handleEmailInvoiceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setBookingDetails({ emailInvoice: e.target.checked });
+  const handleEmailInvoiceChange = (checked: boolean) => {
+    setBookingDetails({ emailInvoice: checked });
   };
 
   // Handle submit
@@ -352,14 +352,13 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
               </div>
 
               <div className="flex items-center gap-2">
-                <Checkbox
+                <CheckboxComponent
                   checked={bookingState.emailInvoice}
+                  value={bookingState.emailInvoice}
                   onChange={handleEmailInvoiceChange}
+                  label={t('confirmation.emailInvoice')}
                 />
-                <label className="flex items-center gap-1 text-sm text-gray-700">
-                  <PiEnvelope className="h-4 w-4" />
-                  {t('confirmation.emailInvoice')}
-                </label>
+                <PiEnvelope className="h-4 w-4 text-gray-700" />
               </div>
             </div>
 

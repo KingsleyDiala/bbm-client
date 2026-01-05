@@ -1,4 +1,4 @@
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { useEffect, useState } from 'react';
 import SelectBox from '@/components/ui/select';
 import { InitialStateType, parkingSpotsData } from './filter-utils';
@@ -34,16 +34,11 @@ export default function ParkingFilter({
           parkingSpotsData?.find((prk) => prk.value === selected)?.name ?? ''
         }
       />
-      <Checkbox
-        label={
-          <div className="flex items-center justify-between text-gray-800">
-            Must Have Garages
-          </div>
-        }
-        labelClassName="w-full"
-        name="garages"
-        onChange={({ target }) => applyFilter('garages', target.value)}
-        defaultChecked={false}
+      <CheckboxComponent
+        label="Must Have Garages"
+        checked={false}
+        value={false}
+        onChange={(checked: boolean) => applyFilter('garages', checked)}
       />
     </div>
   );

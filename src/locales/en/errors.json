@@ -48,6 +48,8 @@
     "sessionExpired": "Session expired - Please log in again",
     "tokenInvalid": "Invalid token - Authentication required",
     "permissionDenied": "Permission denied - Insufficient roles or permissions",
+    "accessDenied": "Access denied",
+    "roleRequired": "Role required",
     "accountNotVerified": "Account not verified",
     "passwordExpired": "Password expired"
   },

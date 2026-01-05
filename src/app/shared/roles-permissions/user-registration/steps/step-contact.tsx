@@ -1,6 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { NumberInput } from 'rizzui';
 import cn from '@/utils/class-names';
@@ -15,6 +16,7 @@ interface StepContactProps {
 }
 
 export default function StepContact({ className }: StepContactProps) {
+  const t = useTranslations('roles.userRegistration');
   const {
     register,
     control,
@@ -27,10 +29,10 @@ export default function StepContact({ className }: StepContactProps) {
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">
-          Kontakt & Adresse
+          {t('contact.title')}
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Geben Sie die Kontaktinformationen des Benutzers ein
+          {t('contact.description')}
         </p>
       </div>
 
@@ -38,10 +40,10 @@ export default function StepContact({ className }: StepContactProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Email */}
         <Input
-          label="E-Mail *"
+          label={t('contact.email')}
           autoComplete="off"
           autoSave="off"
-          placeholder="E-Mail Adresse des Benutzers eingeben"
+          placeholder={t('contact.emailPlaceholder')}
           className="col-span-full"
           {...register('contact.email')}
           error={errors?.contact?.email?.message}
@@ -64,7 +66,7 @@ export default function StepContact({ className }: StepContactProps) {
               allowEmptyFormatting
               mask="_"
               customInput={Input as React.ComponentType<unknown>}
-              {...{ label: 'Telefon (optional)' }}
+              {...{ label: t('contact.phone') }}
             />
           )}
         />
@@ -92,8 +94,8 @@ export default function StepContact({ className }: StepContactProps) {
         >
           <Input
             autoComplete="street-address"
-            placeholder="Straße, Hausnummer Suchen..."
-            label="Straße und Hausnummer (optional)"
+            placeholder={t('contact.addressPlaceholder')}
+            label={t('contact.address')}
             {...register('contact.address')}
             error={errors?.contact?.address?.message}
           />
@@ -104,8 +106,8 @@ export default function StepContact({ className }: StepContactProps) {
           type="text"
           autoComplete="off"
           autoSave="off"
-          placeholder="Postleitzahl eingeben"
-          label="Postleitzahl (optional)"
+          placeholder={t('contact.postcodePlaceholder')}
+          label={t('contact.postcode')}
           {...register('contact.postcode')}
           error={errors?.contact?.postcode?.message}
         />
@@ -115,8 +117,8 @@ export default function StepContact({ className }: StepContactProps) {
           type="text"
           autoComplete="off"
           autoSave="off"
-          placeholder="Stadt eingeben"
-          label="Stadt (optional)"
+          placeholder={t('contact.cityPlaceholder')}
+          label={t('contact.city')}
           {...register('contact.city')}
           error={errors?.contact?.city?.message}
         />
@@ -126,8 +128,8 @@ export default function StepContact({ className }: StepContactProps) {
           type="text"
           autoComplete="off"
           autoSave="off"
-          label="Land (optional)"
-          placeholder="Land eingeben"
+          label={t('contact.country')}
+          placeholder={t('contact.countryPlaceholder')}
           {...register('contact.country')}
           error={errors?.contact?.country?.message}
         />

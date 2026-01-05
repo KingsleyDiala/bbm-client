@@ -2,8 +2,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
-import { Checkbox } from '@/components/ui/checkbox';
-import { PiEnvelopeSimple } from 'react-icons/pi';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 
 interface FormSenderInfoProps {
   className?: string;
@@ -51,15 +50,11 @@ export default function FormSenderInfo({ className }: FormSenderInfoProps) {
       <Controller
         name="notifySenderViaSMS"
         render={({ field: { value, onChange } }) => (
-          <Checkbox
+          <CheckboxComponent
+            checked={value}
             value={value}
             onChange={onChange}
-            label={
-              <span className="flex items-center gap-1">
-                Notify via SMS
-                <PiEnvelopeSimple className="h-4 w-4" />
-              </span>
-            }
+            label="Notify via SMS"
             size="sm"
             className="-mt-2"
           />

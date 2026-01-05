@@ -11,7 +11,7 @@ import {
   UseFormWatch,
 } from 'react-hook-form';
 import { DatePicker } from '@/components/ui/datepicker';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
 import SelectLoader from '@/components/loader/select-loader';
@@ -394,14 +394,12 @@ const Body: React.FC<BodyProps> = ({
         <Controller
           name="overbooking"
           control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <Checkbox
-              name="overbooking"
+          render={({ field: { value, onChange } }) => (
+            <CheckboxComponent
               value={value}
               checked={value}
               onChange={onChange}
               label={t('courses.form.allowOverbooking')}
-              onBlur={onBlur}
             />
           )}
         />
@@ -409,14 +407,12 @@ const Body: React.FC<BodyProps> = ({
         <Controller
           name="bookable_online"
           control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <Checkbox
-              name="bookable_online"
+          render={({ field: { value, onChange } }) => (
+            <CheckboxComponent
               value={value}
               checked={value}
               onChange={onChange}
               label={t('courses.form.bookableOnlineRegistration')}
-              onBlur={onBlur}
             />
           )}
         />

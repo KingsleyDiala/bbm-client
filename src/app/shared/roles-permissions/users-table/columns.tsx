@@ -5,44 +5,60 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import { TUser, UserStatus } from '@/data/api/helper/user';
+import { AccountRole } from '@/utils/api-core';
 import { parseISO } from 'date-fns';
 import TrashIcon from '@/components/icons/trash';
 
-function getStatusBadge(status: UserStatus) {
+/**
+ * Convert role name from UPPER_CASE to Title Case
+ * e.g., "ADMIN" -> "Admin", "FS_MANAGER" -> "Fs Manager"
+ */
+function formatRoleName(name: string): string {
+  return name
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
+/**
+ * Renders a status badge with localized text
+ */
+function getStatusBadge(status: UserStatus, t: (key: string) => string) {
+  const localizedStatus = t(`status.${status}`);
+
   switch (status) {
     case UserStatus.DEACTIVATED:
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          {/* <Text className="ms-2 font-medium text-orange-dark">{status}</Text> */}
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">{localizedStatus}</Text>
         </div>
       );
     case UserStatus.ACTIVE:
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">{localizedStatus}</Text>
         </div>
       );
     case UserStatus.PENDING:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">{localizedStatus}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">{localizedStatus}</Text>
         </div>
       );
   }
@@ -74,23 +90,24 @@ export const getColumns = ({
   return [
     {
       title: (
-        <div className="flex items-center gap-3 whitespace-nowrap ps-2">
-          <Checkbox
-            title={t('columns.selectAll')}
+        <div className="inline-flex ps-4">
+          <CheckboxComponent
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
+            value={checkedItems.length === data.length}
             className="cursor-pointer"
           />
         </div>
       ),
       dataIndex: 'checked',
       key: 'checked',
-      width: 30,
+      width: 50,
       render: (_: any, row: TUser) => (
         <div className="inline-flex ps-4">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -109,22 +126,30 @@ export const getColumns = ({
         />
       ),
     },
-    // {
-    //   title: (
-    //     <HeaderCell
-    //       title="Role"
-    //       sortable
-    //       ascending={
-    //         sortConfig?.direction === 'asc' && sortConfig?.key === 'role'
-    //       }
-    //     />
-    //   ),
-    //   onHeaderCell: () => onHeaderCellClick('role'),
-    //   dataIndex: 'role',
-    //   key: 'role',
-    //   width: 250,
-    //   render: (role: string) => role,
-    // },
+    {
+      title: <HeaderCell title={t('columns.role')} />,
+      dataIndex: 'roles',
+      key: 'roles',
+      width: 180,
+      render: (roles: AccountRole[]) => (
+        <div className="flex flex-wrap gap-1">
+          {roles && roles.length > 0 ? (
+            roles.map((accountRole) => (
+              <Badge
+                key={accountRole.id}
+                variant="flat"
+                color="primary"
+                size="sm"
+              >
+                {formatRoleName(accountRole.role.name)}
+              </Badge>
+            ))
+          ) : (
+            <Text className="text-gray-400">-</Text>
+          )}
+        </div>
+      ),
+    },
 
     {
       title: (
@@ -183,7 +208,7 @@ export const getColumns = ({
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      render: (status: UserStatus) => getStatusBadge(status),
+      render: (status: UserStatus) => getStatusBadge(status, t),
     },
     {
       title: <></>,

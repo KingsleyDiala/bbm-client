@@ -2090,6 +2090,7 @@
         "columns": {
           "selectAll": "Select all",
           "name": "Name",
+          "role": "Role",
           "phone": "Phone",
           "activeDate": "Active since",
           "createdAt": "Created at",
@@ -2104,6 +2105,11 @@
           "resetButton": "Clear",
           "searchPlaceholder": "Search users...",
           "createButton": "Create User"
+        },
+        "status": {
+          "ACTIVE": "Active",
+          "PENDING": "Pending",
+          "DEACTIVATED": "Deactivated"
         }
       }
     }

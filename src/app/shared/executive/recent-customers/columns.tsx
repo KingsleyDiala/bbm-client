@@ -7,7 +7,7 @@ import TableAvatar from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import { Customer, STATUS } from '@/data/recent-customers-data';
 import { toCurrency } from '@/utils/to-currency';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import MasterCardIcon from '@/components/icons/mastercard';
 import VisaIcon from '@/components/icons/visa';
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
@@ -69,10 +69,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-3.5">
-        <Checkbox
-          title={'Select All'}
-          onChange={handleSelectAll}
+        <CheckboxComponent
+          label="Select All"
+          onChange={() => handleSelectAll()}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -82,9 +83,10 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-3.5">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>

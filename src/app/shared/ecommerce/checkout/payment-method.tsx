@@ -6,7 +6,7 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import cn from '@/utils/class-names';
 import { Title, Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Collapse } from '@/components/ui/collapse';
 import { usePatternFormat } from '@/hooks/use-pattern-format';
 import { AdvancedRadio, RadioGroup } from '@/components/ui/advanced-radio';
@@ -165,11 +165,18 @@ export default function PaymentMethod({}: { className?: string }) {
                   />
                 </div>
               </div>
-              <Checkbox
-                {...register('cardPayment.isSaveCard')}
-                label="Save for future purchases"
-                variant="flat"
-                className="flex [&>label>div]:inline-block [&>label>span]:font-normal"
+              <Controller
+                name="cardPayment.isSaveCard"
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <CheckboxComponent
+                    checked={value ?? false}
+                    value={value ?? false}
+                    onChange={(checked: boolean) => onChange(checked)}
+                    label="Save for future purchases"
+                    className="flex [&>label>div]:inline-block [&>label>span]:font-normal"
+                  />
+                )}
               />
             </div>
           </div>

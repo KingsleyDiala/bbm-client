@@ -2103,6 +2103,7 @@
         "columns": {
           "selectAll": "Alle auswählen",
           "name": "Name",
+          "role": "Rolle",
           "phone": "Telefon",
           "activeDate": "Datum aktiv",
           "createdAt": "Erstellt am",
@@ -2117,6 +2118,11 @@
           "resetButton": "Löschen",
           "searchPlaceholder": "Benutzer suchen...",
           "createButton": "Benutzer anlegen"
+        },
+        "status": {
+          "ACTIVE": "Aktiv",
+          "PENDING": "Ausstehend",
+          "DEACTIVATED": "Deaktiviert"
         }
       }
     }

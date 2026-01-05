@@ -14,7 +14,7 @@ import { isEmpty } from 'lodash';
 import { cleanArray } from '@/utils/clean-array';
 import SelectLoader from '../loader/select-loader';
 import { HiOutlineSelector } from 'react-icons/hi';
-import { Checkbox } from 'rizzui';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 type ReturnType = 'string' | 'array' | 'number' | 'arrayOfNumbers';
@@ -361,11 +361,11 @@ const renderOptions = (
       textValue={option.name ?? option.label}
       {...(withCheckBox && {
         startContent: (
-          <Checkbox
-            name={option.name}
+          <CheckboxComponent
             checked={selectedKeys.includes(option.value.toString())}
-            onChange={(e) => {
-              const isChecked = !e.target.checked;
+            value={selectedKeys.includes(option.value.toString())}
+            onChange={(checked) => {
+              const isChecked = !checked;
               let newValue: string | string[] | number | number[] | null;
               let newKeys: string[];
 

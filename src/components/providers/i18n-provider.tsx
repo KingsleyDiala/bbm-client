@@ -2,34 +2,12 @@
 
 import { NextIntlClientProvider } from 'next-intl';
 import { ReactNode, useState, useEffect, useMemo } from 'react';
-import {
-  languages,
-  defaultLanguage,
-  type Language,
-} from '@/lib/i18n-constants';
+import { defaultLanguage, type Language } from '@/lib/i18n-constants';
 
 interface I18nProviderProps {
   children: ReactNode;
   messages?: any;
   locale?: string;
-}
-
-/**
- * Get current locale from cookie
- */
-function getLocaleFromCookie(): Language {
-  if (typeof document === 'undefined') return defaultLanguage;
-
-  const cookieLocale = document.cookie
-    .split('; ')
-    .find((row) => row.startsWith('language='))
-    ?.split('=')[1];
-
-  if (cookieLocale && languages.includes(cookieLocale as Language)) {
-    return cookieLocale as Language;
-  }
-
-  return defaultLanguage;
 }
 
 /**
@@ -43,36 +21,26 @@ export default function I18nProvider({
   messages,
   locale: initialLocale,
 }: I18nProviderProps) {
-  // Initialize with server-provided locale or detect from cookie
-  const [currentLocale, setCurrentLocale] = useState<Language>(() => {
-    // During SSR, use server-provided locale
-    if (typeof window === 'undefined') {
-      return (initialLocale as Language) || defaultLanguage;
-    }
-    // On client, check cookie first (in case of page reload after language change)
-    return getLocaleFromCookie();
-  });
+  // ALWAYS trust the server-provided locale on initial render
+  // The server reads the cookie correctly; we don't need to re-read it on client
+  // This prevents hydration mismatches where document.cookie might have stale data
+  const currentLocale: Language = (initialLocale as Language) || defaultLanguage;
 
   const [clientMessages, setClientMessages] = useState(messages || {});
   const [isLoading, setIsLoading] = useState(!messages);
 
   useEffect(() => {
-    // Get the current locale from cookie (handles post-reload state)
-    const cookieLocale = getLocaleFromCookie();
-
-    // If server provided messages and locales match, use them
-    if (messages && initialLocale === cookieLocale) {
-      setCurrentLocale(cookieLocale);
+    // ALWAYS trust server-provided messages and locale
+    // The server correctly reads the cookie; document.cookie on client can be stale
+    if (messages) {
       setClientMessages(messages);
       setIsLoading(false);
       return;
     }
 
-    // If cookie locale differs from initial (user changed language), reload messages
-    const targetLocale = cookieLocale;
-    setCurrentLocale(targetLocale);
+    // Only load client-side if server didn't provide messages (rare edge case)
+    const targetLocale = currentLocale;
 
-    // Load all translation namespaces for the detected locale
     Promise.all([
       import(`@/locales/${targetLocale}/common.json`),
       import(`@/locales/${targetLocale}/navigation.json`),
@@ -86,6 +54,7 @@ export default function I18nProvider({
       import(`@/locales/${targetLocale}/pages.json`),
       import(`@/locales/${targetLocale}/licenseApplications.json`),
       import(`@/locales/${targetLocale}/companySettings.json`),
+      import(`@/locales/${targetLocale}/roles.json`),
     ])
       .then(
         ([
@@ -101,6 +70,7 @@ export default function I18nProvider({
           pages,
           licenseApplications,
           companySettings,
+          roles,
         ]) => {
           setClientMessages({
             common: common.default,
@@ -115,19 +85,16 @@ export default function I18nProvider({
             pages: pages.default,
             licenseApplications: licenseApplications.default,
             companySettings: companySettings.default,
+            roles: roles.default,
           });
           setIsLoading(false);
         }
       )
       .catch((error) => {
         console.warn('Failed to load translations:', error);
-        // Fallback to provided messages if available
-        if (messages) {
-          setClientMessages(messages);
-        }
         setIsLoading(false);
       });
-  }, [messages, initialLocale]);
+  }, [messages, currentLocale]);
 
   // Memoize the provider props to prevent unnecessary re-renders
   const providerProps = useMemo(

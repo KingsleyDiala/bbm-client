@@ -1,14 +1,15 @@
 'use client';
 
+import { useMemo } from 'react';
 import { PiTrashDuotone, PiMagnifyingGlassBold } from 'react-icons/pi';
-import { Text, Title } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
+import { Title } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import ModalButton from '@/app/shared/modal-button';
 import CreateUser from '@/app/shared/roles-permissions/create-user';
 import { IFilterCriteria } from '@/hooks/use-table';
 import { UserStatus } from '@/data/api/helper/user';
+import { useRoles } from '@/hooks/api/use-roles';
 import dynamic from 'next/dynamic';
 import Spinner from '@/components/ui/spinner';
 import { useTranslations } from 'next-intl';
@@ -21,44 +22,15 @@ const SelectDropdown = dynamic(
   }
 );
 
-const statusOptions = [
-  {
-    value: UserStatus.ACTIVE,
-    name: UserStatus.ACTIVE,
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">
-          {UserStatus.ACTIVE}
-        </Text>
-      </div>
-    ),
-  },
-  {
-    value: UserStatus.DEACTIVATED,
-    name: UserStatus.DEACTIVATED,
-    label: (
-      <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">
-          {UserStatus.DEACTIVATED}
-        </Text>
-      </div>
-    ),
-  },
-  {
-    value: UserStatus.PENDING,
-    name: UserStatus.PENDING,
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">
-          {UserStatus.PENDING}
-        </Text>
-      </div>
-    ),
-  },
-];
+/**
+ * Format role name from UPPER_CASE to Title Case
+ */
+function formatRoleName(name: string): string {
+  return name
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -81,13 +53,45 @@ export default function FilterElement({
   onSearch,
   searchTerm,
 }: FilterElementProps) {
-  const t = useTranslations('common.account.settings.usersTable.filters');
+  const t = useTranslations('common.account.settings.usersTable');
+
+  // Fetch roles for the filter dropdown
+  const { data: roles, isLoading: isLoadingRoles } = useRoles();
+
+  // Build localized status options
+  const statusOptions = useMemo(
+    () => [
+      {
+        value: UserStatus.ACTIVE,
+        name: t(`status.${UserStatus.ACTIVE}`),
+      },
+      {
+        value: UserStatus.DEACTIVATED,
+        name: t(`status.${UserStatus.DEACTIVATED}`),
+      },
+      {
+        value: UserStatus.PENDING,
+        name: t(`status.${UserStatus.PENDING}`),
+      },
+    ],
+    [t]
+  );
+
+  // Build role options for filter dropdown
+  const roleOptions = useMemo(() => {
+    if (!roles || roles.length === 0) return [];
+
+    return roles.map((role) => ({
+      value: role.id,
+      name: formatRoleName(role.name),
+    }));
+  }, [roles]);
 
   return (
     <>
       <div className="relative z-50 mb-4 flex flex-wrap items-center justify-between gap-2.5 @container ">
         <Title as="h5" className="-order-6 basis-2/5 @xl:basis-auto sm:mr-4">
-          {t('title')}
+          {t('filters.title')}
         </Title>
         <SelectDropdown
           name="Status filter"
@@ -98,21 +102,22 @@ export default function FilterElement({
           onChange={(value) => {
             updateFilter('status', value as string, 'string');
           }}
-          placeholder={t('statusPlaceholder')}
+          placeholder={t('filters.statusPlaceholder')}
         />
         <SelectDropdown
-          name="Rolle filter"
-          options={[]}
+          name="Role filter"
+          options={roleOptions}
           withCheckBox
           withChips
           selectionMode="multiple"
           value={filters['roles'].value}
-          placeholder={t('rolePlaceholder')}
+          placeholder={t('filters.rolePlaceholder')}
           className=" @4xl:-auto -order-2 w-full min-w-[300px] max-w-[300px] @[25rem]:w-[calc(calc(100%_-_10px)_/_2)] @4xl:-order-4 @4xl:w-auto"
           onChange={(value: any) => {
             updateFilter('roles', value, 'array');
           }}
           returnType="array"
+          isLoading={isLoadingRoles}
         />
 
         {isFiltered && (
@@ -123,12 +128,13 @@ export default function FilterElement({
             variant="flat"
           >
             <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-            {t('resetButton')}
+            {t('filters.resetButton')}
           </Button>
         )}
         <Input
           type="search"
-          placeholder={t('searchPlaceholder')}
+          color="primary"
+          placeholder={t('filters.searchPlaceholder')}
           value={searchTerm}
           onClear={() => onSearch('')}
           onChange={(event) => onSearch(event.target.value)}
@@ -139,7 +145,7 @@ export default function FilterElement({
         />
         <div className="-order-5 flex basis-auto justify-end @xl:-order-4 @4xl:-order-1">
           <ModalButton
-            label={t('createButton')}
+            label={t('filters.createButton')}
             view={<CreateUser />}
             customSize="1000px"
             className="mt-0"

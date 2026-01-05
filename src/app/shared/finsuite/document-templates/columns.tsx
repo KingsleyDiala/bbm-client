@@ -3,7 +3,7 @@
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
 import AvatarCard from '@/components/ui/avatar-card';
@@ -129,10 +129,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={t('table.documentTemplates.selectAll')}
+        <CheckboxComponent
+          label={t('table.documentTemplates.selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -142,9 +143,10 @@ export const getColumns = ({
     width: 60,
     render: (_: any, row: TDocumentTemplate) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
@@ -26,6 +27,7 @@ interface StepPersonalProps {
 }
 
 export default function StepPersonal({ className }: StepPersonalProps) {
+  const t = useTranslations('roles.userRegistration');
   const {
     register,
     control,
@@ -37,10 +39,10 @@ export default function StepPersonal({ className }: StepPersonalProps) {
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">
-          Persönliche Informationen
+          {t('personal.title')}
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Geben Sie die persönlichen Daten des Benutzers ein
+          {t('personal.description')}
         </p>
       </div>
 
@@ -57,7 +59,7 @@ export default function StepPersonal({ className }: StepPersonalProps) {
               onBlur={onBlur}
               onChange={onChange}
               name={name}
-              label="Anrede *"
+              label={t('personal.salutation')}
               returnType="string"
               className="col-span-full"
               errorMessage={errors?.personal?.salutation?.message}
@@ -67,25 +69,25 @@ export default function StepPersonal({ className }: StepPersonalProps) {
 
         {/* First Name */}
         <Input
-          label="Vorname *"
-          placeholder="Vornamen eingeben"
+          label={t('personal.firstName')}
+          placeholder={t('personal.firstNamePlaceholder')}
           {...register('personal.first_name')}
           error={errors?.personal?.first_name?.message}
         />
 
         {/* Middle Name */}
         <Input
-          label="Mittlerer Name (optional)"
-          placeholder="Mittlerer Name eingeben"
+          label={t('personal.middleName')}
+          placeholder={t('personal.middleNamePlaceholder')}
           {...register('personal.middle_name')}
           error={errors?.personal?.middle_name?.message}
         />
 
         {/* Last Name */}
         <Input
-          label="Nachname *"
+          label={t('personal.lastName')}
           className="col-span-full"
-          placeholder="Nachname eingeben"
+          placeholder={t('personal.lastNamePlaceholder')}
           {...register('personal.last_name')}
           error={errors?.personal?.last_name?.message}
         />
@@ -99,9 +101,9 @@ export default function StepPersonal({ className }: StepPersonalProps) {
               <DatePicker
                 locale={'de'}
                 selected={value}
-                placeholderText="Datum auswählen"
+                placeholderText={t('common.selectDate')}
                 dateFormat="dd.MM.yyyy"
-                label="Geburtsdatum *"
+                label={t('personal.birthday')}
                 onChange={onChange}
                 onBlur={onBlur}
                 showYearDropdown

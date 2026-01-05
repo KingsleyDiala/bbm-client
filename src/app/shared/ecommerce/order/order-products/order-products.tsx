@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Table, { HeaderCell } from '@/components/ui/table';
 import { Title, Text } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { useTable } from '@/hooks/use-table';
 import ActionPopover from '@/app/shared/delete-popover';
 import Spinner from '@/components/ui/spinner';
@@ -76,7 +76,7 @@ export const getColumns = ({ onDeleteItem }: Columns) => [
     width: 28,
     render: () => (
       <div className="inline-flex w-9 justify-end">
-        <Checkbox variant="flat" className="cursor-pointer" />
+        <CheckboxComponent checked={false} value={false} className="cursor-pointer" />
       </div>
     ),
   },
