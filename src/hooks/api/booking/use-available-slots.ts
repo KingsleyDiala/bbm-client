@@ -69,9 +69,10 @@ async function fetchAvailableSlots(
   startDate: string,
   endDate: string
 ): Promise<BackendAvailableSlotsResponse> {
-  // api.get (httpClient.get) already unwraps AxiosResponse, returning response.data directly
+  // api.get (httpClient.get) already has baseURL configured via apiClient
+  // Browser uses /api/proxy, server uses NEXT_PUBLIC_API_URL - just use the path
   const response = await api.get(
-    `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors/${instructorId}/available-slots`,
+    `/fahrschule/instructors/${instructorId}/available-slots`,
     { start_date: startDate, end_date: endDate }
   );
   return response;

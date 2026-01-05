@@ -45,6 +45,8 @@ export type CreateDriveAppointment = {
 
 const api = ApiCore;
 
+// Note: ApiCore already has baseURL configured via apiClient
+// Browser uses /api/proxy, server uses NEXT_PUBLIC_API_URL - just use paths
 export const trainingAppointmentsApi = {
   // Fetch all training appointments with optional query parameters
   fetch: (
@@ -52,32 +54,20 @@ export const trainingAppointmentsApi = {
     params?: Record<string, any>
   ): Promise<AxiosResponse<TTrainingAppointment | TTrainingAppointment[]>> =>
     id
-      ? api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments${id}`,
-          params
-        )
-      : api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
-          params
-        ),
+      ? api.get(`/fahrschule/appointments${id}`, params)
+      : api.get(`/fahrschule/appointments`, params),
 
   // Create a new training appointment
   create: (
     data: TrainingAppointmentApiBody
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/tests`,
-      data
-    ),
+    api.post(`/fahrschule/appointments/tests`, data),
 
   // Create a new training appointment
   createNewDriveAppointment: (
     data: CreateDriveAppointment
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical`,
-      data
-    ),
+    api.post(`/fahrschule/appointments/practical`, data),
 
   // Create a new training appointment
   updateDriveAppointment: (
@@ -99,17 +89,11 @@ export const trainingAppointmentsApi = {
         }
       });
 
-      return api.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
-        formData
-      );
+      return api.post(`/fahrschule/appointments/practical/${id}`, formData);
     }
 
     // If no file, send as regular JSON
-    return api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/practical/${id}`,
-      data
-    );
+    return api.post(`/fahrschule/appointments/practical/${id}`, data);
   },
 
   // Update an existing training appointment
@@ -117,18 +101,12 @@ export const trainingAppointmentsApi = {
     id: string,
     data: Partial<TrainingAppointmentApiBody>
   ): Promise<AxiosResponse<TTrainingAppointment>> =>
-    api.patch(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments/${id}`,
-      data
-    ),
+    api.patch(`/fahrschule/appointments/${id}`, data),
 
   // Delete one or more training appointments by IDs
   delete: (ids: string | string[]): Promise<AxiosResponse<void>> => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    return api.delete(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/appointments`,
-      { data: payload }
-    );
+    return api.delete(`/fahrschule/appointments`, { data: payload });
   },
 
   // Create an admin-initiated appointment request
@@ -147,10 +125,7 @@ export const trainingAppointmentsApi = {
     requires_student_approval: boolean;
     expires_in_hours?: number;
   }): Promise<AxiosResponse<any>> =>
-    api.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/booking-requests/admin`,
-      data
-    ),
+    api.post(`/fahrschule/booking-requests/admin`, data),
 
   // Get pending booking requests for calendar display
   getPendingBookingRequests: (params: {
@@ -158,14 +133,11 @@ export const trainingAppointmentsApi = {
     start_date?: string;
     end_date?: string;
   }): Promise<AxiosResponse<PendingBookingRequest[]>> =>
-    api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/booking-requests`,
-      {
-        ...params,
-        status: 'PENDING',
-        initiated_by: 'ALL', // Get all types (STUDENT, ADMIN, INSTRUCTOR_OFFER) for calendar
-      }
-    ),
+    api.get(`/fahrschule/booking-requests`, {
+      ...params,
+      status: 'PENDING',
+      initiated_by: 'ALL', // Get all types (STUDENT, ADMIN, INSTRUCTOR_OFFER) for calendar
+    }),
 };
 
 // Type for pending booking request (for calendar display)
