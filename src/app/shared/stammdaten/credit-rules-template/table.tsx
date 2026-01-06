@@ -19,6 +19,7 @@ import CreateUpdateCreditRuleModalView from '../modal/credit-rules/create-update
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -50,6 +51,7 @@ const CreditRulesTable = ({
   const t = useTranslations('forms');
   const tCommon = useTranslations('common');
   const [pageSize, setPageSize] = useState(10);
+  const { canUpdate, canDelete } = useEntityPermissions('creditRules');
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -215,8 +217,9 @@ const CreditRulesTable = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onDeleteItem,
-        onEditItem,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onEditItem: canUpdate ? onEditItem : undefined,
         t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,6 +233,8 @@ const CreditRulesTable = ({
       handleSelectAll,
       classes,
       t,
+      canUpdate,
+      canDelete,
     ]
   );
 

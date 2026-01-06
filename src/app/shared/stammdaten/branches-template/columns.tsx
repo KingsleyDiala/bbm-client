@@ -16,6 +16,8 @@ const statusColors = {
   true: 'success',
 } as { [key: string]: string };
 
+type TranslationFn = (key: string) => string;
+
 type Columns = {
   data: any[];
   sortConfig?: any;
@@ -23,8 +25,11 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string | string[]) => void;
-  onEditItem: (branch: TBranch) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string | string[]) => void;
+  onEditItem?: (branch: TBranch) => void;
+  // Translation function for i18n support
+  t: TranslationFn;
 };
 
 export const getColumns = ({
@@ -36,6 +41,7 @@ export const getColumns = ({
   onChecked,
   onDeleteItem,
   onEditItem,
+  t,
 }: Columns) => [
   {
     title: (
@@ -65,7 +71,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Name" />,
+    title: <HeaderCell title={t('table.name')} />,
     onHeaderCell: () => onHeaderCellClick('name'),
     dataIndex: 'name',
     key: 'id',
@@ -87,7 +93,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Status"
+        title={t('table.status')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'status'
@@ -105,14 +111,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                Inaktiv
+                {t('status.inactive')}
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={statusColors[is_active] as any} />
               <span className="text-xs font-semibold text-green-dark">
-                Aktiv
+                {t('status.active')}
               </span>
             </div>
           )}
@@ -122,7 +128,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Adresse</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">{t('table.address')}</span>} />
     ),
     dataIndex: 'address',
     key: 'id',
@@ -140,7 +146,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title={<span className="whitespace-nowrap">Postleitzahl</span>}
+        title={<span className="whitespace-nowrap">{t('table.postcode')}</span>}
       />
     ),
     dataIndex: 'postcode',
@@ -158,7 +164,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Stadt</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">{t('table.city')}</span>} />
     ),
     dataIndex: 'city',
     key: 'id',
@@ -175,7 +181,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">Telefon</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">{t('table.phone')}</span>} />
     ),
     dataIndex: 'phone',
     key: 'id',
@@ -192,7 +198,7 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">E-Mail</span>} />
+      <HeaderCell title={<span className="whitespace-nowrap">{t('table.email')}</span>} />
     ),
     dataIndex: 'email',
     key: 'id',
@@ -218,40 +224,53 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 120,
-    render: (_: string, row: TBranch) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => 'Edit Branch'}
-          placement="top"
-          color="invert"
-          className="hover:!border-primary hover:text-primary"
-        >
-          <ActionIcon
-            onClick={() => onEditItem(row)}
-            size="sm"
-            variant="outline"
-          >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+    render: (_: string, row: TBranch) => {
+      // If no actions available, return empty div
+      if (!onEditItem && !onDeleteItem) {
+        return <div className="pe-4" />;
+      }
 
-        <Tooltip
-          size="sm"
-          content={() => `Löschen`}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onDeleteItem([row.id])}
-            size="sm"
-            variant="outline"
-            className="hover:!border-danger hover:text-danger"
-          >
-            <TrashIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
+      return (
+        <div className="flex items-center justify-end gap-3 pe-4">
+          {/* Edit button - only show if user has update permission */}
+          {onEditItem && (
+            <Tooltip
+              size="sm"
+              content={() => t('actions.edit')}
+              placement="top"
+              color="invert"
+              className="hover:!border-primary hover:text-primary"
+            >
+              <ActionIcon
+                onClick={() => onEditItem(row)}
+                size="sm"
+                variant="outline"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+
+          {/* Delete button - only show if user has delete permission */}
+          {onDeleteItem && (
+            <Tooltip
+              size="sm"
+              content={() => t('actions.delete')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                onClick={() => onDeleteItem([row.id])}
+                size="sm"
+                variant="outline"
+                className="hover:!border-danger hover:text-danger"
+              >
+                <TrashIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+        </div>
+      );
+    },
   },
 ];

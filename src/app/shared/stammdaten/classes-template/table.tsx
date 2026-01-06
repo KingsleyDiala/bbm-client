@@ -18,6 +18,7 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import CreateUpdateClassModalView from '../modal/classes/create-update-classes';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const ClassTable = ({
   className,
@@ -32,6 +33,7 @@ const ClassTable = ({
   const store = useClassStore();
   const confirmationModal = useConfirmationModal();
   const [pageSize, setPageSize] = useState(10);
+  const { canUpdate, canDelete } = useEntityPermissions('classes');
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -122,8 +124,9 @@ const ClassTable = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onDeleteItem,
-        onEditItem,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onEditItem: canUpdate ? onEditItem : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -134,6 +137,8 @@ const ClassTable = ({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      canUpdate,
+      canDelete,
     ]
   );
   const { visibleColumns } = useColumn(columns);

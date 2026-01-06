@@ -1,13 +1,25 @@
-import { useTheme } from 'next-themes';
+// TypeScript types for color presets
+export interface ColorShades {
+  lighter: string;
+  light: string;
+  default: string;
+  dark: string;
+}
 
-export const presetLight = {
+export interface ColorPreset {
+  name: string;
+  colors: ColorShades;
+}
+
+// Legacy presets for backward compatibility (not used in UI anymore)
+export const presetLight: ColorShades = {
   lighter: '#f1f1f1',
   light: '#666666',
   default: '#111111',
   dark: '#000000',
 };
 
-export const presetDark = {
+export const presetDark: ColorShades = {
   lighter: '#222222',
   light: '#929292',
   default: '#f1f1f1',
@@ -15,7 +27,7 @@ export const presetDark = {
 };
 
 // defaults from global css line 38
-export const DEFAULT_PRESET_COLORS = {
+export const DEFAULT_PRESET_COLORS: ColorShades = {
   lighter: '#d7e3fe',
   light: '#608efb',
   default: '#3872fa',
@@ -24,58 +36,168 @@ export const DEFAULT_PRESET_COLORS = {
 
 export const DEFAULT_PRESET_COLOR_NAME = 'Blue';
 
-export const usePresets = () => {
-  const { theme } = useTheme();
+// Color presets based on Tailwind CSS color palette
+export const COLOR_PRESETS: ColorPreset[] = [
+  {
+    name: DEFAULT_PRESET_COLOR_NAME,
+    colors: DEFAULT_PRESET_COLORS,
+  },
+  {
+    name: 'Indigo',
+    colors: {
+      lighter: '#e0e7ff', // Indigo 100
+      light: '#a5b4fc', // Indigo 300
+      default: '#4f46e5', // Indigo 600
+      dark: '#3730a3', // Indigo 800
+    },
+  },
+  {
+    name: 'Violet',
+    colors: {
+      lighter: '#ede9fe', // Violet 100
+      light: '#c4b5fd', // Violet 300
+      default: '#7c3aed', // Violet 600
+      dark: '#5b21b6', // Violet 800
+    },
+  },
+  {
+    name: 'Purple',
+    colors: {
+      lighter: '#f3e8ff', // Purple 100
+      light: '#d8b4fe', // Purple 300
+      default: '#9333ea', // Purple 600
+      dark: '#6b21a8', // Purple 800
+    },
+  },
+  {
+    name: 'Fuchsia',
+    colors: {
+      lighter: '#fae8ff', // Fuchsia 100
+      light: '#f0abfc', // Fuchsia 300
+      default: '#c026d3', // Fuchsia 600
+      dark: '#86198f', // Fuchsia 800
+    },
+  },
+  {
+    name: 'Pink',
+    colors: {
+      lighter: '#fce7f3', // Pink 100
+      light: '#f9a8d4', // Pink 300
+      default: '#db2777', // Pink 600
+      dark: '#9d174d', // Pink 800
+    },
+  },
+  {
+    name: 'Rose',
+    colors: {
+      lighter: '#ffe4e6', // Rose 100
+      light: '#fda4af', // Rose 300
+      default: '#e11d48', // Rose 600
+      dark: '#9f1239', // Rose 800
+    },
+  },
+  {
+    name: 'Red',
+    colors: {
+      lighter: '#fee2e2', // Red 100
+      light: '#fca5a5', // Red 300
+      default: '#dc2626', // Red 600
+      dark: '#991b1b', // Red 800
+    },
+  },
+  {
+    name: 'Orange',
+    colors: {
+      lighter: '#ffedd5', // Orange 100
+      light: '#fdba74', // Orange 300
+      default: '#ea580c', // Orange 600
+      dark: '#9a3412', // Orange 800
+    },
+  },
+  {
+    name: 'Amber',
+    colors: {
+      lighter: '#fef3c7', // Amber 100
+      light: '#fcd34d', // Amber 300
+      default: '#d97706', // Amber 600
+      dark: '#92400e', // Amber 800
+    },
+  },
+  {
+    name: 'Yellow',
+    colors: {
+      lighter: '#fef9c3', // Yellow 100
+      light: '#fde047', // Yellow 300
+      default: '#ca8a04', // Yellow 600
+      dark: '#854d0e', // Yellow 800
+    },
+  },
+  {
+    name: 'Lime',
+    colors: {
+      lighter: '#ecfccb', // Lime 100
+      light: '#bef264', // Lime 300
+      default: '#65a30d', // Lime 600
+      dark: '#3f6212', // Lime 800
+    },
+  },
+  {
+    name: 'Green',
+    colors: {
+      lighter: '#dcfce7', // Green 100
+      light: '#86efac', // Green 300
+      default: '#16a34a', // Green 600
+      dark: '#166534', // Green 800
+    },
+  },
+  {
+    name: 'Emerald',
+    colors: {
+      lighter: '#d1fae5', // Emerald 100
+      light: '#6ee7b7', // Emerald 300
+      default: '#059669', // Emerald 600
+      dark: '#065f46', // Emerald 800
+    },
+  },
+  {
+    name: 'Teal',
+    colors: {
+      lighter: '#ccfbf1', // Teal 100
+      light: '#5eead4', // Teal 300
+      default: '#0d9488', // Teal 600
+      dark: '#115e59', // Teal 800
+    },
+  },
+  {
+    name: 'Cyan',
+    colors: {
+      lighter: '#cffafe', // Cyan 100
+      light: '#67e8f9', // Cyan 300
+      default: '#0891b2', // Cyan 600
+      dark: '#155e75', // Cyan 800
+    },
+  },
+  {
+    name: 'Sky',
+    colors: {
+      lighter: '#e0f2fe', // Sky 100
+      light: '#7dd3fc', // Sky 300
+      default: '#0284c7', // Sky 600
+      dark: '#075985', // Sky 800
+    },
+  },
+  {
+    name: 'Slate',
+    colors: {
+      lighter: '#f1f5f9', // Slate 100
+      light: '#94a3b8', // Slate 400
+      default: '#475569', // Slate 600
+      dark: '#1e293b', // Slate 800
+    },
+  },
+];
 
-  return [
-    {
-      name: DEFAULT_PRESET_COLOR_NAME,
-      colors: DEFAULT_PRESET_COLORS,
-    },
-    {
-      name: 'Black',
-      colors: {
-        lighter: theme === 'light' ? presetLight.lighter : presetDark.lighter, // gray 100
-        light: theme === 'light' ? presetLight.light : presetDark.light, // gray 500
-        default: theme === 'light' ? presetLight.default : presetDark.default, // gray 900
-        dark: theme === 'light' ? presetLight.dark : presetDark.dark, // gray 1000
-      },
-    },
-    {
-      name: 'Teal',
-      colors: {
-        lighter: '#ccfbf1', // Teal 100
-        light: '#5eead4', // Teal 300
-        default: '#0d9488', // Teal 600
-        dark: '#115e59', // Teal 800
-      },
-    },
-    {
-      name: 'Violet',
-      colors: {
-        lighter: '#ede9fe', // Violet 100
-        light: '#a5b4fc', // Violet 300
-        default: '#7c3aed', // Violet 600
-        dark: '#4c1d95', // Violet 900
-      },
-    },
-    {
-      name: 'Rose',
-      colors: {
-        lighter: '#ffe4e6', // Rose 100
-        light: '#fda4af', // Rose 300
-        default: '#e11d48', // Rose 600
-        dark: '#881337', // Rose 900
-      },
-    },
-    {
-      name: 'Yellow',
-      colors: {
-        lighter: '#fef9c3', // Yellow 100
-        light: '#fde047', // Yellow 300
-        default: '#ca8a04', // Yellow 500
-        dark: '#854d0e', // Yellow 800
-      },
-    },
-  ];
+// Hook to get presets (kept for backward compatibility)
+export const usePresets = () => {
+  return COLOR_PRESETS;
 };

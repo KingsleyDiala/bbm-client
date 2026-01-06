@@ -150,7 +150,7 @@ export default function AddUsersToRole({
       </div>
 
       {/* Content */}
-      <div className="min-h-[300px] space-y-4">
+      <div className="space-y-4">
         <MultiSelect
           label={t('addUsersToRole.selectUsers')}
           placeholder={t('addUsersToRole.selectUsersPlaceholder')}
@@ -162,7 +162,6 @@ export default function AddUsersToRole({
           withCheckbox={true}
           withChips={true}
           clearable={true}
-          size="lg"
           isLoading={usersQuery.isLoading}
         />
 

@@ -17,6 +17,8 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import CreateUpdateBranchForm from '../modal/branches/create-update-branch';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useTranslations } from 'next-intl';
 
 const TuvTable = ({
   className,
@@ -29,6 +31,9 @@ const TuvTable = ({
 }) => {
   const store = useBranchStore();
   const [pageSize, setPageSize] = useState(10);
+  const { canUpdate, canDelete } = useEntityPermissions('branches');
+  const t = useTranslations('common');
+  const tForms = useTranslations('forms');
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -46,7 +51,7 @@ const TuvTable = ({
       handleDelete(data?.data?.records);
       toast.success(
         <div>
-          <b>Filiale erfolgreich gelöscht</b>
+          <b>{tForms('branches.delete.success')}</b>
         </div>
       );
     },
@@ -54,8 +59,7 @@ const TuvTable = ({
       console.log('error:', error);
       toast.error(
         <Text as="b" className="font-semibold">
-          {error?.message ||
-            'Fehler beim Löschen der Filiale. Versuch es noch einmal.'}
+          {error?.message || tForms('branches.delete.error')}
         </Text>
       );
     },
@@ -63,10 +67,9 @@ const TuvTable = ({
 
   const onDeleteItem = (id: string | string[]) => {
     confirmationModal({
-      title: 'Filiale löschen',
-      description:
-        'Bist du sicher, dass du diese Filiale löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
-      confirmLabel: 'Löschen',
+      title: tForms('branches.delete.title'),
+      description: tForms('branches.delete.description'),
+      confirmLabel: t('actions.delete'),
       confirmColor: 'danger',
       onConfirm: async () => {
         try {
@@ -74,10 +77,10 @@ const TuvTable = ({
           typeof id === 'string'
             ? store.removeBranch([id])
             : store.removeBranch(id);
-          toast.success('Filiale gelöscht');
+          toast.success(tForms('branches.delete.success'));
           closeModal();
         } catch (error) {
-          toast.error('Fehler beim Löschen der Filiale');
+          toast.error(tForms('branches.delete.error'));
         }
       },
     });
@@ -140,8 +143,10 @@ const TuvTable = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onDeleteItem,
-        onEditItem,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onEditItem: canUpdate ? onEditItem : undefined,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -152,6 +157,9 @@ const TuvTable = ({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      canUpdate,
+      canDelete,
+      t,
     ]
   );
   const { visibleColumns } = useColumn(columns);
