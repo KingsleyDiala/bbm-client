@@ -10,6 +10,7 @@ import { Spinner } from '@heroui/react';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { RouteGuard } from '@/components/auth';
 
 export default function DefaultLayout({
   children,
@@ -46,17 +47,20 @@ export default function DefaultLayout({
     );
   }
 
+  // Wrap children with RouteGuard for permission-based access control
+  const protectedChildren = <RouteGuard>{children}</RouteGuard>;
+
   // Render appropriate layout based on user preferences
   if (layout === LAYOUT_OPTIONS.HELIUM) {
-    return <HeliumLayout>{children}</HeliumLayout>;
+    return <HeliumLayout>{protectedChildren}</HeliumLayout>;
   }
   if (layout === LAYOUT_OPTIONS.LITHIUM) {
-    return <LithiumLayout>{children}</LithiumLayout>;
+    return <LithiumLayout>{protectedChildren}</LithiumLayout>;
   }
   if (layout === LAYOUT_OPTIONS.BERYLLIUM) {
-    return <BerylLiumLayout>{children}</BerylLiumLayout>;
+    return <BerylLiumLayout>{protectedChildren}</BerylLiumLayout>;
   }
 
   // Default to Hydrogen layout for authenticated users
-  return <HydrogenLayout>{children}</HydrogenLayout>;
+  return <HydrogenLayout>{protectedChildren}</HydrogenLayout>;
 }

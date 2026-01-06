@@ -8,13 +8,11 @@ import {
   PiUserCircle,
   PiUserGear,
   PiUser,
-  PiLayoutDuotone,
   PiFolderLock,
   PiFileImage,
 } from 'react-icons/pi';
-import { IoColorPaletteOutline, IoSettingsOutline } from 'react-icons/io5';
+import { IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
-import { MdOutlineLightMode } from 'react-icons/md';
 import { GiSteeringWheel } from 'react-icons/gi';
 
 export interface SubMenuItemType {
@@ -38,7 +36,8 @@ export interface MenuItemsType {
   name: string;
   title: string;
   icon: IconType;
-  menuItems: ItemType[];
+  href?: string;
+  menuItems?: ItemType[];
 }
 
 export const berylliumMenuItems: MenuItemsType[] = [
@@ -202,26 +201,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
     name: 'Einst.',
     title: 'App-Einstellungen',
     icon: IoSettingsOutline,
-    menuItems: [
-      {
-        name: 'Layout',
-        href: routes.settings.layout,
-        icon: PiLayoutDuotone,
-        badge: '',
-      },
-      {
-        name: 'Farben',
-        href: routes.settings.colors,
-        icon: IoColorPaletteOutline,
-        badge: '',
-      },
-      {
-        name: 'Erscheinungsbild',
-        href: routes.settings.appearance,
-        icon: MdOutlineLightMode,
-        badge: '',
-      },
-    ],
+    href: routes.einstellungen,
   },
 ];
 export const berylliumMenuItemAtom = atom(berylliumMenuItems[0]);

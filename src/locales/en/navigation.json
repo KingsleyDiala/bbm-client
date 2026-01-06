@@ -62,9 +62,7 @@
     "search": "Search",
     "accountSettings": "Account Settings",
     "rolesPermissions": "Roles & Permissions",
-    "layout": "Layout",
-    "colors": "Colors",
-    "appearance": "Appearance"
+    "appSettings": "App Settings"
   },
 
   "fsManager": {

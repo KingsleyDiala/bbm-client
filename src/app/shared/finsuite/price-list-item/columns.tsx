@@ -18,12 +18,13 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onEditItem: (priceList: TPriceListItem) => void;
-  onDeleteItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
   t: (key: string) => string;
   tCommon: (key: string) => string;
+  // Action handlers - optional to support permission-based hiding
+  onArchiveItem?: (id: string) => void;
+  onEditItem?: (priceList: TPriceListItem) => void;
+  onDeleteItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
 };
 
 export const getColumns = ({
@@ -221,29 +222,42 @@ export const getColumns = ({
     key: 'action',
     width: 120,
     fixed: 'right',
-    render: (_: string, row: TPriceListItem) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => tCommon('edit')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            disabled={!!row.archived_at}
-            onClick={() => onEditItem(row)}
-            size="sm"
-            variant="outline"
-          >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-        <ActionPopover
-          title={tCommon('delete')}
-          description={t('deleteItemConfirmation')}
-          onClick={() => onDeleteItem(row.id)}
-        />
-      </div>
-    ),
+    render: (_: string, row: TPriceListItem) => {
+      // If no actions available, return empty div
+      if (!onEditItem && !onDeleteItem) {
+        return <div className="pe-4" />;
+      }
+
+      return (
+        <div className="flex items-center justify-end gap-3 pe-4">
+          {/* Edit button - only show if user has update permission */}
+          {onEditItem && (
+            <Tooltip
+              size="sm"
+              content={() => tCommon('edit')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                disabled={!!row.archived_at}
+                onClick={() => onEditItem(row)}
+                size="sm"
+                variant="outline"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          {/* Delete popover - only show if user has delete permission */}
+          {onDeleteItem && (
+            <ActionPopover
+              title={tCommon('delete')}
+              description={t('deleteItemConfirmation')}
+              onClick={() => onDeleteItem(row.id)}
+            />
+          )}
+        </div>
+      );
+    },
   },
 ];

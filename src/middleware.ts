@@ -57,6 +57,15 @@ export default function middleware(req: NextRequest) {
     });
   }
 
+  // Add cache control headers to ensure locale changes are reflected immediately
+  // This prevents the browser from serving stale cached pages after locale switch
+  response.headers.set(
+    'Cache-Control',
+    'private, no-cache, no-store, must-revalidate'
+  );
+  response.headers.set('Pragma', 'no-cache');
+  response.headers.set('Expires', '0');
+
   // Add security headers for production
   if (process.env.NODE_ENV === 'production') {
     response.headers.set('X-Frame-Options', 'DENY');

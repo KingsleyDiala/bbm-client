@@ -3,12 +3,10 @@ import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import {
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
-  PiLayoutDuotone,
+  PiGearDuotone,
   PiUserDuotone,
   PiUserGearDuotone,
 } from 'react-icons/pi';
-import { MdOutlineLightMode } from 'react-icons/md';
-import { IoColorPaletteOutline } from 'react-icons/io5';
 
 export interface SubMenuItemType {
   name: string;
@@ -204,32 +202,13 @@ export const menuItems: MenuItemsType[] = [
     id: '5',
     name: 'Einstellungen',
     type: 'link',
-    popoverContentClassName: 'grid grid-cols-2 w-[400px] gap-x-1',
     dropdownItems: [
       {
-        name: 'Layout',
-        href: routes.settings.layout,
+        name: 'App-Einstellungen',
+        href: routes.einstellungen,
         icon: (
           <span className="text-gray-500">
-            <PiLayoutDuotone className="h-5 w-5" />
-          </span>
-        ),
-      },
-      {
-        name: 'Farben',
-        href: routes.settings.colors,
-        icon: (
-          <span>
-            <IoColorPaletteOutline className="h-5 w-5" />
-          </span>
-        ),
-      },
-      {
-        name: 'Erscheinungsbild',
-        href: routes.settings.appearance,
-        icon: (
-          <span>
-            <MdOutlineLightMode className="h-5 w-5" />
+            <PiGearDuotone className="h-5 w-5" />
           </span>
         ),
       },

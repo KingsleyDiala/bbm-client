@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 // import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';
 import ProfileMenu from '@/layouts/profile-menu';
-import SettingsButton from '@/components/settings/settings-button';
 import RingBellSolidIcon from '@/components/icons/ring-bell-solid';
 import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 import RefreshDataButton from '@/components/settings/refresh-data-button';
@@ -20,7 +19,7 @@ export default function HeaderMenuRight() {
   const { data: unreadCount } = useUnreadNotificationCount();
 
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-7 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+    <div className="ms-auto grid shrink-0 grid-cols-6 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
@@ -58,7 +57,6 @@ export default function HeaderMenuRight() {
         </ActionIcon>
       </NotificationDropdown>
       <ThemeButtonSwitcher />
-      <SettingsButton />
       <ProfileMenu />
     </div>
   );

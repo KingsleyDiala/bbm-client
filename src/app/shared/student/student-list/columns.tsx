@@ -135,15 +135,16 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onArchiveItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy?: (value: string) => void;
   onViewStudent: (student: TStudent) => void;
-  onUpdateStudent: (student: TStudent) => void;
-  onNewEntry: (student: TStudent) => void;
+  onUpdateStudent?: (student: TStudent) => void;
+  onNewEntry?: (student: TStudent) => void;
   onViewDocuments?: (student: TStudent) => void;
   t: DashboardTranslationFn; // Translation function with proper typing
 };
@@ -422,22 +423,33 @@ export const getColumns = ({
             {
               title: t('table.actions.actions'),
               dropdownItems: [
-                {
-                  title: t('table.actions.newEntry'),
-                  description: t('table.actions.newEntryDesc'),
-                  startContent: (
-                    <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
-                  ),
-                  onClick: () => props.onNewEntry(row),
-                  color: 'primary',
-                },
-                {
-                  title: t('table.actions.edit'),
-                  description: t('table.actions.editDesc'),
-                  startContent: <LuPencil className={cn(iconClasses)} />,
-                  onClick: () => props.onUpdateStudent(row),
-                  color: 'primary',
-                },
+                // New Entry - requires update permission
+                ...(props.onNewEntry
+                  ? [
+                      {
+                        title: t('table.actions.newEntry'),
+                        description: t('table.actions.newEntryDesc'),
+                        startContent: (
+                          <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
+                        ),
+                        onClick: () => props.onNewEntry!(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // Edit - requires update permission
+                ...(props.onUpdateStudent
+                  ? [
+                      {
+                        title: t('table.actions.edit'),
+                        description: t('table.actions.editDesc'),
+                        startContent: <LuPencil className={cn(iconClasses)} />,
+                        onClick: () => props.onUpdateStudent!(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // View Documents - always visible if handler provided
                 ...(props.onViewDocuments
                   ? [
                       {
@@ -451,6 +463,7 @@ export const getColumns = ({
                       },
                     ]
                   : []),
+                // Copy ID - always visible
                 {
                   title: t('table.actions.copyId'),
                   description: t('table.actions.copyIdDesc'),
@@ -458,46 +471,58 @@ export const getColumns = ({
                     <PiCopySimpleLight className={`${iconClasses}`} />
                   ),
                   onClick: () => props.onCopy && props.onCopy(row.id),
-                  color: 'primary',
+                  color: 'primary' as const,
                 },
-                {
-                  onClick: () =>
-                    row.status !== 'ARCHIVIERT'
-                      ? props.onArchiveItem(row.id)
-                      : props.onRestoreItem(row.id),
-                  color: 'warning',
-                  title:
-                    row.status !== 'ARCHIVIERT'
-                      ? t('table.actions.archive')
-                      : t('table.actions.restore'),
-                  description:
-                    row.status !== 'ARCHIVIERT'
-                      ? t('table.actions.archiveDesc')
-                      : t('table.actions.restoreDesc'),
-                  startContent:
-                    row.status !== 'ARCHIVIERT' ? (
-                      <IoArchiveOutline className={iconClasses} />
-                    ) : (
-                      <MdSettingsBackupRestore className={iconClasses} />
-                    ),
-                },
+                // Archive/Restore - requires update permission
+                ...(props.onArchiveItem && props.onRestoreItem
+                  ? [
+                      {
+                        onClick: () =>
+                          row.status !== 'ARCHIVIERT'
+                            ? props.onArchiveItem!(row.id)
+                            : props.onRestoreItem!(row.id),
+                        color: 'warning' as const,
+                        title:
+                          row.status !== 'ARCHIVIERT'
+                            ? t('table.actions.archive')
+                            : t('table.actions.restore'),
+                        description:
+                          row.status !== 'ARCHIVIERT'
+                            ? t('table.actions.archiveDesc')
+                            : t('table.actions.restoreDesc'),
+                        startContent:
+                          row.status !== 'ARCHIVIERT' ? (
+                            <IoArchiveOutline className={iconClasses} />
+                          ) : (
+                            <MdSettingsBackupRestore className={iconClasses} />
+                          ),
+                      },
+                    ]
+                  : []),
               ],
             },
-            {
-              title: t('table.actions.dangerZone'),
-              dropdownItems: [
-                {
-                  title: t('table.actions.delete'),
-                  description: t('table.actions.deleteDesc'),
-                  startContent: (
-                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
-                  ),
-                  onClick: () => props.onDeleteItem(row.id),
-                  className: 'text-danger',
-                  color: 'danger',
-                },
-              ],
-            },
+            // Danger Zone - only show if delete permission exists
+            ...(props.onDeleteItem
+              ? [
+                  {
+                    title: t('table.actions.dangerZone'),
+                    dropdownItems: [
+                      {
+                        title: t('table.actions.delete'),
+                        description: t('table.actions.deleteDesc'),
+                        startContent: (
+                          <DeleteIcon
+                            className={cn(iconClasses, 'text-danger')}
+                          />
+                        ),
+                        onClick: () => props.onDeleteItem!(row.id),
+                        className: 'text-danger',
+                        color: 'danger' as const,
+                      },
+                    ],
+                  },
+                ]
+              : []),
           ]}
         />
       </div>

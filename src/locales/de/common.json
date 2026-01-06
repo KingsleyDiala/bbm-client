@@ -2481,5 +2481,35 @@
       "lessonType": "Fahrstundenart:",
       "manageHint": "Um diese Anfrage zu genehmigen oder abzulehnen, gehen Sie zu Anfragen & Angebote."
     }
+  },
+
+  "settings": {
+    "title": "Einstellungen",
+    "tabs": {
+      "general": "Allgemein",
+      "layout": "Layout",
+      "colors": "Farben"
+    },
+    "theme": {
+      "title": "Erscheinungsbild",
+      "description": "Wählen Sie das Farbschema für die Benutzeroberfläche",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
+    "direction": {
+      "title": "Textrichtung",
+      "description": "Legen Sie die Leserichtung der Benutzeroberfläche fest",
+      "ltr": "LTR",
+      "rtl": "RTL"
+    },
+    "layout": {
+      "title": "Layout wählen",
+      "description": "Wählen Sie das Layout für die Navigationsleiste"
+    },
+    "colors": {
+      "title": "Farbschema",
+      "description": "Wählen Sie Ihre bevorzugte Akzentfarbe"
+    }
   }
 }

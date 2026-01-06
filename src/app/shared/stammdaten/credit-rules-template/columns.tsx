@@ -22,8 +22,9 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string) => void;
-  onEditItem: (item: TCreditRule) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onEditItem?: (item: TCreditRule) => void;
   t: (key: string, params?: any) => string;
 };
 
@@ -321,44 +322,58 @@ export const getColumns = ({
       dataIndex: 'action',
       key: 'action',
       width: 100,
-      render: (_: string, row: TCreditRule) => (
-        <div className="flex items-center justify-end gap-2">
-          <Tooltip
-            size="sm"
-            content={() => t('creditRules.table.edit')}
-            placement="top"
-            color="invert"
-          >
-            <button type="button" onClick={() => onEditItem(row)}>
-              <ActionIcon
-                tag="span"
+      render: (_: string, row: TCreditRule) => {
+        // If no actions available, return empty div
+        if (!onEditItem && !onDeleteItem) {
+          return <div />;
+        }
+
+        return (
+          <div className="flex items-center justify-end gap-2">
+            {/* Edit button - only show if user has update permission */}
+            {onEditItem && (
+              <Tooltip
                 size="sm"
-                variant="outline"
-                className="hover:border-gray-900 hover:text-gray-700"
+                content={() => t('creditRules.table.edit')}
+                placement="top"
+                color="invert"
               >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </button>
-          </Tooltip>
-          <Tooltip
-            size="sm"
-            content={() => t('creditRules.table.delete')}
-            placement="top"
-            color="invert"
-          >
-            <button type="button" onClick={() => onDeleteItem(row.id)}>
-              <ActionIcon
-                tag="span"
+                <button type="button" onClick={() => onEditItem(row)}>
+                  <ActionIcon
+                    tag="span"
+                    size="sm"
+                    variant="outline"
+                    className="hover:border-gray-900 hover:text-gray-700"
+                  >
+                    <PencilIcon className="h-4 w-4" />
+                  </ActionIcon>
+                </button>
+              </Tooltip>
+            )}
+
+            {/* Delete button - only show if user has delete permission */}
+            {onDeleteItem && (
+              <Tooltip
                 size="sm"
-                variant="outline"
-                className="hover:border-red-600 hover:text-red-500"
+                content={() => t('creditRules.table.delete')}
+                placement="top"
+                color="invert"
               >
-                <TrashIcon className="h-4 w-4" />
-              </ActionIcon>
-            </button>
-          </Tooltip>
-        </div>
-      ),
+                <button type="button" onClick={() => onDeleteItem(row.id)}>
+                  <ActionIcon
+                    tag="span"
+                    size="sm"
+                    variant="outline"
+                    className="hover:border-red-600 hover:text-red-500"
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </ActionIcon>
+                </button>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
     },
   ];
 };

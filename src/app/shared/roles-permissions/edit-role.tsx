@@ -195,7 +195,8 @@ export default function EditRole({ roleId, readOnly = false }: EditRoleProps) {
           <Title as="h4" className="font-semibold">
             {readOnly ? t('viewRole') : t('editRole')}
           </Title>
-          {readOnly && (
+          {/* Show system role badge based on role.is_system, not readOnly */}
+          {role?.is_system && (
             <Badge
               variant="flat"
               color="warning"

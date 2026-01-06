@@ -216,7 +216,7 @@ export function ToggleColumns<T>({
                     <CheckboxComponent
                       checked={isChecked}
                       value={isChecked}
-                      label={label}
+                      visibleLabel={label}
                       className="ml-2 rtl:mr-2 text-[13px] font-medium"
                       onChange={(checked: boolean) => {
                         if (checked) {

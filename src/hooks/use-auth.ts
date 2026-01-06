@@ -44,24 +44,29 @@ export function useAuth() {
       hasPermission: (permission: string) =>
         hasPermission(permissions, permission),
 
-      // User management permissions
+      // User management permissions (Granular CRUD)
+      createUsers: () => hasPermission(permissions, PERMISSIONS.CREATE_USERS),
       readUsers: () => hasPermission(permissions, PERMISSIONS.READ_USERS),
-      writeUsers: () => hasPermission(permissions, PERMISSIONS.WRITE_USERS),
+      updateUsers: () => hasPermission(permissions, PERMISSIONS.UPDATE_USERS),
       deleteUsers: () => hasPermission(permissions, PERMISSIONS.DELETE_USERS),
       manageRoles: () => hasPermission(permissions, PERMISSIONS.MANAGE_ROLES),
 
-      // Student management permissions
+      // Student management permissions (Granular CRUD)
+      createStudents: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_STUDENTS),
       readStudents: () => hasPermission(permissions, PERMISSIONS.READ_STUDENTS),
-      writeStudents: () =>
-        hasPermission(permissions, PERMISSIONS.WRITE_STUDENTS),
+      updateStudents: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_STUDENTS),
       deleteStudents: () =>
         hasPermission(permissions, PERMISSIONS.DELETE_STUDENTS),
 
-      // Instructor management permissions
+      // Instructor management permissions (Granular CRUD)
+      createInstructors: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_INSTRUCTORS),
       readInstructors: () =>
         hasPermission(permissions, PERMISSIONS.READ_INSTRUCTORS),
-      writeInstructors: () =>
-        hasPermission(permissions, PERMISSIONS.WRITE_INSTRUCTORS),
+      updateInstructors: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_INSTRUCTORS),
       deleteInstructors: () =>
         hasPermission(permissions, PERMISSIONS.DELETE_INSTRUCTORS),
 
@@ -73,17 +78,19 @@ export function useAuth() {
       manageSchedule: () =>
         hasPermission(permissions, PERMISSIONS.MANAGE_SCHEDULE),
 
-      // Document management permissions
-      readDocuments: () =>
-        hasPermission(permissions, PERMISSIONS.READ_DOCUMENTS),
+      // Document management permissions (Granular CRUD)
       createDocuments: () =>
         hasPermission(permissions, PERMISSIONS.CREATE_DOCUMENTS),
+      readDocuments: () =>
+        hasPermission(permissions, PERMISSIONS.READ_DOCUMENTS),
+      updateDocuments: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_DOCUMENTS),
+      deleteDocuments: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_DOCUMENTS),
       signDocuments: () =>
         hasPermission(permissions, PERMISSIONS.SIGN_DOCUMENTS),
-      manageTemplates: () =>
-        hasPermission(permissions, PERMISSIONS.MANAGE_TEMPLATES),
 
-      // Document template specific permissions
+      // Document template specific permissions (Granular CRUD)
       createDocumentTemplate: () =>
         hasPermission(permissions, PERMISSIONS.CREATE_DOCUMENT_TEMPLATE),
       readDocumentTemplate: () =>
@@ -93,22 +100,28 @@ export function useAuth() {
       deleteDocumentTemplate: () =>
         hasPermission(permissions, PERMISSIONS.DELETE_DOCUMENT_TEMPLATE),
 
-      // Student document specific permissions
+      // Student document specific permissions (Granular CRUD)
       createStudentDocument: () =>
         hasPermission(permissions, PERMISSIONS.CREATE_STUDENT_DOCUMENT),
       readStudentDocument: () =>
         hasPermission(permissions, PERMISSIONS.READ_STUDENT_DOCUMENT),
       updateStudentDocument: () =>
         hasPermission(permissions, PERMISSIONS.UPDATE_STUDENT_DOCUMENT),
+      deleteStudentDocument: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_STUDENT_DOCUMENT),
 
-      // Financial management permissions
-      readInvoices: () => hasPermission(permissions, PERMISSIONS.READ_INVOICES),
+      // Invoice management permissions (Granular CRUD)
       createInvoices: () =>
         hasPermission(permissions, PERMISSIONS.CREATE_INVOICES),
+      readInvoices: () => hasPermission(permissions, PERMISSIONS.READ_INVOICES),
+      updateInvoices: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_INVOICES),
+      deleteInvoices: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_INVOICES),
       managePayments: () =>
         hasPermission(permissions, PERMISSIONS.MANAGE_PAYMENTS),
-      viewFinancialReports: () =>
-        hasPermission(permissions, PERMISSIONS.VIEW_FINANCIAL_REPORTS),
+      readFinancialReports: () =>
+        hasPermission(permissions, PERMISSIONS.READ_FINANCIAL_REPORTS),
 
       // Exam management permissions
       scheduleExams: () =>
@@ -116,29 +129,40 @@ export function useAuth() {
       manageExamResults: () =>
         hasPermission(permissions, PERMISSIONS.MANAGE_EXAM_RESULTS),
 
-      // Vehicle management permissions
+      // Vehicle management permissions (Granular CRUD)
+      createVehicles: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_VEHICLES),
       readVehicles: () => hasPermission(permissions, PERMISSIONS.READ_VEHICLES),
-      manageVehicles: () =>
-        hasPermission(permissions, PERMISSIONS.MANAGE_VEHICLES),
+      updateVehicles: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_VEHICLES),
+      deleteVehicles: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_VEHICLES),
 
-      // Reporting permissions
-      readReports: () => hasPermission(permissions, PERMISSIONS.READ_REPORTS),
+      // Reporting permissions (Granular CRUD)
       createReports: () =>
         hasPermission(permissions, PERMISSIONS.CREATE_REPORTS),
+      readReports: () => hasPermission(permissions, PERMISSIONS.READ_REPORTS),
+      updateReports: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_REPORTS),
+      deleteReports: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_REPORTS),
+
+      // Audit logs
+      readAuditLogs: () =>
+        hasPermission(permissions, PERMISSIONS.READ_AUDIT_LOGS),
 
       // System administration permissions
       manageSystem: () => hasPermission(permissions, PERMISSIONS.MANAGE_SYSTEM),
       manageBranches: () =>
         hasPermission(permissions, PERMISSIONS.MANAGE_BRANCHES),
-      viewAuditLogs: () =>
-        hasPermission(permissions, PERMISSIONS.VIEW_AUDIT_LOGS),
-
-      // Legacy permissions (for backward compatibility)
-      writeReports: () =>
-        hasPermission(permissions, PERMISSIONS.CREATE_REPORTS),
-      manageLessons: () =>
-        hasPermission(permissions, PERMISSIONS.MANAGE_SCHEDULE),
-      manageUsers: () => hasPermission(permissions, PERMISSIONS.WRITE_USERS),
+      manageCompanySettings: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_COMPANY_SETTINGS),
+      manageFahrschule: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_FAHRSCHULE),
+      readFahrschule: () =>
+        hasPermission(permissions, PERMISSIONS.READ_FAHRSCHULE),
+      manageNotifications: () =>
+        hasPermission(permissions, PERMISSIONS.MANAGE_NOTIFICATIONS),
 
       // Entity-specific access checks
       accessOwnData: () => !!account,
@@ -161,18 +185,18 @@ export function useAuth() {
           case 'USER':
             return (
               hasPermission(permissions, PERMISSIONS.READ_USERS) ||
-              hasPermission(permissions, PERMISSIONS.WRITE_USERS)
+              hasPermission(permissions, PERMISSIONS.UPDATE_USERS)
             );
           case 'STUDENT':
             return (
               hasPermission(permissions, PERMISSIONS.READ_STUDENTS) ||
-              hasPermission(permissions, PERMISSIONS.WRITE_STUDENTS) ||
+              hasPermission(permissions, PERMISSIONS.UPDATE_STUDENTS) ||
               hasPermission(permissions, PERMISSIONS.TEACH_LESSONS)
             );
           case 'INSTRUCTOR':
             return (
               hasPermission(permissions, PERMISSIONS.READ_INSTRUCTORS) ||
-              hasPermission(permissions, PERMISSIONS.WRITE_INSTRUCTORS)
+              hasPermission(permissions, PERMISSIONS.UPDATE_INSTRUCTORS)
             );
           default:
             return false;

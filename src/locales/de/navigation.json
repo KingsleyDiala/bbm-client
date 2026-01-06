@@ -65,9 +65,7 @@
     "search": "Suche",
     "accountSettings": "Kontoeinstellungen",
     "rolesPermissions": "Rollen & Berechtigungen",
-    "layout": "Layout",
-    "colors": "Farben",
-    "appearance": "Erscheinungsbild"
+    "appSettings": "App-Einstellungen"
   },
 
   "fsManager": {

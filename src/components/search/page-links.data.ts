@@ -144,15 +144,7 @@ export const pageLinks = [
   },
   // label end
   {
-    name: 'Layout',
-    href: routes.settings.layout,
-  },
-  {
-    name: 'Farben',
-    href: routes.settings.colors,
-  },
-  {
-    name: 'Erscheinungsbild',
-    href: routes.settings.appearance,
+    name: 'App-Einstellungen',
+    href: routes.einstellungen,
   },
 ];

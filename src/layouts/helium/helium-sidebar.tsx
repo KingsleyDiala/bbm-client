@@ -9,6 +9,7 @@ import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
 import { menuItems } from './helium-menu-items';
+import { useFilteredMenuItems } from '@/hooks/use-filtered-menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import SearchList from '@/components/search/search-list';
 import { Modal } from '@/components/ui/modal';
@@ -17,6 +18,8 @@ import Logo from '@/components/logo';
 export default function HeliumSidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
+  const filteredMenuItems = useFilteredMenuItems(menuItems);
+
   return (
     <aside
       className={cn(
@@ -41,7 +44,7 @@ export default function HeliumSidebar({ className }: { className?: string }) {
             >
               <SearchList onClose={() => setOpen(false)} />
             </Modal>
-            {menuItems.map((item, index) => {
+            {filteredMenuItems.map((item, index) => {
               const isActive = pathname === (item?.href as string);
               const pathnameExistInDropdowns: any = item?.dropdownItems?.filter(
                 (dropdownItem) => dropdownItem.href === pathname

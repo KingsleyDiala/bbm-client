@@ -81,16 +81,17 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onUpdate: (benefactor: TBenefactor) => void;
   onCopy: (id: string) => void;
   onViewBenefactor: (benefactor: TBenefactor) => void;
-  onAddCredit: (benefactor: TBenefactor) => void;
-  onEditCreditLimit: (benefactor: TBenefactor) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onArchiveItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
+  onUpdate?: (benefactor: TBenefactor) => void;
+  onAddCredit?: (benefactor: TBenefactor) => void;
+  onEditCreditLimit?: (benefactor: TBenefactor) => void;
 };
 
 const iconClasses =
@@ -99,13 +100,17 @@ const iconClasses =
 export const getColumns = ({
   data,
   checkedItems,
-  onDeleteItem,
   handleSelectAll,
   onChecked,
-  onArchiveItem,
   onHeaderCellClick,
+  onCopy,
+  onViewBenefactor,
+  onDeleteItem,
+  onArchiveItem,
   onRestoreItem,
-  ...props
+  onUpdate,
+  onAddCredit,
+  onEditCreditLimit,
 }: Columns) => [
   {
     title: (
@@ -234,132 +239,155 @@ export const getColumns = ({
     key: 'action',
     width: 110,
     fixed: 'right',
-    render: (_: string, row: TBenefactor) => (
-      <div className="flex items-center justify-end gap-3 pe-3">
-        <Tooltip
-          size="sm"
-          content={() => 'Ansehen'}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            tag="span"
-            size="sm"
-            variant="outline"
-            className=" cursor-pointer hover:!border-primary hover:text-primary"
-            onClick={() => props.onViewBenefactor(row)}
-          >
-            <HiOutlineEye className="h-4 w-4 opacity-60" />
-          </ActionIcon>
-        </Tooltip>
-        <DropdownMenuComponent
-          className="max-w-[400px]"
-          button={
-            <Tooltip
-              size="sm"
-              content={() => 'Aktionen'}
-              placement="top"
-              color="invert"
-            >
-              <ActionIcon
-                tag="span"
-                size="sm"
-                variant="outline"
-                className="cursor-pointer hover:!border-primary hover:text-primary"
-              >
-                <HiDotsVertical className="h-4 w-4 opacity-60" />
-              </ActionIcon>
-            </Tooltip>
-          }
-          section={[
-            {
-              title: 'Aktionen',
-              dropdownItems: [
-                {
-                  title: 'Bearbeiten',
-                  description: 'Schülerinformationen aktualisieren',
-                  startContent: <LuPencil className={cn(iconClasses)} />,
-                  onClick: () => props.onUpdate(row),
-                  color: 'primary',
-                },
-                {
-                  title: 'Konto aufladen',
-                  description: 'Guthaben auf das Konto hinzufügen',
-                  startContent: (
-                    <RiMoneyEuroCircleLine
-                      className={cn(iconClasses, 'h-6 w-6')}
-                    />
-                  ),
-                  onClick: () => props.onAddCredit(row),
-                  color: 'primary',
-                },
-                {
-                  title: 'Kreditlimit',
-                  description: 'Kreditlimit anpassen',
-                  startContent: (
-                    <RiMoneyEuroBoxLine
-                      className={cn(iconClasses, 'h-6 w-6')}
-                    />
-                  ),
-                  onClick: () => props.onEditCreditLimit(row),
-                  color: 'primary',
-                },
-                {
-                  title: 'ID kopieren',
-                  description: 'Schüler-ID kopieren',
-                  startContent: <MdContentCopy className={`${iconClasses}`} />,
-                  onClick: () => props.onCopy && props.onCopy(row.id),
-                  color: 'primary',
-                },
+    render: (_: string, row: TBenefactor) => {
+      // Build action items based on permissions
+      const actionItems: any[] = [];
 
-                {
-                  onClick: () =>
-                    row.status === 'ARCHIVIERT'
-                      ? onRestoreItem(row.id)
-                      : onArchiveItem(row.id),
-                  color: 'warning',
-                  className: 'text-warning',
-                  descriptionClassName: 'text-warning',
-                  title:
-                    row.status !== 'ARCHIVIERT'
-                      ? 'Archivieren'
-                      : 'Wiederherstellen',
-                  description:
-                    row.status === 'ARCHIVIERT'
-                      ? `Kostenträger (${row.id}) wird wiederhergestellt.`
-                      : `Kostenträger (${row.id}) wird archiviert.`,
-                  startContent:
-                    row.status !== 'ARCHIVIERT' ? (
-                      <IoArchiveOutline
-                        className={cn(iconClasses, 'text-warning')}
-                      />
-                    ) : (
-                      <MdSettingsBackupRestore
-                        className={cn(iconClasses, 'text-warning')}
-                      />
-                    ),
-                },
-              ],
-            },
-            {
-              title: 'Gefahrenzone',
-              dropdownItems: [
-                {
-                  title: 'Löschen',
-                  description: `Der Kostenträger (${row.id}) wird gelöscht.`,
-                  startContent: (
-                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
-                  ),
-                  onClick: () => onDeleteItem(row.id),
-                  className: 'text-danger',
-                  descriptionClassName: 'text-danger',
-                  color: 'danger',
-                },
-              ],
-            },
-          ]}
-        />
-      </div>
-    ),
+      // Edit - only if handler provided (permission check)
+      if (onUpdate) {
+        actionItems.push({
+          title: 'Bearbeiten',
+          description: 'Schülerinformationen aktualisieren',
+          startContent: <LuPencil className={cn(iconClasses)} />,
+          onClick: () => onUpdate(row),
+          color: 'primary',
+        });
+      }
+
+      // Add credit - only if handler provided (permission check)
+      if (onAddCredit) {
+        actionItems.push({
+          title: 'Konto aufladen',
+          description: 'Guthaben auf das Konto hinzufügen',
+          startContent: (
+            <RiMoneyEuroCircleLine className={cn(iconClasses, 'h-6 w-6')} />
+          ),
+          onClick: () => onAddCredit(row),
+          color: 'primary',
+        });
+      }
+
+      // Edit credit limit - only if handler provided (permission check)
+      if (onEditCreditLimit) {
+        actionItems.push({
+          title: 'Kreditlimit',
+          description: 'Kreditlimit anpassen',
+          startContent: (
+            <RiMoneyEuroBoxLine className={cn(iconClasses, 'h-6 w-6')} />
+          ),
+          onClick: () => onEditCreditLimit(row),
+          color: 'primary',
+        });
+      }
+
+      // Copy ID - always available (read permission)
+      actionItems.push({
+        title: 'ID kopieren',
+        description: 'Schüler-ID kopieren',
+        startContent: <MdContentCopy className={`${iconClasses}`} />,
+        onClick: () => onCopy && onCopy(row.id),
+        color: 'primary',
+      });
+
+      // Archive/Restore - only if handlers provided (permission check)
+      if (onArchiveItem && onRestoreItem) {
+        actionItems.push({
+          onClick: () =>
+            row.status === 'ARCHIVIERT'
+              ? onRestoreItem(row.id)
+              : onArchiveItem(row.id),
+          color: 'warning',
+          className: 'text-warning',
+          descriptionClassName: 'text-warning',
+          title:
+            row.status !== 'ARCHIVIERT' ? 'Archivieren' : 'Wiederherstellen',
+          description:
+            row.status === 'ARCHIVIERT'
+              ? `Kostenträger (${row.id}) wird wiederhergestellt.`
+              : `Kostenträger (${row.id}) wird archiviert.`,
+          startContent:
+            row.status !== 'ARCHIVIERT' ? (
+              <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
+            ) : (
+              <MdSettingsBackupRestore
+                className={cn(iconClasses, 'text-warning')}
+              />
+            ),
+        });
+      }
+
+      // Build danger zone items
+      const dangerItems: any[] = [];
+      if (onDeleteItem) {
+        dangerItems.push({
+          title: 'Löschen',
+          description: `Der Kostenträger (${row.id}) wird gelöscht.`,
+          startContent: (
+            <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+          ),
+          onClick: () => onDeleteItem(row.id),
+          className: 'text-danger',
+          descriptionClassName: 'text-danger',
+          color: 'danger',
+        });
+      }
+
+      // Build sections
+      const sections: any[] = [
+        {
+          title: 'Aktionen',
+          dropdownItems: actionItems,
+        },
+      ];
+
+      if (dangerItems.length > 0) {
+        sections.push({
+          title: 'Gefahrenzone',
+          dropdownItems: dangerItems,
+        });
+      }
+
+      return (
+        <div className="flex items-center justify-end gap-3 pe-3">
+          <Tooltip
+            size="sm"
+            content={() => 'Ansehen'}
+            placement="top"
+            color="invert"
+          >
+            <ActionIcon
+              tag="span"
+              size="sm"
+              variant="outline"
+              className=" cursor-pointer hover:!border-primary hover:text-primary"
+              onClick={() => onViewBenefactor(row)}
+            >
+              <HiOutlineEye className="h-4 w-4 opacity-60" />
+            </ActionIcon>
+          </Tooltip>
+          <DropdownMenuComponent
+            className="max-w-[400px]"
+            button={
+              <Tooltip
+                size="sm"
+                content={() => 'Aktionen'}
+                placement="top"
+                color="invert"
+              >
+                <ActionIcon
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className="cursor-pointer hover:!border-primary hover:text-primary"
+                >
+                  <HiDotsVertical className="h-4 w-4 opacity-60" />
+                </ActionIcon>
+              </Tooltip>
+            }
+            section={sections}
+          />
+        </div>
+      );
+    },
   },
 ];

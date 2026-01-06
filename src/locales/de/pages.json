@@ -16,7 +16,9 @@
   "accessDenied": {
     "title": "Zugriff verweigert",
     "subtitle": "Sie haben keine Berechtigung, auf diese Seite zuzugreifen.",
-    "backToHome": "Zurück zur Startseite"
+    "description": "Wenden Sie sich an Ihren Administrator, wenn Sie Zugang zu dieser Seite benötigen.",
+    "goBack": "Zurück",
+    "backToHome": "Zur Startseite"
   },
   "expiredToken": {
     "title": "Token abgelaufen",

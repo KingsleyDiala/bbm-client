@@ -38,6 +38,13 @@ export function getActiveMainMenuIndex(
   let activeIndex = 0;
   for (let i = 0; i < menuItems.length; i++) {
     const menuItem = menuItems[i];
+    // Handle direct href links (no submenu)
+    if (menuItem.href && pathname.startsWith(menuItem.href)) {
+      activeIndex = i;
+      break;
+    }
+    // Handle items with submenus
+    if (!menuItem.menuItems) continue;
     for (let j = 0; j < menuItem.menuItems.length; j++) {
       const items = menuItem.menuItems[j];
       if (pathname.startsWith(items.href as string)) {

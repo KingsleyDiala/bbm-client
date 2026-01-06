@@ -143,6 +143,7 @@ export default function CreateRole() {
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-4">
         {/* Role Name */}
         <Input
+          color="primary"
           label={t('form.roleName')}
           placeholder={t('form.roleNamePlaceholder')}
           {...register('name')}
@@ -152,6 +153,7 @@ export default function CreateRole() {
 
         {/* Description */}
         <Textarea
+          color="primary"
           label={t('form.description')}
           placeholder={t('form.descriptionPlaceholder')}
           {...register('description')}

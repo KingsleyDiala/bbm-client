@@ -7,13 +7,15 @@ import {
   ItemType,
   berylliumMenuItemAtom,
 } from '@/layouts/beryllium/beryllium-fixed-menu-items';
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Collapse } from '@/components/ui/collapse';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
 import getStatusBadge from '@/components/get-status-badge';
+import useAuth from '@/hooks/use-auth';
+import { isMenuItemAccessible } from '@/utils/permission-matcher';
 
 function LinkMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
@@ -125,6 +127,34 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
 export default function BerylliumLeftSidebarExpandable() {
   const { expandedLeft } = useBerylliumSidebars();
   const selectedMenu = useAtomValue(berylliumMenuItemAtom);
+  const { permissions, account } = useAuth();
+
+  // Filter menu items based on permissions
+  const filteredMenuItems = useMemo(() => {
+    if (!selectedMenu.menuItems) return [];
+
+    return selectedMenu.menuItems.filter((item) => {
+      // Check main item accessibility
+      if (item.href && !isMenuItemAccessible(item.href, permissions, account)) {
+        return false;
+      }
+
+      // For items with subMenuItems, filter those too
+      if (item.subMenuItems && item.subMenuItems.length > 0) {
+        const accessibleSubItems = item.subMenuItems.filter((subItem) =>
+          isMenuItemAccessible(subItem.href, permissions, account)
+        );
+        // Only keep parent if it has accessible children
+        if (accessibleSubItems.length === 0) {
+          return false;
+        }
+        // Update the subMenuItems with filtered list
+        item.subMenuItems = accessibleSubItems;
+      }
+
+      return true;
+    });
+  }, [selectedMenu.menuItems, permissions, account]);
 
   return (
     <div
@@ -138,7 +168,7 @@ export default function BerylliumLeftSidebarExpandable() {
           {selectedMenu.title}
         </p>
         <div className="flex flex-col gap-2">
-          {selectedMenu.menuItems.map((menu) => (
+          {filteredMenuItems.map((menu) => (
             <Fragment key={menu.name}>
               {menu.href ? (
                 <LinkMenuItem item={menu} />

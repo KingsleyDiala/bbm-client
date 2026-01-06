@@ -16,6 +16,7 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import CreateUpdateTuvModalView from '../modal/tuvs/create-update-tuv';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const TuvTable = ({
   className,
@@ -30,6 +31,7 @@ const TuvTable = ({
   const store = useTuvStore();
   const [pageSize, setPageSize] = useState(10);
   const openConfirmationModal = useConfirmationModal();
+  const { canUpdate, canDelete } = useEntityPermissions('vehicles');
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -124,8 +126,9 @@ const TuvTable = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onDeleteItem,
-        onEditItem,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onEditItem: canUpdate ? onEditItem : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -136,6 +139,8 @@ const TuvTable = ({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      canUpdate,
+      canDelete,
     ]
   );
   const { visibleColumns } = useColumn(columns);

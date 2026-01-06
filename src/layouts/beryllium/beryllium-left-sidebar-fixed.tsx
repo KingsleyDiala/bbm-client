@@ -14,11 +14,13 @@ import {
 import { useAtom, useSetAtom } from 'jotai';
 import cn from '@/utils/class-names';
 import { usePathname } from 'next/navigation';
-import { SetStateAction, useEffect, useState } from 'react';
+import { SetStateAction, useEffect, useMemo, useState } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { useWindowSize } from '@/hooks/use-window-size';
 import { Modal } from '@/components/ui/modal';
 import SearchList from '@/components/search/search-list';
+import useAuth from '@/hooks/use-auth';
+import { isMenuItemAccessible } from '@/utils/permission-matcher';
 
 function MenuItem({
   menu,
@@ -58,18 +60,22 @@ function MenuItem({
   );
 }
 
-function MenuItems() {
+function MenuItems({
+  filteredMenuItems,
+}: {
+  filteredMenuItems: MenuItemsType[];
+}) {
   const [open, setOpen] = useState<boolean>(false);
   return (
     <menu className="flex w-full justify-center">
       <SimpleBar className="h-[calc(100vh_-_105px)] w-full pb-5">
         <ul className="flex flex-col gap-6">
-          {berylliumMenuItems.map((menu) => (
+          {filteredMenuItems.map((menu) => (
             <MenuItem setOpen={setOpen} key={menu.id} menu={menu} />
           ))}
         </ul>
       </SimpleBar>
-      {berylliumMenuItems[2] && (
+      {filteredMenuItems.find((m) => m.id === '3') && (
         <Modal
           isOpen={open}
           onClose={() => setOpen(false)}
@@ -88,15 +94,49 @@ export default function BerylliumLeftSidebarFixed() {
   const { width } = useWindowSize();
   const setMenuItems = useSetAtom(berylliumMenuItemAtom);
   const { expandedLeft, setExpandedLeft } = useBerylliumSidebars();
+  const { permissions, account } = useAuth();
+
+  // Filter main menu categories based on permissions
+  const filteredMenuItems = useMemo(() => {
+    return berylliumMenuItems.filter((menu) => {
+      // If it has a direct href, check accessibility
+      if (menu.href) {
+        return isMenuItemAccessible(menu.href, permissions, account);
+      }
+
+      // For menus with menuItems, check if any are accessible
+      if (menu.menuItems && menu.menuItems.length > 0) {
+        const hasAccessibleItems = menu.menuItems.some((item) => {
+          // Check item's direct href
+          if (item.href) {
+            return isMenuItemAccessible(item.href, permissions, account);
+          }
+          // Check subMenuItems
+          if (item.subMenuItems && item.subMenuItems.length > 0) {
+            return item.subMenuItems.some((subItem) =>
+              isMenuItemAccessible(subItem.href, permissions, account)
+            );
+          }
+          return true; // Items without href are accessible
+        });
+        return hasAccessibleItems;
+      }
+
+      // Special items like Search (id: '3') are always accessible
+      return true;
+    });
+  }, [permissions, account]);
 
   useEffect(() => {
     const activeMenuIndex = getActiveMainMenuIndex(
       pathname,
-      berylliumMenuItems
+      filteredMenuItems
     );
-    setMenuItems(berylliumMenuItems[activeMenuIndex]);
+    if (filteredMenuItems[activeMenuIndex]) {
+      setMenuItems(filteredMenuItems[activeMenuIndex]);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, filteredMenuItems]);
 
   useEffect(() => {
     if (width < 1536) {
@@ -118,7 +158,7 @@ export default function BerylliumLeftSidebarFixed() {
       >
         <PiTextIndent className="h-auto w-9" />
       </ActionIcon>
-      <MenuItems />
+      <MenuItems filteredMenuItems={filteredMenuItems} />
     </aside>
   );
 }

@@ -22,6 +22,7 @@ import { useTranslations } from 'next-intl';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -120,6 +121,9 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
   const { t } = useCommonTranslation();
   const tDashboard = useTranslations('dashboard');
+
+  // Permission checks for student CRUD operations
+  const { canUpdate, canDelete } = useEntityPermissions('students');
 
   // Dynamic filter state with raw API values (not translated)
   const getFilterState = React.useCallback(
@@ -568,15 +572,16 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onCopy: handleCopyToClipboard,
         onViewStudent,
-        onUpdateStudent,
-        onNewEntry,
+        onUpdateStudent: canUpdate ? onUpdateStudent : undefined,
+        onNewEntry: canUpdate ? onNewEntry : undefined,
         onViewDocuments,
         t: tDashboard,
       }),
@@ -592,6 +597,8 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       onArchiveItem,
       onRestoreItem,
       onViewDocuments,
+      canUpdate,
+      canDelete,
     ]
   );
 

@@ -27,6 +27,7 @@ import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/
 import BenefactorCreditLimitModal from '@/app/(dashboard)/fs-manager/kostentraeger/details/credit-limit-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kostentraeger/benefactor-list/filter-element'),
@@ -50,6 +51,7 @@ export default function CourseTable() {
   const { closeModal, openModal } = useStackedModal();
   const [_, copyToClipboard] = useCopyToClipboard();
   const { t } = useCommonTranslation();
+  const { canUpdate, canDelete } = useEntityPermissions('invoices');
 
   const benefactorQuery = useQuery(
     QUERY_KEYS.BENEFACTORS,
@@ -395,16 +397,17 @@ export default function CourseTable() {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onUpdate,
-        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
         onCopy: handleCopyToClipboard,
         onViewBenefactor,
-        onAddCredit,
-        onEditCreditLimit,
+        // Permission-protected actions: only pass handlers if user has permission
+        onUpdate: canUpdate ? onUpdate : undefined,
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
+        onAddCredit: canUpdate ? onAddCredit : undefined,
+        onEditCreditLimit: canUpdate ? onEditCreditLimit : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -415,6 +418,8 @@ export default function CourseTable() {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      canUpdate,
+      canDelete,
     ]
   );
 

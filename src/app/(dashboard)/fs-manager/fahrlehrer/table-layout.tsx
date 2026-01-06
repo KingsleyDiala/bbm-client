@@ -41,6 +41,7 @@ export default function TableLayout({
             customSize="1900px"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
+            permission="CREATE_INSTRUCTORS"
             view={
               <CreateUpdateInstructorView
                 onClose={closeModal}

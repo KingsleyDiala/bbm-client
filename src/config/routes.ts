@@ -206,6 +206,7 @@ export const routes = {
     users: '/account/profile-settings/users',
     rolePermission: '/roles-permissions',
   },
+  einstellungen: '/einstellungen',
   settings: {
     layout: '/settings/layout',
     colors: '/settings/colors',

@@ -33,8 +33,9 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string) => void;
-  onEditItem: (item: TClass) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onEditItem?: (item: TClass) => void;
 };
 
 export const getClassIcon = (
@@ -210,39 +211,53 @@ export const getColumns = ({
     key: 'action',
     width: 110,
     fixed: 'right',
-    render: (_: string, row: any) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => 'Klasse bearbeiten'}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onEditItem(row)}
-            size="sm"
-            variant="outline"
-            className="hover:!border-primary hover:!text-primary"
-          >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-        <Tooltip
-          size="sm"
-          content={() => 'Löschen'}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onDeleteItem(row.id)}
-            size="sm"
-            variant="outline"
-            className="hover:!border-danger hover:!text-danger"
-          >
-            <TrashIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
+    render: (_: string, row: any) => {
+      // If no actions available, return empty div
+      if (!onEditItem && !onDeleteItem) {
+        return <div className="pe-4" />;
+      }
+
+      return (
+        <div className="flex items-center justify-end gap-3 pe-4">
+          {/* Edit button - only show if user has update permission */}
+          {onEditItem && (
+            <Tooltip
+              size="sm"
+              content={() => 'Klasse bearbeiten'}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                onClick={() => onEditItem(row)}
+                size="sm"
+                variant="outline"
+                className="hover:!border-primary hover:!text-primary"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+
+          {/* Delete button - only show if user has delete permission */}
+          {onDeleteItem && (
+            <Tooltip
+              size="sm"
+              content={() => 'Löschen'}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                onClick={() => onDeleteItem(row.id)}
+                size="sm"
+                variant="outline"
+                className="hover:!border-danger hover:!text-danger"
+              >
+                <TrashIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+        </div>
+      );
+    },
   },
 ];

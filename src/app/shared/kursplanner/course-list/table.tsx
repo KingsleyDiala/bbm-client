@@ -27,6 +27,7 @@ import { CourseHistoryModal } from '@/components/audit/course-history-modal';
 
 import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 import { useAlert } from '@/hooks/use-alert';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -54,6 +55,7 @@ export default function CourseTable() {
   const showAlert = useAlert();
   const { t } = useCommonTranslation();
   const openLessonModal = useOpenLessonModal();
+  const { canCreate, canUpdate, canDelete } = useEntityPermissions('lessons');
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
@@ -365,19 +367,20 @@ export default function CourseTable() {
       getColumns({
         data: store.courses,
         sortConfig,
-        onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
         onCourseInfo,
-        onAddLesson,
         onViewDetails,
         onViewHistory,
         t,
+        // Permission-protected actions: only pass handlers if user has permission
+        onUpdate: canUpdate ? onUpdate : undefined,
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
+        onAddLesson: canCreate ? onAddLesson : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -388,6 +391,9 @@ export default function CourseTable() {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      canCreate,
+      canUpdate,
+      canDelete,
     ]
   );
 

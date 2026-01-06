@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import type { Locale } from '@/i18n/request';
 import type {
   CommonTranslationFn,
@@ -11,6 +12,7 @@ import type {
   NavigationTranslationFn,
   PagesTranslationFn,
 } from '@/types/i18n';
+import { setLocaleCookie } from '@/lib/server-actions/locale';
 
 // Re-export the TableTranslationFn for easier access
 export type { TableTranslationFn, CommonTranslationFn } from '@/types/i18n';
@@ -151,36 +153,25 @@ export const useLocaleFormatting = () => {
 // Language switching functionality
 export const useLanguageSwitcher = () => {
   const locale = useLocale() as Locale;
+  const router = useRouter();
 
   const changeLanguage = async (newLocale: Locale) => {
-    // Set cookie client-side (this is the most reliable method)
-    // Use both expires and max-age for maximum browser compatibility
-    const expires = new Date();
-    expires.setTime(expires.getTime() + 365 * 24 * 60 * 60 * 1000); // 1 year
-    document.cookie = `language=${newLocale}; expires=${expires.toUTCString()}; path=/; max-age=${
-      365 * 24 * 60 * 60
-    }; SameSite=Lax`;
+    try {
+      // Use server action to set the cookie - this is more reliable than client-side
+      await setLocaleCookie(newLocale);
 
-    // Verify the cookie was set correctly
-    const verifyCookie = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith('language='))
-      ?.split('=')[1];
+      // Use router.refresh() to trigger a server re-render with the new cookie
+      router.refresh();
 
-    if (verifyCookie !== newLocale) {
-      console.error('Cookie was not set correctly:', {
-        expected: newLocale,
-        actual: verifyCookie,
-      });
+      // Small delay then do a hard reload to ensure everything is fresh
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      window.location.reload();
+    } catch {
+      // Fallback: try client-side cookie setting
+      const maxAge = 365 * 24 * 60 * 60;
+      document.cookie = `language=${newLocale}; path=/; max-age=${maxAge}; SameSite=Lax`;
+      window.location.reload();
     }
-
-    // Small delay to ensure cookie is fully persisted before reload
-    // This prevents race conditions with browser cookie storage
-    await new Promise((resolve) => setTimeout(resolve, 50));
-
-    // Force a hard reload to ensure the server sees the new cookie
-    // Using assign instead of reload to ensure a fresh request
-    window.location.assign(window.location.href);
   };
 
   return {

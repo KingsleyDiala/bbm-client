@@ -2468,5 +2468,35 @@
       "lessonType": "Lesson type:",
       "manageHint": "To approve or decline this request, go to Requests & Offers."
     }
+  },
+
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "layout": "Layout",
+      "colors": "Colors"
+    },
+    "theme": {
+      "title": "Appearance",
+      "description": "Choose the color scheme for the user interface",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "direction": {
+      "title": "Text Direction",
+      "description": "Set the reading direction of the user interface",
+      "ltr": "LTR",
+      "rtl": "RTL"
+    },
+    "layout": {
+      "title": "Choose Layout",
+      "description": "Select the navigation layout style"
+    },
+    "colors": {
+      "title": "Color Scheme",
+      "description": "Choose your preferred accent color"
+    }
   }
 }

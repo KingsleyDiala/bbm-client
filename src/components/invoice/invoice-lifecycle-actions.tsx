@@ -22,6 +22,7 @@ import FinalizeInvoiceModal from './finalize-invoice-modal';
 import VoidInvoiceModal from './void-invoice-modal';
 import CreateCreditNoteModal from './create-credit-note-modal';
 import cn from '@/utils/class-names';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 // ============================================================================
 // TYPES
@@ -61,6 +62,7 @@ const InvoiceLifecycleActions = ({
 }: InvoiceLifecycleActionsProps): JSX.Element => {
   const t = useTranslations('invoice');
   const downloadPdf = useDownloadInvoicePdf();
+  const { canCreate, canUpdate } = useEntityPermissions('invoices');
 
   // Modal states
   const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
@@ -71,15 +73,20 @@ const InvoiceLifecycleActions = ({
   // VISIBILITY LOGIC
   // ============================================================================
 
-  // Determine which actions are available based on status
-  const canFinalize = status === InvoiceStatus.DRAFT;
+  // Determine which actions are available based on status AND permissions
+  // Finalize and Void require UPDATE permission
+  const canFinalize = status === InvoiceStatus.DRAFT && canUpdate;
   const canVoid =
-    status === InvoiceStatus.DRAFT || status === InvoiceStatus.SENT;
+    (status === InvoiceStatus.DRAFT || status === InvoiceStatus.SENT) &&
+    canUpdate;
+  // Create Credit Note requires CREATE permission
   const canCreateCreditNote =
-    status === InvoiceStatus.SENT ||
-    status === InvoiceStatus.PAID ||
-    status === InvoiceStatus.PARTIAL ||
-    status === InvoiceStatus.OVERDUE;
+    (status === InvoiceStatus.SENT ||
+      status === InvoiceStatus.PAID ||
+      status === InvoiceStatus.PARTIAL ||
+      status === InvoiceStatus.OVERDUE) &&
+    canCreate;
+  // Download PDF only requires read permission (if they can see the list, they can download)
   const canDownloadPdf = status !== InvoiceStatus.DRAFT;
 
   // ============================================================================

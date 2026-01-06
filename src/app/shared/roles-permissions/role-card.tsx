@@ -27,6 +27,7 @@ import AddUsersToRole from '@/app/shared/roles-permissions/add-users-to-role';
 import RemoveUsersFromRole from '@/app/shared/roles-permissions/remove-users-from-role';
 import DeleteRoleConfirmation from '@/app/shared/roles-permissions/delete-role-confirmation';
 import { TRole } from '@/data/api/helper/roles';
+import { useAuth } from '@/hooks/use-auth';
 
 // Color palette for roles based on name hash
 const roleColors = [
@@ -66,9 +67,16 @@ interface RoleCardProps {
 export default function RoleCard({ role, className }: RoleCardProps) {
   const t = useTranslations('roles');
   const { openModal } = useStackedModal();
+  const { isRole } = useAuth();
 
   const color = getRoleColor(role.name);
   const isSystemRole = role.is_system;
+  const isSuperAdmin = isRole.superAdmin();
+
+  // SUPER_ADMIN can edit system roles, others cannot
+  const canEditRole = !isSystemRole || isSuperAdmin;
+  // No one can delete system roles
+  const canDeleteRole = !isSystemRole;
 
   const handleDelete = () => {
     openModal(
@@ -120,7 +128,14 @@ export default function RoleCard({ role, className }: RoleCardProps) {
               {formatRoleName(role.name)}
             </Title>
             {isSystemRole && (
-              <Tooltip content={() => t('protectedTooltip')} placement="top">
+              <Tooltip
+                content={() =>
+                  isSuperAdmin
+                    ? t('protectedTooltipSuperAdmin')
+                    : t('protectedTooltip')
+                }
+                placement="top"
+              >
                 <span className="text-gray-400">
                   <PiLockSimpleBold className="h-4 w-4" />
                 </span>
@@ -128,7 +143,8 @@ export default function RoleCard({ role, className }: RoleCardProps) {
             )}
           </div>
         </div>
-        {!isSystemRole && (
+        {/* Show dropdown if user can edit OR delete the role */}
+        {(canEditRole || canDeleteRole) && (
           <Dropdown>
             <DropdownTrigger>
               <ActionIcon variant="text" className="ml-auto h-auto w-auto p-1">
@@ -141,59 +157,79 @@ export default function RoleCard({ role, className }: RoleCardProps) {
               itemClasses={{
                 base: 'gap-2 p-2 text-xs sm:text-sm data-[hover=true]:bg-gray-100 rounded-md',
               }}
-            >
-              <DropdownItem
-                key="add-user"
-                startContent={<PiUserPlusBold className="h-4 w-4" />}
-                onPress={() =>
-                  openModal(
-                    <AddUsersToRole roleId={role.id} roleName={role.name} />,
-                    {
-                      size: 'md',
-                    }
-                  )
-                }
-              >
-                {t('addUser')}
-              </DropdownItem>
-              {role.user_count > 0 ? (
-                <DropdownItem
-                  key="remove-user"
-                  startContent={<PiUserMinusBold className="h-4 w-4" />}
-                  onPress={() =>
-                    openModal(
-                      <RemoveUsersFromRole
-                        roleId={role.id}
-                        roleName={role.name}
-                      />,
+              items={[
+                // User management options - available when role can be edited
+                ...(canEditRole
+                  ? [
                       {
-                        size: 'md',
-                      }
-                    )
-                  }
+                        key: 'add-user',
+                        label: t('addUser'),
+                        icon: <PiUserPlusBold className="h-4 w-4" />,
+                        onPress: () =>
+                          openModal(
+                            <AddUsersToRole
+                              roleId={role.id}
+                              roleName={role.name}
+                            />,
+                            { size: 'md' }
+                          ),
+                      },
+                    ]
+                  : []),
+                ...(canEditRole && role.user_count > 0
+                  ? [
+                      {
+                        key: 'remove-user',
+                        label: t('removeUser'),
+                        icon: <PiUserMinusBold className="h-4 w-4" />,
+                        onPress: () =>
+                          openModal(
+                            <RemoveUsersFromRole
+                              roleId={role.id}
+                              roleName={role.name}
+                            />,
+                            { size: 'md' }
+                          ),
+                      },
+                    ]
+                  : []),
+                ...(canEditRole
+                  ? [
+                      {
+                        key: 'edit-role',
+                        label: t('editRole'),
+                        icon: <PiPencilSimpleBold className="h-4 w-4" />,
+                        onPress: () =>
+                          openModal(<EditRole roleId={role.id} />, {
+                            className: 'max-w-[1000px]',
+                          }),
+                      },
+                    ]
+                  : []),
+                // Delete option - only for custom roles (not system roles)
+                ...(canDeleteRole
+                  ? [
+                      {
+                        key: 'delete-role',
+                        label: t('deleteRole'),
+                        icon: <PiTrashBold className="h-4 w-4" />,
+                        onPress: handleDelete,
+                        className: 'text-red-600',
+                      },
+                    ]
+                  : []),
+              ]}
+            >
+              {(item) => (
+                <DropdownItem
+                  key={item.key}
+                  startContent={item.icon}
+                  onPress={item.onPress}
+                  className={item.className}
                 >
-                  {t('removeUser')}
+                  {item.label}
                 </DropdownItem>
-              ) : null}
-              <DropdownItem
-                key="edit-role"
-                startContent={<PiPencilSimpleBold className="h-4 w-4" />}
-                onPress={() =>
-                  openModal(<EditRole roleId={role.id} />, {
-                    className: 'max-w-[1000px]',
-                  })
-                }
-              >
-                {t('editRole')}
-              </DropdownItem>
-              <DropdownItem
-                key="delete-role"
-                className="text-red-600"
-                startContent={<PiTrashBold className="h-4 w-4" />}
-                onPress={handleDelete}
-              >
-                {t('deleteRole')}
-              </DropdownItem>
+              )}
             </DropdownMenu>
           </Dropdown>
         )}
@@ -216,9 +252,9 @@ export default function RoleCard({ role, className }: RoleCardProps) {
       <ModalButton
         customSize="1000px"
         variant="outline"
-        label={isSystemRole ? t('viewRole') : t('editRole')}
+        label={canEditRole ? t('editRole') : t('viewRole')}
         icon={<UserCog className="h-5 w-5" />}
-        view={<EditRole roleId={role.id} readOnly={isSystemRole} />}
+        view={<EditRole roleId={role.id} readOnly={!canEditRole} />}
         className="items-center gap-1 text-gray-800 @lg:w-full lg:mt-6"
       />
     </div>

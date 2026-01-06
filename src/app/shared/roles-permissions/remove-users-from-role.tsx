@@ -155,7 +155,7 @@ export default function RemoveUsersFromRole({
       </div>
 
       {/* Content */}
-      <div className="min-h-[300px] space-y-4">
+      <div className="space-y-4">
         <MultiSelect
           label={t('removeUsersFromRole.selectUsers')}
           placeholder={t('removeUsersFromRole.selectUsersPlaceholder')}
@@ -167,7 +167,6 @@ export default function RemoveUsersFromRole({
           withCheckbox={true}
           withChips={true}
           clearable={true}
-          size="lg"
           isLoading={usersQuery.isLoading}
         />
 

@@ -5,10 +5,8 @@ import {
   PiUser,
   PiUserGear,
   PiFolderLock,
-  PiLayout,
+  PiGear,
 } from 'react-icons/pi';
-import { IoColorPaletteOutline } from 'react-icons/io5';
-import { MdOutlineLightMode } from 'react-icons/md';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 
 // Note: do not add href in the label object, it is rendering as label
@@ -173,19 +171,9 @@ export const berylliumSidebarMenuItems = [
     name: 'navigation:sectionLabels.settings',
   },
   {
-    name: 'navigation:menu.layout',
-    href: routes.settings.layout,
-    icon: <PiLayout />,
-  },
-  {
-    name: 'navigation:menu.colors',
-    href: routes.settings.colors,
-    icon: <IoColorPaletteOutline />,
-  },
-  {
-    name: 'navigation:menu.appearance',
-    href: routes.settings.appearance,
-    icon: <MdOutlineLightMode />,
+    name: 'navigation:menu.appSettings',
+    href: routes.einstellungen,
+    icon: <PiGear />,
   },
   // label end
 ];

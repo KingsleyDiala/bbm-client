@@ -16,7 +16,9 @@
   "accessDenied": {
     "title": "Access Denied",
     "subtitle": "You don't have permission to access this page.",
-    "backToHome": "Back to Home"
+    "description": "Contact your administrator if you need access to this page.",
+    "goBack": "Go Back",
+    "backToHome": "Go Home"
   },
   "expiredToken": {
     "title": "Token Expired",

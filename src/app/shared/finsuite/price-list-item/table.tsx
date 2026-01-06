@@ -22,6 +22,7 @@ import FilterElement from './filter-element';
 import { useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
@@ -29,6 +30,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const listItems = store.priceListItems;
   const t = useTranslations('forms.tables.priceListItems');
   const tCommon = useTranslations('common');
+  const { canUpdate, canDelete } = useEntityPermissions('invoices');
 
   const priceListItems = useQuery(QUERY_KEYS.PRICE_LIST_ITEMS, {
     queryFn: () => priceListItemApi.getAll(),
@@ -225,12 +227,13 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem,
-        onEditItem,
-        onDeleteItem,
-        onRestoreItem,
         t,
         tCommon,
+        // Permission-protected actions: only pass handlers if user has permission
+        onArchiveItem: canUpdate ? onArchiveItem : undefined,
+        onEditItem: canUpdate ? onEditItem : undefined,
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onRestoreItem: canUpdate ? onRestoreItem : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -244,6 +247,8 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
       handleRowSelect,
       handleSelectAll,
       onRestoreItem,
+      canUpdate,
+      canDelete,
     ]
   );
   const { visibleColumns, checkedColumns, setCheckedColumns } =

@@ -1,6 +1,36 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+} from 'react';
+
+// =============================================================================
+// CONFIGURATION
+// =============================================================================
+
+/**
+ * Permission refresh configuration
+ * TTL (Time To Live) determines how often permissions are automatically refreshed
+ */
+const PERMISSION_REFRESH_CONFIG = {
+  /** How often to refresh permissions (in milliseconds) - default 5 minutes */
+  TTL_MS: 5 * 60 * 1000,
+  /** Whether to refresh on window focus (useful when user returns to tab) */
+  REFRESH_ON_FOCUS: true,
+  /** Minimum time between refreshes to prevent hammering the server (in ms) */
+  MIN_REFRESH_INTERVAL_MS: 30 * 1000, // 30 seconds
+  /** Whether TTL-based refresh is enabled */
+  ENABLED: true,
+};
+
+// =============================================================================
+// TYPES
+// =============================================================================
 
 // Types based on your existing user structure
 export interface User {
@@ -30,6 +60,8 @@ export interface AuthContextType extends AuthState {
   refreshAuth: (silent?: boolean) => Promise<void>;
   refreshPermissions: () => Promise<void>;
   refreshTokens: () => Promise<boolean>;
+  /** Timestamp of last permission refresh (for debugging/monitoring) */
+  lastPermissionRefresh: number | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,6 +72,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading: true,
     isAuthenticated: false,
   });
+
+  // Track last permission refresh timestamp
+  const lastRefreshRef = useRef<number | null>(null);
+  const [lastPermissionRefresh, setLastPermissionRefresh] = useState<
+    number | null
+  >(null);
+
+  // Ref to track if component is mounted (prevents state updates after unmount)
+  const isMountedRef = useRef(true);
+
+  // Ref to store the interval ID for cleanup
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  /**
+   * Check if enough time has passed since last refresh
+   */
+  const canRefresh = useCallback(() => {
+    if (lastRefreshRef.current === null) return true;
+    const timeSinceLastRefresh = Date.now() - lastRefreshRef.current;
+    return timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS;
+  }, []);
 
   /**
    * Validate current authentication status
@@ -140,6 +193,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             permissions: result.data.permissions || [],
           };
 
+          // Update last refresh timestamp on login
+          const now = Date.now();
+          lastRefreshRef.current = now;
+          setLastPermissionRefresh(now);
+
           setAuthState({
             user,
             loading: false,
@@ -180,6 +238,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { storeRedirectUrl } = await import('@/utils/auth-redirect');
     storeRedirectUrl();
 
+    // Clear refresh interval on logout
+    if (refreshIntervalRef.current) {
+      clearInterval(refreshIntervalRef.current);
+      refreshIntervalRef.current = null;
+    }
+
     try {
       // Set a reasonable timeout (3 seconds as recommended by backend)
       const controller = new AbortController();
@@ -218,6 +282,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Clear session storage
       sessionStorage.clear();
 
+      // Reset refresh tracking
+      lastRefreshRef.current = null;
+      setLastPermissionRefresh(null);
+
       // Always clear local state regardless of backend response
       setAuthState({
         user: null,
@@ -241,23 +309,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const user = await validateAuth();
     const isAuthenticated = !!user;
 
-    setAuthState({
-      user,
-      loading: false,
-      isAuthenticated,
-    });
+    // Update refresh timestamp
+    if (user) {
+      const now = Date.now();
+      lastRefreshRef.current = now;
+      setLastPermissionRefresh(now);
+    }
+
+    if (isMountedRef.current) {
+      setAuthState({
+        user,
+        loading: false,
+        isAuthenticated,
+      });
+    }
   };
 
   /**
    * Refresh user permissions (useful when permissions change during session)
+   * Respects minimum refresh interval to prevent server overload
    */
-  const refreshPermissions = async () => {
+  const refreshPermissions = useCallback(async () => {
     if (!authState.isAuthenticated) return;
+
+    // Check if we can refresh (respect minimum interval)
+    if (!canRefresh()) {
+      return;
+    }
 
     try {
       // Call the validate endpoint to get fresh permissions
       const user = await validateAuth();
-      if (user) {
+      if (user && isMountedRef.current) {
+        // Update refresh timestamp
+        const now = Date.now();
+        lastRefreshRef.current = now;
+        setLastPermissionRefresh(now);
+
         setAuthState((prev) => ({
           ...prev,
           user: {
@@ -271,7 +359,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Silently handle permission refresh errors
       console.warn('Failed to refresh permissions:', error);
     }
-  };
+  }, [authState.isAuthenticated, canRefresh]);
 
   /**
    * Refresh authentication tokens and update permissions
@@ -308,10 +396,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             permissions: result.data.permissions || [],
           };
 
-          setAuthState((prev) => ({
-            ...prev,
-            user,
-          }));
+          // Update refresh timestamp
+          const now = Date.now();
+          lastRefreshRef.current = now;
+          setLastPermissionRefresh(now);
+
+          if (isMountedRef.current) {
+            setAuthState((prev) => ({
+              ...prev,
+              user,
+            }));
+          }
 
           return true;
         }
@@ -324,10 +419,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  /**
+   * Handle window focus - refresh permissions when user returns to tab
+   */
+  const handleWindowFocus = useCallback(() => {
+    if (
+      PERMISSION_REFRESH_CONFIG.REFRESH_ON_FOCUS &&
+      authState.isAuthenticated &&
+      canRefresh()
+    ) {
+      refreshPermissions();
+    }
+  }, [authState.isAuthenticated, canRefresh, refreshPermissions]);
+
   // Initialize auth state on mount
   useEffect(() => {
+    isMountedRef.current = true;
     refreshAuth();
+
+    return () => {
+      isMountedRef.current = false;
+    };
   }, []);
+
+  // Set up TTL-based permission refresh interval
+  useEffect(() => {
+    if (!PERMISSION_REFRESH_CONFIG.ENABLED || !authState.isAuthenticated) {
+      // Clear any existing interval if not authenticated
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+        refreshIntervalRef.current = null;
+      }
+      return;
+    }
+
+    // Set up interval for TTL-based refresh
+    refreshIntervalRef.current = setInterval(() => {
+      if (canRefresh()) {
+        refreshPermissions();
+      }
+    }, PERMISSION_REFRESH_CONFIG.TTL_MS);
+
+    // Cleanup on unmount or when auth state changes
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+        refreshIntervalRef.current = null;
+      }
+    };
+  }, [authState.isAuthenticated, canRefresh, refreshPermissions]);
+
+  // Set up window focus listener for permission refresh
+  useEffect(() => {
+    if (!PERMISSION_REFRESH_CONFIG.REFRESH_ON_FOCUS) return;
+
+    window.addEventListener('focus', handleWindowFocus);
+
+    return () => {
+      window.removeEventListener('focus', handleWindowFocus);
+    };
+  }, [handleWindowFocus]);
 
   const value: AuthContextType = {
     ...authState,
@@ -336,6 +487,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshAuth,
     refreshPermissions,
     refreshTokens,
+    lastPermissionRefresh,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
