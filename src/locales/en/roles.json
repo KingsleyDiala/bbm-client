@@ -79,7 +79,9 @@
     "System Administration": "System Administration",
     "system_administration": "System Administration",
     "Data Retention": "Data Retention",
-    "data_retention": "Data Retention"
+    "data_retention": "Data Retention",
+    "Analytics": "Analytics",
+    "analytics": "Analytics"
   },
   "permissionNames": {
     "CREATE_USERS": "Create Users",
@@ -153,7 +155,12 @@
     "READ_RETENTION_CONFIGS": "View Retention Policies",
     "UPDATE_RETENTION_CONFIGS": "Edit Retention Policies",
     "READ_RETENTION_LOGS": "View Deletion Logs",
-    "RUN_CLEANUP": "Run Data Cleanup"
+    "RUN_CLEANUP": "Run Data Cleanup",
+
+    "READ_ANALYTICS": "View Analytics",
+    "READ_FINANCIAL_ANALYTICS": "View Financial Analytics",
+    "READ_OWN_ANALYTICS": "View Own Analytics",
+    "READ_BRANCHES": "View Branches"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Create new user accounts",
@@ -227,7 +234,12 @@
     "READ_RETENTION_CONFIGS": "View data retention policies and deletion schedules",
     "UPDATE_RETENTION_CONFIGS": "Edit data retention policies and deletion schedules",
     "READ_RETENTION_LOGS": "View logs of deleted records",
-    "RUN_CLEANUP": "Trigger manual data cleanup"
+    "RUN_CLEANUP": "Trigger manual data cleanup",
+
+    "READ_ANALYTICS": "Access the analytics dashboard and overview statistics",
+    "READ_FINANCIAL_ANALYTICS": "Access financial analytics and revenue reports",
+    "READ_OWN_ANALYTICS": "View own performance analytics and statistics",
+    "READ_BRANCHES": "View branch data and location information"
   },
   "confirmDelete": {
     "title": "Delete Role",

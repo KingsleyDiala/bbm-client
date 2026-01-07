@@ -1,5 +1,5 @@
 export const routes = {
-  home: '/',
+  home: '/fs-manager/analysen',
   fahrschule: '/fahrschule',
   fsManager: {
     analysen: '/fs-manager/analysen',

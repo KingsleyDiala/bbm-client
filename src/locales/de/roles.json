@@ -79,7 +79,9 @@
     "System Administration": "Systemverwaltung",
     "system_administration": "Systemverwaltung",
     "Data Retention": "Datenspeicherung",
-    "data_retention": "Datenspeicherung"
+    "data_retention": "Datenspeicherung",
+    "Analytics": "Analysen",
+    "analytics": "Analysen"
   },
   "permissionNames": {
     "CREATE_USERS": "Benutzer erstellen",
@@ -153,7 +155,12 @@
     "READ_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien anzeigen",
     "UPDATE_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien bearbeiten",
     "READ_RETENTION_LOGS": "Löschprotokolle anzeigen",
-    "RUN_CLEANUP": "Datenbereinigung starten"
+    "RUN_CLEANUP": "Datenbereinigung starten",
+
+    "READ_ANALYTICS": "Analysen anzeigen",
+    "READ_FINANCIAL_ANALYTICS": "Finanzanalysen anzeigen",
+    "READ_OWN_ANALYTICS": "Eigene Analysen anzeigen",
+    "READ_BRANCHES": "Filialen anzeigen"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Neue Benutzerkonten erstellen",
@@ -227,7 +234,12 @@
     "READ_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien und Löschfristen einsehen",
     "UPDATE_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien und Löschfristen bearbeiten",
     "READ_RETENTION_LOGS": "Protokolle über gelöschte Datensätze einsehen",
-    "RUN_CLEANUP": "Manuelle Datenbereinigung durchführen"
+    "RUN_CLEANUP": "Manuelle Datenbereinigung durchführen",
+
+    "READ_ANALYTICS": "Zugriff auf das Analytics-Dashboard und Übersichtsstatistiken",
+    "READ_FINANCIAL_ANALYTICS": "Zugriff auf finanzielle Analysen und Umsatzberichte",
+    "READ_OWN_ANALYTICS": "Eigene Leistungsanalysen und Statistiken einsehen",
+    "READ_BRANCHES": "Filialdaten und Standortinformationen einsehen"
   },
   "confirmDelete": {
     "title": "Rolle löschen",

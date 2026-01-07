@@ -366,6 +366,18 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // ANALYTICS DASHBOARD
+  // ============================================
+  {
+    pattern: '/fs-manager/analysen/**',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_ANALYTICS },
+  },
+  {
+    pattern: '/fs-manager/analysen',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_ANALYTICS },
+  },
+
+  // ============================================
   // FAHRSCHULE OVERVIEW
   // ============================================
   {

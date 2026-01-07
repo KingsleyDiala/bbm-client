@@ -394,7 +394,7 @@
 }
 
 /* ................................................... */
-/* Change autocomplete styles in WebKit */
+/* Change autocomplete styles in WebKit (including Safari fix) */
 /* ................................................... */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
@@ -405,10 +405,50 @@ textarea:-webkit-autofill:focus,
 select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus {
-  border: 1px solid transparent;
-  -webkit-text-fill-color: currentColor;
-  -webkit-box-shadow: 0 0 0px 1000px transparent inset;
-  transition: background-color 5000s ease-in-out 0s;
+  -webkit-text-fill-color: #1f2937 !important; /* gray-800 - dark text in light mode */
+  -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+  background-color: transparent !important;
+  transition: background-color 9999s ease-in-out 0s;
+  caret-color: #1f2937;
+}
+
+/* Dark mode autofill - force white text (multiple selectors for compatibility) */
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark input:-webkit-autofill:active,
+html[class*="dark"] input:-webkit-autofill,
+html[class*="dark"] input:-webkit-autofill:hover,
+html[class*="dark"] input:-webkit-autofill:focus,
+html[class*="dark"] input:-webkit-autofill:active,
+html[data-theme="dark"] input:-webkit-autofill,
+html[data-theme="dark"] input:-webkit-autofill:hover,
+html[data-theme="dark"] input:-webkit-autofill:focus,
+html[data-theme="dark"] input:-webkit-autofill:active,
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+  background-color: transparent !important;
+  transition: background-color 9999s ease-in-out 0s !important;
+}
+
+/* System dark mode preference fallback */
+@media (prefers-color-scheme: dark) {
+  html:not(.light) input:-webkit-autofill,
+  html:not(.light) input:-webkit-autofill:hover,
+  html:not(.light) input:-webkit-autofill:focus,
+  html:not(.light) input:-webkit-autofill:active {
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+    -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+    background-color: transparent !important;
+  }
 }
 
 /* ................................................... */
