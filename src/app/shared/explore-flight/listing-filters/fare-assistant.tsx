@@ -18,7 +18,6 @@ import {
 import { generateSlug } from '@/utils/generate-slug';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
-import { BsExclamationCircle } from 'react-icons/bs';
 
 type FilterOptions = {
   name: string;
@@ -112,7 +111,6 @@ export default function FareAssistant({
           <CheckboxGroup
             values={values}
             setValues={setValues}
-            onChange={(checked: boolean) => handleOnChange(checked)}
             className="space-y-3.5"
           >
             {filteredData
@@ -233,33 +231,6 @@ function FilterOptionSearch({
   );
 }
 
-function FilterOption({ name, count, color, isTooltip }: FilterOptions) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="relative flex shrink-0 items-center">
-        {color ? (
-          <span
-            className="me-1.5 block h-4 w-4 rounded-full"
-            style={{ backgroundColor: color }}
-          />
-        ) : null}
-
-        {name}
-        {isTooltip && (
-          <Tooltip content={() => 'top'} placement="right">
-            <Button variant="text" className="ms-1.5 h-4 p-0">
-              <BsExclamationCircle className="h-4 w-4" />
-            </Button>
-          </Tooltip>
-        )}
-      </div>
-
-      {String(count) ? (
-        <span className="text-xs opacity-80">{count}</span>
-      ) : null}
-    </div>
-  );
-}
 
 function CollapsibleFilterOptions({
   data,

@@ -1312,6 +1312,125 @@
     "complianceDocuments": "Nachweisdokumente"
   },
 
+  "instructorRegistration": {
+    "stepLabels": {
+      "photo": "Foto",
+      "personal": "Persönlich",
+      "training": "Schulung",
+      "review": "Prüfung"
+    },
+    "form": {
+      "loading": "Lade Daten...",
+      "close": "Schließen",
+      "cancel": "Abbrechen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "saving": "Wird gespeichert...",
+      "save": "Speichern",
+      "update": "Aktualisieren",
+      "unsavedChanges": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Sie haben ungespeicherte Änderungen. Möchten Sie wirklich fortfahren?",
+        "stay": "Bleiben",
+        "discard": "Verwerfen"
+      },
+      "success": {
+        "created": "Fahrlehrer erfolgreich angelegt",
+        "updated": "Fahrlehrer erfolgreich aktualisiert"
+      },
+      "errors": {
+        "emailExists": "E-Mail-Adresse bereits vergeben",
+        "emailAlreadyExists": "E-Mail bereits vorhanden",
+        "conflict": "Datenkonflikt aufgetreten",
+        "generic": "Ein Fehler ist aufgetreten"
+      }
+    },
+    "steps": {
+      "photo": {
+        "title": "Profilbild",
+        "description": "Wählen Sie ein Profilbild für den Fahrlehrer",
+        "selectAvatar": "Avatar auswählen",
+        "uploadPhoto": "Foto hochladen",
+        "or": "oder",
+        "dragDrop": "Datei hierher ziehen oder klicken",
+        "maxSize": "Maximale Größe: 5MB",
+        "formats": "JPG, PNG oder GIF",
+        "removeImage": "Bild entfernen",
+        "currentImage": "Aktuelles Bild",
+        "loadingError": "Fehler beim Laden der Bilder"
+      },
+      "personal": {
+        "title": "Persönliche Informationen",
+        "description": "Geben Sie die persönlichen Daten des Fahrlehrers ein",
+        "fields": {
+          "salutation": "Anrede",
+          "birthday": "Geburtsdatum",
+          "birthdayPlaceholder": "Datum auswählen",
+          "firstName": "Vorname",
+          "firstNamePlaceholder": "Vornamen eingeben",
+          "lastName": "Nachname",
+          "lastNamePlaceholder": "Nachnamen eingeben",
+          "middleName": "Mittlerer Name (optional)",
+          "middleNamePlaceholder": "Mittleren Namen eingeben",
+          "email": "E-Mail",
+          "emailPlaceholder": "E-Mail-Adresse eingeben",
+          "telephone": "Telefon",
+          "address": "Adresse",
+          "addressPlaceholder": "Adresse eingeben",
+          "postcode": "Postleitzahl",
+          "postcodePlaceholder": "PLZ eingeben",
+          "city": "Stadt",
+          "cityPlaceholder": "Stadt eingeben",
+          "country": "Land"
+        }
+      },
+      "training": {
+        "title": "Schulungsinformationen",
+        "description": "Wählen Sie die Klassen und Fahrzeuge für den Fahrlehrer",
+        "fields": {
+          "classes": "Führerscheinklassen",
+          "classesPlaceholder": "Klassen auswählen",
+          "classesDescription": "Wählen Sie die Führerscheinklassen, die dieser Fahrlehrer unterrichten darf",
+          "vehicles": "Fahrzeuge",
+          "vehiclesPlaceholder": "Fahrzeuge auswählen",
+          "vehiclesDescription": "Wählen Sie die Fahrzeuge, die dieser Fahrlehrer nutzen darf",
+          "additionalInfo": "Zusätzliche Informationen (optional)",
+          "additionalInfoPlaceholder": "Weitere Informationen eingeben"
+        }
+      },
+      "review": {
+        "title": "Zusammenfassung",
+        "description": "Überprüfen Sie die eingegebenen Daten vor dem Speichern",
+        "sections": {
+          "photo": "Foto",
+          "personal": "Persönliche Informationen",
+          "training": "Schulung & Fahrzeuge",
+          "noPhoto": "Kein Foto ausgewählt",
+          "photoUploaded": "Foto hochgeladen",
+          "instructorPhoto": "Fahrlehrer Foto",
+          "notes": "Notizen"
+        },
+        "edit": "Bearbeiten",
+        "saving": "Wird gespeichert...",
+        "fields": {
+          "salutation": "Anrede",
+          "firstName": "Vorname",
+          "lastName": "Nachname",
+          "middleName": "Mittlerer Name",
+          "email": "E-Mail",
+          "telephone": "Telefon",
+          "address": "Adresse",
+          "postcode": "Postleitzahl",
+          "city": "Stadt",
+          "country": "Land",
+          "birthday": "Geburtsdatum",
+          "classes": "Klassen",
+          "vehicles": "Fahrzeuge"
+        }
+      }
+    }
+  },
+
   "operations": {
     "benefactor": {
       "createSuccess": "Kostenträger erfolgreich angelegt",
@@ -2087,7 +2206,111 @@
         "loggedDevices": {
           "title": "Wo du eingeloggt bist",
           "notificationText": "Wir benachrichtigen dich über {email}, wenn es ungewöhnliche Aktivität auf deinem Konto gibt.",
-          "activeNow": "Jetzt aktiv"
+          "activeNow": "Jetzt aktiv",
+          "currentSession": "Aktuelle Sitzung",
+          "otherDevices": "Andere Geräte",
+          "noOtherSessions": "Keine anderen aktiven Sitzungen",
+          "noOtherSessionsDesc": "Du bist nur auf diesem Gerät angemeldet.",
+          "current": "Aktuell",
+          "revoke": "Beenden",
+          "revokeTitle": "Sitzung beenden?",
+          "revokeMessage": "Das Gerät wird abgemeldet und muss sich erneut anmelden.",
+          "revokeSuccess": "Sitzung beendet",
+          "revokeError": "Sitzung konnte nicht beendet werden",
+          "revokeAllTitle": "Alle anderen Sitzungen beenden?",
+          "revokeAllMessage": "Alle anderen Geräte werden abgemeldet.",
+          "revokeAllButton": "Alle anderen Sitzungen beenden",
+          "revokeAllSuccess": "Alle anderen Sitzungen beendet",
+          "suspiciousTip": "Sitzung nicht erkannt?",
+          "suspiciousTipDesc": "Beende verdächtige Sitzungen sofort und ändere dein Passwort.",
+          "browser": "Browser",
+          "os": "Betriebssystem",
+          "location": "Standort",
+          "lastActive": "Letzte Aktivität",
+          "unknownDevice": "Unbekanntes Gerät",
+          "unknownBrowser": "Unbekannt",
+          "unknownLocation": "Unbekannter Standort",
+          "retry": "Erneut versuchen"
+        }
+      },
+      "notificationSettings": {
+        "title": "Benachrichtigungseinstellungen",
+        "description": "Wählen Sie, wie und wann Sie benachrichtigt werden möchten.",
+        "loadError": "Einstellungen konnten nicht geladen werden",
+        "saveSuccess": "Einstellungen gespeichert",
+        "saveError": "Einstellungen konnten nicht gespeichert werden",
+        "retry": "Erneut versuchen",
+        "channelOptions": {
+          "none": "Keine",
+          "inapp": "In-App",
+          "email": "E-Mail",
+          "both": "Beide"
+        },
+        "channels": {
+          "title": "Benachrichtigungskanäle",
+          "description": "Aktivieren oder deaktivieren Sie Benachrichtigungskanäle",
+          "email": {
+            "title": "E-Mail",
+            "description": "Benachrichtigungen per E-Mail erhalten"
+          },
+          "inapp": {
+            "title": "In-App",
+            "description": "Benachrichtigungen im Benachrichtigungscenter anzeigen"
+          }
+        },
+        "lessonReminders": {
+          "title": "Fahrstunden",
+          "description": "Erinnerungen und Bestätigungen für Ihre Fahrstunden",
+          "upcomingLessons": {
+            "admin": {
+              "title": "Fahrstunden-Erinnerungen",
+              "description": "Benachrichtigungen über bevorstehende Fahrstunden"
+            },
+            "instructor": {
+              "title": "Fahrstunden-Erinnerungen",
+              "description": "24 Stunden vor Ihrer Fahrstunde benachrichtigt werden"
+            },
+            "student": {
+              "title": "Fahrstunden-Erinnerungen",
+              "description": "24 Stunden vor Ihrer Fahrstunde benachrichtigt werden"
+            }
+          },
+          "lessonConfirmations": {
+            "admin": {
+              "title": "Buchungsaktivitäten",
+              "description": "Über Buchungsanfragen und -bestätigungen informiert werden"
+            },
+            "instructor": {
+              "title": "Buchungsanfragen",
+              "description": "Bei neuen Buchungsanfragen von Fahrschülern benachrichtigt werden"
+            },
+            "student": {
+              "title": "Buchungsbestätigungen",
+              "description": "Wenn Buchungen bestätigt oder abgelehnt werden"
+            }
+          },
+          "scheduleChanges": {
+            "admin": {
+              "title": "Terminänderungen",
+              "description": "Über Absagen und Verschiebungen informiert werden"
+            },
+            "instructor": {
+              "title": "Terminänderungen",
+              "description": "Bei Absagen oder Verschiebungen benachrichtigt werden"
+            },
+            "student": {
+              "title": "Terminänderungen",
+              "description": "Bei Absagen oder Verschiebungen benachrichtigt werden"
+            }
+          }
+        },
+        "platform": {
+          "title": "Plattform",
+          "description": "Neuigkeiten und Ankündigungen zur Plattform",
+          "platformUpdates": {
+            "title": "Plattform-Updates",
+            "description": "Wichtige Ankündigungen und Systemupdates"
+          }
         }
       },
       "usersTable": {
@@ -2509,7 +2732,37 @@
     },
     "colors": {
       "title": "Farbschema",
-      "description": "Wählen Sie Ihre bevorzugte Akzentfarbe"
+      "description": "Wählen Sie Ihre bevorzugte Akzentfarbe",
+      "presets": {
+        "blue": "Blau",
+        "sky": "Himmelblau",
+        "cyan": "Cyan",
+        "navy": "Marineblau",
+        "indigo": "Indigo",
+        "violet": "Violett",
+        "purple": "Lila",
+        "fuchsia": "Fuchsia",
+        "pink": "Rosa",
+        "rose": "Rose",
+        "coral": "Koralle",
+        "red": "Rot",
+        "maroon": "Weinrot",
+        "orange": "Orange",
+        "amber": "Bernstein",
+        "yellow": "Gelb",
+        "gold": "Gold",
+        "lime": "Limette",
+        "green": "Grün",
+        "emerald": "Smaragd",
+        "mint": "Minze",
+        "teal": "Blaugrün",
+        "olive": "Oliv",
+        "slate": "Schiefer",
+        "gray": "Grau",
+        "zinc": "Zink",
+        "neutral": "Neutral",
+        "stone": "Stein"
+      }
     }
   }
 }

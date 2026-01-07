@@ -145,7 +145,7 @@ export default function RoleCard({ role, className }: RoleCardProps) {
         </div>
         {/* Show dropdown if user can edit OR delete the role */}
         {(canEditRole || canDeleteRole) && (
-          <Dropdown>
+          <Dropdown backdrop="opaque" placement="bottom-end">
             <DropdownTrigger>
               <ActionIcon variant="text" className="ml-auto h-auto w-auto p-1">
                 <PiDotsThreeBold className="h-auto w-6" />

@@ -28,6 +28,7 @@ export default getRequestConfig(async () => {
     licenseApplications,
     navigation,
     pages,
+    retention,
     roles,
   ] = await Promise.all([
     import(`../locales/${validLocale}/auth.json`).then(
@@ -66,6 +67,9 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/pages.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/retention.json`).then(
+      (module) => module.default
+    ),
     import(`../locales/${validLocale}/roles.json`).then(
       (module) => module.default
     ),
@@ -86,6 +90,7 @@ export default getRequestConfig(async () => {
       licenseApplications,
       navigation,
       pages,
+      retention,
       roles,
     },
   };

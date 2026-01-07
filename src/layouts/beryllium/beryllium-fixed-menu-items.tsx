@@ -201,7 +201,20 @@ export const berylliumMenuItems: MenuItemsType[] = [
     name: 'Einst.',
     title: 'App-Einstellungen',
     icon: IoSettingsOutline,
-    href: routes.einstellungen,
+    menuItems: [
+      {
+        name: 'Allgemein',
+        href: routes.einstellungen.index,
+        icon: IoSettingsOutline,
+        badge: '',
+      },
+      {
+        name: 'Datenaufbewahrung',
+        href: routes.einstellungen.dataRetention,
+        icon: PiFolderLock,
+        badge: '',
+      },
+    ],
   },
 ];
 export const berylliumMenuItemAtom = atom(berylliumMenuItems[0]);

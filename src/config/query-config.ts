@@ -68,6 +68,10 @@ export const QUERY_KEYS = {
   // RBAC Management
   ROLES: 'roles',
   PERMISSIONS: 'permissions',
+  // Data Retention
+  RETENTION_CONFIGS: 'retention_configs',
+  RETENTION_LOGS: 'retention_logs',
+  RETENTION_CLEANUP: 'retention_cleanup',
 };
 
 // Default query config for react-query

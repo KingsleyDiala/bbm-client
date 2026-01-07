@@ -376,7 +376,7 @@ export const getColumns = ({
             <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
           ),
           onClick: () => props.onView(row),
-          color: 'primary',
+          color: 'primary' as const,
         },
         // Edit - only if user has update permission
         ...(props.onUpdate
@@ -388,7 +388,7 @@ export const getColumns = ({
                   'Update instructor information',
                 startContent: <LuPencil className={cn(iconClasses)} />,
                 onClick: () => props.onUpdate!(row),
-                color: 'primary',
+                color: 'primary' as const,
               },
             ]
           : []),
@@ -404,7 +404,7 @@ export const getColumns = ({
                   <MdOutlineEventAvailable className={cn(iconClasses)} />
                 ),
                 onClick: () => props.onOpenAvailability!(row),
-                color: 'primary',
+                color: 'primary' as const,
               },
             ]
           : []),
@@ -420,7 +420,7 @@ export const getColumns = ({
                   row.status !== 'ARCHIVED'
                     ? props.onArchiveItem?.(row.id)
                     : props.onRestoreItem?.(row.id),
-                color: 'warning',
+                color: 'warning' as const,
                 title:
                   row.status !== 'ARCHIVED'
                     ? t?.('table.columns.archive') || 'Archive'
@@ -455,7 +455,7 @@ export const getColumns = ({
                 ),
                 onClick: () => props.onDeleteItem!(row.id),
                 className: 'text-danger',
-                color: 'danger',
+                color: 'danger' as const,
               },
             ]
           : []),

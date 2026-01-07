@@ -80,6 +80,11 @@
     "stammdaten": "Stammdaten"
   },
 
+  "settings": {
+    "general": "Allgemein",
+    "dataRetention": "Datenaufbewahrung"
+  },
+
   "actions": {
     "refresh": "Aktualisieren",
     "save": "Speichern",

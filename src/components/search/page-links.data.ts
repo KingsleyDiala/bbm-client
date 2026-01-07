@@ -145,6 +145,10 @@ export const pageLinks = [
   // label end
   {
     name: 'App-Einstellungen',
-    href: routes.einstellungen,
+    href: routes.einstellungen.index,
+  },
+  {
+    name: 'Datenaufbewahrung',
+    href: routes.einstellungen.dataRetention,
   },
 ];

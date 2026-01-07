@@ -1,7 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
@@ -10,9 +10,12 @@ import { DatePicker } from '@/components/ui/datepicker';
 import type { FullUserSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
+import enUS from 'date-fns/locale/en-US';
 import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
 
+// Register both locales for date picker
 registerLocale('de', de);
+registerLocale('en', enUS);
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -28,6 +31,7 @@ interface StepPersonalProps {
 
 export default function StepPersonal({ className }: StepPersonalProps) {
   const t = useTranslations('roles.userRegistration');
+  const locale = useLocale();
   const {
     register,
     control,
@@ -69,6 +73,7 @@ export default function StepPersonal({ className }: StepPersonalProps) {
 
         {/* First Name */}
         <Input
+          color="primary"
           label={t('personal.firstName')}
           placeholder={t('personal.firstNamePlaceholder')}
           {...register('personal.first_name')}
@@ -77,6 +82,7 @@ export default function StepPersonal({ className }: StepPersonalProps) {
 
         {/* Middle Name */}
         <Input
+          color="primary"
           label={t('personal.middleName')}
           placeholder={t('personal.middleNamePlaceholder')}
           {...register('personal.middle_name')}
@@ -85,6 +91,7 @@ export default function StepPersonal({ className }: StepPersonalProps) {
 
         {/* Last Name */}
         <Input
+          color="primary"
           label={t('personal.lastName')}
           className="col-span-full"
           placeholder={t('personal.lastNamePlaceholder')}
@@ -99,7 +106,7 @@ export default function StepPersonal({ className }: StepPersonalProps) {
           render={({ field: { value, onChange, onBlur } }) => (
             <div className="col-span-full">
               <DatePicker
-                locale={'de'}
+                locale={locale}
                 selected={value}
                 placeholderText={t('common.selectDate')}
                 dateFormat="dd.MM.yyyy"

@@ -1,6 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import UploadZone from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 import type { FullInstructorSchemaType } from '../types';
@@ -18,8 +19,13 @@ interface StepPhotoProps {
   existingImage?: TFile;
 }
 
-export default function StepPhoto({ className, existingImage }: StepPhotoProps) {
-  const { getValues, setValue, control } = useFormContext<FullInstructorSchemaType>();
+export default function StepPhoto({
+  className,
+  existingImage,
+}: StepPhotoProps) {
+  const t = useTranslations('common.instructorRegistration.steps.photo');
+  const { getValues, setValue, control } =
+    useFormContext<FullInstructorSchemaType>();
 
   const [defaultMedia, setDefaultMedia] = React.useState<TFile | undefined>(
     existingImage
@@ -29,7 +35,7 @@ export default function StepPhoto({ className, existingImage }: StepPhotoProps) 
   const avatarsQuery = useQuery({
     queryKey: QUERY_KEYS.AVATARS,
     queryFn: () => featuredImageApi.list(),
-    onError: () => toast.error('Fehler beim Laden der Bilder'),
+    onError: () => toast.error(t('loadingError')),
     select: (data) => data.data.map((img) => img.file),
   });
 
@@ -66,12 +72,8 @@ export default function StepPhoto({ className, existingImage }: StepPhotoProps) 
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">
-          Foto
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Laden Sie ein Foto des Fahrlehrers hoch oder wählen Sie einen Avatar
-        </p>
+        <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>
+        <p className="mt-1 text-sm text-gray-500">{t('description')}</p>
       </div>
 
       {/* Upload Zone */}
@@ -81,7 +83,7 @@ export default function StepPhoto({ className, existingImage }: StepPhotoProps) 
           control={control}
           render={({ field, fieldState }) => (
             <UploadZone
-              placeholder="Bild hierher ziehen oder klicken zum Auswählen"
+              placeholder={t('dragDrop')}
               className="col-span-full"
               value={field.value}
               onChange={(file) => {

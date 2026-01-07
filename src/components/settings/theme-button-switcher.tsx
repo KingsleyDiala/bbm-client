@@ -5,101 +5,91 @@ import { MdOutlineLightMode } from 'react-icons/md';
 import cn from '@/utils/class-names';
 import { useTheme } from 'next-themes';
 import { BsMoonStarsFill } from 'react-icons/bs';
-import DropdownMenuComponent from '../ui/dropdown-menu';
 import { SlSettings } from 'react-icons/sl';
-
-type ThemeKey = 'Hell' | 'Dunkel' | 'System';
+import { Dropdown, DropdownItem } from '@/components/ui/dropdown ';
+import { ActionIcon } from '@/components/ui/action-icon';
+import { useTranslations } from 'next-intl';
 
 const ThemeButtonSwitcher: React.FC = () => {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [selectedKeys, setSelectedKeys] = useState<ThemeKey>('System');
+  const t = useTranslations('common');
 
   // Avoid hydration mismatch
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Sync selectedKeys with actual theme
-  useEffect(() => {
-    if (theme === 'light') {
-      setSelectedKeys('Hell');
-    } else if (theme === 'dark') {
-      setSelectedKeys('Dunkel');
-    } else {
-      setSelectedKeys('System');
-    }
-  }, [theme]);
-
-  const iconClasses =
-    'text-xl text-default-500 pointer-events-none flex-shrink-0';
-
   // Show placeholder until mounted to avoid hydration mismatch
   if (!mounted) {
     return (
-      <div
+      <ActionIcon
         aria-label="Appearance"
-        className={cn(
-          'relative flex h-[34px] w-[34px] items-center justify-center rounded-full shadow backdrop-blur-md md:h-9 md:w-9'
-        )}
+        variant="text"
+        className="relative h-[34px] w-[34px] shadow backdrop-blur-md md:h-9 md:w-9"
       >
         <MdOutlineLightMode className="h-[22px] w-auto text-gray-400" />
-      </div>
+      </ActionIcon>
     );
   }
 
   // Show sun icon for dark mode (to switch to light), moon icon for light mode (to switch to dark)
   const isDark = resolvedTheme === 'dark';
 
+  const themeOptions = [
+    {
+      key: 'light',
+      label: t('settings.theme.light'),
+      icon: <MdOutlineLightMode className="h-5 w-5" />,
+    },
+    {
+      key: 'dark',
+      label: t('settings.theme.dark'),
+      icon: <BsMoonStarsFill className="h-4 w-4" />,
+    },
+    {
+      key: 'system',
+      label: t('settings.theme.system'),
+      icon: <SlSettings className="h-5 w-5" />,
+    },
+  ];
+
   return (
-    <DropdownMenuComponent
-      className="min-w-[200px]"
-      button={
-        <div
+    <Dropdown
+      trigger={
+        <ActionIcon
           aria-label="Appearance"
-          className={cn(
-            'relative flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full shadow backdrop-blur-md transition-colors hover:bg-gray-100 md:h-9 md:w-9'
-          )}
+          variant="text"
+          className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9"
         >
           {isDark ? (
             <MdOutlineLightMode className="h-[22px] w-auto" />
           ) : (
             <BsMoonStarsFill className="h-[18px] w-auto" />
           )}
-        </div>
+        </ActionIcon>
       }
-      selectedKeys={[selectedKeys]}
-      selectionMode="single"
-      section={[
-        {
-          dropdownItems: [
-            {
-              title: 'Hell',
-              startContent: (
-                <MdOutlineLightMode className="pointer-events-none h-5 w-5 flex-shrink-0" />
-              ),
-              onClick: () => {
-                setTheme('light');
-              },
-            },
-            {
-              title: 'Dunkel',
-              startContent: <BsMoonStarsFill className={cn(iconClasses, 'h-5 w-5')} />,
-              onClick: () => {
-                setTheme('dark');
-              },
-            },
-            {
-              title: 'System',
-              startContent: <SlSettings className={cn(iconClasses, 'h-5 w-5')} />,
-              onClick: () => {
-                setTheme('system');
-              },
-            },
-          ],
-        },
-      ]}
-    />
+      dropdownClassName="right-0 min-w-[220px] space-y-1 p-2"
+    >
+      {themeOptions.map((option) => (
+        <DropdownItem key={option.key} activeClassName="bg-gray-100 rounded-lg">
+          {({ active }) => (
+            <div
+              role="menuitem"
+              onClick={() => setTheme(option.key)}
+              className={cn(
+                'flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-700 transition-colors',
+                active && 'bg-gray-100',
+                theme === option.key && 'bg-primary/10 text-primary'
+              )}
+            >
+              <span className="flex-shrink-0">{option.icon}</span>
+              <span>{option.label}</span>
+            </div>
+          )}
+        </DropdownItem>
+      ))}
+    </Dropdown>
   );
 };
 

@@ -171,8 +171,20 @@ export const menuItems = [
   },
   {
     name: 'App-Einstellungen',
-    href: routes.einstellungen,
+    href: '#',
     icon: <PiGearDuotone />,
+    dropdownItems: [
+      {
+        name: 'Allgemein',
+        href: routes.einstellungen.index,
+        badge: '',
+      },
+      {
+        name: 'Datenaufbewahrung',
+        href: routes.einstellungen.dataRetention,
+        badge: '',
+      },
+    ],
   },
   // label end
 ];

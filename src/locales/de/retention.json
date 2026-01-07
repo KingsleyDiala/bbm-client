@@ -1,0 +1,178 @@
+{
+  "title": "Datenspeicherung",
+  "subtitle": "Verwalten Sie Aufbewahrungsrichtlinien und Datenlöschung",
+  "pageHeader": {
+    "title": "Datenspeicherung",
+    "breadcrumbHome": "Dashboard",
+    "breadcrumbCurrent": "Datenspeicherung & Löschung"
+  },
+  "tabs": {
+    "configs": "Konfiguration",
+    "cleanup": "Bereinigung",
+    "logs": "Protokolle"
+  },
+  "configTable": {
+    "entity": "Entität",
+    "category": "Kategorie",
+    "softDeleteDays": "Aufbewahrung (Tage)",
+    "minRetentionDays": "Mindestaufbewahrung",
+    "allowHardDelete": "Sofortiges Löschen",
+    "requiresAnonymization": "Anonymisierung",
+    "pendingCount": "Ausstehend",
+    "lastCleanup": "Letzte Bereinigung",
+    "actions": "Aktionen",
+    "never": "Nie"
+  },
+  "categories": {
+    "user": "Benutzer",
+    "financial": "Finanzen",
+    "operational": "Betrieb",
+    "audit": "Protokolle"
+  },
+  "entities": {
+    "User": "Benutzer",
+    "Account": "Konto",
+    "Student": "Fahrschüler",
+    "DrivingInstructor": "Fahrlehrer",
+    "Vehicle": "Fahrzeug",
+    "Branch": "Filiale",
+    "Role": "Rolle",
+    "Permission": "Berechtigung",
+    "Session": "Sitzung",
+    "Lesson": "Fahrstunde",
+    "TrainingAppointment": "Ausbildungstermin",
+    "BookingRequest": "Buchungsanfrage",
+    "LessonOffer": "Stundenangebot",
+    "TrainingInvoice": "Ausbildungsrechnung",
+    "CreditTransaction": "Guthaben-Transaktion",
+    "Payment": "Zahlung",
+    "AuditLog": "Audit-Protokoll",
+    "LoginLog": "Login-Protokoll"
+  },
+  "editConfig": {
+    "title": "Aufbewahrungsrichtlinie bearbeiten",
+    "subtitle": "Konfigurieren Sie die Aufbewahrungseinstellungen für {entity}",
+    "softDeleteDays": "Aufbewahrungsdauer (Tage)",
+    "softDeleteDaysHelp": "Wie lange gelöschte Datensätze aufbewahrt werden, bevor sie endgültig gelöscht werden",
+    "minRetentionDays": "Mindestaufbewahrung (Tage)",
+    "minRetentionDaysHelp": "Gesetzlich vorgeschriebene Mindestaufbewahrungsfrist",
+    "minRetentionDaysValue": "{count} Tage",
+    "allowHardDelete": "Sofortiges Löschen erlauben",
+    "allowHardDeleteHelp": "Wenn aktiviert, werden Datensätze ohne verknüpfte Daten sofort gelöscht",
+    "requiresAnonymization": "Anonymisierung erforderlich",
+    "requiresAnonymizationHelp": "Personenbezogene Daten werden vor dem Löschen anonymisiert (DSGVO)",
+    "legalBasis": "Rechtsgrundlage",
+    "legalBasisPlaceholder": "z.B. DSGVO Art. 17, HGB § 257"
+  },
+  "cleanup": {
+    "title": "Datenbereinigung",
+    "description": "Verwalten Sie die automatische Bereinigung abgelaufener Datensätze",
+    "status": "Job-Status",
+    "statusRunning": "Bereinigung läuft gerade...",
+    "statusStopped": "Gestoppt",
+    "schedule": "Zeitplan",
+    "lastRun": "Letzte Ausführung",
+    "nextRun": "Nächste Ausführung",
+    "lastResult": "Letztes Ergebnis",
+    "duration": "Dauer",
+    "success": "Erfolgreich",
+    "failed": "Fehlgeschlagen",
+    "never": "Nie",
+    "timezone": "Zeitzone",
+    "consecutiveFailures": "{count} aufeinanderfolgende Fehler",
+    "preview": "Vorschau",
+    "previewTitle": "Ausstehende Bereinigung",
+    "previewDescription": "Diese Datensätze werden bei der nächsten Bereinigung verarbeitet",
+    "totalPending": "Gesamt ausstehend",
+    "triggerCleanup": "Bereinigung starten",
+    "triggerCleanupConfirm": "Bereinigung jetzt durchführen?",
+    "triggerCleanupWarning": "Diese Aktion löscht alle abgelaufenen Datensätze endgültig.",
+    "noPendingRecords": "Keine ausstehenden Datensätze",
+    "oldestRecord": "Ältester Datensatz",
+    "pendingCount": "{count} ausstehend"
+  },
+  "logs": {
+    "title": "Löschprotokolle",
+    "description": "Übersicht aller Lösch- und Wiederherstellungsaktionen",
+    "filters": {
+      "entity": "Entität",
+      "action": "Aktion",
+      "dateRange": "Zeitraum",
+      "allEntities": "Alle Entitäten",
+      "allActions": "Alle Aktionen"
+    },
+    "actions": {
+      "SOFT_DELETED": "Soft-Gelöscht",
+      "HARD_DELETED": "Hart-Gelöscht",
+      "ANONYMIZED": "Anonymisiert",
+      "RESTORED": "Wiederhergestellt",
+      "PURGED": "Bereinigt"
+    },
+    "table": {
+      "entity": "Entität",
+      "entityId": "Entitäts-ID",
+      "action": "Aktion",
+      "deletedAt": "Gelöscht am",
+      "purgedAt": "Bereinigt am",
+      "retentionDays": "Aufbewahrung",
+      "deletedBy": "Gelöscht von",
+      "metadata": "Details"
+    },
+    "stats": {
+      "title": "Statistiken",
+      "period": "Letzte {days} Tage",
+      "byAction": "Nach Aktion",
+      "byEntity": "Nach Entität",
+      "pendingDeletion": "Ausstehende Löschungen"
+    },
+    "noLogs": "Keine Protokolleinträge gefunden"
+  },
+  "actions": {
+    "edit": "Bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "confirm": "Bestätigen",
+    "refresh": "Aktualisieren"
+  },
+  "success": {
+    "configUpdated": "Aufbewahrungsrichtlinie wurde aktualisiert",
+    "cleanupCompleted": "{count} Datensätze wurden bereinigt",
+    "entityHardDeleted": "Datensatz wurde endgültig gelöscht",
+    "entitySoftDeleted": "Datensatz wurde gelöscht und wird nach Ablauf der Aufbewahrungsfrist endgültig entfernt",
+    "entityRestored": "Datensatz wurde wiederhergestellt"
+  },
+  "errors": {
+    "fetchConfigsFailed": "Konfigurationen konnten nicht geladen werden",
+    "fetchConfigFailed": "Konfiguration konnte nicht geladen werden",
+    "updateConfigFailed": "Konfiguration konnte nicht aktualisiert werden",
+    "fetchCleanupStatusFailed": "Status konnte nicht geladen werden",
+    "fetchCleanupPreviewFailed": "Vorschau konnte nicht geladen werden",
+    "cleanupFailed": "Bereinigung fehlgeschlagen",
+    "fetchLogsFailed": "Protokolle konnten nicht geladen werden",
+    "fetchLogStatsFailed": "Statistiken konnten nicht geladen werden",
+    "deleteFailed": "Löschen fehlgeschlagen",
+    "restoreFailed": "Wiederherstellung fehlgeschlagen"
+  },
+  "loading": {
+    "configs": "Konfigurationen werden geladen...",
+    "cleanup": "Bereinigung wird durchgeführt...",
+    "logs": "Protokolle werden geladen..."
+  },
+  "empty": {
+    "configs": "Keine Konfigurationen vorhanden",
+    "logs": "Keine Protokolleinträge vorhanden"
+  },
+  "tooltips": {
+    "softDeleteDays": "Anzahl der Tage, die ein gelöschter Datensatz aufbewahrt wird",
+    "minRetentionDays": "Gesetzliche Mindestaufbewahrungsfrist (kann nicht unterschritten werden)",
+    "allowHardDelete": "Datensätze ohne verknüpfte Daten werden sofort gelöscht",
+    "requiresAnonymization": "Personenbezogene Daten werden vor dem Löschen anonymisiert",
+    "pendingCount": "Anzahl der zur Löschung vorgesehenen Datensätze"
+  },
+  "validation": {
+    "softDeleteDaysMin": "Aufbewahrungsdauer muss mindestens 1 Tag sein",
+    "softDeleteDaysMax": "Aufbewahrungsdauer darf maximal 3650 Tage (10 Jahre) sein",
+    "softDeleteDaysBelowMin": "Aufbewahrungsdauer darf nicht unter der Mindestaufbewahrung liegen"
+  }
+}

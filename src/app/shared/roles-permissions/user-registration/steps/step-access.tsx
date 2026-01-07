@@ -1,7 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
@@ -10,9 +10,13 @@ import { Password } from 'rizzui';
 import type { FullUserSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
 import de from 'date-fns/locale/de';
+import enUS from 'date-fns/locale/en-US';
 import { UserStatus } from '@/data/api/helper/user';
+import type { TRole } from '@/data/api/helper/roles';
 
+// Register both locales for date picker
 registerLocale('de', de);
+registerLocale('en', enUS);
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -22,27 +26,46 @@ const SelectDropdown = dynamic(
   }
 );
 
+interface RoleOption {
+  value: string;
+  name: string;
+  [key: string]: unknown;
+}
+
 interface StepAccessProps {
   className?: string;
   isEditMode?: boolean;
+  roles?: TRole[];
 }
 
 export default function StepAccess({
   className,
   isEditMode = false,
+  roles = [],
 }: StepAccessProps) {
   const t = useTranslations('roles.userRegistration');
+  const tRoles = useTranslations('roles');
+  const locale = useLocale();
   const {
     register,
     control,
     formState: { errors },
   } = useFormContext<FullUserSchemaType>();
 
+  // Transform status to localized options
   const statusOptions = Object.values(UserStatus).map((x) => ({
-    name: x,
+    name: tRoles.has(`statusNames.${x}`) ? tRoles(`statusNames.${x}`) : x,
     value: x,
     key: x,
-    label: x,
+    label: tRoles.has(`statusNames.${x}`) ? tRoles(`statusNames.${x}`) : x,
+  }));
+
+  // Transform roles to localized select options
+  const roleOptions: RoleOption[] = roles.map((role) => ({
+    value: role.id,
+    name: tRoles.has(`roleNames.${role.name}`)
+      ? tRoles(`roleNames.${role.name}`)
+      : role.name,
   }));
 
   return (
@@ -52,9 +75,7 @@ export default function StepAccess({
         <h3 className="text-lg font-semibold text-gray-900">
           {t('access.title')}
         </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          {t('access.description')}
-        </p>
+        <p className="mt-1 text-sm text-gray-500">{t('access.description')}</p>
       </div>
 
       {/* Form Fields */}
@@ -65,7 +86,7 @@ export default function StepAccess({
           control={control}
           render={({ field: { name, onChange, value, onBlur } }) => (
             <SelectDropdown
-              options={[]}
+              options={roleOptions}
               value={value}
               onBlur={onBlur}
               onChange={onChange}
@@ -102,7 +123,7 @@ export default function StepAccess({
           render={({ field: { onBlur, onChange, value } }) => (
             <div className="w-full">
               <DatePicker
-                locale={'de'}
+                locale={locale}
                 selected={value}
                 placeholderText={t('common.selectDate')}
                 dateFormat="dd.MM.yyyy"
@@ -123,6 +144,7 @@ export default function StepAccess({
 
         {/* Temporary Password */}
         <Password
+          color="primary"
           autoComplete="off"
           {...register('access.temporary_password')}
           label={isEditMode ? t('access.newPassword') : t('access.password')}

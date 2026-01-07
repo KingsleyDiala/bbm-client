@@ -133,8 +133,20 @@ export function useTranslatedMenuItems(): MenuItem[] {
     },
     {
       name: t('menu.appSettings'),
-      href: routes.einstellungen,
+      href: '#',
       icon: <PiGearDuotone />,
+      dropdownItems: [
+        {
+          name: t('settings.general'),
+          href: routes.einstellungen.index,
+          badge: '',
+        },
+        {
+          name: t('settings.dataRetention'),
+          href: routes.einstellungen.dataRetention,
+          badge: '',
+        },
+      ],
     },
   ];
 }

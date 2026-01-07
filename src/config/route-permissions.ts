@@ -414,6 +414,18 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // DATA RETENTION (Admin roles only)
+  // ============================================
+  {
+    pattern: '/einstellungen/data-retention',
+    requirement: {
+      type: 'roles',
+      values: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.OWNER],
+      mode: 'OR',
+    },
+  },
+
+  // ============================================
   // ACCOUNT & SETTINGS (Authenticated only)
   // ============================================
   {

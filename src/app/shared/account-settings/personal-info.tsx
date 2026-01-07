@@ -106,7 +106,7 @@ export default function PersonalInfoView() {
       // Note: Session update not needed in our new auth system
       // User data will be updated automatically on next validation
 
-      methods.reset(defaultValues(response.data.data));
+      methods.reset(defaultValues(response.data));
 
       toast.success(<Text as="b">{t('saveSuccess')}</Text>);
     } catch (error) {

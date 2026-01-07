@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { SubmitHandler, Controller } from 'react-hook-form';
-import { PiDesktop } from 'react-icons/pi';
+import { PiWarning } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { Form } from '@/components/ui/form';
 import { Title, Text } from '@/components/ui/text';
@@ -24,6 +24,11 @@ import AlertComponent from '@/components/alert';
 import { authApiHelper } from '@/data/api/helper/auth';
 import { routes } from '@/config/routes';
 import { useTranslations } from 'next-intl';
+import { useActiveSessions } from '@/hooks/use-active-sessions';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
+import { SessionCard } from '@/components/session-card';
+import { SessionCardSkeletonList } from '@/components/session-card-skeleton';
 
 interface PasswordChangeError {
   field: string;
@@ -311,13 +316,13 @@ export default function PasswordSettingsView() {
           );
         }}
       </Form>
-      <LoggedDevices user={user.data?.data.data as TUser} className="mt-10" />
+      <ActiveSessions user={user.data?.data.data as TUser} className="mt-10" />
     </>
   );
 }
 
-// Logged devices
-function LoggedDevices({
+// Active Sessions - Real implementation
+function ActiveSessions({
   className,
   user,
 }: {
@@ -327,65 +332,173 @@ function LoggedDevices({
   const t = useTranslations(
     'common.account.settings.passwordSettings.loggedDevices'
   );
+  const showConfirmation = useConfirmationModal();
+  const { closeModal } = useStackedModal();
+
+  const {
+    currentSession,
+    otherSessions,
+    isLoading,
+    error,
+    revoke,
+    isRevoking,
+    revokingSessionId,
+    revokeAll,
+    isRevokingAll,
+    refetch,
+  } = useActiveSessions();
+
+  const handleRevoke = (sessionId: string) => {
+    showConfirmation({
+      title: t('revokeTitle'),
+      description: t('revokeMessage'),
+      onConfirm: async () => {
+        await revoke(sessionId);
+        closeModal();
+      },
+      confirmLabel: t('revoke'),
+      confirmColor: 'danger',
+    });
+  };
+
+  const handleRevokeAll = () => {
+    showConfirmation({
+      title: t('revokeAllTitle'),
+      description: t('revokeAllMessage'),
+      onConfirm: async () => {
+        await revokeAll();
+        closeModal();
+      },
+      confirmLabel: t('revokeAllButton'),
+      confirmColor: 'danger',
+    });
+  };
 
   return (
     <div className={cn('mx-auto w-full max-w-screen-2xl', className)}>
-      <div className="border-b border-dashed border-gray-200">
+      {/* Header */}
+      <div className="border-b border-dashed border-gray-200 pb-4">
         <Title as="h2" className="mb-3 text-xl font-bold text-gray-900">
           {t('title')}
         </Title>
         {user?.email && (
-          <Text className="mb-6 text-sm text-gray-500">
+          <Text className="text-sm text-gray-500">
             {t('notificationText', { email: user.email })}
           </Text>
         )}
       </div>
-      <div className="flex items-center gap-6 border-b border-dashed border-gray-200 py-6">
-        <PiDesktop className="h-7 w-7 text-gray-500" />
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <Title
-              as="h3"
-              className="text-base font-medium text-gray-900 dark:text-gray-700"
-            >
-              2018 Macbook Pro 15-inch
-            </Title>
-            <Text
-              as="span"
-              className="relative hidden rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:start-2.5 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green sm:block"
-            >
-              {t('activeNow')}
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="py-6">
+          <SessionCardSkeletonList count={2} />
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <div className="py-6">
+          <div className="rounded-lg bg-red-50 p-4 text-center">
+            <Text className="text-sm text-red-600">
+              {error.message || t('revokeError')}
             </Text>
-          </div>
-          <div className="flex items-center gap-2">
-            <Text className="text-sm text-gray-500">Melbourne, Australia</Text>
-            <span className="h-1 w-1 rounded-full bg-gray-600" />
-            <Text className="text-sm text-gray-500">22 Jan at 4:20pm</Text>
-          </div>
-          <Text
-            as="span"
-            className="relative mt-2 inline-block rounded-md border border-gray-200 py-1.5 pe-2.5 ps-5 text-xs font-semibold text-gray-900 before:absolute before:start-2.5 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full before:bg-green sm:hidden"
-          >
-            {t('activeNow')}
-          </Text>
-        </div>
-      </div>
-      <div className="flex items-center gap-6 py-6">
-        <PiDesktop className="h-7 w-7 text-gray-500" />
-        <div>
-          <Title
-            as="h3"
-            className="mb-2 text-base font-medium text-gray-900 dark:text-gray-700"
-          >
-            2020 Macbook Air M1
-          </Title>
-          <div className="flex items-center gap-2">
-            <Text className="text-sm text-gray-500">Melbourne, Australia</Text>
-            <span className="h-1 w-1 rounded-full bg-gray-600" />
-            <Text className="text-sm text-gray-500">22 Jan at 4:20pm</Text>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              onClick={() => refetch()}
+            >
+              {t('retry') || 'Erneut versuchen'}
+            </Button>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Sessions List */}
+      {!isLoading && !error && (
+        <div className="py-6">
+          {/* Current Session */}
+          {currentSession && (
+            <div className="mb-6">
+              <Text className="mb-3 text-sm font-medium text-gray-700">
+                {t('currentSession')}
+              </Text>
+              <SessionCard session={currentSession} />
+            </div>
+          )}
+
+          {/* Other Sessions */}
+          {otherSessions.length > 0 ? (
+            <div>
+              <Text className="mb-3 text-sm font-medium text-gray-700">
+                {t('otherDevices')}
+              </Text>
+              <div className="space-y-3">
+                {otherSessions.map((session) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    onRevoke={() => handleRevoke(session.id)}
+                    isRevoking={isRevoking && revokingSessionId === session.id}
+                  />
+                ))}
+              </div>
+
+              {/* End All Sessions Button */}
+              <div className="mt-6">
+                <Button
+                  variant="outline"
+                  color="danger"
+                  onClick={handleRevokeAll}
+                  isLoading={isRevokingAll}
+                  disabled={isRevokingAll}
+                  className="w-full sm:w-auto"
+                >
+                  {t('revokeAllButton')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            !currentSession && (
+              <div className="rounded-lg bg-gray-50 p-6 text-center">
+                <Text className="text-sm text-gray-500">
+                  {t('noOtherSessions')}
+                </Text>
+                <Text className="mt-1 text-xs text-gray-400">
+                  {t('noOtherSessionsDesc')}
+                </Text>
+              </div>
+            )
+          )}
+
+          {/* Empty State for Other Sessions */}
+          {currentSession && otherSessions.length === 0 && (
+            <div className="rounded-lg bg-gray-50 p-6 text-center">
+              <Text className="text-sm text-gray-500">
+                {t('noOtherSessions')}
+              </Text>
+              <Text className="mt-1 text-xs text-gray-400">
+                {t('noOtherSessionsDesc')}
+              </Text>
+            </div>
+          )}
+
+          {/* Security Tip */}
+          <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-start gap-3">
+              <PiWarning className="h-5 w-5 shrink-0 text-amber-600" />
+              <div>
+                <Text className="text-sm font-medium text-amber-800">
+                  {t('suspiciousTip')}
+                </Text>
+                <Text className="mt-1 text-xs text-amber-700">
+                  {t('suspiciousTipDesc')}
+                </Text>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

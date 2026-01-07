@@ -57,8 +57,8 @@ import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 // Step icons mapping
 const STEP_ICONS = [PiCamera, PiUser, PiGraduationCap, PiClipboardText];
 
-// Step labels in German
-const STEP_LABELS = ['Foto', 'Persönlich', 'Schulung', 'Prüfung'];
+// Step label keys for translations
+const STEP_LABEL_KEYS = ['photo', 'personal', 'training', 'review'] as const;
 
 interface InstructorRegistrationFormProps {
   instructor?: Omit<TInstructor, 'vehicles'> & { vehicles: TVehicle[] };
@@ -72,6 +72,7 @@ export default function InstructorRegistrationForm({
   onCancel,
 }: InstructorRegistrationFormProps) {
   const tForm = useTranslations('forms');
+  const t = useTranslations('common.instructorRegistration');
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState<InstructorRegistrationStep>(
@@ -87,10 +88,14 @@ export default function InstructorRegistrationForm({
   const isEditMode = !!instructor;
 
   // Fetch countries
-  const countriesQuery = useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
-    staleTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
-  });
+  const countriesQuery = useQuery(
+    QUERY_KEYS.COUNTRIES,
+    () => externalAPI.getCountries(),
+    {
+      staleTime: 10 * 60 * 1000,
+      refetchOnWindowFocus: false,
+    }
+  );
 
   // Fetch avatars
   const avatarsQuery = useQuery({
@@ -158,7 +163,10 @@ export default function InstructorRegistrationForm({
           postcode: defaults.postcode,
           city: defaults.city,
           country: defaults.country,
-          birthday: defaults.birthday instanceof Date ? defaults.birthday : new Date(defaults.birthday),
+          birthday:
+            defaults.birthday instanceof Date
+              ? defaults.birthday
+              : new Date(defaults.birthday),
         },
         training: {
           classes: defaults.classes,
@@ -195,10 +203,15 @@ export default function InstructorRegistrationForm({
   }, [instructor]);
 
   // Translation function for schema
-  const tValidation = (key: string, params?: Record<string, unknown>): string => {
+  const tValidation = (
+    key: string,
+    params?: Record<string, unknown>
+  ): string => {
     return (
-      (tForm as (key: string, params?: Record<string, unknown>) => string)(key, params) ||
-      key
+      (tForm as (key: string, params?: Record<string, unknown>) => string)(
+        key,
+        params
+      ) || key
     );
   };
 
@@ -223,11 +236,11 @@ export default function InstructorRegistrationForm({
     if (isDirty) {
       openModal(
         <AlertComponent
-          title="Ungespeicherte Änderungen"
-          description="Sie haben ungespeicherte Änderungen. Möchten Sie wirklich fortfahren?"
+          title={t('form.unsavedChanges.title')}
+          description={t('form.unsavedChanges.description')}
           cancelButton={{
             onClick: () => closeModal(),
-            label: 'Bleiben',
+            label: t('form.unsavedChanges.stay'),
             variant: 'outline',
             color: 'primary',
           }}
@@ -236,7 +249,7 @@ export default function InstructorRegistrationForm({
               closeModal();
               onCancel?.();
             },
-            label: 'Verwerfen',
+            label: t('form.unsavedChanges.discard'),
             variant: 'solid',
             color: 'danger',
           }}
@@ -246,7 +259,7 @@ export default function InstructorRegistrationForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel]);
+  }, [isDirty, openModal, closeModal, onCancel, t]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {
@@ -310,7 +323,10 @@ export default function InstructorRegistrationForm({
         const defaultValue = getInstructorDefaultValues(instructor);
         const updates = compareObjects(defaultValue, flatData);
 
-        const response = await instructorApi.update(instructor.id, updates as any);
+        const response = await instructorApi.update(
+          instructor.id,
+          updates as any
+        );
         return response.data;
       } else {
         // Create new instructor
@@ -323,32 +339,32 @@ export default function InstructorRegistrationForm({
         if (instructor) {
           instructorStore.updateInstructor(data);
           queryClient.invalidateQueries(['instructor', instructor.id]);
-          toast.success('Fahrlehrer erfolgreich aktualisiert');
+          toast.success(t('form.success.updated'));
         } else {
           instructorStore.addInstructor(data);
-          toast.success('Fahrlehrer erfolgreich angelegt');
+          toast.success(t('form.success.created'));
         }
         onSuccess?.(data);
       },
       onError: (error: unknown) => {
         if (axios.isAxiosError(error) && error.status === 409) {
           if (error.response?.data.message.toLowerCase() === 'email') {
-            toast.error('E-Mail-Adresse bereits vergeben');
+            toast.error(t('form.errors.emailExists'));
             methods.setError(
               'personal.email',
               {
                 type: 'manual',
-                message: 'E-Mail bereits vorhanden',
+                message: t('form.errors.emailAlreadyExists'),
               },
               { shouldFocus: true }
             );
             // Go back to personal step
             setCurrentStep(InstructorRegistrationStep.Personal);
           } else {
-            toast.error('Datenkonflikt aufgetreten');
+            toast.error(t('form.errors.conflict'));
           }
         } else {
-          toast.error('Ein Fehler ist aufgetreten');
+          toast.error(t('form.errors.generic'));
         }
       },
     }
@@ -440,7 +456,10 @@ export default function InstructorRegistrationForm({
   if (isDependenciesError) {
     return (
       <div className="flex min-h-[600px] items-center justify-center">
-        <ApiError error={dependenciesError as any} retry={refreshDependencies} />
+        <ApiError
+          error={dependenciesError as any}
+          retry={refreshDependencies}
+        />
       </div>
     );
   }
@@ -450,9 +469,7 @@ export default function InstructorRegistrationForm({
       <div className="flex min-h-[600px] items-center justify-center">
         <div className="flex flex-col items-center justify-center text-center">
           <LoadingSpinner />
-          <p className="mt-4 text-sm text-gray-500">
-            Lade Daten...
-          </p>
+          <p className="mt-4 text-sm text-gray-500">{t('form.loading')}</p>
         </div>
       </div>
     );
@@ -468,7 +485,7 @@ export default function InstructorRegistrationForm({
               type="button"
               onClick={handleClose}
               className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
-              aria-label="Schließen"
+              aria-label={t('form.close')}
             >
               <PiX className="h-5 w-5" />
             </button>
@@ -483,7 +500,9 @@ export default function InstructorRegistrationForm({
               <div
                 className="h-full bg-primary transition-all duration-500"
                 style={{
-                  width: `${(currentStep / (INSTRUCTOR_STEPS.length - 1)) * 100}%`,
+                  width: `${
+                    (currentStep / (INSTRUCTOR_STEPS.length - 1)) * 100
+                  }%`,
                 }}
               />
             </div>
@@ -537,7 +556,7 @@ export default function InstructorRegistrationForm({
                         !isActive && !isCompleted && 'text-gray-400'
                       )}
                     >
-                      {STEP_LABELS[index]}
+                      {t(`stepLabels.${STEP_LABEL_KEYS[index]}`)}
                     </span>
                   </button>
                 );
@@ -557,7 +576,7 @@ export default function InstructorRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="px-6 py-4"
+              className=" px-6 py-4"
             >
               {currentStep === InstructorRegistrationStep.Photo && (
                 <StepPhoto existingImage={instructor?.image} />
@@ -595,7 +614,7 @@ export default function InstructorRegistrationForm({
                 variant="outline"
                 onClick={handleClose}
               >
-                Abbrechen
+                {t('form.cancel')}
               </Button>
             )}
             {currentStep > InstructorRegistrationStep.Photo && (
@@ -607,7 +626,7 @@ export default function InstructorRegistrationForm({
                 disabled={submitMutation.isLoading || isSubmitting}
               >
                 <PiCaretLeft className="mr-2 h-4 w-4" />
-                Zurück
+                {t('form.back')}
               </Button>
             )}
           </div>
@@ -624,7 +643,7 @@ export default function InstructorRegistrationForm({
                 onClick={handleNext}
                 disabled={!canProceed}
               >
-                Weiter
+                {t('form.next')}
                 <PiCaretRight className="ml-2 h-4 w-4" />
               </Button>
             ) : (
@@ -637,12 +656,12 @@ export default function InstructorRegistrationForm({
                 {submitMutation.isLoading ? (
                   <>
                     <PiSpinner className="mr-2 h-4 w-4 animate-spin" />
-                    Wird gespeichert...
+                    {t('form.saving')}
                   </>
                 ) : (
                   <>
                     <PiCheckCircle className="mr-2 h-4 w-4" />
-                    {isEditMode ? 'Aktualisieren' : 'Speichern'}
+                    {isEditMode ? t('form.update') : t('form.save')}
                   </>
                 )}
               </Button>

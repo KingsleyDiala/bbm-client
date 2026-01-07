@@ -4,7 +4,8 @@ import React from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS, PermissionType } from '@/data/api/helper/auth';
 import { Button, type ButtonProps } from '@/components/ui/button';
-import { ActionIcon, type ActionIconProps } from '@/components/ui/action-icon';
+import { ActionIcon } from '@/components/ui/action-icon';
+import type { ActionIconProps } from 'rizzui';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useTranslations } from 'next-intl';
 
@@ -195,7 +196,7 @@ export function ProtectedButton({
   // Optionally wrap with tooltip if showing disabled state
   if (!hasPermission && showTooltip) {
     return (
-      <Tooltip content={t('noPermission')} placement="top">
+      <Tooltip content={() => t('noPermission')} placement="top">
         <span>{button}</span>
       </Tooltip>
     );
@@ -269,7 +270,7 @@ export function ProtectedActionIcon({
   // Optionally wrap with tooltip if showing disabled state
   if (!hasPermission && showTooltip) {
     return (
-      <Tooltip content={t('noPermission')} placement="top">
+      <Tooltip content={() => t('noPermission')} placement="top">
         <span>{actionIcon}</span>
       </Tooltip>
     );

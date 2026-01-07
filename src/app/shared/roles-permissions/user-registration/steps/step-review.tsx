@@ -1,18 +1,26 @@
 'use client';
 
 import { useFormContext } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import cn from '@/utils/class-names';
 import type { FullUserSchemaType, UserRegistrationStep } from '../types';
 import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
 import { PiPencilSimple } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
+import type { TRole } from '@/data/api/helper/roles';
+
+// Locale mapping for date-fns
+const dateLocales: Record<string, Locale> = {
+  de: de,
+  en: enUS,
+};
 
 interface StepReviewProps {
   className?: string;
   onGoToStep: (step: UserRegistrationStep) => void;
   isSubmitting?: boolean;
+  roles?: TRole[];
 }
 
 interface ReviewSectionProps {
@@ -69,20 +77,46 @@ export default function StepReview({
   className,
   onGoToStep,
   isSubmitting,
+  roles = [],
 }: StepReviewProps) {
   const t = useTranslations('roles.userRegistration');
+  const tRoles = useTranslations('roles');
+  const locale = useLocale();
   const { watch } = useFormContext<FullUserSchemaType>();
 
   const formData = watch();
 
-  // Format date for display
+  // Format date for display using dynamic locale
   const formatDate = (date: Date | undefined): string => {
     if (!date) return '';
     try {
-      return format(date, 'dd.MM.yyyy', { locale: de });
+      return format(date, 'dd.MM.yyyy', { locale: dateLocales[locale] || de });
     } catch {
       return '';
     }
+  };
+
+  // Get localized role names from role IDs
+  const getLocalizedRoleNames = (roleIds: string[] | undefined): string => {
+    if (!roleIds || roleIds.length === 0) return '';
+    return roleIds
+      .map((roleId) => {
+        const role = roles.find((r) => r.id === roleId);
+        if (!role) return roleId;
+        // Try to get localized name, fallback to role.name
+        return tRoles.has(`roleNames.${role.name}`)
+          ? tRoles(`roleNames.${role.name}`)
+          : role.name;
+      })
+      .join(', ');
+  };
+
+  // Get localized status
+  const getLocalizedStatus = (status: string | undefined): string => {
+    if (!status) return '';
+    return tRoles.has(`statusNames.${status}`)
+      ? tRoles(`statusNames.${status}`)
+      : status;
   };
 
   const handleEdit = (step: number) => {
@@ -154,9 +188,12 @@ export default function StepReview({
         >
           <ReviewField
             label={t('review.roles')}
-            value={formData.access?.roles?.join(', ')}
+            value={getLocalizedRoleNames(formData.access?.roles)}
           />
-          <ReviewField label={t('review.status')} value={formData.access?.status} />
+          <ReviewField
+            label={t('review.status')}
+            value={getLocalizedStatus(formData.access?.status)}
+          />
           <ReviewField
             label={t('review.activeSince')}
             value={formatDate(formData.access?.active_since)}

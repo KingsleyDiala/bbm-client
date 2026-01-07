@@ -149,6 +149,7 @@ export default function FilterElement({
             view={<CreateUser />}
             customSize="1000px"
             className="mt-0"
+            modalClassName="px-6 py-2"
           />
         </div>
       </div>

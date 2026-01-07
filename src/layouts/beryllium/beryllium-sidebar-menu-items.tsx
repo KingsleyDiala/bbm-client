@@ -172,8 +172,20 @@ export const berylliumSidebarMenuItems = [
   },
   {
     name: 'navigation:menu.appSettings',
-    href: routes.einstellungen,
+    href: '#',
     icon: <PiGear />,
+    dropdownItems: [
+      {
+        name: 'navigation:settings.general',
+        href: routes.einstellungen.index,
+        badge: '',
+      },
+      {
+        name: 'navigation:settings.dataRetention',
+        href: routes.einstellungen.dataRetention,
+        badge: '',
+      },
+    ],
   },
   // label end
 ];

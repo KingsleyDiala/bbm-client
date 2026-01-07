@@ -3991,6 +3991,8 @@ export type NavigationKeys =
   | 'fsManager.kursplanner'
   | 'fsManager.finSuite'
   | 'fsManager.stammdaten'
+  | 'settings.general'
+  | 'settings.dataRetention'
   | 'actions.refresh'
   | 'actions.save'
   | 'actions.cancel'

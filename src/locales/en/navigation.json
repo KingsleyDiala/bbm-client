@@ -77,6 +77,11 @@
     "stammdaten": "Master Data"
   },
 
+  "settings": {
+    "general": "General",
+    "dataRetention": "Data Retention"
+  },
+
   "actions": {
     "refresh": "Refresh",
     "save": "Save",

@@ -31,15 +31,14 @@ export default function StepContact({ className }: StepContactProps) {
         <h3 className="text-lg font-semibold text-gray-900">
           {t('contact.title')}
         </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          {t('contact.description')}
-        </p>
+        <p className="mt-1 text-sm text-gray-500">{t('contact.description')}</p>
       </div>
 
       {/* Form Fields */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Email */}
         <Input
+          color="primary"
           label={t('contact.email')}
           autoComplete="off"
           autoSave="off"
@@ -55,6 +54,7 @@ export default function StepContact({ className }: StepContactProps) {
           name="contact.phone"
           render={({ field: { onChange, value, onBlur } }) => (
             <NumberInput
+              color="primary"
               autoComplete="off"
               autoSave="off"
               onChange={onChange}
@@ -93,6 +93,7 @@ export default function StepContact({ className }: StepContactProps) {
           accessToken={accessToken}
         >
           <Input
+            color="primary"
             autoComplete="street-address"
             placeholder={t('contact.addressPlaceholder')}
             label={t('contact.address')}
@@ -103,6 +104,7 @@ export default function StepContact({ className }: StepContactProps) {
 
         {/* Postcode */}
         <Input
+          color="primary"
           type="text"
           autoComplete="off"
           autoSave="off"
@@ -114,6 +116,7 @@ export default function StepContact({ className }: StepContactProps) {
 
         {/* City */}
         <Input
+          color="primary"
           type="text"
           autoComplete="off"
           autoSave="off"
@@ -125,6 +128,7 @@ export default function StepContact({ className }: StepContactProps) {
 
         {/* Country */}
         <Input
+          color="primary"
           type="text"
           autoComplete="off"
           autoSave="off"

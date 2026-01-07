@@ -38,6 +38,7 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications,
       navigation,
       pages,
+      retention,
       roles,
     ] = await Promise.all([
       import(`../locales/${locale}/auth.json`).then((module) => module.default),
@@ -74,6 +75,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/pages.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/retention.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/roles.json`).then(
         (module) => module.default
       ),
@@ -92,6 +96,7 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications,
       navigation,
       pages,
+      retention,
       roles,
     };
   } catch (error) {
@@ -116,6 +121,7 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications: {},
       navigation: {},
       pages: {},
+      retention: {},
       roles: {},
     };
   }

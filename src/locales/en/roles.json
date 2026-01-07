@@ -69,27 +69,26 @@
     "Audit Logs": "Audit Logs",
     "audit_logs": "Audit Logs",
     "System Administration": "System Administration",
-    "system_administration": "System Administration"
+    "system_administration": "System Administration",
+    "Data Retention": "Data Retention",
+    "data_retention": "Data Retention"
   },
   "permissionNames": {
     "CREATE_USERS": "Create Users",
     "READ_USERS": "View Users",
     "UPDATE_USERS": "Edit Users",
     "DELETE_USERS": "Delete Users",
-    "WRITE_USERS": "Write Users",
     "MANAGE_ROLES": "Manage Roles",
 
     "CREATE_STUDENTS": "Create Students",
     "READ_STUDENTS": "View Students",
     "UPDATE_STUDENTS": "Edit Students",
     "DELETE_STUDENTS": "Delete Students",
-    "WRITE_STUDENTS": "Write Students",
 
     "CREATE_INSTRUCTORS": "Create Instructors",
     "READ_INSTRUCTORS": "View Instructors",
     "UPDATE_INSTRUCTORS": "Edit Instructors",
     "DELETE_INSTRUCTORS": "Delete Instructors",
-    "WRITE_INSTRUCTORS": "Write Instructors",
 
     "TEACH_LESSONS": "Teach Lessons",
     "BOOK_LESSONS": "Book Lessons",
@@ -106,7 +105,6 @@
     "READ_DOCUMENT_TEMPLATE": "View Template",
     "UPDATE_DOCUMENT_TEMPLATE": "Edit Template",
     "DELETE_DOCUMENT_TEMPLATE": "Delete Template",
-    "MANAGE_TEMPLATES": "Manage Templates",
 
     "CREATE_STUDENT_DOCUMENT": "Create Student Document",
     "READ_STUDENT_DOCUMENT": "View Student Document",
@@ -120,7 +118,6 @@
     "MANAGE_PAYMENTS": "Manage Payments",
 
     "READ_FINANCIAL_REPORTS": "View Financial Reports",
-    "VIEW_FINANCIAL_REPORTS": "View Financial Reports",
 
     "SCHEDULE_EXAMS": "Schedule Exams",
     "MANAGE_EXAM_RESULTS": "Manage Exam Results",
@@ -129,7 +126,6 @@
     "READ_VEHICLES": "View Vehicles",
     "UPDATE_VEHICLES": "Edit Vehicles",
     "DELETE_VEHICLES": "Delete Vehicles",
-    "MANAGE_VEHICLES": "Manage Vehicles",
 
     "CREATE_REPORTS": "Create Reports",
     "READ_REPORTS": "View Reports",
@@ -137,35 +133,35 @@
     "DELETE_REPORTS": "Delete Reports",
 
     "READ_AUDIT_LOGS": "View Audit Logs",
-    "VIEW_AUDIT_LOGS": "View Audit Logs",
-    "MANAGE_DOCUMENT_TEMPLATE": "Manage Document Templates",
 
     "MANAGE_SYSTEM": "Manage System",
     "MANAGE_BRANCHES": "Manage Branches",
     "MANAGE_COMPANY_SETTINGS": "Company Settings",
     "MANAGE_FAHRSCHULE": "Manage Driving School",
     "READ_FAHRSCHULE": "View Driving School",
-    "MANAGE_NOTIFICATIONS": "Manage Notifications"
+    "MANAGE_NOTIFICATIONS": "Manage Notifications",
+
+    "READ_RETENTION_CONFIGS": "View Retention Policies",
+    "UPDATE_RETENTION_CONFIGS": "Edit Retention Policies",
+    "READ_RETENTION_LOGS": "View Deletion Logs",
+    "RUN_CLEANUP": "Run Data Cleanup"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Create new user accounts",
     "READ_USERS": "View user information and profiles",
     "UPDATE_USERS": "Edit existing user accounts",
     "DELETE_USERS": "Delete user accounts",
-    "WRITE_USERS": "Create and edit user accounts",
     "MANAGE_ROLES": "Manage roles and permissions",
 
     "CREATE_STUDENTS": "Create new student records",
     "READ_STUDENTS": "View student data and progress",
     "UPDATE_STUDENTS": "Edit existing student records",
     "DELETE_STUDENTS": "Delete student records",
-    "WRITE_STUDENTS": "Create and edit student records",
 
     "CREATE_INSTRUCTORS": "Create new instructor profiles",
     "READ_INSTRUCTORS": "View instructor profiles",
     "UPDATE_INSTRUCTORS": "Edit existing instructor profiles",
     "DELETE_INSTRUCTORS": "Delete instructor profiles",
-    "WRITE_INSTRUCTORS": "Create and edit instructor profiles",
 
     "TEACH_LESSONS": "Conduct and grade lessons",
     "BOOK_LESSONS": "Book driving lessons",
@@ -182,7 +178,6 @@
     "READ_DOCUMENT_TEMPLATE": "View templates",
     "UPDATE_DOCUMENT_TEMPLATE": "Edit existing templates",
     "DELETE_DOCUMENT_TEMPLATE": "Delete templates",
-    "MANAGE_TEMPLATES": "Full access to manage document templates",
 
     "CREATE_STUDENT_DOCUMENT": "Create student documents",
     "READ_STUDENT_DOCUMENT": "View student documents",
@@ -196,7 +191,6 @@
     "MANAGE_PAYMENTS": "Manage and track payments",
 
     "READ_FINANCIAL_REPORTS": "View financial reports",
-    "VIEW_FINANCIAL_REPORTS": "Access financial reports and analytics",
 
     "SCHEDULE_EXAMS": "Plan and schedule exams",
     "MANAGE_EXAM_RESULTS": "Record exam results",
@@ -205,7 +199,6 @@
     "READ_VEHICLES": "View vehicle data",
     "UPDATE_VEHICLES": "Edit vehicle information",
     "DELETE_VEHICLES": "Remove vehicles",
-    "MANAGE_VEHICLES": "Full vehicle management access",
 
     "CREATE_REPORTS": "Create reports",
     "READ_REPORTS": "View reports",
@@ -213,15 +206,18 @@
     "DELETE_REPORTS": "Delete reports",
 
     "READ_AUDIT_LOGS": "View audit logs",
-    "VIEW_AUDIT_LOGS": "View audit logs",
-    "MANAGE_DOCUMENT_TEMPLATE": "Manage document templates",
 
     "MANAGE_SYSTEM": "Manage system settings",
     "MANAGE_BRANCHES": "Manage branches",
     "MANAGE_COMPANY_SETTINGS": "Edit company settings",
     "MANAGE_FAHRSCHULE": "Manage driving school settings",
     "READ_FAHRSCHULE": "View driving school data",
-    "MANAGE_NOTIFICATIONS": "Configure notifications"
+    "MANAGE_NOTIFICATIONS": "Configure notifications",
+
+    "READ_RETENTION_CONFIGS": "View data retention policies and deletion schedules",
+    "UPDATE_RETENTION_CONFIGS": "Edit data retention policies and deletion schedules",
+    "READ_RETENTION_LOGS": "View logs of deleted records",
+    "RUN_CLEANUP": "Trigger manual data cleanup"
   },
   "confirmDelete": {
     "title": "Delete Role",
@@ -301,6 +297,20 @@
     "breadcrumbHome": "Dashboard",
     "breadcrumbCurrent": "Role Management & Permissions",
     "addRole": "Add New Role"
+  },
+  "roleNames": {
+    "ADMIN": "Admin",
+    "INSTRUCTOR": "Instructor",
+    "MANAGER": "Manager",
+    "OWNER": "Owner",
+    "STUDENT": "Student",
+    "SUPER_ADMIN": "Super Admin",
+    "USER": "User"
+  },
+  "statusNames": {
+    "ACTIVE": "Active",
+    "DEACTIVATED": "Deactivated",
+    "PENDING": "Pending"
   },
   "userRegistration": {
     "createUser": "Create User",

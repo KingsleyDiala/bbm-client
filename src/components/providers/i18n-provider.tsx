@@ -54,6 +54,7 @@ export default function I18nProvider({
       import(`@/locales/${targetLocale}/pages.json`),
       import(`@/locales/${targetLocale}/licenseApplications.json`),
       import(`@/locales/${targetLocale}/companySettings.json`),
+      import(`@/locales/${targetLocale}/retention.json`),
       import(`@/locales/${targetLocale}/roles.json`),
     ])
       .then(
@@ -70,6 +71,7 @@ export default function I18nProvider({
           pages,
           licenseApplications,
           companySettings,
+          retention,
           roles,
         ]) => {
           setClientMessages({
@@ -85,6 +87,7 @@ export default function I18nProvider({
             pages: pages.default,
             licenseApplications: licenseApplications.default,
             companySettings: companySettings.default,
+            retention: retention.default,
             roles: roles.default,
           });
           setIsLoading(false);

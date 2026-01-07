@@ -23,6 +23,7 @@ import {
 import userApi from '@/data/api/general/user-api';
 import type { TUser } from '@/data/api/helper/user';
 import { cleanObject } from '@/utils/clean-object';
+import { useRoles } from '@/hooks/api/use-roles';
 import compareObjects from '@/utils/compare-objects';
 import { parseDateValue, parseDateWithFallback } from '@/utils/form-helpers';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
@@ -56,12 +57,7 @@ const slideVariants = {
   }),
 };
 
-const stepIcons = [
-  PiUserBold,
-  PiEnvelopeBold,
-  PiKeyBold,
-  PiCheckCircleBold,
-];
+const stepIcons = [PiUserBold, PiEnvelopeBold, PiKeyBold, PiCheckCircleBold];
 
 interface UserRegistrationFormProps {
   user?: TUser;
@@ -81,6 +77,9 @@ export default function UserRegistrationForm({
   const t = useTranslations('roles.userRegistration');
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useStackedModal();
+
+  // Fetch roles for the dropdown
+  const { data: roles = [] } = useRoles();
 
   const [currentStep, setCurrentStep] = useState<UserRegistrationStep>(
     UserRegistrationStep.Personal
@@ -106,7 +105,7 @@ export default function UserRegistrationForm({
         country: user?.country ?? '',
       },
       access: {
-        roles: undefined,
+        roles: user?.roles?.map((accountRole) => accountRole.role.id) ?? undefined,
         status: user?.status ?? '',
         active_since: parseDateWithFallback(user?.active_since),
         temporary_password: isEditMode ? '' : undefined,
@@ -141,9 +140,7 @@ export default function UserRegistrationForm({
       if (error?.response?.status === 409) {
         toast.error(t('errors.emailTaken'));
       } else {
-        toast.error(
-          error?.response?.data?.message || t('errors.createFailed')
-        );
+        toast.error(error?.response?.data?.message || t('errors.createFailed'));
       }
     },
   });
@@ -161,9 +158,7 @@ export default function UserRegistrationForm({
       if (error?.response?.status === 409) {
         toast.error(t('errors.emailTaken'));
       } else {
-        toast.error(
-          error?.response?.data?.message || t('errors.updateFailed')
-        );
+        toast.error(error?.response?.data?.message || t('errors.updateFailed'));
       }
     },
   });
@@ -197,10 +192,13 @@ export default function UserRegistrationForm({
   };
 
   // Step navigation
-  const goToStep = useCallback((step: UserRegistrationStep) => {
-    setDirection(step > currentStep ? 1 : -1);
-    setCurrentStep(step);
-  }, [currentStep]);
+  const goToStep = useCallback(
+    (step: UserRegistrationStep) => {
+      setDirection(step > currentStep ? 1 : -1);
+      setCurrentStep(step);
+    },
+    [currentStep]
+  );
 
   const goNext = useCallback(async () => {
     const isValid = await validateStep(currentStep);
@@ -243,6 +241,7 @@ export default function UserRegistrationForm({
     const cleanedData = cleanObject(flatData);
 
     if (isEditMode && user) {
+      const originalRoleIds = user.roles?.map((ar) => ar.role.id) ?? [];
       const originalFlat = {
         salutation: user.salutation ?? '',
         first_name: user.first_name ?? '',
@@ -255,12 +254,15 @@ export default function UserRegistrationForm({
         postcode: user.postcode ?? '',
         city: user.city ?? '',
         country: user.country ?? '',
-        roles: undefined,
+        roles: originalRoleIds.length > 0 ? originalRoleIds : undefined,
         status: user.status ?? '',
         active_since: parseDateWithFallback(user.active_since),
         temporary_password: '',
       };
-      const changes = compareObjects(originalFlat, cleanedData as typeof originalFlat);
+      const changes = compareObjects(
+        originalFlat,
+        cleanedData as typeof originalFlat
+      );
       updateMutation.mutate(changes);
     } else {
       createMutation.mutate(cleanedData);
@@ -307,12 +309,17 @@ export default function UserRegistrationForm({
       case UserRegistrationStep.Contact:
         return <StepContact />;
       case UserRegistrationStep.Access:
-        return <StepAccess isEditMode={isEditMode} />;
+        return <StepAccess isEditMode={isEditMode} roles={roles} />;
       case UserRegistrationStep.Review:
         return (
           <StepReview
             onGoToStep={goToStep}
-            isSubmitting={isSubmitting || createMutation.isLoading || updateMutation.isLoading}
+            isSubmitting={
+              isSubmitting ||
+              createMutation.isLoading ||
+              updateMutation.isLoading
+            }
+            roles={roles}
           />
         );
       default:
@@ -323,14 +330,19 @@ export default function UserRegistrationForm({
   const isLastStep = currentStep === UserRegistrationStep.Review;
   const isFirstStep = currentStep === UserRegistrationStep.Personal;
 
+  // Prevent all form submission - we handle everything via button clicks
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+  };
+
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleFormSubmit}
         className={cn('flex h-full min-h-0 flex-col', className)}
       >
         {/* Header */}
-        <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 py-4">
           <Title as="h3" className="font-semibold">
             {isEditMode ? t('editUser') : t('createUser')}
           </Title>
@@ -348,10 +360,7 @@ export default function UserRegistrationForm({
               const isCompleted = currentStep > step.id;
 
               return (
-                <div
-                  key={step.id}
-                  className="flex flex-1 items-center"
-                >
+                <div key={step.id} className="flex flex-1 items-center">
                   <button
                     type="button"
                     onClick={() => {
@@ -362,8 +371,11 @@ export default function UserRegistrationForm({
                     className={cn(
                       'flex items-center gap-2 rounded-lg px-3 py-2 transition-colors',
                       isActive && 'bg-primary/10 text-primary',
-                      isCompleted && 'cursor-pointer text-green-600 hover:bg-gray-100',
-                      !isActive && !isCompleted && 'cursor-default text-gray-400'
+                      isCompleted &&
+                        'cursor-pointer text-green-600 hover:bg-gray-100',
+                      !isActive &&
+                        !isCompleted &&
+                        'cursor-default text-gray-400'
                     )}
                     disabled={!isCompleted && !isActive}
                   >
@@ -413,7 +425,7 @@ export default function UserRegistrationForm({
                 x: { type: 'spring', stiffness: 300, damping: 30 },
                 opacity: { duration: 0.2 },
               }}
-              className="px-6 py-6"
+              className="py-6"
             >
               {renderStep()}
             </motion.div>
@@ -421,7 +433,7 @@ export default function UserRegistrationForm({
         </div>
 
         {/* Footer - Fixed at bottom */}
-        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 py-4">
           <Button
             type="button"
             variant="outline"
@@ -440,10 +452,19 @@ export default function UserRegistrationForm({
 
             {isLastStep ? (
               <Button
-                type="submit"
+                type="button"
                 color="primary"
-                isLoading={isSubmitting || createMutation.isLoading || updateMutation.isLoading}
-                disabled={isSubmitting || createMutation.isLoading || updateMutation.isLoading}
+                onClick={handleSubmit(onSubmit)}
+                isLoading={
+                  isSubmitting ||
+                  createMutation.isLoading ||
+                  updateMutation.isLoading
+                }
+                disabled={
+                  isSubmitting ||
+                  createMutation.isLoading ||
+                  updateMutation.isLoading
+                }
               >
                 {isEditMode ? t('actions.update') : t('actions.save')}
               </Button>

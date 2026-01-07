@@ -204,11 +204,20 @@ export const menuItems: MenuItemsType[] = [
     type: 'link',
     dropdownItems: [
       {
-        name: 'App-Einstellungen',
-        href: routes.einstellungen,
+        name: 'Allgemein',
+        href: routes.einstellungen.index,
         icon: (
           <span className="text-gray-500">
             <PiGearDuotone className="h-5 w-5" />
+          </span>
+        ),
+      },
+      {
+        name: 'Datenaufbewahrung',
+        href: routes.einstellungen.dataRetention,
+        icon: (
+          <span className="text-gray-500">
+            <PiFolderLockDuotone className="h-5 w-5" />
           </span>
         ),
       },

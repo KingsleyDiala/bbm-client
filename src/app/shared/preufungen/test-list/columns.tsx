@@ -102,7 +102,7 @@ export const getColumns = ({
       <div className="ps-2">
         <CheckboxComponent
           label="Alle wählen"
-          onChange={(checked: boolean) => handleSelectAll()}
+          onChange={(_checked: boolean) => handleSelectAll()}
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
           className="cursor-pointer"

@@ -16,16 +16,14 @@ const getOne = (id: string): Promise<AxiosResponse<ApiResponse<TUser>>> => {
   return userApiHelper.getOne(id);
 };
 
-const create = (
-  data: UserCreateInput
-): Promise<AxiosResponse<ApiResponse<TUser>>> => {
+const create = (data: UserCreateInput): Promise<AxiosResponse<TUser>> => {
   return userApiHelper.create(data);
 };
 
 const update = (
   id: string,
   data: Partial<UserCreateInput>
-): Promise<AxiosResponse<ApiResponse<TUser>>> => {
+): Promise<AxiosResponse<TUser>> => {
   return userApiHelper.update(id, data);
 };
 

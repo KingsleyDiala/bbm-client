@@ -109,6 +109,7 @@ export const DatePicker = ({
         customInput={
           customInput || (
             <Input
+              color="primary"
               label={label}
               error={error}
               helperText={helperText}

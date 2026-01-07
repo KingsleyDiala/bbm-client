@@ -1,6 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
@@ -41,6 +42,7 @@ export default function StepTraining({
   vehicles = [],
   classes = [],
 }: StepTrainingProps) {
+  const t = useTranslations('common.instructorRegistration.steps.training');
   const {
     control,
     formState: { errors },
@@ -70,12 +72,8 @@ export default function StepTraining({
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">
-          Schulung & Fahrzeuge
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Weisen Sie Klassen und Fahrzeuge dem Fahrlehrer zu
-        </p>
+        <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>
+        <p className="mt-1 text-sm text-gray-500">{t('description')}</p>
       </div>
 
       {/* Form Fields */}
@@ -87,7 +85,7 @@ export default function StepTraining({
           render={({ field: { onChange, value } }) => (
             <SelectDropdown
               options={classOptions}
-              label="Klassen *"
+              label={`${t('fields.classes')} *`}
               name="classes"
               withCheckBox
               withChips
@@ -109,7 +107,7 @@ export default function StepTraining({
           render={({ field: { onChange, value } }) => (
             <SelectDropdown
               options={vehicleOptions}
-              label="Fahrzeuge *"
+              label={`${t('fields.vehicles')} *`}
               name="vehicles"
               withCheckBox
               withChips
@@ -132,7 +130,7 @@ export default function StepTraining({
             <QuillEditor
               value={value}
               onChange={onChange}
-              label="Notizen (optional)"
+              label={t('fields.additionalInfo')}
               className="col-span-full [&_.ql-editor]:min-h-[100px]"
               labelClassName="font-medium text-gray-700 mb-1.5"
             />

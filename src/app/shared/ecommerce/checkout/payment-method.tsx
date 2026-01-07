@@ -46,11 +46,7 @@ function CardExpired({ isMask = false, ...props }: CardExpiredType) {
 }
 
 export default function PaymentMethod({}: { className?: string }) {
-  const {
-    register,
-    control,
-    formState: {},
-  } = useFormContext();
+  const { control } = useFormContext();
   const [collapseOpen, setCollapseOpen] = useState(true);
 
   const paymentMethod = useWatch({

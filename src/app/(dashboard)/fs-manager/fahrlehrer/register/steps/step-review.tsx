@@ -1,13 +1,14 @@
 'use client';
 
 import { useFormContext } from 'react-hook-form';
+import { useTranslations, useLocale } from 'next-intl';
 import cn from '@/utils/class-names';
 import type {
   FullInstructorSchemaType,
   InstructorRegistrationStep,
 } from '../types';
 import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
 import { PiPencilSimple, PiUser } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
@@ -29,6 +30,7 @@ interface ReviewSectionProps {
   title: string;
   stepIndex: number;
   onEdit: (step: number) => void;
+  editLabel: string;
   children: React.ReactNode;
 }
 
@@ -36,6 +38,7 @@ function ReviewSection({
   title,
   stepIndex,
   onEdit,
+  editLabel,
   children,
 }: ReviewSectionProps) {
   return (
@@ -50,7 +53,7 @@ function ReviewSection({
           className="text-primary hover:text-primary-dark"
         >
           <PiPencilSimple className="mr-1 h-4 w-4" />
-          Bearbeiten
+          {editLabel}
         </Button>
       </div>
       <div className="grid gap-2 text-sm">{children}</div>
@@ -82,6 +85,8 @@ export default function StepReview({
   selectedAvatar,
   uploadedImage,
 }: StepReviewProps) {
+  const t = useTranslations('common.instructorRegistration.steps.review');
+  const locale = useLocale();
   const { watch } = useFormContext<FullInstructorSchemaType>();
 
   const formData = watch();
@@ -101,7 +106,7 @@ export default function StepReview({
   const formatDate = (date: Date | undefined): string => {
     if (!date) return '';
     try {
-      return format(date, 'dd.MM.yyyy', { locale: de });
+      return format(date, 'dd.MM.yyyy', { locale: locale === 'de' ? de : enUS });
     } catch {
       return '';
     }
@@ -128,28 +133,25 @@ export default function StepReview({
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">
-          Zusammenfassung
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Überprüfen Sie die eingegebenen Daten vor dem Speichern
-        </p>
+        <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>
+        <p className="mt-1 text-sm text-gray-500">{t('description')}</p>
       </div>
 
       {/* Review Sections */}
       <div className="space-y-4">
         {/* Photo */}
         <ReviewSection
-          title="Foto"
+          title={t('sections.photo')}
           stepIndex={0}
           onEdit={handleEdit}
+          editLabel={t('edit')}
         >
           <div className="flex items-center gap-4">
             {imagePreview ? (
               <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-gray-200">
                 <Image
                   src={imagePreview}
-                  alt="Fahrlehrer Foto"
+                  alt={t('sections.instructorPhoto')}
                   fill
                   className="object-cover"
                 />
@@ -161,81 +163,83 @@ export default function StepReview({
             )}
             <span className="text-sm text-gray-500">
               {imagePreview
-                ? 'Foto hochgeladen'
-                : 'Kein Foto ausgewählt'}
+                ? t('sections.photoUploaded')
+                : t('sections.noPhoto')}
             </span>
           </div>
         </ReviewSection>
 
         {/* Personal Info */}
         <ReviewSection
-          title="Persönliche Informationen"
+          title={t('sections.personal')}
           stepIndex={1}
           onEdit={handleEdit}
+          editLabel={t('edit')}
         >
           <ReviewField
-            label="Anrede"
+            label={t('fields.salutation')}
             value={formData.personal?.salutation}
           />
           <ReviewField
-            label="Vorname"
+            label={t('fields.firstName')}
             value={formData.personal?.first_name}
           />
           <ReviewField
-            label="Nachname"
+            label={t('fields.lastName')}
             value={formData.personal?.last_name}
           />
           <ReviewField
-            label="Mittlerer Name"
+            label={t('fields.middleName')}
             value={formData.personal?.middle_name}
           />
           <ReviewField
-            label="E-Mail"
+            label={t('fields.email')}
             value={formData.personal?.email}
           />
           <ReviewField
-            label="Telefon"
+            label={t('fields.telephone')}
             value={formData.personal?.telephone}
           />
           <ReviewField
-            label="Adresse"
+            label={t('fields.address')}
             value={formData.personal?.address}
           />
           <ReviewField
-            label="Postleitzahl"
+            label={t('fields.postcode')}
             value={formData.personal?.postcode}
           />
           <ReviewField
-            label="Stadt"
+            label={t('fields.city')}
             value={formData.personal?.city}
           />
           <ReviewField
-            label="Land"
+            label={t('fields.country')}
             value={formData.personal?.country}
           />
           <ReviewField
-            label="Geburtsdatum"
+            label={t('fields.birthday')}
             value={formatDate(formData.personal?.birthday)}
           />
         </ReviewSection>
 
         {/* Training */}
         <ReviewSection
-          title="Schulung & Fahrzeuge"
+          title={t('sections.training')}
           stepIndex={2}
           onEdit={handleEdit}
+          editLabel={t('edit')}
         >
           <ReviewField
-            label="Klassen"
+            label={t('fields.classes')}
             value={getMultipleDisplayNames(formData.training?.classes, classes)}
           />
           <ReviewField
-            label="Fahrzeuge"
+            label={t('fields.vehicles')}
             value={getMultipleDisplayNames(formData.training?.vehicles, vehicles)}
           />
           {formData.training?.additional_info && (
             <div className="col-span-full mt-2">
-              <span className="block text-gray-500">Notizen</span>
+              <span className="block text-gray-500">{t('sections.notes')}</span>
               <div
                 className="prose prose-sm mt-1 max-w-none text-gray-900"
                 dangerouslySetInnerHTML={{
@@ -250,9 +254,7 @@ export default function StepReview({
       {isSubmitting && (
         <div className="flex items-center justify-center py-4">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <span className="ml-2 text-sm text-gray-500">
-            Wird gespeichert...
-          </span>
+          <span className="ml-2 text-sm text-gray-500">{t('saving')}</span>
         </div>
       )}
     </div>

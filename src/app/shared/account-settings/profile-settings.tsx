@@ -87,7 +87,7 @@ export default function ProfileSettingsView() {
       // Refresh auth context to update user data
       await refreshAuth();
 
-      methods.reset(defaultValues(response.data.data));
+      methods.reset(defaultValues(response.data));
 
       toast.success(<Text as="b">{t('updateSuccess')}</Text>);
     } catch (error) {

@@ -48,7 +48,9 @@ export default function Sidebar({ className }: { className?: string }) {
           {menuItems.map((item: MenuItem, index: number) => {
             const isActive = pathname.startsWith(item?.href as string);
             const pathnameExistInDropdowns = item?.dropdownItems?.filter(
-              (dropdownItem) => pathname.startsWith(dropdownItem.href)
+              (dropdownItem) =>
+                pathname === dropdownItem.href ||
+                pathname.startsWith(dropdownItem.href + '/')
             );
             const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
             return (
@@ -96,9 +98,9 @@ export default function Sidebar({ className }: { className?: string }) {
                       >
                         {item?.dropdownItems?.map(
                           (dropdownItem, index: number) => {
-                            const isChildActive = pathname.startsWith(
-                              dropdownItem?.href
-                            );
+                            // Use exact match only for dropdown items since they are siblings
+                            // (e.g., /einstellungen and /einstellungen/data-retention are separate pages)
+                            const isChildActive = pathname === dropdownItem?.href;
 
                             return (
                               <Link
