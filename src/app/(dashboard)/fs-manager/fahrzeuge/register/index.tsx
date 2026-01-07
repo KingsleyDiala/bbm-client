@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -39,12 +39,7 @@ import StepReview from './steps/step-review';
 
 // API & Stores
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import useClassStore from 'store/fs-manager/class-store';
-import useInstructorStore from 'store/fs-manager/instructors';
-import { getPersonSelectOptions, getSelectOptions } from '@/utils/format-select-options';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -136,10 +131,29 @@ export default function VehicleRegistrationForm({
 
   // Zustand stores
   const vehicleStore = useVehicleStore();
-  const classStore = useClassStore();
-  const instructorStore = useInstructorStore();
 
   const isEditMode = !!vehicle;
+
+  // Fetch form dependencies using the dedicated endpoint
+  // This endpoint only requires CREATE_VEHICLES or UPDATE_VEHICLES permission,
+  // not instructor/class read permissions.
+  const {
+    data: formDependencies,
+    refetch: refreshDependencies,
+    isLoading: isLoadingDependencies,
+    isError: isDependenciesError,
+    error: dependenciesError,
+  } = useQuery(
+    'VEHICLE_FORM_DEPENDENCIES',
+    async () => {
+      const response = await vehicleApi.getFormDependencies();
+      return response.data;
+    },
+    {
+      staleTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false,
+    }
+  );
 
   // Generate options using translations
   const formUtils = useMemo<VehicleFormUtils>(() => {
@@ -161,59 +175,17 @@ export default function VehicleRegistrationForm({
         name: tCommon(`vehicleOptions.colors.${key}`),
         value: key,
       })),
-      classOptions: getSelectOptions(
-        classStore.classes.filter((x) => x.is_active),
-        'name',
-        'id',
-        'category'
-      ),
-      instructorOptions: getPersonSelectOptions(
-        instructorStore.instructors,
-        'first_name',
-        'last_name',
-        'id'
-      ),
+      // Classes and instructors from the form dependencies endpoint
+      classOptions: (formDependencies?.classes ?? []).map((c) => ({
+        name: c.name,
+        value: c.id,
+      })),
+      instructorOptions: (formDependencies?.instructors ?? []).map((i) => ({
+        name: i.name,
+        value: i.id,
+      })),
     };
-  }, [tCommon, classStore.classes, instructorStore.instructors]);
-
-  // Fetch form dependencies
-  const {
-    refetch: refreshDependencies,
-    isLoading: isLoadingDependencies,
-    isError: isDependenciesError,
-    error: dependenciesError,
-  } = useQuery(
-    'VEHICLE_DEPENDENCIES',
-    async () => {
-      const [classResponse, instructorResponse] = await Promise.all([
-        classApi.getAll(),
-        instructorApi.getAll(),
-      ]);
-      return {
-        classes: classResponse.data,
-        instructors: instructorResponse.data,
-      };
-    },
-    {
-      onSuccess: (data) => {
-        classStore.setClasses(data.classes);
-        instructorStore.setInstructor(data.instructors);
-      },
-      staleTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: false,
-      enabled: false,
-    }
-  );
-
-  // Check if data needs to be loaded
-  useEffect(() => {
-    const needsFetch =
-      classStore.classes.length === 0 || instructorStore.instructors.length === 0;
-
-    if (needsFetch) {
-      refreshDependencies();
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tCommon, formDependencies]);
 
   // Get default values for edit mode
   const getDefaultValues = useCallback((): FullVehicleSchemaType => {

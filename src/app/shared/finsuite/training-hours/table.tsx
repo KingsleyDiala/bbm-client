@@ -21,11 +21,23 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
 
-const TrainingHoursTable = (props: {
+interface TrainingHoursTableProps {
   className?: string;
   data: TTrainingHour[];
   isLoading?: boolean;
-}) => {
+  canEditItem?: boolean;
+  canDeleteItem?: boolean;
+  canArchiveItem?: boolean;
+}
+
+const TrainingHoursTable = ({
+  className,
+  data,
+  isLoading: propsLoading,
+  canEditItem = true,
+  canDeleteItem = true,
+  canArchiveItem = true,
+}: TrainingHoursTableProps) => {
   const { t } = useCommonTranslation();
   const tTables = useTranslations('forms.tables.trainingHours');
   const tCommon = useTranslations('common');
@@ -203,7 +215,7 @@ const TrainingHoursTable = (props: {
     updateFilter,
     handleReset,
     isFiltered,
-  } = useTable(props.data, pageSize, applyFilters, filterState);
+  } = useTable(data, pageSize, applyFilters, filterState);
 
   const columns = useMemo(
     () =>
@@ -214,12 +226,15 @@ const TrainingHoursTable = (props: {
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchive,
-        onRestore,
-        onDelete,
-        onEditItem,
+        onArchive: canArchiveItem ? onArchive : undefined,
+        onRestore: canArchiveItem ? onRestore : undefined,
+        onDelete: canDeleteItem ? onDelete : undefined,
+        onEditItem: canEditItem ? onEditItem : undefined,
         t: tTables,
         tCommon,
+        canEditItem,
+        canDeleteItem,
+        canArchiveItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -251,9 +266,9 @@ const TrainingHoursTable = (props: {
   const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
   return (
-    <div className={props.className}>
+    <div className={className}>
       <ControlledTable
-        isLoading={isLoading || props.isLoading}
+        isLoading={isLoading || propsLoading}
         data={tableData}
         scroll={{ x: minWidth }}
         // @ts-ignore

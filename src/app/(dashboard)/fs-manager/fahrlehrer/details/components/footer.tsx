@@ -8,6 +8,7 @@ import CreateUpdateInstructorView from '../../create-edit/components/container';
 import { TInstructor } from 'store/fs-manager/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 export default function Footer(props: {
   onClose?: VoidFunction;
@@ -34,16 +35,18 @@ export default function Footer(props: {
         {props.isLoading ? (
           <Skeleton className="h-10 w-[110px] rounded-md" />
         ) : (
+          /* RBAC: Edit button requires UPDATE_INSTRUCTORS permission */
           <ModalButton
             title={t('edit')}
             label={t('edit')}
-            customSize="1900px"
+            customSize="1710px"
             icon={<></>}
+            permission={PERMISSIONS.UPDATE_INSTRUCTORS}
             view={
               <CreateUpdateInstructorView
                 instructor={props.instructor as any}
                 onClose={props.onClose}
-                className="max-w-[1900px]"
+                className="max-w-[1710px]"
               />
             }
             className="w-[90%]"

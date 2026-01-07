@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const StudentEditForm = dynamic(() => import('../../edit'), { ssr: false });
 
@@ -23,6 +24,9 @@ export default function Footer(props: {
   const safeBack = useSafeBack();
   const { openModal, closeModal } = useStackedModal();
   const { t } = useCommonTranslation();
+
+  // RBAC permissions for students
+  const { canUpdate } = useEntityPermissions('students');
 
   const handleUpdate = () => {
     if (!props.student) return;
@@ -51,7 +55,8 @@ export default function Footer(props: {
         {props.isLoading ? (
           <Skeleton className="h-10 w-[110px] rounded-md" />
         ) : (
-          props.student && (
+          props.student &&
+          canUpdate && (
             <Button
               variant="flat"
               onClick={() =>

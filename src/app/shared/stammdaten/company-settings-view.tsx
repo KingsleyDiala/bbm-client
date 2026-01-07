@@ -40,6 +40,7 @@ import Image from 'next/image';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { QUERY_KEYS } from '@/config/query-config';
 import { generateTimes } from '@/utils/times';
 import { getSelectOptions } from '@/utils/format-select-options';
@@ -70,6 +71,7 @@ export default function CompanySettingsView() {
   const [selectedTab, setSelectedTab] = useState('basic');
   const confirmationModal = useConfirmationModal();
   const { closeModal } = useStackedModal();
+  const { canUpdate } = useEntityPermissions('companySettings');
 
   // Validation schema with translated messages
   const companySettingsSchema = useMemo(
@@ -189,68 +191,74 @@ export default function CompanySettingsView() {
     mode: 'onChange',
   });
 
+  // Helper function to transform settings into form values
+  const getFormValuesFromSettings = useCallback(
+    (settingsData: typeof settings): CompanySettingsFormData => ({
+      company_name: settingsData?.company_name || '',
+      company_email: settingsData?.company_email || '',
+      company_website: settingsData?.company_website || '',
+      company_phone_1: settingsData?.company_phone_1 || '',
+      company_phone_2: settingsData?.company_phone_2 || '',
+      address: settingsData?.address || '',
+      city: settingsData?.city || '',
+      postcode: settingsData?.postcode || '',
+      country: settingsData?.country || '',
+      tax_id: settingsData?.tax_id || '',
+      vat_number: settingsData?.vat_number || '',
+      registration_number: settingsData?.registration_number || '',
+      registration_court: settingsData?.registration_court || '',
+      managing_directors: settingsData?.managing_directors || '',
+      facebook_url: settingsData?.facebook_url || '',
+      instagram_url: settingsData?.instagram_url || '',
+      twitter_url: settingsData?.twitter_url || '',
+      linkedin_url: settingsData?.linkedin_url || '',
+      youtube_url: settingsData?.youtube_url || '',
+      tiktok_url: settingsData?.tiktok_url || '',
+      primary_color: settingsData?.primary_color || '',
+      secondary_color: settingsData?.secondary_color || '',
+      bank_name: settingsData?.bank_name || '',
+      bank_iban: settingsData?.bank_iban || '',
+      bank_bic: settingsData?.bank_bic || '',
+      bank_account_holder: settingsData?.bank_account_holder || '',
+      default_student_credit_limit: settingsData?.default_student_credit_limit
+        ? Number(settingsData.default_student_credit_limit)
+        : 500,
+      default_benefactor_credit_limit: settingsData?.default_benefactor_credit_limit
+        ? Number(settingsData.default_benefactor_credit_limit)
+        : 500,
+      billing_timing: settingsData?.billing_timing || 'IMMEDIATE',
+      // Opening Hours
+      monday_is_open: settingsData?.monday_is_open ?? true,
+      monday_open_time: settingsData?.monday_open_time || '09:00',
+      monday_close_time: settingsData?.monday_close_time || '18:00',
+      tuesday_is_open: settingsData?.tuesday_is_open ?? true,
+      tuesday_open_time: settingsData?.tuesday_open_time || '09:00',
+      tuesday_close_time: settingsData?.tuesday_close_time || '18:00',
+      wednesday_is_open: settingsData?.wednesday_is_open ?? true,
+      wednesday_open_time: settingsData?.wednesday_open_time || '09:00',
+      wednesday_close_time: settingsData?.wednesday_close_time || '18:00',
+      thursday_is_open: settingsData?.thursday_is_open ?? true,
+      thursday_open_time: settingsData?.thursday_open_time || '09:00',
+      thursday_close_time: settingsData?.thursday_close_time || '18:00',
+      friday_is_open: settingsData?.friday_is_open ?? true,
+      friday_open_time: settingsData?.friday_open_time || '09:00',
+      friday_close_time: settingsData?.friday_close_time || '18:00',
+      saturday_is_open: settingsData?.saturday_is_open ?? false,
+      saturday_open_time: settingsData?.saturday_open_time || '',
+      saturday_close_time: settingsData?.saturday_close_time || '',
+      sunday_is_open: settingsData?.sunday_is_open ?? false,
+      sunday_open_time: settingsData?.sunday_open_time || '',
+      sunday_close_time: settingsData?.sunday_close_time || '',
+    }),
+    []
+  );
+
   // Reset form when settings load
   useEffect(() => {
     if (settings) {
-      reset({
-        company_name: settings.company_name || '',
-        company_email: settings.company_email || '',
-        company_website: settings.company_website || '',
-        company_phone_1: settings.company_phone_1 || '',
-        company_phone_2: settings.company_phone_2 || '',
-        address: settings.address || '',
-        city: settings.city || '',
-        postcode: settings.postcode || '',
-        country: settings.country || '',
-        tax_id: settings.tax_id || '',
-        vat_number: settings.vat_number || '',
-        registration_number: settings.registration_number || '',
-        registration_court: settings.registration_court || '',
-        managing_directors: settings.managing_directors || '',
-        facebook_url: settings.facebook_url || '',
-        instagram_url: settings.instagram_url || '',
-        twitter_url: settings.twitter_url || '',
-        linkedin_url: settings.linkedin_url || '',
-        youtube_url: settings.youtube_url || '',
-        tiktok_url: settings.tiktok_url || '',
-        primary_color: settings.primary_color || '',
-        secondary_color: settings.secondary_color || '',
-        bank_name: settings.bank_name || '',
-        bank_iban: settings.bank_iban || '',
-        bank_bic: settings.bank_bic || '',
-        bank_account_holder: settings.bank_account_holder || '',
-        default_student_credit_limit: settings.default_student_credit_limit
-          ? Number(settings.default_student_credit_limit)
-          : 500,
-        default_benefactor_credit_limit: settings.default_benefactor_credit_limit
-          ? Number(settings.default_benefactor_credit_limit)
-          : 500,
-        billing_timing: settings.billing_timing || 'IMMEDIATE',
-        // Opening Hours
-        monday_is_open: settings.monday_is_open ?? true,
-        monday_open_time: settings.monday_open_time || '09:00',
-        monday_close_time: settings.monday_close_time || '18:00',
-        tuesday_is_open: settings.tuesday_is_open ?? true,
-        tuesday_open_time: settings.tuesday_open_time || '09:00',
-        tuesday_close_time: settings.tuesday_close_time || '18:00',
-        wednesday_is_open: settings.wednesday_is_open ?? true,
-        wednesday_open_time: settings.wednesday_open_time || '09:00',
-        wednesday_close_time: settings.wednesday_close_time || '18:00',
-        thursday_is_open: settings.thursday_is_open ?? true,
-        thursday_open_time: settings.thursday_open_time || '09:00',
-        thursday_close_time: settings.thursday_close_time || '18:00',
-        friday_is_open: settings.friday_is_open ?? true,
-        friday_open_time: settings.friday_open_time || '09:00',
-        friday_close_time: settings.friday_close_time || '18:00',
-        saturday_is_open: settings.saturday_is_open ?? false,
-        saturday_open_time: settings.saturday_open_time || '',
-        saturday_close_time: settings.saturday_close_time || '',
-        sunday_is_open: settings.sunday_is_open ?? false,
-        sunday_open_time: settings.sunday_open_time || '',
-        sunday_close_time: settings.sunday_close_time || '',
-      });
+      reset(getFormValuesFromSettings(settings));
     }
-  }, [settings, reset]);
+  }, [settings, reset, getFormValuesFromSettings]);
 
   const onSubmit = (data: CompanySettingsFormData) => {
     if (!settings) return;
@@ -355,12 +363,6 @@ export default function CompanySettingsView() {
     updateMutation.mutate(changedFields);
   };
 
-  // Log validation errors for debugging
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      console.log('Form validation errors:', errors);
-    }
-  }, [errors]);
 
   // Dropzone for logo upload
   const onLogoDrop = useCallback(
@@ -376,7 +378,7 @@ export default function CompanySettingsView() {
     onDrop: onLogoDrop,
     accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'] },
     multiple: false,
-    disabled: uploadLogoMutation.isLoading,
+    disabled: uploadLogoMutation.isLoading || !canUpdate,
   });
 
   const handleDeleteLogo = () => {
@@ -393,63 +395,7 @@ export default function CompanySettingsView() {
 
   const handleResetForm = () => {
     if (settings) {
-      reset({
-        company_name: settings.company_name || '',
-        company_email: settings.company_email || '',
-        company_website: settings.company_website || '',
-        company_phone_1: settings.company_phone_1 || '',
-        company_phone_2: settings.company_phone_2 || '',
-        address: settings.address || '',
-        city: settings.city || '',
-        postcode: settings.postcode || '',
-        country: settings.country || '',
-        tax_id: settings.tax_id || '',
-        vat_number: settings.vat_number || '',
-        registration_number: settings.registration_number || '',
-        registration_court: settings.registration_court || '',
-        managing_directors: settings.managing_directors || '',
-        facebook_url: settings.facebook_url || '',
-        instagram_url: settings.instagram_url || '',
-        twitter_url: settings.twitter_url || '',
-        linkedin_url: settings.linkedin_url || '',
-        youtube_url: settings.youtube_url || '',
-        tiktok_url: settings.tiktok_url || '',
-        primary_color: settings.primary_color || '',
-        secondary_color: settings.secondary_color || '',
-        bank_name: settings.bank_name || '',
-        bank_iban: settings.bank_iban || '',
-        bank_bic: settings.bank_bic || '',
-        bank_account_holder: settings.bank_account_holder || '',
-        default_student_credit_limit: settings.default_student_credit_limit
-          ? Number(settings.default_student_credit_limit)
-          : 500,
-        default_benefactor_credit_limit: settings.default_benefactor_credit_limit
-          ? Number(settings.default_benefactor_credit_limit)
-          : 500,
-        billing_timing: settings.billing_timing || 'IMMEDIATE',
-        // Opening Hours
-        monday_is_open: settings.monday_is_open ?? true,
-        monday_open_time: settings.monday_open_time || '09:00',
-        monday_close_time: settings.monday_close_time || '18:00',
-        tuesday_is_open: settings.tuesday_is_open ?? true,
-        tuesday_open_time: settings.tuesday_open_time || '09:00',
-        tuesday_close_time: settings.tuesday_close_time || '18:00',
-        wednesday_is_open: settings.wednesday_is_open ?? true,
-        wednesday_open_time: settings.wednesday_open_time || '09:00',
-        wednesday_close_time: settings.wednesday_close_time || '18:00',
-        thursday_is_open: settings.thursday_is_open ?? true,
-        thursday_open_time: settings.thursday_open_time || '09:00',
-        thursday_close_time: settings.thursday_close_time || '18:00',
-        friday_is_open: settings.friday_is_open ?? true,
-        friday_open_time: settings.friday_open_time || '09:00',
-        friday_close_time: settings.friday_close_time || '18:00',
-        saturday_is_open: settings.saturday_is_open ?? false,
-        saturday_open_time: settings.saturday_open_time || '',
-        saturday_close_time: settings.saturday_close_time || '',
-        sunday_is_open: settings.sunday_is_open ?? false,
-        sunday_open_time: settings.sunday_open_time || '',
-        sunday_close_time: settings.sunday_close_time || '',
-      });
+      reset(getFormValuesFromSettings(settings));
     }
   };
 
@@ -902,7 +848,7 @@ export default function CompanySettingsView() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={uploadLogoMutation.isLoading}
+                    disabled={uploadLogoMutation.isLoading || !canUpdate}
                     isLoading={uploadLogoMutation.isLoading}
                   >
                     {!uploadLogoMutation.isLoading && (
@@ -917,7 +863,7 @@ export default function CompanySettingsView() {
                   color="danger"
                   size="sm"
                   onClick={handleDeleteLogo}
-                  disabled={deleteLogoMutation.isLoading}
+                  disabled={deleteLogoMutation.isLoading || !canUpdate}
                   isLoading={deleteLogoMutation.isLoading}
                 >
                   {!deleteLogoMutation.isLoading && (
@@ -937,7 +883,7 @@ export default function CompanySettingsView() {
               isDragActive
                 ? 'border-primary bg-primary/5'
                 : 'border-gray-300 bg-gray-50 hover:border-primary hover:bg-gray-100',
-              uploadLogoMutation.isLoading && 'cursor-not-allowed opacity-60'
+              (uploadLogoMutation.isLoading || !canUpdate) && 'cursor-not-allowed opacity-60'
             )}
           >
             <input {...getInputProps()} />
@@ -1313,14 +1259,14 @@ export default function CompanySettingsView() {
             type="button"
             variant="outline"
             onClick={handleResetForm}
-            disabled={!isDirty || updateMutation.isLoading || isSubmitting}
+            disabled={!isDirty || updateMutation.isLoading || isSubmitting || !canUpdate}
           >
             {tForms('buttons.reset')}
           </Button>
           <Button
             type="submit"
             isLoading={updateMutation.isLoading || isSubmitting}
-            disabled={!isDirty || Object.keys(errors).length > 0}
+            disabled={!isDirty || Object.keys(errors).length > 0 || !canUpdate}
             color="primary"
           >
             {tForms('buttons.save')}

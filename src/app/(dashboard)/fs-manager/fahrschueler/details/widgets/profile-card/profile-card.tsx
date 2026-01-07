@@ -11,10 +11,14 @@ import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   const { openModal, closeModal } = useStackedModal();
   const t = useTranslations('dashboard');
+
+  // RBAC: Check if user can update students
+  const { canUpdate } = useEntityPermissions('students');
 
   // Memoized modal opener for performance
   const handleUpdateStudent = useCallback(() => {
@@ -91,7 +95,8 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
         </p>
       </div>
 
-      {student && (
+      {/* RBAC: Only show edit button if user has update permission */}
+      {student && canUpdate && (
         <Button
           onClick={handleUpdateStudent}
           className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"

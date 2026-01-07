@@ -15,6 +15,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 type VehicleData = {
   id: string;
@@ -42,6 +43,9 @@ const Vehicles: React.FC<IVehicles> = ({
   const { closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
   const queryClient = useQueryClient();
+
+  // RBAC: Check if user can update instructors (required for unassigning vehicles)
+  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
 
   // Fetch vehicles
   useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
@@ -148,7 +152,10 @@ const Vehicles: React.FC<IVehicles> = ({
                       data={vehiclesData}
                       // @ts-ignore
                       getColumns={getColumns}
-                      onUnassignVehicle={onUnassignVehicle}
+                      // RBAC: Only pass unassign handler if user has UPDATE_INSTRUCTORS permission
+                      onUnassignVehicle={
+                        canUpdateInstructor ? onUnassignVehicle : undefined
+                      }
                       scroll={{ x: isMedium ? 1000 : 0, y: 360 }}
                     />
                   </Disclosure.Panel>

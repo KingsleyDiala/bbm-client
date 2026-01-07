@@ -4,6 +4,7 @@ import React from 'react';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { PiPlusBold, PiPlus } from 'react-icons/pi';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 interface TDocumentType {
   value: string;
@@ -30,7 +31,15 @@ const DocumentGenerationControls: React.FC<DocumentGenerationControlsProps> = ({
 }) => {
   const t = useTranslations('forms');
 
+  // RBAC: Check if user has permission to update students (required for document generation)
+  const { canUpdate } = useEntityPermissions('students');
+
   const hasMissingDocuments = missingDocumentTypes.length > 0;
+
+  // RBAC: Don't show generation controls if user doesn't have update permission
+  if (!canUpdate) {
+    return null;
+  }
 
   return (
     <ButtonGroupComponent

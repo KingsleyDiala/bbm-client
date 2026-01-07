@@ -21,7 +21,7 @@ export default function TestsPage() {
         name: t('pageHeaders.apps'),
       },
       {
-        href: routes.fsManager.fahrschule,
+        href: routes.fahrschule,
         name: t('pageHeaders.fsManager'),
       },
       {

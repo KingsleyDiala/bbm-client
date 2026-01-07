@@ -28,9 +28,9 @@ export default function StudentDetailsView(props: {
 
   return (
     <StudentEntries>
-      <div className="relative flex h-[95vh] w-full flex-col px-[5px]">
+      <div className="relative flex h-[90vh] w-full flex-col px-[5px]">
         {/* Header - fixed at top */}
-        <div className="flex-shrink-0">
+        <div className="flex-none">
           <StudentDetailsHeader
             isLoading={isLoading}
             isRefreshing={studentQuery.isFetching}
@@ -38,7 +38,7 @@ export default function StudentDetailsView(props: {
             refresh={studentQuery.refetch}
           />
         </div>
-        {/* Body - scrollable */}
+        {/* Body - scrollable, flex-1 with min-h-0 for Safari */}
         <div className="min-h-0 flex-1 overflow-hidden">
           <StudentDetailsBody
             error={studentQuery.error}
@@ -48,8 +48,8 @@ export default function StudentDetailsView(props: {
             isError={studentQuery.isError}
           />
         </div>
-        {/* Footer - fixed at bottom */}
-        <div className="flex-shrink-0">
+        {/* Footer - fixed at bottom, flex-none prevents Safari shrinking */}
+        <div className="flex-none">
           <Footer
             student={studentQuery.data?.data}
             onClose={props.onClose}

@@ -112,6 +112,20 @@ export const ENTITY_PERMISSIONS = {
     update: PERMISSIONS.MANAGE_FAHRSCHULE,
     delete: PERMISSIONS.MANAGE_FAHRSCHULE,
   },
+  // TÜV data uses vehicle permissions
+  tuvs: {
+    create: PERMISSIONS.UPDATE_VEHICLES,
+    read: PERMISSIONS.READ_VEHICLES,
+    update: PERMISSIONS.UPDATE_VEHICLES,
+    delete: PERMISSIONS.UPDATE_VEHICLES,
+  },
+  // Payment methods use MANAGE_PAYMENTS permission
+  paymentMethods: {
+    create: PERMISSIONS.MANAGE_PAYMENTS,
+    read: PERMISSIONS.MANAGE_PAYMENTS,
+    update: PERMISSIONS.MANAGE_PAYMENTS,
+    delete: PERMISSIONS.MANAGE_PAYMENTS,
+  },
 } as const;
 
 export type EntityType = keyof typeof ENTITY_PERMISSIONS;

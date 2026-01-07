@@ -196,6 +196,13 @@
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
+  "rbac": {
+    "accessDenied": "Access Denied",
+    "noPermissionToAssignStudents": "You do not have permission to assign students to an instructor.",
+    "noPermissionToAssignVehicles": "You do not have permission to assign vehicles to an instructor.",
+    "noPermissionToEditInstructor": "You do not have permission to edit instructor information.",
+    "noPermissionToCreateInstructor": "You do not have permission to create new instructors."
+  },
   "open": "Open",
   "import": "Import",
   "export": "Export",
@@ -994,6 +1001,17 @@
   "thisWeek": "This week",
   "thisMonth": "This month",
 
+  "permissions": {
+    "accessDenied": "Access Denied",
+    "noUpdatePermission": "You do not have permission to edit this record.",
+    "noCreatePermission": "You do not have permission to create new records.",
+    "noDeletePermission": "You do not have permission to delete this record.",
+    "noReadPermission": "You do not have permission to view this data.",
+    "noBookingPermission": "You do not have permission to create or manage bookings.",
+    "noScheduleExamsPermission": "You do not have permission to schedule or manage exams.",
+    "noManageExamResultsPermission": "You do not have permission to record exam results."
+  },
+
   "dialogs": {
     "buttons": {
       "delete": "Delete",
@@ -1074,7 +1092,9 @@
       "deleteCourseWithCounts": "This course has {lessonCount} lessons and {studentCount} students enrolled. Are you sure you want to delete it?",
       "archiveCourseWithCounts": "This will archive the course along with {lessonCount} lessons ({signedCount} have signed attendance records). {studentCount} students are enrolled. Archived courses can be viewed but not modified. Continue?",
       "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?",
-      "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class."
+      "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class.",
+      "deleteTuv": "Are you sure you want to delete this TÜV entry? This action cannot be undone.",
+      "deleteTuvMultiple": "Are you sure you want to delete {count} TÜV entries? This action cannot be undone."
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -2645,6 +2665,16 @@
       "selectInstructor": "Select instructor",
       "selectBranch": "Select branch",
       "selectBranches": "Select branches"
+    }
+  },
+
+  "tuv": {
+    "title": "TÜV",
+    "success": {
+      "deleted": "TÜV entry deleted successfully"
+    },
+    "errors": {
+      "deleteFailed": "Error deleting TÜV entry"
     }
   },
 

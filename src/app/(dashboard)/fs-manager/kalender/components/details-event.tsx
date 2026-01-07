@@ -25,6 +25,8 @@ import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import React from 'react';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 // ============================================================================
 // Pending Request Details Component
@@ -172,6 +174,10 @@ function DetailsEvents({
   const { openModal, closeModal, closeAll } = useStackedModal();
   const showConfirmationModal = useConfirmationModal();
 
+  // RBAC: Check if user can manage bookings (edit/delete/cancel/complete)
+  const { can } = useAuth();
+  const canManageBookings = can.hasPermission(PERMISSIONS.MANAGE_BOOKINGS);
+
   // Always use the latest event data from global state
   const event = React.useMemo(() => {
     return events.find((e) => e.id === initialEvent.id) || initialEvent;
@@ -242,6 +248,11 @@ function DetailsEvents({
 
   // Button group logic as a function to always use latest event
   function getButtonGroupActions() {
+    // RBAC: Return empty array if user doesn't have MANAGE_BOOKINGS permission
+    if (!canManageBookings) {
+      return [];
+    }
+
     const actions: {
       label: string;
       description: string;

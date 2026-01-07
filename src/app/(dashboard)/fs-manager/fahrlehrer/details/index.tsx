@@ -37,7 +37,7 @@ const InstructorDetailView = () => {
     if (shouldOpenModal) {
       openModal(<InstructorView />, {
         size: '5xl',
-        className: 'max-w-[1900px]',
+        className: 'max-w-[1710px]',
         isDismissible: false,
       });
     }
@@ -80,9 +80,9 @@ export function InstructorView(props: {
   const isLoading = instructorQuery.isLoading;
 
   return (
-    <div className="relative flex h-[95vh] w-full flex-col">
+    <div className="relative flex h-[90vh] w-full flex-col">
       {/* Header - fixed at top */}
-      <div className="flex-shrink-0">
+      <div className="flex-none">
         <InstructorDetailsHeader
           isLoading={isLoading}
           isRefreshing={instructorQuery.isFetching}
@@ -90,16 +90,16 @@ export function InstructorView(props: {
           refresh={instructorQuery.refetch}
         />
       </div>
-      {/* Body - scrollable */}
-      <div className="h-full min-h-0 flex-1 overflow-hidden">
+      {/* Body - scrollable, flex-1 with min-h-0 for Safari */}
+      <div className="min-h-0 flex-1 overflow-hidden">
         <InstructorDetailsBody
           instructor={instructorQuery.data?.data}
           isLoading={isLoading}
           onRefresh={instructorQuery.refetch}
         />
       </div>
-      {/* Footer - fixed at bottom */}
-      <div className="flex-shrink-0">
+      {/* Footer - fixed at bottom, flex-none prevents Safari shrinking */}
+      <div className="flex-none pb-2">
         <Footer
           instructor={instructorQuery.data?.data as TInstructor}
           onClose={props.onClose}

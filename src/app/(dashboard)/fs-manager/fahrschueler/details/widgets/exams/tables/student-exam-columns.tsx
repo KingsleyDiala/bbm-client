@@ -172,12 +172,15 @@ function getAttemptBadge(attemptNumber: number, locale: Language) {
 
 type ColumnsProps = {
   sortConfig?: any;
-  onDeleteItem: (id: string) => void;
-  onEditItem: (exam: TStudentExam) => void;
+  onDeleteItem?: (id: string) => void;
+  onEditItem?: (exam: TStudentExam) => void;
   onViewItem?: (exam: TStudentExam) => void;
   onHeaderCellClick: (value: string) => void;
   t: TableTranslationFn;
   locale?: Language;
+  // RBAC permission flags
+  canEditItem?: boolean;
+  canDeleteItem?: boolean;
 };
 
 export const getStudentExamColumns = ({
@@ -187,6 +190,8 @@ export const getStudentExamColumns = ({
   onEditItem,
   t,
   locale = 'de',
+  canEditItem = true,
+  canDeleteItem = true,
 }: ColumnsProps) => [
   {
     title: (
@@ -248,31 +253,44 @@ export const getStudentExamColumns = ({
     render: (value: ExamResult | null, row: TStudentExam) =>
       getResultStatusBadge(value, row.scheduled_date, locale),
   },
-  {
-    title: <HeaderCell title={locale === 'de' ? 'Aktionen' : 'Actions'} />,
-    dataIndex: 'id',
-    key: 'actions',
-    width: 100,
-    render: (_: string, row: TStudentExam) => (
-      <div className="flex items-center gap-2">
-        <ActionIcon
-          size="sm"
-          variant="outline"
-          onClick={() => onEditItem(row)}
-          title={locale === 'de' ? 'Bearbeiten' : 'Edit'}
-        >
-          <PencilIcon className="h-4 w-4" />
-        </ActionIcon>
-        <ActionIcon
-          size="sm"
-          variant="outline"
-          color="danger"
-          onClick={() => onDeleteItem(row.id)}
-          title={locale === 'de' ? 'Löschen' : 'Delete'}
-        >
-          <PiTrash className="h-4 w-4" />
-        </ActionIcon>
-      </div>
-    ),
-  },
+  // Only show actions column if user has at least one permission
+  ...(canEditItem || canDeleteItem
+    ? [
+        {
+          title: (
+            <HeaderCell title={locale === 'de' ? 'Aktionen' : 'Actions'} />
+          ),
+          dataIndex: 'id',
+          key: 'actions',
+          width: 100,
+          render: (_: string, row: TStudentExam) => (
+            <div className="flex items-center gap-2">
+              {/* Edit action - requires MANAGE_EXAM_RESULTS permission */}
+              {canEditItem && onEditItem && (
+                <ActionIcon
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onEditItem(row)}
+                  title={locale === 'de' ? 'Bearbeiten' : 'Edit'}
+                >
+                  <PencilIcon className="h-4 w-4" />
+                </ActionIcon>
+              )}
+              {/* Delete action - requires SCHEDULE_EXAMS permission */}
+              {canDeleteItem && onDeleteItem && (
+                <ActionIcon
+                  size="sm"
+                  variant="outline"
+                  color="danger"
+                  onClick={() => onDeleteItem(row.id)}
+                  title={locale === 'de' ? 'Löschen' : 'Delete'}
+                >
+                  <PiTrash className="h-4 w-4" />
+                </ActionIcon>
+              )}
+            </div>
+          ),
+        },
+      ]
+    : []),
 ];

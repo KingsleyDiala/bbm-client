@@ -42,7 +42,7 @@ export default function HeaderMenuRight() {
         <ActionIcon
           aria-label={t('notifications')}
           variant="text"
-          className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9"
+          className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9"
         >
           <RingBellSolidIcon className="h-[18px] w-auto" />
           {unreadCount && unreadCount > 0 ? (

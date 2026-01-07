@@ -13,6 +13,8 @@ import SelectLoader from '@/components/loader/select-loader';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useMutation, useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { PiShieldWarning } from 'react-icons/pi';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
   ssr: false,
@@ -37,6 +39,10 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
   const { t } = useCommonTranslation();
   const studentStore = useStudentStore();
   const instructorStore = useInstructorStore();
+
+  // RBAC: Secondary permission guard - check if user can update instructors
+  const { canUpdate: canUpdateInstructor, isLoading: isLoadingPermissions } =
+    useEntityPermissions('instructors');
 
   // Fetch students if store is empty using react-query
   useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
@@ -136,6 +142,35 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
 
     assignMutation.mutate(data.students);
   };
+
+  // Loading state for permissions
+  if (isLoadingPermissions) {
+    return (
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 rounded-2xl p-6 text-center">
+        <p className="text-gray-600">{t('loading')}</p>
+      </div>
+    );
+  }
+
+  // RBAC: Secondary guard - show access denied if user somehow bypassed button guard
+  if (!canUpdateInstructor) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl p-8 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {t('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {t('permissions.noUpdatePermission')}
+        </p>
+        <Button variant="outline" onClick={onClose}>
+          {t('dialogs.buttons.close')}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full max-h-[600px] w-full flex-col">

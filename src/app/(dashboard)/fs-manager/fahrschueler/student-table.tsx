@@ -89,7 +89,7 @@ export default function StudentsTable() {
     <>
       {students && (
         <StudentsList
-          isLoading={apiRequest.isLoading || apiRequest.isRefetching}
+          isLoading={apiRequest.isLoading}
           students={students}
         />
       )}
@@ -123,7 +123,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const tDashboard = useTranslations('dashboard');
 
   // Permission checks for student CRUD operations
-  const { canUpdate, canDelete } = useEntityPermissions('students');
+  const { canRead, canUpdate, canDelete } = useEntityPermissions('students');
 
   // Dynamic filter state with raw API values (not translated)
   const getFilterState = React.useCallback(
@@ -579,10 +579,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
         onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onCopy: handleCopyToClipboard,
-        onViewStudent,
+        onViewStudent: canRead ? onViewStudent : undefined,
         onUpdateStudent: canUpdate ? onUpdateStudent : undefined,
         onNewEntry: canUpdate ? onNewEntry : undefined,
-        onViewDocuments,
+        onViewDocuments: canRead ? onViewDocuments : undefined,
         t: tDashboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -597,6 +597,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       onArchiveItem,
       onRestoreItem,
       onViewDocuments,
+      canRead,
       canUpdate,
       canDelete,
     ]

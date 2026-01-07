@@ -20,11 +20,18 @@ import ExamResultModal from './exam-result-modal';
 import AlertComponent from '@/components/alert';
 import { useLocale } from 'next-intl';
 import { Language } from '@/lib/i18n-constants';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const Exams: React.FC<{ student?: TStudent }> = (props) => {
   const student = props.student;
   const locale = useLocale() as Language;
   const { openModal, closeModal } = useStackedModal();
+
+  // RBAC permissions
+  const { can } = useAuth();
+  const canScheduleExams = can.hasPermission(PERMISSIONS.SCHEDULE_EXAMS);
+  const canManageResults = can.hasPermission(PERMISSIONS.MANAGE_EXAM_RESULTS);
 
   const labels = {
     exams: locale === 'de' ? 'Prüfungen' : 'Exams',
@@ -133,8 +140,10 @@ const Exams: React.FC<{ student?: TStudent }> = (props) => {
                       variant="classic"
                       data={exams ?? []}
                       getColumns={getStudentExamColumns}
-                      onEditItem={handleEditExam}
-                      onDeleteItem={handleDeleteExam}
+                      onEditItem={canManageResults ? handleEditExam : undefined}
+                      onDeleteItem={canScheduleExams ? handleDeleteExam : undefined}
+                      canEditItem={canManageResults}
+                      canDeleteItem={canScheduleExams}
                     />
                   </Disclosure.Panel>
                 </motion.div>

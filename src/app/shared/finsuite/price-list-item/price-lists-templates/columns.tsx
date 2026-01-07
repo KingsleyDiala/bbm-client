@@ -20,12 +20,16 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onArchive: (id: string) => void;
-  onAddItem: (id: string) => void;
-  onEditItem: (priceList: TPriceList) => void;
-  onRestore: (id: string) => void;
+  onArchive?: (id: string) => void;
+  onAddItem?: (id: string) => void;
+  onEditItem?: (priceList: TPriceList) => void;
+  onRestore?: (id: string) => void;
   t: (key: string) => string;
   tCommon: (key: string) => string;
+  // RBAC permission flags
+  canEditItem?: boolean;
+  canAddItem?: boolean;
+  canArchiveItem?: boolean;
 };
 
 export const getColumns = ({
@@ -41,7 +45,14 @@ export const getColumns = ({
   onAddItem,
   t,
   tCommon,
-}: Columns) => [
+  canEditItem = true,
+  canAddItem = true,
+  canArchiveItem = true,
+}: Columns) => {
+  // Check if any action is available
+  const hasAnyAction = canEditItem || canAddItem || canArchiveItem;
+
+  return [
   {
     title: (
       <div className="ps-2">
@@ -214,74 +225,92 @@ export const getColumns = ({
       ) : null;
     },
   },
-  {
-    title: (
-      <HeaderCell
-        className="ps-3"
-        title={
-          <span className="whitespace-nowrap">{tCommon('actionsColumn')}</span>
-        }
-      />
-    ),
-    dataIndex: 'action',
-    key: 'action',
-    width: 150,
-    fixed: 'right',
-    render: (_: string, row: TPriceList) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => t('newItem')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onAddItem(row.id)}
-            size="sm"
-            disabled={!!row.archived_at}
-            variant="outline"
-          >
-            <PiPlus className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-        <Tooltip
-          size="sm"
-          content={() => tCommon('edit')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onEditItem(row)}
-            disabled={!!row.archived_at}
-            size="sm"
-            variant="outline"
-          >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-        <Tooltip
-          size="sm"
-          content={() =>
-            row.archived_at ? t('restorePriceList') : t('archivePriceList')
-          }
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() =>
-              row.archived_at ? onRestore(row.id) : onArchive(row.id)
-            }
-            size="sm"
-            variant="outline"
-          >
-            {row.archived_at ? (
-              <MdSettingsBackupRestore className="h-4 w-4" />
-            ) : (
-              <PiArchiveBoxLight className="h-4 w-4" />
-            )}
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
-  },
+  // Only show actions column if user has any permissions
+  ...(hasAnyAction
+    ? [
+        {
+          title: (
+            <HeaderCell
+              className="ps-3"
+              title={
+                <span className="whitespace-nowrap">
+                  {tCommon('actionsColumn')}
+                </span>
+              }
+            />
+          ),
+          dataIndex: 'action',
+          key: 'action',
+          width: 150,
+          fixed: 'right',
+          render: (_: string, row: TPriceList) => (
+            <div className="flex items-center justify-end gap-3 pe-4">
+              {canAddItem && onAddItem && (
+                <Tooltip
+                  size="sm"
+                  content={() => t('newItem')}
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() => onAddItem(row.id)}
+                    size="sm"
+                    disabled={!!row.archived_at}
+                    variant="outline"
+                  >
+                    <PiPlus className="h-4 w-4" />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {canEditItem && onEditItem && (
+                <Tooltip
+                  size="sm"
+                  content={() => tCommon('edit')}
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() => onEditItem(row)}
+                    disabled={!!row.archived_at}
+                    size="sm"
+                    variant="outline"
+                  >
+                    <PencilIcon className="h-4 w-4" />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {canArchiveItem && (onArchive || onRestore) && (
+                <Tooltip
+                  size="sm"
+                  content={() =>
+                    row.archived_at
+                      ? t('restorePriceList')
+                      : t('archivePriceList')
+                  }
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() =>
+                      row.archived_at
+                        ? onRestore?.(row.id)
+                        : onArchive?.(row.id)
+                    }
+                    size="sm"
+                    variant="outline"
+                  >
+                    {row.archived_at ? (
+                      <MdSettingsBackupRestore className="h-4 w-4" />
+                    ) : (
+                      <PiArchiveBoxLight className="h-4 w-4" />
+                    )}
+                  </ActionIcon>
+                </Tooltip>
+              )}
+            </div>
+          ),
+        },
+      ]
+    : []),
 ];
+};

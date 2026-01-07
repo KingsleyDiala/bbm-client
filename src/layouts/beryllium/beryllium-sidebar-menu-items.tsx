@@ -18,7 +18,7 @@ export const berylliumSidebarMenuItems = [
   // label end
   {
     name: 'navigation:menu.fahrschule',
-    href: routes.fsManager.fahrschule,
+    href: routes.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
   },
@@ -129,7 +129,7 @@ export const berylliumSidebarMenuItems = [
     href: routes.eventCalendar,
     icon: <PiCalendarPlus />,
   },
-  // {
+    // {
   //   name: 'Roles & Permissions',
   //   href: routes.rolesPermissions,
   //   icon: <PiFolderLockDuotone />,

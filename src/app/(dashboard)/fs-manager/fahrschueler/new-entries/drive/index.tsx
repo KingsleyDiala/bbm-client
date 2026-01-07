@@ -17,6 +17,9 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import useStudentStore from 'store/fs-manager/students';
 import studentApi from '@/data/api/fs-manager/students-api';
 import { TStudent, TInstructor } from 'store/fs-manager/types';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { PiShieldWarning } from 'react-icons/pi';
+import { Button } from '@/components/ui/button';
 
 // Components
 import BookingWizard from '@/components/booking/BookingWizard';
@@ -42,6 +45,10 @@ const DriveView: React.FC<ViewProps> = (props) => {
   const { openModal, closeModal: closeStackedModal } = useStackedModal();
   const studentStore = useStudentStore();
   const { t } = useCommonTranslation();
+
+  // RBAC permissions - defensive check for form-level protection
+  const { canUpdate, isLoading: isLoadingPermissions } =
+    useEntityPermissions('students');
 
   // Get student ID from props or URL params
   const studentId = props.student?.id ?? params?.id?.[0];
@@ -84,6 +91,37 @@ const DriveView: React.FC<ViewProps> = (props) => {
       handleClose();
     }
   }, [studentId, studentStore, t, openModal, closeStackedModal, handleClose]);
+
+  // Loading state for permissions
+  if (isLoadingPermissions) {
+    return (
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 rounded-2xl bg-gray-0 p-6 text-center">
+        <p className="text-gray-600">{t('loading')}</p>
+      </div>
+    );
+  }
+
+  // RBAC guard - show permission denied message if user lacks update permission
+  if (!canUpdate) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl bg-gray-0 p-8 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {t('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {t('permissions.noUpdatePermission')}
+        </p>
+        {props.closeModal && (
+          <Button variant="outline" onClick={props.closeModal}>
+            {t('dialogs.buttons.close')}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   // If no student found, show error
   if (!studentId || !student) {

@@ -56,16 +56,19 @@ export function RouteGuard({ children }: RouteGuardProps) {
       setIsAuthorized(true);
       setIsChecking(false);
     } else {
-      // Redirect to access-denied page with error handling
-      try {
-        router.replace('/access-denied');
-        // Keep checking state true to show loading while redirecting
-      } catch (error) {
-        // If redirect fails, show access denied state
-        console.error('Failed to redirect to access-denied:', error);
-        setIsAuthorized(false);
-        setIsChecking(false);
-      }
+      // Redirect to access-denied page with proper async error handling
+      const performRedirect = async () => {
+        try {
+          await router.replace('/access-denied');
+          // Keep checking state true to show loading while redirecting
+        } catch (error) {
+          // If redirect fails, show access denied state
+          console.error('Failed to redirect to access-denied:', error);
+          setIsAuthorized(false);
+          setIsChecking(false);
+        }
+      };
+      performRedirect();
     }
   }, [pathname, isLoading, isAuthenticated, permissions, account, router]);
 

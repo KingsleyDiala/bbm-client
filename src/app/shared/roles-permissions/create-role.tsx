@@ -13,10 +13,9 @@ import { Title, Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
-import cn from '@/utils/class-names';
 import { useGroupedPermissions, useCreateRole } from '@/hooks/api/use-roles';
 import { TPermissionGroup, TCreateRoleData } from '@/data/api/helper/roles';
+import PermissionSelector from './permission-selector';
 
 // Form schema
 const createRoleSchema = z.object({
@@ -51,7 +50,7 @@ export default function CreateRole() {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isValid, isDirty },
   } = useForm<CreateRoleFormData>({
     resolver: zodResolver(createRoleSchema),
     defaultValues: {
@@ -59,6 +58,7 @@ export default function CreateRole() {
       description: '',
       permission_ids: [],
     },
+    mode: 'onChange', // Validate on change for real-time feedback
   });
 
   const selectedPermissions = watch('permission_ids') || [];
@@ -193,122 +193,16 @@ export default function CreateRole() {
             })}
           </Text>
 
-          {errors.permission_ids && (
-            <Text className="mb-2 text-sm text-red-500">
-              {errors.permission_ids.message}
-            </Text>
-          )}
-
           <Controller
             name="permission_ids"
             control={control}
             render={({ field }) => (
-              <div className="space-y-6 rounded-xl border border-gray-200 bg-gray-50/50 p-5">
-                {(permissionGroups as TPermissionGroup[])?.map((group) => (
-                  <div key={group.category} className="space-y-3">
-                    {/* Category Header */}
-                    <div className="flex items-center gap-3 border-b border-gray-200 pb-2">
-                      <Title
-                        as="h5"
-                        className="text-base font-semibold text-gray-900"
-                      >
-                        {t(`categories.${group.category}` as any, {
-                          defaultValue: group.category.replace(/_/g, ' '),
-                        })}
-                      </Title>
-                      <Badge
-                        variant="flat"
-                        color="primary"
-                        size="sm"
-                        className="font-medium"
-                      >
-                        {
-                          group.permissions.filter((p) =>
-                            (field.value || []).includes(p.id)
-                          ).length
-                        }
-                        /{group.permissions.length}
-                      </Badge>
-                    </div>
-                    {/* Permission Grid */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {group.permissions.map((permission) => {
-                        const isSelected = (field.value || []).includes(
-                          permission.id
-                        );
-                        const handleToggle = () => {
-                          const currentValue = field.value || [];
-                          if (isSelected) {
-                            field.onChange(
-                              currentValue.filter((id) => id !== permission.id)
-                            );
-                          } else {
-                            field.onChange([...currentValue, permission.id]);
-                          }
-                        };
-                        return (
-                          <div
-                            key={permission.id}
-                            role="checkbox"
-                            aria-checked={isSelected}
-                            tabIndex={0}
-                            onClick={handleToggle}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                handleToggle();
-                              }
-                            }}
-                            className={cn(
-                              'group flex cursor-pointer items-start gap-3 rounded-lg border-2 bg-gray-0 p-3 transition-all duration-200 ease-in-out',
-                              isSelected
-                                ? 'border-primary bg-primary/5 shadow-sm'
-                                : 'border-gray-200 hover:border-primary/50 hover:shadow-sm'
-                            )}
-                          >
-                            {/* Custom Radio-style Checkbox */}
-                            <div
-                              className={cn(
-                                'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200',
-                                isSelected
-                                  ? 'border-primary bg-primary'
-                                  : 'border-gray-300 bg-gray-0 group-hover:border-primary/50'
-                              )}
-                            >
-                              {isSelected && (
-                                <div className="h-2 w-2 rounded-full bg-gray-0" />
-                              )}
-                            </div>
-                            <div className="flex-1 overflow-hidden">
-                              <Text className="text-sm font-medium text-gray-900">
-                                {t(
-                                  `permissionNames.${permission.name}` as any,
-                                  {
-                                    defaultValue: permission.name
-                                      .replace(/_/g, ' ')
-                                      .toLowerCase()
-                                      .replace(/\b\w/g, (l) => l.toUpperCase()),
-                                  }
-                                )}
-                              </Text>
-                              <Text className="mt-0.5 line-clamp-2 text-xs text-gray-500">
-                                {t(
-                                  `permissionDescriptions.${permission.name}` as any,
-                                  {
-                                    defaultValue:
-                                      permission.description ||
-                                      permission.name.replace(/_/g, ' '),
-                                  }
-                                )}
-                              </Text>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <PermissionSelector
+                permissionGroups={permissionGroups as TPermissionGroup[]}
+                selectedPermissions={field.value || []}
+                onChange={field.onChange}
+                error={errors.permission_ids?.message}
+              />
             )}
           />
         </div>
@@ -319,7 +213,12 @@ export default function CreateRole() {
         <Button variant="outline" onClick={closeModal} type="button">
           {t('actions.cancel')}
         </Button>
-        <Button color="primary" type="submit" isLoading={isSubmitting}>
+        <Button
+          color="primary"
+          type="submit"
+          isLoading={isSubmitting}
+          disabled={!isValid || !isDirty || isSubmitting}
+        >
           {t('actions.create')}
         </Button>
       </div>

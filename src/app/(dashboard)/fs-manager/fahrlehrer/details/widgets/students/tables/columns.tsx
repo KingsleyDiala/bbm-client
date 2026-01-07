@@ -50,7 +50,8 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
   onViewStudent: (student: TStudent) => void;
-  onUnassignStudent: (student: TStudent) => void;
+  /** RBAC: Optional - only provided when user has UPDATE_INSTRUCTORS permission */
+  onUnassignStudent?: (student: TStudent) => void;
   newBadge?: React.ReactNode;
   translate: TableTranslationFn;
 };
@@ -170,23 +171,26 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       width: 100,
       render: (_: string, row: TStudent) => (
         <div className="flex items-center justify-end gap-3 pe-4">
-          <Tooltip
-            size="sm"
-            content={() => translate('forms.buttons.unassignStudent')}
-            placement="top"
-            color="invert"
-            className="z-50"
-          >
-            <ActionIcon
-              tag="span"
+          {/* RBAC: Unassign button only shown if user has UPDATE_INSTRUCTORS permission */}
+          {props.onUnassignStudent && (
+            <Tooltip
               size="sm"
-              variant="outline"
-              className="cursor-pointer hover:border-red-600 hover:text-red-600"
-              onClick={() => props.onUnassignStudent(row)}
+              content={() => translate('forms.buttons.unassignStudent')}
+              placement="top"
+              color="invert"
+              className="z-50"
             >
-              <PiUserMinusBold className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="cursor-pointer hover:border-red-600 hover:text-red-600"
+                onClick={() => props.onUnassignStudent!(row)}
+              >
+                <PiUserMinusBold className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
           <Tooltip
             size="sm"
             content={() => translate('table.actions.view')}

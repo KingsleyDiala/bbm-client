@@ -53,7 +53,7 @@ export default function VehiclesTable() {
   const store = useVehicleStore();
   const { closeModal, openModal } = useStackedModal();
   const { t } = useCommonTranslation();
-  const { canUpdate, canDelete } = useEntityPermissions('vehicles');
+  const { canRead, canUpdate, canDelete } = useEntityPermissions('vehicles');
 
   // Fetch vehicles data
   const vehicleQuery = useQuery(QUERY_KEYS.VEHICLES, {
@@ -264,7 +264,7 @@ export default function VehiclesTable() {
             const { VehicleView } = module;
             openModal(<VehicleView vehicle={vehicle} onClose={closeModal} />, {
               size: '5xl',
-              className: 'max-w-[1900px]',
+              className: 'max-w-[1710px]',
             });
           }
         );
@@ -357,7 +357,7 @@ export default function VehiclesTable() {
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onViewVehicle,
+        onViewVehicle: canRead ? onViewVehicle : undefined,
         t,
         // Permission-protected actions: only pass handlers if user has permission
         onDeleteItem: canDelete ? handleConfirmDelete : undefined,
@@ -380,6 +380,7 @@ export default function VehiclesTable() {
       onStatusChange,
       onViewVehicle,
       t,
+      canRead,
       canUpdate,
       canDelete,
     ]

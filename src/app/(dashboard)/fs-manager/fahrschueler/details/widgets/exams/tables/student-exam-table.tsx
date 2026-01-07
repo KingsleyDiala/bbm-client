@@ -18,13 +18,16 @@ type ColumnTypes = {
   sortConfig?: any;
   checkedItems?: string[];
   handleSelectAll?: any;
-  onDeleteItem: (id: string) => void;
-  onEditItem: (exam: TStudentExam) => void;
+  onDeleteItem?: (id: string) => void;
+  onEditItem?: (exam: TStudentExam) => void;
   onViewItem?: (exam: TStudentExam) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   t: TableTranslationFn;
   locale?: Language;
+  // RBAC permission flags
+  canEditItem?: boolean;
+  canDeleteItem?: boolean;
 };
 
 type StudentExamTableProps = {
@@ -33,8 +36,8 @@ type StudentExamTableProps = {
   pageSize?: number;
   getColumns: (props: ColumnTypes) => any;
   data: TStudentExam[];
-  onEditItem: (exam: TStudentExam) => void;
-  onDeleteItem: (id: string) => void;
+  onEditItem?: (exam: TStudentExam) => void;
+  onDeleteItem?: (id: string) => void;
   onViewItem?: (exam: TStudentExam) => void;
   variant?: 'modern' | 'minimal' | 'classic' | 'elegant' | 'retro';
   noGutter?: boolean;
@@ -43,6 +46,9 @@ type StudentExamTableProps = {
     x?: number;
     y?: number;
   };
+  // RBAC permission flags
+  canEditItem?: boolean;
+  canDeleteItem?: boolean;
 };
 
 export default function StudentExamTable({
@@ -56,6 +62,8 @@ export default function StudentExamTable({
   onDeleteItem,
   onViewItem,
   scroll = { x: 800 },
+  canEditItem = true,
+  canDeleteItem = true,
 }: StudentExamTableProps) {
   const { t } = useCommonTranslation();
   const locale = useLocale() as Language;
@@ -103,10 +111,12 @@ export default function StudentExamTable({
         data,
         sortConfig,
         onHeaderCellClick,
-        onDeleteItem: (id: string) => {
-          onDeleteItem(id);
-          handleDelete(id);
-        },
+        onDeleteItem: onDeleteItem
+          ? (id: string) => {
+              onDeleteItem(id);
+              handleDelete(id);
+            }
+          : undefined,
         onEditItem,
         onViewItem,
         checkedItems: selectedRowKeys,
@@ -114,6 +124,8 @@ export default function StudentExamTable({
         handleSelectAll,
         t,
         locale,
+        canEditItem,
+        canDeleteItem,
       }),
     [
       selectedRowKeys,
@@ -125,6 +137,8 @@ export default function StudentExamTable({
       handleRowSelect,
       handleSelectAll,
       data,
+      canEditItem,
+      canDeleteItem,
     ]
   );
 

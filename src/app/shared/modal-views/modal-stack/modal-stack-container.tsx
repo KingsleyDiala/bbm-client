@@ -51,9 +51,7 @@ const MemoModalContent = memo(function MemoModalContent({
       )}
       style={{ willChange: 'transform, opacity, filter' }}
     >
-      <div className="flex h-full min-h-0 flex-col overflow-hidden">
-        {view}
-      </div>
+      {view}
     </ModalContent>
   );
 });

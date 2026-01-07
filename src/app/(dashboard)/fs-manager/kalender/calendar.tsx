@@ -45,6 +45,8 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { createCalendarEvent, createPendingRequestEvent } from '@/utils/calendar/createCalendarEvent';
 import { useAlert } from '@/hooks/use-alert';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -89,6 +91,10 @@ export default function FSCalendar() {
   const store = useInstructorStore();
   const vehicleStore = useVehicleStore();
   const { t } = useCommonTranslation();
+
+  // RBAC: Check if user can manage bookings
+  const { can } = useAuth();
+  const canManageBookings = can.hasPermission(PERMISSIONS.MANAGE_BOOKINGS);
   const [selectedDate, setSelectedDate] = useLocalStorage<Date>(
     LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_SELECTED_DATE,
     new Date()
@@ -142,8 +148,9 @@ export default function FSCalendar() {
       return Promise.resolve({ data: [] });
     },
     {
+      // Silent failure - no toast on error (user may not have permission)
       onError: () => {
-        toast.error('Fehler beim Laden von Terminen. Versuch es noch einmal.');
+        console.warn('Failed to load calendar appointments');
       },
       refetchInterval: 1 * 60 * 1000,
       enabled:
@@ -174,7 +181,11 @@ export default function FSCalendar() {
   // Merge appointments and pending requests into events
   React.useEffect(() => {
     if (calendarEvents.data?.data) {
-      const appointmentEvents: CalendarEvent[] = calendarEvents.data.data.map(createCalendarEvent);
+      // Ensure data is an array before mapping (backend returns array directly)
+      const appointmentsData = Array.isArray(calendarEvents.data.data)
+        ? calendarEvents.data.data
+        : [];
+      const appointmentEvents: CalendarEvent[] = appointmentsData.map(createCalendarEvent);
       const pendingEvents: CalendarEvent[] = (pendingRequestsQuery.data?.data || []).map(createPendingRequestEvent);
 
       // Merge both arrays - pending requests appear alongside appointments
@@ -256,6 +267,19 @@ export default function FSCalendar() {
 
   const handleSelectSlot = useCallback(
     ({ start, end }: { start: Date; end: Date }) => {
+      // RBAC: Check if user can manage bookings
+      if (!canManageBookings) {
+        showAlert({
+          title: t('permissions.accessDenied'),
+          description: t('permissions.noBookingPermission'),
+          cancelButton: {
+            label: t('dialogs.buttons.close'),
+            onClick: closeModal,
+          },
+        });
+        return;
+      }
+
       // Ensure both dates and times are not in the past
       const now = new Date();
       const isStartValid = isAfter(start, now);
@@ -352,6 +376,7 @@ export default function FSCalendar() {
       }
     },
     [
+      canManageBookings,
       openModal,
       instructorId,
       showAlert,
@@ -423,6 +448,19 @@ export default function FSCalendar() {
   // Handle event change
   const handleEventChange = React.useCallback(
     async (props: EventInteractionArgs<any>) => {
+      // RBAC: Check if user can manage bookings
+      if (!canManageBookings) {
+        showAlert({
+          title: t('permissions.accessDenied'),
+          description: t('permissions.noBookingPermission'),
+          cancelButton: {
+            label: t('dialogs.buttons.close'),
+            onClick: closeModal,
+          },
+        });
+        return;
+      }
+
       try {
         const { event, start, end }: any = props;
 
@@ -529,7 +567,7 @@ export default function FSCalendar() {
         toast.error('Bei der Anfrage ist etwas schief gegangen.');
       }
     },
-    [setEvents, events, mutateEvent]
+    [setEvents, events, mutateEvent, canManageBookings, showAlert, closeModal, t]
   );
 
   const today = new Date();

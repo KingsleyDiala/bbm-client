@@ -26,6 +26,7 @@ export function getServerSideLocale(): Language {
 export async function getServerSideMessages(locale: Language) {
   try {
     const [
+      analytics,
       auth,
       booking,
       common,
@@ -41,6 +42,9 @@ export async function getServerSideMessages(locale: Language) {
       retention,
       roles,
     ] = await Promise.all([
+      import(`../locales/${locale}/analytics.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/auth.json`).then((module) => module.default),
       import(`../locales/${locale}/booking.json`).then(
         (module) => module.default
@@ -84,6 +88,7 @@ export async function getServerSideMessages(locale: Language) {
     ]);
 
     return {
+      analytics,
       auth,
       booking,
       common,
@@ -109,6 +114,7 @@ export async function getServerSideMessages(locale: Language) {
 
     // If default language also fails, return empty object
     return {
+      analytics: {},
       auth: {},
       booking: {},
       common: {},

@@ -1,0 +1,498 @@
+{
+  "title": "Analytics",
+  "description": "Detailed analytics and reports for your driving school",
+
+  "overview": {
+    "title": "Dashboard Overview",
+    "kpis": {
+      "totalStudents": "Total Students",
+      "activeStudents": "Active Students",
+      "newStudents": "New Students",
+      "totalLessons": "Total Lessons",
+      "completedLessons": "Completed Lessons",
+      "cancelledLessons": "Cancelled Lessons",
+      "completionRate": "Completion Rate",
+      "examPassRate": "Exam Pass Rate",
+      "revenue": "Revenue",
+      "outstandingBalance": "Outstanding Balance"
+    },
+    "comparison": {
+      "studentsChange": "Students Change",
+      "lessonsChange": "Lessons Change",
+      "revenueChange": "Revenue Change",
+      "vsLastPeriod": "vs. last period"
+    }
+  },
+
+  "students": {
+    "title": "Student Analytics",
+    "description": "Statistics on enrollments, status, and progress",
+    "totals": {
+      "total": "Total Students",
+      "totalInfo": "Total number of registered students",
+      "new": "New Enrollments",
+      "newInfo": "New students in selected period"
+    },
+    "byStatus": {
+      "title": "By Status",
+      "active": "Active",
+      "activeInfo": "Number of active students",
+      "inactive": "Inactive",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "byClass": {
+      "title": "By License Class",
+      "description": "Distribution of students by license class"
+    },
+    "enrollmentTrend": {
+      "title": "Enrollment Trend",
+      "description": "New enrollments over time",
+      "trend": "Trend"
+    },
+    "completionStats": {
+      "title": "Completion Statistics",
+      "info": "Different progress statuses",
+      "description": "Student progress in the training process"
+    }
+  },
+
+  "lessons": {
+    "title": "Lesson Analytics",
+    "description": "Statistics on driving lessons and appointments",
+    "totals": {
+      "total": "Total Lessons",
+      "cancelled": "Cancelled",
+      "lateCancellations": "Late Cancellations",
+      "cancellationRate": "Cancellation Rate"
+    },
+    "byStatus": {
+      "title": "By Status",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "noShow": "No Show"
+    },
+    "byType": {
+      "title": "By Lesson Type",
+      "normal": "Normal Drive",
+      "highway": "Highway",
+      "night": "Night Drive",
+      "countryside": "Countryside"
+    },
+    "peakHours": {
+      "title": "Peak Hours",
+      "description": "Most popular times for lessons"
+    },
+    "revenueByType": {
+      "title": "Revenue by Lesson Type"
+    }
+  },
+
+  "instructors": {
+    "title": "Instructors",
+    "description": "Instructor performance and utilization",
+    "totals": {
+      "total": "Total Instructors",
+      "totalLessons": "Total Lessons",
+      "totalRevenue": "Total Revenue",
+      "avgRating": "Average Rating"
+    },
+    "byInstructor": {
+      "title": "By Instructor",
+      "columns": {
+        "name": "Name",
+        "lessons": "Lessons",
+        "completed": "Completed",
+        "revenue": "Revenue",
+        "rating": "Rating"
+      }
+    },
+    "charts": {
+      "lessonsPerInstructor": "Lessons per Instructor",
+      "revenuePerInstructor": "Revenue per Instructor",
+      "ratingDistribution": "Rating Distribution"
+    },
+    "noRating": "No rating",
+    "ownAnalytics": {
+      "title": "My Analytics",
+      "uniqueStudents": "Students Taught",
+      "byStatus": "By Status",
+      "byType": "By Type"
+    }
+  },
+
+  "exams": {
+    "title": "Exam Analytics",
+    "description": "Pass rates and exam statistics",
+    "totals": {
+      "total": "Total Exams",
+      "passed": "Passed",
+      "failed": "Failed",
+      "passRate": "Pass Rate",
+      "firstTimePassRate": "First-Time Pass Rate"
+    },
+    "byType": {
+      "title": "By Exam Type",
+      "theory": "Theory Exam",
+      "practical": "Practical Exam"
+    },
+    "byClass": {
+      "title": "By License Class",
+      "columns": {
+        "class": "Class",
+        "total": "Total",
+        "passed": "Passed",
+        "passRate": "Pass Rate"
+      }
+    }
+  },
+
+  "financial": {
+    "title": "Financial Analytics",
+    "description": "Revenue, invoices, and payments",
+    "totals": {
+      "totalInvoices": "Total Invoices",
+      "totalInvoiced": "Total Amount",
+      "totalPaid": "Paid",
+      "outstandingBalance": "Outstanding"
+    },
+    "byStatus": {
+      "title": "By Invoice Status",
+      "draft": "Draft",
+      "sent": "Sent",
+      "paid": "Paid",
+      "overdue": "Overdue",
+      "cancelled": "Cancelled"
+    },
+    "byPaymentType": {
+      "title": "By Payment Type",
+      "cash": "Cash",
+      "bankTransfer": "Bank Transfer",
+      "card": "Card",
+      "directDebit": "Direct Debit"
+    },
+    "revenueTrend": {
+      "title": "Revenue Trend",
+      "description": "Monthly revenue over time"
+    },
+    "creditTransactions": {
+      "title": "Credit Transactions",
+      "credit": "Credit",
+      "debit": "Debit"
+    }
+  },
+
+  "vehicles": {
+    "title": "Vehicle Analytics",
+    "description": "Vehicle usage and utilization",
+    "totals": {
+      "total": "Total Vehicles",
+      "periodDays": "Period Days"
+    },
+    "byStatus": {
+      "title": "By Status",
+      "active": "Active",
+      "maintenance": "Maintenance",
+      "inactive": "Inactive"
+    },
+    "usage": {
+      "title": "Vehicle Usage",
+      "columns": {
+        "vehicle": "Vehicle",
+        "licensePlate": "License Plate",
+        "appointments": "Appointments",
+        "hours": "Hours",
+        "utilization": "Utilization"
+      }
+    }
+  },
+
+  "filters": {
+    "dateRange": "Date Range",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "branch": "Branch",
+    "allBranches": "All Branches",
+    "granularity": "Granularity",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "apply": "Apply",
+    "reset": "Reset"
+  },
+
+  "datePresets": {
+    "last7Days": "Last 7 Days",
+    "last30Days": "Last 30 Days",
+    "thisMonth": "This Month",
+    "lastMonth": "Last Month",
+    "last3Months": "Last 3 Months",
+    "thisYear": "This Year",
+    "custom": "Custom"
+  },
+
+  "charts": {
+    "noData": "No data available",
+    "loading": "Loading...",
+    "trend": "Trend",
+    "comparison": "Comparison",
+    "distribution": "Distribution"
+  },
+
+  "empty": {
+    "title": "No Data",
+    "description": "No data available for the selected period.",
+    "suggestion": "Try selecting a different date range."
+  },
+
+  "errors": {
+    "fetchFailed": "Error loading analytics",
+    "invalidDateRange": "Invalid date range",
+    "noPermission": "You do not have permission to view these analytics"
+  },
+
+  "export": {
+    "title": "Export Data",
+    "csv": "Export as CSV",
+    "pdf": "Export as PDF",
+    "excel": "Export as Excel"
+  },
+
+  "units": {
+    "currency": "EUR",
+    "hours": "hrs",
+    "percent": "%",
+    "count": "Count",
+    "days": "days"
+  },
+
+  "bookingConversion": {
+    "title": "Booking Conversion",
+    "description": "Analysis of booking requests and conversion rates",
+    "totals": {
+      "totalRequests": "Total Requests",
+      "totalRequestsInfo": "Total number of booking requests",
+      "conversionRate": "Conversion Rate",
+      "conversionRateInfo": "Percentage of approved requests",
+      "rejectionRate": "Rejection Rate",
+      "rejectionRateInfo": "Percentage of rejected requests",
+      "avgResponseTime": "Avg Response Time",
+      "avgResponseTimeInfo": "Average time to respond to requests"
+    },
+    "byStatus": {
+      "title": "By Status",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "pending": "Pending"
+    },
+    "byInstructor": {
+      "title": "By Instructor",
+      "description": "Conversion rate per instructor"
+    },
+    "trend": {
+      "title": "Conversion Trend",
+      "description": "Booking request trends over time"
+    }
+  },
+
+  "cancellations": {
+    "title": "Cancellations",
+    "description": "Analysis of cancellations and reasons",
+    "totals": {
+      "totalCancelled": "Total Cancelled",
+      "totalCancelledInfo": "Total number of cancelled appointments",
+      "cancellationRate": "Cancellation Rate",
+      "cancellationRateInfo": "Percentage of cancelled appointments",
+      "lateCancellations": "Late Cancellations",
+      "lateCancellationsInfo": "Cancellations within 24h of appointment",
+      "lateCancellationRate": "Late Cancellation Rate",
+      "lateCancellationRateInfo": "Percentage of late cancellations"
+    },
+    "byReason": {
+      "title": "By Reason",
+      "unknown": "Unknown"
+    },
+    "byInstructor": {
+      "title": "By Instructor",
+      "description": "Cancellations per instructor"
+    },
+    "trend": {
+      "title": "Cancellation Trend",
+      "total": "Total",
+      "late": "Late",
+      "byStudent": "By Student",
+      "byInstructor": "By Instructor"
+    }
+  },
+
+  "retention": {
+    "title": "Student Retention",
+    "description": "Analysis of student retention and completion rates",
+    "totals": {
+      "retentionRate": "Retention Rate",
+      "retentionRateInfo": "Percentage of active students",
+      "completionRate": "Completion Rate",
+      "completionRateInfo": "Percentage of students who completed",
+      "dropoutRate": "Dropout Rate",
+      "dropoutRateInfo": "Percentage of dropped students",
+      "avgDaysToCompletion": "Avg Days to Complete",
+      "avgDaysToCompletionInfo": "Average days until completion"
+    },
+    "status": {
+      "active": "Active",
+      "completed": "Completed",
+      "dropped": "Dropped",
+      "inactive": "Inactive"
+    },
+    "byStatus": {
+      "title": "By Status"
+    },
+    "statusMetrics": {
+      "title": "Status Transitions",
+      "description": "Average days in each status",
+      "avgDays": "Avg Days"
+    },
+    "enrollmentTrend": {
+      "title": "Enrollment Trend",
+      "enrolled": "Enrolled",
+      "dropped": "Dropped",
+      "netChange": "Net Change"
+    }
+  },
+
+  "utilization": {
+    "title": "Utilization",
+    "description": "Instructor utilization analysis",
+    "totals": {
+      "totalInstructors": "Total Instructors",
+      "totalInstructorsInfo": "Number of active instructors",
+      "avgUtilization": "Avg Utilization",
+      "avgUtilizationInfo": "Average utilization rate",
+      "totalScheduledHours": "Scheduled Hours",
+      "totalScheduledHoursInfo": "Total scheduled hours",
+      "totalCompletedHours": "Completed Hours",
+      "totalCompletedHoursInfo": "Total completed hours"
+    },
+    "summary": {
+      "periodDays": "Period Days",
+      "workDays": "Work Days",
+      "maxHoursPerInstructor": "Max Hours/Instructor",
+      "totalInstructors": "Instructors"
+    },
+    "byInstructor": {
+      "title": "By Instructor",
+      "description": "Utilization per instructor",
+      "utilizationRate": "Utilization Rate"
+    },
+    "weeklyPattern": {
+      "title": "Weekly Pattern",
+      "avgHours": "Avg Hours/Appointment",
+      "appointments": "Appointments"
+    },
+    "instructorTable": {
+      "title": "Instructor Details",
+      "description": "Detailed utilization overview",
+      "name": "Name",
+      "scheduledHours": "Scheduled",
+      "completedHours": "Completed",
+      "cancelledHours": "Cancelled",
+      "blockedDays": "Blocked Days",
+      "utilization": "Utilization"
+    }
+  },
+
+  "testCenters": {
+    "title": "Test Centers",
+    "description": "Test center performance analysis",
+    "totals": {
+      "totalCenters": "Total Centers",
+      "totalCentersInfo": "Number of test centers",
+      "totalExams": "Total Exams",
+      "totalExamsInfo": "Total number of exams",
+      "overallPassRate": "Overall Pass Rate",
+      "overallPassRateInfo": "Average pass rate",
+      "passed": "Passed",
+      "passedInfo": "Passed / Total exams"
+    },
+    "summary": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "totalCenters": "Test Centers",
+      "totalExams": "Exams"
+    },
+    "byCenter": {
+      "title": "By Center",
+      "description": "Pass rate per test center",
+      "passRate": "Pass Rate"
+    },
+    "byType": {
+      "title": "By Exam Type",
+      "theory": "Theory",
+      "practical": "Practical",
+      "passRate": "Pass Rate"
+    },
+    "trend": {
+      "title": "Pass Rate Over Time",
+      "passRate": "Pass Rate",
+      "total": "Exams"
+    },
+    "centerTable": {
+      "title": "Test Center Overview",
+      "description": "Detailed exam statistics",
+      "name": "Name",
+      "city": "City",
+      "totalExams": "Exams",
+      "passed": "Passed",
+      "failed": "Failed",
+      "passRate": "Pass Rate"
+    }
+  },
+
+  "compliance": {
+    "title": "Documents",
+    "description": "Document status and compliance analysis",
+    "totals": {
+      "complianceRate": "Compliance Rate",
+      "complianceRateInfo": "Percentage of fully compliant students",
+      "totalDocuments": "Total Documents",
+      "totalDocumentsInfo": "Total required documents",
+      "verified": "Verified",
+      "verifiedInfo": "Reviewed and approved documents",
+      "expiringSoon": "Expiring Soon",
+      "expiringSoonInfo": "Documents expiring in 30 days"
+    },
+    "status": {
+      "verified": "Verified",
+      "pendingSubmission": "Pending Submission",
+      "pendingReview": "Pending Review",
+      "rejected": "Rejected",
+      "expiringSoon": "Expiring Soon"
+    },
+    "students": {
+      "totalActive": "Active Students",
+      "fullyCompliant": "Fully Compliant"
+    },
+    "byStatus": {
+      "title": "By Status"
+    },
+    "byType": {
+      "title": "By Document Type",
+      "description": "Count per document type",
+      "count": "Count"
+    },
+    "studentTable": {
+      "title": "Student Compliance",
+      "description": "Document status per student",
+      "name": "Name",
+      "totalDocuments": "Documents",
+      "verified": "Verified",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "status": "Status",
+      "compliant": "Compliant",
+      "notCompliant": "Not Compliant"
+    }
+  }
+}

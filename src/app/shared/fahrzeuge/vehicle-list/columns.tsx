@@ -135,7 +135,7 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onViewVehicle: (vehicle: TVehicle) => void;
+  onViewVehicle?: (vehicle: TVehicle) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   t: CommonTranslationFn;
@@ -538,22 +538,25 @@ export const getColumns = ({
 
         return (
           <div className="flex items-center justify-end gap-3 pe-3">
-            <Tooltip
-              size="sm"
-              content={() => t('table.actions.view')}
-              placement="top"
-              color="invert"
-            >
-              <ActionIcon
-                onClick={() => props.onViewVehicle(row)}
-                tag="span"
+            {/* View button - only show if user has read permission */}
+            {props.onViewVehicle && (
+              <Tooltip
                 size="sm"
-                variant="outline"
-                className="cursor-pointer hover:!border-primary hover:text-primary"
+                content={() => t('table.actions.view')}
+                placement="top"
+                color="invert"
               >
-                <HiOutlineEye className="h-4 w-4 opacity-60" />
-              </ActionIcon>
-            </Tooltip>
+                <ActionIcon
+                  onClick={() => props.onViewVehicle!(row)}
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className="cursor-pointer hover:!border-primary hover:text-primary"
+                >
+                  <HiOutlineEye className="h-4 w-4 opacity-60" />
+                </ActionIcon>
+              </Tooltip>
+            )}
             {/* Edit button - only show if user has update permission */}
             {row.status !== 'ARCHIVIERT' && props.onUpdate && (
               <Tooltip

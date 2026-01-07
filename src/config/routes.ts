@@ -1,7 +1,8 @@
 export const routes = {
   home: '/',
+  fahrschule: '/fahrschule',
   fsManager: {
-    fahrschule: '/fahrschule',
+    analysen: '/fs-manager/analysen',
     fahrschueler: {
       index: '/fs-manager/fahrschueler',
       create: '/fs-manager/fahrschueler/anlegen',

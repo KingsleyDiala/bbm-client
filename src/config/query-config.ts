@@ -72,6 +72,24 @@ export const QUERY_KEYS = {
   RETENTION_CONFIGS: 'retention_configs',
   RETENTION_LOGS: 'retention_logs',
   RETENTION_CLEANUP: 'retention_cleanup',
+  // Calendar
+  CALENDAR_FORM_DEPENDENCIES: 'calendar_form_dependencies',
+  // Analytics
+  ANALYTICS_OVERVIEW: 'analytics_overview',
+  ANALYTICS_STUDENTS: 'analytics_students',
+  ANALYTICS_LESSONS: 'analytics_lessons',
+  ANALYTICS_INSTRUCTORS: 'analytics_instructors',
+  ANALYTICS_INSTRUCTOR_OWN: 'analytics_instructor_own',
+  ANALYTICS_EXAMS: 'analytics_exams',
+  ANALYTICS_FINANCIAL: 'analytics_financial',
+  ANALYTICS_VEHICLES: 'analytics_vehicles',
+  // Phase 2+ Analytics
+  ANALYTICS_BOOKING_CONVERSION: 'analytics_booking_conversion',
+  ANALYTICS_CANCELLATIONS: 'analytics_cancellations',
+  ANALYTICS_RETENTION: 'analytics_retention',
+  ANALYTICS_UTILIZATION: 'analytics_utilization',
+  ANALYTICS_TEST_CENTERS: 'analytics_test_centers',
+  ANALYTICS_COMPLIANCE: 'analytics_compliance',
 };
 
 // Default query config for react-query

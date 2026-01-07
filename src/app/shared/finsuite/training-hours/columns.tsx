@@ -23,12 +23,15 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onArchive: (id: string) => void;
-  onEditItem: (id: string) => void;
-  onRestore: (id: string) => void;
-  onDelete: (id: string) => void;
+  onArchive?: (id: string) => void;
+  onEditItem?: (id: string) => void;
+  onRestore?: (id: string) => void;
+  onDelete?: (id: string) => void;
   t: (key: string) => string;
   tCommon: (key: string) => string;
+  canEditItem?: boolean;
+  canDeleteItem?: boolean;
+  canArchiveItem?: boolean;
 };
 
 export const getColumns = ({
@@ -43,7 +46,13 @@ export const getColumns = ({
   onDelete,
   t,
   tCommon,
-}: Columns) => [
+  canEditItem = true,
+  canDeleteItem = true,
+  canArchiveItem = true,
+}: Columns) => {
+  const hasAnyAction = canEditItem || canDeleteItem || canArchiveItem;
+
+  return [
   {
     title: (
       <div className="ps-2">
@@ -192,81 +201,89 @@ export const getColumns = ({
     },
   },
 
-  {
-    title: <HeaderCell className="ps-3" title={''} />,
-    dataIndex: 'action',
-    key: 'action',
-    width: 150,
-    fixed: 'right',
-    render: (_: string, row: TTrainingHour) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        {!row.archived_at && (
-          <Tooltip
-            size="sm"
-            content={() => tCommon('edit')}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              onClick={() => onEditItem(row.id)}
-              disabled={!!row.archived_at}
-              size="sm"
-              variant="outline"
-              className="hover:!border-primary hover:!text-primary"
-            >
-              <PencilIcon className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-        )}
-        {row.archived_at ? (
-          <Tooltip
-            size="sm"
-            content={() => tCommon('restore')}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              onClick={() => onRestore(row.id)}
-              size="sm"
-              variant="outline"
-              className="hover:!border-success hover:!text-success"
-            >
-              <MdSettingsBackupRestore className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-        ) : (
-          <Tooltip
-            size="sm"
-            content={() => tCommon('archive')}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              onClick={() => onArchive(row.id)}
-              size="sm"
-              variant="outline"
-              className="hover:!border-warning hover:!text-warning"
-            >
-              <PiArchiveBoxLight className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-        )}
-        <Tooltip
-          size="sm"
-          content={() => tCommon('delete')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onDelete(row.id)}
-            size="sm"
-            variant="outline"
-            className="hover:!border-danger hover:!text-danger"
-          >
-            <PiTrash className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
-  },
+  ...(hasAnyAction
+    ? [
+        {
+          title: <HeaderCell className="ps-3" title={''} />,
+          dataIndex: 'action',
+          key: 'action',
+          width: 150,
+          fixed: 'right',
+          render: (_: string, row: TTrainingHour) => (
+            <div className="flex items-center justify-end gap-3 pe-4">
+              {canEditItem && onEditItem && !row.archived_at && (
+                <Tooltip
+                  size="sm"
+                  content={() => tCommon('edit')}
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() => onEditItem(row.id)}
+                    disabled={!!row.archived_at}
+                    size="sm"
+                    variant="outline"
+                    className="hover:!border-primary hover:!text-primary"
+                  >
+                    <PencilIcon className="h-4 w-4" />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {canArchiveItem && row.archived_at && onRestore && (
+                <Tooltip
+                  size="sm"
+                  content={() => tCommon('restore')}
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() => onRestore(row.id)}
+                    size="sm"
+                    variant="outline"
+                    className="hover:!border-success hover:!text-success"
+                  >
+                    <MdSettingsBackupRestore className="h-4 w-4" />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {canArchiveItem && !row.archived_at && onArchive && (
+                <Tooltip
+                  size="sm"
+                  content={() => tCommon('archive')}
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() => onArchive(row.id)}
+                    size="sm"
+                    variant="outline"
+                    className="hover:!border-warning hover:!text-warning"
+                  >
+                    <PiArchiveBoxLight className="h-4 w-4" />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {canDeleteItem && onDelete && (
+                <Tooltip
+                  size="sm"
+                  content={() => tCommon('delete')}
+                  placement="top"
+                  color="invert"
+                >
+                  <ActionIcon
+                    onClick={() => onDelete(row.id)}
+                    size="sm"
+                    variant="outline"
+                    className="hover:!border-danger hover:!text-danger"
+                  >
+                    <PiTrash className="h-4 w-4" />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+            </div>
+          ),
+        },
+      ]
+    : []),
 ];
+};

@@ -17,6 +17,7 @@ import CreateUpdateTuvModalView from '../modal/tuvs/create-update-tuv';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useTranslations } from 'next-intl';
 
 const TuvTable = ({
   className,
@@ -31,7 +32,8 @@ const TuvTable = ({
   const store = useTuvStore();
   const [pageSize, setPageSize] = useState(10);
   const openConfirmationModal = useConfirmationModal();
-  const { canUpdate, canDelete } = useEntityPermissions('vehicles');
+  const { canUpdate, canDelete } = useEntityPermissions('tuvs');
+  const t = useTranslations('common');
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -45,15 +47,14 @@ const TuvTable = ({
       handleDelete(data?.data?.records);
       toast.success(
         <div>
-          <b>Tuv deleted successfully</b>
+          <b>{t('tuv.success.deleted')}</b>
         </div>
       );
     },
     onError: (error: any) => {
-      console.log('error:', error);
       toast.error(
         <Text as="b" className="font-semibold">
-          {error?.message}
+          {error?.response?.data?.message || error?.message || t('tuv.errors.deleteFailed')}
         </Text>
       );
     },
@@ -62,11 +63,11 @@ const TuvTable = ({
   // Refactored delete logic to use confirmation modal
   const onDeleteItem = (id: string | string[]) => {
     openConfirmationModal({
-      title: 'Bist du sicher?',
+      title: t('modals.confirmations.deleteTitle'),
       description: Array.isArray(id)
-        ? `Möchtest du wirklich ${id.length} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden.`
-        : 'Möchtest du diesen TÜV-Eintrag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
-      confirmLabel: 'Löschen',
+        ? t('modals.confirmations.deleteTuvMultiple', { count: id.length })
+        : t('modals.confirmations.deleteTuv'),
+      confirmLabel: t('delete'),
       onConfirm: () => {
         if (typeof id === 'string') {
           mutate.mutateAsync([id]);
@@ -165,7 +166,7 @@ const TuvTable = ({
         scroll={{ x: columnMinWidth }}
         isLoading={isLoading || isDataLoading}
         data={tableData}
-        // @ts-ignore
+        // @ts-expect-error - ControlledTable columns type mismatch with rc-table ColumnType generic
         columns={visibleColumns}
         variant="modern"
         rowKey={(record) => record.id}

@@ -120,7 +120,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const store = useInstructorStore();
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
-  const { canUpdate, canDelete } = useEntityPermissions('instructors');
+  const { canRead, canUpdate, canDelete } = useEntityPermissions('instructors');
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
@@ -392,7 +392,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         />,
         {
           size: '5xl',
-          className: 'max-w-[1900px]',
+          className: 'max-w-[1710px]',
         }
       );
     },
@@ -404,7 +404,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         <InstructorView onClose={closeModal} instructor={instructor as any} />,
         {
           size: '5xl',
-          className: 'max-w-[1900px]',
+          className: 'max-w-[1710px]',
           isDismissible: false,
         }
       );
@@ -421,7 +421,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onView,
+        onView: canRead ? onView : undefined,
         t,
         // Permission-protected actions: only pass handlers if user has permission
         onDeleteItem: canDelete ? handleConfirmDelete : undefined,
@@ -446,6 +446,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       handleSelectAll,
       onArchiveItem,
       onRestoreItem,
+      canRead,
       canUpdate,
       canDelete,
     ]

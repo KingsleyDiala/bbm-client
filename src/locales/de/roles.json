@@ -30,7 +30,15 @@
     "selectPermissions": "Berechtigungen auswählen",
     "selectAll": "Alle auswählen",
     "deselectAll": "Alle abwählen",
-    "selectedPermissions": "{count} ausgewählt"
+    "selectedPermissions": "{count} ausgewählt",
+    "selected": "ausgewählt",
+    "selectAllCategory": "Alle in Kategorie",
+    "deselectAllCategory": "Alle in Kategorie abwählen",
+    "previousCategory": "Vorherige",
+    "nextCategory": "Nächste",
+    "viewMode": "Ansicht",
+    "tabsView": "Kategorieansicht",
+    "listView": "Listenansicht"
   },
   "validation": {
     "nameMinLength": "Rollenname muss mindestens 2 Zeichen lang sein",
@@ -94,6 +102,7 @@
     "BOOK_LESSONS": "Stunden buchen",
     "CANCEL_LESSONS": "Stunden stornieren",
     "MANAGE_SCHEDULE": "Terminplan verwalten",
+    "MANAGE_BOOKINGS": "Buchungen verwalten",
 
     "CREATE_DOCUMENTS": "Dokumente erstellen",
     "READ_DOCUMENTS": "Dokumente anzeigen",
@@ -167,6 +176,7 @@
     "BOOK_LESSONS": "Fahrstunden buchen",
     "CANCEL_LESSONS": "Fahrstunden stornieren",
     "MANAGE_SCHEDULE": "Terminplan und Verfügbarkeit verwalten",
+    "MANAGE_BOOKINGS": "Buchungsanfragen und Angebote verwalten",
 
     "CREATE_DOCUMENTS": "Neue Dokumente erstellen",
     "READ_DOCUMENTS": "Dokumente einsehen",

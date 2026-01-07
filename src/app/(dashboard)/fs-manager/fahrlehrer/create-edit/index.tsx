@@ -41,7 +41,7 @@ const CreateInstructorModal: React.FC = () => {
       />,
       {
         size: '5xl',
-        className: 'max-w-[1900px]',
+        className: 'max-w-[1710px]',
         isDismissible: false,
       }
     );
@@ -73,7 +73,7 @@ const CreateInstructorModal: React.FC = () => {
     if (shouldOpenRegisterForm) {
       openModal(<View />, {
         size: '5xl',
-        className: 'max-w-[1900px]',
+        className: 'max-w-[1710px]',
         isDismissible: false,
       });
     } else if (shouldOpenEditForm) {
@@ -88,7 +88,7 @@ const CreateInstructorModal: React.FC = () => {
           />,
           {
             size: '5xl',
-            className: 'max-w-[1900px]',
+            className: 'max-w-[1710px]',
             isDismissible: false,
           }
         );

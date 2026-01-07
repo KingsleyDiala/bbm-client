@@ -2,14 +2,16 @@
 
 import { CALENDAR_SELECTED_VEHICLE } from '@/config/constants';
 import React from 'react';
-import { useQuery } from 'react-query';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import UserSelectorComponent from '../../../../../components/ui/user-selector-component';
-import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import { QUERY_KEYS } from '@/config/query-config';
 
 interface VehicleSelectorProps {}
+
+/**
+ * Vehicle selector for the calendar.
+ * Data is populated from the store by SelectorComponent using form-dependencies.
+ */
 const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
   const store = useVehicleStore();
   const [selectedVehicle, setSelectedVehicle] = useLocalStorage<string | ''>(
@@ -17,19 +19,21 @@ const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
     undefined
   );
 
-  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
-    onSuccess: (data) => {
-      store.setVehicles(data.data);
-    },
-  });
+  // Data is already in store from SelectorComponent
+  // No API call needed here anymore
 
-  const instructorOptions = store.vehicles.map((vehicle) => ({
+  const vehicleOptions = store.vehicles.map((vehicle) => ({
     name: `${vehicle.name}`,
     id: vehicle.id,
     email: vehicle.license_plate,
     avatar: '',
     key: vehicle.id,
   }));
+
+  // If no vehicles available, don't render
+  if (vehicleOptions.length === 0) {
+    return null;
+  }
 
   const handleSelectionChange = (id: string | undefined) => {
     if (id && id !== '') {
@@ -47,7 +51,7 @@ const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
         placeholder="Fahrzeug auswählen"
         onChange={(value) => handleSelectionChange(value as string)}
         defaultSelectedKey={selectedVehicle}
-        options={instructorOptions}
+        options={vehicleOptions}
         value={selectedVehicle}
       />
     </div>

@@ -33,6 +33,9 @@ import {
   TClassEligibility,
 } from '@/types/student-exam';
 import { EligibilityMessage } from './eligibility-indicator';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
+import { PiShieldWarning } from 'react-icons/pi';
 
 // Form schema (assumed from validatorSchema.ts)
 export const appointmentDataSchema = SelectFieldsSchema;
@@ -69,6 +72,10 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const { t } = useCommonTranslation();
   const { t: tCredit } = useCreditTransactionsTranslation();
   const studentId = props.student ? props.student.id : params.id?.[0];
+
+  // RBAC permissions - check SCHEDULE_EXAMS permission
+  const { can, isLoading: isLoadingPermissions } = useAuth();
+  const canScheduleExams = can.hasPermission(PERMISSIONS.SCHEDULE_EXAMS);
 
   // Check booking eligibility for the student
   const { data: canBookData } = useCanBook(studentId, {
@@ -443,6 +450,37 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
     // Proceed with React Hook Form's handleSubmit
     handleSubmit(onSubmit)(e);
   };
+
+  // Loading state for permissions
+  if (isLoadingPermissions) {
+    return (
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 rounded-2xl bg-gray-50 p-6 text-center dark:bg-gray-0">
+        <p className="text-gray-600">{t('loading')}</p>
+      </div>
+    );
+  }
+
+  // RBAC guard - show permission denied message if user lacks SCHEDULE_EXAMS permission
+  if (!canScheduleExams) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl bg-gray-50 p-8 text-center dark:bg-gray-0">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {t('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {t('permissions.noScheduleExamsPermission')}
+        </p>
+        {props.closeModal && (
+          <Button variant="outline" onClick={props.closeModal}>
+            {t('dialogs.buttons.close')}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <FormProvider {...methods}>

@@ -34,7 +34,7 @@ export default function RolesPermissionsContent() {
         <ModalButton
           label={t('pageHeader.addRole')}
           view={<CreateRole />}
-          customSize="1000px"
+          customSize="1200px"
         />
       </PageHeader>
       <RolesGrid />

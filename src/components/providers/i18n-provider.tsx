@@ -42,6 +42,7 @@ export default function I18nProvider({
     const targetLocale = currentLocale;
 
     Promise.all([
+      import(`@/locales/${targetLocale}/analytics.json`),
       import(`@/locales/${targetLocale}/common.json`),
       import(`@/locales/${targetLocale}/navigation.json`),
       import(`@/locales/${targetLocale}/auth.json`),
@@ -59,6 +60,7 @@ export default function I18nProvider({
     ])
       .then(
         ([
+          analytics,
           common,
           navigation,
           auth,
@@ -75,6 +77,7 @@ export default function I18nProvider({
           roles,
         ]) => {
           setClientMessages({
+            analytics: analytics.default,
             common: common.default,
             navigation: navigation.default,
             auth: auth.default,

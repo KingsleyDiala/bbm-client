@@ -15,6 +15,7 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import { useCommonTranslation, useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { PiPlusBold, PiWarningCircle, PiGraduationCap, PiFileText, PiArrowClockwise } from 'react-icons/pi';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import {
   IoCalendarNumberOutline,
   IoCalendarOutline,
@@ -43,6 +44,9 @@ const StudentDetailHeader = (props: {
   const { t: tCommon } = useCommonTranslation();
   const { t: tCredit } = useCreditTransactionsTranslation();
   const locale = useLocale();
+
+  // RBAC permissions for students
+  const { canUpdate } = useEntityPermissions('students');
 
   const { openModal, closeModal } = useStackedModal();
 
@@ -675,15 +679,17 @@ const StudentDetailHeader = (props: {
               )}
             </Button>
 
-            <ButtonGroupComponent
-              menuClassName="max-w-[400px]"
-              mainButton={{
-                onClick: openNewStudentEntryView,
-                label: tCommon('forms.buttons.add'),
-                startContent: <PiPlusBold />,
-              }}
-              dropdownButtons={dropdownButtons}
-            />
+            {canUpdate && (
+              <ButtonGroupComponent
+                menuClassName="max-w-[400px]"
+                mainButton={{
+                  onClick: openNewStudentEntryView,
+                  label: tCommon('forms.buttons.add'),
+                  startContent: <PiPlusBold />,
+                }}
+                dropdownButtons={dropdownButtons}
+              />
+            )}
           </div>
         </>
       )}

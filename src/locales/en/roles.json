@@ -30,7 +30,15 @@
     "selectPermissions": "Select Permissions",
     "selectAll": "Select All",
     "deselectAll": "Deselect All",
-    "selectedPermissions": "{count} selected"
+    "selectedPermissions": "{count} selected",
+    "selected": "selected",
+    "selectAllCategory": "Select All in Category",
+    "deselectAllCategory": "Deselect All in Category",
+    "previousCategory": "Previous",
+    "nextCategory": "Next",
+    "viewMode": "View",
+    "tabsView": "Category View",
+    "listView": "List View"
   },
   "validation": {
     "nameMinLength": "Role name must be at least 2 characters",
@@ -94,6 +102,7 @@
     "BOOK_LESSONS": "Book Lessons",
     "CANCEL_LESSONS": "Cancel Lessons",
     "MANAGE_SCHEDULE": "Manage Schedule",
+    "MANAGE_BOOKINGS": "Manage Bookings",
 
     "CREATE_DOCUMENTS": "Create Documents",
     "READ_DOCUMENTS": "View Documents",
@@ -167,6 +176,7 @@
     "BOOK_LESSONS": "Book driving lessons",
     "CANCEL_LESSONS": "Cancel driving lessons",
     "MANAGE_SCHEDULE": "Manage schedule and availability",
+    "MANAGE_BOOKINGS": "Manage booking requests and offers",
 
     "CREATE_DOCUMENTS": "Create new documents",
     "READ_DOCUMENTS": "View documents",

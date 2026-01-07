@@ -24,6 +24,8 @@ import {
 import { GiTakeMyMoney } from 'react-icons/gi';
 import { parseISO } from 'date-fns';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { PiShieldWarning } from 'react-icons/pi';
 
 interface ViewProps {
   closeModal?: VoidFunction;
@@ -35,6 +37,10 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   const studentStore = useStudentStore();
   const { t } = useCommonTranslation();
   const transaction = props.credit_transaction;
+
+  // RBAC permissions - defensive check for form-level protection
+  const { canUpdate, isLoading: isLoadingPermissions } =
+    useEntityPermissions('students');
 
   const defaultValues = {
     date: transaction?.date ? parseISO(transaction.date) : new Date(),
@@ -127,6 +133,37 @@ const PaymentView: React.FC<ViewProps> = (props) => {
   const isDisabled = Boolean(
     methods.formState.isDirty && methods.formState.isValid
   );
+
+  // Loading state for permissions
+  if (isLoadingPermissions) {
+    return (
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 rounded-2xl p-6 text-center">
+        <p className="text-gray-600">{t('loading')}</p>
+      </div>
+    );
+  }
+
+  // RBAC guard - show permission denied message if user lacks update permission
+  if (!canUpdate) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl p-8 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {t('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {t('permissions.noUpdatePermission')}
+        </p>
+        {props.closeModal && (
+          <Button variant="outline" onClick={props.closeModal}>
+            {t('dialogs.buttons.close')}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <FormProvider {...methods}>

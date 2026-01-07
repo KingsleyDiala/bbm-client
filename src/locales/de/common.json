@@ -197,6 +197,13 @@
   "next": "Weiter",
   "previous": "Vorherige",
   "close": "Schließen",
+  "rbac": {
+    "accessDenied": "Zugriff verweigert",
+    "noPermissionToAssignStudents": "Sie haben keine Berechtigung, Fahrschüler einem Fahrlehrer zuzuweisen.",
+    "noPermissionToAssignVehicles": "Sie haben keine Berechtigung, Fahrzeuge einem Fahrlehrer zuzuweisen.",
+    "noPermissionToEditInstructor": "Sie haben keine Berechtigung, Fahrlehrerdaten zu bearbeiten.",
+    "noPermissionToCreateInstructor": "Sie haben keine Berechtigung, neue Fahrlehrer anzulegen."
+  },
   "open": "Öffnen",
   "import": "Importieren",
   "export": "Exportieren",
@@ -1005,6 +1012,17 @@
   "thisWeek": "Diese Woche",
   "thisMonth": "Dieser Monat",
 
+  "permissions": {
+    "accessDenied": "Zugriff verweigert",
+    "noUpdatePermission": "Sie haben keine Berechtigung, diesen Datensatz zu bearbeiten.",
+    "noCreatePermission": "Sie haben keine Berechtigung, neue Datensätze zu erstellen.",
+    "noDeletePermission": "Sie haben keine Berechtigung, diesen Datensatz zu löschen.",
+    "noReadPermission": "Sie haben keine Berechtigung, diese Daten einzusehen.",
+    "noBookingPermission": "Sie haben keine Berechtigung, Buchungen zu erstellen oder zu verwalten.",
+    "noScheduleExamsPermission": "Sie haben keine Berechtigung, Prüfungen zu planen oder zu verwalten.",
+    "noManageExamResultsPermission": "Sie haben keine Berechtigung, Prüfungsergebnisse zu erfassen."
+  },
+
   "dialogs": {
     "buttons": {
       "delete": "Löschen",
@@ -1085,7 +1103,9 @@
       "deleteCourseWithCounts": "Dieser Kurs hat {lessonCount} Unterrichtseinheiten und {studentCount} eingeschriebene Schüler. Bist du sicher, dass du ihn löschen möchtest?",
       "archiveCourseWithCounts": "Dies archiviert den Kurs zusammen mit {lessonCount} Unterrichtseinheiten ({signedCount} haben unterschriebene Anwesenheitsnachweise). {studentCount} Schüler sind eingeschrieben. Archivierte Kurse können angesehen, aber nicht bearbeitet werden. Fortfahren?",
       "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?",
-      "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert."
+      "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert.",
+      "deleteTuv": "Möchtest du diesen TÜV-Eintrag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteTuvMultiple": "Möchtest du wirklich {count} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -2658,6 +2678,16 @@
       "selectInstructor": "Fahrlehrer auswählen",
       "selectBranch": "Filiale auswählen",
       "selectBranches": "Filialen auswählen"
+    }
+  },
+
+  "tuv": {
+    "title": "TÜV",
+    "success": {
+      "deleted": "TÜV-Eintrag erfolgreich gelöscht"
+    },
+    "errors": {
+      "deleteFailed": "Fehler beim Löschen des TÜV-Eintrags"
     }
   },
 

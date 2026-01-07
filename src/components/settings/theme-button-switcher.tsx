@@ -26,7 +26,7 @@ const ThemeButtonSwitcher: React.FC = () => {
       <ActionIcon
         aria-label="Appearance"
         variant="text"
-        className="relative h-[34px] w-[34px] shadow backdrop-blur-md md:h-9 md:w-9"
+        className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9"
       >
         <MdOutlineLightMode className="h-[22px] w-auto text-gray-400" />
       </ActionIcon>
@@ -60,7 +60,7 @@ const ThemeButtonSwitcher: React.FC = () => {
         <ActionIcon
           aria-label="Appearance"
           variant="text"
-          className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9"
+          className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9"
         >
           {isDark ? (
             <MdOutlineLightMode className="h-[22px] w-auto" />

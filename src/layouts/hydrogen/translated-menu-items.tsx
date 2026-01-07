@@ -34,7 +34,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
     },
     {
       name: t('menu.fahrschule'),
-      href: routes.fsManager.fahrschule,
+      href: routes.fahrschule,
       icon: <GiOverdrive />,
       badge: '',
     },

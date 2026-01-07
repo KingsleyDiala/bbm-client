@@ -126,7 +126,8 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onView: (instructor: TInstructor) => void;
+  // View handler - optional to support permission-based hiding (requires READ permission)
+  onView?: (instructor: TInstructor) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   t?: any;
@@ -368,16 +369,21 @@ export const getColumns = ({
     render: (_: string, row: TInstructor) => {
       // Build action items conditionally based on available handlers
       const actionItems = [
-        {
-          title: t?.('table.columns.view') || 'View',
-          description:
-            t?.('table.columns.viewInstructor') || 'View instructor details',
-          startContent: (
-            <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
-          ),
-          onClick: () => props.onView(row),
-          color: 'primary' as const,
-        },
+        // View - only if user has read permission
+        ...(props.onView
+          ? [
+              {
+                title: t?.('table.columns.view') || 'View',
+                description:
+                  t?.('table.columns.viewInstructor') || 'View instructor details',
+                startContent: (
+                  <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                ),
+                onClick: () => props.onView!(row),
+                color: 'primary' as const,
+              },
+            ]
+          : []),
         // Edit - only if user has update permission
         ...(props.onUpdate
           ? [
@@ -479,22 +485,25 @@ export const getColumns = ({
 
       return (
         <div className="flex items-center justify-end gap-3 pe-3">
-          <Tooltip
-            size="sm"
-            content={() => t?.('table.columns.view') || 'View'}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              tag="span"
+          {/* View button - requires READ permission */}
+          {props.onView && (
+            <Tooltip
               size="sm"
-              variant="outline"
-              className=" hover:!border-primary hover:text-primary"
-              onClick={() => props.onView(row)}
+              content={() => t?.('table.columns.view') || 'View'}
+              placement="top"
+              color="invert"
             >
-              <HiOutlineEye className="h-4 w-4 opacity-60" />
-            </ActionIcon>
-          </Tooltip>
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className=" hover:!border-primary hover:text-primary"
+                onClick={() => props.onView!(row)}
+              >
+                <HiOutlineEye className="h-4 w-4 opacity-60" />
+              </ActionIcon>
+            </Tooltip>
+          )}
           <DropdownMenuComponent
             button={
               <Tooltip

@@ -201,7 +201,7 @@ export default function RoleCard({ role, className }: RoleCardProps) {
                         icon: <PiPencilSimpleBold className="h-4 w-4" />,
                         onPress: () =>
                           openModal(<EditRole roleId={role.id} />, {
-                            className: 'max-w-[1000px]',
+                            className: 'max-w-[1200px]',
                           }),
                       },
                     ]
@@ -250,7 +250,7 @@ export default function RoleCard({ role, className }: RoleCardProps) {
         </p>
       )}
       <ModalButton
-        customSize="1000px"
+        customSize="1200px"
         variant="outline"
         label={canEditRole ? t('editRole') : t('viewRole')}
         icon={<UserCog className="h-5 w-5" />}

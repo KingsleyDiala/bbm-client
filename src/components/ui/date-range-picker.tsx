@@ -10,7 +10,9 @@ import { RangeValue } from '@react-types/shared';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import { I18nProvider } from '@react-aria/i18n';
 
-interface IDateRangePicker extends DateRangePickerProps {}
+interface IDateRangePicker extends DateRangePickerProps {
+  'aria-label'?: string;
+}
 export default function DateRangePicker({
   value,
   errorMessage,
@@ -19,6 +21,8 @@ export default function DateRangePicker({
   labelPlacement = 'outside',
   classNames,
   className,
+  'aria-label': ariaLabel,
+  label,
   ...props
 }: IDateRangePicker) {
   const date: RangeValue<DateValue> | undefined | null = useMemo(() => {
@@ -42,9 +46,13 @@ export default function DateRangePicker({
   return (
     <I18nProvider locale="de-De">
       <DatePicker
+        color="primary"
         showMonthAndYearPickers
+        visibleMonths={2}
         selectorIcon={<MdOutlineCalendarMonth />}
         granularity={granularity}
+        label={label}
+        aria-label={ariaLabel || (typeof label === 'string' ? label : 'Start Date End Date Calendar')}
         className={`m-0 border-none bg-opacity-0 p-0 outline-none ${className}`}
         classNames={{
           base: `text-gray-600  ${classNames?.base}`,

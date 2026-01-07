@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
@@ -16,6 +16,9 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useDisclosure } from '@heroui/react';
 import dynamic from 'next/dynamic';
 import { InstructorBookingWizard } from '@/components/booking';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const UpdateAvailability = dynamic(
   () => import('@/app/shared/instructors/availability'),
@@ -34,6 +37,12 @@ const InstructorDetailHeader = (props: {
   const [id, setId] = useState('');
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
+
+  // RBAC: Check permissions for instructor actions
+  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
+  const { can } = useAuth();
+  const canManageSchedule = can.hasPermission(PERMISSIONS.MANAGE_SCHEDULE);
+  const canManageBookings = can.hasPermission(PERMISSIONS.MANAGE_BOOKINGS);
 
   // Ref to prevent double modal opening
   const isModalOpeningRef = useRef({ appointment: false });
@@ -105,13 +114,81 @@ const InstructorDetailHeader = (props: {
     onOpen();
   };
 
+  // RBAC: Build dropdown buttons array based on permissions
+  const dropdownButtons = useMemo(() => {
+    const buttons: Array<{
+      onClick: () => void;
+      label: string;
+      color: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+      description: string;
+      startContent: React.ReactNode;
+    }> = [];
+
+    // Book Appointment - requires MANAGE_BOOKINGS permission
+    if (canManageBookings) {
+      buttons.push({
+        onClick: handleBookAppointment,
+        label: t('entities.drivingAppointment'),
+        color: 'primary',
+        description: t('forms.messages.bookOrRecordDriving'),
+        startContent: <IoCalendarNumberOutline size={30} />,
+      });
+    }
+
+    // Assign Students - requires UPDATE_INSTRUCTORS permission
+    if (canUpdateInstructor) {
+      buttons.push({
+        onClick: handleAssignStudent,
+        label: t('forms.buttons.assignStudents'),
+        color: 'primary',
+        description: t('forms.descriptions.assignStudentsToInstructor'),
+        startContent: <PiUsersBold size={30} />,
+      });
+    }
+
+    // Assign Vehicles - requires UPDATE_INSTRUCTORS permission
+    if (canUpdateInstructor) {
+      buttons.push({
+        onClick: handleAssignVehicle,
+        label: t('forms.buttons.assignVehicles'),
+        color: 'primary',
+        description: t('forms.descriptions.assignVehiclesToInstructor'),
+        startContent: <IoCarSport size={30} />,
+      });
+    }
+
+    // Availability - requires UPDATE_INSTRUCTORS permission
+    if (canUpdateInstructor) {
+      buttons.push({
+        onClick: handleAvailability,
+        label: t('forms.buttons.availability'),
+        color: 'primary',
+        description: t('forms.descriptions.viewEditAvailability'),
+        startContent: <MdOutlineEventAvailable size={30} />,
+      });
+    }
+
+    return buttons;
+  }, [
+    canManageBookings,
+    canUpdateInstructor,
+    handleBookAppointment,
+    handleAssignStudent,
+    handleAssignVehicle,
+    handleAvailability,
+    t,
+  ]);
+
+  // Check if user has any action permissions
+  const hasAnyActionPermission = canManageBookings || canManageSchedule || canUpdateInstructor;
+
   if (!instructor || props.isLoading) {
     return <DetailViewHeaderSkeleton />;
   }
 
   return (
     <div className="flex items-center justify-between pb-3">
-      {instructor && (
+      {instructor && canUpdateInstructor && (
         <UpdateAvailability
           onClose={onClose}
           onOpenChange={onOpenChange}
@@ -141,43 +218,24 @@ const InstructorDetailHeader = (props: {
             className={props.isRefreshing ? 'animate-spin' : ''}
           />
         </Button>
-        <ButtonGroupComponent
-          menuClassName="max-w-[400px]"
-          mainButton={{
-            onClick: handleBookAppointment,
-            label: t('studentEntries.bookDriveAppointment'),
-          }}
-          dropdownButtons={[
-            {
-              onClick: handleBookAppointment,
-              label: t('entities.drivingAppointment'),
-              color: 'primary',
-              description: t('forms.messages.bookOrRecordDriving'),
-              startContent: <IoCalendarNumberOutline size={30} />,
-            },
-            {
-              onClick: handleAssignStudent,
-              label: t('forms.buttons.assignStudents'),
-              color: 'primary',
-              description: t('forms.descriptions.assignStudentsToInstructor'),
-              startContent: <PiUsersBold size={30} />,
-            },
-            {
-              onClick: handleAssignVehicle,
-              label: t('forms.buttons.assignVehicles'),
-              color: 'primary',
-              description: t('forms.descriptions.assignVehiclesToInstructor'),
-              startContent: <IoCarSport size={30} />,
-            },
-            {
-              onClick: handleAvailability,
-              label: t('forms.buttons.availability'),
-              color: 'primary',
-              description: t('forms.descriptions.viewEditAvailability'),
-              startContent: <MdOutlineEventAvailable size={30} />,
-            },
-          ]}
-        />
+        {/* RBAC: Only show ButtonGroupComponent if user has any action permissions and has at least one button */}
+        {hasAnyActionPermission && dropdownButtons.length > 0 && (
+          <ButtonGroupComponent
+            menuClassName="max-w-[400px]"
+            mainButton={
+              canManageBookings
+                ? {
+                    onClick: handleBookAppointment,
+                    label: t('studentEntries.bookDriveAppointment'),
+                  }
+                : {
+                    onClick: dropdownButtons[0].onClick,
+                    label: dropdownButtons[0].label,
+                  }
+            }
+            dropdownButtons={dropdownButtons}
+          />
+        )}
       </div>
     </div>
   );

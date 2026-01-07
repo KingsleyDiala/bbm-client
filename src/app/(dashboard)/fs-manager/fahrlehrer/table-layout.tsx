@@ -38,14 +38,14 @@ export default function TableLayout({
           <ModalButton
             title="Fahrlehrer anlegen"
             label="Fahrlehrer anlegen"
-            customSize="1900px"
+            customSize="1710px"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
             permission="CREATE_INSTRUCTORS"
             view={
               <CreateUpdateInstructorView
                 onClose={closeModal}
-                className="max-w-[1900px]"
+                className="max-w-[1710px]"
               />
             }
           />

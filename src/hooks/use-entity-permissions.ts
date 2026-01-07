@@ -11,16 +11,18 @@ import {
  * Hook to get CRUD permission checks for a specific entity type.
  *
  * This hook simplifies permission checking in table components by providing
- * pre-computed boolean flags for each CRUD operation.
+ * pre-computed boolean flags for each CRUD operation along with loading state.
  *
  * @param entity - The entity type to check permissions for
- * @returns Object with canCreate, canRead, canUpdate, canDelete booleans
+ * @returns Object with canCreate, canRead, canUpdate, canDelete booleans and isLoading state
  *
  * @example
  * ```tsx
  * // In a table component
  * function StudentTable() {
- *   const { canCreate, canUpdate, canDelete } = useEntityPermissions('students');
+ *   const { canCreate, canUpdate, canDelete, isLoading } = useEntityPermissions('students');
+ *
+ *   if (isLoading) return <LoadingSpinner />;
  *
  *   const columns = getColumns({
  *     onEdit: canUpdate ? handleEdit : undefined,
@@ -37,12 +39,12 @@ import {
  * ```
  */
 export function useEntityPermissions(entity: EntityType) {
-  const { can } = useAuth();
+  const { can, isLoading } = useAuth();
 
-  return useMemo(() => {
-    const permissions = ENTITY_PERMISSIONS[entity];
+  const permissions = useMemo(() => {
+    const entityPermissions = ENTITY_PERMISSIONS[entity];
 
-    if (!permissions) {
+    if (!entityPermissions) {
       console.warn(`No permissions defined for entity: ${entity}`);
       return {
         canCreate: false,
@@ -53,18 +55,25 @@ export function useEntityPermissions(entity: EntityType) {
     }
 
     return {
-      canCreate: permissions.create
-        ? can.hasPermission(permissions.create)
+      canCreate: entityPermissions.create
+        ? can.hasPermission(entityPermissions.create)
         : false,
-      canRead: permissions.read ? can.hasPermission(permissions.read) : false,
-      canUpdate: permissions.update
-        ? can.hasPermission(permissions.update)
+      canRead: entityPermissions.read
+        ? can.hasPermission(entityPermissions.read)
         : false,
-      canDelete: permissions.delete
-        ? can.hasPermission(permissions.delete)
+      canUpdate: entityPermissions.update
+        ? can.hasPermission(entityPermissions.update)
+        : false,
+      canDelete: entityPermissions.delete
+        ? can.hasPermission(entityPermissions.delete)
         : false,
     };
   }, [entity, can]);
+
+  return {
+    ...permissions,
+    isLoading,
+  };
 }
 
 /**

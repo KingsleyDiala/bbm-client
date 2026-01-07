@@ -9,7 +9,7 @@ export const pageLinks = [
   // label end
   {
     name: 'Fahrschule',
-    href: routes.fsManager.fahrschule,
+    href: routes.fahrschule,
   },
 
   // label start

@@ -37,7 +37,7 @@ const VehicleDetailView = () => {
     if (shouldOpenModal) {
       openModal(<VehicleView />, {
         size: '5xl',
-        className: 'max-w-[1900px]',
+        className: 'max-w-[1710px]',
         isDismissible: false,
       });
     }
@@ -76,24 +76,24 @@ export function VehicleView(props: {
   const isLoading = vehicleQuery.isLoading;
 
   return (
-    <div className="relative flex h-[95vh] w-full flex-col px-[5px]">
+    <div className="relative flex h-[90vh] w-full flex-col px-[5px]">
       {/* Header - fixed at top */}
-      <div className="flex-shrink-0">
+      <div className="flex-none">
         <VehicleDetailsHeader
           isLoading={isLoading}
           vehicle={vehicleQuery.data?.data}
           refresh={vehicleQuery.refetch}
         />
       </div>
-      {/* Body - scrollable */}
+      {/* Body - scrollable, flex-1 with min-h-0 for Safari */}
       <div className="min-h-0 flex-1 overflow-hidden">
         <VehicleDetailsBody
           vehicle={vehicleQuery.data?.data}
           isLoading={isLoading}
         />
       </div>
-      {/* Footer - fixed at bottom */}
-      <div className="flex-shrink-0">
+      {/* Footer - fixed at bottom, flex-none prevents Safari shrinking */}
+      <div className="flex-none">
         <Footer
           vehicle={vehicleQuery.data?.data as TVehicle}
           onClose={props.onClose}

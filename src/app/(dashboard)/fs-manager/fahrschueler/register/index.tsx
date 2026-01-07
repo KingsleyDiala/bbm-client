@@ -52,6 +52,8 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { PiShieldWarning } from 'react-icons/pi';
 
 interface StudentRegistrationFormProps {
   onSuccess?: (student: TStudent) => void;
@@ -98,6 +100,10 @@ export default function StudentRegistrationForm({
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   const [eligibilityResult, setEligibilityResult] =
     useState<ValidateEligibilityResponse | null>(null);
+
+  // RBAC permissions - defensive check for form-level protection
+  const { canCreate, isLoading: isLoadingPermissions } =
+    useEntityPermissions('students');
 
   // Zustand stores
   const branchStore = useBranchStore();
@@ -487,7 +493,7 @@ export default function StudentRegistrationForm({
     );
   }
 
-  if (isLoadingDependencies) {
+  if (isLoadingDependencies || isLoadingPermissions) {
     return (
       <div className="flex min-h-[600px] items-center justify-center">
         <div className="flex flex-col items-center justify-center text-center">
@@ -496,6 +502,28 @@ export default function StudentRegistrationForm({
             {t('studentRegistration.loading')}
           </p>
         </div>
+      </div>
+    );
+  }
+
+  // RBAC guard - show permission denied message if user lacks create permission
+  if (!canCreate) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center p-8 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {tCommon('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {tCommon('permissions.noCreatePermission')}
+        </p>
+        {onCancel && (
+          <Button variant="outline" onClick={onCancel}>
+            {tCommon('dialogs.buttons.close')}
+          </Button>
+        )}
       </div>
     );
   }

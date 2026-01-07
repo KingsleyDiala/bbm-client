@@ -3,7 +3,6 @@
 import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
 // import ImportButton from '@/app/shared/import-button';
 import ExportButton from '@/app/shared/export-button';
-import { Button } from '@/components/ui/button';
 import { PiPlusBold } from 'react-icons/pi';
 import React from 'react';
 import dynamic from 'next/dynamic';
@@ -14,6 +13,7 @@ import { de } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { TStudent } from 'store/fs-manager/types';
+import { ProtectedButton } from '@/components/auth/protected-actions';
 
 const StudentRegistrationForm = dynamic(
   () => import('../../app/(dashboard)/fs-manager/fahrschueler/register'),
@@ -189,14 +189,16 @@ export default function TableLayout({
             header={props.header ? props.header : header}
           />
           {/* <ImportButton title={'Import File'} /> */}
-          <Button
+          <ProtectedButton
+            entity="students"
+            action="create"
             title={t('students.create')}
             className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
             onClick={handleCreateStudent}
           >
             <PiPlusBold className="me-1.5 " />
             {t('students.create')}
-          </Button>
+          </ProtectedButton>
         </div>
       </PageHeader>
 

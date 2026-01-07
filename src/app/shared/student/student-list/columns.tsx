@@ -142,7 +142,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy?: (value: string) => void;
-  onViewStudent: (student: TStudent) => void;
+  onViewStudent?: (student: TStudent) => void;
   onUpdateStudent?: (student: TStudent) => void;
   onNewEntry?: (student: TStudent) => void;
   onViewDocuments?: (student: TStudent) => void;
@@ -385,22 +385,25 @@ export const getColumns = ({
     width: 120,
     render: (_: string, row: TStudent) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        <Tooltip
-          size="sm"
-          content={() => t('table.actions.view')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            tag="span"
+        {/* View button - requires READ permission */}
+        {props.onViewStudent && (
+          <Tooltip
             size="sm"
-            variant="outline"
-            className=" hover:!border-primary hover:text-primary"
-            onClick={() => props.onViewStudent(row)}
+            content={() => t('table.actions.view')}
+            placement="top"
+            color="invert"
           >
-            <HiOutlineEye className="h-4 w-4 opacity-60" />
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              tag="span"
+              size="sm"
+              variant="outline"
+              className=" hover:!border-primary hover:text-primary"
+              onClick={() => props.onViewStudent!(row)}
+            >
+              <HiOutlineEye className="h-4 w-4 opacity-60" />
+            </ActionIcon>
+          </Tooltip>
+        )}
         <DropdownMenuComponent
           button={
             <Tooltip

@@ -17,6 +17,8 @@ import ExportButton from '../export-button';
 import ModalButton from '../modal-button';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const PriceListFormModalView = dynamic(
   () => import('./modal/price-lists/create-edit-price-list')
@@ -29,6 +31,7 @@ const PriceListItemFormModalView = dynamic(
 export default function PriceListsView() {
   const { openModal, closeModal } = useStackedModal();
   const t = useTranslations('pages.priceLists');
+  const { can } = useAuth();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -39,6 +42,10 @@ export default function PriceListsView() {
   const store = usePriceListStore();
   const params = useParams();
   const pathname = usePathname();
+
+  // RBAC permission checks
+  const canCreatePriceLists = can.hasPermission(PERMISSIONS.CREATE_INVOICES);
+  const canUpdatePriceLists = can.hasPermission(PERMISSIONS.UPDATE_INVOICES);
 
   const isLoading = store.isLoading;
   const error = store.error;
@@ -99,16 +106,18 @@ export default function PriceListsView() {
 
   return (
     <div className="@container">
-      <div className="col-span-2 mt-11 flex justify-end gap-4">
-        <ModalButton
-          title={t('createPriceListButton')}
-          label={t('createPriceListButton')}
-          modalClassName="dark:bg-gray-30"
-          icon={<PiPlusBold className="me-1.5 " />}
-          color="primary"
-          view={<PriceListFormModalView onClose={closeModal} />}
-        />
-      </div>
+      {canCreatePriceLists && (
+        <div className="col-span-2 mt-11 flex justify-end gap-4">
+          <ModalButton
+            title={t('createPriceListButton')}
+            label={t('createPriceListButton')}
+            modalClassName="dark:bg-gray-30"
+            icon={<PiPlusBold className="me-1.5 " />}
+            color="primary"
+            view={<PriceListFormModalView onClose={closeModal} />}
+          />
+        </div>
+      )}
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
         title={t('priceListsTitle')}
@@ -116,7 +125,12 @@ export default function PriceListsView() {
         descriptionClassName="max-w-[352px]"
         className="border-0 pb-20"
       >
-        <PriceListTable className="mt-9 w-full @xs:col-span-full" />
+        <PriceListTable
+          className="mt-9 w-full @xs:col-span-full"
+          canEditItem={canUpdatePriceLists}
+          canAddItem={canCreatePriceLists}
+          canArchiveItem={canUpdatePriceLists}
+        />
       </HorizontalFormBlockWrapper>
 
       <HorizontalFormBlockWrapper
