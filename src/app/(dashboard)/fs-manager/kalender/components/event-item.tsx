@@ -112,7 +112,7 @@ const EventItem: React.FC<EventItemProps> = (props) => {
       )}
       <p
         className={cn(
-          'text-sm font-semibold text-gray-50 ',
+          'text-sm font-semibold text-gray-50 dark:text-gray-900',
           isCancelled && 'line-through'
         )}
       >
@@ -121,14 +121,14 @@ const EventItem: React.FC<EventItemProps> = (props) => {
       {props.event.start && props.event.end && (
         <p
           className={cn(
-            "text-xs text-gray-50 before:mr-1 before:content-['•'] "
+            "text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900"
           )}
         >{`${formatTime(props.event.start)} - ${formatTime(props.event.end)}`}</p>
       )}
       {props.event.participants && (
         <p
           className={cn(
-            "text-xs text-gray-50 before:mr-1 before:content-['•'] "
+            "text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900"
           )}
         >
           {props.event.participants?.join(', ')}
@@ -137,7 +137,7 @@ const EventItem: React.FC<EventItemProps> = (props) => {
       {props.event.vehicles && (
         <p
           className={cn(
-            "text-xs text-gray-50 before:mr-1 before:content-['•'] "
+            "text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900"
           )}
         >
           {props.event.vehicles?.join(', ')}
