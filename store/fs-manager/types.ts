@@ -162,6 +162,14 @@ export type TTrainingAppointment = {
   email_invoice: boolean;
   product_id?: string;
   product: TPriceListEntryType;
+  /** Whether the appointment has been charged (payment processed) */
+  is_charged?: boolean;
+  /** Whether payment was received */
+  is_paid?: boolean;
+  /** Whether a refund was processed */
+  is_payment_refunded?: boolean;
+  /** Reason for cancellation (if cancelled) */
+  cancellation_reason?: string | null;
 };
 
 export enum TrainingAppointmentStatus {

@@ -34,7 +34,26 @@
     "MissedLesson": "Fehlstunde",
     "Instruction": "Unterweisung",
     "SimulatorSession": "Simulatorstunde",
-    "ManualTraining": "Schaltstunde"
+    "ManualTraining": "Schaltstunde",
+    "PracticeDriveType1": "Übungsfahrt Typ 1",
+    "PracticeDriveType2": "Übungsfahrt Typ 2",
+    "NightDriveLighting": "Beleuchtungsfahrt",
+    "ExamDrive": "Prüfungsfahrt",
+    "TestDrive": "Testfahrt",
+    "PracticalExercise": "Praktische Übung",
+    "ObservationDrive": "Beobachtungsfahrt",
+    "OtherMissedLesson": "Sonstige/Fehlstunde",
+    "TheoryExam": "Theoretische Prüfung",
+    "PracticalExam": "Praktische Prüfung",
+    "LessonNormal": "Normale Fahrstunde",
+    "LessonHighway": "Autobahnfahrt",
+    "LessonOverland": "Überlandfahrt",
+    "LessonNight": "Nachtfahrt",
+    "LessonSpecial": "Sonderfahrt",
+    "LessonTheory": "Theoriestunde",
+    "LessonExam": "Prüfung",
+    "LessonSimulator": "Simulatorstunde",
+    "NightLightingDrive": "Nachtfahrt/Beleuchtungsfahrt"
   },
   "complianceDocumentTypes": {
     "FIRST_AID": "Erste-Hilfe-Kurs",
@@ -708,11 +727,16 @@
     "createdAt": "Erstellt am:",
     "updatedAt": "Aktualisiert am:",
     "close": "Schließen",
+    "cancellationReasonLabel": "Grund für die Stornierung",
+    "cancellationReasonPlaceholder": "Bitte geben Sie einen Grund für die Stornierung dieses Termins an...",
+    "cancellationReasonMinLength": "Bitte geben Sie mindestens 3 Zeichen ein",
+    "cancellationReasonTitle": "Stornierungsgrund",
     "requestCreated": "Terminanfrage erstellt",
     "requestWaitingForApproval": "Die Anfrage wartet auf Genehmigung.",
     "appointmentOptions": "Terminoptionen",
     "chooseAppointmentType": "Wählen Sie, wie der Termin erstellt werden soll: direkt oder als Anfrage mit Genehmigung.",
-    "createRequest": "Anfrage erstellen"
+    "createRequest": "Anfrage erstellen",
+    "statusCancelled": "Storniert"
   },
 
   "loadingStates": {
@@ -2767,7 +2791,8 @@
     "settings": {
       "title": "Kalendereinstellungen",
       "settingsButton": "Einstellungen",
-      "weekendsOnlyHint": "Nur in der Wochenansicht verfügbar"
+      "weekendsOnlyHint": "Nur in der Wochenansicht verfügbar",
+      "showCancelled": "Stornierte Termine anzeigen"
     },
     "navigate": {
       "previous": "Zurück",
@@ -2794,15 +2819,15 @@
     "loading": "Daten werden geladen...",
     "availability": {
       "outsideTitle": "Außerhalb der Verfügbarkeit",
-      "outsideDescription": "Der ausgewählte Zeitraum ({{startTime}} - {{endTime}} Uhr am {{dayName}}) liegt außerhalb der regulären Verfügbarkeit des Fahrlehrers.",
-      "instructorAvailableFrom": "Der Fahrlehrer ist an diesem Tag von {{from}} bis {{till}} Uhr verfügbar.",
+      "outsideDescription": "Der ausgewählte Zeitraum ({startTime} - {endTime} Uhr am {dayName}) liegt außerhalb der regulären Verfügbarkeit des Fahrlehrers.",
+      "instructorAvailableFrom": "Der Fahrlehrer ist an diesem Tag von {from} bis {till} Uhr verfügbar.",
       "instructorNotAvailable": "Der Fahrlehrer ist an diesem Tag nicht verfügbar.",
       "proceedAnyway": "Möchten Sie trotzdem fortfahren?",
       "continueAnyway": "Trotzdem fortfahren"
     },
     "errors": {
       "invalidTimeRange": "Unzulässiger Zeitraum",
-      "pastDateDescription": "Datum von {{startDate}} bis {{endDate}} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.",
+      "pastDateDescription": "Datum von {startDate} bis {endDate} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.",
       "notAvailable": "Nicht verfügbar",
       "appointmentOverlap": "Terminüberschneidung",
       "appointmentOverlapDescription": "Der Termin überschneidet sich mit einem anderen Termin.",
@@ -2815,7 +2840,7 @@
     },
     "update": {
       "confirmTitle": "Termin aktualisieren?",
-      "confirmDescription": "Der Termin wird geändert und beginnt am {{startDate}} Uhr und endet am {{endDate}} Uhr.",
+      "confirmDescription": "Der Termin wird geändert und beginnt am {startDate} Uhr und endet am {endDate} Uhr.",
       "updateButton": "Aktualisieren"
     }
   },

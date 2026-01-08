@@ -122,4 +122,8 @@ export interface CalendarEvent {
   isPendingRequest?: boolean;
   /** Who initiated the pending request */
   initiatedBy?: 'STUDENT' | 'ADMIN' | 'INSTRUCTOR';
+  /** Whether this appointment has been charged (payment processed) */
+  isCharged?: boolean;
+  /** Reason for cancellation (if cancelled) */
+  cancellationReason?: string | null;
 }

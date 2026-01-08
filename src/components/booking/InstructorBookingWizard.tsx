@@ -222,7 +222,7 @@ export default function InstructorBookingWizard({
       )}
     >
       {/* Header row with title and close button */}
-      <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-100 px-6 pb-4">
+      <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-100 pb-4">
         <h2 className="text-lg font-semibold text-gray-900">{wizardTitle}</h2>
         <Button
           variant="text"

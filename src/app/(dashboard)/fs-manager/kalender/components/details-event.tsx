@@ -27,6 +27,8 @@ import React from 'react';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
+import { translateAppointmentType } from '../utils/translate-appointment-type';
+import { CancellationReasonModal } from './CancellationReasonModal';
 
 // ============================================================================
 // Pending Request Details Component
@@ -96,7 +98,9 @@ function PendingRequestDetails({
             as="h4"
             className="text-lg font-medium xl:text-xl xl:leading-7"
           >
-            {event.title?.replace('⏳ ', '') || t('calendar.pendingRequest.lesson')}
+            {event.title
+              ? translateAppointmentType(event.title.replace('⏳ ', ''), t)
+              : t('calendar.pendingRequest.lesson')}
           </Title>
           <Badge color={getInitiatorColor()} variant="flat">
             {getInitiatorLabel()}
@@ -139,7 +143,7 @@ function PendingRequestDetails({
               <MdOutlineClass className="h-5 w-5" />
               <span>{t('calendar.pendingRequest.lessonType')}</span>
               <span className="font-medium text-gray-1000">
-                {event.product.name}
+                {translateAppointmentType(event.product.name, t)}
               </span>
             </li>
           )}
@@ -168,7 +172,9 @@ function DetailsEvents({
   event: CalendarEvent;
   closeModal: () => void;
 }) {
-  const { t } = useCommonTranslation();
+  const { t: tCommon } = useCommonTranslation();
+  // Cast to allow dynamic keys that may not be in generated types yet
+  const t = tCommon as (key: string) => string;
   const { resolvedTheme } = useTheme();
   const { events, deleteEvent, updateEvent } = useEventCalendar();
   const { openModal, closeModal, closeAll } = useStackedModal();
@@ -335,53 +341,65 @@ function DetailsEvents({
         event.status !== TrainingAppointmentStatus.FAILED &&
         event.status !== TrainingAppointmentStatus.PASSED
       ) {
-        // Refund
-        actions.push({
-          label: t('appointments.cancelWithRefund'),
-          description: t('appointments.cancelWithRefundDescription'),
-          onClick: () =>
-            showConfirmationModal({
-              title: t('appointments.cancelWithRefundTitle'),
-              description: t('appointments.cancelWithRefundConfirmation'),
-              onConfirm: async () => {
-                await cancelMutation.mutateAsync({
-                  id: event.id as string,
-                  data: {
-                    status: TrainingAppointmentStatus.CANCELLED,
-                    refund_customer: true,
-                  },
-                });
-                closeModal();
-                return;
-              },
-              confirmLabel: t('appointments.cancelWithRefundButton'),
-              confirmColor: 'warning',
-            }),
-          startContent: <RiRefund2Fill size={30} />,
-        });
+        // Cancel with Refund - only show if appointment has been charged
+        if (event.isCharged) {
+          actions.push({
+            label: t('appointments.cancelWithRefund'),
+            description: t('appointments.cancelWithRefundDescription'),
+            onClick: () =>
+              openModal(
+                <CancellationReasonModal
+                  title={t('appointments.cancelWithRefundTitle')}
+                  description={t('appointments.cancelWithRefundConfirmation')}
+                  onConfirm={async (reason) => {
+                    await cancelMutation.mutateAsync({
+                      id: event.id as string,
+                      data: {
+                        status: TrainingAppointmentStatus.CANCELLED,
+                        refund_customer: true,
+                        cancellation_reason: reason,
+                      },
+                    });
+                    closeModal();
+                  }}
+                  onCancel={closeModal}
+                  confirmLabel={t('appointments.cancelWithRefundButton')}
+                  confirmColor="warning"
+                  isLoading={cancelMutation.isLoading}
+                />,
+                { size: 'md' }
+              ),
+            startContent: <RiRefund2Fill size={30} />,
+          });
+        }
 
-        // Without refund
+        // Cancel without refund - always available for future appointments
         actions.push({
           label: t('appointments.cancel'),
           description: t('appointments.cancelDescription'),
           onClick: () =>
-            showConfirmationModal({
-              title: t('appointments.cancelTitle'),
-              description: t('appointments.cancelConfirmation'),
-              onConfirm: async () => {
-                await cancelMutation.mutateAsync({
-                  id: event.id as string,
-                  data: {
-                    status: TrainingAppointmentStatus.CANCELLED,
-                    refund_customer: false,
-                  },
-                });
-                closeModal();
-                return;
-              },
-              confirmLabel: t('appointments.cancelButton'),
-              confirmColor: 'danger',
-            }),
+            openModal(
+              <CancellationReasonModal
+                title={t('appointments.cancelTitle')}
+                description={t('appointments.cancelConfirmation')}
+                onConfirm={async (reason) => {
+                  await cancelMutation.mutateAsync({
+                    id: event.id as string,
+                    data: {
+                      status: TrainingAppointmentStatus.CANCELLED,
+                      refund_customer: false,
+                      cancellation_reason: reason,
+                    },
+                  });
+                  closeModal();
+                }}
+                onCancel={closeModal}
+                confirmLabel={t('appointments.cancelButton')}
+                confirmColor="danger"
+                isLoading={cancelMutation.isLoading}
+              />,
+              { size: 'md' }
+            ),
           color: 'danger',
           startContent: <MdOutlineCancel size={30} />,
         });
@@ -470,7 +488,7 @@ function DetailsEvents({
             as="h4"
             className="text-lg font-medium xl:text-xl xl:leading-7"
           >
-            {event.title}
+            {translateAppointmentType(event.title, t)}
           </Title>
           {event.status && getAppointmentStatusChip(event.status)}
         </div>
@@ -571,6 +589,25 @@ function DetailsEvents({
               </li>
             )}
         </ul>
+
+        {/* Cancellation reason display */}
+        {event.status === TrainingAppointmentStatus.CANCELLED &&
+          event.cancellationReason && (
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
+              <div className="flex items-start gap-3">
+                <MdOutlineCancel className="h-5 w-5 flex-shrink-0 text-red-600" />
+                <div>
+                  <Text className="font-medium text-red-800">
+                    {t('appointments.cancellationReasonTitle')}
+                  </Text>
+                  <Text className="mt-1 text-sm text-red-700">
+                    {event.cancellationReason}
+                  </Text>
+                </div>
+              </div>
+            </div>
+          )}
+
         <div className="mt-5 flex justify-end gap-4 pt-2">
           <Button variant={'outline'} onClick={() => props.closeModal()}>
             {t('appointments.close')}

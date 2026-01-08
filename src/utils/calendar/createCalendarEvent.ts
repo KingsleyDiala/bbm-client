@@ -54,6 +54,10 @@ export function createCalendarEvent(
         updated_at: parseISO(appointment.updated_at),
       }),
     }),
+    // Payment status for refund logic
+    isCharged: appointment.is_charged,
+    // Cancellation info
+    cancellationReason: appointment.cancellation_reason,
   };
 }
 

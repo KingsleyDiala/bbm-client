@@ -34,7 +34,26 @@
     "MissedLesson": "Missed Lesson",
     "Instruction": "Instruction",
     "SimulatorSession": "Simulator Session",
-    "ManualTraining": "Manual Training"
+    "ManualTraining": "Manual Training",
+    "PracticeDriveType1": "Practice Drive Type 1",
+    "PracticeDriveType2": "Practice Drive Type 2",
+    "NightDriveLighting": "Night Drive (Lighting)",
+    "ExamDrive": "Exam Drive",
+    "TestDrive": "Test Drive",
+    "PracticalExercise": "Practical Exercise",
+    "ObservationDrive": "Observation Drive",
+    "OtherMissedLesson": "Other/Missed Lesson",
+    "TheoryExam": "Theory Exam",
+    "PracticalExam": "Practical Exam",
+    "LessonNormal": "Normal Driving Lesson",
+    "LessonHighway": "Highway Drive",
+    "LessonOverland": "Rural/Cross-Country Drive",
+    "LessonNight": "Night Drive",
+    "LessonSpecial": "Special Drive",
+    "LessonTheory": "Theory Lesson",
+    "LessonExam": "Exam",
+    "LessonSimulator": "Simulator Session",
+    "NightLightingDrive": "Night/Lighting Drive"
   },
   "complianceDocumentTypes": {
     "FIRST_AID": "First Aid Course",
@@ -697,11 +716,16 @@
     "createdAt": "Created on:",
     "updatedAt": "Updated on:",
     "close": "Close",
+    "cancellationReasonLabel": "Reason for cancellation",
+    "cancellationReasonPlaceholder": "Please provide a reason for cancelling this appointment...",
+    "cancellationReasonMinLength": "Please provide at least 3 characters",
+    "cancellationReasonTitle": "Cancellation Reason",
     "requestCreated": "Appointment request created",
     "requestWaitingForApproval": "The request is waiting for approval.",
     "appointmentOptions": "Appointment Options",
     "chooseAppointmentType": "Choose how the appointment should be created: directly or as a request requiring approval.",
-    "createRequest": "Create Request"
+    "createRequest": "Create Request",
+    "statusCancelled": "Cancelled"
   },
 
   "loadingStates": {
@@ -2754,7 +2778,8 @@
     "settings": {
       "title": "Calendar Settings",
       "settingsButton": "Settings",
-      "weekendsOnlyHint": "Only available in week view"
+      "weekendsOnlyHint": "Only available in week view",
+      "showCancelled": "Show cancelled appointments"
     },
     "navigate": {
       "previous": "Back",
@@ -2781,15 +2806,15 @@
     "loading": "Loading data...",
     "availability": {
       "outsideTitle": "Outside Availability",
-      "outsideDescription": "The selected time slot ({{startTime}} - {{endTime}} on {{dayName}}) is outside the instructor's regular availability.",
-      "instructorAvailableFrom": "The instructor is available on this day from {{from}} to {{till}}.",
+      "outsideDescription": "The selected time slot ({startTime} - {endTime} on {dayName}) is outside the instructor's regular availability.",
+      "instructorAvailableFrom": "The instructor is available on this day from {from} to {till}.",
       "instructorNotAvailable": "The instructor is not available on this day.",
       "proceedAnyway": "Would you like to proceed anyway?",
       "continueAnyway": "Continue Anyway"
     },
     "errors": {
       "invalidTimeRange": "Invalid Time Range",
-      "pastDateDescription": "The date from {{startDate}} to {{endDate}} is in the past! Please select a date range in the future.",
+      "pastDateDescription": "The date from {startDate} to {endDate} is in the past! Please select a date range in the future.",
       "notAvailable": "Not Available",
       "appointmentOverlap": "Appointment Overlap",
       "appointmentOverlapDescription": "This appointment overlaps with another appointment.",
@@ -2802,7 +2827,7 @@
     },
     "update": {
       "confirmTitle": "Update Appointment?",
-      "confirmDescription": "The appointment will be changed to start at {{startDate}} and end at {{endDate}}.",
+      "confirmDescription": "The appointment will be changed to start at {startDate} and end at {endDate}.",
       "updateButton": "Update"
     }
   },

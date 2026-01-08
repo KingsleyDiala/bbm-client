@@ -7,6 +7,7 @@
 // Main wizards
 export { default as BookingWizard } from './BookingWizard';
 export { default as InstructorBookingWizard } from './InstructorBookingWizard';
+export { default as VehicleBookingWizard } from './VehicleBookingWizard';
 
 // Progress indicator
 export { default as BookingProgress, CompactProgress } from './BookingProgress';

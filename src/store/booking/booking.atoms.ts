@@ -313,7 +313,10 @@ export const setStudentAtom = atom(
       selectedProduct: null,
       selectedDate: null,
       selectedSlot: null,
-      selectedVehicle: null,
+      // Preserve vehicle in instructor mode (e.g., VehicleBookingWizard where vehicle is pre-selected)
+      // In student mode, clear vehicle since it depends on datetime selection
+      selectedVehicle:
+        currentState.mode === 'instructor' ? currentState.selectedVehicle : null,
       step: 'lesson-type',
       direction: 'forward',
     });
@@ -335,7 +338,9 @@ export const setStudentOnlyAtom = atom(
       selectedProduct: null,
       selectedDate: null,
       selectedSlot: null,
-      selectedVehicle: null,
+      // Preserve vehicle in instructor mode (e.g., VehicleBookingWizard where vehicle is pre-selected)
+      selectedVehicle:
+        currentState.mode === 'instructor' ? currentState.selectedVehicle : null,
     });
   }
 );
@@ -683,6 +688,60 @@ export const resetToInstructorModeAtom = atom(
     set(bookingStateAtom, {
       ...initialInstructorBookingState,
       selectedInstructor: currentState.selectedInstructor,
+    });
+  }
+);
+
+// ============================================================================
+// Vehicle Mode Atoms
+// ============================================================================
+
+/**
+ * Initialize booking in vehicle mode with pre-selected vehicle
+ * Flow: Select Instructor → Select Student → Lesson Type → DateTime → Options → Confirm
+ *
+ * @param vehicle - The pre-selected vehicle
+ * @param initialSlot - Optional initial slot from calendar selection (Date objects)
+ */
+export const initVehicleBookingAtom = atom(
+  null,
+  (_, set, vehicle: SelectedVehicle, initialSlot?: InitialSlotInput) => {
+    // Convert Date objects to string format if initial slot provided
+    const initialCalendarSlot: InitialCalendarSlot | null = initialSlot
+      ? {
+          date: format(initialSlot.date, 'yyyy-MM-dd'),
+          startTime: format(initialSlot.startTime, 'HH:mm'),
+          endTime: format(initialSlot.endTime, 'HH:mm'),
+          durationMins:
+            initialSlot.durationMins ??
+            differenceInMinutes(initialSlot.endTime, initialSlot.startTime),
+        }
+      : null;
+
+    set(bookingStateAtom, {
+      ...initialBookingState,
+      mode: 'instructor', // Vehicle mode uses instructor mode flow
+      step: 'student', // First step will be instructor selection in vehicle wizard
+      selectedVehicle: vehicle,
+      initialCalendarSlot,
+    });
+  }
+);
+
+/**
+ * Set instructor for vehicle mode and advance to student step
+ * After selecting instructor in vehicle mode, we proceed to select a student
+ */
+export const setInstructorForVehicleModeAtom = atom(
+  null,
+  (get, set, instructor: SelectedInstructor) => {
+    const currentState = get(bookingStateAtom);
+    set(bookingStateAtom, {
+      ...currentState,
+      selectedInstructor: instructor,
+      // Stay on student step but now we have instructor selected
+      step: 'student',
+      direction: 'forward',
     });
   }
 );

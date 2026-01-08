@@ -228,5 +228,16 @@
     "summaryNoApprover": "Bitte wählen Sie mindestens eine Person aus",
     "summaryDirectDetail": "Der Termin wird sofort bestätigt ohne Genehmigung",
     "continue": "Weiter"
+  },
+
+  "vehicle": {
+    "title": "Fahrzeugbuchung",
+    "loading": "Fahrzeugdaten werden geladen...",
+    "selectInstructor": "Fahrlehrer auswählen",
+    "selectInstructorSubtitle": "Wählen Sie einen Fahrlehrer für dieses Fahrzeug",
+    "noInstructors": "Diesem Fahrzeug sind keine Fahrlehrer zugewiesen",
+    "fetchError": "Fahrzeugdaten konnten nicht geladen werden",
+    "instructorFetchError": "Fahrlehrerdaten konnten nicht geladen werden",
+    "changeInstructor": "Fahrlehrer wechseln"
   }
 }

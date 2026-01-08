@@ -228,5 +228,16 @@
     "summaryNoApprover": "Please select at least one person",
     "summaryDirectDetail": "The appointment will be confirmed immediately without approval",
     "continue": "Continue"
+  },
+
+  "vehicle": {
+    "title": "Vehicle Booking",
+    "loading": "Loading vehicle data...",
+    "selectInstructor": "Select Instructor",
+    "selectInstructorSubtitle": "Choose an instructor for this vehicle",
+    "noInstructors": "No instructors assigned to this vehicle",
+    "fetchError": "Failed to load vehicle data",
+    "instructorFetchError": "Failed to load instructor data",
+    "changeInstructor": "Change instructor"
   }
 }
