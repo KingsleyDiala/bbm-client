@@ -67,6 +67,7 @@ export default function BranchesView() {
     if (shouldOpenCreateModal) {
       openModal(<CreateUpdateBranchModal />, {
         size: '3xl',
+        noPadding: false,
       });
     }
     if (shouldOpenEditModal) {
@@ -74,6 +75,7 @@ export default function BranchesView() {
       if (branch) {
         openModal(<CreateUpdateBranchModal branch={branch} />, {
           size: '3xl',
+          noPadding: false,
         });
       }
     }
@@ -94,6 +96,7 @@ export default function BranchesView() {
             modalClassName="dark:bg-gray-30 max-w-[700px]"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
+            noPadding={false}
             view={<CreateUpdateBranchForm onClose={closeModal} />}
           />
         </div>

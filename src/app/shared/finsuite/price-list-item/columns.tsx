@@ -10,6 +10,10 @@ import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
 import { MdOutlinePriceChange } from 'react-icons/md';
 import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
+import {
+  getLocalizedPriceListCategory,
+  getLocalizedTrainingType,
+} from '@/utils/translation-helpers';
 
 type Columns = {
   data: any[];
@@ -82,10 +86,26 @@ export const getColumns = ({
               row.archived_at && 'text-gray-400'
             }`}
           >
-            {row?.entry_type.name}
+            {getLocalizedTrainingType(row?.entry_type?.name, tCommon)}
           </Title>
         </div>
       </div>
+    ),
+  },
+  {
+    title: <HeaderCell title={t('category')} />,
+    onHeaderCell: () => onHeaderCellClick('category'),
+    dataIndex: 'entry_type',
+    key: 'category',
+    width: 120,
+    render: (_: string, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {getLocalizedPriceListCategory(row?.entry_type?.category, tCommon)}
+      </span>
     ),
   },
   {

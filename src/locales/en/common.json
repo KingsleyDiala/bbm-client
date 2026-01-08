@@ -43,6 +43,16 @@
     "MEDICAL_EXAM": "Medical Examination",
     "BIOMETRIC_PHOTO": "Biometric Photo"
   },
+  "priceListCategories": {
+    "THEORY": "Theory",
+    "PRACTICE": "Practice",
+    "EXAM": "Exam",
+    "SPECIAL_TRIP": "Special Trip",
+    "FEE": "Fee",
+    "MISSING": "Missing",
+    "MATERIAL": "Material",
+    "OTHER": "Other"
+  },
   "delete": "Delete",
   "edit": "Edit",
   "create": "Create",
@@ -984,7 +994,21 @@
   "accountSettings": "Account Settings",
   "activityLog": "Activity Log",
   "personalInformation": "Personal Information",
-  "security": "Security",
+  "security": {
+    "label": "Security",
+    "account_locked_title": "Account Locked",
+    "account_locked_message": "Your account has been locked after too many failed login attempts. It will automatically unlock in {{minutes}} minutes.",
+    "new_location_login_title": "Login from New Location",
+    "new_location_login_message": "We detected a login from a new location ({{location}}). If this wasn't you, please change your password.",
+    "suspicious_activity_title": "Suspicious Activity Detected",
+    "suspicious_activity_message": "We detected unusual activity on your account. Please review your recent login sessions.",
+    "password_changed_title": "Password Changed",
+    "password_changed_message": "Your password has been successfully changed.",
+    "two_factor_enabled_title": "Two-Factor Authentication Enabled",
+    "two_factor_enabled_message": "Two-factor authentication has been enabled on your account.",
+    "two_factor_disabled_title": "Two-Factor Authentication Disabled",
+    "two_factor_disabled_message": "Two-factor authentication has been disabled on your account."
+  },
   "preferences": "Preferences",
   "signOut": "Sign out",
   "signingOutTitle": "Signing out",
@@ -1475,6 +1499,12 @@
     "download": "Download",
     "file": "File",
     "files": "Files",
+    "name": "Name",
+    "address": "Address",
+    "postcode": "Postcode",
+    "city": "City",
+    "phone": "Phone",
+    "email": "Email",
     "filters": {
       "selectClass": "Select class",
       "selectTrainingType": "Select training type",
@@ -2720,6 +2750,60 @@
       "requestedEnd": "Requested end:",
       "lessonType": "Lesson type:",
       "manageHint": "To approve or decline this request, go to Requests & Offers."
+    },
+    "settings": {
+      "title": "Calendar Settings",
+      "settingsButton": "Settings",
+      "weekendsOnlyHint": "Only available in week view"
+    },
+    "navigate": {
+      "previous": "Back",
+      "next": "Next",
+      "today": "Today",
+      "date": "Date"
+    },
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "workWeek": "Work Week",
+      "day": "Day",
+      "agenda": "Agenda",
+      "allDay": "All Day",
+      "event": "Event",
+      "noEventsInRange": "No events in this range",
+      "showMore": "more",
+      "time": "Time",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "weekends": "Weekends",
+      "done": "Done"
+    },
+    "loading": "Loading data...",
+    "availability": {
+      "outsideTitle": "Outside Availability",
+      "outsideDescription": "The selected time slot ({{startTime}} - {{endTime}} on {{dayName}}) is outside the instructor's regular availability.",
+      "instructorAvailableFrom": "The instructor is available on this day from {{from}} to {{till}}.",
+      "instructorNotAvailable": "The instructor is not available on this day.",
+      "proceedAnyway": "Would you like to proceed anyway?",
+      "continueAnyway": "Continue Anyway"
+    },
+    "errors": {
+      "invalidTimeRange": "Invalid Time Range",
+      "pastDateDescription": "The date from {{startDate}} to {{endDate}} is in the past! Please select a date range in the future.",
+      "notAvailable": "Not Available",
+      "appointmentOverlap": "Appointment Overlap",
+      "appointmentOverlapDescription": "This appointment overlaps with another appointment.",
+      "updateError": "Error updating appointment. Please try again.",
+      "pastAppointmentsNotAllowed": "Past Appointments Not Allowed",
+      "pastAppointmentDescription": "The appointment cannot be in the past.",
+      "invalidInterval": "Invalid Time Interval",
+      "invalidIntervalDescription": "Please select a time in 45-minute intervals.",
+      "requestError": "Something went wrong with the request."
+    },
+    "update": {
+      "confirmTitle": "Update Appointment?",
+      "confirmDescription": "The appointment will be changed to start at {{startDate}} and end at {{endDate}}.",
+      "updateButton": "Update"
     }
   },
 

@@ -445,6 +445,7 @@
     },
     "priceListItems": {
       "entryType": "Eintragart",
+      "category": "Kategorie",
       "class": "Klasse",
       "priceList": "Preisliste",
       "mainClassPrice": "Hauptklasse",

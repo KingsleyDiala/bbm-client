@@ -98,9 +98,12 @@ export default function Sidebar({ className }: { className?: string }) {
                       >
                         {item?.dropdownItems?.map(
                           (dropdownItem, index: number) => {
-                            // Use exact match only for dropdown items since they are siblings
-                            // (e.g., /einstellungen and /einstellungen/data-retention are separate pages)
-                            const isChildActive = pathname === dropdownItem?.href;
+                            // Check if current path matches this dropdown item or any of its children
+                            // This ensures parent items (like FinSuite, Stammdaten) stay highlighted
+                            // when navigating to their child pages
+                            const isChildActive =
+                              pathname === dropdownItem?.href ||
+                              pathname.startsWith(dropdownItem?.href + '/');
 
                             return (
                               <Link

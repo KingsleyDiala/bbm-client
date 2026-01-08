@@ -196,7 +196,7 @@ export function ToggleColumns<T>({
             <Title as="h6" className="mb-1 px-0.5 text-sm font-semibold">
               {t('tableFilter.toggleColumns')}
             </Title>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5 px-1.5 pb-3.5 pt-4">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-6 px-1.5 pb-3.5 pt-4">
               {columns.map((column: any, index) => {
                 if (column.dataIndex?.toLowerCase() === 'checked') {
                   return null;
@@ -217,7 +217,7 @@ export function ToggleColumns<T>({
                       checked={isChecked}
                       value={isChecked}
                       visibleLabel={label}
-                      className="ml-2 rtl:mr-2 text-[13px] font-medium"
+                      className="ml-2 rtl:mr-2"
                       onChange={(checked: boolean) => {
                         if (checked) {
                           setCheckedColumns((prev) => [

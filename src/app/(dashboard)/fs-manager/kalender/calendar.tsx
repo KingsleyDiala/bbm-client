@@ -1,7 +1,7 @@
 'use client';
 
 import type { CalendarEvent } from '@/types';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { Calendar, dateFnsLocalizer, View } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
@@ -12,7 +12,6 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
-import { navigate, views as viewsText } from './constants';
 import EventItem from './components/event-item';
 import { InstructorBookingWizard } from '@/components/booking';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -35,39 +34,110 @@ import withDragAndDrop, {
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import { isAxiosError } from 'axios';
-import { parse } from 'path';
+import { parse } from 'date-fns';
 import { Spinner } from '@heroui/react';
+import { PiGearSix } from 'react-icons/pi';
+import { Title } from '@/components/ui/text';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useFsManagerStore from 'store/fs-manager';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import { LOCAL_STORAGE_KEYS } from '@/config/local-storage';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
-import { createCalendarEvent, createPendingRequestEvent } from '@/utils/calendar/createCalendarEvent';
+import {
+  createCalendarEvent,
+  createPendingRequestEvent,
+} from '@/utils/calendar/createCalendarEvent';
 import { useAlert } from '@/hooks/use-alert';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
+import { ActionIcon, Button, Switch } from 'rizzui';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
-const messages = {
-  previous: navigate.PREVIOUS,
-  next: navigate.NEXT,
-  today: navigate.TODAY,
-  date: navigate.DATE,
-  month: viewsText.MONTH,
-  week: viewsText.WEEK,
-  work_week: viewsText.WORK_WEEK,
-  day: viewsText.DAY,
-  agenda: viewsText.AGENDA,
-  allDay: viewsText.ALLDAY,
-  event: viewsText.EVENT,
-  noEventsInRange: viewsText.NOEVENTSINRANGE,
-  showMore: (number: number) => `+${number} ${viewsText.SHOWMORE}`,
-  time: viewsText.TIME,
-  tomorrow: viewsText.TOMORROW,
-  yesterday: viewsText.YESTERDAY,
+// Map JavaScript day index (0=Sunday) to database day enum values (English uppercase)
+const dayMap: Record<number, string> = {
+  0: 'SUNDAY',
+  1: 'MONDAY',
+  2: 'TUESDAY',
+  3: 'WEDNESDAY',
+  4: 'THURSDAY',
+  5: 'FRIDAY',
+  6: 'SATURDAY',
 };
+
+// Memoized TimeSlotWrapper component to avoid re-creation on every render
+interface TimeSlotWrapperProps {
+  children: React.ReactNode;
+  value: Date;
+  calendarMode: 'instructor' | 'vehicle';
+  vehicleId?: string;
+  instructorAvailability?: Array<{
+    day: string;
+    is_available: boolean;
+    from_time: string;
+    till_time: string;
+  }> | null;
+}
+
+const TimeSlotWrapper = React.memo(
+  ({
+    children,
+    value,
+    calendarMode,
+    vehicleId,
+    instructorAvailability,
+  }: TimeSlotWrapperProps) => {
+    const date = new Date(value);
+    const dayOfWeek = date.getDay();
+    const hour = date.getHours();
+    const minutes = date.getMinutes();
+    const dayName = dayMap[dayOfWeek];
+
+    // If calendarMode is 'vehicle', only weekends are unavailable
+    if (calendarMode === 'vehicle' && vehicleId) {
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      return (
+        <div className={`rbc-time-slot ${isWeekend ? 'bg-gray-100' : ''}`}>
+          {children}
+        </div>
+      );
+    }
+
+    // Find availability for the given day (compare uppercase day names)
+    const availability = instructorAvailability
+      ? instructorAvailability.find(
+          (a) => a.day.toString().toUpperCase() === dayName
+        )
+      : null;
+
+    let isUnavailable = true;
+
+    if (availability && availability.is_available) {
+      const fromTime = new Date(`1970-01-01T${availability.from_time}`);
+      const tillTime = new Date(`1970-01-01T${availability.till_time}`);
+
+      const currentTime = new Date(
+        `1970-01-01T${hour.toString().padStart(2, '0')}:${minutes
+          .toString()
+          .padStart(2, '0')}:00`
+      );
+
+      // Mark as unavailable if the time falls outside the availability range
+      isUnavailable = currentTime < fromTime || currentTime >= tillTime;
+    } else {
+      isUnavailable = true;
+    }
+
+    return (
+      <div className={`rbc-time-slot ${isUnavailable ? 'bg-gray-100' : ''}`}>
+        {children}
+      </div>
+    );
+  }
+);
+
+TimeSlotWrapper.displayName = 'TimeSlotWrapper';
 
 // Configure the localizer
 const localizer = dateFnsLocalizer({
@@ -92,6 +162,31 @@ export default function FSCalendar() {
   const vehicleStore = useVehicleStore();
   const { t } = useCommonTranslation();
 
+  // Localized messages for react-big-calendar
+  // Note: Using type assertion as translation types may need regeneration
+  const messages = useMemo(
+    () => ({
+      previous: t('calendar.navigate.previous' as any),
+      next: t('calendar.navigate.next' as any),
+      today: t('calendar.navigate.today' as any),
+      date: t('calendar.navigate.date' as any),
+      month: t('calendar.views.month' as any),
+      week: t('calendar.views.week' as any),
+      work_week: t('calendar.views.workWeek' as any),
+      day: t('calendar.views.day' as any),
+      agenda: t('calendar.views.agenda' as any),
+      allDay: t('calendar.views.allDay' as any),
+      event: t('calendar.views.event' as any),
+      noEventsInRange: t('calendar.views.noEventsInRange' as any),
+      showMore: (number: number) =>
+        `+${number} ${t('calendar.views.showMore' as any)}`,
+      time: t('calendar.views.time' as any),
+      tomorrow: t('calendar.views.tomorrow' as any),
+      yesterday: t('calendar.views.yesterday' as any),
+    }),
+    [t]
+  );
+
   // RBAC: Check if user can manage bookings
   const { can } = useAuth();
   const canManageBookings = can.hasPermission(PERMISSIONS.MANAGE_BOOKINGS);
@@ -108,7 +203,31 @@ export default function FSCalendar() {
   const [currentDate, setCurrentDate] = React.useState(
     selectedDate ? new Date(selectedDate) : new Date()
   );
-  const calendarMode = useFsManagerStore().calendarMode;
+  const { calendarMode, showWeekends, setShowWeekends } = useFsManagerStore();
+
+  // Settings dropdown state - lifted here to persist across toolbar re-renders
+  const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
+  // Temporary state for settings - only applied when "Fertig" is clicked
+  const [tempShowWeekends, setTempShowWeekends] = React.useState(showWeekends);
+
+  // Ref for settings timeout cleanup
+  const settingsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Reset temp state when dropdown opens
+  React.useEffect(() => {
+    if (isSettingsOpen) {
+      setTempShowWeekends(showWeekends);
+    }
+  }, [isSettingsOpen, showWeekends]);
+
+  // Cleanup timeout on unmount
+  React.useEffect(() => {
+    return () => {
+      if (settingsTimeoutRef.current) {
+        clearTimeout(settingsTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Start and end of month for api fetch filtering
   const fetchStart = startOfMonth(subMonths(currentDate, 1));
@@ -161,7 +280,12 @@ export default function FSCalendar() {
 
   // Fetch pending booking requests for the instructor (shows on calendar as pending)
   const pendingRequestsQuery = useQuery(
-    ['pending-booking-requests', instructorId, fetchStart.toISOString(), fetchEnd.toISOString()],
+    [
+      'pending-booking-requests',
+      instructorId,
+      fetchStart.toISOString(),
+      fetchEnd.toISOString(),
+    ],
     async () => {
       if (!instructorId || calendarMode !== 'instructor') {
         return { data: [] };
@@ -185,8 +309,11 @@ export default function FSCalendar() {
       const appointmentsData = Array.isArray(calendarEvents.data.data)
         ? calendarEvents.data.data
         : [];
-      const appointmentEvents: CalendarEvent[] = appointmentsData.map(createCalendarEvent);
-      const pendingEvents: CalendarEvent[] = (pendingRequestsQuery.data?.data || []).map(createPendingRequestEvent);
+      const appointmentEvents: CalendarEvent[] =
+        appointmentsData.map(createCalendarEvent);
+      const pendingEvents: CalendarEvent[] = (
+        pendingRequestsQuery.data?.data || []
+      ).map(createPendingRequestEvent);
 
       // Merge both arrays - pending requests appear alongside appointments
       setEvents([...appointmentEvents, ...pendingEvents]);
@@ -206,17 +333,6 @@ export default function FSCalendar() {
       setEvents([]);
     }
   }, [calendarMode, instructorId, vehicleId]);
-
-  // Map JavaScript day index (0=Sunday) to database day enum values (English uppercase)
-  const dayMap: Record<number, string> = {
-    0: 'SUNDAY',
-    1: 'MONDAY',
-    2: 'TUESDAY',
-    3: 'WEDNESDAY',
-    4: 'THURSDAY',
-    5: 'FRIDAY',
-    6: 'SATURDAY',
-  };
 
   // Helper to check if a time range is within instructor availability
   const isWithinAvailability = useCallback(
@@ -325,27 +441,33 @@ export default function FSCalendar() {
           // Show warning if booking outside availability hours
           if (!availabilityCheck.isWithin) {
             const dayName = format(start, 'EEEE', { locale: de });
-            const availabilityInfo = availabilityCheck.availableFrom
-              ? `Der Fahrlehrer ist an diesem Tag von ${availabilityCheck.availableFrom} bis ${availabilityCheck.availableTill} Uhr verfügbar.`
-              : `Der Fahrlehrer ist an diesem Tag nicht verfügbar.`;
+            const availabilityInfo =
+              availabilityCheck.availableFrom && availabilityCheck.availableTill
+                ? t('calendar.availability.instructorAvailableFrom', {
+                    from: availabilityCheck.availableFrom,
+                    till: availabilityCheck.availableTill,
+                  })
+                : t('calendar.availability.instructorNotAvailable');
 
             showAlert({
-              title: 'Außerhalb der Verfügbarkeit',
+              title: t('calendar.availability.outsideTitle'),
               description: (
                 <>
-                  Der ausgewählte Zeitraum ({format(start, 'HH:mm')} -{' '}
-                  {format(end, 'HH:mm')} Uhr am {dayName}) liegt außerhalb der
-                  regulären Verfügbarkeit des Fahrlehrers.
+                  {t('calendar.availability.outsideDescription', {
+                    startTime: format(start, 'HH:mm'),
+                    endTime: format(end, 'HH:mm'),
+                    dayName,
+                  })}
                   <br />
                   <br />
                   {availabilityInfo}
                   <br />
                   <br />
-                  Möchten Sie trotzdem fortfahren?
+                  {t('calendar.availability.proceedAnyway')}
                 </>
               ),
               actionButton: {
-                label: 'Trotzdem fortfahren',
+                label: t('calendar.availability.continueAnyway'),
                 onClick: openBookingWizard,
               },
               cancelButton: {
@@ -360,14 +482,11 @@ export default function FSCalendar() {
         }
       } else {
         showAlert({
-          title: 'Unzulässiger Zeitraum',
-          description: (
-            <>
-              Datum von {format(start, 'd MMMM yyyy HH:mm', { locale: de })} bis{' '}
-              {format(end, 'd MMMM yyyy HH:mm', { locale: de })} liegt in der
-              Vergangenheit! Wähl einen Datumsbereich in der Zukunft.
-            </>
-          ),
+          title: t('calendar.errors.invalidTimeRange'),
+          description: t('calendar.errors.pastDateDescription', {
+            startDate: format(start, 'd MMMM yyyy HH:mm', { locale: de }),
+            endDate: format(end, 'd MMMM yyyy HH:mm', { locale: de }),
+          }),
           cancelButton: {
             label: t('dialogs.buttons.close'),
             onClick: closeModal,
@@ -381,7 +500,7 @@ export default function FSCalendar() {
       instructorId,
       showAlert,
       store,
-      calendarEvents,
+      calendarEvents.refetch,
       isWithinAvailability,
       closeModal,
       t,
@@ -400,7 +519,7 @@ export default function FSCalendar() {
         }
       );
     },
-    [openModal, events]
+    [openModal, closeModal]
   );
 
   // Handles updating drive appointment
@@ -421,7 +540,7 @@ export default function FSCalendar() {
       if (isAxiosError(error) && error.status === 409) {
         if (!error.response?.data?.success) {
           openConfirmationModal({
-            title: 'Nicht verfügbar',
+            title: t('calendar.errors.notAvailable'),
             description: error.response?.data?.message ?? error.message,
             confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
@@ -429,18 +548,15 @@ export default function FSCalendar() {
           });
         } else {
           openConfirmationModal({
-            title: 'Terminüberschneidung',
-            description:
-              'Der Termin überschneidet sich mit einem anderen Termin',
+            title: t('calendar.errors.appointmentOverlap'),
+            description: t('calendar.errors.appointmentOverlapDescription'),
             confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
           });
         }
       } else {
-        toast.error(
-          'Fehler beim Aktualisieren des Termins. Versuch es noch einmal.'
-        );
+        toast.error(t('calendar.errors.updateError'));
       }
     },
   });
@@ -477,9 +593,8 @@ export default function FSCalendar() {
 
         if (isOverlapping) {
           openConfirmationModal({
-            title: 'Terminüberschneidung',
-            description:
-              'Der Termin überschneidet sich mit einem anderen Termin',
+            title: t('calendar.errors.appointmentOverlap'),
+            description: t('calendar.errors.appointmentOverlapDescription'),
             confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
@@ -489,8 +604,8 @@ export default function FSCalendar() {
 
         if (isPast(start) || isPast(end)) {
           openConfirmationModal({
-            title: 'Vergangene Termine nicht zulässig',
-            description: 'Der Termin darf nicht in der Vergangenheit liegen.',
+            title: t('calendar.errors.pastAppointmentsNotAllowed'),
+            description: t('calendar.errors.pastAppointmentDescription'),
             confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
@@ -500,9 +615,8 @@ export default function FSCalendar() {
 
         if (differenceInMinutes(start, end) % 45 !== 0) {
           openConfirmationModal({
-            title: 'Terminüberschneidung',
-            description:
-              'Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.',
+            title: t('calendar.errors.invalidInterval'),
+            description: t('calendar.errors.invalidIntervalDescription'),
             confirmLabel: t('dialogs.buttons.close'),
             confirmColor: 'danger',
             onConfirm: closeModal,
@@ -521,18 +635,13 @@ export default function FSCalendar() {
         const prevData = events;
 
         showAlert({
-          title: 'Termin aktualisieren?',
-          description: `Der Termin wird geändert und beginnt am ${format(
-            start,
-            "d. MMMM yyyy 'um' HH:mm",
-            {
-              locale: de,
-            }
-          )} Uhr und endet am ${format(end, "d. MMMM yyyy 'um' HH:mm", {
-            locale: de,
-          })} Uhr.`,
+          title: t('calendar.update.confirmTitle'),
+          description: t('calendar.update.confirmDescription', {
+            startDate: format(start, "d. MMMM yyyy 'um' HH:mm", { locale: de }),
+            endDate: format(end, "d. MMMM yyyy 'um' HH:mm", { locale: de }),
+          }),
           actionButton: {
-            label: 'Aktualisieren',
+            label: t('calendar.update.updateButton'),
             onClick: async () => {
               try {
                 // Optimistically update the UI
@@ -564,13 +673,23 @@ export default function FSCalendar() {
           )
         );
       } catch (error) {
-        toast.error('Bei der Anfrage ist etwas schief gegangen.');
+        toast.error(t('calendar.errors.requestError'));
       }
     },
-    [setEvents, events, mutateEvent, canManageBookings, showAlert, closeModal, t]
+    [
+      setEvents,
+      events,
+      mutateEvent,
+      canManageBookings,
+      showAlert,
+      closeModal,
+      t,
+      openConfirmationModal,
+    ]
   );
 
-  const today = new Date();
+  // Memoize today to avoid creating new Date on every render
+  const today = useMemo(() => new Date(), []);
 
   // Calculate scroll time based on instructor availability
   const scrollToTime = useMemo(() => {
@@ -608,6 +727,7 @@ export default function FSCalendar() {
       views: {
         month: true,
         week: true,
+        work_week: true,
         day: true,
         agenda: true,
       },
@@ -624,54 +744,22 @@ export default function FSCalendar() {
     []
   );
 
-  const TimeSlotWrapper = ({ children, value }: any) => {
-    const date = new Date(value);
-    const dayOfWeek = date.getDay(); // Get the day index (0=Sunday, 1=Monday, etc.)
-    const hour = date.getHours();
-    const minutes = date.getMinutes();
-    const dayName = dayMap[dayOfWeek]; // Get database day enum (MONDAY, TUESDAY, etc.)
-
-    // If calendarMode is 'vehicle', only weekends are unavailable
-    if (calendarMode === 'vehicle' && vehicleId) {
-      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      return (
-        <div className={`rbc-time-slot ${isWeekend ? 'bg-gray-100' : ''}`}>
+  // Memoized TimeSlotWrapper with closure over calendar state
+  // Note: Type assertion needed as react-big-calendar types don't match actual props passed
+  const timeSlotWrapperComponent = useMemo(
+    () =>
+      (({ children, value }: { children: React.ReactNode; value: Date }) => (
+        <TimeSlotWrapper
+          value={value}
+          calendarMode={calendarMode}
+          vehicleId={vehicleId}
+          instructorAvailability={instructorAvailability}
+        >
           {children}
-        </div>
-      );
-    }
-
-    // Find availability for the given day (compare uppercase day names)
-    const availability = instructorAvailability
-      ? instructorAvailability.find(
-          (a) => a.day.toString().toUpperCase() === dayName
-        )
-      : null;
-
-    let isUnavailable = true;
-
-    if (availability && availability.is_available) {
-      const fromTime = new Date(`1970-01-01T${availability.from_time}`);
-      const tillTime = new Date(`1970-01-01T${availability.till_time}`);
-
-      const currentTime = new Date(
-        `1970-01-01T${hour.toString().padStart(2, '0')}:${minutes
-          .toString()
-          .padStart(2, '0')}:00`
-      );
-
-      // Mark as unavailable if the time falls outside the availability range
-      isUnavailable = currentTime < fromTime || currentTime >= tillTime;
-    } else {
-      isUnavailable = true;
-    }
-
-    return (
-      <div className={`rbc-time-slot ${isUnavailable ? 'bg-gray-100' : ''}`}>
-        {children}
-      </div>
-    );
-  };
+        </TimeSlotWrapper>
+      )) as React.ComponentType<object>,
+    [calendarMode, vehicleId, instructorAvailability]
+  );
 
   const onSelecting = ({ start, end }: { start: Date; end: Date }) => {
     // Check if selected range overlaps with any existing event
@@ -686,6 +774,139 @@ export default function FSCalendar() {
     return !isOverlapping; // Allow selection only if there's no overlap
   };
 
+  // Custom toolbar component with weekend toggle
+  // Note: isSettingsOpen state is lifted to FSCalendar to prevent reset on view change
+  const CustomToolbar = ({ label, onNavigate, onView, view }: any) => {
+    // Apply settings when closing the popover - deferred to prevent glitching
+    const handleCloseAndApply = () => {
+      // Close popover first
+      setIsSettingsOpen(false);
+
+      // Apply changes after a short delay to let the popover close smoothly
+      if (tempShowWeekends !== showWeekends) {
+        // Clear any existing timeout before setting a new one
+        if (settingsTimeoutRef.current) {
+          clearTimeout(settingsTimeoutRef.current);
+        }
+        settingsTimeoutRef.current = setTimeout(() => {
+          setShowWeekends(tempShowWeekends);
+          // Switch between week and work_week views
+          if (!tempShowWeekends && view === 'week') {
+            onView('work_week');
+            setSelectedMode('work_week');
+          } else if (tempShowWeekends && view === 'work_week') {
+            onView('week');
+            setSelectedMode('week');
+          }
+        }, 100);
+      }
+    };
+
+    // Determine if we're in a "week-like" view (either week or work_week)
+    const isWeekView = view === 'week' || view === 'work_week';
+
+    return (
+      <div className="rbc-toolbar">
+        <span className="rbc-btn-group">
+          <button type="button" onClick={() => onNavigate('PREV')}>
+            {messages.previous}
+          </button>
+          <button type="button" onClick={() => onNavigate('TODAY')}>
+            {messages.today}
+          </button>
+          <button type="button" onClick={() => onNavigate('NEXT')}>
+            {messages.next}
+          </button>
+        </span>
+
+        <span className="rbc-toolbar-label">{label}</span>
+
+        <span className="rbc-btn-group">
+          <button
+            type="button"
+            onClick={() => onView('month')}
+            className={view === 'month' ? 'rbc-active' : ''}
+          >
+            {messages.month}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onView(showWeekends ? 'week' : 'work_week');
+            }}
+            className={isWeekView ? 'rbc-active' : ''}
+          >
+            {messages.week}
+          </button>
+          <button
+            type="button"
+            onClick={() => onView('day')}
+            className={view === 'day' ? 'rbc-active' : ''}
+          >
+            {messages.day}
+          </button>
+          <button
+            type="button"
+            onClick={() => onView('agenda')}
+            className={view === 'agenda' ? 'rbc-active' : ''}
+          >
+            {messages.agenda}
+          </button>
+        </span>
+
+        {/* Settings menu button */}
+        <div className="relative ml-2">
+          <ActionIcon
+            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+            size="sm"
+            variant="outline"
+            className="flex w-12 items-center justify-center p-0 hover:!border-primary"
+          >
+            <PiGearSix className="" />
+          </ActionIcon>
+
+          {isSettingsOpen && (
+            <div className="absolute right-0 top-full z-50 mt-2 min-w-[280px] rounded-md border border-gray-200 bg-gray-0 p-3 shadow-lg">
+              <div className="flex flex-col gap-3">
+                {/* Header */}
+                <Title as="h5" className="font-semibold">
+                  {t('calendar.settings.title')}
+                </Title>
+
+                {/* Weekend toggle */}
+                <div className="flex items-center justify-between gap-4 pb-3">
+                  <div className="flex flex-col">
+                    <span className="text-md">
+                      {t('calendar.views.weekends' as any)}
+                    </span>
+                    {!isWeekView && (
+                      <span className="text-xs text-gray-400">
+                        {t('calendar.settings.weekendsOnlyHint')}
+                      </span>
+                    )}
+                  </div>
+                  <Switch
+                    color="primary"
+                    checked={tempShowWeekends}
+                    disabled={!isWeekView}
+                    onChange={(e) => setTempShowWeekends(e.target.checked)}
+                  />
+                </div>
+
+                {/* Apply button */}
+                <div className="flex justify-end border-t border-gray-100 pt-3">
+                  <Button size="sm" onClick={handleCloseAndApply}>
+                    {t('calendar.views.done' as any)}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className=" relative overflow-hidden rounded-md @container">
       {calendarEvents.isLoading && (
@@ -695,7 +916,7 @@ export default function FSCalendar() {
             color="primary"
             className="scale-150 transform"
             classNames={{ label: 'text-[0.6rem]' }}
-            label="Daten werden geladen..."
+            label={t('calendar.loading')}
           />
         </div>
       )}
@@ -705,8 +926,22 @@ export default function FSCalendar() {
         events={events}
         views={views}
         formats={formats}
-        defaultView={selectedMode ? selectedMode : 'week'}
-        onView={(view) => setSelectedMode(view)}
+        defaultView={
+          selectedMode === 'work_week' || selectedMode === 'week'
+            ? showWeekends
+              ? 'week'
+              : 'work_week'
+            : selectedMode || 'week'
+        }
+        onView={(view) => {
+          setSelectedMode(view);
+          // Sync showWeekends state when view changes
+          if (view === 'work_week') {
+            setShowWeekends(false);
+          } else if (view === 'week') {
+            setShowWeekends(true);
+          }
+        }}
         timeslots={4}
         step={15}
         culture={'de'}
@@ -730,10 +965,11 @@ export default function FSCalendar() {
           calendarToolbarClassName
         )}
         components={{
-          timeSlotWrapper: TimeSlotWrapper,
+          timeSlotWrapper: timeSlotWrapperComponent,
           event: (props) => (
             <EventItem {...props} event={props.event as CalendarEvent} />
           ),
+          toolbar: CustomToolbar,
         }}
         onEventDrop={handleEventChange} // Enable drag-and-drop
         onEventResize={handleEventChange}

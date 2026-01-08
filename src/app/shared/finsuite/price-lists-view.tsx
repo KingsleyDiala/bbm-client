@@ -73,11 +73,14 @@ export default function PriceListsView() {
 
   useEffect(() => {
     if (shouldOpenCreateModal) {
-      openModal(<PriceListFormModalView onClose={closeModal} />);
+      openModal(<PriceListFormModalView onClose={closeModal} />, {
+        noPadding: false,
+      });
     }
     if (shouldOpenEditModal) {
       openModal(
-        <PriceListFormModalView priceList={priceList} onClose={closeModal} />
+        <PriceListFormModalView priceList={priceList} onClose={closeModal} />,
+        { noPadding: false }
       );
     }
   }, [shouldOpenCreateModal, shouldOpenEditModal, params]);
@@ -114,6 +117,7 @@ export default function PriceListsView() {
             modalClassName="dark:bg-gray-30"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
+            noPadding={false}
             view={<PriceListFormModalView onClose={closeModal} />}
           />
         </div>

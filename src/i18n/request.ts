@@ -16,6 +16,7 @@ export default getRequestConfig(async () => {
 
   // Load all translation namespaces for the locale
   const [
+    analytics,
     auth,
     booking,
     common,
@@ -25,12 +26,17 @@ export default getRequestConfig(async () => {
     dashboard,
     errors,
     forms,
+    invoice,
     licenseApplications,
     navigation,
     pages,
     retention,
     roles,
+    tables,
   ] = await Promise.all([
+    import(`../locales/${validLocale}/analytics.json`).then(
+      (module) => module.default
+    ),
     import(`../locales/${validLocale}/auth.json`).then(
       (module) => module.default
     ),
@@ -58,6 +64,9 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/forms.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/invoice.json`).then(
+      (module) => module.default
+    ),
     import(`../locales/${validLocale}/licenseApplications.json`).then(
       (module) => module.default
     ),
@@ -73,11 +82,15 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/roles.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/tables.json`).then(
+      (module) => module.default
+    ),
   ]);
 
   return {
     locale: validLocale,
     messages: {
+      analytics,
       auth,
       booking,
       common,
@@ -87,11 +100,13 @@ export default getRequestConfig(async () => {
       dashboard,
       errors,
       forms,
+      invoice,
       licenseApplications,
       navigation,
       pages,
       retention,
       roles,
+      tables,
     },
   };
 });

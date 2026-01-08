@@ -69,7 +69,7 @@ const TuvTable = ({
     confirmationModal({
       title: tForms('branches.delete.title'),
       description: tForms('branches.delete.description'),
-      confirmLabel: t('actions.delete'),
+      confirmLabel: t('delete'),
       confirmColor: 'danger',
       onConfirm: async () => {
         try {
@@ -92,6 +92,7 @@ const TuvTable = ({
         <CreateUpdateBranchForm branch={branch} onClose={closeModal} />,
         {
           className: 'max-w-[700px]',
+          noPadding: false,
         }
       );
     },

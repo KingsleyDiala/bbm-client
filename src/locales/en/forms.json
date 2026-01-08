@@ -444,6 +444,7 @@
     },
     "priceListItems": {
       "entryType": "Entry Type",
+      "category": "Category",
       "class": "Class",
       "priceList": "Price List",
       "mainClassPrice": "Main Class Price",

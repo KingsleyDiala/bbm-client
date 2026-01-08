@@ -7,10 +7,45 @@
  * - Automatic token refresh on 401 errors
  * - Preserves user location on auto-logout (improved UX)
  * - Handles race conditions with single refresh promise
+ * - Retry logic for 409 race condition errors with exponential backoff
  */
 
-import axios from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { tokenManager } from './token-manager';
+
+// =============================================================================
+// RETRY CONFIGURATION
+// =============================================================================
+
+const RETRY_CONFIG = {
+  /** Maximum number of retries for race condition errors */
+  MAX_RETRIES: 3,
+  /** Initial delay in milliseconds (doubles with each retry) */
+  INITIAL_DELAY_MS: 500,
+  /** Error code indicating race condition from backend */
+  RACE_CONDITION_ERROR: 'REFRESH_TOKEN_RACE_CONDITION',
+};
+
+// Extend AxiosRequestConfig to track retry state
+interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+  _retryCount?: number;
+}
+
+/**
+ * Sleep utility for retry delays
+ */
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Check if error is a race condition (409 with specific error code)
+ */
+const isRaceConditionError = (error: AxiosError): boolean => {
+  if (error.response?.status !== 409) return false;
+  const data = error.response?.data as { error?: string } | undefined;
+  return data?.error === RETRY_CONFIG.RACE_CONDITION_ERROR;
+};
 
 // Determine base URL based on environment
 // In browser, use proxy route to ensure cookies work on mobile
@@ -62,14 +97,41 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor - Handle token refresh on 401 (their exact pattern)
+// Response interceptor - Handle token refresh on 401 and race conditions on 409
 api.interceptors.response.use(
   (response) => {
     // Success response, return as is
     return response;
   },
-  async (error) => {
-    const originalRequest = error.config;
+  async (error: AxiosError) => {
+    const originalRequest = error.config as ExtendedAxiosRequestConfig;
+
+    // Handle 409 Race Condition errors with exponential backoff retry
+    if (isRaceConditionError(error)) {
+      const retryCount = originalRequest._retryCount || 0;
+
+      if (retryCount < RETRY_CONFIG.MAX_RETRIES) {
+        // Calculate delay with exponential backoff (500ms, 1000ms, 2000ms)
+        const delay = RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
+
+        console.log(
+          `[API Client] Race condition detected, retrying in ${delay}ms (attempt ${retryCount + 1}/${RETRY_CONFIG.MAX_RETRIES})`
+        );
+
+        // Wait before retrying
+        await sleep(delay);
+
+        // Increment retry count and retry the request
+        originalRequest._retryCount = retryCount + 1;
+        return api(originalRequest);
+      }
+
+      // Max retries exceeded, let the error propagate
+      console.warn(
+        '[API Client] Race condition retry limit exceeded, failing request'
+      );
+      return Promise.reject(error);
+    }
 
     // Check if it's a 401 error and we haven't already tried to refresh
     if (error.response?.status === 401 && !originalRequest._retry) {

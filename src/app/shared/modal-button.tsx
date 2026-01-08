@@ -25,6 +25,8 @@ interface ModalButtonProps extends ButtonProps {
     | 'warning';
   /** Optional permission check - hides button if user lacks this permission */
   permission?: PermissionType;
+  /** Whether to remove default padding from modal content. Defaults to true */
+  noPadding?: boolean;
 }
 
 export default function ModalButton({
@@ -35,6 +37,7 @@ export default function ModalButton({
   modalClassName,
   icon = <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />,
   permission,
+  noPadding = true,
   ...rest
 }: ModalButtonProps) {
   const { openModal } = useStackedModal();
@@ -54,7 +57,7 @@ export default function ModalButton({
       onClick={() =>
         openModal(view, {
           className: cn(`max-w-[${customSize}]`, modalClassName),
-          noPadding: true,
+          noPadding,
         })
       }
       {...rest}

@@ -28,6 +28,25 @@ const PERMISSION_REFRESH_CONFIG = {
   ENABLED: true,
 };
 
+/**
+ * Validation retry configuration
+ * Used when validateAuth() fails due to network issues or race conditions
+ */
+const VALIDATION_RETRY_CONFIG = {
+  /** Maximum number of retries */
+  MAX_RETRIES: 3,
+  /** Initial delay in milliseconds (doubles with each retry) */
+  INITIAL_DELAY_MS: 500,
+  /** Error code indicating race condition from backend */
+  RACE_CONDITION_ERROR: 'REFRESH_TOKEN_RACE_CONDITION',
+};
+
+/**
+ * Sleep utility for retry delays
+ */
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
 // =============================================================================
 // TYPES
 // =============================================================================
@@ -55,7 +74,7 @@ export interface AuthContextType extends AuthState {
     email: string,
     password: string,
     redirectUrl?: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{ success: boolean; error?: string; message?: string }>;
   logout: () => Promise<void>;
   refreshAuth: (silent?: boolean) => Promise<void>;
   refreshPermissions: () => Promise<void>;
@@ -95,11 +114,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /**
-   * Validate current authentication status
-   * Always attempt validation on initialization to handle edge cases
+   * Validate current authentication status with retry support
+   * Retries on network errors and 409 race conditions with exponential backoff
    * Uses the proxy route to ensure cookies work on mobile browsers
    */
-  const validateAuth = async (): Promise<User | null> => {
+  const validateAuth = async (retryCount = 0): Promise<User | null> => {
     try {
       // Use the proxy validation endpoint (same-origin for mobile compatibility)
       const response = await fetch('/api/auth/validate', {
@@ -135,6 +154,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      // Handle 409 Race Condition - retry with exponential backoff
+      if (response.status === 409) {
+        const result = (await response.json().catch(() => ({}))) as any;
+
+        if (
+          result.error === VALIDATION_RETRY_CONFIG.RACE_CONDITION_ERROR &&
+          retryCount < VALIDATION_RETRY_CONFIG.MAX_RETRIES
+        ) {
+          const delay =
+            VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
+          console.log(
+            `[Auth Context] Race condition on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+          );
+          await sleep(delay);
+          return validateAuth(retryCount + 1);
+        }
+      }
+
       // Handle expected auth failure responses
       if (response.status === 401 || response.status === 404) {
         // These are expected for unauthenticated users
@@ -144,8 +181,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Handle unexpected error status codes
       return null;
     } catch (error) {
-      console.error('[Auth Context] validateAuth - caught error:', error);
-      // Handle network issues silently in production
+      // Retry on network errors (fetch failures)
+      if (retryCount < VALIDATION_RETRY_CONFIG.MAX_RETRIES) {
+        const delay =
+          VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
+        console.log(
+          `[Auth Context] Network error on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+        );
+        await sleep(delay);
+        return validateAuth(retryCount + 1);
+      }
+
+      console.error('[Auth Context] validateAuth - max retries exceeded:', error);
+      // Handle network issues silently in production after retries exhausted
       return null;
     }
   };
@@ -158,7 +206,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string,
     redirectUrl?: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  ): Promise<{ success: boolean; error?: string; message?: string }> => {
     try {
       setAuthState((prev) => ({ ...prev, loading: true }));
 

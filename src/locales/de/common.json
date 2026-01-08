@@ -43,6 +43,16 @@
     "MEDICAL_EXAM": "Ärztliche Untersuchung",
     "BIOMETRIC_PHOTO": "Biometrisches Foto"
   },
+  "priceListCategories": {
+    "THEORY": "Theorie",
+    "PRACTICE": "Praxis",
+    "EXAM": "Prüfung",
+    "SPECIAL_TRIP": "Sonderfahrt",
+    "FEE": "Gebühr",
+    "MISSING": "Fehlend",
+    "MATERIAL": "Lehrmaterial",
+    "OTHER": "Sonstige"
+  },
   "delete": "Löschen",
   "edit": "Bearbeiten",
   "create": "Erstellen",
@@ -995,7 +1005,21 @@
   "accountSettings": "Kontoeinstellungen",
   "activityLog": "Aktivitätsprotokoll",
   "personalInformation": "Persönliche Informationen",
-  "security": "Sicherheit",
+  "security": {
+    "label": "Sicherheit",
+    "account_locked_title": "Konto gesperrt",
+    "account_locked_message": "Ihr Konto wurde nach zu vielen fehlgeschlagenen Anmeldeversuchen gesperrt. Es wird in {{minutes}} Minuten automatisch entsperrt.",
+    "new_location_login_title": "Anmeldung von neuem Standort",
+    "new_location_login_message": "Wir haben eine Anmeldung von einem neuen Standort ({{location}}) festgestellt. Falls Sie das nicht waren, ändern Sie bitte Ihr Passwort.",
+    "suspicious_activity_title": "Verdächtige Aktivität erkannt",
+    "suspicious_activity_message": "Wir haben ungewöhnliche Aktivitäten in Ihrem Konto festgestellt. Bitte überprüfen Sie Ihre letzten Anmeldungen.",
+    "password_changed_title": "Passwort geändert",
+    "password_changed_message": "Ihr Passwort wurde erfolgreich geändert.",
+    "two_factor_enabled_title": "Zwei-Faktor-Authentifizierung aktiviert",
+    "two_factor_enabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto aktiviert.",
+    "two_factor_disabled_title": "Zwei-Faktor-Authentifizierung deaktiviert",
+    "two_factor_disabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto deaktiviert."
+  },
   "preferences": "Einstellungen",
   "signOut": "Abmelden",
   "signingOutTitle": "Ausloggen",
@@ -1485,6 +1509,12 @@
     "download": "Herunterladen",
     "file": "Datei",
     "files": "Dateien",
+    "name": "Name",
+    "address": "Adresse",
+    "postcode": "Postleitzahl",
+    "city": "Stadt",
+    "phone": "Telefon",
+    "email": "E-Mail",
     "filters": {
       "selectClass": "Klasse auswählen",
       "selectTrainingType": "Ausbildungsart auswählen",
@@ -2733,6 +2763,60 @@
       "requestedEnd": "Angefragtes Ende:",
       "lessonType": "Fahrstundenart:",
       "manageHint": "Um diese Anfrage zu genehmigen oder abzulehnen, gehen Sie zu Anfragen & Angebote."
+    },
+    "settings": {
+      "title": "Kalendereinstellungen",
+      "settingsButton": "Einstellungen",
+      "weekendsOnlyHint": "Nur in der Wochenansicht verfügbar"
+    },
+    "navigate": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "today": "Heute",
+      "date": "Datum"
+    },
+    "views": {
+      "month": "Monat",
+      "week": "Woche",
+      "workWeek": "Arbeitswoche",
+      "day": "Tag",
+      "agenda": "Agenda",
+      "allDay": "Ganztägig",
+      "event": "Termin",
+      "noEventsInRange": "Keine Termine in diesem Zeitraum",
+      "showMore": "mehr",
+      "time": "Zeit",
+      "tomorrow": "Morgen",
+      "yesterday": "Gestern",
+      "weekends": "Wochenende",
+      "done": "Fertig"
+    },
+    "loading": "Daten werden geladen...",
+    "availability": {
+      "outsideTitle": "Außerhalb der Verfügbarkeit",
+      "outsideDescription": "Der ausgewählte Zeitraum ({{startTime}} - {{endTime}} Uhr am {{dayName}}) liegt außerhalb der regulären Verfügbarkeit des Fahrlehrers.",
+      "instructorAvailableFrom": "Der Fahrlehrer ist an diesem Tag von {{from}} bis {{till}} Uhr verfügbar.",
+      "instructorNotAvailable": "Der Fahrlehrer ist an diesem Tag nicht verfügbar.",
+      "proceedAnyway": "Möchten Sie trotzdem fortfahren?",
+      "continueAnyway": "Trotzdem fortfahren"
+    },
+    "errors": {
+      "invalidTimeRange": "Unzulässiger Zeitraum",
+      "pastDateDescription": "Datum von {{startDate}} bis {{endDate}} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.",
+      "notAvailable": "Nicht verfügbar",
+      "appointmentOverlap": "Terminüberschneidung",
+      "appointmentOverlapDescription": "Der Termin überschneidet sich mit einem anderen Termin.",
+      "updateError": "Fehler beim Aktualisieren des Termins. Versuch es noch einmal.",
+      "pastAppointmentsNotAllowed": "Vergangene Termine nicht zulässig",
+      "pastAppointmentDescription": "Der Termin darf nicht in der Vergangenheit liegen.",
+      "invalidInterval": "Ungültiges Zeitintervall",
+      "invalidIntervalDescription": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.",
+      "requestError": "Bei der Anfrage ist etwas schief gegangen."
+    },
+    "update": {
+      "confirmTitle": "Termin aktualisieren?",
+      "confirmDescription": "Der Termin wird geändert und beginnt am {{startDate}} Uhr und endet am {{endDate}} Uhr.",
+      "updateButton": "Aktualisieren"
     }
   },
 

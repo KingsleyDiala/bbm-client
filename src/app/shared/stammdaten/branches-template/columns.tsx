@@ -93,7 +93,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title={t('table.status')}
+        title={t('status')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'status'
@@ -111,14 +111,14 @@ export const getColumns = ({
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-100/80 px-2.5 py-1">
               <Badge renderAsDot />
               <span className="text-xs font-semibold text-gray-900">
-                {t('status.inactive')}
+                {t('inactive')}
               </span>
             </div>
           ) : (
             <div className="inline-flex items-center justify-center gap-2 rounded-full bg-green-lighter px-2.5 py-1">
               <Badge renderAsDot color={statusColors[is_active] as any} />
               <span className="text-xs font-semibold text-green-dark">
-                {t('status.active')}
+                {t('active')}
               </span>
             </div>
           )}
@@ -236,7 +236,7 @@ export const getColumns = ({
           {onEditItem && (
             <Tooltip
               size="sm"
-              content={() => t('actions.edit')}
+              content={() => t('edit')}
               placement="top"
               color="invert"
               className="hover:!border-primary hover:text-primary"
@@ -255,7 +255,7 @@ export const getColumns = ({
           {onDeleteItem && (
             <Tooltip
               size="sm"
-              content={() => t('actions.delete')}
+              content={() => t('delete')}
               placement="top"
               color="invert"
             >

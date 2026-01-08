@@ -36,11 +36,13 @@ export async function getServerSideMessages(locale: Language) {
       dashboard,
       errors,
       forms,
+      invoice,
       licenseApplications,
       navigation,
       pages,
       retention,
       roles,
+      tables,
     ] = await Promise.all([
       import(`../locales/${locale}/analytics.json`).then(
         (module) => module.default
@@ -70,6 +72,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/forms.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/invoice.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/licenseApplications.json`).then(
         (module) => module.default
       ),
@@ -85,6 +90,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/roles.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/tables.json`).then(
+        (module) => module.default
+      ),
     ]);
 
     return {
@@ -98,11 +106,13 @@ export async function getServerSideMessages(locale: Language) {
       dashboard,
       errors,
       forms,
+      invoice,
       licenseApplications,
       navigation,
       pages,
       retention,
       roles,
+      tables,
     };
   } catch (error) {
     console.warn(`Failed to load messages for locale ${locale}:`, error);
@@ -124,11 +134,13 @@ export async function getServerSideMessages(locale: Language) {
       dashboard: {},
       errors: {},
       forms: {},
+      invoice: {},
       licenseApplications: {},
       navigation: {},
       pages: {},
       retention: {},
       roles: {},
+      tables: {},
     };
   }
 }
