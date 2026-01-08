@@ -11,9 +11,11 @@ import { useMutation, useQuery } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useInstructorStore from 'store/fs-manager/instructors';
+import type { TInstructor } from 'store/fs-manager/types';
+import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import toast from 'react-hot-toast';
 import EventItem from './components/event-item';
-import { InstructorBookingWizard } from '@/components/booking';
+import { InstructorBookingWizard, VehicleBookingWizard } from '@/components/booking';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns';
 import {
@@ -152,7 +154,7 @@ const localizer = dateFnsLocalizer({
 
 // rbc-active -> black button active
 const calendarToolbarClassName =
-  '[&_.rbc-toolbar_.rbc-toolbar-label]:whitespace-nowrap [&_.rbc-toolbar_.rbc-toolbar-label]:my-2 [&_.rbc-toolbar]:flex [&_.rbc-toolbar]:flex-col [&_.rbc-toolbar]:items-center @[56rem]:[&_.rbc-toolbar]:flex-row [&_.rbc-btn-group_button:hover]:bg-gray-300 [&_.rbc-btn-group_button]:duration-200 [&_.rbc-btn-group_button.rbc-active:hover]:bg-gray-600 dark:[&_.rbc-btn-group_button.rbc-active:hover]:bg-gray-300 [&_.rbc-btn-group_button.rbc-active:hover]:text-gray-50 dark:[&_.rbc-btn-group_button.rbc-active:hover]:text-gray-900';
+  '[&_.rbc-toolbar_.rbc-toolbar-label]:whitespace-nowrap [&_.rbc-toolbar_.rbc-toolbar-label]:my-2 [&_.rbc-toolbar]:flex [&_.rbc-toolbar]:flex-col [&_.rbc-toolbar]:items-center @[56rem]:[&_.rbc-toolbar]:flex-row [&_.rbc-btn-group_button:hover]:bg-gray-300 [&_.rbc-btn-group_button]:duration-200 [&_.rbc-btn-group_button.rbc-active:hover]:bg-gray-600 [&_.rbc-btn-group_button.rbc-active:hover]:text-gray-50';
 
 export default function FSCalendar() {
   const { events, setEvents } = useEventCalendar();
@@ -228,6 +230,13 @@ export default function FSCalendar() {
       }
     };
   }, []);
+
+  // Filter out cancelled events - they are always hidden from the calendar
+  const visibleEvents = useMemo(() => {
+    return events.filter((event) => {
+      return event.status !== TrainingAppointmentStatus.CANCELLED;
+    });
+  }, [events]);
 
   // Start and end of month for api fetch filtering
   const fetchStart = startOfMonth(subMonths(currentDate, 1));
@@ -382,7 +391,7 @@ export default function FSCalendar() {
   );
 
   const handleSelectSlot = useCallback(
-    ({ start, end }: { start: Date; end: Date }) => {
+    async ({ start, end }: { start: Date; end: Date }) => {
       // RBAC: Check if user can manage bookings
       if (!canManageBookings) {
         showAlert({
@@ -402,83 +411,121 @@ export default function FSCalendar() {
       const isEndValid = isAfter(end, start);
 
       if (isStartValid && isEndValid) {
-        // Get the full instructor object from the store
-        const instructor = instructorId
-          ? store.getInstructor(instructorId)
-          : null;
+        // Calculate duration from selected time range
+        const durationMins = differenceInMinutes(end, start);
 
-        if (instructor && instructorId) {
-          // Check if the selected time is within instructor availability
-          const availabilityCheck = isWithinAvailability(start, end);
+        // Handle vehicle mode - open VehicleBookingWizard
+        if (calendarMode === 'vehicle') {
+          if (!vehicleId) return;
 
-          // Calculate duration from selected time range
-          const durationMins = differenceInMinutes(end, start);
+          openModal(
+            <VehicleBookingWizard
+              vehicleId={vehicleId}
+              initialSlot={{
+                date: start,
+                startTime: start,
+                endTime: end,
+                durationMins,
+              }}
+              onClose={closeModal}
+              onSuccess={() => {
+                // Refetch appointments after successful booking
+                calendarEvents.refetch();
+              }}
+            />,
+            {
+              size: '4xl',
+              isDismissible: false,
+              isKeyboardDismissDisabled: true,
+            }
+          );
+          return;
+        }
 
-          const openBookingWizard = () => {
-            openModal(
-              <InstructorBookingWizard
-                instructor={instructor}
-                initialSlot={{
-                  date: start,
-                  startTime: start,
-                  endTime: end,
-                  durationMins,
-                }}
-                onClose={closeModal}
-                onSuccess={() => {
-                  // Refetch appointments after successful booking
-                  calendarEvents.refetch();
-                }}
-              />,
-              {
-                size: '4xl',
-                isDismissible: false,
-                isKeyboardDismissDisabled: true,
-              }
-            );
-          };
+        // Handle instructor mode - open InstructorBookingWizard
+        if (!instructorId) return;
 
-          // Show warning if booking outside availability hours
-          if (!availabilityCheck.isWithin) {
-            const dayName = format(start, 'EEEE', { locale: de });
-            const availabilityInfo =
-              availabilityCheck.availableFrom && availabilityCheck.availableTill
-                ? t('calendar.availability.instructorAvailableFrom', {
-                    from: availabilityCheck.availableFrom,
-                    till: availabilityCheck.availableTill,
-                  })
-                : t('calendar.availability.instructorNotAvailable');
+        // Fetch full instructor data including students from API
+        // The store only has minimal data for the calendar dropdown
+        let fullInstructor: TInstructor | null = null;
+        try {
+          const response = await instructorApi.fetch(instructorId);
+          fullInstructor = response.data as TInstructor;
+        } catch (error) {
+          console.error('Failed to fetch instructor data:', error);
+          toast.error(t('calendar.errors.requestError'));
+          return;
+        }
 
-            showAlert({
-              title: t('calendar.availability.outsideTitle'),
-              description: (
-                <>
-                  {t('calendar.availability.outsideDescription', {
-                    startTime: format(start, 'HH:mm'),
-                    endTime: format(end, 'HH:mm'),
-                    dayName,
-                  })}
-                  <br />
-                  <br />
-                  {availabilityInfo}
-                  <br />
-                  <br />
-                  {t('calendar.availability.proceedAnyway')}
-                </>
-              ),
-              actionButton: {
-                label: t('calendar.availability.continueAnyway'),
-                onClick: openBookingWizard,
-              },
-              cancelButton: {
-                label: t('dialogs.buttons.cancel'),
-                onClick: closeModal,
-              },
-            });
-          } else {
-            // Within availability - open booking wizard directly
-            openBookingWizard();
-          }
+        if (!fullInstructor) return;
+
+        // Check if the selected time is within instructor availability
+        const availabilityCheck = isWithinAvailability(start, end);
+
+        const openBookingWizard = () => {
+          openModal(
+            <InstructorBookingWizard
+              instructor={fullInstructor!}
+              initialSlot={{
+                date: start,
+                startTime: start,
+                endTime: end,
+                durationMins,
+              }}
+              onClose={closeModal}
+              onSuccess={() => {
+                // Refetch appointments after successful booking
+                calendarEvents.refetch();
+              }}
+            />,
+            {
+              size: '4xl',
+              isDismissible: false,
+              isKeyboardDismissDisabled: true,
+            }
+          );
+        };
+
+        // Show warning if booking outside availability hours
+        if (!availabilityCheck.isWithin) {
+          const dayName = format(start, 'EEEE', { locale: de });
+          const availabilityInfo =
+            availabilityCheck.availableFrom && availabilityCheck.availableTill
+              ? t('calendar.availability.instructorAvailableFrom', {
+                  from: availabilityCheck.availableFrom,
+                  till: availabilityCheck.availableTill,
+                })
+              : t('calendar.availability.instructorNotAvailable');
+
+          showAlert({
+            title: t('calendar.availability.outsideTitle'),
+            description: (
+              <>
+                {t('calendar.availability.outsideDescription', {
+                  startTime: format(start, 'HH:mm'),
+                  endTime: format(end, 'HH:mm'),
+                  dayName,
+                })}
+                <br />
+                <br />
+                {availabilityInfo}
+                <br />
+                <br />
+                {t('calendar.availability.proceedAnyway')}
+              </>
+            ),
+            actionButton: {
+              label: t('calendar.availability.continueAnyway'),
+              onClick: openBookingWizard,
+            },
+            cancelButton: {
+              label: t('dialogs.buttons.cancel'),
+              onClick: closeModal,
+            },
+          });
+        } else {
+          // Within availability - open booking wizard directly
+          openBookingWizard();
         }
       } else {
         showAlert({
@@ -498,8 +545,9 @@ export default function FSCalendar() {
       canManageBookings,
       openModal,
       instructorId,
+      vehicleId,
+      calendarMode,
       showAlert,
-      store,
       calendarEvents.refetch,
       isWithinAvailability,
       closeModal,
@@ -910,7 +958,7 @@ export default function FSCalendar() {
   return (
     <div className=" relative overflow-hidden rounded-md @container">
       {calendarEvents.isLoading && (
-        <div className="absolute left-1/2 top-1/2 z-10 flex h-full w-full -translate-x-1/2 -translate-y-1/2 transform items-center justify-center bg-default-500 bg-opacity-10 ease-in-out dark:bg-default-100 dark:bg-opacity-10 ">
+        <div className="absolute left-1/2 top-1/2 z-10 flex h-full w-full -translate-x-1/2 -translate-y-1/2 transform items-center justify-center bg-gray-500/10 ease-in-out">
           <Spinner
             variant="gradient"
             color="primary"
@@ -923,7 +971,7 @@ export default function FSCalendar() {
 
       <DnDCalendar
         localizer={localizer}
-        events={events}
+        events={visibleEvents}
         views={views}
         formats={formats}
         defaultView={
