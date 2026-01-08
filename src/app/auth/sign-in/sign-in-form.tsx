@@ -73,6 +73,13 @@ export default function SignInForm() {
                     authT('pages.signIn.errors.authenticationFailed')
                   );
                   break;
+                case 'ACCOUNT_LOCKED':
+                  // Use the message from the API which includes the lockout duration
+                  setAuthError(
+                    result.message ||
+                      authT('pages.signIn.errors.accountLocked')
+                  );
+                  break;
                 default:
                   setAuthError(
                     result.error || authT('pages.signIn.errors.loginFailed')

@@ -45,12 +45,16 @@ const getLocaleFromCookie = (): string => {
   return 'de'; // Default to German
 };
 
-// Request interceptor - Add Accept-Language header for localized responses
+// Request interceptor - Add required headers for API requests
 api.interceptors.request.use(
   (config) => {
     // Add Accept-Language header for localized API responses
     const locale = getLocaleFromCookie();
     config.headers['Accept-Language'] = locale;
+
+    // Add X-Client-Type header to identify web client (for security logging)
+    config.headers['X-Client-Type'] = 'web';
+
     return config;
   },
   (error) => {

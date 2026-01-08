@@ -222,10 +222,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const errorData = (await response.json().catch(() => ({}))) as any;
       setAuthState((prev) => ({ ...prev, loading: false }));
-      return { success: false, error: errorData.message || 'Login failed' };
+      // Return both error code and message for proper error handling
+      return {
+        success: false,
+        error: errorData.error || 'AUTHENTICATION_FAILED',
+        message: errorData.message || 'Login failed',
+      };
     } catch (error: any) {
       setAuthState((prev) => ({ ...prev, loading: false }));
-      return { success: false, error: error.message || 'Login failed' };
+      return {
+        success: false,
+        error: 'AUTHENTICATION_FAILED',
+        message: error.message || 'Login failed',
+      };
     }
   };
 
