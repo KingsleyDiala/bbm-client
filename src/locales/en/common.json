@@ -6,7 +6,19 @@
   "save": "Save",
   "cancel": "Cancel",
   "uncategorized": "Uncategorized",
+  "appointmentStatus": {
+    "pending": "Pending",
+    "planned": "Planned",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "failed": "Failed",
+    "passed": "Passed",
+    "archived": "Archived",
+    "rescheduled": "Rescheduled",
+    "missed": "Missed"
+  },
   "trainingTypes": {
+    "NORMAL": "Normal Driving Lesson",
     "THEORY": "Theory",
     "PRACTICAL": "Practical Driving",
     "SPECIAL_HIGHWAY": "Highway Drive",

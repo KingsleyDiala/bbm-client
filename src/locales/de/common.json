@@ -6,7 +6,19 @@
   "save": "Speichern",
   "cancel": "Abbrechen",
   "uncategorized": "Nicht kategorisiert",
+  "appointmentStatus": {
+    "pending": "Ausstehend",
+    "planned": "Geplant",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt",
+    "failed": "Gescheitert",
+    "passed": "Bestanden",
+    "archived": "Archiviert",
+    "rescheduled": "Verschoben",
+    "missed": "Verpasst"
+  },
   "trainingTypes": {
+    "NORMAL": "Normale Fahrstunde",
     "THEORY": "Theorie",
     "PRACTICAL": "Fahrstunden",
     "SPECIAL_HIGHWAY": "Autobahnfahrt",

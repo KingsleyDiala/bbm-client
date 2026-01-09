@@ -15,7 +15,7 @@ import {
   TrainingAppointmentStatus,
   TrainingTestAppointmentTypes,
 } from 'store/fs-manager/types';
-import { getAppointmentStatusChip } from './get-appointment-status-chip';
+import { AppointmentStatusChip } from './get-appointment-status-chip';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { RiRefund2Fill } from 'react-icons/ri';
@@ -490,7 +490,7 @@ function DetailsEvents({
           >
             {translateAppointmentType(event.title, t)}
           </Title>
-          {event.status && getAppointmentStatusChip(event.status)}
+          {event.status && <AppointmentStatusChip status={event.status} />}
         </div>
         {event.description && (
           <Text className="mt-3 xl:leading-6">{event.description}</Text>

@@ -35,7 +35,7 @@ export const appointmentTypeToKey: Record<string, string> = {
   'Praktische Prüfung': 'PracticalExam',
 
   // === LessonType enum values (English in database) ===
-  NORMAL: 'LessonNormal',
+  NORMAL: 'NORMAL',
   HIGHWAY: 'LessonHighway',
   OVERLAND: 'LessonOverland',
   NIGHT: 'LessonNight',
@@ -43,6 +43,10 @@ export const appointmentTypeToKey: Record<string, string> = {
   THEORY: 'LessonTheory',
   EXAM: 'LessonExam',
   SIMULATOR: 'LessonSimulator',
+
+  // === Direct product name mappings ===
+  'Normal': 'NORMAL',
+  'Normale Fahrstunde': 'NORMAL',
 
   // === Compound product names from price lists ===
   'Nachtfahrt/Beleuchtungsfahrt': 'NightLightingDrive',
