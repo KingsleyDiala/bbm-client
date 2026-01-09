@@ -31,6 +31,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import CheckboxComponent from '@/components/ui/checkbox-component';
+import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/kalender/utils/translate-appointment-type';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 import { TStudent } from 'store/fs-manager/types';
 import {
@@ -82,6 +84,7 @@ function SummaryRow({ icon: Icon, label, value, className }: SummaryRowProps) {
 
 export default function ConfirmationStep({ student }: ConfirmationStepProps) {
   const t = useTranslations('booking');
+  const { t: tCommon } = useCommonTranslation();
   const locale = useLocale();
   const localeObj = locale === 'de' ? de : enUS;
 
@@ -183,6 +186,11 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
     ? `${bookingState.selectedSlot.startTime} - ${bookingState.selectedSlot.endTime} Uhr`
     : '';
 
+  // Translate the product name to the user's locale
+  const translatedProductName = bookingState.selectedProduct?.name
+    ? translateAppointmentType(bookingState.selectedProduct.name, tCommon)
+    : '-';
+
   // Handle input changes
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setBookingDetails({ notes: e.target.value });
@@ -243,7 +251,7 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
                 <SummaryRow
                   icon={PiTag}
                   label={t('confirmation.lessonType')}
-                  value={bookingState.selectedProduct?.name || '-'}
+                  value={translatedProductName}
                 />
                 <SummaryRow
                   icon={PiUser}
@@ -289,7 +297,7 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">
-                      {units}x {bookingState.selectedProduct?.name}
+                      {units}x {translatedProductName}
                     </span>
                     <span className="text-gray-900">
                       {new Intl.NumberFormat('de-DE', {

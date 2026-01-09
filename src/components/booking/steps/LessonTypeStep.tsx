@@ -11,13 +11,15 @@
  * with prices already resolved from the student's price list.
  */
 
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useAtom, useSetAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { PiCar, PiNavigationArrow, PiWarning, PiInfo } from 'react-icons/pi';
 import SimpleBar from 'simplebar-react';
 import cn from '@/utils/class-names';
+import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/kalender/utils/translate-appointment-type';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 import { TStudent } from 'store/fs-manager/types';
 import {
@@ -148,6 +150,7 @@ interface ProductCardProps {
 
 function ProductCard({ product, isSelected, onSelect }: ProductCardProps) {
   const t = useTranslations('booking');
+  const { t: tCommon } = useCommonTranslation();
 
   const config = CATEGORY_CONFIG[product.category] || {
     icon: PiCar,
@@ -162,6 +165,9 @@ function ProductCard({ product, isSelected, onSelect }: ProductCardProps) {
     style: 'currency',
     currency: 'EUR',
   }).format(price);
+
+  // Translate the product name to the user's locale
+  const translatedName = translateAppointmentType(product.name, tCommon);
 
   return (
     <motion.button
@@ -190,7 +196,7 @@ function ProductCard({ product, isSelected, onSelect }: ProductCardProps) {
             <Icon className="h-5 w-5" />
           </div>
           <div>
-            <h4 className="font-medium text-gray-900">{product.name}</h4>
+            <h4 className="font-medium text-gray-900">{translatedName}</h4>
             <span className={cn('text-xs', config.color.split(' ')[1])}>
               {t(config.label)}
             </span>
