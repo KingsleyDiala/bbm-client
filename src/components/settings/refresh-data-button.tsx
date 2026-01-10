@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -77,7 +77,7 @@ export default function RefreshDataButton({
       if (queryKeys && queryKeys.length > 0) {
         // Refresh specific queries
         const promises = queryKeys.map((key) =>
-          queryClient.invalidateQueries(key)
+          queryClient.invalidateQueries({ queryKey: [key] })
         );
         await Promise.all(promises);
       } else {

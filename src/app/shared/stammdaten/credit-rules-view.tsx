@@ -8,7 +8,7 @@ import useCreditRuleStore from 'store/fs-manager/stammdaten/credit-rule-store';
 import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import creditRuleApi from '@/data/api/fs-manager/stammdaten/credit-rule-api';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -38,24 +38,44 @@ export default function CreditRulesView() {
   const tCommon = useTranslations('common');
 
   // Fetch classes for dropdowns
-  const classes = useQuery(QUERY_KEYS.CLASSES, classApi.getAll, {
-    onSuccess: (data) => {
-      classStore.setClasses(data.data);
-    },
-    onError: () => {
-      toast.error(tCommon('errors.loadingClasses'));
-    },
+  const classes = useQuery({
+    queryKey: [QUERY_KEYS.CLASSES],
+    queryFn: classApi.getAll,
   });
 
   // Fetch credit rules
-  const creditRules = useQuery(QUERY_KEYS.CREDIT_RULES, creditRuleApi.getAll, {
-    onSuccess: (response) => {
-      store.setCreditRules(response.data.data);
-    },
-    onError: () => {
-      toast.error(t('creditRules.errors.loading'));
-    },
+  const creditRules = useQuery({
+    queryKey: [QUERY_KEYS.CREDIT_RULES],
+    queryFn: creditRuleApi.getAll,
   });
+
+  // Update class store when data is fetched
+  useEffect(() => {
+    if (classes.data) {
+      classStore.setClasses(classes.data.data);
+    }
+  }, [classes.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle class loading error
+  useEffect(() => {
+    if (classes.isError) {
+      toast.error(tCommon('errors.loadingClasses'));
+    }
+  }, [classes.isError, tCommon]);
+
+  // Update credit rules store when data is fetched
+  useEffect(() => {
+    if (creditRules.data) {
+      store.setCreditRules(creditRules.data.data.data);
+    }
+  }, [creditRules.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle credit rules loading error
+  useEffect(() => {
+    if (creditRules.isError) {
+      toast.error(t('creditRules.errors.loading'));
+    }
+  }, [creditRules.isError, t]);
 
   // Update id when params change
   useEffect(() => {
@@ -111,7 +131,7 @@ export default function CreditRulesView() {
     classStore.classes,
   ]);
 
-  const isLoading = creditRules.isLoading || classes.isLoading;
+  const isLoading = creditRules.isPending || classes.isPending;
 
   return (
     <div className="@container">
@@ -150,7 +170,7 @@ export default function CreditRulesView() {
           </div>
         ) : (
           <CreditRulesTable
-            loading={creditRules.isLoading}
+            loading={creditRules.isPending}
             data={creditRules.isError ? [] : store.creditRules}
             classes={classStore.classes}
             className="mt-6"

@@ -11,7 +11,7 @@ import { IoDocumentTextOutline } from 'react-icons/io5';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
 import { TDocumentTemplate } from '@/types/document-templates';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { isAxiosError } from 'axios';
 import SelectDropdown from '@/components/ui/select-dropdown';
@@ -104,9 +104,9 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     isRefetching,
     error,
     refetch,
-  } = useQuery(
-    [QUERY_KEYS.DOCUMENT_TEMPLATES, 'preview', template.id, options],
-    () =>
+  } = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES, 'preview', template.id, options],
+    queryFn: () =>
       documentTemplatesApi.generatePreview(template.id, {
         sample_data: template.template_variables || {}, // Use default sample data
         format: options.format,
@@ -115,28 +115,30 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           orientation: options.orientation,
         },
       }),
-    {
-      enabled: !!template.id,
-      retry: 1,
-      onError: (error) => {
-        console.error('Preview generation error:', error);
+    enabled: !!template.id,
+    retry: 1,
+  });
 
-        if (isAxiosError(error)) {
-          if (error.response?.status === 404) {
-            toast.error(t('templateNotFound'));
-          } else if (error.response?.status === 403) {
-            toast.error(t('noPermissionToViewTemplate'));
-          } else if (error.response?.status === 400) {
-            toast.error(t('invalidTemplateData'));
-          } else {
-            toast.error(t('failedToGeneratePreview'));
-          }
+  // Handle error with useEffect (v5 pattern)
+  React.useEffect(() => {
+    if (error) {
+      console.error('Preview generation error:', error);
+
+      if (isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          toast.error(t('templateNotFound'));
+        } else if (error.response?.status === 403) {
+          toast.error(t('noPermissionToViewTemplate'));
+        } else if (error.response?.status === 400) {
+          toast.error(t('invalidTemplateData'));
         } else {
           toast.error(t('failedToGeneratePreview'));
         }
-      },
+      } else {
+        toast.error(t('failedToGeneratePreview'));
+      }
     }
-  );
+  }, [error, t]);
 
   const downloadPreview = useCallback(() => {
     if (!previewResponse?.success || !previewResponse.data?.preview_data)

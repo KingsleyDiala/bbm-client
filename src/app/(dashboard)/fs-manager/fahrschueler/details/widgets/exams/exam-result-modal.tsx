@@ -290,7 +290,7 @@ export default function ExamResultModal({
             type="submit"
             variant="solid"
             color="primary"
-            isLoading={isSubmitting || updateExamMutation.isLoading}
+            isLoading={isSubmitting || updateExamMutation.isPending}
           >
             {labels.save}
           </Button>

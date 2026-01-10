@@ -8,7 +8,7 @@ import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 // import { exportToCSV } from '@/utils/export-to-csv';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { branchesData, TBranch } from '@/data/api/helper/fahrschule/branch';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
@@ -44,7 +44,8 @@ const TuvTable = ({
   const confirmationModal = useConfirmationModal();
 
   // Use to make api post request to delete branch
-  const mutate = useMutation(branchesData.delete, {
+  const mutate = useMutation({
+    mutationFn: branchesData.delete,
     onSuccess: (data) => {
       store.removeBranch(data?.data?.records);
       // call handleDelete function to remove deleted branch from table

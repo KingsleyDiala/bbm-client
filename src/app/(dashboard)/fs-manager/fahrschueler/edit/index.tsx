@@ -17,7 +17,7 @@ import {
   PiSpinner,
   PiX,
 } from 'react-icons/pi';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   RegistrationStep,
@@ -220,22 +220,40 @@ export default function StudentEditForm({
   const defaultValues = useMemo(() => getEditDefaultValues(student), [student]);
 
   // Fetch countries
-  const countries = useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
-    onSuccess: (response) => countriesStore.setCountries(response as any),
+  const countries = useQuery({
+    queryKey: [QUERY_KEYS.COUNTRIES],
+    queryFn: () => externalAPI.getCountries(),
     staleTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
     enabled: isEmpty(countriesStore.countries),
   });
 
+  // Update countries store when data is fetched
+  useEffect(() => {
+    if (countries.data) {
+      countriesStore.setCountries(countries.data as any);
+    }
+  }, [countries.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Fetch form dependencies
   const {
+    data: dependenciesData,
     refetch: refreshFormDependencies,
     isLoading: isLoadingDependencies,
     isError: isDependenciesError,
     error: dependenciesError,
-  } = useQuery('STUDENT_DEPENDENCIES', studentFormDependenciesApi.getAll, {
-    onSuccess: (response) => {
-      const data = response.data.data;
+  } = useQuery({
+    queryKey: ['STUDENT_DEPENDENCIES'],
+    queryFn: studentFormDependenciesApi.getAll,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    enabled: false,
+  });
+
+  // Update stores when dependencies data is fetched
+  useEffect(() => {
+    if (dependenciesData) {
+      const data = dependenciesData.data.data;
       branchStore.setBranches(data.branches);
       classStore.setClasses(data.classes);
       paymentMethodStore.setPaymentMethods(data.paymentMethods);
@@ -244,11 +262,8 @@ export default function StudentEditForm({
       instructorStore.setInstructor(data.instructors);
       benefactorStore.setBenefactors(data.benefactors);
       priceListStore.setPriceLists(data.priceLists);
-    },
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    enabled: false,
-  });
+    }
+  }, [dependenciesData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Check if data needs to be loaded
   useEffect(() => {
@@ -268,14 +283,12 @@ export default function StudentEditForm({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch existing licenses for the student
-  const existingLicensesQuery = useQuery(
-    ['STUDENT_EXISTING_LICENSES', student.id],
-    () => studentClassApi.getExistingLicenses(student.id),
-    {
-      staleTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: false,
-    }
-  );
+  const existingLicensesQuery = useQuery({
+    queryKey: ['STUDENT_EXISTING_LICENSES', student.id],
+    queryFn: () => studentClassApi.getExistingLicenses(student.id),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
 
   // Handler to open the license management modal
   const handleManageLicenses = useCallback(() => {
@@ -395,8 +408,8 @@ export default function StudentEditForm({
   const canProceed = isCurrentStepComplete();
 
   // Update mutation
-  const updateMutation = useMutation(
-    async (data: FullRegistrationSchemaType) => {
+  const updateMutation = useMutation({
+    mutationFn: async (data: FullRegistrationSchemaType) => {
       // Build the update payload by comparing with original values
       const currentPayload = {
         // Personal info
@@ -506,34 +519,32 @@ export default function StudentEditForm({
       const response = await studentsApi.update(student.id, changes);
       return response.data;
     },
-    {
-      onSuccess: async (data) => {
-        toast.success(t('studentEdit.success.message' as any));
-        studentStore.updateStudent(data);
-        // Invalidate the student query to refresh the details view
-        await queryClient.invalidateQueries(['student', student.id]);
-        onSuccess?.(data);
-      },
-      onError: (error: any) => {
-        const message =
-          error?.response?.data?.message ||
-          t('studentEdit.errors.updateFailed' as any);
-        openModal(
-          <AlertComponent
-            title={t('studentEdit.errors.title' as any)}
-            description={message}
-            cancelButton={{
-              onClick: () => closeModal(),
-              label: t('buttons.ok' as any),
-              variant: 'solid',
-              color: 'primary',
-            }}
-          />,
-          { size: 'lg' }
-        );
-      },
-    }
-  );
+    onSuccess: async (data) => {
+      toast.success(t('studentEdit.success.message' as any));
+      studentStore.updateStudent(data);
+      // Invalidate the student query to refresh the details view
+      await queryClient.invalidateQueries({ queryKey: ['student', student.id] });
+      onSuccess?.(data);
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        t('studentEdit.errors.updateFailed' as any);
+      openModal(
+        <AlertComponent
+          title={t('studentEdit.errors.title' as any)}
+          description={message}
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: t('buttons.ok' as any),
+            variant: 'solid',
+            color: 'primary',
+          }}
+        />,
+        { size: 'lg' }
+      );
+    },
+  });
 
   // Step validation and navigation
   const validateCurrentStep = async (): Promise<boolean> => {
@@ -802,7 +813,7 @@ export default function StudentEditForm({
                   instructors={instructors}
                   priceLists={priceLists}
                   paymentMethods={paymentMethods}
-                  isSubmitting={updateMutation.isLoading}
+                  isSubmitting={updateMutation.isPending}
                 />
               )}
             </motion.div>
@@ -828,7 +839,7 @@ export default function StudentEditForm({
                 type="button"
                 variant="outline"
                 onClick={handleBack}
-                disabled={updateMutation.isLoading || isSubmitting}
+                disabled={updateMutation.isPending || isSubmitting}
               >
                 <PiCaretLeft className="mr-2 h-4 w-4" />
                 {t('studentRegistration.buttons.previous')}
@@ -856,9 +867,9 @@ export default function StudentEditForm({
                 color="primary"
                 type="button"
                 onClick={onSubmit}
-                disabled={updateMutation.isLoading || isSubmitting || !isDirty}
+                disabled={updateMutation.isPending || isSubmitting || !isDirty}
               >
-                {updateMutation.isLoading ? (
+                {updateMutation.isPending ? (
                   <>
                     <PiSpinner className="mr-2 h-4 w-4 animate-spin" />
                     {t('studentEdit.buttons.updating' as any)}

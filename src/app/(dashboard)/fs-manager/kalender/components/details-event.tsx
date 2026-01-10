@@ -8,7 +8,7 @@ import de from 'date-fns/locale/de';
 import { IoCarSportOutline } from 'react-icons/io5';
 import { AiOutlineUser } from 'react-icons/ai';
 import NewAppointmentView from './create-appointment';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import toast from 'react-hot-toast';
 import {
@@ -197,13 +197,13 @@ function DetailsEvents({
 
   // Delete event mutation
   const deleteMutation = useMutation({
-    mutationKey: 'delete-appointment',
+    mutationKey: ['delete-appointment'],
     mutationFn: trainingAppointmentsApi.delete,
   });
 
   // Cancel event mutation
   const cancelMutation = useMutation({
-    mutationKey: 'cancel-appointment',
+    mutationKey: ['cancel-appointment'],
     mutationFn: (variables: { id: string; data: any }) =>
       trainingAppointmentsApi.updateDriveAppointment(
         variables.id,
@@ -371,7 +371,7 @@ function DetailsEvents({
                   onCancel={closeModal}
                   confirmLabel={t('appointments.cancelWithRefundButton')}
                   confirmColor="warning"
-                  isLoading={cancelMutation.isLoading}
+                  isLoading={cancelMutation.isPending}
                 />,
                 { size: 'md' }
               ),
@@ -402,7 +402,7 @@ function DetailsEvents({
                 onCancel={closeModal}
                 confirmLabel={t('appointments.cancelButton')}
                 confirmColor="danger"
-                isLoading={cancelMutation.isLoading}
+                isLoading={cancelMutation.isPending}
               />,
               { size: 'md' }
             ),

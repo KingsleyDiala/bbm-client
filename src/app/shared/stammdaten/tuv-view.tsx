@@ -8,7 +8,7 @@ import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
 import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import ModalButton from '../modal-button';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -30,14 +30,24 @@ export default function TuvView() {
   const pathname = usePathname();
 
   // Fetch TUV branches
-  const tuvs = useQuery(QUERY_KEYS.TUVS, tuvApi.getAll, {
-    onSuccess: (data) => {
-      store.setTuvs(data.data);
-    },
-    onError: (error) => {
-      store.setTuvError(error);
-    },
+  const tuvs = useQuery({
+    queryKey: [QUERY_KEYS.TUVS],
+    queryFn: tuvApi.getAll,
   });
+
+  // Update store when data is fetched
+  useEffect(() => {
+    if (tuvs.data) {
+      store.setTuvs(tuvs.data.data);
+    }
+  }, [tuvs.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle error
+  useEffect(() => {
+    if (tuvs.error) {
+      store.setTuvError(tuvs.error);
+    }
+  }, [tuvs.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (params['id']) {
@@ -96,7 +106,7 @@ export default function TuvView() {
       </HorizontalFormBlockWrapper>
 
       <TuvTable
-        isDataLoading={tuvs.isLoading}
+        isDataLoading={tuvs.isPending}
         data={tuvs.isError ? [] : store.tuvs}
         className="mt-9 @xs:col-span-full"
       />

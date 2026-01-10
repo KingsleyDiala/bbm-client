@@ -83,7 +83,7 @@ export const hasCompletedCourse = (student: Student) =>
 
 ```typescript
 // hooks/api/use-fetch-students.ts
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { studentsApi } from '@/data/api/fs-manager/students-api';
 
 export const useFetchStudents = (params?: { page?: number }) => {

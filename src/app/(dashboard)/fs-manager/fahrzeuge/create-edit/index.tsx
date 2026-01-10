@@ -4,7 +4,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import toast from 'react-hot-toast';
@@ -22,14 +22,24 @@ const CreateEditVehicleModal: React.FC = () => {
   const editUrl = routes.fsManager.fahrzeuge.update(id);
 
   // Fetch vehicles
-  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
-    onSuccess: (data) => {
-      store.setVehicles(data.data);
-    },
-    onError: () => {
-      toast.error('Fehler beim Abrufen von Daten.');
-    },
+  const vehiclesQuery = useQuery({
+    queryKey: [QUERY_KEYS.VEHICLES],
+    queryFn: vehicleApi.getAll,
   });
+
+  // Handle vehicles query success/error
+  useEffect(() => {
+    if (vehiclesQuery.data) {
+      store.setVehicles(vehiclesQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vehiclesQuery.data]);
+
+  useEffect(() => {
+    if (vehiclesQuery.error) {
+      toast.error('Fehler beim Abrufen von Daten.');
+    }
+  }, [vehiclesQuery.error]);
 
   useEffect(() => {
     if (pathname === createUrl) {

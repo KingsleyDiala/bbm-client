@@ -14,7 +14,7 @@ import {
   passwordFormSchema,
   PasswordFormTypes,
 } from '@/utils/validators/password-settings.schema';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/lib/auth-context';
@@ -52,12 +52,18 @@ export default function PasswordSettingsView() {
   const user = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error(t('errors.loadUser')),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
-    cacheTime: Infinity,
+    gcTime: Infinity,
   });
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (user.error) {
+      toast.error(t('errors.loadUser'));
+    }
+  }, [user.error, t]);
 
   const handleLogoutAfterPasswordChange = async () => {
     try {

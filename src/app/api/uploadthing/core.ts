@@ -6,7 +6,7 @@ const f = createUploadthing();
 // Authentication middleware
 const authMiddleware = async () => {
   // Check for access token in cookies (our new auth system)
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const accessToken = cookieStore.get('accessToken')?.value;
 
   if (!accessToken) {

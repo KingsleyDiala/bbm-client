@@ -13,7 +13,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { parseISO } from 'date-fns';
 import { isAxiosError } from 'axios';
@@ -234,7 +234,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
               courseStore.updateCourse(updatedCourse);
             }
             // Also invalidate queries for background sync
-            queryClient.invalidateQueries(QUERY_KEYS.COURSES);
+            queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COURSES] });
           }}
         />
       );

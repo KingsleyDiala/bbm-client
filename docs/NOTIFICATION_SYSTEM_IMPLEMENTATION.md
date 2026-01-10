@@ -223,7 +223,7 @@ pageSize: 10, // Change to 20 for more notifications
 ```typescript
 // In use-notifications.ts
 staleTime: 30000, // Consider fresh for 30s
-cacheTime: 5 * 60 * 1000, // Cache for 5 minutes
+gcTime: 5 * 60 * 1000, // Cache for 5 minutes
 ```
 
 ## Known Limitations & Future Enhancements

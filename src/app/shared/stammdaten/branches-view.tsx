@@ -8,7 +8,7 @@ import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import ModalButton from '../modal-button';
@@ -34,14 +34,24 @@ export default function BranchesView() {
   const formsT = useTranslations('forms');
 
   // Fetch branches
-  const branches = useQuery(QUERY_KEYS.BRANCHES, branchApi.getAll, {
-    onSuccess: (data) => {
-      store.setBranches(data.data);
-    },
-    onError: () => {
-      toast.error(formsT('branch.errors.loadingBranches'));
-    },
+  const branches = useQuery({
+    queryKey: [QUERY_KEYS.BRANCHES],
+    queryFn: branchApi.getAll,
   });
+
+  // Update store when data is fetched
+  useEffect(() => {
+    if (branches.data) {
+      store.setBranches(branches.data.data);
+    }
+  }, [branches.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle error
+  useEffect(() => {
+    if (branches.isError) {
+      toast.error(formsT('branch.errors.loadingBranches'));
+    }
+  }, [branches.isError, formsT]);
 
   useEffect(() => {
     if (params['id']) {
@@ -103,7 +113,7 @@ export default function BranchesView() {
       </HorizontalFormBlockWrapper>
 
       <BranchTable
-        isDataLoading={branches.isLoading}
+        isDataLoading={branches.isPending}
         data={branches.isError ? [] : store.branches}
         className="mt-9 @xs:col-span-full"
       />

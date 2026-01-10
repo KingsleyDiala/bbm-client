@@ -9,14 +9,14 @@ import { Form } from '@/components/ui/form';
 import useCountriesStore from 'store/countries-store';
 import { addTuvInput, createAddTuvSchema } from '@/utils/validators/tuv-schema';
 import useTuvStore from 'store/fs-manager/stammdaten/tuv-store';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import SwitchComponent from '@/components/ui/switch-component';
 import AutocompleteInput from '@/components/ui/autocomplete';
 import { externalAPI } from '@/utils/api';
-import React from 'react';
+import React, { useEffect } from 'react';
 import compareObjects from '@/utils/compare-objects';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
@@ -43,20 +43,33 @@ export default function CreateUpdateTuvModalView(
   };
 
   // Use to make api post request to crate new tuv
-  const createMutate = useMutation(tuvsData.create);
-  const updateMutate = useMutation(tuvsData.update);
+  const createMutate = useMutation({ mutationFn: tuvsData.create });
+  const updateMutate = useMutation({ mutationFn: tuvsData.update });
 
   // Fetch countries
-  useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
-    onSuccess: (data) => countryStore.setCountries(data as any),
-    onError: () => {
+  const countriesQuery = useQuery({
+    queryKey: [QUERY_KEYS.COUNTRIES],
+    queryFn: () => externalAPI.getCountries(),
+  });
+
+  // Handle countries success
+  useEffect(() => {
+    if (countriesQuery.data) {
+      countryStore.setCountries(countriesQuery.data as any);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countriesQuery.data]);
+
+  // Handle countries error
+  useEffect(() => {
+    if (countriesQuery.error) {
       toast.error(
         <Text as="b" className="font-semibold">
           Fehler beim Abrufen von Ländern
         </Text>
       );
-    },
-  });
+    }
+  }, [countriesQuery.error]);
 
   const onSubmit: SubmitHandler<addTuvInput> = async (data) => {
     if (!props.tuv) {
@@ -141,8 +154,8 @@ export default function CreateUpdateTuvModalView(
                   color="primary"
                   type="submit"
                   isLoading={
-                    createMutate.isLoading ||
-                    updateMutate.isLoading ||
+                    createMutate.isPending ||
+                    updateMutate.isPending ||
                     isSubmitting
                   }
                   disabled={!isDisabled}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { focusManager } from 'react-query';
+import { focusManager } from '@tanstack/react-query';
 
 export function useReactQueryFocusManager() {
   React.useEffect(() => {

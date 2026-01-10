@@ -8,7 +8,7 @@ import { Tooltip } from '@heroui/react';
 import { GrUpdate } from 'react-icons/gr';
 import { useTranslations, useLocale } from 'next-intl';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
 
@@ -140,14 +140,12 @@ const StudentDetailHeader = (props: {
   }, [expiredApplications, locale, tCommon]);
 
   // Fetch student documents for count and signature alerts
-  const { data: documentsResponse } = useQuery(
-    [QUERY_KEYS.STUDENT_DOCUMENTS, student?.id],
-    () => studentApi.getDocuments(student!.id),
-    {
-      enabled: !!student?.id,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-    }
-  );
+  const { data: documentsResponse } = useQuery({
+    queryKey: [QUERY_KEYS.STUDENT_DOCUMENTS, student?.id],
+    queryFn: () => studentApi.getDocuments(student!.id),
+    enabled: !!student?.id,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   // Calculate document counts
   const documentCounts = React.useMemo(() => {
@@ -419,7 +417,7 @@ const StudentDetailHeader = (props: {
                 { onSuccess: () => closeModal() }
               );
             }}
-            isLoading={reapplyMutation.isLoading}
+            isLoading={reapplyMutation.isPending}
             onClose={closeModal}
           />,
           {

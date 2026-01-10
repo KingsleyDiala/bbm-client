@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import {
@@ -46,27 +46,16 @@ export const useStudentBenefactorConfigs = (
   studentId: string | undefined,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations('creditTransactions');
-
-  return useQuery<TStudentBenefactorConfig[], Error>(
-    [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
-    async () => {
+  return useQuery<TStudentBenefactorConfig[], Error>({
+    queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
+    queryFn: async () => {
       if (!studentId) throw new Error('Student ID is required');
       const response = await benefactorConfigApiHelper.getByStudent(studentId);
       return response.data.data || [];
     },
-    {
-      enabled: options?.enabled !== false && !!studentId,
-      staleTime: 60000, // 1 minute
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t('benefactorCoverage.errors.fetchFailed')
-        );
-        console.error('Error fetching benefactor configs:', message);
-      },
-    }
-  );
+    enabled: options?.enabled !== false && !!studentId,
+    staleTime: 60000, // 1 minute
+  });
 };
 
 /**
@@ -81,16 +70,14 @@ export const useCalculateCoverage = (
   },
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations('creditTransactions');
-
-  return useQuery<CoverageSplit[], Error>(
-    [
+  return useQuery<CoverageSplit[], Error>({
+    queryKey: [
       QUERY_KEYS.COVERAGE_CALCULATION,
       params.studentId,
       params.category,
       params.amount,
     ],
-    async () => {
+    queryFn: async () => {
       if (!params.studentId) throw new Error('Student ID is required');
       const response = await benefactorConfigApiHelper.calculateCoverage(
         params.studentId,
@@ -98,22 +85,13 @@ export const useCalculateCoverage = (
       );
       return response.data.data || [];
     },
-    {
-      enabled:
-        options?.enabled !== false &&
-        !!params.studentId &&
-        !!params.category &&
-        params.amount > 0,
-      staleTime: 30000, // 30 seconds
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t('benefactorCoverage.errors.calculateFailed')
-        );
-        console.error('Error calculating coverage:', message);
-      },
-    }
-  );
+    enabled:
+      options?.enabled !== false &&
+      !!params.studentId &&
+      !!params.category &&
+      params.amount > 0,
+    staleTime: 30000, // 30 seconds
+  });
 };
 
 // ============================================================================
@@ -131,37 +109,34 @@ export const useAddBenefactorConfig = () => {
     TStudentBenefactorConfig,
     Error,
     { studentId: string; data: CreateStudentBenefactorConfigRequest }
-  >(
-    async ({ studentId, data }) => {
+  >({
+    mutationFn: async ({ studentId, data }) => {
       const response = await benefactorConfigApiHelper.create(studentId, data);
       return response.data.data;
     },
-    {
-      onSuccess: (response, { studentId }) => {
-        const message = getSuccessMessage(
-          response as any,
-          t('benefactorCoverage.success.added')
-        );
-        toast.success(message);
+    onSuccess: (response, { studentId }) => {
+      const message = getSuccessMessage(
+        response as any,
+        t('benefactorCoverage.success.added')
+      );
+      toast.success(message);
 
-        // Invalidate related queries
-        queryClient.invalidateQueries([
-          QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS,
-          studentId,
-        ]);
-        queryClient.invalidateQueries([QUERY_KEYS.COVERAGE_CALCULATION]);
-        queryClient.invalidateQueries([QUERY_KEYS.BENEFACTORS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t('benefactorCoverage.errors.addFailed')
-        );
-        toast.error(message);
-        console.error('Error adding benefactor config:', message);
-      },
-    }
-  );
+      // Invalidate related queries
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(
+        error,
+        t('benefactorCoverage.errors.addFailed')
+      );
+      toast.error(message);
+      console.error('Error adding benefactor config:', message);
+    },
+  });
 };
 
 /**
@@ -179,39 +154,36 @@ export const useUpdateBenefactorConfig = () => {
       data: UpdateStudentBenefactorConfigRequest;
       studentId?: string;
     }
-  >(
-    async ({ configId, data }) => {
+  >({
+    mutationFn: async ({ configId, data }) => {
       const response = await benefactorConfigApiHelper.update(configId, data);
       return response.data.data;
     },
-    {
-      onSuccess: (response, { studentId }) => {
-        const message = getSuccessMessage(
-          response as any,
-          t('benefactorCoverage.success.updated')
-        );
-        toast.success(message);
+    onSuccess: (response, { studentId }) => {
+      const message = getSuccessMessage(
+        response as any,
+        t('benefactorCoverage.success.updated')
+      );
+      toast.success(message);
 
-        // Invalidate related queries
-        if (studentId) {
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS,
-            studentId,
-          ]);
-        }
-        queryClient.invalidateQueries([QUERY_KEYS.COVERAGE_CALCULATION]);
-        queryClient.invalidateQueries([QUERY_KEYS.BENEFACTORS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t('benefactorCoverage.errors.updateFailed')
-        );
-        toast.error(message);
-        console.error('Error updating benefactor config:', message);
-      },
-    }
-  );
+      // Invalidate related queries
+      if (studentId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(
+        error,
+        t('benefactorCoverage.errors.updateFailed')
+      );
+      toast.error(message);
+      console.error('Error updating benefactor config:', message);
+    },
+  });
 };
 
 /**
@@ -221,34 +193,31 @@ export const useDeleteBenefactorConfig = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, { configId: string; studentId?: string }>(
-    async ({ configId }) => {
+  return useMutation<void, Error, { configId: string; studentId?: string }>({
+    mutationFn: async ({ configId }) => {
       await benefactorConfigApiHelper.delete(configId);
     },
-    {
-      onSuccess: (_, { studentId }) => {
-        toast.success(t('benefactorCoverage.success.deleted'));
+    onSuccess: (_, { studentId }) => {
+      toast.success(t('benefactorCoverage.success.deleted'));
 
-        // Invalidate related queries
-        if (studentId) {
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS,
-            studentId,
-          ]);
-        }
-        queryClient.invalidateQueries([QUERY_KEYS.COVERAGE_CALCULATION]);
-        queryClient.invalidateQueries([QUERY_KEYS.BENEFACTORS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t('benefactorCoverage.errors.deleteFailed')
-        );
-        toast.error(message);
-        console.error('Error deleting benefactor config:', message);
-      },
-    }
-  );
+      // Invalidate related queries
+      if (studentId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(
+        error,
+        t('benefactorCoverage.errors.deleteFailed')
+      );
+      toast.error(message);
+      console.error('Error deleting benefactor config:', message);
+    },
+  });
 };
 
 // ============================================================================

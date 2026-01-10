@@ -91,7 +91,7 @@ const Exams: React.FC<{ student?: TStudent }> = (props) => {
           label: labels.delete,
           variant: 'solid',
           color: 'danger',
-          isLoading: deleteExamMutation.isLoading,
+          isLoading: deleteExamMutation.isPending,
         }}
         cancelButton={{
           onClick: closeModal,

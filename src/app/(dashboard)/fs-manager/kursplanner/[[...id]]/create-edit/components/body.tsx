@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
 import {
@@ -41,7 +41,7 @@ import de from 'date-fns/locale/de';
 import en from 'date-fns/locale/en-US';
 import { registerLocale } from 'react-datepicker';
 import { addCourseInput } from '@/utils/validators/kursplanner-schema';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
@@ -110,30 +110,47 @@ const Body: React.FC<BodyProps> = ({
 
   const selectedClasses: string[] = getValues('classes');
 
-  const apiRequest = useQuery(
-    [QUERY_KEYS.BRANCHES, QUERY_KEYS.CLASSES, QUERY_KEYS.CLASSES],
-    {
-      queryFn: async () => {
-        return {
-          branches: (await branchApi.getAll()).data,
-          classes: (await classApi.getAll()).data,
-          students: (await studentApi.getAll()).data,
-        };
-      },
-      enabled:
-        !studentsStore.students.length ||
-        !branchStore.branches.length ||
-        !classStore.classes.length,
-      onSuccess: (data) => {
-        branchStore.setBranches(data.branches);
-        classStore.setClasses(data.classes);
-        studentsStore.setStudents(data.students);
-      },
-      onError: () => {
-        toast.error(t('courses.form.loadingError'));
-      },
+  // Use refs to track processed data and errors
+  const hasShownErrorRef = useRef(false);
+  const hasProcessedDataRef = useRef(false);
+
+  const apiRequest = useQuery({
+    queryKey: [QUERY_KEYS.BRANCHES, QUERY_KEYS.CLASSES, QUERY_KEYS.STUDENTS],
+    queryFn: async () => {
+      return {
+        branches: (await branchApi.getAll()).data,
+        classes: (await classApi.getAll()).data,
+        students: (await studentApi.getAll()).data,
+      };
+    },
+    enabled:
+      !studentsStore.students.length ||
+      !branchStore.branches.length ||
+      !classStore.classes.length,
+  });
+
+  // Handle success with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    const data = apiRequest.data;
+    if (data && !hasProcessedDataRef.current) {
+      hasProcessedDataRef.current = true;
+      branchStore.setBranches(data.branches);
+      classStore.setClasses(data.classes);
+      studentsStore.setStudents(data.students);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiRequest.data]);
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (apiRequest.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      toast.error(t('courses.form.loadingError'));
+    }
+    if (!apiRequest.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [apiRequest.error, t]);
 
   useEffect(() => {
     if (endDate && startDate && startDate > endDate) {

@@ -8,7 +8,7 @@ import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 // import { exportToCSV } from '@/utils/export-to-csv';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
@@ -41,7 +41,8 @@ const TuvTable = ({
   });
 
   // Use to make api post request to delete Tuv
-  const mutate = useMutation(tuvsData.delete, {
+  const mutate = useMutation({
+    mutationFn: tuvsData.delete,
     onSuccess: (data) => {
       store.removeTuv(data?.data?.records);
       handleDelete(data?.data?.records);

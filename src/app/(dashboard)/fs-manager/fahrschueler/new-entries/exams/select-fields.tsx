@@ -4,11 +4,11 @@ import { Controller, useFormContext } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import { ExamType } from '@/types/student-exam';
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
-import { TStudent } from 'store/fs-manager/types';
-import { useQuery } from 'react-query';
+import { TStudent, TInstructor } from 'store/fs-manager/types';
+import { useQuery } from '@tanstack/react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import toast from 'react-hot-toast';
@@ -39,15 +39,36 @@ export default function SelectFields(props: { student?: TStudent }) {
 
   const selectedInstructorId = watch('instructor');
 
-  const instructorQuery = useQuery(
-    [QUERY_KEYS.INSTRUCTORS, selectedInstructorId],
-    {
-      queryFn: () => instructorApi.getAll(),
-      onSuccess: (data) => instructorStore.setInstructor(data.data),
-      onError: () => toast.error(t('toast.errors.loadInstructors')),
-      enabled: !!selectedInstructorId,
+  // Use refs to prevent duplicate toasts and track processed data
+  const hasShownErrorRef = useRef(false);
+  const hasProcessedDataRef = useRef<string | null>(null);
+
+  const instructorQuery = useQuery({
+    queryKey: [QUERY_KEYS.INSTRUCTORS, selectedInstructorId],
+    queryFn: () => instructorApi.getAll(),
+    enabled: !!selectedInstructorId,
+  });
+
+  // Handle success with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    const data = instructorQuery.data;
+    if (data && hasProcessedDataRef.current !== JSON.stringify(data.data)) {
+      hasProcessedDataRef.current = JSON.stringify(data.data);
+      instructorStore.setInstructor(data.data as TInstructor[]);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instructorQuery.data]);
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (instructorQuery.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      toast.error(t('toast.errors.loadInstructors'));
+    }
+    if (!instructorQuery.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [instructorQuery.error, t]);
 
   const availableVehicles = React.useMemo(() => {
     const instructor = instructorStore.getInstructor(selectedInstructorId);

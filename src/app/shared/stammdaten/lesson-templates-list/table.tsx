@@ -6,7 +6,7 @@ import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { TLessonTemplate } from '@/data/api/helper/fahrschule/lesson-template';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
@@ -42,7 +42,7 @@ const LessonTemplateTable = ({
     },
   });
 
-  const mutate = useMutation(lessonTemplateApi.deleteTemplate);
+  const mutate = useMutation({ mutationFn: lessonTemplateApi.deleteTemplate });
 
   const onDeleteItem = async (id: string) => {
     confirmationModal({

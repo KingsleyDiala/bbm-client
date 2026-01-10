@@ -5,7 +5,7 @@
  * on instructor selection cards.
  */
 
-import { useQuery, useQueries } from 'react-query';
+import { useQuery, useQueries } from '@tanstack/react-query';
 import { format, addDays } from 'date-fns';
 import { ApiCore } from '@/utils/api-core';
 import { bookingQueryKeys, InstructorAvailabilityCount } from '@/store/booking';
@@ -121,21 +121,19 @@ export function useInstructorAvailability(
 ): UseInstructorAvailabilityResult {
   const { enabled = true, days = 7, staleTime = 60000 } = options;
 
-  const query = useQuery(
-    bookingQueryKeys.instructorAvailability([instructorId || ''], days),
-    async () => {
+  const query = useQuery<{ count: number; nextAvailableDate?: string }>({
+    queryKey: bookingQueryKeys.instructorAvailability([instructorId || ''], days),
+    queryFn: async () => {
       if (!instructorId) {
         throw new Error('Instructor ID is required');
       }
       return fetchAvailabilityCount(instructorId, days);
     },
-    {
-      enabled: enabled && !!instructorId,
-      staleTime,
-      cacheTime: 5 * 60 * 1000, // 5 minutes
-      refetchOnWindowFocus: false, // Don't refetch on focus for counts
-    }
-  );
+    enabled: enabled && !!instructorId,
+    staleTime,
+    gcTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnWindowFocus: false, // Don't refetch on focus for counts
+  });
 
   return {
     availableSlots: query.data?.count ?? 0,
@@ -170,16 +168,16 @@ export function useInstructorAvailabilityCounts(
 } {
   const { enabled = true, days = 7, staleTime = 60000 } = options;
 
-  const queries = useQueries(
-    instructorIds.map(instructorId => ({
+  const queries = useQueries({
+    queries: instructorIds.map(instructorId => ({
       queryKey: bookingQueryKeys.instructorAvailability([instructorId], days),
       queryFn: () => fetchAvailabilityCount(instructorId, days),
       enabled: enabled && !!instructorId,
       staleTime,
-      cacheTime: 5 * 60 * 1000,
+      gcTime: 5 * 60 * 1000,
       refetchOnWindowFocus: false,
     }))
-  );
+  });
 
   // Build counts map
   const counts = new Map<string, InstructorAvailabilityCount>();

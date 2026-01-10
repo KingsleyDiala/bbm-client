@@ -7,7 +7,7 @@ import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { TCreditRule } from '@/data/api/helper/fahrschule/credit-rule';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
@@ -60,8 +60,8 @@ const CreditRulesTable = ({
   });
 
   // Mutations for deleting credit rules
-  const deleteMutation = useMutation(creditRuleApi.deleteCreditRule);
-  const deleteManyMutation = useMutation(creditRuleApi.deleteManyCreditRules);
+  const deleteMutation = useMutation({ mutationFn: creditRuleApi.deleteCreditRule });
+  const deleteManyMutation = useMutation({ mutationFn: creditRuleApi.deleteManyCreditRules });
 
   const onDeleteItem = async (id: string | string[]) => {
     confirmationModal({

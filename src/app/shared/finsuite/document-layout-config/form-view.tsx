@@ -2,7 +2,7 @@
 
 import React from 'react';
 import toast from 'react-hot-toast';
-import { useQuery, useQueryClient, useMutation } from 'react-query';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { documentLayoutConfigApi } from '@/data/api/fs-manager/finSuite/document-layout-config-api';
 import type { UpdateLayoutConfigRequest } from '@/types/document-layout-config';
@@ -25,53 +25,49 @@ const DocumentLayoutConfigFormView = ({
     isLoading: isConfigLoading,
     error: configError,
     refetch: refetchConfig,
-  } = useQuery(
-    [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
-    () => documentLayoutConfigApi.getCurrent(),
-    {
-      keepPreviousData: true,
-      refetchOnWindowFocus: false,
-    }
-  );
+  } = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
+    queryFn: () => documentLayoutConfigApi.getCurrent(),
+    placeholderData: (previousData) => previousData,
+    refetchOnWindowFocus: false,
+  });
 
   // Update mutation for global configuration
-  const saveMutation = useMutation(
-    (data: UpdateLayoutConfigRequest & { logo?: File }) => {
+  const saveMutation = useMutation({
+    mutationFn: (data: UpdateLayoutConfigRequest & { logo?: File }) => {
       return documentLayoutConfigApi.updateGlobal(data);
     },
-    {
-      onSuccess: (response) => {
-        if (response.success) {
-          // Use API's translated success message
-          toast.success(response.message || 'Configuration saved successfully');
+    onSuccess: (response) => {
+      if (response.success) {
+        // Use API's translated success message
+        toast.success(response.message || 'Configuration saved successfully');
 
-          /**
-           * Optimization: Update cache with response data instead of refetching
-           * The API response already contains the updated configuration,
-           * so we can update the cache directly without making another API call
-           */
-          if (response.data) {
-            // Update the cache with the new data
-            queryClient.setQueryData(
-              [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
-              response
-            );
-            // Also invalidate to trigger re-renders in components watching this query
-            queryClient.invalidateQueries([QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS]);
-          }
-        } else {
-          throw new Error(response.message || 'Unknown error');
+        /**
+         * Optimization: Update cache with response data instead of refetching
+         * The API response already contains the updated configuration,
+         * so we can update the cache directly without making another API call
+         */
+        if (response.data) {
+          // Update the cache with the new data
+          queryClient.setQueryData(
+            [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
+            response
+          );
+          // Also invalidate to trigger re-renders in components watching this query
+          queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS] });
         }
-      },
-      onError: (error) => {
-        if (isAxiosError(error) && error.response?.data?.message) {
-          toast.error(error.response.data.message);
-        } else {
-          toast.error('Error saving configuration');
-        }
-      },
-    }
-  );
+      } else {
+        throw new Error(response.message || 'Unknown error');
+      }
+    },
+    onError: (error) => {
+      if (isAxiosError(error) && error.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error('Error saving configuration');
+      }
+    },
+  });
 
   const handleSave = async (
     data: UpdateLayoutConfigRequest & { logo?: File }
@@ -114,12 +110,12 @@ const DocumentLayoutConfigFormView = ({
           <DocumentLayoutConfigForm
             onSave={handleSave}
             onCancel={() => {}} // No cancel needed in this context
-            isLoading={saveMutation.isLoading}
+            isLoading={saveMutation.isPending}
             onSaveSuccess={() => {
               // Trigger after successful save to help form detect updates
-              queryClient.invalidateQueries([
-                QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS,
-              ]);
+              queryClient.invalidateQueries({
+                queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
+              });
             }}
           />
         )}

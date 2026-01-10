@@ -16,7 +16,7 @@ import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
 import AlertComponent from '@/components/alert';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
@@ -56,10 +56,18 @@ export default function VehiclesTable() {
   const { canRead, canUpdate, canDelete } = useEntityPermissions('vehicles');
 
   // Fetch vehicles data
-  const vehicleQuery = useQuery(QUERY_KEYS.VEHICLES, {
+  const vehicleQuery = useQuery({
+    queryKey: [QUERY_KEYS.VEHICLES],
     queryFn: () => vehicleApi.getAll(),
-    onSuccess: (data) => store.setVehicles(data.data),
   });
+
+  // Handle success (v5 pattern)
+  React.useEffect(() => {
+    if (vehicleQuery.data) {
+      store.setVehicles(vehicleQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vehicleQuery.data]);
 
   // Filter function
   const applyFilters = (

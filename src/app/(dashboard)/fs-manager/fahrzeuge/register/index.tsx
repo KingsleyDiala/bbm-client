@@ -20,7 +20,7 @@ import {
   PiUsers,
   PiClipboardText,
 } from 'react-icons/pi';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import {
   VehicleRegistrationStep,
@@ -53,7 +53,7 @@ import {
 } from '../[[...id]]/form-default-values';
 import compareObjects from '@/utils/compare-objects';
 import { cleanArray } from '@/utils/clean-array';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 // Step labels in German
 const STEP_LABELS = [
@@ -143,17 +143,15 @@ export default function VehicleRegistrationForm({
     isLoading: isLoadingDependencies,
     isError: isDependenciesError,
     error: dependenciesError,
-  } = useQuery(
-    'VEHICLE_FORM_DEPENDENCIES',
-    async () => {
+  } = useQuery({
+    queryKey: ['VEHICLE_FORM_DEPENDENCIES'],
+    queryFn: async () => {
       const response = await vehicleApi.getFormDependencies();
       return response.data;
     },
-    {
-      staleTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: false,
-    }
-  );
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
 
   // Generate options using translations
   const formUtils = useMemo<VehicleFormUtils>(() => {
@@ -340,8 +338,8 @@ export default function VehicleRegistrationForm({
   const canProceed = isCurrentStepComplete();
 
   // Submit mutation
-  const submitMutation = useMutation(
-    async (data: FullVehicleSchemaType) => {
+  const submitMutation = useMutation({
+    mutationFn: async (data: FullVehicleSchemaType) => {
       // Flatten the data structure
       const flatData = {
         name: data.basicInfo.name,
@@ -395,38 +393,36 @@ export default function VehicleRegistrationForm({
         return response.data;
       }
     },
-    {
-      onSuccess: (data) => {
-        if (vehicle) {
-          vehicleStore.updateVehicle(data);
-          queryClient.invalidateQueries(['vehicle', vehicle.id]);
-          toast.success(tCommon('toast.success.vehicleUpdated'));
-        } else {
-          vehicleStore.addVehicle(data);
-          toast.success(tCommon('toast.success.vehicleCreated'));
-        }
-        onSuccess?.(data);
-      },
-      onError: (error: any) => {
-        const message =
-          error?.response?.data?.message ||
-          'Fehler beim Speichern des Fahrzeugs';
-        openModal(
-          <AlertComponent
-            title="Fehler"
-            description={message}
-            cancelButton={{
-              onClick: () => closeModal(),
-              label: 'OK',
-              variant: 'solid',
-              color: 'primary',
-            }}
-          />,
-          { size: 'lg' }
-        );
-      },
-    }
-  );
+    onSuccess: (data) => {
+      if (vehicle) {
+        vehicleStore.updateVehicle(data);
+        queryClient.invalidateQueries({ queryKey: ['vehicle', vehicle.id] });
+        toast.success(tCommon('toast.success.vehicleUpdated'));
+      } else {
+        vehicleStore.addVehicle(data);
+        toast.success(tCommon('toast.success.vehicleCreated'));
+      }
+      onSuccess?.(data);
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        'Fehler beim Speichern des Fahrzeugs';
+      openModal(
+        <AlertComponent
+          title="Fehler"
+          description={message}
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: 'OK',
+            variant: 'solid',
+            color: 'primary',
+          }}
+        />,
+        { size: 'lg' }
+      );
+    },
+  });
 
   // Step validation and navigation
   const validateCurrentStep = async (): Promise<boolean> => {
@@ -632,7 +628,7 @@ export default function VehicleRegistrationForm({
                 <StepReview
                   utils={formUtils}
                   onGoToStep={goToStep}
-                  isSubmitting={submitMutation.isLoading}
+                  isSubmitting={submitMutation.isPending}
                 />
               )}
             </motion.div>
@@ -658,7 +654,7 @@ export default function VehicleRegistrationForm({
                 type="button"
                 variant="outline"
                 onClick={handleBack}
-                disabled={submitMutation.isLoading || isSubmitting}
+                disabled={submitMutation.isPending || isSubmitting}
               >
                 <PiCaretLeft className="mr-2 h-4 w-4" />
                 Zurück
@@ -686,9 +682,9 @@ export default function VehicleRegistrationForm({
                 color="primary"
                 type="button"
                 onClick={onSubmit}
-                disabled={submitMutation.isLoading || isSubmitting}
+                disabled={submitMutation.isPending || isSubmitting}
               >
-                {submitMutation.isLoading ? (
+                {submitMutation.isPending ? (
                   <>
                     <PiSpinner className="mr-2 h-4 w-4 animate-spin" />
                     Wird gespeichert...

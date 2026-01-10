@@ -9,7 +9,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import SelectsSection from './components/selects-section';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -33,14 +33,24 @@ export default function ClassesView() {
   const theme = useTheme();
 
   // Fetch classes
-  const classes = useQuery(QUERY_KEYS.CLASSES, classApi.getAll, {
-    onSuccess: (data) => {
-      store.setClasses(data.data);
-    },
-    onError: () => {
-      toast.error('Fehler beim Laden der Klassendaten!');
-    },
+  const classes = useQuery({
+    queryKey: [QUERY_KEYS.CLASSES],
+    queryFn: classApi.getAll,
   });
+
+  // Update store when data is fetched
+  useEffect(() => {
+    if (classes.data) {
+      store.setClasses(classes.data.data);
+    }
+  }, [classes.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle error
+  useEffect(() => {
+    if (classes.isError) {
+      toast.error('Fehler beim Laden der Klassendaten!');
+    }
+  }, [classes.isError]);
 
   // Update id when params change
   useEffect(() => {
@@ -79,7 +89,8 @@ export default function ClassesView() {
         });
       }
     }
-  }, [shouldOpenCreateModal, shouldOpenEditModal, id, store]); // Added id, openModal, and store
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldOpenCreateModal, shouldOpenEditModal, id]); // Added id, openModal, and store
 
   return (
     <div className="@container">
@@ -102,7 +113,7 @@ export default function ClassesView() {
       </HorizontalFormBlockWrapper>
 
       <div className={'border-b border-dashed border-gray-300 py-10 '}>
-        {classes.isLoading ? (
+        {classes.isPending ? (
           <LoadingSpinner label="Daten laden..." />
         ) : (
           <SelectsSection />
@@ -117,7 +128,7 @@ export default function ClassesView() {
         className="border-0 pb-0"
       >
         <ClassTable
-          loading={classes.isLoading}
+          loading={classes.isPending}
           data={classes.isError ? [] : store.classes}
           className="mt-9 @xs:col-span-full"
         />

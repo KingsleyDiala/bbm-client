@@ -14,7 +14,7 @@ import usePriceListStore, {
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import PriceListFormModalView from '../../modal/price-lists/create-edit-price-list';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -44,15 +44,10 @@ const PriceListTable = ({
   const showConfirmationModal = useConfirmationModal();
 
   // Fetch priceList
-  const priceListsQuery = useQuery(
-    QUERY_KEYS.PRICE_LISTS,
-    priceListApi.getAll,
-    {
-      // Callbacks for success, error, and settled states
-      onSuccess: (data) => store.setPriceLists(data.data),
-      onError: () => toast.error(`Daten konnten nicht geladen werden`),
-    }
-  );
+  const priceListsQuery = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LISTS],
+    queryFn: priceListApi.getAll,
+  });
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -71,7 +66,7 @@ const PriceListTable = ({
           const response = await priceListApi.update(id, {
             archived_at: new Date(),
           });
-          queryClient.invalidateQueries(['price-list-items']);
+          queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
           store.updatePriceList(response.data);
           toast.success('Preisliste archiviert');
         } catch (error) {
@@ -96,7 +91,7 @@ const PriceListTable = ({
           const response = await priceListApi.update(id, {
             archived_at: null,
           });
-          queryClient.invalidateQueries(['price-list-items']);
+          queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
           store.updatePriceList(response.data);
           toast.success('Preisliste wiederhergestellt');
         } catch (error) {

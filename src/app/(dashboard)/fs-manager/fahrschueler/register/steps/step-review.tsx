@@ -22,7 +22,7 @@ import type { TInstructor } from 'store/fs-manager/types';
 import type { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import type { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import Image from 'next/image';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
@@ -59,11 +59,17 @@ export default function StepReview({
 
   // Fetch avatars from API
   const avatarsQuery = useQuery({
-    queryKey: QUERY_KEYS.AVATARS,
+    queryKey: [QUERY_KEYS.AVATARS],
     queryFn: () => featuredImageApi.list(),
-    onError: () => toast.error(t('studentRegistration.errors.loadingFailed')),
     select: (data) => data?.data?.map((item) => item.file) ?? [],
   });
+
+  // Handle error (v5 pattern)
+  useEffect(() => {
+    if (avatarsQuery.error) {
+      toast.error(t('studentRegistration.errors.loadingFailed'));
+    }
+  }, [avatarsQuery.error, t]);
 
   // Select a random avatar by default if no image is selected
   useEffect(() => {

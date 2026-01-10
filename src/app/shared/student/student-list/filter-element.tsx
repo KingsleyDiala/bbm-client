@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import useClassStore from 'store/fs-manager/class-store';
 import { IFilterCriteria } from '@/hooks/use-table';
@@ -110,26 +110,35 @@ export default function FilterElement({
 
   // Fetch all filter dependencies in a single optimized API call
   // Shares cache with form component using the same query key
-  const filterDependenciesQuery = useQuery(
-    'STUDENT_DEPENDENCIES', // Shared cache key with form component
-    studentFormDependenciesApi.getAll,
-    {
-      onSuccess: (response) => {
-        const data = response.data.data;
-        // Populate all stores with the fetched data
-        branchStore.setBranches(data.branches ?? []);
-        classStore.setClasses(data.classes ?? []);
-        benefactorStore.setBenefactors(data.benefactors ?? []);
-        instructorStore.setInstructor(data.instructors ?? []);
-        priceListStore.setPriceLists(data.priceLists ?? []);
-        courseStore.setCourses(data.trainingCourses ?? []);
-        paymentMethodStore.setPaymentMethods(data.paymentMethods ?? []);
-      },
-      onError: () => toast.error(t('errors.loadingFilterData')),
-      staleTime: 5 * 60 * 1000, // Cache data for 5 minutes
-      refetchOnWindowFocus: false, // Don't refetch on window focus
+  const filterDependenciesQuery = useQuery({
+    queryKey: ['STUDENT_DEPENDENCIES'], // Shared cache key with form component
+    queryFn: studentFormDependenciesApi.getAll,
+    staleTime: 5 * 60 * 1000, // Cache data for 5 minutes
+    refetchOnWindowFocus: false, // Don't refetch on window focus
+  });
+
+  // Handle success effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDependenciesQuery.data) {
+      const data = filterDependenciesQuery.data.data.data;
+      // Populate all stores with the fetched data
+      branchStore.setBranches(data.branches ?? []);
+      classStore.setClasses(data.classes ?? []);
+      benefactorStore.setBenefactors(data.benefactors ?? []);
+      instructorStore.setInstructor(data.instructors ?? []);
+      priceListStore.setPriceLists(data.priceLists ?? []);
+      courseStore.setCourses(data.trainingCourses ?? []);
+      paymentMethodStore.setPaymentMethods(data.paymentMethods ?? []);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterDependenciesQuery.data]);
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDependenciesQuery.error) {
+      toast.error(t('errors.loadingFilterData'));
+    }
+  }, [filterDependenciesQuery.error, t]);
 
   // Memoized filter options
   const branchOptions = useMemo<SelectOption[]>(

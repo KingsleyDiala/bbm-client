@@ -35,7 +35,7 @@ import type { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import type { ExistingLicense } from '@/data/api/fs-manager/student-class-api';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import studentApiHelper from '@/data/api/helper/fahrschule/students-data';
@@ -143,8 +143,8 @@ export default function StepTraining({
   const existingLicenses = watch('training.existing_licenses') || [];
 
   // Eligibility validation mutation
-  const eligibilityMutation = useMutation(
-    async (data: {
+  const eligibilityMutation = useMutation({
+    mutationFn: async (data: {
       birthday: string;
       class_ids: string[];
       existing_licenses?: { class_id: string; issue_date: string }[];
@@ -152,17 +152,15 @@ export default function StepTraining({
       const response = await studentApiHelper.validateEligibility(data);
       return response.data;
     },
-    {
-      onSuccess: (data) => {
-        setEligibilityResult(data);
-        onEligibilityChange?.(data);
-      },
-      onError: () => {
-        setEligibilityResult(null);
-        onEligibilityChange?.(null);
-      },
-    }
-  );
+    onSuccess: (data) => {
+      setEligibilityResult(data);
+      onEligibilityChange?.(data);
+    },
+    onError: () => {
+      setEligibilityResult(null);
+      onEligibilityChange?.(null);
+    },
+  });
 
   // Trigger eligibility validation when classes change
   useEffect(() => {
@@ -482,7 +480,7 @@ export default function StepTraining({
         {!isEditMode && (
           <>
             <AnimatePresence mode="wait">
-              {eligibilityMutation.isLoading && (
+              {eligibilityMutation.isPending && (
                 <motion.div
                   key="loading"
                   initial={{ opacity: 0, y: -10 }}
@@ -500,7 +498,7 @@ export default function StepTraining({
             </AnimatePresence>
 
             <AnimatePresence mode="wait">
-              {eligibilityResult && !eligibilityMutation.isLoading && (
+              {eligibilityResult && !eligibilityMutation.isPending && (
                 <motion.div
                   key="result"
                   initial={{ opacity: 0, y: 10, scale: 0.95 }}

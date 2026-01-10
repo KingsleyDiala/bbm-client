@@ -12,7 +12,7 @@ import ApiError from '@/components/ui/api-error';
 import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import { convertHeicToJpeg } from '@/utils/heic-to-jpeg';
 import FilePreviewModal from '../file-list/file-preview-modal';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { uploadApi } from '@/data/api/upload-api';
 import { featuredImageApi } from '@/data/api/featured-image-api';
@@ -119,8 +119,8 @@ export default function FileGrid(props: FileGridProps) {
       }
 
       handleDelete(file.id);
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
       closeModal();
       toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
@@ -159,7 +159,7 @@ export default function FileGrid(props: FileGridProps) {
   const onAddToFeaturedImage = async (file: TFile) => {
     try {
       await featuredImageApi.create({ file_id: file.id });
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
       toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
       toast.error(t('toast.errors.addToFeatured'));
@@ -179,7 +179,7 @@ export default function FileGrid(props: FileGridProps) {
         return;
       }
       await featuredImageApi.delete(featured.id as string);
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
       toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
       toast.error(t('toast.errors.removeFromFeatured'));

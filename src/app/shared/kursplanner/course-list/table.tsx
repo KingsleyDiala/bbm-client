@@ -13,7 +13,7 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import CourseLessonView from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/view';
 import { useOpenLessonModal } from '@/app/(dashboard)/fs-manager/kursplanner/[[...id]]/lesson/create-edit/open-lesson-modal';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
@@ -58,11 +58,17 @@ export default function CourseTable() {
   const { canCreate, canUpdate, canDelete } = useEntityPermissions('lessons');
 
   // Fetch courses
-  const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
-    onSuccess: (response: any) => {
+  const apiRequest = useQuery({
+    queryKey: [QUERY_KEYS.COURSES],
+    queryFn: courseApi.getAll,
+  });
+
+  // Update store when courses data is fetched
+  React.useEffect(() => {
+    if (apiRequest.data) {
       // Handle nested API response structure
       // response = axios response, response.data = ApiResponse, response.data.data = courses array
-      const courses = response?.data?.data;
+      const courses = apiRequest.data?.data?.data;
 
       if (Array.isArray(courses)) {
         store.setCourses(courses as TTrainingCourse[]);
@@ -70,15 +76,20 @@ export default function CourseTable() {
         console.warn('Courses is not an array:', courses);
         store.setCourses([]);
       }
-    },
-    onError: (error: any) => {
+    }
+  }, [apiRequest.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle error
+  React.useEffect(() => {
+    if (apiRequest.error) {
+      const error = apiRequest.error as any;
       const message =
         error?.response?.data?.message ||
         'Fehler beim Laden von Daten! Versuch es noch einmal.';
       toast.error(message);
       store.setCourses([]);
-    },
-  });
+    }
+  }, [apiRequest.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filter function
   const applyFilters = (
@@ -410,7 +421,7 @@ export default function CourseTable() {
       <ControlledTable
         variant="modern"
         data={tableData}
-        isLoading={isLoading || apiRequest.isLoading}
+        isLoading={isLoading || apiRequest.isPending}
         showLoadingText={true}
         scroll={{ x: minColumnWidth }}
         // @ts-ignore

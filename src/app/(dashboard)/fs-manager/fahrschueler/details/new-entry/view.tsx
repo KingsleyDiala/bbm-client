@@ -137,7 +137,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
             { onSuccess: () => closeModal() }
           );
         }}
-        isLoading={reapplyMutation.isLoading}
+        isLoading={reapplyMutation.isPending}
         onClose={closeModal}
       />,
       {

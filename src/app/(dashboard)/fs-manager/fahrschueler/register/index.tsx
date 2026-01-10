@@ -17,7 +17,7 @@ import {
   PiSpinner,
   PiX,
 } from 'react-icons/pi';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   RegistrationStep,
@@ -127,22 +127,40 @@ export default function StudentRegistrationForm({
   const benefactors = benefactorStore.benefactors;
 
   // Fetch countries
-  const countries = useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
-    onSuccess: (response) => countriesStore.setCountries(response as any),
+  const countries = useQuery({
+    queryKey: [QUERY_KEYS.COUNTRIES],
+    queryFn: () => externalAPI.getCountries(),
     staleTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
     enabled: isEmpty(countriesStore.countries),
   });
 
+  // Update countries store when data is fetched
+  useEffect(() => {
+    if (countries.data) {
+      countriesStore.setCountries(countries.data as any);
+    }
+  }, [countries.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Fetch form dependencies
   const {
+    data: dependenciesData,
     refetch: refreshFormDependencies,
     isLoading: isLoadingDependencies,
     isError: isDependenciesError,
     error: dependenciesError,
-  } = useQuery('STUDENT_DEPENDENCIES', studentFormDependenciesApi.getAll, {
-    onSuccess: (response) => {
-      const data = response.data.data;
+  } = useQuery({
+    queryKey: ['STUDENT_DEPENDENCIES'],
+    queryFn: studentFormDependenciesApi.getAll,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    enabled: false,
+  });
+
+  // Update stores when dependencies data is fetched
+  useEffect(() => {
+    if (dependenciesData) {
+      const data = dependenciesData.data.data;
       branchStore.setBranches(data.branches);
       classStore.setClasses(data.classes);
       paymentMethodStore.setPaymentMethods(data.paymentMethods);
@@ -151,11 +169,8 @@ export default function StudentRegistrationForm({
       instructorStore.setInstructor(data.instructors);
       benefactorStore.setBenefactors(data.benefactors);
       priceListStore.setPriceLists(data.priceLists);
-    },
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    enabled: false,
-  });
+    }
+  }, [dependenciesData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Check if data needs to be loaded
   useEffect(() => {
@@ -325,8 +340,8 @@ export default function StudentRegistrationForm({
   const canProceed = isCurrentStepComplete();
 
   // Submit mutation
-  const submitMutation = useMutation(
-    async (data: FullRegistrationSchemaType) => {
+  const submitMutation = useMutation({
+    mutationFn: async (data: FullRegistrationSchemaType) => {
       const payload = {
         // Personal info
         first_name: data.personal.first_name,
@@ -372,31 +387,29 @@ export default function StudentRegistrationForm({
       const response = await studentApiHelper.create(payload as any);
       return response.data;
     },
-    {
-      onSuccess: (data) => {
-        toast.success(t('studentRegistration.success.message'));
-        onSuccess?.(data);
-      },
-      onError: (error: any) => {
-        const message =
-          error?.response?.data?.message ||
-          t('studentRegistration.errors.submissionFailed');
-        openModal(
-          <AlertComponent
-            title={t('studentRegistration.errors.title')}
-            description={message}
-            cancelButton={{
-              onClick: () => closeModal(),
-              label: t('buttons.ok'),
-              variant: 'solid',
-              color: 'primary',
-            }}
-          />,
-          { size: 'lg' }
-        );
-      },
-    }
-  );
+    onSuccess: (data) => {
+      toast.success(t('studentRegistration.success.message'));
+      onSuccess?.(data);
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        t('studentRegistration.errors.submissionFailed');
+      openModal(
+        <AlertComponent
+          title={t('studentRegistration.errors.title')}
+          description={message}
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: t('buttons.ok'),
+            variant: 'solid',
+            color: 'primary',
+          }}
+        />,
+        { size: 'lg' }
+      );
+    },
+  });
 
   // Step validation and navigation
   const validateCurrentStep = async (): Promise<boolean> => {
@@ -654,7 +667,7 @@ export default function StudentRegistrationForm({
                   instructors={instructors}
                   priceLists={priceLists}
                   paymentMethods={paymentMethods}
-                  isSubmitting={submitMutation.isLoading}
+                  isSubmitting={submitMutation.isPending}
                 />
               )}
             </motion.div>
@@ -680,7 +693,7 @@ export default function StudentRegistrationForm({
                 type="button"
                 variant="outline"
                 onClick={handleBack}
-                disabled={submitMutation.isLoading || isSubmitting}
+                disabled={submitMutation.isPending || isSubmitting}
               >
                 <PiCaretLeft className="mr-2 h-4 w-4" />
                 {t('studentRegistration.buttons.previous')}
@@ -708,9 +721,9 @@ export default function StudentRegistrationForm({
                 color="primary"
                 type="button"
                 onClick={onSubmit}
-                disabled={submitMutation.isLoading || isSubmitting}
+                disabled={submitMutation.isPending || isSubmitting}
               >
-                {submitMutation.isLoading ? (
+                {submitMutation.isPending ? (
                   <>
                     <PiSpinner className="mr-2 h-4 w-4 animate-spin" />
                     {t('studentRegistration.buttons.submitting')}

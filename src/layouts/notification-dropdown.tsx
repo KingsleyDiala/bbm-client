@@ -44,7 +44,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import cn from '@/utils/class-names';
 import { useLocale } from 'next-intl';
 import CheckboxComponent from '@/components/ui/checkbox-component';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 dayjs.extend(relativeTime);
 

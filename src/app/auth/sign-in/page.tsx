@@ -10,7 +10,7 @@ export const metadata = {
 
 export default async function SignInPage() {
   // Check if user is authenticated using our new cookie-based auth
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const accessToken = cookieStore.get('accessToken')?.value;
 
   if (accessToken) {
@@ -18,7 +18,7 @@ export default async function SignInPage() {
   }
 
   // Get server-side locale to pass down for hydration consistency
-  const serverLocale = getUserLocale();
+  const serverLocale = await getUserLocale();
 
   return <SignInPageContent serverLocale={serverLocale} />;
 }

@@ -17,7 +17,7 @@ import {
   InvoiceType,
 } from '@/data/api/helper/fahrschule/invoice-data';
 import useBenefactorStore from 'store/fs-manager/benefactors';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import studentFormDependenciesApi from '@/data/api/fs-manager/student-form-dependencies-api';
 import toast from 'react-hot-toast';
 
@@ -56,19 +56,28 @@ export default function FilterElement({
   const benefactorStore = useBenefactorStore();
 
   // Fetch filter dependencies
-  const filterDependenciesQuery = useQuery(
-    'STUDENT_DEPENDENCIES',
-    studentFormDependenciesApi.getAll,
-    {
-      onSuccess: (response) => {
-        const data = response.data.data;
-        benefactorStore.setBenefactors(data.benefactors ?? []);
-      },
-      onError: () => toast.error(tCommon('errors.loadingFilterData')),
-      staleTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: false,
+  const filterDependenciesQuery = useQuery({
+    queryKey: ['STUDENT_DEPENDENCIES'],
+    queryFn: studentFormDependenciesApi.getAll,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  // Handle success effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDependenciesQuery.data) {
+      const data = filterDependenciesQuery.data.data.data;
+      benefactorStore.setBenefactors(data.benefactors ?? []);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterDependenciesQuery.data]);
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDependenciesQuery.error) {
+      toast.error(tCommon('errors.loadingFilterData'));
+    }
+  }, [filterDependenciesQuery.error, tCommon]);
 
   // Status options with badges - only commonly used statuses
   const statusOptions: StatusOption[] = [

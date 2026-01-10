@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   type DocumentType,
   type CreateDocumentTemplateData,
@@ -70,14 +70,12 @@ export default function MultiStepDocumentTemplateForm({
   );
 
   // Fetch template dependencies from API
-  const { data: dependencies } = useQuery(
-    QUERY_KEYS.DOCUMENT_TEMPLATE_DEPENDENCIES,
-    documentTemplatesApi.getDependencies,
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-    }
-  );
+  const { data: dependencies } = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATE_DEPENDENCIES],
+    queryFn: documentTemplatesApi.getDependencies,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   const documentTypes = dependencies?.documentTypes || [];
 

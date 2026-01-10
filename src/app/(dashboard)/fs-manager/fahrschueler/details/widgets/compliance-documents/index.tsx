@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useRef } from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TStudent } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { useTranslations } from 'next-intl';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import complianceDocumentsApi from '@/data/api/fs-manager/compliance-documents-api';
 import { TComplianceDocument } from '@/types/compliance-documents';
@@ -44,8 +44,19 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
     queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, student?.id],
     queryFn: () => complianceDocumentsApi.getAll(student?.id ?? ''),
     enabled: !!student?.id,
-    onError: () => toast.error(t('errors.loadFailed')),
   });
+
+  // Handle error (v5 pattern) - use ref to prevent duplicate toasts
+  const hasShownErrorRef = useRef(false);
+  useEffect(() => {
+    if (documentsQuery.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      toast.error(t('errors.loadFailed'));
+    }
+    if (!documentsQuery.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [documentsQuery.error, t]);
 
   const documents = useMemo(() => {
     return documentsQuery.data?.data?.data || [];
@@ -59,46 +70,40 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
   }, [documents]);
 
   // Delete mutation
-  const deleteMutation = useMutation(
-    (id: string) =>
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) =>
       complianceDocumentsApi.deleteDocument(student?.id ?? '', id),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries([
-          QUERY_KEYS.COMPLIANCE_DOCUMENTS,
-          student?.id,
-        ]);
-        toast.success(t('modal.deleteSuccess'));
-      },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.message || t('modal.deleteError');
-        toast.error(errorMessage);
-      },
-    }
-  );
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, student?.id],
+      });
+      toast.success(t('modal.deleteSuccess'));
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error?.response?.data?.message || t('modal.deleteError');
+      toast.error(errorMessage);
+    },
+  });
 
   // Verify mutation
-  const verifyMutation = useMutation(
-    (id: string) =>
+  const verifyMutation = useMutation({
+    mutationFn: (id: string) =>
       complianceDocumentsApi.update(student?.id ?? '', id, {
         status: 'VERIFIED',
       }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries([
-          QUERY_KEYS.COMPLIANCE_DOCUMENTS,
-          student?.id,
-        ]);
-        toast.success(t('modal.verifySuccess'));
-      },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.message || t('modal.verifyError');
-        toast.error(errorMessage);
-      },
-    }
-  );
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, student?.id],
+      });
+      toast.success(t('modal.verifySuccess'));
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error?.response?.data?.message || t('modal.verifyError');
+      toast.error(errorMessage);
+    },
+  });
 
   const handleEdit = (document: TComplianceDocument) => {
     openModal(
@@ -126,8 +131,8 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
   // Mutations loading states are kept as they should block UI during operations
   const isLoading =
     documentsQuery.isLoading ||
-    deleteMutation.isLoading ||
-    verifyMutation.isLoading;
+    deleteMutation.isPending ||
+    verifyMutation.isPending;
 
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">

@@ -8,7 +8,7 @@ import { useColumn } from '@/hooks/use-column';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 // import { exportToCSV } from '@/utils/export-to-csv';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
@@ -41,7 +41,7 @@ const ClassTable = ({
   });
 
   // Use to make api post request to delete class
-  const mutate = useMutation(classApi.deleteClass);
+  const mutate = useMutation({ mutationFn: classApi.deleteClass });
 
   const onDeleteItem = async (id: string | string[]) => {
     confirmationModal({

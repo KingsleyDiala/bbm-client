@@ -17,7 +17,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import toast from 'react-hot-toast';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 
 interface DocumentTemplateViewProps {
@@ -44,7 +44,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
       await documentTemplatesApi.create(data as CreateDocumentTemplateData);
 
       // Refresh template
-      queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
 
       // Show appropriate success message based on status
       const isDraft = status === TDocumentTemplateStatus.DRAFT;
@@ -75,7 +75,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
       );
 
       // Refresh template
-      queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
 
       // Show success message
       toast.success(t('table.documentTemplates.updatedSuccessfully'));

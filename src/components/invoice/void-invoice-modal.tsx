@@ -67,7 +67,7 @@ const VoidInvoiceModal = ({
     onClose();
   };
 
-  const isLoading = voidInvoice.isLoading;
+  const isLoading = voidInvoice.isPending;
 
   return (
     <Modal

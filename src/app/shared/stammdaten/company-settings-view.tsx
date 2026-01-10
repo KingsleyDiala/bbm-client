@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createCompanySettingsSchema,
   companySettingsDefaultValues,
@@ -118,66 +118,63 @@ export default function CompanySettingsView() {
     data: settings,
     isLoading,
     error,
-  } = useQuery(QUERY_KEYS.COMPANY_SETTINGS, async () => {
-    const response = await companySettingsData.get();
-    return response.data;
+  } = useQuery({
+    queryKey: [QUERY_KEYS.COMPANY_SETTINGS],
+    queryFn: async () => {
+      const response = await companySettingsData.get();
+      return response.data;
+    },
   });
 
   // Update mutation
-  const updateMutation = useMutation(
-    async (data: Partial<TCompanySettingsUpdate>) => {
+  const updateMutation = useMutation({
+    mutationFn: async (data: Partial<TCompanySettingsUpdate>) => {
       const response = await companySettingsData.update(data);
       return response.data;
     },
-    {
-      onSuccess: (data) => {
-        queryClient.setQueryData(QUERY_KEYS.COMPANY_SETTINGS, data.data);
-        toast.success(data.message || t('messages.saved'));
-      },
-      onError: (err: any) => {
-        toast.error(err.response?.data?.message || t('messages.saveError'));
-      },
-    }
-  );
+    onSuccess: (data) => {
+      queryClient.setQueryData([QUERY_KEYS.COMPANY_SETTINGS], data.data);
+      toast.success(data.message || t('messages.saved'));
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t('messages.saveError'));
+    },
+  });
 
   // Logo upload mutation
-  const uploadLogoMutation = useMutation(
-    async (file: File) => {
+  const uploadLogoMutation = useMutation({
+    mutationFn: async (file: File) => {
       const response = await companySettingsData.uploadLogo(file);
       return response.data;
     },
-    {
-      onSuccess: (data) => {
-        queryClient.setQueryData(QUERY_KEYS.COMPANY_SETTINGS, data.data);
-        toast.success(data.message || t('messages.logoUploaded'));
-      },
-      onError: (err: any) => {
-        toast.error(
-          err.response?.data?.message || t('messages.logoUploadError')
-        );
-      },
-    }
-  );
+    onSuccess: (data) => {
+      queryClient.setQueryData([QUERY_KEYS.COMPANY_SETTINGS], data.data);
+      toast.success(data.message || t('messages.logoUploaded'));
+    },
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || t('messages.logoUploadError')
+      );
+    },
+  });
 
   // Delete logo mutation
-  const deleteLogoMutation = useMutation(
-    async () => {
+  const deleteLogoMutation = useMutation({
+    mutationFn: async () => {
       const response = await companySettingsData.deleteLogo();
       return response.data;
     },
-    {
-      onSuccess: (data) => {
-        queryClient.setQueryData(QUERY_KEYS.COMPANY_SETTINGS, data.data);
-        toast.success(data.message || t('messages.logoDeleted'));
-        closeModal();
-      },
-      onError: (err: any) => {
-        toast.error(
-          err.response?.data?.message || t('messages.logoDeleteError')
-        );
-      },
-    }
-  );
+    onSuccess: (data) => {
+      queryClient.setQueryData([QUERY_KEYS.COMPANY_SETTINGS], data.data);
+      toast.success(data.message || t('messages.logoDeleted'));
+      closeModal();
+    },
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || t('messages.logoDeleteError')
+      );
+    },
+  });
 
   const {
     control,
@@ -378,7 +375,7 @@ export default function CompanySettingsView() {
     onDrop: onLogoDrop,
     accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'] },
     multiple: false,
-    disabled: uploadLogoMutation.isLoading || !canUpdate,
+    disabled: uploadLogoMutation.isPending || !canUpdate,
   });
 
   const handleDeleteLogo = () => {
@@ -848,10 +845,10 @@ export default function CompanySettingsView() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={uploadLogoMutation.isLoading || !canUpdate}
-                    isLoading={uploadLogoMutation.isLoading}
+                    disabled={uploadLogoMutation.isPending || !canUpdate}
+                    isLoading={uploadLogoMutation.isPending}
                   >
-                    {!uploadLogoMutation.isLoading && (
+                    {!uploadLogoMutation.isPending && (
                       <PiUploadSimpleBold className="mr-1.5 h-4 w-4" />
                     )}
                     {t('logo.upload')}
@@ -863,10 +860,10 @@ export default function CompanySettingsView() {
                   color="danger"
                   size="sm"
                   onClick={handleDeleteLogo}
-                  disabled={deleteLogoMutation.isLoading || !canUpdate}
-                  isLoading={deleteLogoMutation.isLoading}
+                  disabled={deleteLogoMutation.isPending || !canUpdate}
+                  isLoading={deleteLogoMutation.isPending}
                 >
-                  {!deleteLogoMutation.isLoading && (
+                  {!deleteLogoMutation.isPending && (
                     <PiTrashBold className="mr-1.5 h-4 w-4" />
                   )}
                   {t('logo.remove')}
@@ -883,11 +880,11 @@ export default function CompanySettingsView() {
               isDragActive
                 ? 'border-primary bg-primary/5'
                 : 'border-gray-300 bg-gray-50 hover:border-primary hover:bg-gray-100',
-              (uploadLogoMutation.isLoading || !canUpdate) && 'cursor-not-allowed opacity-60'
+              (uploadLogoMutation.isPending || !canUpdate) && 'cursor-not-allowed opacity-60'
             )}
           >
             <input {...getInputProps()} />
-            {uploadLogoMutation.isLoading ? (
+            {uploadLogoMutation.isPending ? (
               <>
                 <Loader size="lg" />
                 <Text className="text-sm font-medium text-gray-600">
@@ -1259,13 +1256,13 @@ export default function CompanySettingsView() {
             type="button"
             variant="outline"
             onClick={handleResetForm}
-            disabled={!isDirty || updateMutation.isLoading || isSubmitting || !canUpdate}
+            disabled={!isDirty || updateMutation.isPending || isSubmitting || !canUpdate}
           >
             {tForms('buttons.reset')}
           </Button>
           <Button
             type="submit"
-            isLoading={updateMutation.isLoading || isSubmitting}
+            isLoading={updateMutation.isPending || isSubmitting}
             disabled={!isDirty || Object.keys(errors).length > 0 || !canUpdate}
             color="primary"
           >

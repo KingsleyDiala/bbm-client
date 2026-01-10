@@ -1,6 +1,7 @@
+import React, { useEffect, useRef } from 'react';
 import studentApi from '@/data/api/fs-manager/students-api';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { TStudent } from 'store/fs-manager/types';
 import StudentEntries from '../new-entries/new-entries';
 import StudentDetailsBody from './components/body';
@@ -18,9 +19,20 @@ export default function StudentDetailsView(props: {
   const studentQuery = useQuery({
     queryKey: [QUERY_KEYS.STUDENT, props.student?.id ?? ''],
     queryFn: () => studentApi.getOne(props.student?.id ?? ''),
-    onError: () => toast.error('Fehler beim Laden des Schülers.'),
     enabled: !!props.student?.id,
   });
+
+  // Handle error (v5 pattern) - use ref to prevent duplicate toasts
+  const hasShownErrorRef = useRef(false);
+  useEffect(() => {
+    if (studentQuery.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      toast.error('Fehler beim Laden des Schülers.');
+    }
+    if (!studentQuery.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [studentQuery.error]);
 
   // Only show loading spinner on initial fetch (when no cached data exists)
   // Background refetches keep showing existing data for better UX

@@ -13,7 +13,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { parseISO } from 'date-fns';
 import { isAxiosError } from 'axios';
@@ -74,15 +74,13 @@ export const useOpenLessonModal = () => {
           useLessonData(currentCourse);
 
         // Fetch lesson templates
-        const { data: templatesData, isLoading: isLoadingTemplates } = useQuery(
-          QUERY_KEYS.LESSON_TEMPLATES,
-          lessonTemplateApi.getAll,
-          {
-            staleTime: 5 * 60 * 1000, // 5 minutes
-          }
-        );
+        const { data: templatesData, isLoading: isLoadingTemplates } = useQuery({
+          queryKey: [QUERY_KEYS.LESSON_TEMPLATES],
+          queryFn: lessonTemplateApi.getAll,
+          staleTime: 5 * 60 * 1000, // 5 minutes
+        });
 
-        const templates = templatesData?.data?.data || [];
+        const templates = (templatesData?.data as any)?.data || [];
 
         const methods = useForm<AddUpdateTrainingLessonInput>({
           resolver: zodResolver(createAddUpdateTrainingLessonSchema(tForm)),
@@ -241,7 +239,7 @@ export const useOpenLessonModal = () => {
                 courseStore.updateCourse(updatedCourse);
               }
               // Also invalidate queries for background sync
-              queryClient.invalidateQueries(QUERY_KEYS.COURSES);
+              queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COURSES] });
             }}
           />
         );

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import cn from '@/utils/class-names';
 import { Title, Text } from '@/components/ui/text';
 import { SlPaypal } from 'react-icons/sl';
@@ -8,7 +9,7 @@ import { BsBank, BsCreditCard } from 'react-icons/bs';
 import { FaFileInvoiceDollar } from 'react-icons/fa6';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import { RiMoneyEuroCircleFill } from 'react-icons/ri';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import SwitchComponent from '@/components/ui/switch-component';
@@ -23,19 +24,30 @@ export default function PaymentMethodView() {
   const { canUpdate } = useEntityPermissions('paymentMethods');
 
   // Fetch payment methods
-  const paymentMethods = useQuery(
-    QUERY_KEYS.PAYMENT_METHODS,
-    paymentMethodApi.getAll,
-    {
-      onSuccess: (data) => store.setPaymentMethods(data.data),
-      onError: () => toast.error('Fehler beim Laden von Daten.'),
+  const paymentMethods = useQuery({
+    queryKey: [QUERY_KEYS.PAYMENT_METHODS],
+    queryFn: paymentMethodApi.getAll,
+  });
+
+  // Update store when payment methods data is fetched
+  useEffect(() => {
+    if (paymentMethods.data) {
+      store.setPaymentMethods(paymentMethods.data.data);
     }
-  );
+  }, [paymentMethods.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show error toast when fetch fails
+  useEffect(() => {
+    if (paymentMethods.isError) {
+      toast.error('Fehler beim Laden von Daten.');
+    }
+  }, [paymentMethods.isError]);
 
   // Use to make api post request to crate new class
-  const mutate = useMutation(({ id, data }: { id: string; data: any }) =>
-    paymentMethodApi.update(id, data)
-  );
+  const mutate = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
+      paymentMethodApi.update(id, data),
+  });
 
   const handleSwitch = async (id: string, data: { is_active: boolean }) => {
     try {
@@ -62,7 +74,7 @@ export default function PaymentMethodView() {
         description="Wähl bitte die Zahlungsmethoden aus, die unterstützt werden sollen."
       />
       <div className="flex flex-col">
-        {paymentMethods.isLoading ? (
+        {paymentMethods.isPending ? (
           <LoadingSpinner label="Loading data..." />
         ) : paymentMethods.isError ? (
           <div className="flex min-h-full flex-col items-center justify-center gap-5">

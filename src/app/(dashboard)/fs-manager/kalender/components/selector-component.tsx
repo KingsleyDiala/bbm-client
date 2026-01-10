@@ -10,7 +10,7 @@ import { FS_APPOINTMENT_CALENDAR_MODE } from '@/config/constants';
 import useFsManagerStore from 'store/fs-manager';
 import useInstructorStore from 'store/fs-manager/instructors';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import calendarApi from '@/data/api/fs-manager/calendar-api';
 
@@ -30,20 +30,21 @@ const SelectorComponent = () => {
   const processedDataRef = useRef<string | null>(null);
 
   // Fetch calendar form dependencies with permission-filtered data
-  const { data: formData, isLoading } = useQuery(
-    QUERY_KEYS.CALENDAR_FORM_DEPENDENCIES,
-    async () => {
+  const { data: formData, isLoading, error: formError } = useQuery({
+    queryKey: [QUERY_KEYS.CALENDAR_FORM_DEPENDENCIES],
+    queryFn: async () => {
       const response = await calendarApi.getFormDependencies();
       return response.data.data;
     },
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      // Silent failure - no toast on error
-      onError: () => {
-        console.warn('Failed to load calendar form dependencies');
-      },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Handle error silently (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (formError) {
+      console.warn('Failed to load calendar form dependencies');
     }
-  );
+  }, [formError]);
 
   // Populate stores with filtered data from form-dependencies
   // Only run once per unique data to prevent infinite loops

@@ -260,7 +260,7 @@ export default function EditConfigModal({ config }: EditConfigModalProps) {
         <Button
           type="submit"
           color="primary"
-          isLoading={isSubmitting || updateConfig.isLoading}
+          isLoading={isSubmitting || updateConfig.isPending}
         >
           {t('actions.save')}
         </Button>

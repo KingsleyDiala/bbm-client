@@ -13,10 +13,7 @@ import {
   useInvoices,
   useDownloadInvoicePdf,
 } from '@/hooks/api/use-invoice-lifecycle';
-import {
-  InvoiceType,
-  TrainingInvoiceWithRelations,
-} from '@/data/api/helper/fahrschule/invoice-data';
+import { TrainingInvoiceWithRelations } from '@/data/api/helper/fahrschule/invoice-data';
 import { useInvoiceViewModal } from '@/components/invoice/invoice-view-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });

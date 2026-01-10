@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { TStudent } from 'store/fs-manager/types';
 import { TStudentDocument } from '@/types/document-templates';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -50,14 +50,12 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     isLoading,
     error,
     refetch,
-  } = useQuery(
-    [QUERY_KEYS.STUDENT_DOCUMENTS, student.id],
-    () => studentApi.getDocuments(student.id),
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-    }
-  );
+  } = useQuery({
+    queryKey: [QUERY_KEYS.STUDENT_DOCUMENTS, student.id],
+    queryFn: () => studentApi.getDocuments(student.id),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   // Extract documents and available document types from enhanced response
   // The API response has a double-nested structure: documentsResponse.data.data

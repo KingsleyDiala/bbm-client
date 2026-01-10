@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import useStudentStore from 'store/fs-manager/students';
@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { PiShieldWarning } from 'react-icons/pi';
@@ -45,48 +45,57 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
     useEntityPermissions('instructors');
 
   // Fetch students if store is empty using react-query
-  useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
-    onSuccess: (data) => {
-      studentStore.setStudents(data.data);
-    },
-    onError: (error: any) => {
+  const studentsQuery = useQuery({
+    queryKey: [QUERY_KEYS.STUDENTS],
+    queryFn: studentApi.getAll,
+    refetchOnMount: true,
+    refetchInterval: 60 * 1000,
+    enabled: !studentStore.students.length,
+  });
+
+  // Update store when students data is fetched
+  useEffect(() => {
+    if (studentsQuery.data) {
+      studentStore.setStudents(studentsQuery.data.data);
+    }
+  }, [studentsQuery.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show error toast when fetch fails
+  useEffect(() => {
+    if (studentsQuery.error) {
+      const error = studentsQuery.error as any;
       const errorMessage =
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.fetchingError', { item: 'students' });
       toast.error(errorMessage);
-    },
-    refetchOnMount: true,
-    refetchInterval: 60 * 1000,
-    enabled: !!!studentStore.students.length,
-  });
+    }
+  }, [studentsQuery.error, t]);
 
   // Mutation for assigning students to instructor
-  const assignMutation = useMutation(
-    (studentIds: string[]) =>
+  const assignMutation = useMutation({
+    mutationFn: (studentIds: string[]) =>
       instructorApi.assignStudents(instructorId, studentIds),
-    {
-      onSuccess: (response) => {
-        const count = response.data?.data?.assigned_students?.length || 0;
-        // Use API message if available, otherwise use translation
-        const successMessage =
-          response.data?.message ||
-          t('toast.success.studentsAssigned', { count });
-        toast.success(successMessage);
-        // Refetch instructor data to get fresh data from API
-        onSuccess?.();
-        onClose();
-      },
-      onError: (error: any) => {
-        // Use API error message if available, otherwise use translation
-        const errorMessage =
-          error?.response?.data?.message ||
-          error?.message ||
-          t('toast.errors.assigningStudents');
-        toast.error(errorMessage);
-      },
-    }
-  );
+    onSuccess: (response) => {
+      const count = response.data?.data?.assigned_students?.length || 0;
+      // Use API message if available, otherwise use translation
+      const successMessage =
+        response.data?.message ||
+        t('toast.success.studentsAssigned', { count });
+      toast.success(successMessage);
+      // Refetch instructor data to get fresh data from API
+      onSuccess?.();
+      onClose();
+    },
+    onError: (error: any) => {
+      // Use API error message if available, otherwise use translation
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        t('toast.errors.assigningStudents');
+      toast.error(errorMessage);
+    },
+  });
 
   const instructor = React.useMemo(
     () => instructorStore.getInstructor(instructorId),
@@ -224,16 +233,16 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
               type="button"
               variant="outline"
               onClick={onClose}
-              disabled={assignMutation.isLoading}
+              disabled={assignMutation.isPending}
             >
               {t('cancel')}
             </Button>
             <Button
               type="submit"
               color="primary"
-              isLoading={assignMutation.isLoading}
+              isLoading={assignMutation.isPending}
               disabled={
-                assignMutation.isLoading ||
+                assignMutation.isPending ||
                 availableStudents.length === 0 ||
                 !selectedStudents ||
                 selectedStudents.length === 0

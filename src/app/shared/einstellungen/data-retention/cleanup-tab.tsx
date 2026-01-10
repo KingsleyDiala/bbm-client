@@ -328,14 +328,14 @@ export default function CleanupTab() {
             <Button
               variant="outline"
               onClick={() => setShowConfirmModal(false)}
-              disabled={triggerCleanup.isLoading}
+              disabled={triggerCleanup.isPending}
             >
               {t("actions.cancel")}
             </Button>
             <Button
               color="danger"
               onClick={handleTriggerCleanup}
-              isLoading={triggerCleanup.isLoading}
+              isLoading={triggerCleanup.isPending}
             >
               {t("actions.confirm")}
             </Button>

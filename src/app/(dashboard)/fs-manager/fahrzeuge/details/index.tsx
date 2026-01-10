@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
@@ -7,7 +7,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import VehicleDetailsHeader from './components/header';
 import VehicleDetailsBody from './components/body';
@@ -53,6 +53,7 @@ export function VehicleView(props: {
   onClose?: VoidFunction;
 }) {
   const { t } = useCommonTranslation();
+  const hasShownErrorRef = useRef(false);
 
   // Fetch the vehicle from database
   const vehicleQuery = useQuery({
@@ -61,15 +62,24 @@ export function VehicleView(props: {
       const response = await vehicleApi.getOne(props.vehicle?.id ?? '');
       return response;
     },
-    onError: (error: any) => {
+    enabled: !!props.vehicle?.id,
+  });
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (vehicleQuery.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      const error = vehicleQuery.error as any;
       const errorMessage =
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.loadVehicle');
       toast.error(errorMessage);
-    },
-    enabled: !!props.vehicle?.id,
-  });
+    }
+    if (!vehicleQuery.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [vehicleQuery.error, t]);
 
   // Only show loading spinner on initial fetch (when no cached data exists)
   // Background refetches keep showing existing data for better UX

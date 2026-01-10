@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { SignatureCanvasComponent } from '@/components/signature-canvas';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
 import type { TStudentDocument } from '@/types/document-templates';
@@ -78,10 +78,9 @@ export default function DocumentSignatureModal({
       toast.success(t('signature.success_message'));
 
       // Invalidate student documents query to refetch data
-      await queryClient.invalidateQueries([
-        QUERY_KEYS.STUDENT_DOCUMENTS,
-        student.id,
-      ]);
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_DOCUMENTS, student.id],
+      });
 
       // Call onSuccess callback to close modal
       onSuccess?.();

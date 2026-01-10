@@ -7,8 +7,7 @@ import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
-import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import {
   getVehicleStatusOptions,
@@ -41,17 +40,14 @@ export default function FilterElement({
   // Fetch filter data using the vehicle form dependencies endpoint
   // This endpoint only requires vehicle permissions (CREATE_VEHICLES or UPDATE_VEHICLES),
   // not instructor/class read permissions
-  const { data: filterData } = useQuery(
-    'VEHICLE_FILTER_DEPENDENCIES',
-    async () => {
+  const { data: filterData } = useQuery({
+    queryKey: ['VEHICLE_FILTER_DEPENDENCIES'],
+    queryFn: async () => {
       const response = await vehicleApi.getFormDependencies();
-      return response.data;
+      return response.data as { classes: any[]; instructors: any[] };
     },
-    {
-      onError: () => toast.error(t('toast.errors.loadError')),
-      staleTime: 5 * 60 * 1000,
-    }
-  );
+    staleTime: 5 * 60 * 1000,
+  });
 
   const statusOptions: SelectOption[] = getVehicleStatusOptions(t).map(
     (status) => ({

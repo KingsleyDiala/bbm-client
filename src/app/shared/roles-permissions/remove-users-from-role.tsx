@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PiXBold, PiUserMinusBold } from 'react-icons/pi';
 import { Title, Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -45,13 +45,11 @@ export default function RemoveUsersFromRole({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch all users
-  const usersQuery = useQuery(
-    [QUERY_KEYS.USERS, 'for-role-removal'],
-    () => userApi.getAll(),
-    {
-      staleTime: 60000,
-    }
-  );
+  const usersQuery = useQuery({
+    queryKey: [QUERY_KEYS.USERS, 'for-role-removal'],
+    queryFn: () => userApi.getAll(),
+    staleTime: 60000,
+  });
 
   // Filter users who HAVE this role and map to MultiSelect options
   const usersWithRoleOptions = useMemo<MultiSelectOption[]>(() => {
@@ -111,8 +109,8 @@ export default function RemoveUsersFromRole({
       // Note: Success toast is handled by the useUnassignRole hook
 
       // Invalidate queries to refresh data
-      queryClient.invalidateQueries([QUERY_KEYS.ROLES]);
-      queryClient.invalidateQueries([QUERY_KEYS.USERS]);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.USERS] });
 
       closeModal();
     } catch (error) {

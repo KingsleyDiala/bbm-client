@@ -11,7 +11,7 @@ import useClassStore from 'store/fs-manager/class-store';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import {
   DrivingAppointmentTypes,
@@ -63,9 +63,9 @@ export default function FilterElement({
   };
 
   // Use Query to await al api branches and classes
-  const { refetch } = useQuery(
-    QUERY_KEYS.FILTER_DATA,
-    async () => {
+  const filterDataQuery = useQuery({
+    queryKey: [QUERY_KEYS.FILTER_DATA],
+    queryFn: async () => {
       const classes = await classApi.getAll();
       const instructors = await instructorApi.getAll();
       return {
@@ -73,12 +73,24 @@ export default function FilterElement({
         instructors,
       };
     },
-    {
-      onError: onErrorApiCall,
-      onSuccess: onSuccessfulApiCall,
-      enabled: false,
+    enabled: false,
+  });
+
+  // Handle success effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDataQuery.data) {
+      onSuccessfulApiCall(filterDataQuery.data);
     }
-  );
+  }, [filterDataQuery.data]);
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDataQuery.error) {
+      onErrorApiCall();
+    }
+  }, [filterDataQuery.error]);
+
+  const { refetch } = filterDataQuery;
 
   const statusOptions: SelectOption[] = [
     { name: t('active'), value: 'AKTIV', label: t('active') },

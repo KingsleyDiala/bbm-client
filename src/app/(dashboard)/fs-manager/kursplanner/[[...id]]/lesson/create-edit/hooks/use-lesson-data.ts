@@ -1,4 +1,5 @@
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
@@ -18,35 +19,59 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
   const templateStore = useLessonTemplateStore();
 
   // Query for fetching instructors data
-  useQuery(QUERY_KEYS.INSTRUCTORS, instructorApi.getAll, {
-    onSuccess: (data) => {
-      instructorStore.setInstructor(data.data);
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || t('toast.errors.loadInstructors');
-      toast.error(message);
-    },
+  const instructorsQuery = useQuery({
+    queryKey: [QUERY_KEYS.INSTRUCTORS],
+    queryFn: instructorApi.getAll,
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!instructorStore.instructors.length,
   });
 
-  // Query for fetching students data
-  useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
-    onSuccess: (data) => {
-      studentsStore.setStudents(data.data);
-    },
-    onError: (error: any) => {
+  // Handle instructors success (v5 pattern)
+  useEffect(() => {
+    if (instructorsQuery.data) {
+      instructorStore.setInstructor(instructorsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instructorsQuery.data]);
+
+  // Handle instructors error (v5 pattern)
+  useEffect(() => {
+    if (instructorsQuery.error) {
+      const error = instructorsQuery.error as any;
       const message =
-        error?.response?.data?.message ||
-        t('toast.errors.fetchingError', { item: 'Schülerdaten' });
+        error?.response?.data?.message || t('toast.errors.loadInstructors');
       toast.error(message);
-    },
+    }
+  }, [instructorsQuery.error, t]);
+
+  // Query for fetching students data
+  const studentsQuery = useQuery({
+    queryKey: [QUERY_KEYS.STUDENTS],
+    queryFn: studentApi.getAll,
     refetchOnMount: true,
     refetchInterval: 60 * 1000,
     enabled: !!!studentsStore.students.length,
   });
+
+  // Handle students success (v5 pattern)
+  useEffect(() => {
+    if (studentsQuery.data) {
+      studentsStore.setStudents(studentsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [studentsQuery.data]);
+
+  // Handle students error (v5 pattern)
+  useEffect(() => {
+    if (studentsQuery.error) {
+      const error = studentsQuery.error as any;
+      const message =
+        error?.response?.data?.message ||
+        t('toast.errors.fetchingError', { item: 'Schülerdaten' });
+      toast.error(message);
+    }
+  }, [studentsQuery.error, t]);
 
   // Query for fetching chapters
   const { data: chaptersData, isLoading: isLoadingChapters } = useQuery({
@@ -57,25 +82,25 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
       }),
     enabled: !!currentCourse?.classes?.length,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
     refetchOnMount: true,
   });
 
   // Query for fetching lesson templates
-  const { isLoading: isLoadingTemplates } = useQuery(
-    QUERY_KEYS.LESSON_TEMPLATES,
-    lessonTemplateApi.getAll,
-    {
-      onSuccess: (data) => {
-        templateStore.setTemplates(data.data.data);
-      },
-      onError: () => {
-        // Silently fail - templates are optional
-      },
-      refetchOnMount: 'always',
-      staleTime: 0,
+  const templatesQuery = useQuery({
+    queryKey: [QUERY_KEYS.LESSON_TEMPLATES],
+    queryFn: lessonTemplateApi.getAll,
+    refetchOnMount: 'always' as const,
+    staleTime: 0,
+  });
+
+  // Handle templates success (v5 pattern)
+  useEffect(() => {
+    if (templatesQuery.data) {
+      templateStore.setTemplates(templatesQuery.data.data.data);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templatesQuery.data]);
 
   const chapters = chaptersData?.data?.data || [];
 
@@ -85,6 +110,6 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
     instructors: instructorStore.instructors,
     students: studentsStore.students,
     templates: templateStore.templates,
-    isLoadingTemplates,
+    isLoadingTemplates: templatesQuery.isLoading,
   };
 };

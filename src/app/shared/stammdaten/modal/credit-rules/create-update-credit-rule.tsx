@@ -13,7 +13,7 @@ import {
   TRAINING_TYPES,
 } from '@/utils/validators/credit-rule-schema';
 import useCreditRuleStore from 'store/fs-manager/stammdaten/credit-rule-store';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { TCreditRule } from '@/data/api/helper/fahrschule/credit-rule';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { useRouter } from 'next/navigation';
@@ -58,13 +58,13 @@ export default function CreateUpdateCreditRuleModalView(
   };
 
   // Mutations for create and update
-  const createMutation = useMutation(creditRuleApi.create);
-  const updateMutation = useMutation(
-    ({ id, data }: { id: string; data: Partial<TCreditRule> }) =>
-      creditRuleApi.update(id, data)
-  );
+  const createMutation = useMutation({ mutationFn: creditRuleApi.create });
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<TCreditRule> }) =>
+      creditRuleApi.update(id, data),
+  });
 
-  const isSubmitting = createMutation.isLoading || updateMutation.isLoading;
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   const onSubmit: SubmitHandler<CreditRuleInput> = async (data) => {
     // Clean up data - remove credit_value for WAIVE type

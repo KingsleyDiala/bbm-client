@@ -12,7 +12,7 @@
 import React, { useMemo, useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useAtom, useSetAtom } from 'jotai';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { PiArrowLeft, PiCar, PiInfo } from 'react-icons/pi';
 import SimpleBar from 'simplebar-react';
@@ -90,20 +90,18 @@ function VehicleSelector({
   }, [selectedDate, selectedSlot]);
 
   // Fetch available vehicles
-  const vehiclesQuery = useQuery(
-    [QUERY_KEYS.AVAILABLE_VEHICLES, instructorId, startIso, endIso],
-    async () => {
+  const vehiclesQuery = useQuery({
+    queryKey: [QUERY_KEYS.AVAILABLE_VEHICLES, instructorId, startIso, endIso],
+    queryFn: async () => {
       if (!startIso || !endIso) return { data: [] };
       return instructorApi.getAvailableVehicles(instructorId, {
         start: startIso,
         end: endIso,
       });
     },
-    {
-      enabled: !!startIso && !!endIso,
-      staleTime: 15000, // 15 seconds
-    }
-  );
+    enabled: !!startIso && !!endIso,
+    staleTime: 15000, // 15 seconds
+  });
 
   const vehicles = vehiclesQuery.data?.data || [];
 

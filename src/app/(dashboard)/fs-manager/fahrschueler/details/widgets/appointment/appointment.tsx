@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { TStudent, TTrainingAppointment } from 'store/fs-manager/types';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -29,11 +29,24 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   );
 
   const courseQuery = useQuery({
-    queryKey: QUERY_KEYS.COURSES,
+    queryKey: [QUERY_KEYS.COURSES],
     queryFn: () => courseApi.getAll(),
-    onSuccess: (data) => coursesStore.setCourses(data.data.data),
-    onError: () => toast.error(t('studentWidgets.appointments.loadingError')),
   });
+
+  // Handle success (v5 pattern)
+  React.useEffect(() => {
+    if (courseQuery.data) {
+      coursesStore.setCourses(courseQuery.data.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseQuery.data]);
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (courseQuery.error) {
+      toast.error(t('studentWidgets.appointments.loadingError'));
+    }
+  }, [courseQuery.error, t]);
 
   const appointments = React.useMemo(() => {
     const lessons = coursesStore.courses

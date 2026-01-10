@@ -171,7 +171,7 @@ export const QUERY_KEYS = {
 ```tsx
 'use client';
 
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { companySettingsData } from '@/data/api/helper/fahrschule/company-settings';
 import { QUERY_KEYS } from '@/config/query-config';
 

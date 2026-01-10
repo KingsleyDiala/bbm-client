@@ -12,7 +12,7 @@ import {
   createAddClassSchema,
 } from '@/utils/validators/class-schema';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
@@ -47,11 +47,11 @@ export default function CreateUpdateClassModalView(
   };
 
   // Use to make api post request to crate or update class
-  const createMutation = useMutation(classApi.create);
-  const updateMutation = useMutation(
-    ({ id, data }: { id: string; data: Partial<TClass> }) =>
-      classApi.update(id, data)
-  );
+  const createMutation = useMutation({ mutationFn: classApi.create });
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<TClass> }) =>
+      classApi.update(id, data),
+  });
 
   const onSubmit: SubmitHandler<addClassInput> = async (data) => {
     if (!props.class) {

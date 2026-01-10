@@ -8,7 +8,7 @@ import type { FullInstructorSchemaType } from '../types';
 import FeaturedAvatars from '@/app/shared/fs-manager/featured-avatars';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import React from 'react';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
@@ -33,11 +33,17 @@ export default function StepPhoto({
 
   // Fetch featured avatars
   const avatarsQuery = useQuery({
-    queryKey: QUERY_KEYS.AVATARS,
+    queryKey: [QUERY_KEYS.AVATARS],
     queryFn: () => featuredImageApi.list(),
-    onError: () => toast.error(t('loadingError')),
     select: (data) => data.data.map((img) => img.file),
   });
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (avatarsQuery.error) {
+      toast.error(t('loadingError'));
+    }
+  }, [avatarsQuery.error, t]);
 
   const imageId: string = getValues('photo.image_id');
 

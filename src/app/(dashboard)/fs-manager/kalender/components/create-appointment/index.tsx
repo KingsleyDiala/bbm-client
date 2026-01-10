@@ -25,7 +25,7 @@ import {
   parseISO,
 } from 'date-fns';
 import cn from '@/utils/class-names';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import studentApi from '@/data/api/fs-manager/students-api';
 import { TrainingAppointmentStatus } from 'store/fs-manager/types';
@@ -101,29 +101,36 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
     props.isUpdate ? studentId : undefined
   );
 
+  // Use refs to track processed data and errors
+  const hasShownErrorRef = useRef(false);
+  const hasProcessedStudentRef = useRef<string | null>(null);
+
   // Fetch student
-  const student = useQuery(
-    [QUERY_KEYS.STUDENT, studentId],
-    () => (studentId ? studentApi.getOne(studentId) : null),
-    {
-      onSuccess: (data) => {
-        // Only run class logic if not update, or if update and studentId changed
-        const studentIdChanged = prevStudentIdRef.current !== studentId;
-        if (!props.isUpdate || (props.isUpdate && studentIdChanged)) {
-          if (data?.data) {
-            if (data.data.classes.length === 1) {
-              methods.setValue('class', data.data.classes[0].id, {
-                shouldValidate: true,
-                shouldDirty: true,
-                shouldTouch: true,
-              });
-            } else {
-              methods.setValue('class', '', {
-                shouldValidate: true,
-                shouldDirty: true,
-                shouldTouch: true,
-              });
-            }
+  const student = useQuery({
+    queryKey: [QUERY_KEYS.STUDENT, studentId],
+    queryFn: () => (studentId ? studentApi.getOne(studentId) : null),
+    enabled: !!studentId,
+    gcTime: 5 * 60 * 1000, // Cache for 5 minutes
+    staleTime: 2 * 60 * 1000, // Consider data fresh for 2 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  });
+
+  // Handle success with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    const data = student.data;
+    if (data && hasProcessedStudentRef.current !== studentId) {
+      hasProcessedStudentRef.current = studentId;
+      // Only run class logic if not update, or if update and studentId changed
+      const studentIdChanged = prevStudentIdRef.current !== studentId;
+      if (!props.isUpdate || (props.isUpdate && studentIdChanged)) {
+        if (data?.data) {
+          if (data.data.classes.length === 1) {
+            methods.setValue('class', data.data.classes[0].id, {
+              shouldValidate: true,
+              shouldDirty: true,
+              shouldTouch: true,
+            });
           } else {
             methods.setValue('class', '', {
               shouldValidate: true,
@@ -131,29 +138,38 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
               shouldTouch: true,
             });
           }
-        } else if (props.isUpdate && !studentIdChanged) {
-          // For updates with same student, preserve the existing class value
-          const existingClass = props.appointment?.class?.id;
-          if (existingClass && !methods.getValues('class')) {
-            methods.setValue('class', existingClass, {
-              shouldValidate: true,
-            });
-          }
+        } else {
+          methods.setValue('class', '', {
+            shouldValidate: true,
+            shouldDirty: true,
+            shouldTouch: true,
+          });
         }
-        prevStudentIdRef.current = studentId;
-      },
-      onError: () => {
-        toast.error(
-          'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
-        );
-      },
-      enabled: !!studentId,
-      cacheTime: 5 * 60 * 1000, // Cache for 5 minutes
-      staleTime: 2 * 60 * 1000, // Consider data fresh for 2 minutes
-      refetchOnMount: false,
-      refetchOnWindowFocus: false,
+      } else if (props.isUpdate && !studentIdChanged) {
+        // For updates with same student, preserve the existing class value
+        const existingClass = props.appointment?.class?.id;
+        if (existingClass && !methods.getValues('class')) {
+          methods.setValue('class', existingClass, {
+            shouldValidate: true,
+          });
+        }
+      }
+      prevStudentIdRef.current = studentId;
     }
-  );
+  }, [student.data, studentId, props.isUpdate, props.appointment?.class?.id, methods]);
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (student.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      toast.error(
+        'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
+      );
+    }
+    if (!student.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [student.error]);
 
   // Set class value when editing and data is already available (from cache)
   useEffect(() => {

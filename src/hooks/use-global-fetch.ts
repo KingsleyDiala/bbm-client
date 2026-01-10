@@ -5,7 +5,7 @@ import {
   UseQueryResult,
   useMutation,
   UseMutationResult,
-} from 'react-query';
+} from '@tanstack/react-query';
 
 type FetchFunction<R> = (id?: string | number) => Promise<R | R[]>;
 type UpdateInput<T> = { data: Partial<T>; id: string | number };
@@ -17,7 +17,7 @@ interface UseGlobalFetchOptions<T, R> {
   updateFunction: (input: UpdateInput<T>) => Promise<R>; // Update with partial type
   onSuccess?: (data: R | R[]) => void;
   onError?: (error: unknown) => void;
-  cacheTime?: number;
+  gcTime?: number;
   staleTime?: number;
   retry?: number;
   refetchInterval?: number;
@@ -37,27 +37,16 @@ export const useGlobalFetch = <T, R>({
   const useFetchData = (
     id?: string | number
   ): UseQueryResult<R | R[], unknown> => {
-    return useQuery([queryKey, id], () => fetchFunction(id), {
-      onSuccess: (data) => {
-        if (onSuccess) onSuccess(data);
-      },
-      onError: (error) => {
-        const errorMessage =
-          (error as Error).message ||
-          t('toast.errors.fetchError', { item: queryKey });
-        if (onError) {
-          onError(error);
-        } else {
-          toast.error(errorMessage);
-          console.error(`Error fetching ${queryKey}:`, error);
-        }
-      },
+    return useQuery({
+      queryKey: [queryKey, id],
+      queryFn: () => fetchFunction(id),
     });
   };
 
   // Create Data
   const useCreateData = (): UseMutationResult<R, unknown, T> =>
-    useMutation((data: T) => createFunction(data), {
+    useMutation({
+      mutationFn: (data: T) => createFunction(data),
       onSuccess: (data) => {
         toast.success(t('toast.success.createdSuccessfully'));
         if (onSuccess) onSuccess(data);
@@ -76,27 +65,25 @@ export const useGlobalFetch = <T, R>({
 
   // Update Data
   const useUpdateData = (): UseMutationResult<R, unknown, UpdateInput<T>> =>
-    useMutation(
-      ({ data, id }: UpdateInput<T>) => updateFunction({ data, id }),
-      {
-        onSuccess: (data) => {
-          toast.success(
-            t('toast.success.updatedSuccessfully', { item: queryKey })
-          );
-          if (onSuccess) onSuccess(data);
-        },
-        onError: (error) => {
-          const errorMessage =
-            (error as Error).message || t('toast.errors.updateFailed');
-          if (onError) {
-            onError(error);
-          } else {
-            toast.error(errorMessage);
-            console.error(`Error updating ${queryKey}:`, error);
-          }
-        },
-      }
-    );
+    useMutation({
+      mutationFn: ({ data, id }: UpdateInput<T>) => updateFunction({ data, id }),
+      onSuccess: (data) => {
+        toast.success(
+          t('toast.success.updatedSuccessfully', { item: queryKey })
+        );
+        if (onSuccess) onSuccess(data);
+      },
+      onError: (error) => {
+        const errorMessage =
+          (error as Error).message || t('toast.errors.updateFailed');
+        if (onError) {
+          onError(error);
+        } else {
+          toast.error(errorMessage);
+          console.error(`Error updating ${queryKey}:`, error);
+        }
+      },
+    });
 
   return { useFetchData, useCreateData, useUpdateData };
 };

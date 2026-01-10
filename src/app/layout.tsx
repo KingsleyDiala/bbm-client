@@ -38,7 +38,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // Get locale and messages on the server side
-  const locale = getServerSideLocale();
+  const locale = await getServerSideLocale();
   const messages = await getServerSideMessages(locale);
 
   return (

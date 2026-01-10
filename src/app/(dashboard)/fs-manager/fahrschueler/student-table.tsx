@@ -16,7 +16,7 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { IoArchiveOutline } from 'react-icons/io5';
 import { BsTrash3 } from 'react-icons/bs';
 import { LuArchiveRestore } from 'react-icons/lu';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
 
@@ -57,21 +57,37 @@ export default function StudentsTable() {
   const students = store.students;
   const { t } = useCommonTranslation();
 
-  const apiRequest = useQuery(QUERY_KEYS.STUDENTS, studentApi.getAll, {
-    // Callbacks for success, error, and settled states
-    onSuccess: (data) => {
-      store.setStudents(data.data);
-    },
-    onError: (error: unknown) => {
-      const errorMessage =
-        (error as Error).message || t('studentEntries.studentLoadError');
-      store.setStudentError((error as Error).message);
-      toast.error(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`);
-    },
-    onSettled: () => {
-      store.setIsStudentLoading(false);
-    },
+  const apiRequest = useQuery({
+    queryKey: [QUERY_KEYS.STUDENTS],
+    queryFn: studentApi.getAll,
   });
+
+  // Handle success (v5 pattern)
+  React.useEffect(() => {
+    if (apiRequest.data) {
+      store.setStudents(apiRequest.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiRequest.data]);
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (apiRequest.error) {
+      const errorMessage =
+        (apiRequest.error as Error).message || t('studentEntries.studentLoadError');
+      store.setStudentError((apiRequest.error as Error).message);
+      toast.error(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiRequest.error]);
+
+  // Handle settled (v5 pattern)
+  React.useEffect(() => {
+    if (!apiRequest.isFetching) {
+      store.setIsStudentLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiRequest.isFetching]);
 
   if (apiRequest.error) {
     return (

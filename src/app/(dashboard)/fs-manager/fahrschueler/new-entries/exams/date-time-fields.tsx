@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import TestBookingCalendar from './calendar';
 import TimeSelector from './time-selector';
 import SimpleBar from 'simplebar-react';
@@ -9,7 +9,7 @@ import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import { useParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
@@ -53,44 +53,62 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
     });
   }
 
-  const queryExams = useQuery(
-    [
+  // Use ref to track if error toast has been shown
+  const hasShownErrorRef = useRef(false);
+  const hasProcessedDataRef = useRef<string | null>(null);
+
+  const queryExams = useQuery({
+    queryKey: [
       QUERY_KEYS.AVAILABLE_EXAMS,
       studentId,
       'with-eligibility',
       props.refetchTrigger,
     ],
-    fetchAvailableTests,
-    {
-      enabled: !!studentId,
-      refetchInterval: 60 * 1000,
-      onSuccess: (data) => {
-        // Update test at the store if tests exist
-        // Else add new test to store
-        data.data.forEach((test) => {
-          const storedTest = store.getTest(test.id);
-          if (!storedTest) {
-            store.addTest(test);
-          } else {
-            store.updateTest(test);
-          }
-        });
-        // Set test to be displayed
-        setTestPlans(data.data);
-      },
-      onError: (error) => {
-        if (isAxiosError(error)) {
-          toast.error(
-            error.response?.data.message ??
-              error.response?.data.msg ??
-              formsT('validation.fetchAvailableAppointments')
-          );
+    queryFn: fetchAvailableTests,
+    enabled: !!studentId,
+    refetchInterval: 60 * 1000,
+  });
+
+  // Handle success with useEffect (TanStack Query v5 pattern)
+  React.useEffect(() => {
+    const data = queryExams.data;
+    if (data && hasProcessedDataRef.current !== JSON.stringify(data.data)) {
+      hasProcessedDataRef.current = JSON.stringify(data.data);
+      // Update test at the store if tests exist
+      // Else add new test to store
+      data.data.forEach((test: TTestPlan) => {
+        const storedTest = store.getTest(test.id);
+        if (!storedTest) {
+          store.addTest(test);
         } else {
-          toast.error(formsT('validation.fetchAvailableAppointments'));
+          store.updateTest(test);
         }
-      },
+      });
+      // Set test to be displayed
+      setTestPlans(data.data);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryExams.data]);
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  React.useEffect(() => {
+    if (queryExams.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      const error = queryExams.error;
+      if (isAxiosError(error)) {
+        toast.error(
+          error.response?.data.message ??
+            error.response?.data.msg ??
+            formsT('validation.fetchAvailableAppointments')
+        );
+      } else {
+        toast.error(formsT('validation.fetchAvailableAppointments'));
+      }
+    }
+    if (!queryExams.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [queryExams.error, formsT]);
 
   // Get eligibility for selected time slot
   const getSelectedTimeEligibility = React.useCallback(():

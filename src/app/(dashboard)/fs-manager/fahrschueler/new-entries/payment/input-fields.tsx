@@ -11,7 +11,7 @@ import { PiEnvelopeSimple } from 'react-icons/pi';
 import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Input } from '@/components/ui/input';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { DatePicker } from '@/components/ui/datepicker';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
@@ -69,11 +69,22 @@ export default function InputFields(props: {
   const paymentMethodsQuery = useQuery({
     queryKey: [QUERY_KEYS.PAYMENT_METHODS],
     queryFn: () => paymentMethodApi.getAll(),
-    onSuccess: (response) => {
-      paymentMethodStore.setPaymentMethods(response.data);
-    },
-    onError: () => toast.error(t('toast.errors.loadPaymentTypes')),
   });
+
+  // Handle success (v5 pattern)
+  React.useEffect(() => {
+    if (paymentMethodsQuery.data) {
+      paymentMethodStore.setPaymentMethods(paymentMethodsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentMethodsQuery.data]);
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (paymentMethodsQuery.error) {
+      toast.error(t('toast.errors.loadPaymentTypes'));
+    }
+  }, [paymentMethodsQuery.error, t]);
 
   // Student options
   const studentOption = React.useMemo(() => {

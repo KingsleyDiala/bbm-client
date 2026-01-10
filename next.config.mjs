@@ -13,6 +13,7 @@ const withBundleAnalyzer =
 const nextConfig = {
   // Performance optimizations for faster builds
   swcMinify: true,
+  // Remove console logs in production for cleaner output and smaller bundle
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },

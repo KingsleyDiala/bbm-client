@@ -2,7 +2,7 @@ import React from 'react';
 import useClassStore from 'store/fs-manager/stammdaten/class-store';
 import { Text } from '@/components/ui/text';
 import SwitchComponent from '@/components/ui/switch-component';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import toast from 'react-hot-toast';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -29,10 +29,10 @@ const SelectsSection = () => {
     items: data.filter((item) => item.category.toLowerCase() === key),
   }));
 
-  const mutation = useMutation(
-    ({ id, data }: { id: string; data: Partial<TClass> }) =>
-      classApi.update(id, data)
-  );
+  const mutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<TClass> }) =>
+      classApi.update(id, data),
+  });
 
   const handleUpdate = async (id: string, value: boolean) => {
     try {

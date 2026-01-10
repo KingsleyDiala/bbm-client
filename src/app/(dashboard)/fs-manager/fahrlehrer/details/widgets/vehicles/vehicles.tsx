@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Disclosure } from '@headlessui/react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import VehicleTable from './tables/vehicle-table';
@@ -9,7 +9,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMedia } from '@/hooks/use-media';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -48,40 +48,48 @@ const Vehicles: React.FC<IVehicles> = ({
   const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
 
   // Fetch vehicles
-  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
-    onSuccess: (data) => {
-      store.setVehicles(data.data);
-    },
-    onError: () => {
-      toast.error(t('toast.errors.loadError'));
-    },
+  const vehiclesQuery = useQuery({
+    queryKey: [QUERY_KEYS.VEHICLES],
+    queryFn: vehicleApi.getAll,
   });
 
-  // Mutation for unassigning vehicle from instructor
-  const unassignMutation = useMutation(
-    (vehicleId: string) =>
-      instructorApi.unassignVehicle(instructorId, vehicleId),
-    {
-      onSuccess: (response) => {
-        // Use API message if available, otherwise use translation
-        const successMessage =
-          response.data?.message || t('toast.success.vehicleUnassigned');
-        toast.success(successMessage);
-        // Refetch instructor data to update the vehicles list
-        queryClient.invalidateQueries([QUERY_KEYS.INSTRUCTORS, instructorId]);
-        // Call onRefresh to update the instructor data in parent component
-        onRefresh?.();
-      },
-      onError: (error: any) => {
-        // Use API error message if available, otherwise use translation
-        const errorMessage =
-          error?.response?.data?.message ||
-          error?.message ||
-          t('toast.errors.unassigningVehicle');
-        toast.error(errorMessage);
-      },
+  // Handle vehicles query success/error
+  useEffect(() => {
+    if (vehiclesQuery.data) {
+      store.setVehicles(vehiclesQuery.data.data);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vehiclesQuery.data]);
+
+  useEffect(() => {
+    if (vehiclesQuery.error) {
+      toast.error(t('toast.errors.loadError'));
+    }
+  }, [vehiclesQuery.error, t]);
+
+  // Mutation for unassigning vehicle from instructor
+  const unassignMutation = useMutation({
+    mutationFn: (vehicleId: string) =>
+      instructorApi.unassignVehicle(instructorId, vehicleId),
+    onSuccess: (response) => {
+      // Use API message if available, otherwise use translation
+      const successMessage =
+        response.data?.message || t('toast.success.vehicleUnassigned');
+      toast.success(successMessage);
+      // Refetch instructor data to update the vehicles list
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INSTRUCTORS, instructorId] });
+      // Call onRefresh to update the instructor data in parent component
+      onRefresh?.();
+    },
+    onError: (error: any) => {
+      // Use API error message if available, otherwise use translation
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        t('toast.errors.unassigningVehicle');
+      toast.error(errorMessage);
+    },
+  });
 
   // Handle unassign vehicle with confirmation modal
   const onUnassignVehicle = React.useCallback(
@@ -95,7 +103,7 @@ const Vehicles: React.FC<IVehicles> = ({
           try {
             await unassignMutation.mutateAsync(vehicle.id);
             closeModal(); // Close the confirmation modal after successful unassignment
-          } catch (error) {
+          } catch {
             // Error is already handled by the mutation's onError callback
             // Just close the modal
             closeModal();

@@ -147,8 +147,8 @@ const RefundModal = ({
             variant="solid"
             color="warning"
             onClick={handleSubmit}
-            disabled={refundMutation.isLoading}
-            isLoading={refundMutation.isLoading}
+            disabled={refundMutation.isPending}
+            isLoading={refundMutation.isPending}
           >
             {t('actions.refund')} ({convertToDecimalPlaces(refundAmount)} €)
           </Button>

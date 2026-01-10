@@ -11,7 +11,7 @@ import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -117,20 +117,30 @@ export default function FilterElement({
   };
 
   // Use Query to await al api branches and classes
-  const { refetch } = useQuery(
-    QUERY_KEYS.FILTER_DATA,
-    async () => {
+  const { refetch, data, error } = useQuery({
+    queryKey: [QUERY_KEYS.FILTER_DATA],
+    queryFn: async () => {
       const classes = await classApi.getAll();
       return {
         classes,
       };
     },
-    {
-      onError: onErrorApiCall,
-      onSuccess: onSuccessfulApiCall,
-      enabled: false,
+    enabled: false,
+  });
+
+  // Handle success with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (data) {
+      onSuccessfulApiCall(data);
     }
-  );
+  }, [data]);
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (error) {
+      onErrorApiCall();
+    }
+  }, [error]);
 
   // Get the classes from the class store and map them to the class options
   const classOptions: SelectOption[] = classStore.classes.map((item) => ({

@@ -9,7 +9,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import TrainingHoursTable from './training-hours/table';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import toast from 'react-hot-toast';
@@ -39,15 +39,24 @@ export default function TrainingHoursView() {
   const canManageTrainingHours = can.hasPermission(PERMISSIONS.MANAGE_PAYMENTS);
 
   const trainingQuery = useQuery({
-    queryKey: QUERY_KEYS.TRAINING_DETAILS,
+    queryKey: [QUERY_KEYS.TRAINING_DETAILS],
     queryFn: trainingHourApi.getAll,
-    onSuccess: (data) => {
-      store.setTrainingHours(data.data);
-    },
-    onError: () => {
-      toast.error(t('fetchError'));
-    },
   });
+
+  // Handle success (v5 pattern)
+  useEffect(() => {
+    if (trainingQuery.data) {
+      store.setTrainingHours(trainingQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trainingQuery.data]);
+
+  // Handle error (v5 pattern)
+  useEffect(() => {
+    if (trainingQuery.error) {
+      toast.error(t('fetchError'));
+    }
+  }, [trainingQuery.error, t]);
 
   useEffect(() => {
     if (params['id']) {

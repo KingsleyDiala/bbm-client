@@ -7,7 +7,7 @@ import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useInstructorStore from 'store/fs-manager/instructors';
@@ -15,7 +15,10 @@ import type { TInstructor } from 'store/fs-manager/types';
 import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import toast from 'react-hot-toast';
 import EventItem from './components/event-item';
-import { InstructorBookingWizard, VehicleBookingWizard } from '@/components/booking';
+import {
+  InstructorBookingWizard,
+  VehicleBookingWizard,
+} from '@/components/booking';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns';
 import {
@@ -250,8 +253,8 @@ export default function FSCalendar() {
     ? store.getInstructor(instructorId)?.availability
     : null;
 
-  const calendarEvents = useQuery(
-    [
+  const calendarEvents = useQuery({
+    queryKey: [
       calendarMode === 'vehicle'
         ? QUERY_KEYS.VEHICLE_APPOINTMENTS
         : QUERY_KEYS.INSTRUCTOR_APPOINTMENTS,
@@ -259,7 +262,7 @@ export default function FSCalendar() {
       fetchStart.toISOString(),
       fetchEnd.toISOString(),
     ],
-    async () => {
+    queryFn: async () => {
       if (calendarMode === 'vehicle' && vehicleId) {
         return vehicleApi.getAppointments(vehicleId as string, {
           start: fetchStart.toISOString(),
@@ -275,27 +278,29 @@ export default function FSCalendar() {
       // Return a resolved promise if neither is valid, so no request is made
       return Promise.resolve({ data: [] });
     },
-    {
-      // Silent failure - no toast on error (user may not have permission)
-      onError: () => {
-        console.warn('Failed to load calendar appointments');
-      },
-      refetchInterval: 1 * 60 * 1000,
-      enabled:
-        (calendarMode === 'instructor' && Boolean(instructorId)) ||
-        (calendarMode === 'vehicle' && Boolean(vehicleId)),
+    // Silent failure - no toast on error (user may not have permission)
+    refetchInterval: 1 * 60 * 1000,
+    enabled:
+      (calendarMode === 'instructor' && Boolean(instructorId)) ||
+      (calendarMode === 'vehicle' && Boolean(vehicleId)),
+  });
+
+  // Handle calendar events error silently (TanStack Query v5 pattern)
+  React.useEffect(() => {
+    if (calendarEvents.error) {
+      console.warn('Failed to load calendar appointments');
     }
-  );
+  }, [calendarEvents.error]);
 
   // Fetch pending booking requests for the instructor (shows on calendar as pending)
-  const pendingRequestsQuery = useQuery(
-    [
+  const pendingRequestsQuery = useQuery({
+    queryKey: [
       'pending-booking-requests',
       instructorId,
       fetchStart.toISOString(),
       fetchEnd.toISOString(),
     ],
-    async () => {
+    queryFn: async () => {
       if (!instructorId || calendarMode !== 'instructor') {
         return { data: [] };
       }
@@ -305,11 +310,9 @@ export default function FSCalendar() {
         end_date: fetchEnd.toISOString(),
       });
     },
-    {
-      enabled: calendarMode === 'instructor' && Boolean(instructorId),
-      refetchInterval: 1 * 60 * 1000,
-    }
-  );
+    enabled: calendarMode === 'instructor' && Boolean(instructorId),
+    refetchInterval: 1 * 60 * 1000,
+  });
 
   // Merge appointments and pending requests into events
   React.useEffect(() => {
@@ -572,7 +575,7 @@ export default function FSCalendar() {
 
   // Handles updating drive appointment
   const mutateEvent = useMutation({
-    mutationKey: 'update-appointment',
+    mutationKey: ['update-appointment'],
     mutationFn: (data: any) =>
       trainingAppointmentsApi.updateDriveAppointment(data.id, data.payload),
     onSuccess: (response) => {
@@ -699,11 +702,11 @@ export default function FSCalendar() {
                 return;
               }
             },
-            isDisabled: mutateEvent.isLoading,
+            isDisabled: mutateEvent.isPending,
           },
           cancelButton: {
             label: t('dialogs.buttons.cancel'),
-            isDisabled: mutateEvent.isLoading,
+            isDisabled: mutateEvent.isPending,
             onClick: () => setEvents(prevData),
           },
         });

@@ -37,7 +37,7 @@ import cn from '@/utils/class-names';
 import { Popover } from '@/components/ui/popover';
 import CheckboxComponent from '@/components/ui/checkbox-component';
 import ActionPopover from '@/app/shared/delete-popover';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useAlert } from '@/hooks/use-alert';
 
 interface AttendanceSectionProps {
@@ -284,9 +284,9 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
 
   // Check if any mutation is in progress
   const isUpdating =
-    updateStatusMutation.isLoading ||
-    bulkUpdateMutation.isLoading ||
-    signatureMutation.isLoading;
+    updateStatusMutation.isPending ||
+    bulkUpdateMutation.isPending ||
+    signatureMutation.isPending;
 
   // Handle individual status update
   const handleStatusUpdate = (

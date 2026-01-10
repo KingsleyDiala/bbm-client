@@ -1,4 +1,45 @@
-import { DefaultOptions } from 'react-query';
+import { DefaultOptions } from '@tanstack/react-query';
+
+/**
+ * =============================================================================
+ * TanStack Query v5 Migration Notes
+ * =============================================================================
+ *
+ * This project uses TanStack Query v5 (formerly React Query). Key differences
+ * from v3/v4 that affect our codebase:
+ *
+ * 1. QUERY SYNTAX (Object-based API)
+ *    Before: useQuery(queryKey, queryFn, options)
+ *    After:  useQuery({ queryKey, queryFn, ...options })
+ *
+ * 2. MUTATION SYNTAX
+ *    Before: useMutation(mutationFn, options)
+ *    After:  useMutation({ mutationFn, ...options })
+ *
+ * 3. RENAMED OPTIONS
+ *    - cacheTime → gcTime (garbage collection time)
+ *    - keepPreviousData → placeholderData: (prev) => prev
+ *    - onError/onSuccess in queries → Use global handlers or useEffect
+ *
+ * 4. QUERY KEY REQUIREMENTS
+ *    - Must always be an array: [QUERY_KEYS.EXAMPLE, param]
+ *    - String keys no longer supported
+ *
+ * 5. INVALIDATE QUERIES SYNTAX
+ *    Before: queryClient.invalidateQueries(queryKey)
+ *    After:  queryClient.invalidateQueries({ queryKey })
+ *
+ * 6. ERROR HANDLING
+ *    Global error handlers are configured in app-providers.tsx using
+ *    QueryCache and MutationCache. Individual onError callbacks are
+ *    no longer recommended for queries.
+ *
+ * 7. PLACEHOLDER DATA FOR PAGINATION
+ *    For paginated queries, add: placeholderData: (previousData) => previousData
+ *    This prevents UI flickering when changing pages.
+ *
+ * @see https://tanstack.com/query/v5/docs/framework/react/guides/migrating-to-v5
+ */
 
 export const QUERY_KEYS = {
   INSTRUCTOR_FORM_DEPENDENCY_DATA: 'instructor_form_dependency_data',
@@ -92,17 +133,41 @@ export const QUERY_KEYS = {
   ANALYTICS_COMPLIANCE: 'analytics_compliance',
 };
 
-// Default query config for react-query
+/**
+ * Default query configuration for TanStack Query v5
+ *
+ * These defaults are applied to all queries unless overridden.
+ * See migration notes above for v5-specific changes.
+ */
 export const QUERY_CONFIG: DefaultOptions['queries'] = {
-  cacheTime: 10 * 60 * 1000, // How long unused data stays in cache (10 min)
-  staleTime: 5 * 60 * 1000, // How long data is considered "fresh" (5 min)
-  retry: 1, // Number of retry attempts on failure
-  refetchOnReconnect: true, // Refetch on network reconnect
-  refetchOnWindowFocus: true, // Refetch when window/tab regains focus
-  refetchInterval: 10 * 60 * 1000, // Set to ms for polling, or false to disable
-  refetchIntervalInBackground: false, // Polling even when window is not focused
-  suspense: false, // Enable React Suspense for queries
-  keepPreviousData: true, // Keep old data while fetching new
-  enabled: true, // If false, disables the query
+  // How long unused data stays in cache before garbage collection (10 min)
+  // Renamed from cacheTime in v5
+  gcTime: 10 * 60 * 1000,
+
+  // How long data is considered "fresh" before becoming stale (5 min)
+  staleTime: 5 * 60 * 1000,
+
+  // Number of retry attempts on failure
+  retry: 1,
+
+  // Refetch on network reconnect
+  refetchOnReconnect: true,
+
+  // Refetch when window/tab regains focus
+  refetchOnWindowFocus: true,
+
+  // Polling interval (10 min). Set to false to disable
+  refetchInterval: 10 * 60 * 1000,
+
+  // Whether to poll when window is not focused
+  refetchIntervalInBackground: false,
+
+  // Whether the query is enabled by default
+  enabled: true,
+
+  // Whether to refetch on mount
   refetchOnMount: true,
+
+  // NOTE: placeholderData must be set per-query for pagination support
+  // Example: placeholderData: (previousData) => previousData
 };

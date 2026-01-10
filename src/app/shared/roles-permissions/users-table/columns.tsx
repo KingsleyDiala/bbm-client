@@ -126,7 +126,7 @@ function StatusSelect({
       }
       getOptionDisplayValue={(opt) => opt.label}
       selectClassName="h-9 min-w-[145px]"
-      className={cn(updateStatus.isLoading && 'pointer-events-none opacity-50')}
+      className={cn(updateStatus.isPending && 'pointer-events-none opacity-50')}
     />
   );
 }

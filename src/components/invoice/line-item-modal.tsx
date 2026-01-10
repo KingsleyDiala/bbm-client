@@ -138,7 +138,7 @@ const LineItemModal = ({
     }
   };
 
-  const isLoading = addLineItem.isLoading || updateLineItem.isLoading;
+  const isLoading = addLineItem.isPending || updateLineItem.isPending;
 
   // Calculate preview
   const subtotal = formData.quantity * formData.unit_price;

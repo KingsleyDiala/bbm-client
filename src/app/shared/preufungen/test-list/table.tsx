@@ -16,7 +16,7 @@ import { isArray } from 'lodash';
 import { getLocalTimeZone } from '@internationalized/date';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
 import toISODateFormat from '@/utils/to-iso-date-format';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import ExamPlannerContainerView from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
@@ -57,14 +57,24 @@ export default function TestsPlansTable() {
   const [initialSortSet, setInitialSortSet] = useState(false);
 
   // Fetch testPlans
-  const apiRequest = useQuery(QUERY_KEYS.TEST_PLANS, testsPlanApi.getAll, {
-    onSuccess: (data) => {
-      store.setTests(data.data);
-    },
-    onError: () => {
-      toast.error(t('toast.errors.loadError'));
-    },
+  const apiRequest = useQuery({
+    queryKey: [QUERY_KEYS.TEST_PLANS],
+    queryFn: testsPlanApi.getAll,
   });
+
+  // Update store when data is fetched
+  React.useEffect(() => {
+    if (apiRequest.data) {
+      store.setTests((apiRequest.data as any).data);
+    }
+  }, [apiRequest.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle error
+  React.useEffect(() => {
+    if (apiRequest.isError) {
+      toast.error(t('toast.errors.loadError'));
+    }
+  }, [apiRequest.isError, t]);
 
   // Filter function
   const applyFilters = (
@@ -318,7 +328,7 @@ export default function TestsPlansTable() {
         scroll={{ x: minColumnWidth }}
         variant="modern"
         data={tableData}
-        isLoading={isLoading || apiRequest.isLoading}
+        isLoading={isLoading || apiRequest.isPending}
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}

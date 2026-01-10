@@ -13,7 +13,7 @@ import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/kostentraeger/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
@@ -53,14 +53,25 @@ export default function CourseTable() {
   const { t } = useCommonTranslation();
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
 
-  const benefactorQuery = useQuery(
-    QUERY_KEYS.BENEFACTORS,
-    benefactorApi.getAll,
-    {
-      onSuccess: (data) => store.setBenefactors(data.data),
-      onError: () => toast.error('Fehler beim Abrufen von Daten.'),
+  const benefactorQuery = useQuery({
+    queryKey: [QUERY_KEYS.BENEFACTORS],
+    queryFn: benefactorApi.getAll,
+  });
+
+  // Handle success effect for TanStack Query v5
+  React.useEffect(() => {
+    if (benefactorQuery.data) {
+      store.setBenefactors(benefactorQuery.data.data);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [benefactorQuery.data]);
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (benefactorQuery.error) {
+      toast.error('Fehler beim Abrufen von Daten.');
+    }
+  }, [benefactorQuery.error]);
 
   // Filter function
   const applyFilters = (

@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from 'react';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { TStudent } from 'store/fs-manager/types';
 import {
@@ -114,9 +114,9 @@ export function usePriceCalculation(
   const t = useTranslations('booking');
 
   // Fetch product details to get pricing info
-  const productQuery = useQuery(
-    bookingQueryKeys.priceCalculation(productId || '', units, classId),
-    async () => {
+  const productQuery = useQuery<TPriceListEntryType>({
+    queryKey: bookingQueryKeys.priceCalculation(productId || '', units, classId),
+    queryFn: async () => {
       if (!productId) {
         throw new Error('Product ID is required');
       }
@@ -125,12 +125,10 @@ export function usePriceCalculation(
       const response = await priceListProductData.getOne(productId);
       return response.data;
     },
-    {
-      enabled: options.enabled !== false && !!productId,
-      staleTime: 5 * 60 * 1000, // 5 minutes (prices don't change often)
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-    }
-  );
+    enabled: options.enabled !== false && !!productId,
+    staleTime: 5 * 60 * 1000, // 5 minutes (prices don't change often)
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   // Calculate prices
   const calculation = useMemo(() => {

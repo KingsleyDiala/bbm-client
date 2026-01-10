@@ -5,7 +5,7 @@ import SimpleBar from '@/components/ui/simplebar';
 import PersonalInfoSection from './form-personal-info';
 import InstructorMedia from './form-media';
 import TrainingInfoSection from './form-training-info';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -25,22 +25,20 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
   const vehicleStore = useVehicleStore();
 
   // Fetch data
-  const { data, isLoading, error, refetch } = useQuery(
-    QUERY_KEYS.INSTRUCTOR_FORM_DEPENDENCY_DATA,
-    {
-      queryFn: async () => {
-        const countries = await externalAPI.getCountries();
-        const classes = classStore.classes;
-        const vehicles = vehicleStore.vehicles;
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: [QUERY_KEYS.INSTRUCTOR_FORM_DEPENDENCY_DATA],
+    queryFn: async () => {
+      const countries = await externalAPI.getCountries();
+      const classes = classStore.classes;
+      const vehicles = vehicleStore.vehicles;
 
-        return {
-          countries,
-          classes,
-          vehicles,
-        };
-      },
-    }
-  );
+      return {
+        countries,
+        classes,
+        vehicles,
+      };
+    },
+  });
 
   // Refetch data when dependencies change
   useEffect(() => {

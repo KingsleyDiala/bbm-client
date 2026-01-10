@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { Title } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import {
 import toast from 'react-hot-toast';
 import compareObjects from '@/utils/compare-objects';
 import axios, { isAxiosError } from 'axios';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useAlert } from '@/hooks/use-alert';
@@ -196,21 +197,24 @@ export function TrainingHoursForm({
   const t = useTranslations('forms.trainingHours');
 
   // Fetch entry types/products
-  const entryTypesQuery = useQuery(
-    QUERY_KEYS.ENTRY_TYPES,
-    priceListEntryTypeApi.getAll,
-    {
-      onError: (error) => {
-        if (axios.isAxiosError(error)) {
-          toast.error(
-            error.response?.data?.message ||
-              error.response?.data?.msg ||
-              error.message
-          );
-        } else toast.error(t('fetchEntriesError'));
-      },
+  const entryTypesQuery = useQuery({
+    queryKey: [QUERY_KEYS.ENTRY_TYPES],
+    queryFn: priceListEntryTypeApi.getAll,
+  });
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (entryTypesQuery.error) {
+      const error = entryTypesQuery.error;
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message ||
+            error.response?.data?.msg ||
+            error.message
+        );
+      } else toast.error(t('fetchEntriesError'));
     }
-  );
+  }, [entryTypesQuery.error, t]);
 
   const options = store.classes
     .filter((x) => x.training_details.length && x.is_active)

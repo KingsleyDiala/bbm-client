@@ -1,8 +1,9 @@
 'use client';
 
+import React from 'react';
 import LessonTemplateTable from '@/app/shared/stammdaten/lesson-templates-list/table';
 import HorizontalFormBlockWrapper from '@/app/shared/stammdaten/horiozontal-block';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import lessonTemplateApi from '@/data/api/fs-manager/stammdaten/lesson-template-api';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
@@ -16,18 +17,25 @@ export default function LessonTemplatesView() {
   const { t } = useCommonTranslation();
 
   // Fetch templates
-  const templates = useQuery(
-    QUERY_KEYS.LESSON_TEMPLATES,
-    lessonTemplateApi.getAll,
-    {
-      onSuccess: (data) => {
-        store.setTemplates(data.data.data);
-      },
-      onError: () => {
-        toast.error(t('lessonTemplates.errors.loadFailed'));
-      },
+  const templates = useQuery({
+    queryKey: [QUERY_KEYS.LESSON_TEMPLATES],
+    queryFn: lessonTemplateApi.getAll,
+  });
+
+  // Handle success
+  React.useEffect(() => {
+    if (templates.data) {
+      store.setTemplates(templates.data.data.data);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates.data]);
+
+  // Handle error
+  React.useEffect(() => {
+    if (templates.error) {
+      toast.error(t('lessonTemplates.errors.loadFailed'));
+    }
+  }, [templates.error, t]);
 
   return (
     <div className="@container">
@@ -42,13 +50,13 @@ export default function LessonTemplatesView() {
         </div>
       </HorizontalFormBlockWrapper>
 
-      {templates.isLoading ? (
+      {templates.isPending ? (
         <div className="flex h-[400px] w-full items-center justify-center">
           <LoadingSpinner />
         </div>
       ) : (
         <LessonTemplateTable
-          loading={templates.isLoading}
+          loading={templates.isPending}
           data={store.templates}
           className="mt-9 @xs:col-span-full"
         />

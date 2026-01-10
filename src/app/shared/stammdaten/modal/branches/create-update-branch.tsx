@@ -11,7 +11,7 @@ import {
   createAddBranchSchema,
 } from '@/utils/validators/branch-schema';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
@@ -20,7 +20,7 @@ import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import compareObjects from '@/utils/compare-objects';
 import SwitchComponent from '@/components/ui/switch-component';
 import { externalAPI } from '@/utils/api';
-import React from 'react';
+import React, { useEffect } from 'react';
 import AutocompleteInput from '@/components/ui/autocomplete';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
@@ -40,25 +40,38 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
     formsT(key as any, params)
   );
 
-  useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
-    onSuccess: (data) => countryStore.setCountries(data as any),
-    onError: () => {
+  const countriesQuery = useQuery({
+    queryKey: [QUERY_KEYS.COUNTRIES],
+    queryFn: () => externalAPI.getCountries(),
+  });
+
+  // Handle countries success
+  useEffect(() => {
+    if (countriesQuery.data) {
+      countryStore.setCountries(countriesQuery.data as any);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countriesQuery.data]);
+
+  // Handle countries error
+  useEffect(() => {
+    if (countriesQuery.error) {
       toast.error(
         <Text as="b" className="font-semibold">
           {formsT('branch.errors.fetchingCountries')}
         </Text>
       );
-    },
-  });
+    }
+  }, [countriesQuery.error, formsT]);
 
   // Use to make api post request to crate new branch
-  const createMutation = useMutation(branchApi.create);
+  const createMutation = useMutation({ mutationFn: branchApi.create });
 
   // Use to make api post request to update branch
-  const updateMutation = useMutation(
-    ({ id, data }: { id: string; data: Partial<TBranch> }) =>
-      branchApi.update(id, data)
-  );
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<TBranch> }) =>
+      branchApi.update(id, data),
+  });
 
   const onSubmit: SubmitHandler<addBrachInput> = async (data) => {
     try {
@@ -152,8 +165,8 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                 <Button
                   type="submit"
                   isLoading={
-                    createMutation.isLoading ||
-                    updateMutation.isLoading ||
+                    createMutation.isPending ||
+                    updateMutation.isPending ||
                     isSubmitting
                   }
                   disabled={!isDisabled}

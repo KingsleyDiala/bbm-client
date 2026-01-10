@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
@@ -7,7 +7,7 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import InstructorDetailsHeader from './components/header';
 import InstructorDetailsBody from './components/body';
@@ -53,6 +53,7 @@ export function InstructorView(props: {
   onClose?: VoidFunction;
 }) {
   const { t } = useCommonTranslation();
+  const hasShownErrorRef = useRef(false);
 
   // Fetch the instructor from database
   const instructorQuery = useQuery({
@@ -65,15 +66,24 @@ export function InstructorView(props: {
         data: response.data as TInstructor,
       };
     },
-    onError: (error: any) => {
+    enabled: !!props.instructor?.id,
+  });
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (instructorQuery.error && !hasShownErrorRef.current) {
+      hasShownErrorRef.current = true;
+      const error = instructorQuery.error as any;
       const errorMessage =
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.loadInstructor');
       toast.error(errorMessage);
-    },
-    enabled: !!props.instructor?.id,
-  });
+    }
+    if (!instructorQuery.error) {
+      hasShownErrorRef.current = false;
+    }
+  }, [instructorQuery.error, t]);
 
   // Only show loading spinner on initial fetch (when no cached data exists)
   // Background refetches keep showing existing data for better UX

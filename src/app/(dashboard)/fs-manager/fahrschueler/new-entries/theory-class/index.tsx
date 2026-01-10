@@ -10,7 +10,7 @@ import dynamic from 'next/dynamic';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { PiWarningCircle } from 'react-icons/pi';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { TStudent } from 'store/fs-manager/types';
 import SelectDropdown from '@/components/ui/select-dropdown';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -61,11 +61,18 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   );
 
   // Fetch course and its lessons
-  const CourseQuery = useQuery(selectedCourse?.id ?? '', {
+  const CourseQuery = useQuery({
+    queryKey: [selectedCourse?.id ?? ''],
     queryFn: () => courseApi.getOne(selectedCourse?.id ?? ''),
-    onError: () => toast.error(t('studentEntries.errorLoadingCourse')),
     enabled: !!selectedCourse?.id,
   });
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (CourseQuery.error) {
+      toast.error(t('studentEntries.errorLoadingCourse'));
+    }
+  }, [CourseQuery.error, t]);
 
   // Memoize course options for dropdown
   const CourseOption: SelectOption[] = React.useMemo(() => {

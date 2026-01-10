@@ -10,7 +10,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import StudentDetailsView from '@/app/(dashboard)/fs-manager/fahrschueler/details/student-details-view';
 import TableNewBadge from '@/components/table-new-badge';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { toast } from 'sonner';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
@@ -91,30 +91,27 @@ export default function StudentsTable({
   const newBadge = <TableNewBadge text="Neu" />;
 
   // Unassign student mutation
-  const unassignMutation = useMutation(
-    (studentId: string) => {
+  const unassignMutation = useMutation({
+    mutationFn: (studentId: string) => {
       if (!instructorId) {
         throw new Error('Instructor ID is required');
       }
       return instructorApi.unassignStudent(instructorId, studentId);
     },
-    {
-      onSuccess: (response: any) => {
-        const successMessage =
-          response.data?.message ||
-          translate('toast.success.studentUnassigned');
-        toast.success(successMessage);
-        onRefresh?.();
-      },
-      onError: (error: any) => {
-        const errorMessage =
-          error?.response?.data?.message ||
-          error?.message ||
-          translate('toast.errors.unassigningStudent');
-        toast.error(errorMessage);
-      },
-    }
-  );
+    onSuccess: (response: any) => {
+      const successMessage =
+        response.data?.message || translate('toast.success.studentUnassigned');
+      toast.success(successMessage);
+      onRefresh?.();
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        translate('toast.errors.unassigningStudent');
+      toast.error(errorMessage);
+    },
+  });
 
   // Filter function
   const applyFilters = (

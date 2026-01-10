@@ -6,7 +6,7 @@ import { Button } from 'rizzui';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
 import MoneyInput from '@/components/ui/money-input';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import { toast } from 'sonner';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
@@ -51,7 +51,7 @@ const BenefactorCreditLimitModal = ({
     },
     onSuccess: () => {
       // Invalidate benefactor queries to refresh data silently in background
-      queryClient.invalidateQueries([QUERY_KEYS.BENEFACTORS]);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
 
       toast.success(tCredit('creditLimit.success'));
 
@@ -141,17 +141,17 @@ const BenefactorCreditLimitModal = ({
         <Button
           variant="outline"
           onClick={onClose}
-          disabled={updateMutation.isLoading}
+          disabled={updateMutation.isPending}
         >
           {tCredit('benefactorCoverage.cancel')}
         </Button>
         <Button
           color="primary"
           onClick={handleSubmit}
-          isLoading={updateMutation.isLoading}
-          disabled={updateMutation.isLoading || !hasChanged}
+          isLoading={updateMutation.isPending}
+          disabled={updateMutation.isPending || !hasChanged}
         >
-          {updateMutation.isLoading
+          {updateMutation.isPending
             ? tCredit('creditLimit.updating')
             : tCredit('creditLimit.update')}
         </Button>

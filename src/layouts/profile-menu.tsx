@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import SignOut from '@/components/sign-out';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
@@ -102,9 +102,15 @@ export default function ProfileMenu({
   const user = useQuery({
     queryKey: [userId, 'user'],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error(t('userLoadError')),
     enabled: !!userId,
   });
+
+  // Handle error
+  useEffect(() => {
+    if (user.isError) {
+      toast.error(t('userLoadError'));
+    }
+  }, [user.isError, t]);
 
   useEffect(() => {
     setIsOpen(false);
@@ -123,7 +129,7 @@ export default function ProfileMenu({
       isOpen={isOpen}
       setIsOpen={setIsOpen}
       content={() => (
-        <DropdownMenu isLoading={user.isLoading} user={userData} />
+        <DropdownMenu isLoading={user.isPending} user={userData} />
       )}
       shadow="sm"
       placement="bottom-end"
@@ -135,7 +141,7 @@ export default function ProfileMenu({
           buttonClassName
         )}
       >
-        {user.isLoading || user.isRefetching ? (
+        {user.isPending || user.isRefetching ? (
           <Skeleton
             className={cn(
               '!h-9 w-9 rounded-full sm:!h-10 sm:w-10',

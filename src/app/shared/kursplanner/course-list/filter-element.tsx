@@ -16,7 +16,7 @@ import DateRangePicker from '@/components/ui/date-range-picker';
 import { RangeValue } from '@heroui/react';
 import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import { getSelectOptions } from '@/utils/format-select-options';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -101,15 +101,27 @@ export default function FilterElement({
 
   const statusOptions = useMemo(() => getStatusOptions(t), [t]);
 
-  const apiRequest = useQuery(QUERY_KEYS.BRANCHES, {
+  const apiRequest = useQuery({
+    queryKey: [QUERY_KEYS.BRANCHES],
     queryFn: () => branchApi.getAll(),
-    onSuccess: (data) => branchStore.setBranches(data.data),
-    onError: () =>
+  });
+
+  // Update store when data is fetched
+  React.useEffect(() => {
+    if (apiRequest.data) {
+      branchStore.setBranches(apiRequest.data.data);
+    }
+  }, [apiRequest.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle error
+  React.useEffect(() => {
+    if (apiRequest.isError) {
       toast.error(
         t('errors.loadingBranches') ||
           'Error loading branches! Please try again.'
-      ),
-  });
+      );
+    }
+  }, [apiRequest.isError, t]);
 
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {
@@ -157,7 +169,7 @@ export default function FilterElement({
             placeholder={t('filters.selectStatus') || 'Select status'}
           />
           <Select
-            isLoading={apiRequest.isLoading}
+            isLoading={apiRequest.isPending}
             name="branch-filter"
             aria-label="branch-filter"
             options={branchOptions}
@@ -221,7 +233,7 @@ export default function FilterElement({
           placeholder={t('filters.selectStatus') || 'Select status'}
         />
         <Select
-          isLoading={apiRequest.isLoading}
+          isLoading={apiRequest.isPending}
           name="branch-filter"
           aria-label="branch-filter"
           options={branchOptions}

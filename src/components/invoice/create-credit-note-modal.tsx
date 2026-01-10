@@ -81,7 +81,7 @@ const CreateCreditNoteModal = ({
     }
   };
 
-  const isLoading = createCreditNote.isLoading;
+  const isLoading = createCreditNote.isPending;
 
   return (
     <Modal

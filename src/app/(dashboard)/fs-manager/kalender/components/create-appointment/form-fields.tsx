@@ -20,7 +20,7 @@ import en from 'date-fns/locale/en-US';
 import CheckboxComponent from '@/components/ui/checkbox-component';
 import useInstructorStore from 'store/fs-manager/instructors';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { addMinutes, differenceInMinutes } from 'date-fns';
 import {
@@ -117,41 +117,53 @@ export default function FormFields(props: SelectFieldsProps) {
     return response.data;
   };
 
-  const availableVehicleQuery = useQuery(
-    QUERY_KEYS.AVAILABLE_VEHICLES,
-    getAvailableVehicles,
-    {
-      onSuccess: (data) => {
-        const available = data?.map((vehicle) => vehicle.id);
-        const selectOptions = instructor?.vehicles
-          ?.filter((vehicle) => !available.includes(vehicle.id))
-          .map((vehicle) => vehicle.id);
+  const availableVehicleQuery = useQuery({
+    queryKey: [QUERY_KEYS.AVAILABLE_VEHICLES],
+    queryFn: getAvailableVehicles,
+    enabled: Boolean(props.instructorId && props.start && props.end),
+  });
 
-        setUnavailableVehicle(selectOptions);
-      },
-      onError: () => {
-        toast.error(t('toast.errors.loadVehicles'));
-      },
-      enabled: Boolean(props.instructorId && props.start && props.end),
-    }
-  );
+  // Handle available vehicles query success/error
+  React.useEffect(() => {
+    if (availableVehicleQuery.data) {
+      const available = availableVehicleQuery.data?.map((vehicle) => vehicle.id);
+      const selectOptions = instructor?.vehicles
+        ?.filter((vehicle) => !available.includes(vehicle.id))
+        .map((vehicle) => vehicle.id);
 
-  const instructorQuery = useQuery(
-    QUERY_KEYS.INSTRUCTORS,
-    instructorApi.getAll,
-    {
-      onSuccess: (data) => {
-        instructorStore.setInstructor(data.data);
-      },
-      onError: () => {
-        toast.error(t('toast.errors.loadInstructors'));
-      },
-      enabled: !instructorStore.instructors.length,
+      setUnavailableVehicle(selectOptions);
     }
-  );
+  }, [availableVehicleQuery.data, instructor?.vehicles]);
+
+  React.useEffect(() => {
+    if (availableVehicleQuery.error) {
+      toast.error(t('toast.errors.loadVehicles'));
+    }
+  }, [availableVehicleQuery.error, t]);
+
+  const instructorQuery = useQuery({
+    queryKey: [QUERY_KEYS.INSTRUCTORS],
+    queryFn: instructorApi.getAll,
+    enabled: !instructorStore.instructors.length,
+  });
+
+  // Handle instructors query success/error
+  React.useEffect(() => {
+    if (instructorQuery.data) {
+      instructorStore.setInstructor(instructorQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instructorQuery.data]);
+
+  React.useEffect(() => {
+    if (instructorQuery.error) {
+      toast.error(t('toast.errors.loadInstructors'));
+    }
+  }, [instructorQuery.error, t]);
 
   // Fetch appointment types/products
-  const appointmentTypeQuery = useQuery(QUERY_KEYS.APPOINTMENT_TYPES, {
+  const appointmentTypeQuery = useQuery({
+    queryKey: [QUERY_KEYS.APPOINTMENT_TYPES],
     queryFn: () =>
       priceListProductData.getAll({
         categories: [
@@ -160,10 +172,14 @@ export default function FormFields(props: SelectFieldsProps) {
           PriceListProductsCategory.MISSING,
         ],
       }),
-    onError: () => {
-      toast.error(t('toast.errors.loadAppointmentTypes'));
-    },
   });
+
+  // Handle appointment types query error
+  React.useEffect(() => {
+    if (appointmentTypeQuery.error) {
+      toast.error(t('toast.errors.loadAppointmentTypes'));
+    }
+  }, [appointmentTypeQuery.error, t]);
 
   const availableVehicles = React.useMemo(() => {
     if (props.start && props.end && selectedUnits && props.instructorId) {

@@ -7,7 +7,7 @@ import { useScrollableSlider } from '@/hooks/use-scrollable-slider';
 import { PiCaretLeftBold, PiCaretRightBold } from 'react-icons/pi';
 import MetricCard from '@/components/cards/metric-card';
 import CircleProgressBar from '@/components/charts/circle-progressbar';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { uploadApi } from '@/data/api/upload-api';
@@ -44,15 +44,22 @@ export default function FileStats({ className }: FileStatsType) {
     scrollToTheLeft,
   } = useScrollableSlider();
 
-  const fileStatsQuery = useQuery(QUERY_KEYS.FILES_ANALYTICS, {
+  const fileStatsQuery = useQuery({
+    queryKey: [QUERY_KEYS.FILES_ANALYTICS],
     queryFn: () => uploadApi.getAnalytics(),
-    onError: () => toast.error(t('toast.errors.loadStatistics')),
     select: (response) => {
       // Backend returns { success, message, data: { totalStorage, storageByType, ... } }
       // But Axios or interceptor extracts it, so response.data = the actual payload
       return (response?.data as any) || {};
     },
   });
+
+  // Handle error with useEffect (v5 pattern)
+  React.useEffect(() => {
+    if (fileStatsQuery.error) {
+      toast.error(t('toast.errors.loadStatistics'));
+    }
+  }, [fileStatsQuery.error, t]);
 
   const statsData = React.useMemo(() => {
     if (!fileStatsQuery.data) return [];

@@ -16,7 +16,7 @@ import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import toast from 'react-hot-toast';
 import { AxiosResponse } from 'axios';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -75,24 +75,34 @@ export default function FilterElement({
     }));
 
   // Use Query to await al api branches and classes
-  const { refetch } = useQuery(
-    QUERY_KEYS.FILTER_DATA,
-    async () => {
+  const filterDataQuery = useQuery({
+    queryKey: [QUERY_KEYS.FILTER_DATA],
+    queryFn: async () => {
       const branches = await tuvApi.getAll();
       return {
         branches,
       };
     },
-    {
-      onError: () => {
-        toast.error(t('toast.errors.loadError'));
-      },
-      onSuccess: (data: TData) => {
-        tuvStore.setTuvs(data.branches.data ?? []);
-      },
-      enabled: false,
+    enabled: false,
+  });
+
+  // Handle success effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDataQuery.data) {
+      const data: TData = filterDataQuery.data;
+      tuvStore.setTuvs(data.branches.data ?? []);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterDataQuery.data]);
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDataQuery.error) {
+      toast.error(t('toast.errors.loadError'));
+    }
+  }, [filterDataQuery.error, t]);
+
+  const { refetch } = filterDataQuery;
 
   useEffect(() => {
     if (!tuvStore.tuvs.length) {

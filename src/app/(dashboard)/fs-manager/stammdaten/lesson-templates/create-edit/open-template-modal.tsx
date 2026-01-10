@@ -11,7 +11,7 @@ import React from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import AlertComponent from '@/components/alert';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -67,24 +67,41 @@ export const useOpenTemplateModal = () => {
         });
 
         // Fetch instructors
-        useQuery(QUERY_KEYS.INSTRUCTORS, instructorApi.getAll, {
-          onSuccess: (data) => {
-            instructorStore.setInstructor(data.data);
-          },
-          onError: () =>
-            toast.error(t('lessonTemplates.errors.loadInstructors')),
+        const instructorsQuery = useQuery({
+          queryKey: [QUERY_KEYS.INSTRUCTORS],
+          queryFn: instructorApi.getAll,
           refetchOnMount: true,
           enabled: !!!instructorStore.instructors.length,
         });
 
+        // Handle instructors success (v5 pattern)
+        React.useEffect(() => {
+          if (instructorsQuery.data) {
+            instructorStore.setInstructor(instructorsQuery.data.data);
+          }
+        }, [instructorsQuery.data]);
+
+        // Handle instructors error (v5 pattern)
+        React.useEffect(() => {
+          if (instructorsQuery.error) {
+            toast.error(t('lessonTemplates.errors.loadInstructors'));
+          }
+        }, [instructorsQuery.error]);
+
         // Fetch chapters
         const chaptersQuery = useQuery({
-          queryKey: QUERY_KEYS.CHAPTERS,
+          queryKey: [QUERY_KEYS.CHAPTERS],
           queryFn: () => courseApi.getLessonChapters({}),
-          onSuccess: (data) => setChapters(data.data.data),
-          refetchOnMount: 'always',
+          refetchOnMount: 'always' as const,
           staleTime: 0,
         });
+
+        // Handle chapters success (v5 pattern)
+        React.useEffect(() => {
+          if (chaptersQuery.data) {
+            setChapters(chaptersQuery.data.data.data);
+          }
+        }, [chaptersQuery.data]);
 
         const instructorOptions = React.useMemo(() => {
           return instructorStore.instructors.map((instructor) => ({
@@ -145,7 +162,7 @@ export const useOpenTemplateModal = () => {
             }
 
             // Invalidate queries
-            queryClient.invalidateQueries(QUERY_KEYS.LESSON_TEMPLATES);
+            queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.LESSON_TEMPLATES] });
             closeModal();
           } catch (error) {
             console.error('Template submission error:', error);

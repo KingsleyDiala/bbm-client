@@ -3,7 +3,7 @@ import { AddUpdateTrainingLessonInput } from '@/utils/validators/create-update-l
 import compareObjects from '@/utils/compare-objects';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
-import { QueryClient } from 'react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { TLesson } from '@/data/api/helper/fahrschule/lesson';
 
 export const handleLessonSubmit = async (
@@ -57,7 +57,7 @@ export const handleLessonSubmit = async (
       ? await lessonApi.update(options.lesson?.id as string, cleanPayload)
       : await lessonApi.create(cleanPayload);
 
-    await options.queryClient.invalidateQueries('courses');
+    await options.queryClient.invalidateQueries({ queryKey: ['courses'] });
 
     const course = await courseApi.getOne(options.courseId);
 

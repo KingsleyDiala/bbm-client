@@ -10,7 +10,7 @@ import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
 import toast from 'react-hot-toast';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
 import {
@@ -209,27 +209,30 @@ const DocumentTemplateTable = ({
   );
 
   // Fetch document templates
-  const templatesQuery = useQuery(
-    [QUERY_KEYS.DOCUMENT_TEMPLATES, apiFilters],
-    () => documentTemplatesApi.getAll(apiFilters),
-    {
-      onError: (error) => {
-        console.error('Query error:', error);
-        // Provide specific error messages based on status code
-        if (isAxiosError(error)) {
-          if (error.response?.status === 401) {
-            toast.error(t('informationBanners.sessionExpired'));
-          } else if (error.response?.status === 403) {
-            toast.error(t('table.documentTemplates.noPermissionView'));
-          } else {
-            toast.error(t('table.documentTemplates.loadFailed'));
-          }
+  const templatesQuery = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES, apiFilters],
+    queryFn: () => documentTemplatesApi.getAll(apiFilters),
+  });
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  React.useEffect(() => {
+    if (templatesQuery.error) {
+      const error = templatesQuery.error;
+      console.error('Query error:', error);
+      // Provide specific error messages based on status code
+      if (isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          toast.error(t('informationBanners.sessionExpired'));
+        } else if (error.response?.status === 403) {
+          toast.error(t('table.documentTemplates.noPermissionView'));
         } else {
           toast.error(t('table.documentTemplates.loadFailed'));
         }
-      },
+      } else {
+        toast.error(t('table.documentTemplates.loadFailed'));
+      }
     }
-  );
+  }, [templatesQuery.error, t]);
 
   const onView = useCallback(
     (template: TDocumentTemplate) => {
@@ -334,7 +337,7 @@ const DocumentTemplateTable = ({
         onConfirm: async () => {
           try {
             await config.apiCall();
-            await queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+            await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
             closeModal();
             toast.success(config.successMessage);
           } catch (error) {
@@ -380,7 +383,7 @@ const DocumentTemplateTable = ({
           try {
             await documentTemplatesApi.delete(template.id);
             toast.success(t('table.documentTemplates.deleted'));
-            await queryClient.invalidateQueries(QUERY_KEYS.DOCUMENT_TEMPLATES);
+            await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
             closeModal();
           } catch (error) {
             // Provide specific error messages based on status code

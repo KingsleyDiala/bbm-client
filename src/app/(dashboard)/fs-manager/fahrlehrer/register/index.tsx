@@ -18,7 +18,7 @@ import {
   PiGraduationCap,
   PiClipboardText,
 } from 'react-icons/pi';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 import {
@@ -48,10 +48,10 @@ import AlertComponent from '@/components/alert';
 import { TInstructor } from 'store/fs-manager/types';
 import { defaultValues as getInstructorDefaultValues } from '../create-edit/components/form-default-values';
 import compareObjects from '@/utils/compare-objects';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
 import { QUERY_KEYS } from '@/config/query-config';
-import { featuredImageApi } from '@/data/api/featured-image-api';
+import { featuredImageApi, TFeaturedImage } from '@/data/api/featured-image-api';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 // Step icons mapping
@@ -88,20 +88,18 @@ export default function InstructorRegistrationForm({
   const isEditMode = !!instructor;
 
   // Fetch countries
-  const countriesQuery = useQuery(
-    QUERY_KEYS.COUNTRIES,
-    () => externalAPI.getCountries(),
-    {
-      staleTime: 10 * 60 * 1000,
-      refetchOnWindowFocus: false,
-    }
-  );
+  const countriesQuery = useQuery({
+    queryKey: [QUERY_KEYS.COUNTRIES],
+    queryFn: () => externalAPI.getCountries(),
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
 
   // Fetch avatars
   const avatarsQuery = useQuery({
-    queryKey: QUERY_KEYS.AVATARS,
+    queryKey: [QUERY_KEYS.AVATARS],
     queryFn: () => featuredImageApi.list(),
-    select: (data) => data.data.map((img) => img.file),
+    select: (data) => data.data.map((img: TFeaturedImage) => img.file),
   });
 
   // Fetch form dependencies
@@ -110,9 +108,10 @@ export default function InstructorRegistrationForm({
     isLoading: isLoadingDependencies,
     isError: isDependenciesError,
     error: dependenciesError,
-  } = useQuery(
-    'INSTRUCTOR_DEPENDENCIES',
-    async () => {
+    data: dependenciesData,
+  } = useQuery({
+    queryKey: ['INSTRUCTOR_DEPENDENCIES'],
+    queryFn: async () => {
       const [classResponse, vehicleResponse] = await Promise.all([
         classApi.getAll(),
         vehicleApi.getAll(),
@@ -122,16 +121,18 @@ export default function InstructorRegistrationForm({
         vehicles: vehicleResponse.data,
       };
     },
-    {
-      onSuccess: (data) => {
-        classStore.setClasses(data.classes);
-        vehicleStore.setVehicles(data.vehicles);
-      },
-      staleTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: false,
-      enabled: false,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    enabled: false,
+  });
+
+  // Handle dependencies data loading
+  useEffect(() => {
+    if (dependenciesData) {
+      classStore.setClasses(dependenciesData.classes);
+      vehicleStore.setVehicles(dependenciesData.vehicles);
     }
-  );
+  }, [dependenciesData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Check if data needs to be loaded
   useEffect(() => {
@@ -296,8 +297,8 @@ export default function InstructorRegistrationForm({
   const canProceed = isCurrentStepComplete();
 
   // Submit mutation
-  const submitMutation = useMutation(
-    async (data: FullInstructorSchemaType) => {
+  const submitMutation = useMutation({
+    mutationFn: async (data: FullInstructorSchemaType) => {
       // Flatten the data structure
       const flatData = {
         salutation: data.personal.salutation,
@@ -334,41 +335,39 @@ export default function InstructorRegistrationForm({
         return response.data;
       }
     },
-    {
-      onSuccess: (data) => {
-        if (instructor) {
-          instructorStore.updateInstructor(data);
-          queryClient.invalidateQueries(['instructor', instructor.id]);
-          toast.success(t('form.success.updated'));
+    onSuccess: (data) => {
+      if (instructor) {
+        instructorStore.updateInstructor(data);
+        queryClient.invalidateQueries({ queryKey: ['instructor', instructor.id] });
+        toast.success(t('form.success.updated'));
+      } else {
+        instructorStore.addInstructor(data);
+        toast.success(t('form.success.created'));
+      }
+      onSuccess?.(data);
+    },
+    onError: (error: unknown) => {
+      if (axios.isAxiosError(error) && error.status === 409) {
+        if (error.response?.data.message.toLowerCase() === 'email') {
+          toast.error(t('form.errors.emailExists'));
+          methods.setError(
+            'personal.email',
+            {
+              type: 'manual',
+              message: t('form.errors.emailAlreadyExists'),
+            },
+            { shouldFocus: true }
+          );
+          // Go back to personal step
+          setCurrentStep(InstructorRegistrationStep.Personal);
         } else {
-          instructorStore.addInstructor(data);
-          toast.success(t('form.success.created'));
+          toast.error(t('form.errors.conflict'));
         }
-        onSuccess?.(data);
-      },
-      onError: (error: unknown) => {
-        if (axios.isAxiosError(error) && error.status === 409) {
-          if (error.response?.data.message.toLowerCase() === 'email') {
-            toast.error(t('form.errors.emailExists'));
-            methods.setError(
-              'personal.email',
-              {
-                type: 'manual',
-                message: t('form.errors.emailAlreadyExists'),
-              },
-              { shouldFocus: true }
-            );
-            // Go back to personal step
-            setCurrentStep(InstructorRegistrationStep.Personal);
-          } else {
-            toast.error(t('form.errors.conflict'));
-          }
-        } else {
-          toast.error(t('form.errors.generic'));
-        }
-      },
-    }
-  );
+      } else {
+        toast.error(t('form.errors.generic'));
+      }
+    },
+  });
 
   // Step validation and navigation
   const validateCurrentStep = async (): Promise<boolean> => {
@@ -595,7 +594,7 @@ export default function InstructorRegistrationForm({
                   classes={classStore.classes}
                   vehicles={vehicleStore.vehicles}
                   onGoToStep={goToStep}
-                  isSubmitting={submitMutation.isLoading}
+                  isSubmitting={submitMutation.isPending}
                   selectedAvatar={selectedAvatar}
                   uploadedImage={formValues.photo?.new_image}
                 />
@@ -623,7 +622,7 @@ export default function InstructorRegistrationForm({
                 type="button"
                 variant="outline"
                 onClick={handleBack}
-                disabled={submitMutation.isLoading || isSubmitting}
+                disabled={submitMutation.isPending || isSubmitting}
               >
                 <PiCaretLeft className="mr-2 h-4 w-4" />
                 {t('form.back')}
@@ -651,9 +650,9 @@ export default function InstructorRegistrationForm({
                 color="primary"
                 type="button"
                 onClick={onSubmit}
-                disabled={submitMutation.isLoading || isSubmitting}
+                disabled={submitMutation.isPending || isSubmitting}
               >
-                {submitMutation.isLoading ? (
+                {submitMutation.isPending ? (
                   <>
                     <PiSpinner className="mr-2 h-4 w-4 animate-spin" />
                     {t('form.saving')}

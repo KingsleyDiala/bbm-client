@@ -9,7 +9,7 @@
  * - Instructor assignment (checked locally from student data)
  */
 
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { AxiosError } from 'axios';
 import { TStudent } from 'store/fs-manager/types';
@@ -110,9 +110,9 @@ export function useBookingEligibility(
 ): UseBookingEligibilityResult {
   const t = useTranslations('booking');
 
-  const query = useQuery<BookingEligibility, Error>(
-    bookingQueryKeys.eligibility(studentId || ''),
-    async () => {
+  const query = useQuery<BookingEligibility, Error>({
+    queryKey: bookingQueryKeys.eligibility(studentId || ''),
+    queryFn: async () => {
       if (!studentId) {
         return {
           canBook: false,
@@ -217,15 +217,10 @@ export function useBookingEligibility(
         issues,
       };
     },
-    {
-      enabled: options.enabled !== false && !!studentId,
-      staleTime: 60000, // 1 minute
-      cacheTime: 5 * 60 * 1000, // 5 minutes
-      onError: (error) => {
-        console.error('Error checking booking eligibility:', getErrorMessage(error, 'Unknown error'));
-      },
-    }
-  );
+    enabled: options.enabled !== false && !!studentId,
+    staleTime: 60000, // 1 minute
+    gcTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   return {
     eligibility: query.data || null,

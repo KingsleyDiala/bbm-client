@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect } from 'react';
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import FinSuitePageNavigation from '@/app/shared/finsuite/finsuite-page-navigation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import useClassStore from 'store/fs-manager/class-store';
@@ -37,14 +38,24 @@ export default function FinSuitePageLayout({
 }) {
   const classStore = useClassStore();
 
-  useQuery(QUERY_KEYS.CLASSES, {
+  const classesQuery = useQuery({
+    queryKey: [QUERY_KEYS.CLASSES],
     queryFn: () => classApi.getAll(),
-    // Callbacks for success, error, and settled states
-    onSuccess: (data) => {
-      classStore.setClasses(data.data);
-    },
-    onError: () => toast.error(`Klassen konnten nicht geladen werden`),
   });
+
+  // Handle classes query success/error
+  useEffect(() => {
+    if (classesQuery.data) {
+      classStore.setClasses(classesQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classesQuery.data]);
+
+  useEffect(() => {
+    if (classesQuery.error) {
+      toast.error(`Klassen konnten nicht geladen werden`);
+    }
+  }, [classesQuery.error]);
 
   return (
     <>

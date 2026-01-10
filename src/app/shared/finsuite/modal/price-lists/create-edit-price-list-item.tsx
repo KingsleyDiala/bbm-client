@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Controller, SubmitHandler } from 'react-hook-form';
 import { Title } from '@/components/ui/text';
@@ -17,7 +17,7 @@ import usePriceListStore, {
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 import useClassStore from 'store/fs-manager/class-store';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import taxRateApi from '@/data/api/fs-manager/static-data/tax-rates-api';
 import axios, { AxiosResponse, isAxiosError } from 'axios';
@@ -47,14 +47,26 @@ export default function PriceListItemFormModalView({
     priceListId && store.getPriceListById(priceListId);
 
   // Fetch classes
-  useQuery(QUERY_KEYS.CLASSES, classApi.getAll, {
-    onSuccess: (data) => {
-      classesStore.setClasses(data.data);
-    },
-    onError: (error) => {
-      classesStore.setClassError(error);
-    },
+  const classesQuery = useQuery({
+    queryKey: [QUERY_KEYS.CLASSES],
+    queryFn: classApi.getAll,
   });
+
+  // Handle classes success (v5 pattern)
+  useEffect(() => {
+    if (classesQuery.data) {
+      classesStore.setClasses(classesQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classesQuery.data]);
+
+  // Handle classes error (v5 pattern)
+  useEffect(() => {
+    if (classesQuery.error) {
+      classesStore.setClassError(classesQuery.error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classesQuery.error]);
 
   const onSubmit: SubmitHandler<AddPriceListItemInput> = async (data) => {
     try {
@@ -65,7 +77,7 @@ export default function PriceListItemFormModalView({
         store.updatePriceListItem(response.data);
         onClose(false);
         // Invalidate price list items
-        queryClient.invalidateQueries('price-list-items');
+        queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
         toast.success('Artikel erfolgreich bearbeitet!');
       } else {
         // Create price list
@@ -74,7 +86,7 @@ export default function PriceListItemFormModalView({
         store.addPriceListItem(response.data);
         onClose(false);
         // Invalidate price list items
-        queryClient.invalidateQueries('price-list-items');
+        queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
         toast.success('Artikel erfolgreich angelegt!');
       }
     } catch (error: any) {
@@ -208,43 +220,56 @@ export function PriceListForm({
   const classStore = useClassStore();
   const queryClient = useQueryClient();
   const priceListItems =
-    queryClient.getQueryData<AxiosResponse<TPriceListItem[]>>(
-      'price-list-items'
-    );
+    queryClient.getQueryData<AxiosResponse<TPriceListItem[]>>([
+      'price-list-items',
+    ]);
 
   // Fetch tax rates
-  const taxRateQuery = useQuery(QUERY_KEYS.TAX_RATES, taxRateApi.getAll, {
-    onSuccess: (data) =>
-      setValue('tax_rate_id', data.data.find((x) => x.rate === 19)?.id, {
-        shouldValidate: true,
-      }),
-    onError: (error) => {
-      if (axios.isAxiosError(error)) {
-        toast.error(
-          error.response?.data?.message ||
-            error.response?.data?.msg ||
-            error.message
-        );
-      } else toast.error('Fehler beim Abrufen der Steuersätze');
-    },
+  const taxRateQuery = useQuery({
+    queryKey: [QUERY_KEYS.TAX_RATES],
+    queryFn: taxRateApi.getAll,
   });
 
-  // Fetch entry types
-  const entryTypesQuery = useQuery(
-    QUERY_KEYS.ENTRY_TYPES,
-    priceListEntryTypeApi.getAll,
-    {
-      onError: (error) => {
-        if (axios.isAxiosError(error)) {
-          toast.error(
-            error.response?.data?.message ||
-              error.response?.data?.msg ||
-              error.message
-          );
-        } else toast.error('Fehler beim Abrufen der Einträge');
-      },
+  // Handle tax rates success (v5 pattern)
+  React.useEffect(() => {
+    if (taxRateQuery.data) {
+      setValue('tax_rate_id', taxRateQuery.data.data.find((x) => x.rate === 19)?.id, {
+        shouldValidate: true,
+      });
     }
-  );
+  }, [taxRateQuery.data, setValue]);
+
+  // Handle tax rates error (v5 pattern)
+  React.useEffect(() => {
+    if (taxRateQuery.error) {
+      if (axios.isAxiosError(taxRateQuery.error)) {
+        toast.error(
+          taxRateQuery.error.response?.data?.message ||
+            taxRateQuery.error.response?.data?.msg ||
+            taxRateQuery.error.message
+        );
+      } else toast.error('Fehler beim Abrufen der Steuersätze');
+    }
+  }, [taxRateQuery.error]);
+
+  // Fetch entry types
+  const entryTypesQuery = useQuery({
+    queryKey: [QUERY_KEYS.ENTRY_TYPES],
+    queryFn: priceListEntryTypeApi.getAll,
+  });
+
+  // Handle entry types error (v5 pattern)
+  React.useEffect(() => {
+    if (entryTypesQuery.error) {
+      if (axios.isAxiosError(entryTypesQuery.error)) {
+        toast.error(
+          entryTypesQuery.error.response?.data?.message ||
+            entryTypesQuery.error.response?.data?.msg ||
+            entryTypesQuery.error.message
+        );
+      } else toast.error('Fehler beim Abrufen der Einträge');
+    }
+  }, [entryTypesQuery.error]);
 
   const classOptions = classStore.classes.map((item) => ({
     value: item.id,

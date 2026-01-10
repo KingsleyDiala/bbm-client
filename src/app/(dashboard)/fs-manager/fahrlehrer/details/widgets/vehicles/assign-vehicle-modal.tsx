@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { PiShieldWarning } from 'react-icons/pi';
@@ -45,49 +45,58 @@ const AssignVehicleModal: React.FC<AssignVehicleModalProps> = ({
     useEntityPermissions('instructors');
 
   // Fetch vehicles if store is empty using react-query
-  useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
-    onSuccess: (data) => {
-      vehicleStore.setVehicles(data.data);
-    },
-    onError: (error: any) => {
+  const vehiclesQuery = useQuery({
+    queryKey: [QUERY_KEYS.VEHICLES],
+    queryFn: vehicleApi.getAll,
+    refetchOnMount: true,
+    refetchInterval: 60 * 1000,
+    enabled: !vehicleStore.vehicles.length,
+  });
+
+  // Update store when vehicles data is fetched
+  useEffect(() => {
+    if (vehiclesQuery.data) {
+      vehicleStore.setVehicles(vehiclesQuery.data.data);
+    }
+  }, [vehiclesQuery.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show error toast when fetch fails
+  useEffect(() => {
+    if (vehiclesQuery.error) {
+      const error = vehiclesQuery.error as any;
       const errorMessage =
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.fetchingError', { item: 'vehicles' });
       toast.error(errorMessage);
-    },
-    refetchOnMount: true,
-    refetchInterval: 60 * 1000,
-    enabled: !!!vehicleStore.vehicles.length,
-  });
+    }
+  }, [vehiclesQuery.error, t]);
 
   // Mutation for assigning vehicles to instructor
-  const assignMutation = useMutation(
-    (vehicleIds: string[]) =>
+  const assignMutation = useMutation({
+    mutationFn: (vehicleIds: string[]) =>
       instructorApi.assignVehicles(instructorId, vehicleIds),
-    {
-      onSuccess: (response: any) => {
-        // Use API message if available, otherwise use translation
-        const successMessage =
-          response.data?.message ||
-          t('toast.success.vehiclesAssigned', {
-            count: response.data?.data?.total_vehicles || 0,
-          });
-        toast.success(successMessage);
-        // Refetch instructor data to get fresh data from API
-        onSuccess?.();
-        onClose();
-      },
-      onError: (error: any) => {
-        // Use API error message if available, otherwise use translation
-        const errorMessage =
-          error?.response?.data?.message ||
-          error?.message ||
-          t('toast.errors.assigningVehicles');
-        toast.error(errorMessage);
-      },
-    }
-  );
+    onSuccess: (response: any) => {
+      // Use API message if available, otherwise use translation
+      const successMessage =
+        response.data?.message ||
+        t('toast.success.vehiclesAssigned', {
+          count: response.data?.data?.total_vehicles || 0,
+        });
+      toast.success(successMessage);
+      // Refetch instructor data to get fresh data from API
+      onSuccess?.();
+      onClose();
+    },
+    onError: (error: any) => {
+      // Use API error message if available, otherwise use translation
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        t('toast.errors.assigningVehicles');
+      toast.error(errorMessage);
+    },
+  });
 
   const instructor = React.useMemo(
     () => instructorStore.getInstructor(instructorId),
@@ -228,16 +237,16 @@ const AssignVehicleModal: React.FC<AssignVehicleModalProps> = ({
               type="button"
               variant="outline"
               onClick={onClose}
-              disabled={assignMutation.isLoading}
+              disabled={assignMutation.isPending}
             >
               {t('cancel')}
             </Button>
             <Button
               type="submit"
               color="primary"
-              isLoading={assignMutation.isLoading}
+              isLoading={assignMutation.isPending}
               disabled={
-                assignMutation.isLoading ||
+                assignMutation.isPending ||
                 !selectedVehicles ||
                 selectedVehicles.length === 0
               }

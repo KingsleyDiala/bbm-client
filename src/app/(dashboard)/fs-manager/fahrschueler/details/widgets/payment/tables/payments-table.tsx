@@ -10,7 +10,7 @@ import { getColumns } from './columns';
 import useStudentStore from 'store/fs-manager/students';
 import toast from 'react-hot-toast';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import dynamic from 'next/dynamic';
 import { useCallback } from 'react';
@@ -83,7 +83,7 @@ export default function PaymentTable({
         // Remove from table
         handleDelete(props.transaction_id);
 
-        invalidateQuery.invalidateQueries(props.student_id);
+        invalidateQuery.invalidateQueries({ queryKey: [props.student_id] });
 
         // close prompt
         closeModal();
@@ -172,7 +172,7 @@ export default function PaymentTable({
           onSuccess={() => {
             // Invalidate queries to refresh the transaction list
             if (data.student_id) {
-              invalidateQuery.invalidateQueries(data.student_id);
+              invalidateQuery.invalidateQueries({ queryKey: [data.student_id] });
             }
           }}
         />,
@@ -191,8 +191,8 @@ export default function PaymentTable({
           title={t('dialogs.confirmations.deleteTitle')}
           description={t('dialogs.confirmations.deletePaymentDescription')}
           actionButton={{
-            isLoading: deleteMutation.isLoading,
-            isDisabled: deleteMutation.isLoading,
+            isLoading: deleteMutation.isPending,
+            isDisabled: deleteMutation.isPending,
             label: t('dialogs.buttons.continue'),
             color: 'danger',
             onClick: () =>
@@ -208,7 +208,7 @@ export default function PaymentTable({
         />
       );
     },
-    [deleteMutation.isLoading, openModal, closeModal]
+    [deleteMutation.isPending, openModal, closeModal]
   );
 
   // Filter function

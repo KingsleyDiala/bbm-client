@@ -8,7 +8,7 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/roles-permissions/users-table/columns';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import { TUser } from '@/data/api/helper/user';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import userApi from '@/data/api/general/user-api';
 import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
@@ -36,10 +36,17 @@ export default function UsersTable() {
   const [pageSize, setPageSize] = useState(10);
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
-  const usersQuery = useQuery(QUERY_KEYS.USERS, {
+  const usersQuery = useQuery({
+    queryKey: [QUERY_KEYS.USERS],
     queryFn: () => userApi.getAll(),
-    onError: () => toast.error(<Text as="b">{t('loading')}</Text>),
   });
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (usersQuery.error) {
+      toast.error(<Text as="b">{t('loading')}</Text>);
+    }
+  }, [usersQuery.error, t]);
 
   // Filter function
   const applyFilters = useCallback(
@@ -120,7 +127,7 @@ export default function UsersTable() {
       const handleDeleteClick = async () => {
         try {
           await userApi.deleteUser({ ids: [id] });
-          await queryClient.invalidateQueries('users');
+          await queryClient.invalidateQueries({ queryKey: ['users'] });
           closeModal();
           toast.success(<Text as="b">{t('deleteSuccess')}</Text>);
           handleDelete(id);

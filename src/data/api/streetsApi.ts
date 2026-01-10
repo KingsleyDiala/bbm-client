@@ -1,5 +1,5 @@
 import { QUERY_KEYS } from '@/config/query-config';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 
 /**
  * Fetches data from the OpenPLZ FullTextSearch endpoint using fetch.
@@ -34,14 +34,12 @@ const useFullTextSearch = (
     return response.json(); // Parse and return JSON data
   };
 
-  return useQuery(
-    [QUERY_KEYS.ADDRESS_SEARCH, searchTerm, page, pageSize],
-    fetchResults,
-    {
-      enabled: !!searchTerm, // Query only runs when a valid searchTerm exists
-      refetchOnWindowFocus: false, // Prevent refetching on window focus
-    }
-  );
+  return useQuery({
+    queryKey: [QUERY_KEYS.ADDRESS_SEARCH, searchTerm, page, pageSize],
+    queryFn: fetchResults,
+    enabled: !!searchTerm, // Query only runs when a valid searchTerm exists
+    refetchOnWindowFocus: false, // Prevent refetching on window focus
+  });
 };
 
 export default useFullTextSearch;

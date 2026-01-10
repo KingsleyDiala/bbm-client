@@ -6,7 +6,7 @@ import { Button } from 'rizzui';
 import { TStudent } from 'store/fs-manager/types';
 import { RiMoneyEuroCircleLine } from 'react-icons/ri';
 import MoneyInput from '@/components/ui/money-input';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import studentApi from '@/data/api/fs-manager/students-api';
 import { toast } from 'sonner';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
@@ -51,8 +51,8 @@ const CreditLimitModal = ({
     onSuccess: () => {
       // Invalidate student queries to refresh data silently in background
       // React Query will refetch and components will re-render automatically
-      queryClient.invalidateQueries([QUERY_KEYS.STUDENT, student.id]);
-      queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, student.id] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
 
       toast.success(tCredit('creditLimit.success'));
 
@@ -144,17 +144,17 @@ const CreditLimitModal = ({
         <Button
           variant="outline"
           onClick={onClose}
-          disabled={updateMutation.isLoading}
+          disabled={updateMutation.isPending}
         >
           {tCredit('benefactorCoverage.cancel')}
         </Button>
         <Button
           color="primary"
           onClick={handleSubmit}
-          isLoading={updateMutation.isLoading}
-          disabled={updateMutation.isLoading || !hasChanged}
+          isLoading={updateMutation.isPending}
+          disabled={updateMutation.isPending || !hasChanged}
         >
-          {updateMutation.isLoading
+          {updateMutation.isPending
             ? tCredit('creditLimit.updating')
             : tCredit('creditLimit.update')}
         </Button>

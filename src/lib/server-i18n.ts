@@ -9,8 +9,8 @@ import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 /**
  * Get the current locale from cookies on the server side
  */
-export function getServerSideLocale(): Language {
-  const cookieStore = cookies();
+export async function getServerSideLocale(): Promise<Language> {
+  const cookieStore = await cookies();
   const locale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
 
   if (locale && languages.includes(locale as Language)) {

@@ -10,7 +10,7 @@ import toast from 'react-hot-toast';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { AxiosResponse } from 'axios';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import PriceField from '@/components/controlled-table/price-field';
 import { Badge, Text } from 'rizzui';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -100,20 +100,32 @@ export default function FilterElement({
   };
 
   // Use Query to await al api branches and classes
-  const { refetch } = useQuery(
-    QUERY_KEYS.FILTER_DATA,
-    async () => {
+  const filterDataQuery = useQuery({
+    queryKey: [QUERY_KEYS.FILTER_DATA],
+    queryFn: async () => {
       const branches = await branchApi.getAll();
       return {
         branches,
       };
     },
-    {
-      onError: onErrorApiCall,
-      onSuccess: onSuccessfulApiCall,
-      enabled: false,
+    enabled: false,
+  });
+
+  // Handle success effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDataQuery.data) {
+      onSuccessfulApiCall(filterDataQuery.data);
     }
-  );
+  }, [filterDataQuery.data]);
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDataQuery.error) {
+      onErrorApiCall();
+    }
+  }, [filterDataQuery.error]);
+
+  const { refetch } = filterDataQuery;
   // Get the branches from the branch store and map them to the branch options
   const branchOptions = branchStore.branches.map((branch) => ({
     value: branch.id,

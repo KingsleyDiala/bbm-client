@@ -284,7 +284,7 @@ const BenefactorConfigForm = ({
     }
   };
 
-  const isLoading = addConfig.isLoading || updateConfig.isLoading;
+  const isLoading = addConfig.isPending || updateConfig.isPending;
 
   // Watch form values for conditional rendering
   const coverageType = watch('coverage_type');

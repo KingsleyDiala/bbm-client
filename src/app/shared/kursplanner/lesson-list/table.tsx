@@ -13,7 +13,7 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import AlertComponent from '@/components/alert';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 import lessonApi from '@/data/api/fs-manager/lesson-api';
@@ -189,8 +189,8 @@ export default function LessonTable(props: LessonTableProps) {
           title={t('dialogs.titles.deleteLesson')}
           description={t('dialogs.confirmations.deleteLessonDescription')}
           actionButton={{
-            isLoading: deleteMutation.isLoading,
-            isDisabled: deleteMutation.isLoading,
+            isLoading: deleteMutation.isPending,
+            isDisabled: deleteMutation.isPending,
             label: t('dialogs.buttons.continue'),
             color: 'danger',
             onClick: async () =>
@@ -207,7 +207,7 @@ export default function LessonTable(props: LessonTableProps) {
         {}
       );
     },
-    [deleteMutation.isLoading]
+    [deleteMutation.isPending]
   );
 
   const onArchiveItem = async (props: {
@@ -243,8 +243,8 @@ export default function LessonTable(props: LessonTableProps) {
           title={t('dialogs.titles.archiveLesson')}
           description={t('dialogs.confirmations.archiveLessonDescription')}
           actionButton={{
-            isLoading: archiveMutation.isLoading,
-            isDisabled: archiveMutation.isLoading,
+            isLoading: archiveMutation.isPending,
+            isDisabled: archiveMutation.isPending,
             label: t('dialogs.buttons.continue'),
             onClick: async () =>
               await archiveMutation.mutateAsync({
@@ -260,7 +260,7 @@ export default function LessonTable(props: LessonTableProps) {
         {}
       );
     },
-    [archiveMutation.isLoading]
+    [archiveMutation.isPending]
   );
 
   const onRestoreItem = useCallback(
@@ -295,8 +295,8 @@ export default function LessonTable(props: LessonTableProps) {
           title={t('dialogs.titles.restoreLesson')}
           description={t('dialogs.confirmations.restoreLessonDescription')}
           actionButton={{
-            isLoading: restoreMutation.isLoading,
-            isDisabled: restoreMutation.isLoading,
+            isLoading: restoreMutation.isPending,
+            isDisabled: restoreMutation.isPending,
             label: t('dialogs.buttons.continue'),
             onClick: async () =>
               await restoreMutation.mutateAsync({
@@ -356,8 +356,8 @@ export default function LessonTable(props: LessonTableProps) {
           title={t('dialogs.titles.cancelLesson')}
           description={t('dialogs.confirmations.cancelLessonDescription')}
           actionButton={{
-            isLoading: cancelMutation.isLoading,
-            isDisabled: cancelMutation.isLoading,
+            isLoading: cancelMutation.isPending,
+            isDisabled: cancelMutation.isPending,
             label: t('dialogs.buttons.continue'),
             onClick: async () =>
               await cancelMutation.mutateAsync({

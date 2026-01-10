@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import notificationsApi from '@/data/api/general/notifications-api';
 import {
   Notification,
@@ -24,72 +24,64 @@ export const NOTIFICATION_KEYS = {
  * Hook to fetch all notifications with filters
  */
 export function useNotifications(filters?: NotificationFilters) {
-  return useQuery<NotificationsResponse>(
-    NOTIFICATION_KEYS.list(filters),
-    async () => {
+  return useQuery<NotificationsResponse>({
+    queryKey: NOTIFICATION_KEYS.list(filters),
+    queryFn: async () => {
       const response = await notificationsApi.getAll(filters);
       return response.data;
     },
-    {
-      staleTime: 30000, // Consider data fresh for 30 seconds
-      cacheTime: 5 * 60 * 1000, // Cache for 5 minutes
-      refetchOnWindowFocus: true,
-      retry: 1,
-    }
-  );
+    staleTime: 30000, // Consider data fresh for 30 seconds
+    gcTime: 5 * 60 * 1000, // Cache for 5 minutes
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
 }
 
 /**
  * Hook to fetch unread notification count
  */
 export function useUnreadNotificationCount() {
-  return useQuery<number>(
-    NOTIFICATION_KEYS.unreadCount(),
-    async () => {
+  return useQuery<number>({
+    queryKey: NOTIFICATION_KEYS.unreadCount(),
+    queryFn: async () => {
       const response = await notificationsApi.getUnreadCount();
       return response.data?.data?.count ?? 0;
     },
-    {
-      staleTime: 30000, // Consider data fresh for 30 seconds
-      refetchInterval: 30000, // Refetch every 30 seconds
-      refetchOnWindowFocus: true,
-      retry: 1,
-    }
-  );
+    staleTime: 30000, // Consider data fresh for 30 seconds
+    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
 }
 
 /**
  * Hook to fetch a single notification
  */
 export function useNotification(id: string, enabled = true) {
-  return useQuery<Notification>(
-    NOTIFICATION_KEYS.detail(id),
-    async () => {
+  return useQuery<Notification>({
+    queryKey: NOTIFICATION_KEYS.detail(id),
+    queryFn: async () => {
       const response = await notificationsApi.getOne(id);
       return response.data.data;
     },
-    {
-      enabled: enabled && !!id,
-      retry: 1,
-    }
-  );
+    enabled: enabled && !!id,
+    retry: 1,
+  });
 }
 
 /**
  * Hook to fetch notification statistics
  */
 export function useNotificationStats() {
-  return useQuery<NotificationStatsResponse['data']>(
-    NOTIFICATION_KEYS.stats(),
-    async () => {
+  return useQuery<NotificationStatsResponse['data']>({
+    queryKey: NOTIFICATION_KEYS.stats(),
+    queryFn: async () => {
       const response = await notificationsApi.getStats();
       return response.data.data;
     },
-    {
-      staleTime: 60000, // Consider data fresh for 1 minute
-      retry: 1,
-    }
-  );
+    staleTime: 60000, // Consider data fresh for 1 minute
+    retry: 1,
+  });
 }
 
 /**
@@ -98,11 +90,12 @@ export function useNotificationStats() {
 export function useMarkNotificationAsRead() {
   const queryClient = useQueryClient();
 
-  return useMutation((id: string) => notificationsApi.markAsRead(id), {
+  return useMutation({
+    mutationFn: (id: string) => notificationsApi.markAsRead(id),
     onSuccess: async () => {
       // Invalidate and refetch notifications
-      await queryClient.invalidateQueries(NOTIFICATION_KEYS.lists());
-      await queryClient.invalidateQueries(NOTIFICATION_KEYS.unreadCount());
+      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.lists() });
+      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount() });
     },
     onError: (error: any) => {
       toast.error(
@@ -118,10 +111,11 @@ export function useMarkNotificationAsRead() {
 export function useMarkAllNotificationsAsRead() {
   const queryClient = useQueryClient();
 
-  return useMutation(() => notificationsApi.markAllAsRead(), {
+  return useMutation({
+    mutationFn: () => notificationsApi.markAllAsRead(),
     onSuccess: async () => {
       // Invalidate and refetch notifications
-      await queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: (error: any) => {
       toast.error(
@@ -138,11 +132,12 @@ export function useMarkAllNotificationsAsRead() {
 export function useArchiveNotification() {
   const queryClient = useQueryClient();
 
-  return useMutation((id: string) => notificationsApi.archive(id), {
+  return useMutation({
+    mutationFn: (id: string) => notificationsApi.archive(id),
     onSuccess: () => {
       // Invalidate and refetch notifications
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.lists());
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.stats());
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.stats() });
     },
     onError: (error: any) => {
       toast.error(
@@ -158,10 +153,11 @@ export function useArchiveNotification() {
 export function useDeleteNotification() {
   const queryClient = useQueryClient();
 
-  return useMutation((id: string) => notificationsApi.delete(id), {
+  return useMutation({
+    mutationFn: (id: string) => notificationsApi.delete(id),
     onSuccess: () => {
       // Invalidate and refetch notifications
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: (error: any) => {
       toast.error(
@@ -177,11 +173,12 @@ export function useDeleteNotification() {
 export function useDeleteAllNotifications() {
   const queryClient = useQueryClient();
 
-  return useMutation(() => notificationsApi.deleteAll(), {
+  return useMutation({
+    mutationFn: () => notificationsApi.deleteAll(),
     onSuccess: (response) => {
       toast.success(response.data.message || 'All notifications deleted');
       // Invalidate and refetch notifications
-      queryClient.invalidateQueries(NOTIFICATION_KEYS.all);
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: (error: any) => {
       toast.error(

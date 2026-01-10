@@ -8,7 +8,7 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import {
@@ -40,14 +40,13 @@ export default function FilterElement({
   const { t } = useCommonTranslation();
 
   // Fetch template dependencies from API
-  const { data: dependencies, isLoading } = useQuery(
-    QUERY_KEYS.DOCUMENT_TEMPLATE_DEPENDENCIES,
-    documentTemplatesApi.getDependencies,
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-    }
-  );
+  const { data: dependencies, isLoading } = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATE_DEPENDENCIES],
+    queryFn: documentTemplatesApi.getDependencies,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+    select: (data: any) => data?.data as { documentTypes: any[]; branches: any[]; classes: any[] },
+  });
 
   // Status filter options with proper badge display (standardized to app standards)
   const statusOptions: SelectOption[] = React.useMemo(() => {

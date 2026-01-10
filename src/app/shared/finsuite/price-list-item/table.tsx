@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -19,7 +19,7 @@ import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-ap
 import axios from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
 import FilterElement from './filter-element';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
@@ -32,15 +32,25 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const tCommon = useTranslations('common');
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
 
-  const priceListItems = useQuery(QUERY_KEYS.PRICE_LIST_ITEMS, {
+  const priceListItems = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LIST_ITEMS],
     queryFn: () => priceListItemApi.getAll(),
-
-    // Callbacks for success, error, and settled states
-    onSuccess: (data) => store.setPriceListItems(data.data),
-    onError: () => {
-      toast.error(tCommon('toast.errors.loadFailed'));
-    },
   });
+
+  // Handle success (v5 pattern)
+  useEffect(() => {
+    if (priceListItems.data) {
+      store.setPriceListItems(priceListItems.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListItems.data]);
+
+  // Handle error (v5 pattern)
+  useEffect(() => {
+    if (priceListItems.error) {
+      toast.error(tCommon('toast.errors.loadFailed'));
+    }
+  }, [priceListItems.error, tCommon]);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

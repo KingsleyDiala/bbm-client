@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import {
@@ -107,84 +107,80 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
   const t = useTranslations('common.account.settings.notificationSettings');
 
   // Fetch notification preferences
-  const preferencesQuery = useQuery(
-    NOTIFICATION_PREFERENCE_KEYS.preferences(),
-    async () => {
+  const preferencesQuery = useQuery({
+    queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences(),
+    queryFn: async () => {
       const data = await getNotificationPreferences();
       return data;
     },
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 30 * 60 * 1000, // 30 minutes
-      refetchOnWindowFocus: false,
-      retry: 1,
-    }
-  );
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
 
   // Update preferences mutation
-  const updateMutation = useMutation(
-    (data: NotificationPreferencesUpdate) => updateNotificationPreferences(data),
-    {
-      // Optimistic update
-      onMutate: async (newData) => {
-        // Cancel any outgoing refetches
-        await queryClient.cancelQueries(NOTIFICATION_PREFERENCE_KEYS.preferences());
+  const updateMutation = useMutation({
+    mutationFn: (data: NotificationPreferencesUpdate) => updateNotificationPreferences(data),
+    // Optimistic update
+    onMutate: async (newData) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences() });
 
-        // Snapshot the previous value
-        const previousPreferences = queryClient.getQueryData<NotificationPreferences>(
-          NOTIFICATION_PREFERENCE_KEYS.preferences()
+      // Snapshot the previous value
+      const previousPreferences = queryClient.getQueryData<NotificationPreferences>(
+        NOTIFICATION_PREFERENCE_KEYS.preferences()
+      );
+
+      // Optimistically update the cache
+      if (previousPreferences) {
+        const updatedPreferences: NotificationPreferences = {
+          ...previousPreferences,
+          ...(newData.emailEnabled !== undefined && {
+            emailEnabled: newData.emailEnabled,
+          }),
+          ...(newData.inappEnabled !== undefined && {
+            inappEnabled: newData.inappEnabled,
+          }),
+          email: {
+            ...previousPreferences.email,
+            ...(newData.email || {}),
+          },
+          inapp: {
+            ...previousPreferences.inapp,
+            ...(newData.inapp || {}),
+          },
+        };
+        queryClient.setQueryData(
+          NOTIFICATION_PREFERENCE_KEYS.preferences(),
+          updatedPreferences
         );
+      }
 
-        // Optimistically update the cache
-        if (previousPreferences) {
-          const updatedPreferences: NotificationPreferences = {
-            ...previousPreferences,
-            ...(newData.emailEnabled !== undefined && {
-              emailEnabled: newData.emailEnabled,
-            }),
-            ...(newData.inappEnabled !== undefined && {
-              inappEnabled: newData.inappEnabled,
-            }),
-            email: {
-              ...previousPreferences.email,
-              ...(newData.email || {}),
-            },
-            inapp: {
-              ...previousPreferences.inapp,
-              ...(newData.inapp || {}),
-            },
-          };
-          queryClient.setQueryData(
-            NOTIFICATION_PREFERENCE_KEYS.preferences(),
-            updatedPreferences
-          );
-        }
-
-        return { previousPreferences };
-      },
-      onSuccess: () => {
-        toast.success(t('saveSuccess'));
-      },
-      onError: (error: any, _variables, context) => {
-        // Rollback on error
-        if (context?.previousPreferences) {
-          queryClient.setQueryData(
-            NOTIFICATION_PREFERENCE_KEYS.preferences(),
-            context.previousPreferences
-          );
-        }
-        toast.error(
-          error?.response?.data?.message ||
-            error?.message ||
-            t('saveError')
+      return { previousPreferences };
+    },
+    onSuccess: () => {
+      toast.success(t('saveSuccess'));
+    },
+    onError: (error: any, _variables, context) => {
+      // Rollback on error
+      if (context?.previousPreferences) {
+        queryClient.setQueryData(
+          NOTIFICATION_PREFERENCE_KEYS.preferences(),
+          context.previousPreferences
         );
-      },
-      onSettled: () => {
-        // Refetch to ensure consistency
-        queryClient.invalidateQueries(NOTIFICATION_PREFERENCE_KEYS.preferences());
-      },
-    }
-  );
+      }
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('saveError')
+      );
+    },
+    onSettled: () => {
+      // Refetch to ensure consistency
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences() });
+    },
+  });
 
   // Get preferences with default fallback
   const preferences = useMemo(
@@ -241,7 +237,7 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
     preferences,
     isLoading: preferencesQuery.isLoading,
     isError: preferencesQuery.isError,
-    isUpdating: updateMutation.isLoading,
+    isUpdating: updateMutation.isPending,
     error: preferencesQuery.error as Error | null,
     refetch,
     updatePreferences,

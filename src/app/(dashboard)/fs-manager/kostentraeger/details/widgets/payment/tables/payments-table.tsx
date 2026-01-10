@@ -9,7 +9,7 @@ import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transact
 import { getColumns } from './columns';
 import toast from 'react-hot-toast';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import AlertComponent from '@/components/alert';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -72,7 +72,7 @@ export default function PaymentTable({
         // Remove from table
         handleDelete(props.transaction_id);
 
-        invalidateQuery.invalidateQueries(QUERY_KEYS.BENEFACTORS);
+        invalidateQuery.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
 
         // close prompt
         closeModal();
@@ -96,8 +96,8 @@ export default function PaymentTable({
             'Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
           }
           actionButton={{
-            isLoading: deleteMutation.isLoading,
-            isDisabled: deleteMutation.isLoading,
+            isLoading: deleteMutation.isPending,
+            isDisabled: deleteMutation.isPending,
             label: 'Fortsetzen',
             color: 'danger',
             onClick: async () =>
@@ -113,7 +113,7 @@ export default function PaymentTable({
         />
       );
     },
-    [deleteMutation.isLoading]
+    [deleteMutation.isPending]
   );
 
   // Filter function
@@ -176,7 +176,7 @@ export default function PaymentTable({
           benefactor={benefactor}
           credit_transaction={data}
           closeModal={async () => {
-            await invalidateQuery.invalidateQueries(QUERY_KEYS.BENEFACTORS);
+            await invalidateQuery.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
             closeModal();
           }}
         />,

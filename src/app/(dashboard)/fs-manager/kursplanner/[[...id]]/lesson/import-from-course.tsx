@@ -18,7 +18,7 @@ import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
 import { differenceInDays, addDays, parseISO } from 'date-fns';
 import { Progressbar } from '@/components/ui/progressbar';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { CourseDetailsModal } from '@/app/shared/kursplanner/course-details-modal';
 
 interface ImportLessonsDrawerProps {
@@ -202,8 +202,8 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
         actionButton={{
           label: t('dialogs.buttons.continue') as string,
           color: 'primary',
-          isLoading: importMutation.isLoading,
-          isDisabled: importMutation.isLoading,
+          isLoading: importMutation.isPending,
+          isDisabled: importMutation.isPending,
           onClick: () => {
             // Close confirmation modal immediately
             closeConfirmModal();
@@ -253,7 +253,7 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
       </div>
 
       {/* Progress Bar (shown during import) */}
-      {importMutation.isLoading && (
+      {importMutation.isPending && (
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between">
             <Text className="text-sm font-medium text-gray-700">
@@ -334,14 +334,14 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
               <div className="ml-4 flex gap-2">
                 <Button
                   onClick={() => handleViewDetails(course)}
-                  disabled={importMutation.isLoading}
+                  disabled={importMutation.isPending}
                   variant="outline"
                 >
                   <PiEye className="h-5 w-5" />
                 </Button>
                 <Button
                   onClick={() => handleImportClick(course)}
-                  disabled={importMutation.isLoading}
+                  disabled={importMutation.isPending}
                   color="primary"
                 >
                   <PiDownloadSimple className="mr-1.5 h-5 w-5" />

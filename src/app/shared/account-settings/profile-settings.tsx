@@ -28,7 +28,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useAuth } from '@/lib/auth-context';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import userApi from '@/data/api/general/user-api';
 import ApiError from '@/components/ui/api-error';
 import { NumberInput } from 'rizzui';
@@ -55,12 +55,18 @@ export default function ProfileSettingsView() {
   const user = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error(t('errors.loadUser')),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     refetchOnMount: false, // Don't refetch if cached data is fresh
     staleTime: 1000 * 60 * 5, // 5 minutes freshness
   });
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (user.error) {
+      toast.error(t('errors.loadUser'));
+    }
+  }, [user.error, t]);
 
   // Update form values when user data changes
   React.useEffect(() => {
@@ -80,7 +86,7 @@ export default function ProfileSettingsView() {
 
       const response = await userApi.update(userId, comparedObj);
 
-      await queryClient.invalidateQueries(userId);
+      await queryClient.invalidateQueries({ queryKey: ['user', userId] });
 
       user.refetch();
 

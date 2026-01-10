@@ -5,7 +5,7 @@
  * Uses the same API endpoint as the mobile app.
  */
 
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { accountApi } from '@/utils/api-core';
 import { bookingQueryKeys } from '@/store/booking';
 
@@ -83,9 +83,9 @@ export function useAvailableLessonTypes(
   classId?: string,
   options: UseAvailableLessonTypesOptions = {}
 ): UseAvailableLessonTypesResult {
-  const query = useQuery<AvailableLessonType[], Error>(
-    bookingQueryKeys.lessonTypes(studentId || '', classId),
-    async () => {
+  const query = useQuery<AvailableLessonType[], Error>({
+    queryKey: bookingQueryKeys.lessonTypes(studentId || '', classId),
+    queryFn: async () => {
       if (!studentId) {
         return [];
       }
@@ -109,12 +109,10 @@ export function useAvailableLessonTypes(
         (lt: AvailableLessonType) => !EXCLUDED_CATEGORIES.includes(lt.category)
       );
     },
-    {
-      enabled: options.enabled !== false && !!studentId,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-    }
-  );
+    enabled: options.enabled !== false && !!studentId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   return {
     lessonTypes: query.data || [],

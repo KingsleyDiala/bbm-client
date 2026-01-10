@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import SignatureStep from './mark-completed/SignatureStep';
 import InstructorInfoStep from './mark-completed/InstructorInfoStep';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
 import toast from 'react-hot-toast';
 import useEventCalendar from '@/hooks/use-event-calendar';
@@ -43,8 +43,8 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
     }
   }, [events, appointment, appointment.id]);
 
-  const mutation = useMutation(
-    (data: { signature: File; instructor_notes: string; mileage: string }) =>
+  const mutation = useMutation({
+    mutationFn: (data: { signature: File; instructor_notes: string; mileage: string }) =>
       trainingAppointmentsApi.updateDriveAppointment(
         currentAppointment.id as string,
         {
@@ -54,46 +54,46 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
           vehicle_mileage: data.mileage,
         }
       ),
-    {
-      onSuccess: async (response) => {
-        if (response.data) {
-          const updatedEvent = createCalendarEvent(response.data);
-          const exists = events.some((e) => e.id === updatedEvent.id);
-          if (exists) {
-            updateEvent(updatedEvent);
-          } else {
-            setEvents([...events, updatedEvent]);
-          }
-          toast.success('Termin als abgeschlossen markiert!');
-          if (currentAppointment.student?.id || currentAppointment.student_id) {
-            await queryClient.invalidateQueries([
+    onSuccess: async (response) => {
+      if (response.data) {
+        const updatedEvent = createCalendarEvent(response.data);
+        const exists = events.some((e) => e.id === updatedEvent.id);
+        if (exists) {
+          updateEvent(updatedEvent);
+        } else {
+          setEvents([...events, updatedEvent]);
+        }
+        toast.success('Termin als abgeschlossen markiert!');
+        if (currentAppointment.student?.id || currentAppointment.student_id) {
+          await queryClient.invalidateQueries({
+            queryKey: [
               'student',
               currentAppointment.student?.id || currentAppointment.student_id,
-            ]);
-          }
-        }
-        onClose();
-      },
-      onError: (error: any) => {
-        if (error?.response?.status >= 400 && error?.response?.status < 500) {
-          showAlert({
-            title:
-              error?.response?.status === 400
-                ? 'Ungültige Eingabe'
-                : 'Aktion nicht möglich',
-            description:
-              error?.response?.data?.message || 'Ein Fehler ist aufgetreten.',
-            cancelButton: {
-              label: 'Schließen',
-              onClick: onClose,
-            },
+            ],
           });
-        } else {
-          toast.error('Fehler beim Abschließen des Termins.');
         }
-      },
-    }
-  );
+      }
+      onClose();
+    },
+    onError: (error: any) => {
+      if (error?.response?.status >= 400 && error?.response?.status < 500) {
+        showAlert({
+          title:
+            error?.response?.status === 400
+              ? 'Ungültige Eingabe'
+              : 'Aktion nicht möglich',
+          description:
+            error?.response?.data?.message || 'Ein Fehler ist aufgetreten.',
+          cancelButton: {
+            label: 'Schließen',
+            onClick: onClose,
+          },
+        });
+      } else {
+        toast.error('Fehler beim Abschließen des Termins.');
+      }
+    },
+  });
 
   return (
     <div className="w-full">
@@ -109,7 +109,7 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
       )}
       {step === 'signature' && (
         <SignatureStep
-          isLoading={mutation.isLoading}
+          isLoading={mutation.isPending}
           initialSignature={state.signature}
           onNext={(sig) => {
             // Validate signature is not empty

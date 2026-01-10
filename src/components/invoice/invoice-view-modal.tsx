@@ -1205,11 +1205,11 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
           {canDownloadPdf && (
             <Button
               onClick={handleDownloadPdf}
-              disabled={downloadPdf.isLoading}
+              disabled={downloadPdf.isPending}
               size="sm"
             >
               <PiDownload className="mr-2 h-4 w-4" />
-              {downloadPdf.isLoading
+              {downloadPdf.isPending
                 ? t('actions.downloading')
                 : t('actions.downloadPdf')}
             </Button>

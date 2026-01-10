@@ -21,7 +21,7 @@ import {
 } from '@/utils/validators/personal-info.schema';
 import { NumberInput } from 'rizzui';
 import { useAuth } from '@/lib/auth-context';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import userApi from '@/data/api/general/user-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
@@ -69,12 +69,18 @@ export default function PersonalInfoView() {
   const user = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getOne(userId ?? ''),
-    onError: () => toast.error(t('errors.loadUser')),
     enabled: !!userId,
     refetchOnWindowFocus: false,
     refetchOnMount: false, // Don't refetch if cached data is fresh
     staleTime: 1000 * 60 * 5, // 5 minutes fresh
   });
+
+  // Handle error (v5 pattern)
+  React.useEffect(() => {
+    if (user.error) {
+      toast.error(t('errors.loadUser'));
+    }
+  }, [user.error, t]);
 
   // Update form values when user data changes
   React.useEffect(() => {
@@ -100,7 +106,7 @@ export default function PersonalInfoView() {
         payload
       );
 
-      await queryClient.invalidateQueries(userId);
+      await queryClient.invalidateQueries({ queryKey: ['user', userId] });
       user.refetch();
 
       // Note: Session update not needed in our new auth system

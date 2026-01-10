@@ -27,7 +27,7 @@ import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import { cleanObject } from '@/utils/clean-object';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface ContainerProps {
   benefactor?: TBenefactor | undefined | null;
@@ -84,7 +84,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
         );
         benefactorStore.updateBenefactor(response.data);
         // Invalidate the benefactor query to refresh the details view
-        await queryClient.invalidateQueries(['benefactor', benefactor.id]);
+        await queryClient.invalidateQueries({ queryKey: ['benefactor', benefactor.id] });
         toast.success(t('operations.benefactor.updateSuccess'));
         props.onClose
           ? props.onClose()
