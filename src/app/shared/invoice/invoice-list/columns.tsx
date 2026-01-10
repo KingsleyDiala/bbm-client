@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import EyeIcon from '@/components/icons/eye';
 import PencilIcon from '@/components/icons/pencil';
@@ -70,10 +70,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={'Select All'}
-          onChange={handleSelectAll}
+        <CheckboxComponent
+          label="Select All"
+          onChange={() => handleSelectAll()}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -83,9 +84,10 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>

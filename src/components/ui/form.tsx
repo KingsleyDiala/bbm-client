@@ -52,7 +52,11 @@ export const Form = <
     if (fieldErrors) {
       // set individual field errors
       fieldErrors.forEach((error: any) => {
-        methods.setError(error.name, { type: error.type, message: error.message })});
+        methods.setError(error.name, {
+          type: error.type,
+          message: error.message,
+        });
+      });
     }
   }, [fieldErrors, methods]);
 

@@ -6,7 +6,7 @@ import SelectLoader from '@/components/loader/select-loader';
 import React from 'react';
 import { useParams } from 'next/navigation';
 import { PiEnvelopeSimple } from 'react-icons/pi';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Input } from '@/components/ui/input';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
 import { useQuery } from 'react-query';
@@ -190,11 +190,13 @@ export default function InputFields(props: {
             name="email_invoice"
             render={({ field: { value, onChange } }) => (
               <div className="flex items-center gap-3">
-                <Checkbox checked={value} value={value} onChange={onChange} />
-                <span className=" flex items-center gap-1">
-                  {t('forms.labels.sendInvoiceByEmail')}
-                  <PiEnvelopeSimple className="h-4 w-4" />
-                </span>
+                <CheckboxComponent
+                  checked={value}
+                  value={value}
+                  onChange={onChange}
+                  label={t('forms.labels.sendInvoiceByEmail')}
+                />
+                <PiEnvelopeSimple className="h-4 w-4" />
               </div>
             )}
           />

@@ -5,13 +5,24 @@ import {
   VisuallyHidden,
   RadioProps,
   cn,
-} from "@heroui/react";
+} from '@heroui/react';
 import useTimeFormat from '@/hooks/use-time-format';
 import addTimeSuffix from '@/utils/add-time-surfix';
 import { isEmpty } from 'lodash';
-import { Empty } from 'rizzui';
+import { Empty, Tooltip } from 'rizzui';
+import { TTestPlan } from 'store/fs-manager/test-store';
+import { TClassEligibility } from '@/types/student-exam';
+import { PiCheckCircleFill, PiWarningCircleFill } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
-const CustomRadio = (props: RadioProps) => {
+interface CustomRadioProps extends RadioProps {
+  eligibility?: TClassEligibility;
+  isDisabled?: boolean;
+}
+
+const CustomRadio = (props: CustomRadioProps) => {
+  const { eligibility, isDisabled, ...radioProps } = props;
+  const { t } = useCommonTranslation();
   const {
     Component,
     children,
@@ -21,27 +32,36 @@ const CustomRadio = (props: RadioProps) => {
     getLabelProps,
     getLabelWrapperProps,
     isSelected,
-  } = useRadio(props);
+  } = useRadio(radioProps);
 
-  return (
+  const canBook = eligibility?.canBook !== false;
+  const showWarning = eligibility && !eligibility.canBook;
+
+  const radioContent = (
     <Component
       {...getBaseProps()}
       className={cn(
-        'group inline-flex w-full items-center justify-center hover:bg-content2',
-        'cursor-pointer gap-4 rounded-md border-1 border-default bg-gray-100 px-4 py-2 text-center dark:hover:border-primary dark:hover:bg-gray-50',
-        ' data-[selected=true]:border-primary data-[selected=true]:bg-primary'
+        'group inline-flex w-full items-center justify-between hover:bg-content2',
+        'cursor-pointer gap-4 rounded-md border-1 border-default bg-gray-100 px-4 py-2',
+        'data-[selected=true]:border-primary data-[selected=true]:bg-primary',
+        isDisabled && 'cursor-not-allowed opacity-50'
       )}
+      data-disabled={isDisabled}
     >
       <VisuallyHidden>
-        <input {...getInputProps()} />
+        <input {...getInputProps()} disabled={isDisabled} />
       </VisuallyHidden>
-      <div className="text-center" {...getLabelWrapperProps()}>
+      <div
+        className="flex flex-1 items-center justify-center"
+        {...getLabelWrapperProps()}
+      >
         {children && (
           <span
             {...getLabelProps()}
-            className={`flex items-center justify-center ${
-              isSelected && '!text-gray-100 dark:!text-gray-900'
-            }`}
+            className={cn(
+              'flex items-center justify-center',
+              isSelected && '!text-gray-100'
+            )}
           >
             {children}
           </span>
@@ -52,8 +72,52 @@ const CustomRadio = (props: RadioProps) => {
           </span>
         )}
       </div>
+      {eligibility && (
+        <span className="shrink-0">
+          {canBook ? (
+            <PiCheckCircleFill
+              className={cn(
+                'h-4 w-4',
+                isSelected ? 'text-white' : 'text-green-500'
+              )}
+            />
+          ) : (
+            <PiWarningCircleFill
+              className={cn(
+                'h-4 w-4',
+                isSelected ? 'text-white' : 'text-amber-500'
+              )}
+            />
+          )}
+        </span>
+      )}
     </Component>
   );
+
+  // Show tooltip with reasons if not eligible
+  if (showWarning && eligibility.reasons.length > 0) {
+    return (
+      <Tooltip
+        content={() => (
+          <div className="max-w-xs p-2">
+            <p className="mb-1 font-medium text-amber-600">
+              {t('studentEntries.bookingRestricted')}:
+            </p>
+            <ul className="list-inside list-disc space-y-1 text-sm text-gray-700">
+              {eligibility.reasons.map((reason, index) => (
+                <li key={index}>{reason}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        placement="left"
+      >
+        {radioContent}
+      </Tooltip>
+    );
+  }
+
+  return radioContent;
 };
 
 interface TimeSelectorProps {
@@ -62,6 +126,8 @@ interface TimeSelectorProps {
   availableTimes: Date[];
   selectedDate: Date | null;
   setSelectedItem?: (value: Date) => void;
+  testPlans?: TTestPlan[];
+  selectedClassId?: string;
 }
 
 const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
@@ -78,6 +144,22 @@ const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
     return availableTimes;
   }, [props.selectedDate, props.availableTimes]);
 
+  // Get eligibility for a specific time
+  const getEligibilityForTime = React.useCallback(
+    (time: Date): TClassEligibility | undefined => {
+      if (!props.testPlans || !props.selectedClassId) return undefined;
+
+      const plan = props.testPlans.find(
+        (test) => new Date(test.date).getTime() === time.getTime()
+      );
+
+      if (!plan?.eligibility) return undefined;
+
+      return plan.eligibility[props.selectedClassId];
+    },
+    [props.testPlans, props.selectedClassId]
+  );
+
   return (
     <RadioGroup
       value={formatTime(props.selectedTime) ?? ''}
@@ -85,19 +167,28 @@ const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
         const getFullDateAndTime = availableTimesFromSelectedDate.filter(
           (d) => formatTime(d) === e.target.value
         );
-        props.onSelect(getFullDateAndTime[0]);
+        if (getFullDateAndTime.length > 0) {
+          props.onSelect(getFullDateAndTime[0]);
+        }
       }}
     >
       {isEmpty(availableTimesFromSelectedDate) ? (
         <Empty />
       ) : (
-        availableTimesFromSelectedDate.map((item, index) => (
-          <CustomRadio key={index} value={formatTime(item)}>
-            <p className="text-center text-[1rem] font-[400]">
-              {addTimeSuffix(formatTime(item), 'Uhr')}
-            </p>
-          </CustomRadio>
-        ))
+        availableTimesFromSelectedDate.map((item, index) => {
+          const eligibility = getEligibilityForTime(item);
+          return (
+            <CustomRadio
+              key={index}
+              value={formatTime(item)}
+              eligibility={eligibility}
+            >
+              <p className="text-center text-[1rem] font-[400]">
+                {addTimeSuffix(formatTime(item), 'Uhr')}
+              </p>
+            </CustomRadio>
+          );
+        })
       )}
     </RadioGroup>
   );

@@ -53,6 +53,7 @@ interface IButtonGroupComponent {
       | 'light'
       | 'faded'
       | undefined;
+    disabled?: boolean;
   }[];
   disableDropdown?: boolean;
   size?: 'sm' | 'md' | 'lg' | undefined;
@@ -102,11 +103,14 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
             <DropdownMenu
               aria-label={props.mainButton.label}
               className={cn('max-w-[300px]', props.menuClassName)}
+              disabledKeys={props.dropdownButtons
+                ?.filter((btn) => btn.disabled)
+                .map((btn) => btn.label)}
               onAction={(key) => {
                 const button = props.dropdownButtons?.find(
                   (btn) => btn.label === key
                 );
-                if (button?.onClick) {
+                if (button?.onClick && !button.disabled) {
                   button.onClick();
                 }
               }}
@@ -116,7 +120,7 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
                   <DropdownItem
                     key={button.label}
                     description={button.description}
-                    className="rounded-md py-2"
+                    className={cn('rounded-md py-2', button.disabled && 'opacity-50')}
                     startContent={button.startContent}
                     color={button.color}
                     variant={button.variant}

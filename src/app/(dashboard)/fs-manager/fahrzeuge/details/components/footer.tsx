@@ -1,50 +1,62 @@
 'use client';
 
-import React from 'react';
 import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
+import VehicleContainerView from '../../create-edit/components/container';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { useSafeBack } from '@/hooks/use-safe-back';
-import dynamic from 'next/dynamic';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 
-const UpdateVehicleForm = dynamic(
-  () => import('../../create-edit/components/container'),
-  { ssr: false }
-);
-
-const Footer = (props: { vehicle?: TVehicle; onClose?: VoidFunction }) => {
+export default function Footer(props: {
+  onClose?: VoidFunction;
+  vehicle?: TVehicle;
+  isLoading?: boolean;
+}) {
+  const router = useRouter();
   const { t } = useCommonTranslation();
-  const safeBack = useSafeBack();
   const { openModal, closeModal } = useStackedModal();
 
-  const handleUpdate = () => {
+  // RBAC permissions for vehicles
+  const { canUpdate } = useEntityPermissions('vehicles');
+
+  const handleEdit = () => {
+    if (!props.vehicle) return;
     openModal(
-      <UpdateVehicleForm vehicle={props.vehicle} onClose={closeModal} />,
+      <VehicleContainerView vehicle={props.vehicle} onClose={closeModal} />,
       {
-        size: '5xl',
+        className: 'max-w-[1710px]',
       }
     );
   };
 
   return (
-    <div className="flex h-[80px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
-      <div className="mt-3 flex items-center gap-3">
+    <div className="flex items-center justify-end border-t border-gray-200 py-3 text-sm">
+      <div className="flex items-center gap-3">
         <Button
           variant="outline"
-          onClick={() => (props.onClose ? props.onClose() : safeBack())}
+          onClick={() =>
+            props.onClose
+              ? props.onClose()
+              : router.push(routes.fsManager.fahrzeuge.index)
+          }
         >
           {t('dialogs.buttons.close')}
         </Button>
 
-        {props.vehicle && (
-          <Button variant="flat" onClick={handleUpdate}>
-            {t('edit')}
-          </Button>
+        {props.isLoading ? (
+          <Skeleton className="h-10 w-[110px] rounded-md" />
+        ) : (
+          props.vehicle &&
+          canUpdate && (
+            <Button variant="flat" onClick={handleEdit}>
+              {t('edit')}
+            </Button>
+          )
         )}
       </div>
     </div>
   );
-};
-
-export default Footer;
+}

@@ -440,7 +440,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
       </div>
 
       {/* Attendance List */}
-      <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-100 p-3  dark:bg-gray-50">
+      <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-100 p-3  dark:bg-gray-0">
         {attendances.map((attendance) => {
           const student = attendance.student;
           const studentName = student
@@ -460,7 +460,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
             <div
               key={attendance.id}
               className={cn(
-                'flex items-center justify-between rounded-md bg-gray-0 p-3 px-6 shadow-sm transition-all dark:bg-gray-100',
+                'flex items-center justify-between rounded-md bg-gray-0 p-3 px-6 shadow-sm transition-all dark:bg-gray-50',
                 isUpdating && 'opacity-60',
                 isSelected && 'ring-1 ring-primary '
               )}

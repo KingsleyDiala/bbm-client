@@ -3,7 +3,7 @@ import { routes } from '@/config/routes';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { validateToken } from '@/utils/validators/validate-token';
-import ExpiredTokenPage from '@/app/(other-pages)/expired-token/page';
+import ExpiredTokenPage from '@/(other-pages)/expired-token/page';
 
 export default async function ResetPassword({
   searchParams,

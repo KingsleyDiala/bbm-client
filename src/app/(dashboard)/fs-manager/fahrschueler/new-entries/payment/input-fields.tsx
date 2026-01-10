@@ -3,12 +3,12 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
 import { PiEnvelopeSimple } from 'react-icons/pi';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Input } from '@/components/ui/input';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
 import { useQuery } from 'react-query';
@@ -19,6 +19,20 @@ import toast from 'react-hot-toast';
 import MoneyInput from '@/components/ui/money-input';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+
+// Custom input option marker
+const CUSTOM_INPUT_VALUE = '__CUSTOM__';
+
+// Payment description suggestion configuration (key: translation key suffix, value: stored value)
+const DESCRIPTION_SUGGESTION_CONFIG = [
+  { key: 'accountTopUp', value: 'Kontoaufladung' },
+  { key: 'prepaymentLessons', value: 'Vorauszahlung Fahrstunden' },
+  { key: 'paymentBaseFee', value: 'Zahlung Grundbetrag' },
+  { key: 'paymentExamFees', value: 'Zahlung Prüfungsgebühren' },
+  { key: 'paymentMaterials', value: 'Zahlung Lehrmaterial' },
+  { key: 'otherPayment', value: 'Sonstige Zahlung' },
+  { key: 'custom', value: CUSTOM_INPUT_VALUE },
+];
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -36,10 +50,16 @@ export default function InputFields(props: {
   const {
     control,
     formState: { errors },
+    setValue,
+    watch,
   } = useFormContext();
   const params = useParams();
   const store = useStudentStore();
   const paymentMethodStore = usePaymentMethodStore();
+  const [showCustomInput, setShowCustomInput] = useState(false);
+
+  // Watch the current description value
+  const currentDescription = watch('description');
 
   const studentId = React.useMemo(() => {
     return props.student?.id ?? params?.id?.[0];
@@ -90,6 +110,43 @@ export default function InputFields(props: {
     return [];
   }, [paymentMethodsQuery]);
 
+  // Description suggestion options - build from config using translations
+  const descriptionOptions = useMemo(
+    () =>
+      DESCRIPTION_SUGGESTION_CONFIG.map((item) => ({
+        name:
+          item.key === 'custom'
+            ? t('forms.paymentDescriptions.customOption')
+            : t(
+                `forms.paymentDescriptions.suggestions.${item.key}` as Parameters<
+                  typeof t
+                >[0]
+              ),
+        value: item.value,
+      })),
+    [t]
+  );
+
+  // Check if current value matches a suggestion (for edit mode)
+  const isCustomDescription = useMemo(() => {
+    if (!currentDescription) return false;
+    const suggestionValues = descriptionOptions
+      .filter((opt) => opt.value !== CUSTOM_INPUT_VALUE)
+      .map((opt) => opt.value);
+    return !suggestionValues.includes(currentDescription);
+  }, [currentDescription, descriptionOptions]);
+
+  // Handle description selection change
+  const handleDescriptionSelect = (selectedValue: string) => {
+    if (selectedValue === CUSTOM_INPUT_VALUE) {
+      setShowCustomInput(true);
+      setValue('description', '');
+    } else {
+      setShowCustomInput(false);
+      setValue('description', selectedValue);
+    }
+  };
+
   return (
     <div className="grid !w-full grid-cols-1 gap-5 text-start md:grid-cols-2">
       {/* Instructor */}
@@ -114,24 +171,53 @@ export default function InputFields(props: {
         />
       </div>
 
-      <Controller
-        name="description"
-        control={control}
-        render={({ field: { onChange, value, onBlur } }) => {
-          return (
-            <Input
-              className="col-span-full"
-              type="text"
-              label={t('forms.labels.description')} // Betreff *
-              placeholder={t('forms.placeholders.enterDescription')} // Betreff eingeben
-              onChange={onChange}
-              value={value}
-              onBlur={onBlur}
-              error={errors?.description?.message as string}
-            />
-          );
-        }}
-      />
+      {/* Description with suggestions */}
+      <div className="col-span-full space-y-3">
+        {/* Select for suggestions - show when not in custom mode or in edit mode with custom value */}
+        {!showCustomInput && !isCustomDescription && (
+          <SelectDropdown
+            returnType="string"
+            placeholder={t('forms.paymentDescriptions.label')}
+            name="description_select"
+            options={descriptionOptions}
+            value={currentDescription || ''}
+            onChange={(val) => handleDescriptionSelect(String(val ?? ''))}
+            label={t('forms.labels.description')}
+            errorMessage={errors?.description?.message as string}
+          />
+        )}
+
+        {/* Custom input - show when user selects custom option or in edit mode with custom value */}
+        {(showCustomInput || isCustomDescription) && (
+          <Controller
+            name="description"
+            control={control}
+            render={({ field: { onChange, value, onBlur } }) => (
+              <div className="space-y-2">
+                <Input
+                  type="text"
+                  label={t('forms.labels.description')}
+                  placeholder={t('forms.placeholders.enterDescription')}
+                  onChange={onChange}
+                  value={value}
+                  onBlur={onBlur}
+                  error={errors?.description?.message as string}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCustomInput(false);
+                    setValue('description', '');
+                  }}
+                  className="text-sm text-primary hover:underline"
+                >
+                  {t('forms.paymentDescriptions.backToSelect')}
+                </button>
+              </div>
+            )}
+          />
+        )}
+      </div>
 
       <Controller
         name="amount"
@@ -198,11 +284,13 @@ export default function InputFields(props: {
             name="email_invoice"
             render={({ field: { value, onChange } }) => (
               <div className="flex items-center gap-3">
-                <Checkbox checked={value} value={value} onChange={onChange} />
-                <span className=" flex items-center gap-1">
-                  {t('forms.labels.sendInvoiceByEmail')}
-                  <PiEnvelopeSimple className="h-4 w-4" />
-                </span>
+                <CheckboxComponent
+                  checked={value}
+                  value={value}
+                  onChange={onChange}
+                  label={t('forms.labels.sendInvoiceByEmail')}
+                />
+                <PiEnvelopeSimple className="h-4 w-4" />
               </div>
             )}
           />

@@ -5,13 +5,9 @@ import type { TStudent } from 'store/fs-manager/types';
 import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-manager/stammdaten/types';
 import { TCreditTransaction } from './credit-transaction-data';
 
-
 export const benefactorApi = {
   getAll: async (params?: any): Promise<AxiosResponse<TBenefactor[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/benefactors`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/benefactors`, params);
     return response;
   },
   getOne: async (id: string, params?: any) => {
@@ -22,10 +18,7 @@ export const benefactorApi = {
     return response;
   },
   create: async (data: any) => {
-    const response = await accountApi.post(
-      `/fahrschule/benefactors`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/benefactors`, data);
     return response;
   },
   update: async (data: any, id: string) => {
@@ -69,4 +62,5 @@ export type TBenefactor = {
   status: string;
   students: TStudent[];
   archived_at?: Date | null;
+  credit_limit?: number | null;
 };

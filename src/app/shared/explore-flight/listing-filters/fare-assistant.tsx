@@ -5,7 +5,7 @@ import { Disclosure } from '@headlessui/react';
 import cn from '@/utils/class-names';
 import { Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { CheckboxGroup } from '@/components/ui/checkbox-group';
 import {
@@ -18,7 +18,6 @@ import {
 import { generateSlug } from '@/utils/generate-slug';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
-import { BsExclamationCircle } from 'react-icons/bs';
 
 type FilterOptions = {
   name: string;
@@ -53,8 +52,8 @@ export default function FareAssistant({
   );
   const [event, setEvent] = useState(false);
 
-  function handleOnChange(e: React.ChangeEvent<any>) {
-    setEvent(() => e.target.checked);
+  function handleOnChange(checked: boolean) {
+    setEvent(() => checked);
   }
 
   // apply & clear filter
@@ -112,25 +111,25 @@ export default function FareAssistant({
           <CheckboxGroup
             values={values}
             setValues={setValues}
-            onChange={(e) => handleOnChange(e)}
             className="space-y-3.5"
           >
             {filteredData
               ?.slice(0, 5)
               .map((item: any) => (
-                <Checkbox
+                <CheckboxComponent
                   key={`${item.name}-key-${item.id}`}
-                  label={
-                    <FilterOption
-                      name={item.name}
-                      count={item.count}
-                      {...(item?.isTooltip && { isTooltip: item.isTooltip })}
-                      {...(item?.color && { color: item.color })}
-                    />
-                  }
-                  labelClassName="w-full"
-                  name={item.name.toLowerCase()}
-                  value={generateSlug(item.name)}
+                  label={item.name}
+                  checked={values.includes(generateSlug(item.name))}
+                  value={values.includes(generateSlug(item.name))}
+                  onChange={(checked: boolean) => {
+                    const slug = generateSlug(item.name);
+                    if (checked) {
+                      setValues([...values, slug]);
+                    } else {
+                      setValues(values.filter((v) => v !== slug));
+                    }
+                    handleOnChange(checked);
+                  }}
                 />
               ))}
           </CheckboxGroup>
@@ -145,21 +144,20 @@ export default function FareAssistant({
                 {filteredData
                   ?.slice(5, filteredData.length)
                   .map((item: any) => (
-                    <Checkbox
+                    <CheckboxComponent
                       key={`${item.name}-key-${item.id}`}
-                      label={
-                        <FilterOption
-                          name={item.name}
-                          count={item.count}
-                          {...(item?.isTooltip && {
-                            isTooltip: item.isTooltip,
-                          })}
-                          {...(item?.color && { color: item.color })}
-                        />
-                      }
-                      labelClassName="w-full"
-                      name={item.name.toLowerCase()}
-                      value={generateSlug(item.name)}
+                      label={item.name}
+                      checked={values.includes(generateSlug(item.name))}
+                      value={values.includes(generateSlug(item.name))}
+                      onChange={(checked: boolean) => {
+                        const slug = generateSlug(item.name);
+                        if (checked) {
+                          setValues([...values, slug]);
+                        } else {
+                          setValues(values.filter((v) => v !== slug));
+                        }
+                        handleOnChange(checked);
+                      }}
                     />
                   ))}
               </CheckboxGroup>
@@ -233,33 +231,6 @@ function FilterOptionSearch({
   );
 }
 
-function FilterOption({ name, count, color, isTooltip }: FilterOptions) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="relative flex shrink-0 items-center">
-        {color ? (
-          <span
-            className="me-1.5 block h-4 w-4 rounded-full"
-            style={{ backgroundColor: color }}
-          />
-        ) : null}
-
-        {name}
-        {isTooltip && (
-          <Tooltip content={() => 'top'} placement="right">
-            <Button variant="text" className="ms-1.5 h-4 p-0">
-              <BsExclamationCircle className="h-4 w-4" />
-            </Button>
-          </Tooltip>
-        )}
-      </div>
-
-      {String(count) ? (
-        <span className="text-xs opacity-80">{count}</span>
-      ) : null}
-    </div>
-  );
-}
 
 function CollapsibleFilterOptions({
   data,

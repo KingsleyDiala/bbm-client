@@ -40,8 +40,8 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
     formsT(key as any, params)
   );
 
-  useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
-    onSuccess: (data) => countryStore.setCountries(data.data as any),
+  useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
+    onSuccess: (data) => countryStore.setCountries(data as any),
     onError: () => {
       toast.error(
         <Text as="b" className="font-semibold">
@@ -113,7 +113,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   return (
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
-        {props.branch ? formsT('branch.title.edit') : formsT('branch.title.create')}
+        {props.branch
+          ? formsT('branch.title.edit')
+          : formsT('branch.title.create')}
       </Title>
       <Form<addBrachInput>
         validationSchema={addBranchSchema}
@@ -165,7 +167,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                     } dark:text-gray-1000`
                   )}
                 >
-                  {props.branch ? formsT('branch.buttons.save') : formsT('branch.buttons.create')}
+                  {props.branch
+                    ? formsT('branch.buttons.save')
+                    : formsT('branch.buttons.create')}
                 </Button>
               </div>
             </>

@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
@@ -126,15 +126,17 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onUpdate: (instructor: TInstructor) => void;
-  onView: (instructor: TInstructor) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
+  // View handler - optional to support permission-based hiding (requires READ permission)
+  onView?: (instructor: TInstructor) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onOpenAvailability: (instructor: TInstructor) => void;
   t?: any;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onUpdate?: (instructor: TInstructor) => void;
+  onArchiveItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
+  onOpenAvailability?: (instructor: TInstructor) => void;
 };
 
 // getColumns must be a plain function, not a hook!
@@ -152,10 +154,11 @@ export const getColumns = ({
     fixed: 'left',
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={t?.('table.columns.selectAll') || 'Select All'}
+        <CheckboxComponent
+          label={t?.('table.columns.selectAll') || 'Select All'}
           onChange={handleSelectAll}
           checked={checkedItems.length === instructors.length}
+          value={checkedItems.length === instructors.length}
           className="cursor-pointer"
         />
       </div>
@@ -166,9 +169,10 @@ export const getColumns = ({
     render: (_: any, row: any) => {
       return (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -362,29 +366,130 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 120,
-    render: (_: string, row: TInstructor) => (
-      <div className="flex items-center justify-end gap-3 pe-3">
-        <Tooltip
-          size="sm"
-          content={() => t?.('table.columns.view') || 'View'}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            tag="span"
-            size="sm"
-            variant="outline"
-            className=" hover:!border-primary hover:text-primary"
-            onClick={() => props.onView(row)}
-          >
-            <HiOutlineEye className="h-4 w-4 opacity-60" />
-          </ActionIcon>
-        </Tooltip>
-        <DropdownMenuComponent
-          button={
+    render: (_: string, row: TInstructor) => {
+      // Build action items conditionally based on available handlers
+      const actionItems = [
+        // View - only if user has read permission
+        ...(props.onView
+          ? [
+              {
+                title: t?.('table.columns.view') || 'View',
+                description:
+                  t?.('table.columns.viewInstructor') || 'View instructor details',
+                startContent: (
+                  <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                ),
+                onClick: () => props.onView!(row),
+                color: 'primary' as const,
+              },
+            ]
+          : []),
+        // Edit - only if user has update permission
+        ...(props.onUpdate
+          ? [
+              {
+                title: t?.('table.columns.edit') || 'Edit',
+                description:
+                  t?.('table.columns.editInstructor') ||
+                  'Update instructor information',
+                startContent: <LuPencil className={cn(iconClasses)} />,
+                onClick: () => props.onUpdate!(row),
+                color: 'primary' as const,
+              },
+            ]
+          : []),
+        // Availability - only if user has update permission
+        ...(props.onOpenAvailability
+          ? [
+              {
+                title: t?.('table.columns.availability') || 'Availability',
+                description:
+                  t?.('table.columns.viewEditAvailability') ||
+                  'View and edit availability',
+                startContent: (
+                  <MdOutlineEventAvailable className={cn(iconClasses)} />
+                ),
+                onClick: () => props.onOpenAvailability!(row),
+                color: 'primary' as const,
+              },
+            ]
+          : []),
+      ];
+
+      // Build danger zone items conditionally
+      const dangerItems = [
+        // Archive/Restore - only if user has update permission
+        ...(props.onArchiveItem || props.onRestoreItem
+          ? [
+              {
+                onClick: () =>
+                  row.status !== 'ARCHIVED'
+                    ? props.onArchiveItem?.(row.id)
+                    : props.onRestoreItem?.(row.id),
+                color: 'warning' as const,
+                title:
+                  row.status !== 'ARCHIVED'
+                    ? t?.('table.columns.archive') || 'Archive'
+                    : t?.('table.columns.restore') || 'Restore',
+                description:
+                  row.status !== 'ARCHIVED'
+                    ? t?.('table.columns.archiveInstructor') ||
+                      'Archive this instructor'
+                    : t?.('table.columns.restoreInstructor') ||
+                      'Restore this instructor',
+                startContent:
+                  row.status !== 'ARCHIVED' ? (
+                    <IoArchiveOutline
+                      className={cn(iconClasses, 'text-warning')}
+                    />
+                  ) : (
+                    <MdSettingsBackupRestore className={iconClasses} />
+                  ),
+              },
+            ]
+          : []),
+        // Delete - only if user has delete permission
+        ...(props.onDeleteItem
+          ? [
+              {
+                title: t?.('table.columns.delete') || 'Delete',
+                description:
+                  t?.('table.columns.deleteInstructor') ||
+                  'Permanently delete this instructor',
+                startContent: (
+                  <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+                ),
+                onClick: () => props.onDeleteItem!(row.id),
+                className: 'text-danger',
+                color: 'danger' as const,
+              },
+            ]
+          : []),
+      ];
+
+      // Build sections - only include danger zone if it has items
+      const sections = [
+        {
+          title: t?.('table.columns.actions') || 'Actions',
+          dropdownItems: actionItems,
+        },
+        ...(dangerItems.length > 0
+          ? [
+              {
+                title: t?.('table.columns.dangerZone') || 'Danger Zone',
+                dropdownItems: dangerItems,
+              },
+            ]
+          : []),
+      ];
+
+      return (
+        <div className="flex items-center justify-end gap-3 pe-3">
+          {/* View button - requires READ permission */}
+          {props.onView && (
             <Tooltip
               size="sm"
-              content={() => t?.('table.columns.actions') || 'Actions'}
+              content={() => t?.('table.columns.view') || 'View'}
               placement="top"
               color="invert"
             >
@@ -392,94 +497,35 @@ export const getColumns = ({
                 tag="span"
                 size="sm"
                 variant="outline"
-                className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+                className=" hover:!border-primary hover:text-primary"
+                onClick={() => props.onView!(row)}
               >
-                <HiDotsVertical className="h-4 w-4 opacity-60" />
+                <HiOutlineEye className="h-4 w-4 opacity-60" />
               </ActionIcon>
             </Tooltip>
-          }
-          section={[
-            {
-              title: t?.('table.columns.actions') || 'Actions',
-              dropdownItems: [
-                {
-                  title: t?.('table.columns.view') || 'View',
-                  description:
-                    t?.('table.columns.viewInstructor') ||
-                    'View instructor details',
-                  startContent: (
-                    <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
-                  ),
-                  onClick: () => props.onView(row),
-                  color: 'primary',
-                },
-                {
-                  title: t?.('table.columns.edit') || 'Edit',
-                  description:
-                    t?.('table.columns.editInstructor') ||
-                    'Update instructor information',
-                  startContent: <LuPencil className={cn(iconClasses)} />,
-                  onClick: () => props.onUpdate(row),
-                  color: 'primary',
-                },
-                {
-                  title: t?.('table.columns.availability') || 'Availability',
-                  description:
-                    t?.('table.columns.viewEditAvailability') ||
-                    'View and edit availability',
-                  startContent: (
-                    <MdOutlineEventAvailable className={cn(iconClasses)} />
-                  ),
-                  onClick: () => props.onOpenAvailability(row),
-                  color: 'primary',
-                },
-              ],
-            },
-            {
-              title: t?.('table.columns.dangerZone') || 'Danger Zone',
-              dropdownItems: [
-                {
-                  onClick: () =>
-                    row.status !== 'ARCHIVED'
-                      ? props.onArchiveItem(row.id)
-                      : props.onRestoreItem(row.id),
-                  color: 'warning',
-                  title:
-                    row.status !== 'ARCHIVED'
-                      ? t?.('table.columns.archive') || 'Archive'
-                      : t?.('table.columns.restore') || 'Restore',
-                  description:
-                    row.status !== 'ARCHIVED'
-                      ? t?.('table.columns.archiveInstructor') ||
-                        'Archive this instructor'
-                      : t?.('table.columns.restoreInstructor') ||
-                        'Restore this instructor',
-                  startContent:
-                    row.status !== 'ARCHIVED' ? (
-                      <IoArchiveOutline
-                        className={cn(iconClasses, 'text-warning')}
-                      />
-                    ) : (
-                      <MdSettingsBackupRestore className={iconClasses} />
-                    ),
-                },
-                {
-                  title: t?.('table.columns.delete') || 'Delete',
-                  description:
-                    t?.('table.columns.deleteInstructor') ||
-                    'Permanently delete this instructor',
-                  startContent: (
-                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
-                  ),
-                  onClick: () => props.onDeleteItem(row.id),
-                  className: 'text-danger',
-                  color: 'danger',
-                },
-              ],
-            },
-          ]}
-        />
-      </div>
-    ),
+          )}
+          <DropdownMenuComponent
+            button={
+              <Tooltip
+                size="sm"
+                content={() => t?.('table.columns.actions') || 'Actions'}
+                placement="top"
+                color="invert"
+              >
+                <ActionIcon
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+                >
+                  <HiDotsVertical className="h-4 w-4 opacity-60" />
+                </ActionIcon>
+              </Tooltip>
+            }
+            section={sections}
+          />
+        </div>
+      );
+    },
   },
 ];

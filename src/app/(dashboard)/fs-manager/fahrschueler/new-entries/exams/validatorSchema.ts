@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TrainingTestType } from '../../../pruefungsplaner/[[...id]]/form-default-values';
+import { ExamType } from '@/types/student-exam';
 import { messages } from '@/config/messages';
 
 const SelectFieldsSchema = z
@@ -10,16 +10,19 @@ const SelectFieldsSchema = z
     time: z.date({
       message: messages.startTimeIsRequired,
     }),
-    type: z.nativeEnum(TrainingTestType, {
+    type: z.nativeEnum(ExamType, {
       message: messages.testTypeIsRequired,
     }),
+    class_id: z.string().min(1, { message: messages.classIdIsRequired }),
     instructor: z.string().optional(),
     vehicle: z.string().optional(),
+    examiner_name: z.string().max(100).optional(),
+    notes: z.string().max(500).optional(),
   })
   .refine(
     (data) => {
       // Validate that 'instructor' is provided if 'type' is 'Practical'
-      if (data.type === TrainingTestType.Practical) {
+      if (data.type === ExamType.PRACTICAL) {
         return !!data.instructor;
       }
 

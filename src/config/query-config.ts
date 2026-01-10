@@ -11,6 +11,10 @@ export const QUERY_KEYS = {
   TUVS: 'tuvs',
   PAYMENT_METHODS: 'payment_methods',
   CREDIT_RULES: 'credit_rules',
+  CREDIT_TRANSACTIONS: 'credit_transactions',
+  STUDENT_BALANCE: 'student_balance',
+  CAN_BOOK: 'can_book',
+  COUPONS: 'coupons',
   TRAINING_COURSES: 'training_courses',
   AVAILABLE_INSTRUCTORS: 'available_instructors',
   AVAILABLE_VEHICLES: 'available_vehicles',
@@ -35,6 +39,8 @@ export const QUERY_KEYS = {
   BENEFACTORS: 'benefactors',
   COURSES: 'courses',
   TEST_PLANS: 'test_plans',
+  STUDENT_EXAMS: 'student_exams',
+  STUDENT_EXAM_STATS: 'student_exam_stats',
   USERS: 'users',
   COUNTRIES: 'countries',
   ADDRESS_SEARCH: 'address_search',
@@ -42,6 +48,48 @@ export const QUERY_KEYS = {
   FILES_ANALYTICS: 'files_analytics',
   INSTRUCTOR_EVENTS: 'instructor_events',
   LESSON_TEMPLATES: 'lesson_templates',
+  COMPLIANCE_DOCUMENTS: 'compliance_documents',
+  COMPLIANCE_VALIDATION: 'compliance_validation',
+  LICENSE_APPLICATIONS: 'license_applications',
+  EXPIRED_LICENSE_APPLICATIONS: 'expired_license_applications',
+  REAPPLY_ELIGIBILITY: 'reapply_eligibility',
+  EXAM_ELIGIBILITY: 'exam_eligibility',
+  COMPANY_SETTINGS: 'company_settings',
+  // Phase 4-6: Payment System
+  INVOICE_LINE_ITEMS: 'invoice_line_items',
+  PAYMENT_REMINDERS: 'payment_reminders',
+  OVERDUE_INVOICES: 'overdue_invoices',
+  STUDENT_BENEFACTOR_CONFIGS: 'student_benefactor_configs',
+  COVERAGE_CALCULATION: 'coverage_calculation',
+  // Invoice Lifecycle
+  INVOICES: 'invoices',
+  INVOICE: 'invoice',
+  STUDENT_INVOICES: 'student_invoices',
+  // RBAC Management
+  ROLES: 'roles',
+  PERMISSIONS: 'permissions',
+  // Data Retention
+  RETENTION_CONFIGS: 'retention_configs',
+  RETENTION_LOGS: 'retention_logs',
+  RETENTION_CLEANUP: 'retention_cleanup',
+  // Calendar
+  CALENDAR_FORM_DEPENDENCIES: 'calendar_form_dependencies',
+  // Analytics
+  ANALYTICS_OVERVIEW: 'analytics_overview',
+  ANALYTICS_STUDENTS: 'analytics_students',
+  ANALYTICS_LESSONS: 'analytics_lessons',
+  ANALYTICS_INSTRUCTORS: 'analytics_instructors',
+  ANALYTICS_INSTRUCTOR_OWN: 'analytics_instructor_own',
+  ANALYTICS_EXAMS: 'analytics_exams',
+  ANALYTICS_FINANCIAL: 'analytics_financial',
+  ANALYTICS_VEHICLES: 'analytics_vehicles',
+  // Phase 2+ Analytics
+  ANALYTICS_BOOKING_CONVERSION: 'analytics_booking_conversion',
+  ANALYTICS_CANCELLATIONS: 'analytics_cancellations',
+  ANALYTICS_RETENTION: 'analytics_retention',
+  ANALYTICS_UTILIZATION: 'analytics_utilization',
+  ANALYTICS_TEST_CENTERS: 'analytics_test_centers',
+  ANALYTICS_COMPLIANCE: 'analytics_compliance',
 };
 
 // Default query config for react-query

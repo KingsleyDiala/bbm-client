@@ -1,113 +1,95 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import { MdOutlineLightMode } from 'react-icons/md';
 import cn from '@/utils/class-names';
-import { updateThemeColor } from '@/utils/update-theme-color';
-import { useColorPresetName } from '@/hooks/use-theme-color';
 import { useTheme } from 'next-themes';
-import { presetDark, presetLight } from '@/config/color-presets';
 import { BsMoonStarsFill } from 'react-icons/bs';
-import DropdownMenuComponent from '../ui/dropdown-menu';
 import { SlSettings } from 'react-icons/sl';
+import { Dropdown, DropdownItem } from '@/components/ui/dropdown ';
+import { ActionIcon } from '@/components/ui/action-icon';
+import { useTranslations } from 'next-intl';
 
 const ThemeButtonSwitcher: React.FC = () => {
-  // Check the initial preference
-  const selectedTheme: any = localStorage.getItem('theme');
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const t = useTranslations('common');
 
-  const { theme, setTheme } = useTheme();
+  // Avoid hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  const [selectedKeys, setSelectedKeys] = React.useState<
-    'Hell' | 'Dunkel' | 'System'
-  >(
-    selectedTheme && selectedTheme === 'light'
-      ? 'Hell'
-      : selectedTheme === 'dark'
-      ? 'Dunkel'
-      : 'System'
-  );
+  // Show placeholder until mounted to avoid hydration mismatch
+  if (!mounted) {
+    return (
+      <ActionIcon
+        aria-label="Appearance"
+        variant="text"
+        className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9"
+      >
+        <MdOutlineLightMode className="h-[22px] w-auto text-gray-400" />
+      </ActionIcon>
+    );
+  }
 
-  const { colorPresetName } = useColorPresetName();
+  // Show sun icon for dark mode (to switch to light), moon icon for light mode (to switch to dark)
+  const isDark = resolvedTheme === 'dark';
 
-  React.useEffect(() => {
-    if (theme === 'light' && colorPresetName === 'black') {
-      updateThemeColor(
-        presetLight.lighter,
-        presetLight.light,
-        presetLight.default,
-        presetLight.dark
-      );
-    }
-    if (theme === 'dark' && colorPresetName === 'black') {
-      updateThemeColor(
-        presetDark.lighter,
-        presetDark.light,
-        presetDark.default,
-        presetDark.dark
-      );
-    }
-  }, [theme, colorPresetName]);
-
-  const iconClasses =
-    'text-xl text-default-500 pointer-events-none flex-shrink-0';
+  const themeOptions = [
+    {
+      key: 'light',
+      label: t('settings.theme.light'),
+      icon: <MdOutlineLightMode className="h-5 w-5" />,
+    },
+    {
+      key: 'dark',
+      label: t('settings.theme.dark'),
+      icon: <BsMoonStarsFill className="h-4 w-4" />,
+    },
+    {
+      key: 'system',
+      label: t('settings.theme.system'),
+      icon: <SlSettings className="h-5 w-5" />,
+    },
+  ];
 
   return (
-    <DropdownMenuComponent
-      className="min-w-[200px]"
-      button={
-        theme === 'dark' ? (
-          <div
-            aria-label="Appearance"
-            className={cn(
-              'relative flex h-[34px] w-[34px] items-center justify-center shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9'
-            )}
-          >
+    <Dropdown
+      trigger={
+        <ActionIcon
+          aria-label="Appearance"
+          variant="text"
+          className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9"
+        >
+          {isDark ? (
             <MdOutlineLightMode className="h-[22px] w-auto" />
-          </div>
-        ) : (
-          <div
-            aria-label="Appearance"
-            className={cn(
-              'relative flex h-[34px] w-[34px] items-center justify-center shadow backdrop-blur-md dark:bg-gray-50 md:h-9 md:w-9'
-            )}
-          >
+          ) : (
             <BsMoonStarsFill className="h-[18px] w-auto" />
-          </div>
-        )
+          )}
+        </ActionIcon>
       }
-      selectedKeys={[selectedKeys]}
-      selectionMode="single"
-      section={[
-        {
-          dropdownItems: [
-            {
-              title: 'Hell',
-              startContent: (
-                <MdOutlineLightMode className="pointer-events-none h-5 w-5 flex-shrink-0" />
-              ),
-              onClick: () => {
-                setTheme('light');
-                setSelectedKeys('Hell');
-              },
-            },
-            {
-              title: 'Dunkel',
-              startContent: <BsMoonStarsFill className={cn(iconClasses)} />,
-              onClick: () => {
-                setTheme('dark');
-                setSelectedKeys('Dunkel');
-              },
-            },
-            {
-              title: 'System',
-              startContent: <SlSettings className={cn(iconClasses)} />,
-              onClick: () => {
-                setTheme('system');
-                setSelectedKeys('System');
-              },
-            },
-          ],
-        },
-      ]}
-    />
+      dropdownClassName="right-0 min-w-[220px] space-y-1 p-2"
+    >
+      {themeOptions.map((option) => (
+        <DropdownItem key={option.key} activeClassName="bg-gray-100 rounded-lg">
+          {({ active }) => (
+            <div
+              role="menuitem"
+              onClick={() => setTheme(option.key)}
+              className={cn(
+                'flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-700 transition-colors',
+                active && 'bg-gray-100',
+                theme === option.key && 'bg-primary/10 text-primary'
+              )}
+            >
+              <span className="flex-shrink-0">{option.icon}</span>
+              <span>{option.label}</span>
+            </div>
+          )}
+        </DropdownItem>
+      ))}
+    </Dropdown>
   );
 };
 

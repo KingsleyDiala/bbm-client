@@ -5,6 +5,7 @@ import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface Props {
   benefactor: TBenefactor | undefined;
@@ -24,6 +25,7 @@ interface Props {
  * @returns {JSX.Element} The rendered Payments component.
  */
 const Balance = ({ benefactor, className }: Props): JSX.Element => {
+  const { t } = useCommonTranslation();
   const disclosureName = 'balance';
   const localStorageKey = 'benefactor-detail-view';
 
@@ -42,9 +44,9 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800"
+              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800"
             >
-              <h2>Kontostand</h2>
+              <h2>{t('forms.labels.accountBalance')}</h2>
               <PiCaretUpBold
                 className={`${
                   open ? 'rotate-180 transform' : ''
@@ -64,7 +66,9 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                   <div className=" w-full rounded-lg px-5 py-2 pb-5 text-sm text-gray-500">
                     <div className="relative flex w-full flex-col justify-center gap-3">
                       <div className="flex w-full items-center justify-between">
-                        <h3 className="text-sm font-bold">Zu Zahlen:</h3>
+                        <h3 className="text-sm font-bold">
+                          {t('forms.labels.toPay')}:
+                        </h3>
                         <h3
                           className={`text-sm font-bold ${
                             benefactor?.to_pay &&
@@ -82,7 +86,9 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                         </h3>
                       </div>
                       <div className="flex w-full items-center justify-between">
-                        <h3 className="text-sm font-bold">Bezahlt:</h3>
+                        <h3 className="text-sm font-bold">
+                          {t('forms.labels.paid')}:
+                        </h3>
                         <h3 className="text-sm font-bold ">
                           {benefactor?.total &&
                             convertToDecimalPlaces(benefactor?.total)}{' '}
@@ -90,7 +96,9 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                         </h3>
                       </div>
                       <div className="flex w-full items-center justify-between">
-                        <h3 className="text-sm font-bold">Saldo:</h3>
+                        <h3 className="text-sm font-bold">
+                          {t('forms.labels.balanceAmount')}:
+                        </h3>
                         <h3
                           className={`text-sm font-bold ${
                             benefactor?.balance &&

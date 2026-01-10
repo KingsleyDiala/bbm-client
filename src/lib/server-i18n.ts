@@ -25,39 +25,94 @@ export function getServerSideLocale(): Language {
  */
 export async function getServerSideMessages(locale: Language) {
   try {
-    const [auth, common, dashboard, errors, forms, navigation, pages] =
-      await Promise.all([
-        import(`../locales/${locale}/auth.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/common.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/dashboard.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/errors.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/forms.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/navigation.json`).then(
-          (module) => module.default
-        ),
-        import(`../locales/${locale}/pages.json`).then(
-          (module) => module.default
-        ),
-      ]);
-
-    return {
+    const [
+      analytics,
       auth,
+      booking,
       common,
+      companySettings,
+      compliance,
+      creditTransactions,
       dashboard,
       errors,
       forms,
+      invoice,
+      licenseApplications,
       navigation,
       pages,
+      retention,
+      roles,
+      tables,
+    ] = await Promise.all([
+      import(`../locales/${locale}/analytics.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/auth.json`).then((module) => module.default),
+      import(`../locales/${locale}/booking.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/common.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/companySettings.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/compliance.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/creditTransactions.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/dashboard.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/errors.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/forms.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/invoice.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/licenseApplications.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/navigation.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/pages.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/retention.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/roles.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/tables.json`).then(
+        (module) => module.default
+      ),
+    ]);
+
+    return {
+      analytics,
+      auth,
+      booking,
+      common,
+      companySettings,
+      compliance,
+      creditTransactions,
+      dashboard,
+      errors,
+      forms,
+      invoice,
+      licenseApplications,
+      navigation,
+      pages,
+      retention,
+      roles,
+      tables,
     };
   } catch (error) {
     console.warn(`Failed to load messages for locale ${locale}:`, error);
@@ -69,13 +124,23 @@ export async function getServerSideMessages(locale: Language) {
 
     // If default language also fails, return empty object
     return {
+      analytics: {},
       auth: {},
+      booking: {},
       common: {},
+      companySettings: {},
+      compliance: {},
+      creditTransactions: {},
       dashboard: {},
       errors: {},
       forms: {},
+      invoice: {},
+      licenseApplications: {},
       navigation: {},
       pages: {},
+      retention: {},
+      roles: {},
+      tables: {},
     };
   }
 }

@@ -15,10 +15,12 @@ import SwitchComponent from '@/components/ui/switch-component';
 import { EmptyProductBoxIcon } from 'rizzui';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
   const data = store.paymentMethods;
+  const { canUpdate } = useEntityPermissions('paymentMethods');
 
   // Fetch payment methods
   const paymentMethods = useQuery(
@@ -93,6 +95,7 @@ export default function PaymentMethodView() {
                   handleSwitch(method.id, { is_active: value })
                 }
                 defaultSelected={method.is_active}
+                isDisabled={!canUpdate}
               />
             </div>
           ))

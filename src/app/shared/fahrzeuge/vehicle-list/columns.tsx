@@ -9,7 +9,7 @@ import PencilIcon from '@/components/icons/pencil';
 import { IoCarSport } from 'react-icons/io5';
 import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import AvatarCard from '@/components/ui/avatar-card';
 import { PiArchiveBoxLight } from 'react-icons/pi';
 import { MdSettingsBackupRestore } from 'react-icons/md';
@@ -135,15 +135,16 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (vehicle: TVehicle) => void;
-  onArchiveItem: (vehicle: TVehicle) => void;
-  onRestoreItem: (vehicle: TVehicle) => void;
-  onStatusChange: (vehicle: TVehicle, newStatus: string) => void;
-  onViewVehicle: (vehicle: TVehicle) => void;
+  onViewVehicle?: (vehicle: TVehicle) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onUpdate: (vehicle: TVehicle) => void;
   t: CommonTranslationFn;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (vehicle: TVehicle) => void;
+  onArchiveItem?: (vehicle: TVehicle) => void;
+  onRestoreItem?: (vehicle: TVehicle) => void;
+  onStatusChange?: (vehicle: TVehicle, newStatus: string) => void;
+  onUpdate?: (vehicle: TVehicle) => void;
 };
 
 // getColumns must be a plain function, not a hook!
@@ -163,10 +164,11 @@ export const getColumns = ({
     {
       title: (
         <div className="ps-2">
-          <Checkbox
-            title={t('selectAll')}
+          <CheckboxComponent
+            label={t('selectAll')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
+            value={checkedItems.length === data.length}
             className="cursor-pointer"
           />
         </div>
@@ -177,9 +179,10 @@ export const getColumns = ({
       fixed: 'left',
       render: (_: any, row: any) => (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -402,165 +405,203 @@ export const getColumns = ({
       key: 'action',
       width: 160,
       fixed: 'right',
-      render: (_: string, row: TVehicle) => (
-        <div className="flex items-center justify-end gap-3 pe-3">
-          <Tooltip
-            size="sm"
-            content={() => t('table.actions.view')}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              onClick={() => props.onViewVehicle(row)}
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="cursor-pointer hover:!border-primary hover:text-primary"
-            >
-              <HiOutlineEye className="h-4 w-4 opacity-60" />
-            </ActionIcon>
-          </Tooltip>
-          {row.status !== 'ARCHIVIERT' && (
-            <Tooltip
-              size="sm"
-              content={() => t('tooltips.editVehicle')}
-              placement="top"
-              color="invert"
-            >
-              <ActionIcon
-                onClick={() => props.onUpdate(row)}
-                tag="span"
-                size="sm"
-                variant="outline"
-                className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
-              >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </Tooltip>
-          )}
-          <DropdownMenuComponent
-            button={
+      render: (_: string, row: TVehicle) => {
+        // Build status action items - only if user has update permission
+        const statusItems = props.onStatusChange
+          ? [
+              {
+                title: t('vehicleStatus.aktiv'),
+                description: t('vehicleStatus.setAsActive'),
+                startContent: (
+                  <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
+                ),
+                onClick: () => props.onStatusChange!(row, 'ACTIVE'),
+                color: 'success' as const,
+              },
+              {
+                title: t('vehicleStatus.inWartung'),
+                description: t('vehicleStatus.setAsInMaintenance'),
+                startContent: (
+                  <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                ),
+                onClick: () => props.onStatusChange!(row, 'IN_MAINTENANCE'),
+                color: 'warning' as const,
+              },
+              {
+                title: t('vehicleStatus.beschadigt'),
+                description: t('vehicleStatus.setAsDamaged'),
+                startContent: (
+                  <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
+                ),
+                onClick: () => props.onStatusChange!(row, 'DAMAGED'),
+                color: 'danger' as const,
+              },
+              {
+                title: t('vehicleStatus.inaktiv'),
+                description: t('vehicleStatus.setAsInactive'),
+                startContent: (
+                  <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                ),
+                onClick: () => props.onStatusChange!(row, 'INACTIVE'),
+                color: 'default' as const,
+              },
+              {
+                title: t('vehicleStatus.reserviert'),
+                description: t('vehicleStatus.setAsReserved'),
+                startContent: (
+                  <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
+                ),
+                onClick: () => props.onStatusChange!(row, 'RESERVED'),
+                color: 'primary' as const,
+              },
+            ].filter(
+              (item) =>
+                !item.title.includes(
+                  row.status === 'ACTIVE'
+                    ? t('vehicleStatus.aktiv')
+                    : row.status === 'IN_MAINTENANCE'
+                    ? t('vehicleStatus.inWartung')
+                    : row.status === 'DAMAGED'
+                    ? t('vehicleStatus.beschadigt')
+                    : row.status === 'INACTIVE'
+                    ? t('vehicleStatus.inaktiv')
+                    : row.status === 'RESERVED'
+                    ? t('vehicleStatus.reserviert')
+                    : ''
+                )
+            )
+          : [];
+
+        // Build danger zone items conditionally
+        const dangerItems = [
+          // Archive/Restore - only if user has update permission
+          ...(onArchiveItem || onRestoreItem
+            ? [
+                {
+                  onClick: () =>
+                    row.status !== 'ARCHIVIERT'
+                      ? onArchiveItem?.(row)
+                      : onRestoreItem?.(row),
+                  color: 'warning' as const,
+                  title:
+                    row.status !== 'ARCHIVIERT'
+                      ? t('table.columns.archive')
+                      : t('table.columns.restore'),
+                  description:
+                    row.status !== 'ARCHIVIERT'
+                      ? t('table.columns.archiveVehicle')
+                      : t('table.columns.restoreVehicle'),
+                  startContent:
+                    row.status !== 'ARCHIVIERT' ? (
+                      <PiArchiveBoxLight className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                    ) : (
+                      <MdSettingsBackupRestore className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                    ),
+                },
+              ]
+            : []),
+          // Delete - only if user has delete permission
+          ...(onDeleteItem
+            ? [
+                {
+                  onClick: () => onDeleteItem(row),
+                  color: 'danger' as const,
+                  title: t('table.columns.delete'),
+                  description: t('table.columns.deleteVehicle'),
+                  startContent: (
+                    <TrashIcon className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
+                  ),
+                },
+              ]
+            : []),
+        ];
+
+        // Build sections - only include sections with items
+        const sections = [
+          ...(statusItems.length > 0
+            ? [
+                {
+                  title: t('table.columns.statusActions'),
+                  dropdownItems: statusItems,
+                },
+              ]
+            : []),
+          ...(dangerItems.length > 0
+            ? [
+                {
+                  title: t('table.columns.dangerZone'),
+                  dropdownItems: dangerItems,
+                },
+              ]
+            : []),
+        ];
+
+        return (
+          <div className="flex items-center justify-end gap-3 pe-3">
+            {/* View button - only show if user has read permission */}
+            {props.onViewVehicle && (
               <Tooltip
                 size="sm"
-                content={() => t('table.columns.actions')}
+                content={() => t('table.actions.view')}
                 placement="top"
                 color="invert"
               >
                 <ActionIcon
+                  onClick={() => props.onViewVehicle!(row)}
+                  tag="span"
+                  size="sm"
+                  variant="outline"
+                  className="cursor-pointer hover:!border-primary hover:text-primary"
+                >
+                  <HiOutlineEye className="h-4 w-4 opacity-60" />
+                </ActionIcon>
+              </Tooltip>
+            )}
+            {/* Edit button - only show if user has update permission */}
+            {row.status !== 'ARCHIVIERT' && props.onUpdate && (
+              <Tooltip
+                size="sm"
+                content={() => t('tooltips.editVehicle')}
+                placement="top"
+                color="invert"
+              >
+                <ActionIcon
+                  onClick={() => props.onUpdate!(row)}
                   tag="span"
                   size="sm"
                   variant="outline"
                   className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
                 >
-                  <HiDotsVertical className="h-4 w-4 opacity-60" />
+                  <PencilIcon className="h-4 w-4" />
                 </ActionIcon>
               </Tooltip>
-            }
-            section={[
-              {
-                title: t('table.columns.statusActions'),
-                dropdownItems: [
-                  {
-                    title: t('vehicleStatus.aktiv'),
-                    description: t('vehicleStatus.setAsActive'),
-                    startContent: (
-                      <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
-                    ),
-                    onClick: () => props.onStatusChange(row, 'ACTIVE'),
-                    color: 'success' as const,
-                  },
-                  {
-                    title: t('vehicleStatus.inWartung'),
-                    description: t('vehicleStatus.setAsInMaintenance'),
-                    startContent: (
-                      <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
-                    ),
-                    onClick: () => props.onStatusChange(row, 'IN_MAINTENANCE'),
-                    color: 'warning' as const,
-                  },
-                  {
-                    title: t('vehicleStatus.beschadigt'),
-                    description: t('vehicleStatus.setAsDamaged'),
-                    startContent: (
-                      <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
-                    ),
-                    onClick: () => props.onStatusChange(row, 'DAMAGED'),
-                    color: 'danger' as const,
-                  },
-                  {
-                    title: t('vehicleStatus.inaktiv'),
-                    description: t('vehicleStatus.setAsInactive'),
-                    startContent: (
-                      <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
-                    ),
-                    onClick: () => props.onStatusChange(row, 'INACTIVE'),
-                    color: 'default' as const,
-                  },
-                  {
-                    title: t('vehicleStatus.reserviert'),
-                    description: t('vehicleStatus.setAsReserved'),
-                    startContent: (
-                      <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
-                    ),
-                    onClick: () => props.onStatusChange(row, 'RESERVED'),
-                    color: 'primary' as const,
-                  },
-                ].filter(
-                  (item) =>
-                    !item.title.includes(
-                      row.status === 'ACTIVE'
-                        ? t('vehicleStatus.aktiv')
-                        : row.status === 'IN_MAINTENANCE'
-                        ? t('vehicleStatus.inWartung')
-                        : row.status === 'DAMAGED'
-                        ? t('vehicleStatus.beschadigt')
-                        : row.status === 'INACTIVE'
-                        ? t('vehicleStatus.inaktiv')
-                        : row.status === 'RESERVED'
-                        ? t('vehicleStatus.reserviert')
-                        : ''
-                    )
-                ),
-              },
-              {
-                title: t('table.columns.dangerZone'),
-                dropdownItems: [
-                  {
-                    onClick: () =>
-                      row.status !== 'ARCHIVIERT'
-                        ? onArchiveItem(row)
-                        : onRestoreItem(row),
-                    color: 'warning' as const,
-                    title:
-                      row.status !== 'ARCHIVIERT'
-                        ? t('table.columns.archive')
-                        : t('table.columns.restore'),
-                    description:
-                      row.status !== 'ARCHIVIERT'
-                        ? t('table.columns.archiveVehicle')
-                        : t('table.columns.restoreVehicle'),
-                    startContent:
-                      row.status !== 'ARCHIVIERT' ? (
-                        <PiArchiveBoxLight className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
-                      ) : (
-                        <MdSettingsBackupRestore className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
-                      ),
-                  },
-                  {
-                    onClick: () => onDeleteItem(row),
-                    color: 'danger' as const,
-                    title: t('table.columns.delete'),
-                    description: t('table.columns.deleteVehicle'),
-                    startContent: (
-                      <TrashIcon className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
-                    ),
-                  },
-                ],
-              },
-            ]}
-          />
-        </div>
-      ),
+            )}
+            {/* Dropdown menu - only show if there are any sections with items */}
+            {sections.length > 0 && (
+              <DropdownMenuComponent
+                button={
+                  <Tooltip
+                    size="sm"
+                    content={() => t('table.columns.actions')}
+                    placement="top"
+                    color="invert"
+                  >
+                    <ActionIcon
+                      tag="span"
+                      size="sm"
+                      variant="outline"
+                      className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+                    >
+                      <HiDotsVertical className="h-4 w-4 opacity-60" />
+                    </ActionIcon>
+                  </Tooltip>
+                }
+                section={sections}
+              />
+            )}
+          </div>
+        );
+      },
     },
   ];
 };

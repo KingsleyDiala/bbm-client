@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import DateCell from '@/components/ui/date-cell';
 import Select from '@/components/ui/select-dropdown';
@@ -105,46 +105,48 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (props: { course_id: string; lesson_id: string }) => void;
-  onArchiveItem: (props: { course_id: string; lesson_id: string }) => void;
-  onRestoreItem: (props: { course_id: string; lesson_id: string }) => void;
-  onCancelItem: (props: { course_id: string; lesson_id: string }) => void;
+  onHeaderCellClick: (value: string) => void;
+  onChecked?: (id: string) => void;
   onViewHistory: (lesson: TLesson) => void;
-  onToggleCompletion: (props: {
+  t: CommonTranslationFn;
+  locale?: 'de' | 'en';
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (props: { course_id: string; lesson_id: string }) => void;
+  onArchiveItem?: (props: { course_id: string; lesson_id: string }) => void;
+  onRestoreItem?: (props: { course_id: string; lesson_id: string }) => void;
+  onCancelItem?: (props: { course_id: string; lesson_id: string }) => void;
+  onToggleCompletion?: (props: {
     course_id: string;
     lesson_id: string;
     newStatus: LessonStatus;
   }) => void;
-  onHeaderCellClick: (value: string) => void;
-  onChecked?: (id: string) => void;
-  t: CommonTranslationFn;
-  locale?: 'de' | 'en';
 };
 
 export const getColumns = ({
   data,
   sortConfig,
   checkedItems,
-  onDeleteItem,
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  onViewHistory,
+  t,
+  locale = 'en',
+  onDeleteItem,
   onArchiveItem,
   onRestoreItem,
   onCancelItem,
-  onViewHistory,
   onToggleCompletion,
-  t,
-  locale = 'en',
 }: Columns) => {
   return [
     {
       title: (
         <div className="ps-2">
-          <Checkbox
-            title={t('table.columns.selectAll')}
+          <CheckboxComponent
+            label={t('table.columns.selectAll')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
+            value={checkedItems.length === data.length}
             className="cursor-pointer"
           />
         </div>
@@ -154,9 +156,10 @@ export const getColumns = ({
       width: 60,
       render: (_: any, row: TLesson) => (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -311,24 +314,167 @@ export const getColumns = ({
         // Build list of disabled action keys
         const disabledKeys: string[] = [];
 
-        // Cancel: disabled if lesson is cancelled, completed, archived, or has signatures
-        if (!protection.canCancel) {
+        // Cancel: disabled if lesson is cancelled, completed, archived, has signatures, or no permission
+        if (!protection.canCancel || !onCancelItem) {
           disabledKeys.push(t('table.columns.cancelLesson'));
         }
 
-        // Mark as completed: disabled if not allowed by protection
-        if (!protection.canMarkAsComplete) {
+        // Mark as completed: disabled if not allowed by protection or no permission
+        if (!protection.canMarkAsComplete || !onToggleCompletion) {
           disabledKeys.push(t('table.columns.markAsCompleted'));
         }
 
-        // Mark as incomplete: disabled if not allowed by protection
-        if (!protection.canMarkAsIncomplete) {
+        // Mark as incomplete: disabled if not allowed by protection or no permission
+        if (!protection.canMarkAsIncomplete || !onToggleCompletion) {
           disabledKeys.push(t('table.columns.markAsIncomplete'));
         }
 
-        // Delete: disabled if has signatures, completed, cancelled, or archived
-        if (!protection.canDelete) {
+        // Delete: disabled if has signatures, completed, cancelled, archived, or no permission
+        if (!protection.canDelete || !onDeleteItem) {
           disabledKeys.push(t('delete'));
+        }
+
+        // Build action items based on permissions
+        const actionItems: any[] = [];
+
+        // Mark as Completed/Incomplete - only if handler provided (permission check)
+        if (onToggleCompletion) {
+          if (canMarkAsCompleted(row.status)) {
+            actionItems.push({
+              onClick: () =>
+                newStatus &&
+                protection.canMarkAsComplete &&
+                onToggleCompletion({
+                  course_id: row.training_course_id,
+                  lesson_id: row.id,
+                  newStatus,
+                }),
+              title: t('table.columns.markAsCompleted'),
+              description:
+                !protection.canMarkAsComplete && protection.lockReasonKey
+                  ? t(protection.lockReasonKey as any)
+                  : t('table.columns.markAsCompletedDescription'),
+              startContent: (
+                <MdCheckCircleOutline
+                  className={cn(iconClasses, 'text-green-500')}
+                />
+              ),
+              color: 'success' as const,
+            });
+          } else if (canMarkAsIncomplete(row.status)) {
+            actionItems.push({
+              onClick: () =>
+                newStatus &&
+                protection.canMarkAsIncomplete &&
+                onToggleCompletion({
+                  course_id: row.training_course_id,
+                  lesson_id: row.id,
+                  newStatus,
+                }),
+              title: t('table.columns.markAsIncomplete'),
+              description:
+                !protection.canMarkAsIncomplete && protection.lockReasonKey
+                  ? t(protection.lockReasonKey as any)
+                  : t('table.columns.markAsIncompleteDescription'),
+              startContent: <MdOutlineUndo className={cn(iconClasses)} />,
+              color: 'warning' as const,
+            });
+          }
+        }
+
+        // Cancel item - only if handler provided (permission check)
+        if (onCancelItem) {
+          actionItems.push({
+            onClick: () =>
+              protection.canCancel &&
+              onCancelItem({
+                course_id: row.training_course_id,
+                lesson_id: row.id,
+              }),
+            title: t('table.columns.cancelLesson'),
+            description:
+              !protection.canCancel && protection.lockReasonKey
+                ? t(protection.lockReasonKey as any)
+                : t('table.columns.cancelLessonDescription'),
+            startContent: <MdOutlineCancel className={cn(iconClasses)} />,
+            color: 'primary',
+          });
+        }
+
+        // View history - always available (read permission)
+        actionItems.push({
+          onClick: () => onViewHistory(row),
+          title: t('table.columns.viewHistory'),
+          description: t('table.columns.viewHistoryDesc'),
+          startContent: <MdHistory className={cn(iconClasses)} />,
+          color: 'default',
+        });
+
+        // Build danger zone items
+        const dangerItems: any[] = [];
+
+        // Archive/Restore - only if handlers provided (permission check)
+        if (onArchiveItem && onRestoreItem) {
+          dangerItems.push({
+            onClick: () =>
+              !row.archived_at
+                ? onArchiveItem({
+                    course_id: row.training_course_id,
+                    lesson_id: row.id,
+                  })
+                : onRestoreItem({
+                    course_id: row.training_course_id,
+                    lesson_id: row.id,
+                  }),
+            color: 'warning',
+            title: !row.archived_at ? t('archive') : t('restore'),
+            description: !row.archived_at
+              ? t('table.columns.archiveLesson')
+              : t('table.columns.restoreLesson'),
+            startContent: !row.archived_at ? (
+              <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
+            ) : (
+              <MdSettingsBackupRestore className={cn(iconClasses)} />
+            ),
+            className: 'text-warning',
+          });
+        }
+
+        // Delete - only if handler provided (permission check)
+        if (onDeleteItem) {
+          dangerItems.push({
+            title: t('delete'),
+            description:
+              !protection.canDelete && protection.lockReasonKey
+                ? t(protection.lockReasonKey as any)
+                : t('table.columns.deleteLesson'),
+            startContent: (
+              <DeleteIcon className={cn(iconClasses, 'text-danger')} />
+            ),
+            onClick: () =>
+              protection.canDelete &&
+              onDeleteItem({
+                course_id: row.training_course_id,
+                lesson_id: row.id,
+              }),
+            className: 'text-danger',
+            color: 'danger',
+          });
+        }
+
+        // Build sections
+        const sections: any[] = [
+          {
+            title: t('table.columns.actions'),
+            dropdownItems: actionItems,
+          },
+        ];
+
+        if (dangerItems.length > 0) {
+          sections.push({
+            title: t('table.columns.dangerZone'),
+            dropdownItems: dangerItems,
+          });
         }
 
         return (
@@ -353,139 +499,7 @@ export const getColumns = ({
                   </ActionIcon>
                 </Tooltip>
               }
-              section={[
-                {
-                  title: t('table.columns.actions'),
-                  dropdownItems: [
-                    // Mark as Completed option
-                    ...(canMarkAsCompleted(row.status)
-                      ? [
-                          {
-                            onClick: () =>
-                              newStatus &&
-                              protection.canMarkAsComplete &&
-                              onToggleCompletion({
-                                course_id: row.training_course_id,
-                                lesson_id: row.id,
-                                newStatus,
-                              }),
-                            title: t('table.columns.markAsCompleted'),
-                            description:
-                              !protection.canMarkAsComplete &&
-                              protection.lockReasonKey
-                                ? t(protection.lockReasonKey as any)
-                                : t('table.columns.markAsCompletedDescription'),
-                            startContent: (
-                              <MdCheckCircleOutline
-                                className={cn(iconClasses, 'text-green-500')}
-                              />
-                            ),
-                            color: 'success' as const,
-                          },
-                        ]
-                      : canMarkAsIncomplete(row.status)
-                      ? [
-                          {
-                            onClick: () =>
-                              newStatus &&
-                              protection.canMarkAsIncomplete &&
-                              onToggleCompletion({
-                                course_id: row.training_course_id,
-                                lesson_id: row.id,
-                                newStatus,
-                              }),
-                            title: t('table.columns.markAsIncomplete'),
-                            description:
-                              !protection.canMarkAsIncomplete &&
-                              protection.lockReasonKey
-                                ? t(protection.lockReasonKey as any)
-                                : t(
-                                    'table.columns.markAsIncompleteDescription'
-                                  ),
-                            startContent: (
-                              <MdOutlineUndo className={cn(iconClasses)} />
-                            ),
-                            color: 'warning' as const,
-                          },
-                        ]
-                      : []),
-                    {
-                      onClick: () =>
-                        protection.canCancel &&
-                        onCancelItem({
-                          course_id: row.training_course_id,
-                          lesson_id: row.id,
-                        }),
-                      title: t('table.columns.cancelLesson'),
-                      description:
-                        !protection.canCancel && protection.lockReasonKey
-                          ? t(protection.lockReasonKey as any)
-                          : t('table.columns.cancelLessonDescription'),
-                      startContent: (
-                        <MdOutlineCancel className={cn(iconClasses)} />
-                      ),
-                      color: 'primary',
-                    },
-                    {
-                      onClick: () => onViewHistory(row),
-                      title: t('table.columns.viewHistory'),
-                      description: t('table.columns.viewHistoryDesc'),
-                      startContent: <MdHistory className={cn(iconClasses)} />,
-                      color: 'default',
-                    },
-                  ],
-                },
-                {
-                  title: t('table.columns.dangerZone'),
-                  dropdownItems: [
-                    {
-                      onClick: () =>
-                        !row.archived_at
-                          ? onArchiveItem({
-                              course_id: row.training_course_id,
-                              lesson_id: row.id,
-                            })
-                          : onRestoreItem({
-                              course_id: row.training_course_id,
-                              lesson_id: row.id,
-                            }),
-                      color: 'warning',
-                      title: !row.archived_at ? t('archive') : t('restore'),
-                      description: !row.archived_at
-                        ? t('table.columns.archiveLesson')
-                        : t('table.columns.restoreLesson'),
-                      startContent: !row.archived_at ? (
-                        <IoArchiveOutline
-                          className={cn(iconClasses, 'text-warning')}
-                        />
-                      ) : (
-                        <MdSettingsBackupRestore className={cn(iconClasses)} />
-                      ),
-                      className: 'text-warning',
-                    },
-                    {
-                      title: t('delete'),
-                      description:
-                        !protection.canDelete && protection.lockReasonKey
-                          ? t(protection.lockReasonKey as any)
-                          : t('table.columns.deleteLesson'),
-                      startContent: (
-                        <DeleteIcon
-                          className={cn(iconClasses, 'text-danger')}
-                        />
-                      ),
-                      onClick: () =>
-                        protection.canDelete &&
-                        onDeleteItem({
-                          course_id: row.training_course_id,
-                          lesson_id: row.id,
-                        }),
-                      className: 'text-danger',
-                      color: 'danger',
-                    },
-                  ],
-                },
-              ]}
+              section={sections}
             />
           </div>
         );

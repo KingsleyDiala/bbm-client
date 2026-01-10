@@ -54,7 +54,8 @@
     "fahrschueler": "Fahrschüler",
     "fahrlehrer": "Fahrlehrer",
     "lessonTemplates": "Unterrichtsvorlagen",
-    "creditRules": "Anrechnungsregeln"
+    "creditRules": "Anrechnungsregeln",
+    "companySettings": "Unternehmen"
   },
 
   "menu": {
@@ -64,9 +65,7 @@
     "search": "Suche",
     "accountSettings": "Kontoeinstellungen",
     "rolesPermissions": "Rollen & Berechtigungen",
-    "layout": "Layout",
-    "colors": "Farben",
-    "appearance": "Erscheinungsbild"
+    "appSettings": "App-Einstellungen"
   },
 
   "fsManager": {
@@ -78,7 +77,13 @@
     "pruefungsplaner": "Prüfungsplaner",
     "kursplanner": "Kursplanner",
     "finSuite": "FinSuite",
-    "stammdaten": "Stammdaten"
+    "stammdaten": "Stammdaten",
+    "analysen": "Analysen"
+  },
+
+  "settings": {
+    "general": "Allgemein",
+    "dataRetention": "Datenaufbewahrung"
   },
 
   "actions": {

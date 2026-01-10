@@ -14,6 +14,7 @@ import { useMutation } from 'react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { toast } from 'sonner';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 // Dynamically import ControlledTable for performance
 const ControlledTable = dynamic(() => import('@/components/controlled-table'), {
@@ -29,7 +30,8 @@ type ColumnTypes = {
   onHeaderCellClick: (value: string) => { onClick: () => void };
   onChecked?: (id: string) => void;
   onViewStudent: (student: TStudent) => void;
-  onUnassignStudent: (student: TStudent) => void;
+  /** RBAC: Optional - only provided when user has UPDATE_INSTRUCTORS permission */
+  onUnassignStudent?: (student: TStudent) => void;
   newBadge?: React.ReactNode;
   translate: any;
 };
@@ -81,6 +83,9 @@ export default function StudentsTable({
   const { openModal, closeModal } = useStackedModal();
   const { t: translate } = useCommonTranslation();
   const confirmationModal = useConfirmationModal();
+
+  // RBAC: Check permission for instructor update (unassign requires update permission)
+  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
 
   // Create badge component at top level to avoid hooks violations in column definitions
   const newBadge = <TableNewBadge text="Neu" />;
@@ -194,6 +199,7 @@ export default function StudentsTable({
   } = useTable(data, pageSize, applyFilters);
 
   // Memoize columns following the exact pattern from basic-table-widget
+  // RBAC: Only pass onUnassignStudent if user has UPDATE_INSTRUCTORS permission
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -205,7 +211,8 @@ export default function StudentsTable({
         onChecked: handleRowSelect,
         handleSelectAll,
         onViewStudent,
-        onUnassignStudent,
+        // RBAC: Conditionally pass unassign handler based on permission
+        onUnassignStudent: canUpdateInstructor ? onUnassignStudent : undefined,
         newBadge,
         translate,
       }),
@@ -220,6 +227,7 @@ export default function StudentsTable({
       handleSelectAll,
       onViewStudent,
       onUnassignStudent,
+      canUpdateInstructor,
       newBadge,
       translate,
     ]

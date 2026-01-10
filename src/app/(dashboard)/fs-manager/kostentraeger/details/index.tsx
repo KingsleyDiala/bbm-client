@@ -56,10 +56,19 @@ export function BenefactorDetailsView(props: {
     props.benefactor.id
   ) as TBenefactor;
   return (
-    <div className=" relative h-[86vh] min-h-[800px] w-[100%] px-[5px]">
-      <BenefactorDetailsHeader benefactor={benefactors} />
-      <BenefactorDetailsBody benefactor={benefactors} />
-      <Footer benefactor={benefactors} onClose={props.onClose} />
+    <div className="relative flex h-[95vh] w-full flex-col px-[5px]">
+      {/* Header - fixed at top */}
+      <div className="flex-shrink-0">
+        <BenefactorDetailsHeader benefactor={benefactors} />
+      </div>
+      {/* Body - scrollable */}
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <BenefactorDetailsBody benefactor={benefactors} />
+      </div>
+      {/* Footer - fixed at bottom */}
+      <div className="flex-shrink-0">
+        <Footer benefactor={benefactors} onClose={props.onClose} />
+      </div>
     </div>
   );
 }

@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { email?: string; password?: string };
+    const body = (await request.json()) as {
+      email?: string;
+      password?: string;
+    };
     const { email, password } = body;
 
     if (!email || !password) {
@@ -43,13 +46,13 @@ export async function POST(request: NextRequest) {
     // Forward Set-Cookie headers from backend to client
     // This is crucial for mobile browsers - cookies must be set on the same domain
     const setCookieHeaders = response.headers.getSetCookie();
-    
+
     if (setCookieHeaders && setCookieHeaders.length > 0) {
       setCookieHeaders.forEach((cookieHeader) => {
         // Parse the cookie to extract name and value
         const [nameValue, ...attributes] = cookieHeader.split(';');
         const [name, value] = nameValue.split('=');
-        
+
         if (name && value) {
           // Build cookie options from the original attributes
           const options: {
@@ -78,7 +81,10 @@ export async function POST(request: NextRequest) {
             } else if (trimmedAttr === 'secure') {
               options.secure = true;
             } else if (trimmedAttr.startsWith('samesite=')) {
-              const sameSiteValue = trimmedAttr.split('=')[1] as 'lax' | 'strict' | 'none';
+              const sameSiteValue = trimmedAttr.split('=')[1] as
+                | 'lax'
+                | 'strict'
+                | 'none';
               options.sameSite = sameSiteValue;
             }
           });

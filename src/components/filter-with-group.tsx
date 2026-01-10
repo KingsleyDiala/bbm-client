@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import cn from '@/utils/class-names';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Collapse } from '@/components/ui/collapse';
 import { PiCaretDownBold, PiPlusBold } from 'react-icons/pi';
 import { generateSlug } from '@/utils/generate-slug';
@@ -72,9 +71,6 @@ export default function FilterWithGroup({
   const [event, setEvent] = useState(false);
   // const clearBtnRef = useRef<HTMLSpanElement | null>(null);
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
-  function handleOnChange(e: React.ChangeEvent<any>) {
-    setEvent(() => e.target.checked);
-  }
 
   // apply & clear filter
   useEffect(() => {
@@ -132,12 +128,7 @@ export default function FilterWithGroup({
         )}
       >
         <div className="flex flex-col pt-5">
-          <CheckboxGroup
-            values={values}
-            setValues={setValues}
-            onChange={(e) => handleOnChange(e)}
-            className="space-y-3"
-          >
+          <div className="space-y-3">
             {filteredOptions.map((item: LayoverAirPortOptionType) => {
               if (item.isGroupTitle) {
                 return (
@@ -149,19 +140,28 @@ export default function FilterWithGroup({
                   </p>
                 );
               } else if (!item.isGroupTitle) {
+                const slug = generateSlug(item.name);
+                const isChecked = values.includes(slug);
                 return (
-                  <Checkbox
+                  <CheckboxComponent
                     key={`${item.name}-key-${item.id}`}
                     label={item.name}
-                    labelClassName="w-full"
-                    name={item.name.toLowerCase()}
-                    value={generateSlug(item.name)}
-                    {...(item.disabled && { disabled: item.disabled })}
+                    checked={isChecked}
+                    value={isChecked}
+                    isDisabled={item.disabled}
+                    onChange={(checked: boolean) => {
+                      if (checked) {
+                        setValues((prev) => [...prev, slug]);
+                      } else {
+                        setValues((prev) => prev.filter((v) => v !== slug));
+                      }
+                      setEvent(checked);
+                    }}
                   />
                 );
               }
             })}
-          </CheckboxGroup>
+          </div>
           {filteredOptions.length !== data.length && (
             <button
               className="mt-4 flex items-center text-start font-semibold text-blue focus:outline-none"

@@ -16,7 +16,6 @@ import dynamic from 'next/dynamic';
 import { useCallback } from 'react';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { TStudent } from 'store/fs-manager/types';
-import ApiError from '@/components/ui/api-error';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy modal/view components for performance
@@ -26,10 +25,11 @@ const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
 const AlertComponent = dynamic(() => import('@/components/alert'), {
   ssr: false,
 });
-const InvoicePdfModal = dynamic(
-  () => import('@/components/invoice/transaction-payment'),
+const InvoiceViewContent = dynamic(
+  () => import('@/components/invoice/invoice-view-modal'),
   { ssr: false }
 );
+const RefundModal = dynamic(() => import('../refund-modal'), { ssr: false });
 
 type BasicTableWidgetProps = {
   title?: React.ReactNode;
@@ -101,7 +101,9 @@ export default function PaymentTable({
   // Memoized modal openers for performance
   const onEdit = useCallback(
     (data: TCreditTransaction) => {
-      const student = studentStore.getStudent(data.student_id);
+      const student = data.student_id
+        ? studentStore.getStudent(data.student_id)
+        : null;
       if (student) {
         openModal(
           <PaymentView
@@ -110,7 +112,7 @@ export default function PaymentTable({
             closeModal={closeModal}
           />,
           {
-            className: 'max-w-[800px] dark:bg-gray-50',
+            className: 'max-w-[800px]',
           }
         );
       }
@@ -120,25 +122,66 @@ export default function PaymentTable({
 
   const onInvoicePdfView = useCallback(
     (data: TCreditTransaction) => {
-      const student = studentStore.getStudent(data.student_id) as TStudent;
-      if (data.invoice?.file_id) {
+      // Open the invoice view directly
+      if (data.invoice) {
+        const student = data.student_id
+          ? (studentStore.getStudent(data.student_id) as TStudent)
+          : null;
+
+        // Build the invoice object with student data for the view
+        const invoiceWithRelations = {
+          ...data.invoice,
+          student: student
+            ? {
+                id: student.id,
+                first_name: student.first_name,
+                last_name: student.last_name,
+                email: student.email,
+                address: student.address,
+                postcode: student.postcode,
+                city: student.city,
+                salutation: student.salutation,
+                gender: student.gender,
+              }
+            : null,
+        };
+
         openModal(
-          <InvoicePdfModal
-            student={student}
-            id={data.invoice?.file_id as string}
+          <InvoiceViewContent
+            invoice={invoiceWithRelations as any}
+            onClose={() => {}}  // InvoiceViewContent already handles closing via its own closeModal
           />,
           {
-            size: '5xl',
+            size: '4xl',
+            scrollBehavior: 'inside',
+            noPadding: true,
+            className: 'min-h-[85vh] max-h-[95vh]',
           }
         );
-      } else {
-        openModal(<ApiError error={{ status: 404 }} />, {
-          size: '5xl',
-          isDismissible: true,
-        });
       }
     },
     [openModal, studentStore]
+  );
+
+  const onRefund = useCallback(
+    (data: TCreditTransaction) => {
+      openModal(
+        <RefundModal
+          transaction={data}
+          onClose={closeModal}
+          onSuccess={() => {
+            // Invalidate queries to refresh the transaction list
+            if (data.student_id) {
+              invalidateQuery.invalidateQueries(data.student_id);
+            }
+          }}
+        />,
+        {
+          size: 'lg',
+        }
+      );
+    },
+    [openModal, closeModal, invalidateQuery]
   );
 
   const deletePrompt = useCallback(
@@ -218,6 +261,7 @@ export default function PaymentTable({
         onEdit: onEdit,
         onCopy,
         onInvoicePdfView,
+        onRefund,
         translate: t,
         locale,
       }),

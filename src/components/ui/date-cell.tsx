@@ -24,10 +24,12 @@ export default function DateCell({
   hideTime,
 }: DateCellProps) {
   const { locale } = useCommonTranslation();
-  
+
   // Use locale-specific default formats if not provided
-  const defaultDateFormat = dateFormat || (locale === 'de' ? 'DD. MMMM YYYY' : 'MMMM D, YYYY');
-  const defaultTimeFormat = timeFormat || (locale === 'de' ? 'HH:mm' : 'h:mm A');
+  const defaultDateFormat =
+    dateFormat || (locale === 'de' ? 'DD. MMMM YYYY' : 'MMMM D, YYYY');
+  const defaultTimeFormat =
+    timeFormat || (locale === 'de' ? 'HH:mm' : 'h:mm A');
   const timeSuffix = locale === 'de' ? ' Uhr' : '';
 
   return (
@@ -45,7 +47,8 @@ export default function DateCell({
           dateTime={formatDateWithLocale(date, 'HH:mm:ss', locale)}
           className={cn('text-[13px] text-gray-500', timeClassName)}
         >
-          {formatDateWithLocale(date, defaultTimeFormat, locale)}{timeSuffix}
+          {formatDateWithLocale(date, defaultTimeFormat, locale)}
+          {timeSuffix}
         </time>
       )}
     </div>

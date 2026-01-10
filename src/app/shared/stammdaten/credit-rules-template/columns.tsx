@@ -1,13 +1,16 @@
 'use client';
 
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
 import TrashIcon from '@/components/icons/trash';
-import { TCreditRule, TrainingType } from '@/data/api/helper/fahrschule/credit-rule';
+import {
+  TCreditRule,
+  TrainingType,
+} from '@/data/api/helper/fahrschule/credit-rule';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { PiArrowRight } from 'react-icons/pi';
 
@@ -19,8 +22,9 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string) => void;
-  onEditItem: (item: TCreditRule) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onEditItem?: (item: TCreditRule) => void;
   t: (key: string, params?: any) => string;
 };
 
@@ -126,10 +130,11 @@ export const getColumns = ({
     {
       title: (
         <div className="ps-2">
-          <Checkbox
-            title={t('creditRules.table.selectAll')}
+          <CheckboxComponent
+            label={t('creditRules.table.selectAll')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
+            value={checkedItems.length === data.length}
             className="cursor-pointer"
           />
         </div>
@@ -139,9 +144,10 @@ export const getColumns = ({
       width: 60,
       render: (_: any, row: TCreditRule) => (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -316,44 +322,58 @@ export const getColumns = ({
       dataIndex: 'action',
       key: 'action',
       width: 100,
-      render: (_: string, row: TCreditRule) => (
-        <div className="flex items-center justify-end gap-2">
-          <Tooltip
-            size="sm"
-            content={() => t('creditRules.table.edit')}
-            placement="top"
-            color="invert"
-          >
-            <button type="button" onClick={() => onEditItem(row)}>
-              <ActionIcon
-                tag="span"
+      render: (_: string, row: TCreditRule) => {
+        // If no actions available, return empty div
+        if (!onEditItem && !onDeleteItem) {
+          return <div />;
+        }
+
+        return (
+          <div className="flex items-center justify-end gap-2">
+            {/* Edit button - only show if user has update permission */}
+            {onEditItem && (
+              <Tooltip
                 size="sm"
-                variant="outline"
-                className="hover:border-gray-900 hover:text-gray-700"
+                content={() => t('creditRules.table.edit')}
+                placement="top"
+                color="invert"
               >
-                <PencilIcon className="h-4 w-4" />
-              </ActionIcon>
-            </button>
-          </Tooltip>
-          <Tooltip
-            size="sm"
-            content={() => t('creditRules.table.delete')}
-            placement="top"
-            color="invert"
-          >
-            <button type="button" onClick={() => onDeleteItem(row.id)}>
-              <ActionIcon
-                tag="span"
+                <button type="button" onClick={() => onEditItem(row)}>
+                  <ActionIcon
+                    tag="span"
+                    size="sm"
+                    variant="outline"
+                    className="hover:border-gray-900 hover:text-gray-700"
+                  >
+                    <PencilIcon className="h-4 w-4" />
+                  </ActionIcon>
+                </button>
+              </Tooltip>
+            )}
+
+            {/* Delete button - only show if user has delete permission */}
+            {onDeleteItem && (
+              <Tooltip
                 size="sm"
-                variant="outline"
-                className="hover:border-red-600 hover:text-red-500"
+                content={() => t('creditRules.table.delete')}
+                placement="top"
+                color="invert"
               >
-                <TrashIcon className="h-4 w-4" />
-              </ActionIcon>
-            </button>
-          </Tooltip>
-        </div>
-      ),
+                <button type="button" onClick={() => onDeleteItem(row.id)}>
+                  <ActionIcon
+                    tag="span"
+                    size="sm"
+                    variant="outline"
+                    className="hover:border-red-600 hover:text-red-500"
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </ActionIcon>
+                </button>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
     },
   ];
 };

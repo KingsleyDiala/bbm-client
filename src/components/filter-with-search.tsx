@@ -5,9 +5,8 @@ import { Disclosure } from '@headlessui/react';
 import cn from '@/utils/class-names';
 import { Title } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
 import { AdvancedRadio } from '@/components/ui/advanced-radio';
 import { PiMagnifyingGlassBold, PiPlusBold, PiXBold } from 'react-icons/pi';
 import { generateSlug } from '@/utils/generate-slug';
@@ -50,9 +49,6 @@ export default function FilterWithSearch({
   );
   const [event, setEvent] = useState(false);
 
-  function handleOnChange(e: React.ChangeEvent<any>) {
-    setEvent(() => e.target.checked);
-  }
 
   // apply & clear filter
   useEffect(() => {
@@ -151,45 +147,64 @@ export default function FilterWithSearch({
         )}
 
         <div className="flex flex-col pt-5">
-          <CheckboxGroup
-            values={values}
-            setValues={setValues}
-            onChange={(e) => handleOnChange(e)}
-            className="space-y-3.5"
-          >
-            {filteredData
-              ?.slice(0, 5)
-              .map((item: any) => (
-                <Checkbox
+          <div className="space-y-3.5">
+            {filteredData?.slice(0, 5).map((item: any) => {
+              const slug = generateSlug(item.name);
+              const isChecked = values.includes(slug);
+              return (
+                <div
                   key={`${item.name}-key-${item.id}`}
-                  label={
+                  className="flex items-center gap-2"
+                >
+                  <CheckboxComponent
+                    checked={isChecked}
+                    value={isChecked}
+                    onChange={(checked: boolean) => {
+                      if (checked) {
+                        setValues((prev) => [...prev, slug]);
+                      } else {
+                        setValues((prev) => prev.filter((v) => v !== slug));
+                      }
+                      setEvent(checked);
+                    }}
+                  />
+                  <div className="w-full">
                     <FilterOption
                       name={item.name}
                       count={item.count}
                       {...(item?.isTooltip && { isTooltip: item.isTooltip })}
                       {...(item?.color && { color: item.color })}
                     />
-                  }
-                  labelClassName="w-full"
-                  name={item.name.toLowerCase()}
-                  value={generateSlug(item.name)}
-                />
-              ))}
-          </CheckboxGroup>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
           {filteredData!.length > 5 ? (
             <CollapsibleFilterOptions data={filteredData}>
-              <CheckboxGroup
-                values={values}
-                setValues={setValues}
-                className="space-y-3.5 pt-3.5"
-              >
-                {filteredData
-                  ?.slice(5, filteredData.length)
-                  .map((item: any) => (
-                    <Checkbox
+              <div className="space-y-3.5 pt-3.5">
+                {filteredData?.slice(5, filteredData.length).map((item: any) => {
+                  const slug = generateSlug(item.name);
+                  const isChecked = values.includes(slug);
+                  return (
+                    <div
                       key={`${item.name}-key-${item.id}`}
-                      label={
+                      className="flex items-center gap-2"
+                    >
+                      <CheckboxComponent
+                        checked={isChecked}
+                        value={isChecked}
+                        onChange={(checked: boolean) => {
+                          if (checked) {
+                            setValues((prev) => [...prev, slug]);
+                          } else {
+                            setValues((prev) => prev.filter((v) => v !== slug));
+                          }
+                          setEvent(checked);
+                        }}
+                      />
+                      <div className="w-full">
                         <FilterOption
                           name={item.name}
                           count={item.count}
@@ -198,13 +213,11 @@ export default function FilterWithSearch({
                           })}
                           {...(item?.color && { color: item.color })}
                         />
-                      }
-                      labelClassName="w-full"
-                      name={item.name.toLowerCase()}
-                      value={generateSlug(item.name)}
-                    />
-                  ))}
-              </CheckboxGroup>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </CollapsibleFilterOptions>
           ) : null}
 

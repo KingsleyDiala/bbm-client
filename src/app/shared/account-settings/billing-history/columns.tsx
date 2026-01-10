@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { PiCloudArrowDown } from 'react-icons/pi';
 import { HeaderCell } from '@/components/ui/table';
 import { Title, Text } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Button } from '@/components/ui/button';
 import { exportToCSV } from '@/utils/export-to-csv';
 
@@ -44,10 +44,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={'Select All'}
-          onChange={handleSelectAll}
+        <CheckboxComponent
+          label="Select All"
+          onChange={() => handleSelectAll()}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -57,9 +58,10 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>

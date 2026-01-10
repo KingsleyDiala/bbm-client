@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
@@ -135,15 +135,16 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onArchiveItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy?: (value: string) => void;
-  onViewStudent: (student: TStudent) => void;
-  onUpdateStudent: (student: TStudent) => void;
-  onNewEntry: (student: TStudent) => void;
+  onViewStudent?: (student: TStudent) => void;
+  onUpdateStudent?: (student: TStudent) => void;
+  onNewEntry?: (student: TStudent) => void;
   onViewDocuments?: (student: TStudent) => void;
   t: DashboardTranslationFn; // Translation function with proper typing
 };
@@ -162,10 +163,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={t('table.columns.selectAll')}
+        <CheckboxComponent
+          label={t('table.columns.selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === students.length}
+          value={checkedItems.length === students.length}
           className="cursor-pointer"
         />
       </div>
@@ -176,9 +178,10 @@ export const getColumns = ({
     render: (_: unknown, row: TStudent) => {
       return (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -382,22 +385,25 @@ export const getColumns = ({
     width: 120,
     render: (_: string, row: TStudent) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        <Tooltip
-          size="sm"
-          content={() => t('table.actions.view')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            tag="span"
+        {/* View button - requires READ permission */}
+        {props.onViewStudent && (
+          <Tooltip
             size="sm"
-            variant="outline"
-            className=" hover:!border-primary hover:text-primary"
-            onClick={() => props.onViewStudent(row)}
+            content={() => t('table.actions.view')}
+            placement="top"
+            color="invert"
           >
-            <HiOutlineEye className="h-4 w-4 opacity-60" />
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              tag="span"
+              size="sm"
+              variant="outline"
+              className=" hover:!border-primary hover:text-primary"
+              onClick={() => props.onViewStudent!(row)}
+            >
+              <HiOutlineEye className="h-4 w-4 opacity-60" />
+            </ActionIcon>
+          </Tooltip>
+        )}
         <DropdownMenuComponent
           button={
             <Tooltip
@@ -420,22 +426,33 @@ export const getColumns = ({
             {
               title: t('table.actions.actions'),
               dropdownItems: [
-                {
-                  title: t('table.actions.newEntry'),
-                  description: t('table.actions.newEntryDesc'),
-                  startContent: (
-                    <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
-                  ),
-                  onClick: () => props.onNewEntry(row),
-                  color: 'primary',
-                },
-                {
-                  title: t('table.actions.edit'),
-                  description: t('table.actions.editDesc'),
-                  startContent: <LuPencil className={cn(iconClasses)} />,
-                  onClick: () => props.onUpdateStudent(row),
-                  color: 'primary',
-                },
+                // New Entry - requires update permission
+                ...(props.onNewEntry
+                  ? [
+                      {
+                        title: t('table.actions.newEntry'),
+                        description: t('table.actions.newEntryDesc'),
+                        startContent: (
+                          <RiAddFill className={cn(iconClasses, 'h-6 w-6')} />
+                        ),
+                        onClick: () => props.onNewEntry!(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // Edit - requires update permission
+                ...(props.onUpdateStudent
+                  ? [
+                      {
+                        title: t('table.actions.edit'),
+                        description: t('table.actions.editDesc'),
+                        startContent: <LuPencil className={cn(iconClasses)} />,
+                        onClick: () => props.onUpdateStudent!(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // View Documents - always visible if handler provided
                 ...(props.onViewDocuments
                   ? [
                       {
@@ -449,6 +466,7 @@ export const getColumns = ({
                       },
                     ]
                   : []),
+                // Copy ID - always visible
                 {
                   title: t('table.actions.copyId'),
                   description: t('table.actions.copyIdDesc'),
@@ -456,46 +474,58 @@ export const getColumns = ({
                     <PiCopySimpleLight className={`${iconClasses}`} />
                   ),
                   onClick: () => props.onCopy && props.onCopy(row.id),
-                  color: 'primary',
+                  color: 'primary' as const,
                 },
-                {
-                  onClick: () =>
-                    row.status !== 'ARCHIVIERT'
-                      ? props.onArchiveItem(row.id)
-                      : props.onRestoreItem(row.id),
-                  color: 'warning',
-                  title:
-                    row.status !== 'ARCHIVIERT'
-                      ? t('table.actions.archive')
-                      : t('table.actions.restore'),
-                  description:
-                    row.status !== 'ARCHIVIERT'
-                      ? t('table.actions.archiveDesc')
-                      : t('table.actions.restoreDesc'),
-                  startContent:
-                    row.status !== 'ARCHIVIERT' ? (
-                      <IoArchiveOutline className={iconClasses} />
-                    ) : (
-                      <MdSettingsBackupRestore className={iconClasses} />
-                    ),
-                },
+                // Archive/Restore - requires update permission
+                ...(props.onArchiveItem && props.onRestoreItem
+                  ? [
+                      {
+                        onClick: () =>
+                          row.status !== 'ARCHIVIERT'
+                            ? props.onArchiveItem!(row.id)
+                            : props.onRestoreItem!(row.id),
+                        color: 'warning' as const,
+                        title:
+                          row.status !== 'ARCHIVIERT'
+                            ? t('table.actions.archive')
+                            : t('table.actions.restore'),
+                        description:
+                          row.status !== 'ARCHIVIERT'
+                            ? t('table.actions.archiveDesc')
+                            : t('table.actions.restoreDesc'),
+                        startContent:
+                          row.status !== 'ARCHIVIERT' ? (
+                            <IoArchiveOutline className={iconClasses} />
+                          ) : (
+                            <MdSettingsBackupRestore className={iconClasses} />
+                          ),
+                      },
+                    ]
+                  : []),
               ],
             },
-            {
-              title: t('table.actions.dangerZone'),
-              dropdownItems: [
-                {
-                  title: t('table.actions.delete'),
-                  description: t('table.actions.deleteDesc'),
-                  startContent: (
-                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
-                  ),
-                  onClick: () => props.onDeleteItem(row.id),
-                  className: 'text-danger',
-                  color: 'danger',
-                },
-              ],
-            },
+            // Danger Zone - only show if delete permission exists
+            ...(props.onDeleteItem
+              ? [
+                  {
+                    title: t('table.actions.dangerZone'),
+                    dropdownItems: [
+                      {
+                        title: t('table.actions.delete'),
+                        description: t('table.actions.deleteDesc'),
+                        startContent: (
+                          <DeleteIcon
+                            className={cn(iconClasses, 'text-danger')}
+                          />
+                        ),
+                        onClick: () => props.onDeleteItem!(row.id),
+                        className: 'text-danger',
+                        color: 'danger' as const,
+                      },
+                    ],
+                  },
+                ]
+              : []),
           ]}
         />
       </div>

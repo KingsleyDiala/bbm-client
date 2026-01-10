@@ -5,10 +5,8 @@ import {
   PiUser,
   PiUserGear,
   PiFolderLock,
-  PiLayout,
+  PiGear,
 } from 'react-icons/pi';
-import { IoColorPaletteOutline } from 'react-icons/io5';
-import { MdOutlineLightMode } from 'react-icons/md';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 
 // Note: do not add href in the label object, it is rendering as label
@@ -20,7 +18,7 @@ export const berylliumSidebarMenuItems = [
   // label end
   {
     name: 'navigation:menu.fahrschule',
-    href: routes.fsManager.fahrschule,
+    href: routes.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
   },
@@ -131,7 +129,7 @@ export const berylliumSidebarMenuItems = [
     href: routes.eventCalendar,
     icon: <PiCalendarPlus />,
   },
-  // {
+    // {
   //   name: 'Roles & Permissions',
   //   href: routes.rolesPermissions,
   //   icon: <PiFolderLockDuotone />,
@@ -173,19 +171,21 @@ export const berylliumSidebarMenuItems = [
     name: 'navigation:sectionLabels.settings',
   },
   {
-    name: 'navigation:menu.layout',
-    href: routes.settings.layout,
-    icon: <PiLayout />,
-  },
-  {
-    name: 'navigation:menu.colors',
-    href: routes.settings.colors,
-    icon: <IoColorPaletteOutline />,
-  },
-  {
-    name: 'navigation:menu.appearance',
-    href: routes.settings.appearance,
-    icon: <MdOutlineLightMode />,
+    name: 'navigation:menu.appSettings',
+    href: '#',
+    icon: <PiGear />,
+    dropdownItems: [
+      {
+        name: 'navigation:settings.general',
+        href: routes.einstellungen.index,
+        badge: '',
+      },
+      {
+        name: 'navigation:settings.dataRetention',
+        href: routes.einstellungen.dataRetention,
+        badge: '',
+      },
+    ],
   },
   // label end
 ];

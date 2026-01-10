@@ -4,12 +4,12 @@ import PersonalInformation from '../widgets/personal-information/personal-inform
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Balance from '../widgets/balance/balance';
 import Payments from '../widgets/payment/index';
-import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useParams } from 'next/navigation';
 import ApiError from '@/components/ui/api-error';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import Students from '../widgets/students/student';
+import { DetailViewBodySkeleton } from '@/components/ui/detail-view-skeletons';
 
 const BenefactorDetailsBody = (props: {
   benefactor?: TBenefactor;
@@ -36,37 +36,51 @@ const BenefactorDetailsBody = (props: {
 
   if (isLoading) {
     return (
-      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
-        <LoadingSpinner label="Daten werden geladen..." />
-      </div>
+      <DetailViewBodySkeleton sidebarType="benefactor" contentPanels={3} />
     );
   }
 
   if (props.isError) {
     return (
-      <div className="relative flex h-[calc(100%-140px)] w-full items-center justify-center gap-5">
+      <div className="relative flex h-full w-full items-center justify-center gap-5">
         <ApiError retry={props.refetch} error={props.error} />
       </div>
     );
   }
 
   return (
-    <div className="mb-5 flex h-[calc(100%-150px)] w-full flex-col justify-center gap-5 xl:flex-row">
-      <div className="hidden h-fit w-[350px] flex-col items-center gap-5 xl:visible xl:flex">
-        <ProfileCard benefactor={benefactor} />
-        <Balance benefactor={benefactor} />
+    <div className="flex h-full w-full gap-5">
+      {/* Left sidebar - scrollable when needed */}
+      <div className="relative hidden w-[350px] flex-shrink-0 xl:block">
+        <div className="absolute inset-0">
+          <SimpleBar className="h-full">
+            <div className="flex flex-col items-center gap-5">
+              <ProfileCard benefactor={benefactor} />
+              <Balance benefactor={benefactor} />
+            </div>
+          </SimpleBar>
+        </div>
       </div>
-      <SimpleBar className="relative h-[calc(100%)] w-[calc(100%)] xl:w-[calc(100%-350px)]">
-        <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:visible xl:mb-0 xl:hidden">
-          <ProfileCard benefactor={benefactor} />
-          <Balance className="w-full min-w-5" benefactor={benefactor} />
+      {/* Right content - scrollable */}
+      <div className="relative min-h-0 w-full flex-1 xl:w-auto">
+        <div className="absolute inset-0">
+          <SimpleBar className="h-full">
+            {/* Mobile view - profile and balance inline */}
+            <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 pb-3 md:flex-row xl:mb-0 xl:hidden">
+              <ProfileCard benefactor={benefactor} />
+              <Balance className="w-full min-w-5" benefactor={benefactor} />
+            </div>
+            {/* Disclosure panels */}
+            <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
+              <PersonalInformation benefactor={benefactor} />
+              {benefactor?.students && (
+                <Students students={benefactor.students} />
+              )}
+              <Payments benefactor={benefactor} />
+            </div>
+          </SimpleBar>
         </div>
-        <div className="flex h-fit w-full flex-col items-center gap-5 transition-all duration-200 ease-in-out">
-          <PersonalInformation benefactor={benefactor} />
-          {benefactor?.students && <Students students={benefactor.students} />}
-          <Payments benefactor={benefactor} />
-        </div>
-      </SimpleBar>
+      </div>
     </div>
   );
 };

@@ -1,4 +1,3 @@
-
 import BeefIcon from '@/components/icons/beef';
 import BurgerIcon from '@/components/icons/burger';
 import ChickenIcon from '@/components/icons/chicken';

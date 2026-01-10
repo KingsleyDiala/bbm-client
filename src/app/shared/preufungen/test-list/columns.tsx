@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
@@ -63,7 +63,9 @@ export function getStatusBadge(status: string, t?: any) {
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {getTranslation('scheduled')}
+          </Text>
         </div>
       );
   }
@@ -98,10 +100,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={'Alle wählen'}
-          onChange={handleSelectAll}
+        <CheckboxComponent
+          label="Alle wählen"
+          onChange={(_checked: boolean) => handleSelectAll()}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -112,10 +115,11 @@ export const getColumns = ({
     fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
-          {...(onChecked && { onChange: () => onChecked(row.id) })}
+          value={checkedItems.includes(row.id)}
+          onChange={() => onChecked && onChecked(row.id)}
         />
       </div>
     ),

@@ -1,5 +1,5 @@
 import FormGroup from '@/app/shared/form-group';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Input } from '@/components/ui/input';
 import cn from '@/utils/class-names';
@@ -21,10 +21,10 @@ export default function DeliveryEvent({ className }: { className?: string }) {
         name="isPurchaseSpecifyDate"
         control={control}
         render={({ field: { value, onChange } }) => (
-          <Checkbox
+          <CheckboxComponent
             value={value}
             checked={value}
-            onChange={onChange}
+            onChange={(checked: boolean) => onChange(checked)}
             label="Yes, customers must specify a date to purchase this product"
             className="col-span-full"
           />
@@ -41,10 +41,10 @@ export default function DeliveryEvent({ className }: { className?: string }) {
         name="isLimitDate"
         control={control}
         render={({ field: { value, onChange } }) => (
-          <Checkbox
+          <CheckboxComponent
             value={value}
             checked={value}
-            onChange={onChange}
+            onChange={(checked: boolean) => onChange(checked)}
             label="I want to limit the date range"
             className="col-span-full"
           />

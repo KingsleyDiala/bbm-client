@@ -589,5 +589,40 @@ export function getLocalizedComplianceDocumentType(
   return type;
 }
 
+// Price List Entry Type Category keys matching PriceListProductsCategory enum
+export const PRICE_LIST_CATEGORY_KEYS = [
+  'THEORY',
+  'PRACTICE',
+  'EXAM',
+  'SPECIAL_TRIP',
+  'FEE',
+  'MISSING',
+  'MATERIAL',
+  'OTHER',
+] as const;
+
+export type PriceListCategoryKey = (typeof PRICE_LIST_CATEGORY_KEYS)[number];
+
+/**
+ * Get localized price list entry type category name
+ * @param category - The price list category from API (e.g., 'THEORY', 'PRACTICE', 'EXAM')
+ * @param t - Translation function from useTranslations('common') or similar
+ * @returns Localized category name
+ */
+export function getLocalizedPriceListCategory(
+  category: string | undefined | null,
+  t: AnyTranslationFn
+): string {
+  if (!category) return '';
+
+  // Check if it's a known price list category key
+  if (PRICE_LIST_CATEGORY_KEYS.includes(category as PriceListCategoryKey)) {
+    return t(`priceListCategories.${category}`);
+  }
+
+  // Return original value if no mapping found
+  return category;
+}
+
 // Export default instance for convenience
 export default TranslationHelpers;

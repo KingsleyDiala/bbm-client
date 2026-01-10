@@ -17,7 +17,7 @@ import SearchList from '@/components/search/search-list';
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
-  
+
   return (
     <aside
       className={cn(

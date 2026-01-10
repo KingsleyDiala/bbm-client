@@ -15,12 +15,8 @@ export const createAddUpdateTrainingHourSchema = (
       .max(25, { message: t('validation.maxLength', { maxLength: 25 }) })
       .transform((val) => val.trim())
       .optional(),
-    mandatory_hours: z
-      .number({ message: t('validation.required') })
-      .optional(),
-    mins_per_hour: z
-      .number({ message: t('validation.required') })
-      .optional(),
+    mandatory_hours: z.number({ message: t('validation.required') }).optional(),
+    mins_per_hour: z.number({ message: t('validation.required') }).optional(),
   });
 
   const falseSchema = z.object({

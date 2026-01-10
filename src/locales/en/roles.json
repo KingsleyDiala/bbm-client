@@ -1,0 +1,431 @@
+{
+  "title": "Roles & Permissions",
+  "subtitle": "Manage user roles and their access permissions",
+  "createRole": "Create New Role",
+  "editRole": "Edit Role",
+  "deleteRole": "Delete Role",
+  "viewRole": "View Role",
+  "systemRole": "System Role",
+  "customRole": "Custom Role",
+  "permissions": "Permissions",
+  "permissionsCount": "{count} permissions",
+  "users": "Users",
+  "usersCount": "{count} users",
+  "totalUsers": "Total {count} users",
+  "noUsers": "No users",
+  "addUser": "Add User",
+  "removeUser": "Remove User",
+  "roleActions": "Role actions",
+  "rename": "Rename",
+  "removeRole": "Remove Role",
+  "protected": "Protected",
+  "protectedTooltip": "System roles cannot be edited or deleted",
+  "protectedTooltipSuperAdmin": "System roles cannot be deleted",
+  "form": {
+    "roleName": "Role Name",
+    "roleNamePlaceholder": "e.g. CUSTOM_ADMIN",
+    "roleNameHelp": "Only uppercase letters and underscores allowed",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the role...",
+    "selectPermissions": "Select Permissions",
+    "selectAll": "Select All",
+    "deselectAll": "Deselect All",
+    "selectedPermissions": "{count} selected",
+    "selected": "selected",
+    "selectAllCategory": "Select All in Category",
+    "deselectAllCategory": "Deselect All in Category",
+    "previousCategory": "Previous",
+    "nextCategory": "Next",
+    "viewMode": "View",
+    "tabsView": "Category View",
+    "listView": "List View"
+  },
+  "validation": {
+    "nameMinLength": "Role name must be at least 2 characters",
+    "nameMaxLength": "Role name must be at most 50 characters",
+    "nameFormat": "Role name must be uppercase with underscores only",
+    "descriptionMaxLength": "Description must be at most 255 characters",
+    "permissionRequired": "At least one permission is required"
+  },
+  "categories": {
+    "User Management": "User Management",
+    "user_management": "User Management",
+    "Student Management": "Student Management",
+    "student_management": "Student Management",
+    "Instructor Management": "Instructor Management",
+    "instructor_management": "Instructor Management",
+    "Lesson Management": "Lesson Management",
+    "lesson_management": "Lesson Management",
+    "Document Management": "Document Management",
+    "document_management": "Document Management",
+    "Document Templates": "Document Templates",
+    "document_templates": "Document Templates",
+    "Student Documents": "Student Documents",
+    "student_documents": "Student Documents",
+    "Invoices": "Invoices",
+    "invoices": "Invoices",
+    "Financial Reports": "Financial Reports",
+    "financial_reports": "Financial Reports",
+    "Financial": "Financial",
+    "financial_management": "Financial",
+    "Exams": "Exams",
+    "exam_management": "Exams",
+    "Vehicles": "Vehicles",
+    "vehicle_management": "Vehicles",
+    "Reports": "Reports",
+    "reports": "Reports",
+    "Audit Logs": "Audit Logs",
+    "audit_logs": "Audit Logs",
+    "System Administration": "System Administration",
+    "system_administration": "System Administration",
+    "Data Retention": "Data Retention",
+    "data_retention": "Data Retention",
+    "Analytics": "Analytics",
+    "analytics": "Analytics"
+  },
+  "permissionNames": {
+    "CREATE_USERS": "Create Users",
+    "READ_USERS": "View Users",
+    "UPDATE_USERS": "Edit Users",
+    "DELETE_USERS": "Delete Users",
+    "MANAGE_ROLES": "Manage Roles",
+
+    "CREATE_STUDENTS": "Create Students",
+    "READ_STUDENTS": "View Students",
+    "UPDATE_STUDENTS": "Edit Students",
+    "DELETE_STUDENTS": "Delete Students",
+
+    "CREATE_INSTRUCTORS": "Create Instructors",
+    "READ_INSTRUCTORS": "View Instructors",
+    "UPDATE_INSTRUCTORS": "Edit Instructors",
+    "DELETE_INSTRUCTORS": "Delete Instructors",
+
+    "TEACH_LESSONS": "Teach Lessons",
+    "BOOK_LESSONS": "Book Lessons",
+    "CANCEL_LESSONS": "Cancel Lessons",
+    "MANAGE_SCHEDULE": "Manage Schedule",
+    "MANAGE_BOOKINGS": "Manage Bookings",
+
+    "CREATE_DOCUMENTS": "Create Documents",
+    "READ_DOCUMENTS": "View Documents",
+    "UPDATE_DOCUMENTS": "Edit Documents",
+    "DELETE_DOCUMENTS": "Delete Documents",
+    "SIGN_DOCUMENTS": "Sign Documents",
+
+    "CREATE_DOCUMENT_TEMPLATE": "Create Template",
+    "READ_DOCUMENT_TEMPLATE": "View Template",
+    "UPDATE_DOCUMENT_TEMPLATE": "Edit Template",
+    "DELETE_DOCUMENT_TEMPLATE": "Delete Template",
+
+    "CREATE_STUDENT_DOCUMENT": "Create Student Document",
+    "READ_STUDENT_DOCUMENT": "View Student Document",
+    "UPDATE_STUDENT_DOCUMENT": "Edit Student Document",
+    "DELETE_STUDENT_DOCUMENT": "Delete Student Document",
+
+    "CREATE_INVOICES": "Create Invoices",
+    "READ_INVOICES": "View Invoices",
+    "UPDATE_INVOICES": "Edit Invoices",
+    "DELETE_INVOICES": "Delete Invoices",
+    "MANAGE_PAYMENTS": "Manage Payments",
+
+    "READ_FINANCIAL_REPORTS": "View Financial Reports",
+
+    "SCHEDULE_EXAMS": "Schedule Exams",
+    "MANAGE_EXAM_RESULTS": "Manage Exam Results",
+
+    "CREATE_VEHICLES": "Create Vehicles",
+    "READ_VEHICLES": "View Vehicles",
+    "UPDATE_VEHICLES": "Edit Vehicles",
+    "DELETE_VEHICLES": "Delete Vehicles",
+
+    "CREATE_REPORTS": "Create Reports",
+    "READ_REPORTS": "View Reports",
+    "UPDATE_REPORTS": "Edit Reports",
+    "DELETE_REPORTS": "Delete Reports",
+
+    "READ_AUDIT_LOGS": "View Audit Logs",
+
+    "MANAGE_SYSTEM": "Manage System",
+    "MANAGE_BRANCHES": "Manage Branches",
+    "MANAGE_COMPANY_SETTINGS": "Company Settings",
+    "MANAGE_FAHRSCHULE": "Manage Driving School",
+    "READ_FAHRSCHULE": "View Driving School",
+    "MANAGE_NOTIFICATIONS": "Manage Notifications",
+
+    "READ_RETENTION_CONFIGS": "View Retention Policies",
+    "UPDATE_RETENTION_CONFIGS": "Edit Retention Policies",
+    "READ_RETENTION_LOGS": "View Deletion Logs",
+    "RUN_CLEANUP": "Run Data Cleanup",
+
+    "READ_ANALYTICS": "View Analytics",
+    "READ_FINANCIAL_ANALYTICS": "View Financial Analytics",
+    "READ_OWN_ANALYTICS": "View Own Analytics",
+    "READ_BRANCHES": "View Branches"
+  },
+  "permissionDescriptions": {
+    "CREATE_USERS": "Create new user accounts",
+    "READ_USERS": "View user information and profiles",
+    "UPDATE_USERS": "Edit existing user accounts",
+    "DELETE_USERS": "Delete user accounts",
+    "MANAGE_ROLES": "Manage roles and permissions",
+
+    "CREATE_STUDENTS": "Create new student records",
+    "READ_STUDENTS": "View student data and progress",
+    "UPDATE_STUDENTS": "Edit existing student records",
+    "DELETE_STUDENTS": "Delete student records",
+
+    "CREATE_INSTRUCTORS": "Create new instructor profiles",
+    "READ_INSTRUCTORS": "View instructor profiles",
+    "UPDATE_INSTRUCTORS": "Edit existing instructor profiles",
+    "DELETE_INSTRUCTORS": "Delete instructor profiles",
+
+    "TEACH_LESSONS": "Conduct and grade lessons",
+    "BOOK_LESSONS": "Book driving lessons",
+    "CANCEL_LESSONS": "Cancel driving lessons",
+    "MANAGE_SCHEDULE": "Manage schedule and availability",
+    "MANAGE_BOOKINGS": "Manage booking requests and offers",
+
+    "CREATE_DOCUMENTS": "Create new documents",
+    "READ_DOCUMENTS": "View documents",
+    "UPDATE_DOCUMENTS": "Edit existing documents",
+    "DELETE_DOCUMENTS": "Delete documents",
+    "SIGN_DOCUMENTS": "Digitally sign documents",
+
+    "CREATE_DOCUMENT_TEMPLATE": "Create new templates",
+    "READ_DOCUMENT_TEMPLATE": "View templates",
+    "UPDATE_DOCUMENT_TEMPLATE": "Edit existing templates",
+    "DELETE_DOCUMENT_TEMPLATE": "Delete templates",
+
+    "CREATE_STUDENT_DOCUMENT": "Create student documents",
+    "READ_STUDENT_DOCUMENT": "View student documents",
+    "UPDATE_STUDENT_DOCUMENT": "Edit student documents",
+    "DELETE_STUDENT_DOCUMENT": "Delete student documents",
+
+    "CREATE_INVOICES": "Create invoices",
+    "READ_INVOICES": "View invoices",
+    "UPDATE_INVOICES": "Edit invoices",
+    "DELETE_INVOICES": "Delete invoices",
+    "MANAGE_PAYMENTS": "Manage and track payments",
+
+    "READ_FINANCIAL_REPORTS": "View financial reports",
+
+    "SCHEDULE_EXAMS": "Plan and schedule exams",
+    "MANAGE_EXAM_RESULTS": "Record exam results",
+
+    "CREATE_VEHICLES": "Add new vehicles",
+    "READ_VEHICLES": "View vehicle data",
+    "UPDATE_VEHICLES": "Edit vehicle information",
+    "DELETE_VEHICLES": "Remove vehicles",
+
+    "CREATE_REPORTS": "Create reports",
+    "READ_REPORTS": "View reports",
+    "UPDATE_REPORTS": "Edit reports",
+    "DELETE_REPORTS": "Delete reports",
+
+    "READ_AUDIT_LOGS": "View audit logs",
+
+    "MANAGE_SYSTEM": "Manage system settings",
+    "MANAGE_BRANCHES": "Manage branches",
+    "MANAGE_COMPANY_SETTINGS": "Edit company settings",
+    "MANAGE_FAHRSCHULE": "Manage driving school settings",
+    "READ_FAHRSCHULE": "View driving school data",
+    "MANAGE_NOTIFICATIONS": "Configure notifications",
+
+    "READ_RETENTION_CONFIGS": "View data retention policies and deletion schedules",
+    "UPDATE_RETENTION_CONFIGS": "Edit data retention policies and deletion schedules",
+    "READ_RETENTION_LOGS": "View logs of deleted records",
+    "RUN_CLEANUP": "Trigger manual data cleanup",
+
+    "READ_ANALYTICS": "Access the analytics dashboard and overview statistics",
+    "READ_FINANCIAL_ANALYTICS": "Access financial analytics and revenue reports",
+    "READ_OWN_ANALYTICS": "View own performance analytics and statistics",
+    "READ_BRANCHES": "View branch data and location information"
+  },
+  "confirmDelete": {
+    "title": "Delete Role",
+    "message": "Are you sure you want to delete the role \"{name}\"?",
+    "warning": "This action cannot be undone.",
+    "hasUsers": "This role is assigned to {count} users. Please reassign them to another role first.",
+    "typeToConfirm": "Type \"{name}\" to confirm deletion:",
+    "confirm": "Yes, delete",
+    "cancel": "Cancel"
+  },
+  "success": {
+    "created": "Role created successfully",
+    "updated": "Role updated successfully",
+    "deleted": "Role deleted successfully",
+    "userAdded": "User added to role successfully",
+    "usersAdded": "{count} users added to role successfully",
+    "userRemoved": "User removed from role successfully",
+    "usersRemoved": "{count} users removed from role successfully"
+  },
+  "errors": {
+    "fetchFailed": "Failed to load roles",
+    "createFailed": "Failed to create role",
+    "updateFailed": "Failed to update role",
+    "deleteFailed": "Failed to delete role",
+    "notFound": "Role not found",
+    "systemRoleProtected": "System roles cannot be edited",
+    "nameExists": "A role with this name already exists",
+    "hasUsers": "Role cannot be deleted because it has assigned users",
+    "permissionRequired": "At least one permission must be selected",
+    "assignFailed": "Failed to add user to role",
+    "noUsersSelected": "Please select at least one user",
+    "unassignFailed": "Failed to remove user from role"
+  },
+  "loading": {
+    "roles": "Loading roles...",
+    "permissions": "Loading permissions...",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "users": "Loading users...",
+    "addingUsers": "Adding users...",
+    "removingUsers": "Removing users..."
+  },
+  "empty": {
+    "roles": "No roles found",
+    "permissions": "No permissions found",
+    "noAvailableUsers": "No available users. All users already have this role."
+  },
+  "addUsersToRole": {
+    "title": "Add Users to Role",
+    "subtitle": "Select users to add to the \"{roleName}\" role",
+    "selectUsers": "Select Users",
+    "selectUsersPlaceholder": "Search and select users...",
+    "selectedCount": "{count} users selected",
+    "addButton": "Add Users",
+    "cancelButton": "Cancel"
+  },
+  "removeUsersFromRole": {
+    "title": "Remove Users from Role",
+    "subtitle": "Select users to remove from the \"{roleName}\" role",
+    "selectUsers": "Select Users",
+    "selectUsersPlaceholder": "Search and select users...",
+    "selectedCount": "{count} users selected",
+    "removeButton": "Remove Users",
+    "cancelButton": "Cancel",
+    "noUsersInRole": "No users are currently assigned to this role."
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close"
+  },
+  "pageHeader": {
+    "title": "Roles & Permissions",
+    "breadcrumbHome": "Dashboard",
+    "breadcrumbCurrent": "Role Management & Permissions",
+    "addRole": "Add New Role"
+  },
+  "roleNames": {
+    "ADMIN": "Admin",
+    "INSTRUCTOR": "Instructor",
+    "MANAGER": "Manager",
+    "OWNER": "Owner",
+    "STUDENT": "Student",
+    "SUPER_ADMIN": "Super Admin",
+    "USER": "User"
+  },
+  "statusNames": {
+    "ACTIVE": "Active",
+    "DEACTIVATED": "Deactivated",
+    "PENDING": "Pending"
+  },
+  "userRegistration": {
+    "createUser": "Create User",
+    "editUser": "Edit User",
+    "steps": {
+      "personal": "Personal",
+      "contact": "Contact",
+      "access": "Access",
+      "review": "Review"
+    },
+    "actions": {
+      "back": "Back",
+      "cancel": "Cancel",
+      "next": "Next",
+      "save": "Save",
+      "update": "Update"
+    },
+    "success": {
+      "created": "User created successfully",
+      "updated": "User updated successfully"
+    },
+    "errors": {
+      "emailTaken": "Email already in use",
+      "createFailed": "Failed to create user",
+      "updateFailed": "Failed to update user"
+    },
+    "unsavedChanges": {
+      "title": "Unsaved Changes",
+      "message": "You have unsaved changes. Are you sure you want to continue?",
+      "stay": "Stay",
+      "discard": "Discard"
+    },
+    "personal": {
+      "title": "Personal Information",
+      "description": "Enter the user's personal details",
+      "salutation": "Salutation *",
+      "firstName": "First Name *",
+      "firstNamePlaceholder": "Enter first name",
+      "middleName": "Middle Name (optional)",
+      "middleNamePlaceholder": "Enter middle name",
+      "lastName": "Last Name *",
+      "lastNamePlaceholder": "Enter last name",
+      "birthday": "Date of Birth *"
+    },
+    "contact": {
+      "title": "Contact & Address",
+      "description": "Enter the user's contact information",
+      "email": "Email *",
+      "emailPlaceholder": "Enter user's email address",
+      "phone": "Phone (optional)",
+      "address": "Street and House Number (optional)",
+      "addressPlaceholder": "Search street, house number...",
+      "postcode": "Postal Code (optional)",
+      "postcodePlaceholder": "Enter postal code",
+      "city": "City (optional)",
+      "cityPlaceholder": "Enter city",
+      "country": "Country (optional)",
+      "countryPlaceholder": "Enter country"
+    },
+    "access": {
+      "title": "Access & Security",
+      "description": "Configure access rights and password",
+      "role": "Role *",
+      "status": "Status *",
+      "activeSince": "Active Since *",
+      "password": "Password *",
+      "newPassword": "New Password (optional)",
+      "passwordPlaceholder": "Enter a password for the user",
+      "passwordHelperText": "Note: This password is temporary and must be changed at the first login."
+    },
+    "review": {
+      "title": "Summary",
+      "description": "Review the entered data before saving",
+      "edit": "Edit",
+      "saving": "Saving...",
+      "salutation": "Salutation",
+      "firstName": "First Name",
+      "middleName": "Middle Name",
+      "lastName": "Last Name",
+      "birthday": "Date of Birth",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postal Code",
+      "city": "City",
+      "country": "Country",
+      "roles": "Roles",
+      "status": "Status",
+      "activeSince": "Active Since",
+      "password": "Password"
+    },
+    "common": {
+      "selectDate": "Select date"
+    }
+  }
+}

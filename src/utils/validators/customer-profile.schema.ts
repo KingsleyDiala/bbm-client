@@ -1,7 +1,5 @@
 import { z } from 'zod';
-import {
-  validateEmail,
-} from '@/utils/validators/common-rules';
+import { validateEmail } from '@/utils/validators/common-rules';
 import { messages } from '@/config/messages';
 
 // form zod validation schema

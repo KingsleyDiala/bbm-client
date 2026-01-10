@@ -6,7 +6,19 @@
   "save": "Speichern",
   "cancel": "Abbrechen",
   "uncategorized": "Nicht kategorisiert",
+  "appointmentStatus": {
+    "pending": "Ausstehend",
+    "planned": "Geplant",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt",
+    "failed": "Gescheitert",
+    "passed": "Bestanden",
+    "archived": "Archiviert",
+    "rescheduled": "Verschoben",
+    "missed": "Verpasst"
+  },
   "trainingTypes": {
+    "NORMAL": "Normale Fahrstunde",
     "THEORY": "Theorie",
     "PRACTICAL": "Fahrstunden",
     "SPECIAL_HIGHWAY": "Autobahnfahrt",
@@ -34,7 +46,26 @@
     "MissedLesson": "Fehlstunde",
     "Instruction": "Unterweisung",
     "SimulatorSession": "Simulatorstunde",
-    "ManualTraining": "Schaltstunde"
+    "ManualTraining": "Schaltstunde",
+    "PracticeDriveType1": "Übungsfahrt Typ 1",
+    "PracticeDriveType2": "Übungsfahrt Typ 2",
+    "NightDriveLighting": "Beleuchtungsfahrt",
+    "ExamDrive": "Prüfungsfahrt",
+    "TestDrive": "Testfahrt",
+    "PracticalExercise": "Praktische Übung",
+    "ObservationDrive": "Beobachtungsfahrt",
+    "OtherMissedLesson": "Sonstige/Fehlstunde",
+    "TheoryExam": "Theoretische Prüfung",
+    "PracticalExam": "Praktische Prüfung",
+    "LessonNormal": "Normale Fahrstunde",
+    "LessonHighway": "Autobahnfahrt",
+    "LessonOverland": "Überlandfahrt",
+    "LessonNight": "Nachtfahrt",
+    "LessonSpecial": "Sonderfahrt",
+    "LessonTheory": "Theoriestunde",
+    "LessonExam": "Prüfung",
+    "LessonSimulator": "Simulatorstunde",
+    "NightLightingDrive": "Nachtfahrt/Beleuchtungsfahrt"
   },
   "complianceDocumentTypes": {
     "FIRST_AID": "Erste-Hilfe-Kurs",
@@ -42,6 +73,16 @@
     "EYE_TEST_GROUP2": "Sehtest (Gruppe 2)",
     "MEDICAL_EXAM": "Ärztliche Untersuchung",
     "BIOMETRIC_PHOTO": "Biometrisches Foto"
+  },
+  "priceListCategories": {
+    "THEORY": "Theorie",
+    "PRACTICE": "Praxis",
+    "EXAM": "Prüfung",
+    "SPECIAL_TRIP": "Sonderfahrt",
+    "FEE": "Gebühr",
+    "MISSING": "Fehlend",
+    "MATERIAL": "Lehrmaterial",
+    "OTHER": "Sonstige"
   },
   "delete": "Löschen",
   "edit": "Bearbeiten",
@@ -76,18 +117,22 @@
     "payment": "Zahlung",
     "driveAppointment": "Fahrtermin",
     "theoryClass": "Theorieunterricht",
+    "complianceDocument": "Ausweisdokument",
+    "licenseApplication": "Führerscheinantrag",
     "bookDriveAppointment": "Fahrtermin buchen",
     "driveBookingDescription": "Nur verfügbare Termine können gebucht werden. Nicht verfügbare Tage werden durchgestrichen.",
     "successfullyBooked": "Erfolgreich gebucht",
     "bookExam": "Prüfungstermin buchen",
     "examBookingDescription": "Nur verfügbare Prüfungstermine können gebucht werden. Nicht verfügbare Tage werden durchgestrichen.",
     "bookingError": "Fehler bei der Terminbuchung. Bitte erneut versuchen.",
+    "bookingErrorDescription": "Bei der Bearbeitung Ihrer Buchung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht.",
     "pendingExamTitle": "Ungelöste Prüfung",
     "pendingExamDescription": "Dieser Schüler hat noch eine oder mehrere Prüfungen zu absolvieren. Bitte beachten Sie, dass die Prüfungen vor Fortführung des Vorgangs abgeschlossen sein müssen.",
     "creditProcessedSuccessfully": "Gutschrift wurde erfolgreich bearbeitet",
     "accountCreditedSuccessfully": "Konto wurde erfolgreich gutgeschrieben",
     "topUpCredit": "Guthaben aufladen",
     "creditDescription": "Guthaben zum Schülerkonto hinzufügen. Das verfügbare Guthaben wird entsprechend aktualisiert.",
+    "benefactorCreditDescription": "Füg Guthaben hinzu, um zukünftige Fahrstunden oder Prüfungen zu bezahlen. Der Betrag wird das Konto von dem Kostenträger gutgeschrieben und kann bei Buchungen verwendet werden.",
     "book": "Buchen",
     "loading": "Lädt...",
     "errorLoadingCourse": "Fehler beim Laden des Kurses",
@@ -108,7 +153,21 @@
     "editCredit": "Guthaben bearbeiten",
     "studentLoadError": "Fehler beim Laden der Schülerdaten",
     "studentLoadFailure": "Fehler beim Laden des Schülers",
-    "studentFetchError": "Fehler beim Abrufen der Schülerinformationen"
+    "studentFetchError": "Fehler beim Abrufen der Schülerinformationen",
+    "bookingNotPossible": "Buchung nicht möglich",
+    "canBook": "Buchbar",
+    "cannotBook": "Nicht buchbar",
+    "bookingRestricted": "Buchung eingeschränkt",
+    "expiredApplicationWarning": "Abgelaufener Antrag",
+    "expiredApplicationTooltip": "Der Führerscheinantrag für Klasse {{className}} ist am {{expiryDate}} abgelaufen. Prüfungsbuchungen sind nicht möglich, bis ein neuer Antrag gestellt wird.",
+    "expiredApplicationsMultiple": "{{count}} abgelaufene Anträge",
+    "reapplyForClass": "Neu beantragen",
+    "reapplyDescription": "Stellen Sie einen neuen Führerscheinantrag für diese Klasse, da der vorherige abgelaufen ist.",
+    "applicationExpired": "Antrag abgelaufen",
+    "cannotBookExamExpired": "Prüfungsbuchung nicht möglich - Führerscheinantrag abgelaufen",
+    "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {{className}} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
+    "noExpiredApplications": "Keine abgelaufenen Anträge gefunden",
+    "noStudentFound": "Kein Schüler gefunden"
   },
   "studentDocuments": {
     "title": "Schülerdokumente",
@@ -179,6 +238,13 @@
   "next": "Weiter",
   "previous": "Vorherige",
   "close": "Schließen",
+  "rbac": {
+    "accessDenied": "Zugriff verweigert",
+    "noPermissionToAssignStudents": "Sie haben keine Berechtigung, Fahrschüler einem Fahrlehrer zuzuweisen.",
+    "noPermissionToAssignVehicles": "Sie haben keine Berechtigung, Fahrzeuge einem Fahrlehrer zuzuweisen.",
+    "noPermissionToEditInstructor": "Sie haben keine Berechtigung, Fahrlehrerdaten zu bearbeiten.",
+    "noPermissionToCreateInstructor": "Sie haben keine Berechtigung, neue Fahrlehrer anzulegen."
+  },
   "open": "Öffnen",
   "import": "Importieren",
   "export": "Exportieren",
@@ -255,6 +321,26 @@
       "inactive": "Inaktiv",
       "draft": "Entwurf",
       "archived": "Archiviert"
+    },
+    "paymentDescriptions": {
+      "label": "Beschreibung auswählen",
+      "placeholder": "Beschreibung auswählen oder eingeben",
+      "customOption": "Eigene Beschreibung eingeben",
+      "backToSelect": "← Beschreibung auswählen",
+      "suggestions": {
+        "accountTopUp": "Kontoaufladung",
+        "prepaymentLessons": "Vorauszahlung Fahrstunden",
+        "prepaymentTheory": "Vorauszahlung Theorie",
+        "paymentBaseFee": "Zahlung Grundbetrag",
+        "paymentExamFees": "Zahlung Prüfungsgebühren",
+        "paymentMaterials": "Zahlung Lehrmaterial",
+        "registrationFee": "Anmeldegebühr",
+        "examFee": "Prüfungsgebühr",
+        "learningMaterials": "Lehrmaterial",
+        "specialTrips": "Sonderfahrten",
+        "otherPayment": "Sonstige Zahlung",
+        "other": "Sonstiges"
+      }
     },
     "labels": {
       "firstName": "Vorname",
@@ -339,6 +425,7 @@
       "tuv": "TÜV",
       "visualAid": "Sehhilfe",
       "examType": "Prüfungsart",
+      "testType": "Prüfungsart",
       "classes": "Klassen",
       "drivingLicense": "Führerschein",
       "theoryLessons": "Theoriestunden",
@@ -458,6 +545,7 @@
       "selectTestCenter": "Test Center auswählen",
       "selectTuv": "TÜV auswählen",
       "selectExamType": "Prüfungsart auswählen",
+      "selectTestType": "Prüfungsart auswählen",
       "selectClasses": "Klassen auswählen",
       "searchAddress": "Adresse suchen...",
       "searchStudent": "Fahrschüler suchen...",
@@ -617,11 +705,14 @@
       "bookOrRecordDriving": "Fahrtermin buchen oder protokollieren",
       "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
       "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen",
-      "manageStudentClasses": "Klassenzuordnungen für diesen Schüler verwalten"
+      "manageStudentClasses": "Klassenzuordnungen für diesen Schüler verwalten",
+      "addComplianceDocument": "Nachweisdokument hinzufügen (Erste-Hilfe, Sehtest, etc.)",
+      "createLicenseApplication": "Führerscheinantrag für TÜV erstellen"
     }
   },
 
   "appointments": {
+    "descriptionFormat": "{lessonType} mit {studentName} um {time} Uhr",
     "editDrivingAppointment": "Fahrtermin bearbeiten",
     "bookDrivingAppointment": "Fahrtermin buchen",
     "bookingInfo": "Nur verfügbare Termine können gebucht werden. Jede weitere gebuchte Minute wird als komplette Einheit berechnet.",
@@ -668,7 +759,17 @@
     "drivingInstructor": "Fahrlehrer:",
     "createdAt": "Erstellt am:",
     "updatedAt": "Aktualisiert am:",
-    "close": "Schließen"
+    "close": "Schließen",
+    "cancellationReasonLabel": "Grund für die Stornierung",
+    "cancellationReasonPlaceholder": "Bitte geben Sie einen Grund für die Stornierung dieses Termins an...",
+    "cancellationReasonMinLength": "Bitte geben Sie mindestens 3 Zeichen ein",
+    "cancellationReasonTitle": "Stornierungsgrund",
+    "requestCreated": "Terminanfrage erstellt",
+    "requestWaitingForApproval": "Die Anfrage wartet auf Genehmigung.",
+    "appointmentOptions": "Terminoptionen",
+    "chooseAppointmentType": "Wählen Sie, wie der Termin erstellt werden soll: direkt oder als Anfrage mit Genehmigung.",
+    "createRequest": "Anfrage erstellen",
+    "statusCancelled": "Storniert"
   },
 
   "loadingStates": {
@@ -961,7 +1062,21 @@
   "accountSettings": "Kontoeinstellungen",
   "activityLog": "Aktivitätsprotokoll",
   "personalInformation": "Persönliche Informationen",
-  "security": "Sicherheit",
+  "security": {
+    "label": "Sicherheit",
+    "account_locked_title": "Konto gesperrt",
+    "account_locked_message": "Ihr Konto wurde nach zu vielen fehlgeschlagenen Anmeldeversuchen gesperrt. Es wird in {{minutes}} Minuten automatisch entsperrt.",
+    "new_location_login_title": "Anmeldung von neuem Standort",
+    "new_location_login_message": "Wir haben eine Anmeldung von einem neuen Standort ({{location}}) festgestellt. Falls Sie das nicht waren, ändern Sie bitte Ihr Passwort.",
+    "suspicious_activity_title": "Verdächtige Aktivität erkannt",
+    "suspicious_activity_message": "Wir haben ungewöhnliche Aktivitäten in Ihrem Konto festgestellt. Bitte überprüfen Sie Ihre letzten Anmeldungen.",
+    "password_changed_title": "Passwort geändert",
+    "password_changed_message": "Ihr Passwort wurde erfolgreich geändert.",
+    "two_factor_enabled_title": "Zwei-Faktor-Authentifizierung aktiviert",
+    "two_factor_enabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto aktiviert.",
+    "two_factor_disabled_title": "Zwei-Faktor-Authentifizierung deaktiviert",
+    "two_factor_disabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto deaktiviert."
+  },
   "preferences": "Einstellungen",
   "signOut": "Abmelden",
   "signingOutTitle": "Ausloggen",
@@ -978,6 +1093,17 @@
   "thisWeek": "Diese Woche",
   "thisMonth": "Dieser Monat",
 
+  "permissions": {
+    "accessDenied": "Zugriff verweigert",
+    "noUpdatePermission": "Sie haben keine Berechtigung, diesen Datensatz zu bearbeiten.",
+    "noCreatePermission": "Sie haben keine Berechtigung, neue Datensätze zu erstellen.",
+    "noDeletePermission": "Sie haben keine Berechtigung, diesen Datensatz zu löschen.",
+    "noReadPermission": "Sie haben keine Berechtigung, diese Daten einzusehen.",
+    "noBookingPermission": "Sie haben keine Berechtigung, Buchungen zu erstellen oder zu verwalten.",
+    "noScheduleExamsPermission": "Sie haben keine Berechtigung, Prüfungen zu planen oder zu verwalten.",
+    "noManageExamResultsPermission": "Sie haben keine Berechtigung, Prüfungsergebnisse zu erfassen."
+  },
+
   "dialogs": {
     "buttons": {
       "delete": "Löschen",
@@ -993,7 +1119,13 @@
       "continue": "Fortsetzen",
       "ok": "OK",
       "remove": "Entfernen",
-      "verify": "Verifizieren"
+      "verify": "Verifizieren",
+      "stay": "Bleiben",
+      "discard": "Verwerfen"
+    },
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen",
+      "message": "Sie haben ungespeicherte Änderungen. Sind Sie sicher, dass Sie die Seite verlassen möchten? Ihre Änderungen gehen verloren."
     },
     "titles": {
       "delete": "Element löschen",
@@ -1052,7 +1184,9 @@
       "deleteCourseWithCounts": "Dieser Kurs hat {lessonCount} Unterrichtseinheiten und {studentCount} eingeschriebene Schüler. Bist du sicher, dass du ihn löschen möchtest?",
       "archiveCourseWithCounts": "Dies archiviert den Kurs zusammen mit {lessonCount} Unterrichtseinheiten ({signedCount} haben unterschriebene Anwesenheitsnachweise). {studentCount} Schüler sind eingeschrieben. Archivierte Kurse können angesehen, aber nicht bearbeitet werden. Fortfahren?",
       "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?",
-      "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert."
+      "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert.",
+      "deleteTuv": "Möchtest du diesen TÜV-Eintrag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteTuvMultiple": "Möchtest du wirklich {count} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -1166,6 +1300,7 @@
       "appointmentCancelled": "Termin erfolgreich storniert",
       "appointmentCompleted": "Termin als abgeschlossen markiert!",
       "appointmentBooked": "Der Fahrtermin wurde gebucht",
+      "requestCreated": "Terminanfrage wurde erstellt",
       "creditProcessed": "Gutschrift wurde erfolgreich bearbeitet",
       "accountCredited": "Konto wurde erfolgreich gutgeschrieben",
       "fileDeleted": "Datei erfolgreich gelöscht",
@@ -1273,7 +1408,128 @@
     "drivingAppointment": "Fahrtermin",
     "drivingAppointments": "Fahrtermine",
     "theoryClass": "Theorieunterricht",
-    "theoryClasses": "Theorieunterricht"
+    "theoryClasses": "Theorieunterricht",
+    "complianceDocument": "Nachweisdokument",
+    "complianceDocuments": "Nachweisdokumente"
+  },
+
+  "instructorRegistration": {
+    "stepLabels": {
+      "photo": "Foto",
+      "personal": "Persönlich",
+      "training": "Schulung",
+      "review": "Prüfung"
+    },
+    "form": {
+      "loading": "Lade Daten...",
+      "close": "Schließen",
+      "cancel": "Abbrechen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "saving": "Wird gespeichert...",
+      "save": "Speichern",
+      "update": "Aktualisieren",
+      "unsavedChanges": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Sie haben ungespeicherte Änderungen. Möchten Sie wirklich fortfahren?",
+        "stay": "Bleiben",
+        "discard": "Verwerfen"
+      },
+      "success": {
+        "created": "Fahrlehrer erfolgreich angelegt",
+        "updated": "Fahrlehrer erfolgreich aktualisiert"
+      },
+      "errors": {
+        "emailExists": "E-Mail-Adresse bereits vergeben",
+        "emailAlreadyExists": "E-Mail bereits vorhanden",
+        "conflict": "Datenkonflikt aufgetreten",
+        "generic": "Ein Fehler ist aufgetreten"
+      }
+    },
+    "steps": {
+      "photo": {
+        "title": "Profilbild",
+        "description": "Wählen Sie ein Profilbild für den Fahrlehrer",
+        "selectAvatar": "Avatar auswählen",
+        "uploadPhoto": "Foto hochladen",
+        "or": "oder",
+        "dragDrop": "Datei hierher ziehen oder klicken",
+        "maxSize": "Maximale Größe: 5MB",
+        "formats": "JPG, PNG oder GIF",
+        "removeImage": "Bild entfernen",
+        "currentImage": "Aktuelles Bild",
+        "loadingError": "Fehler beim Laden der Bilder"
+      },
+      "personal": {
+        "title": "Persönliche Informationen",
+        "description": "Geben Sie die persönlichen Daten des Fahrlehrers ein",
+        "fields": {
+          "salutation": "Anrede",
+          "birthday": "Geburtsdatum",
+          "birthdayPlaceholder": "Datum auswählen",
+          "firstName": "Vorname",
+          "firstNamePlaceholder": "Vornamen eingeben",
+          "lastName": "Nachname",
+          "lastNamePlaceholder": "Nachnamen eingeben",
+          "middleName": "Mittlerer Name (optional)",
+          "middleNamePlaceholder": "Mittleren Namen eingeben",
+          "email": "E-Mail",
+          "emailPlaceholder": "E-Mail-Adresse eingeben",
+          "telephone": "Telefon",
+          "address": "Adresse",
+          "addressPlaceholder": "Adresse eingeben",
+          "postcode": "Postleitzahl",
+          "postcodePlaceholder": "PLZ eingeben",
+          "city": "Stadt",
+          "cityPlaceholder": "Stadt eingeben",
+          "country": "Land"
+        }
+      },
+      "training": {
+        "title": "Schulungsinformationen",
+        "description": "Wählen Sie die Klassen und Fahrzeuge für den Fahrlehrer",
+        "fields": {
+          "classes": "Führerscheinklassen",
+          "classesPlaceholder": "Klassen auswählen",
+          "classesDescription": "Wählen Sie die Führerscheinklassen, die dieser Fahrlehrer unterrichten darf",
+          "vehicles": "Fahrzeuge",
+          "vehiclesPlaceholder": "Fahrzeuge auswählen",
+          "vehiclesDescription": "Wählen Sie die Fahrzeuge, die dieser Fahrlehrer nutzen darf",
+          "additionalInfo": "Zusätzliche Informationen (optional)",
+          "additionalInfoPlaceholder": "Weitere Informationen eingeben"
+        }
+      },
+      "review": {
+        "title": "Zusammenfassung",
+        "description": "Überprüfen Sie die eingegebenen Daten vor dem Speichern",
+        "sections": {
+          "photo": "Foto",
+          "personal": "Persönliche Informationen",
+          "training": "Schulung & Fahrzeuge",
+          "noPhoto": "Kein Foto ausgewählt",
+          "photoUploaded": "Foto hochgeladen",
+          "instructorPhoto": "Fahrlehrer Foto",
+          "notes": "Notizen"
+        },
+        "edit": "Bearbeiten",
+        "saving": "Wird gespeichert...",
+        "fields": {
+          "salutation": "Anrede",
+          "firstName": "Vorname",
+          "lastName": "Nachname",
+          "middleName": "Mittlerer Name",
+          "email": "E-Mail",
+          "telephone": "Telefon",
+          "address": "Adresse",
+          "postcode": "Postleitzahl",
+          "city": "Stadt",
+          "country": "Land",
+          "birthday": "Geburtsdatum",
+          "classes": "Klassen",
+          "vehicles": "Fahrzeuge"
+        }
+      }
+    }
   },
 
   "operations": {
@@ -1281,7 +1537,13 @@
       "createSuccess": "Kostenträger erfolgreich angelegt",
       "updateSuccess": "Kostenträger erfolgreich bearbeitet",
       "createError": "Fehler beim Erstellen des Kostenträgers!",
-      "selectPlaceholder": "Kostenträger auswählen"
+      "selectPlaceholder": "Kostenträger auswählen",
+      "create": "Kostenträger anlegen",
+      "edit": "Kostenträger bearbeiten",
+      "sendEmail": "E-Mail senden",
+      "call": "Kostenträger anrufen",
+      "companyName": "Firmenname",
+      "paymentList": "Zahlungsliste"
     },
     "student": {
       "archivedSuccess": "Schüler erfolgreich archiviert"
@@ -1304,6 +1566,12 @@
     "download": "Herunterladen",
     "file": "Datei",
     "files": "Dateien",
+    "name": "Name",
+    "address": "Adresse",
+    "postcode": "Postleitzahl",
+    "city": "Stadt",
+    "phone": "Telefon",
+    "email": "E-Mail",
     "filters": {
       "selectClass": "Klasse auswählen",
       "selectTrainingType": "Ausbildungsart auswählen",
@@ -1331,6 +1599,10 @@
       "editInstructor": "Schülerinformationen aktualisieren",
       "availability": "Verfügbarkeit",
       "viewEditAvailability": "Verfügbarkeit anzeigen und bearbeiten",
+      "adjustAvailability": "Verfügbarkeit anpassen",
+      "weeklyAvailabilityDescription": "Anpassung der wöchentlichen Verfügbarkeit von {name}",
+      "availabilityUpdateSuccess": "Aktualisierung erfolgreich",
+      "availabilityUpdateError": "Fehler beim Datenspeichern. Versuch es noch einmal.",
       "dangerZone": "Gefahrenzone",
       "archive": "Archivieren",
       "archiveInstructor": "Diesen Fahrlehrer archivieren",
@@ -1451,14 +1723,21 @@
       "topUp": "Aufladung",
       "adjustment": "Anpassung",
       "deduction": "Abzug",
+      "refundType": "Rückerstattung",
       "deleted": "Zahlung erfolgreich gelöscht",
       "deleteError": "Fehler beim Löschen der Zahlung",
       "edit": "Bearbeiten",
       "editDescription": "Diesen Zahlungseintrag bearbeiten",
-      "invoice": "Rechnung",
-      "invoiceDescription": "Rechnung für diese Zahlung erstellen",
+      "receipt": "Beleg",
+      "receiptDescription": "Beleg anzeigen oder herunterladen",
       "copyId": "ID kopieren",
       "copyIdDescription": "Zahlungs-ID in die Zwischenablage kopieren",
+      "copyReceiptId": "Belegnummer kopieren",
+      "copyReceiptIdDescription": "Belegnummer in die Zwischenablage kopieren",
+      "refund": "Erstatten",
+      "refundDescription": "Erstattung für diese Zahlung ausstellen",
+      "fullyRefunded": "Vollständig erstattet",
+      "partiallyRefunded": "Teilweise erstattet",
       "dangerZone": "Gefahrenbereich",
       "delete": "Löschen",
       "deleteDescription": "Diesen Zahlungseintrag dauerhaft löschen"
@@ -1732,7 +2011,8 @@
       "trainingHours": "Ausbildungsstunden",
       "documentTemplates": "Dokumentvorlagen",
       "documentConfig": "Dokumentkonfiguration",
-      "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest."
+      "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest.",
+      "invoices": "Rechnungen"
     }
   },
 
@@ -2036,7 +2316,111 @@
         "loggedDevices": {
           "title": "Wo du eingeloggt bist",
           "notificationText": "Wir benachrichtigen dich über {email}, wenn es ungewöhnliche Aktivität auf deinem Konto gibt.",
-          "activeNow": "Jetzt aktiv"
+          "activeNow": "Jetzt aktiv",
+          "currentSession": "Aktuelle Sitzung",
+          "otherDevices": "Andere Geräte",
+          "noOtherSessions": "Keine anderen aktiven Sitzungen",
+          "noOtherSessionsDesc": "Du bist nur auf diesem Gerät angemeldet.",
+          "current": "Aktuell",
+          "revoke": "Beenden",
+          "revokeTitle": "Sitzung beenden?",
+          "revokeMessage": "Das Gerät wird abgemeldet und muss sich erneut anmelden.",
+          "revokeSuccess": "Sitzung beendet",
+          "revokeError": "Sitzung konnte nicht beendet werden",
+          "revokeAllTitle": "Alle anderen Sitzungen beenden?",
+          "revokeAllMessage": "Alle anderen Geräte werden abgemeldet.",
+          "revokeAllButton": "Alle anderen Sitzungen beenden",
+          "revokeAllSuccess": "Alle anderen Sitzungen beendet",
+          "suspiciousTip": "Sitzung nicht erkannt?",
+          "suspiciousTipDesc": "Beende verdächtige Sitzungen sofort und ändere dein Passwort.",
+          "browser": "Browser",
+          "os": "Betriebssystem",
+          "location": "Standort",
+          "lastActive": "Letzte Aktivität",
+          "unknownDevice": "Unbekanntes Gerät",
+          "unknownBrowser": "Unbekannt",
+          "unknownLocation": "Unbekannter Standort",
+          "retry": "Erneut versuchen"
+        }
+      },
+      "notificationSettings": {
+        "title": "Benachrichtigungseinstellungen",
+        "description": "Wählen Sie, wie und wann Sie benachrichtigt werden möchten.",
+        "loadError": "Einstellungen konnten nicht geladen werden",
+        "saveSuccess": "Einstellungen gespeichert",
+        "saveError": "Einstellungen konnten nicht gespeichert werden",
+        "retry": "Erneut versuchen",
+        "channelOptions": {
+          "none": "Keine",
+          "inapp": "In-App",
+          "email": "E-Mail",
+          "both": "Beide"
+        },
+        "channels": {
+          "title": "Benachrichtigungskanäle",
+          "description": "Aktivieren oder deaktivieren Sie Benachrichtigungskanäle",
+          "email": {
+            "title": "E-Mail",
+            "description": "Benachrichtigungen per E-Mail erhalten"
+          },
+          "inapp": {
+            "title": "In-App",
+            "description": "Benachrichtigungen im Benachrichtigungscenter anzeigen"
+          }
+        },
+        "lessonReminders": {
+          "title": "Fahrstunden",
+          "description": "Erinnerungen und Bestätigungen für Ihre Fahrstunden",
+          "upcomingLessons": {
+            "admin": {
+              "title": "Fahrstunden-Erinnerungen",
+              "description": "Benachrichtigungen über bevorstehende Fahrstunden"
+            },
+            "instructor": {
+              "title": "Fahrstunden-Erinnerungen",
+              "description": "24 Stunden vor Ihrer Fahrstunde benachrichtigt werden"
+            },
+            "student": {
+              "title": "Fahrstunden-Erinnerungen",
+              "description": "24 Stunden vor Ihrer Fahrstunde benachrichtigt werden"
+            }
+          },
+          "lessonConfirmations": {
+            "admin": {
+              "title": "Buchungsaktivitäten",
+              "description": "Über Buchungsanfragen und -bestätigungen informiert werden"
+            },
+            "instructor": {
+              "title": "Buchungsanfragen",
+              "description": "Bei neuen Buchungsanfragen von Fahrschülern benachrichtigt werden"
+            },
+            "student": {
+              "title": "Buchungsbestätigungen",
+              "description": "Wenn Buchungen bestätigt oder abgelehnt werden"
+            }
+          },
+          "scheduleChanges": {
+            "admin": {
+              "title": "Terminänderungen",
+              "description": "Über Absagen und Verschiebungen informiert werden"
+            },
+            "instructor": {
+              "title": "Terminänderungen",
+              "description": "Bei Absagen oder Verschiebungen benachrichtigt werden"
+            },
+            "student": {
+              "title": "Terminänderungen",
+              "description": "Bei Absagen oder Verschiebungen benachrichtigt werden"
+            }
+          }
+        },
+        "platform": {
+          "title": "Plattform",
+          "description": "Neuigkeiten und Ankündigungen zur Plattform",
+          "platformUpdates": {
+            "title": "Plattform-Updates",
+            "description": "Wichtige Ankündigungen und Systemupdates"
+          }
         }
       },
       "usersTable": {
@@ -2052,6 +2436,7 @@
         "columns": {
           "selectAll": "Alle auswählen",
           "name": "Name",
+          "role": "Rolle",
           "phone": "Telefon",
           "activeDate": "Datum aktiv",
           "createdAt": "Erstellt am",
@@ -2066,6 +2451,11 @@
           "resetButton": "Löschen",
           "searchPlaceholder": "Benutzer suchen...",
           "createButton": "Benutzer anlegen"
+        },
+        "status": {
+          "ACTIVE": "Aktiv",
+          "PENDING": "Ausstehend",
+          "DEACTIVATED": "Deaktiviert"
         }
       }
     }
@@ -2381,6 +2771,16 @@
     }
   },
 
+  "tuv": {
+    "title": "TÜV",
+    "success": {
+      "deleted": "TÜV-Eintrag erfolgreich gelöscht"
+    },
+    "errors": {
+      "deleteFailed": "Fehler beim Löschen des TÜV-Eintrags"
+    }
+  },
+
   "days": "Tage",
   "enabled": "Aktiviert",
   "disabled": "Deaktiviert",
@@ -2407,5 +2807,137 @@
     "draft": "Entwurf",
     "inactive": "Inaktiv",
     "archived": "Archiviert"
+  },
+
+  "calendar": {
+    "pendingRequest": {
+      "title": "Ausstehende Anfrage",
+      "studentRequest": "Schüleranfrage",
+      "adminRequest": "Admin-Anfrage",
+      "instructorOffer": "Fahrlehrer-Angebot",
+      "request": "Anfrage",
+      "lesson": "Fahrstunde",
+      "warningTitle": "Diese Anfrage ist noch nicht bestätigt",
+      "warningDescription": "Dieser Zeitraum ist für eine ausstehende Buchungsanfrage reserviert. Die Anfrage muss noch genehmigt oder abgelehnt werden.",
+      "requestedStart": "Angefragter Beginn:",
+      "requestedEnd": "Angefragtes Ende:",
+      "lessonType": "Fahrstundenart:",
+      "manageHint": "Um diese Anfrage zu genehmigen oder abzulehnen, gehen Sie zu Anfragen & Angebote."
+    },
+    "settings": {
+      "title": "Kalendereinstellungen",
+      "settingsButton": "Einstellungen",
+      "weekendsOnlyHint": "Nur in der Wochenansicht verfügbar",
+      "showCancelled": "Stornierte Termine anzeigen"
+    },
+    "navigate": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "today": "Heute",
+      "date": "Datum"
+    },
+    "views": {
+      "month": "Monat",
+      "week": "Woche",
+      "workWeek": "Arbeitswoche",
+      "day": "Tag",
+      "agenda": "Agenda",
+      "allDay": "Ganztägig",
+      "event": "Termin",
+      "noEventsInRange": "Keine Termine in diesem Zeitraum",
+      "showMore": "mehr",
+      "time": "Zeit",
+      "tomorrow": "Morgen",
+      "yesterday": "Gestern",
+      "weekends": "Wochenende",
+      "done": "Fertig"
+    },
+    "loading": "Daten werden geladen...",
+    "availability": {
+      "outsideTitle": "Außerhalb der Verfügbarkeit",
+      "outsideDescription": "Der ausgewählte Zeitraum ({startTime} - {endTime} Uhr am {dayName}) liegt außerhalb der regulären Verfügbarkeit des Fahrlehrers.",
+      "instructorAvailableFrom": "Der Fahrlehrer ist an diesem Tag von {from} bis {till} Uhr verfügbar.",
+      "instructorNotAvailable": "Der Fahrlehrer ist an diesem Tag nicht verfügbar.",
+      "proceedAnyway": "Möchten Sie trotzdem fortfahren?",
+      "continueAnyway": "Trotzdem fortfahren"
+    },
+    "errors": {
+      "invalidTimeRange": "Unzulässiger Zeitraum",
+      "pastDateDescription": "Datum von {startDate} bis {endDate} liegt in der Vergangenheit! Wähl einen Datumsbereich in der Zukunft.",
+      "notAvailable": "Nicht verfügbar",
+      "appointmentOverlap": "Terminüberschneidung",
+      "appointmentOverlapDescription": "Der Termin überschneidet sich mit einem anderen Termin.",
+      "updateError": "Fehler beim Aktualisieren des Termins. Versuch es noch einmal.",
+      "pastAppointmentsNotAllowed": "Vergangene Termine nicht zulässig",
+      "pastAppointmentDescription": "Der Termin darf nicht in der Vergangenheit liegen.",
+      "invalidInterval": "Ungültiges Zeitintervall",
+      "invalidIntervalDescription": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.",
+      "requestError": "Bei der Anfrage ist etwas schief gegangen."
+    },
+    "update": {
+      "confirmTitle": "Termin aktualisieren?",
+      "confirmDescription": "Der Termin wird geändert und beginnt am {startDate} Uhr und endet am {endDate} Uhr.",
+      "updateButton": "Aktualisieren"
+    }
+  },
+
+  "settings": {
+    "title": "Einstellungen",
+    "tabs": {
+      "general": "Allgemein",
+      "layout": "Layout",
+      "colors": "Farben"
+    },
+    "theme": {
+      "title": "Erscheinungsbild",
+      "description": "Wählen Sie das Farbschema für die Benutzeroberfläche",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
+    "direction": {
+      "title": "Textrichtung",
+      "description": "Legen Sie die Leserichtung der Benutzeroberfläche fest",
+      "ltr": "LTR",
+      "rtl": "RTL"
+    },
+    "layout": {
+      "title": "Layout wählen",
+      "description": "Wählen Sie das Layout für die Navigationsleiste"
+    },
+    "colors": {
+      "title": "Farbschema",
+      "description": "Wählen Sie Ihre bevorzugte Akzentfarbe",
+      "presets": {
+        "blue": "Blau",
+        "sky": "Himmelblau",
+        "cyan": "Cyan",
+        "navy": "Marineblau",
+        "indigo": "Indigo",
+        "violet": "Violett",
+        "purple": "Lila",
+        "fuchsia": "Fuchsia",
+        "pink": "Rosa",
+        "rose": "Rose",
+        "coral": "Koralle",
+        "red": "Rot",
+        "maroon": "Weinrot",
+        "orange": "Orange",
+        "amber": "Bernstein",
+        "yellow": "Gelb",
+        "gold": "Gold",
+        "lime": "Limette",
+        "green": "Grün",
+        "emerald": "Smaragd",
+        "mint": "Minze",
+        "teal": "Blaugrün",
+        "olive": "Oliv",
+        "slate": "Schiefer",
+        "gray": "Grau",
+        "zinc": "Zink",
+        "neutral": "Neutral",
+        "stone": "Stein"
+      }
+    }
   }
 }

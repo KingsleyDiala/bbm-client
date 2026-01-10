@@ -2,39 +2,30 @@ import { ApiCore } from '@/utils/api-core';
 
 const api = ApiCore;
 
+// Note: ApiCore already has baseURL configured via apiClient
+// Browser uses /api/proxy, server uses NEXT_PUBLIC_API_URL - just use paths
 export const InstructorData = {
   getAll: async (params?: any) => {
-    const response = await api.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/fahrschule/instructors`,
-      params
-    );
+    const response = await api.get(`/fahrschule/instructors`, params);
     return response;
   },
   getOne: async (id: string, params?: any) => {
     const response = await api.get(
-      `${process.env.API_URL}/fahrschule/instructors/instructor/${id}`,
+      `/fahrschule/instructors/instructor/${id}`,
       params
     );
     return response;
   },
   create: async (data: any) => {
-    const response = await api.post(
-      `${process.env.API_URL}/fahrschule/instructors`,
-      data
-    );
+    const response = await api.post(`/fahrschule/instructors`, data);
     return response;
   },
   update: async (id: string, data: any) => {
-    const response = await api.patch(
-      `${process.env.API_URL}/fahrschule/instructors/${id}`,
-      data
-    );
+    const response = await api.patch(`/fahrschule/instructors/${id}`, data);
     return response;
   },
   delete: async (ids: string[]) => {
-    const response = await api.delete(
-      `${process.env.API_URL}/fahrschule/instructors/${ids}`
-    );
+    const response = await api.delete(`/fahrschule/instructors/${ids}`);
     return response;
   },
 };

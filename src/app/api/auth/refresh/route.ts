@@ -40,12 +40,12 @@ export async function POST(_request: NextRequest) {
 
     // Forward Set-Cookie headers from backend to client
     const setCookieHeaders = response.headers.getSetCookie();
-    
+
     if (setCookieHeaders && setCookieHeaders.length > 0) {
       setCookieHeaders.forEach((cookieHeader) => {
         const [nameValue, ...attributes] = cookieHeader.split(';');
         const [name, value] = nameValue.split('=');
-        
+
         if (name && value) {
           const options: {
             httpOnly?: boolean;
@@ -71,7 +71,10 @@ export async function POST(_request: NextRequest) {
             } else if (trimmedAttr === 'secure') {
               options.secure = true;
             } else if (trimmedAttr.startsWith('samesite=')) {
-              const sameSiteValue = trimmedAttr.split('=')[1] as 'lax' | 'strict' | 'none';
+              const sameSiteValue = trimmedAttr.split('=')[1] as
+                | 'lax'
+                | 'strict'
+                | 'none';
               options.sameSite = sameSiteValue;
             }
           });

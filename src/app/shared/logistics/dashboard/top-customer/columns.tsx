@@ -4,13 +4,13 @@ import Image from 'next/image';
 import { Text } from '@/components/ui/text';
 import { HeaderCell } from '@/components/ui/table';
 import { toCurrency } from '@/utils/to-currency';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import AvatarCard from '@/components/ui/avatar-card';
 
 type Columns = {
   sortConfig?: any;
   onHeaderCellClick: (value: string) => void;
-  onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
+  onChecked?: (checked: boolean, id: string) => void;
 };
 
 export const getColumns = ({
@@ -26,11 +26,12 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="ms-4 inline-flex">
-        <Checkbox
-          value={row.id}
-          aria-label="Id"
+        <CheckboxComponent
+          checked={false}
+          value={false}
+          label="Id"
           className="cursor-pointer"
-          {...(onChecked && { onChange: (e) => onChecked(e, e.target.value) })}
+          {...(onChecked && { onChange: (checked: boolean) => onChecked(checked, row.id) })}
         />
       </div>
     ),

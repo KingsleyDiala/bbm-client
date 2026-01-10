@@ -28,6 +28,7 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { isAxiosError } from 'axios';
 import AlertComponent from '@/components/alert';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -119,6 +120,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const store = useInstructorStore();
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
+  const { canRead, canUpdate, canDelete } = useEntityPermissions('instructors');
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
@@ -390,7 +392,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         />,
         {
           size: '5xl',
-          className: 'max-w-[1900px]',
+          className: 'max-w-[1710px]',
         }
       );
     },
@@ -402,7 +404,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         <InstructorView onClose={closeModal} instructor={instructor as any} />,
         {
           size: '5xl',
-          className: 'max-w-[1900px]',
+          className: 'max-w-[1710px]',
           isDismissible: false,
         }
       );
@@ -417,18 +419,21 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
-        onUpdate,
-        onView,
+        onView: canRead ? onView : undefined,
         t,
-        onOpenAvailability: (data) => {
-          setInstructor(data);
-          onOpen();
-        },
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
+        onUpdate: canUpdate ? onUpdate : undefined,
+        onOpenAvailability: canUpdate
+          ? (data) => {
+              setInstructor(data);
+              onOpen();
+            }
+          : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -441,6 +446,9 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       handleSelectAll,
       onArchiveItem,
       onRestoreItem,
+      canRead,
+      canUpdate,
+      canDelete,
     ]
   );
 

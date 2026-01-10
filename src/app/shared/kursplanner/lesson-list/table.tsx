@@ -22,6 +22,7 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useLocale } from 'next-intl';
 import { useAlert } from '@/hooks/use-alert';
 import { LessonHistoryModal } from '@/components/audit/lesson-history-modal';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/lesson-list/filter-element'),
@@ -59,6 +60,7 @@ export default function LessonTable(props: LessonTableProps) {
   const { openModal, closeModal } = useStackedModal();
   const store = useTrainingCourseStore();
   const showAlert = useAlert();
+  const { canUpdate, canDelete } = useEntityPermissions('lessons');
 
   // Helper function to check if any attendance has a signature
   const hasSignedAttendances = (lessonId: string): boolean => {
@@ -432,16 +434,17 @@ export default function LessonTable(props: LessonTableProps) {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: deletePrompt,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: archivePrompt,
-        onRestoreItem: restorePrompt,
-        onCancelItem: cancelPrompt,
         onViewHistory,
-        onToggleCompletion,
         t,
         locale,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? deletePrompt : undefined,
+        onArchiveItem: canUpdate ? archivePrompt : undefined,
+        onRestoreItem: canUpdate ? restorePrompt : undefined,
+        onCancelItem: canUpdate ? cancelPrompt : undefined,
+        onToggleCompletion: canUpdate ? onToggleCompletion : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -453,6 +456,8 @@ export default function LessonTable(props: LessonTableProps) {
       handleRowSelect,
       handleSelectAll,
       locale,
+      canUpdate,
+      canDelete,
     ]
   );
 

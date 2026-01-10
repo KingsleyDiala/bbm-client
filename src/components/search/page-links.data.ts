@@ -9,7 +9,7 @@ export const pageLinks = [
   // label end
   {
     name: 'Fahrschule',
-    href: routes.fsManager.fahrschule,
+    href: routes.fahrschule,
   },
 
   // label start
@@ -144,15 +144,11 @@ export const pageLinks = [
   },
   // label end
   {
-    name: 'Layout',
-    href: routes.settings.layout,
+    name: 'App-Einstellungen',
+    href: routes.einstellungen.index,
   },
   {
-    name: 'Farben',
-    href: routes.settings.colors,
-  },
-  {
-    name: 'Erscheinungsbild',
-    href: routes.settings.appearance,
+    name: 'Datenaufbewahrung',
+    href: routes.einstellungen.dataRetention,
   },
 ];

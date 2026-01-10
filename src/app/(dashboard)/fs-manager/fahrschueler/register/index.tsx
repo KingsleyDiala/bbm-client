@@ -5,7 +5,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { useFormsTranslation } from '@/hooks/use-translation';
+import { useFormsTranslation, useCommonTranslation } from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
 import {
   PiUser,
@@ -15,6 +15,7 @@ import {
   PiCaretLeft,
   PiCaretRight,
   PiSpinner,
+  PiX,
 } from 'react-icons/pi';
 import { useMutation, useQuery } from 'react-query';
 import { toast } from 'sonner';
@@ -51,6 +52,8 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { PiShieldWarning } from 'react-icons/pi';
 
 interface StudentRegistrationFormProps {
   onSuccess?: (student: TStudent) => void;
@@ -89,6 +92,7 @@ export default function StudentRegistrationForm({
   onCancel,
 }: StudentRegistrationFormProps) {
   const { t } = useFormsTranslation();
+  const { t: tCommon } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
   const [currentStep, setCurrentStep] = useState<RegistrationStep>(
     RegistrationStep.Personal
@@ -96,6 +100,10 @@ export default function StudentRegistrationForm({
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   const [eligibilityResult, setEligibilityResult] =
     useState<ValidateEligibilityResponse | null>(null);
+
+  // RBAC permissions - defensive check for form-level protection
+  const { canCreate, isLoading: isLoadingPermissions } =
+    useEntityPermissions('students');
 
   // Zustand stores
   const branchStore = useBranchStore();
@@ -119,8 +127,8 @@ export default function StudentRegistrationForm({
   const benefactors = benefactorStore.benefactors;
 
   // Fetch countries
-  const countries = useQuery(QUERY_KEYS.COUNTRIES, externalAPI.getCountries, {
-    onSuccess: (response) => countriesStore.setCountries(response.data as any),
+  const countries = useQuery(QUERY_KEYS.COUNTRIES, () => externalAPI.getCountries(), {
+    onSuccess: (response) => countriesStore.setCountries(response as any),
     staleTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
     enabled: isEmpty(countriesStore.countries),
@@ -236,11 +244,41 @@ export default function StudentRegistrationForm({
     handleSubmit,
     trigger,
     watch,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = methods;
 
   // Watch form values to determine if Next button should be enabled
   const formValues = watch();
+
+  // Handle close with confirmation if form is dirty
+  const handleClose = useCallback(() => {
+    if (isDirty) {
+      openModal(
+        <AlertComponent
+          title={(tCommon as any)('dialogs.unsavedChanges.title')}
+          description={(tCommon as any)('dialogs.unsavedChanges.message')}
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: (tCommon as any)('dialogs.buttons.stay'),
+            variant: 'outline',
+            color: 'primary',
+          }}
+          actionButton={{
+            onClick: () => {
+              closeModal();
+              onCancel?.();
+            },
+            label: (tCommon as any)('dialogs.buttons.discard'),
+            variant: 'solid',
+            color: 'danger',
+          }}
+        />,
+        { size: 'md' }
+      );
+    } else {
+      onCancel?.();
+    }
+  }, [isDirty, openModal, closeModal, onCancel, tCommon]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {
@@ -455,7 +493,7 @@ export default function StudentRegistrationForm({
     );
   }
 
-  if (isLoadingDependencies) {
+  if (isLoadingDependencies || isLoadingPermissions) {
     return (
       <div className="flex min-h-[600px] items-center justify-center">
         <div className="flex flex-col items-center justify-center text-center">
@@ -468,9 +506,45 @@ export default function StudentRegistrationForm({
     );
   }
 
+  // RBAC guard - show permission denied message if user lacks create permission
+  if (!canCreate) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center p-8 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {tCommon('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {tCommon('permissions.noCreatePermission')}
+        </p>
+        {onCancel && (
+          <Button variant="outline" onClick={onCancel}>
+            {tCommon('dialogs.buttons.close')}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <FormProvider {...methods}>
-      <form onSubmit={onSubmit} className="flex h-full flex-col">
+      <form onSubmit={onSubmit} className="flex max-h-[85vh] flex-col">
+        {/* Close Button */}
+        {onCancel && (
+          <div className="mb-4 flex justify-end">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              aria-label={tCommon('dialogs.buttons.close')}
+            >
+              <PiX className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+
         {/* Progress Indicator */}
         <div className="mb-8">
           <div className="relative">
@@ -543,7 +617,7 @@ export default function StudentRegistrationForm({
         </div>
 
         {/* Step Content */}
-        <div className="max-h-[70vh] flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -588,7 +662,7 @@ export default function StudentRegistrationForm({
         </div>
 
         {/* Navigation Buttons */}
-        <div className="mt-8 flex items-center justify-between border-t border-gray-200 pt-6">
+        <div className="mt-8 flex flex-shrink-0 items-center justify-between border-t border-gray-200 pt-6">
           <div>
             {onCancel && currentStep === RegistrationStep.Personal && (
               <Button

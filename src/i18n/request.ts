@@ -15,41 +15,98 @@ export default getRequestConfig(async () => {
     : defaultLanguage;
 
   // Load all translation namespaces for the locale
-  const [auth, common, dashboard, errors, forms, navigation, pages] =
-    await Promise.all([
-      import(`../locales/${validLocale}/auth.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/common.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/dashboard.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/errors.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/forms.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/navigation.json`).then(
-        (module) => module.default
-      ),
-      import(`../locales/${validLocale}/pages.json`).then(
-        (module) => module.default
-      ),
-    ]);
+  const [
+    analytics,
+    auth,
+    booking,
+    common,
+    companySettings,
+    compliance,
+    creditTransactions,
+    dashboard,
+    errors,
+    forms,
+    invoice,
+    licenseApplications,
+    navigation,
+    pages,
+    retention,
+    roles,
+    tables,
+  ] = await Promise.all([
+    import(`../locales/${validLocale}/analytics.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/auth.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/booking.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/common.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/companySettings.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/compliance.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/creditTransactions.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/dashboard.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/errors.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/forms.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/invoice.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/licenseApplications.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/navigation.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/pages.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/retention.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/roles.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/tables.json`).then(
+      (module) => module.default
+    ),
+  ]);
 
   return {
     locale: validLocale,
     messages: {
+      analytics,
       auth,
+      booking,
       common,
+      companySettings,
+      compliance,
+      creditTransactions,
       dashboard,
       errors,
       forms,
+      invoice,
+      licenseApplications,
       navigation,
       pages,
+      retention,
+      roles,
+      tables,
     },
   };
 });

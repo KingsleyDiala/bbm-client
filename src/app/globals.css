@@ -394,26 +394,69 @@
 }
 
 /* ................................................... */
-/* Change autocomplete styles in WebKit */
+/* Safari Autofill Fix */
+/* Safari applies an aggressive yellow background on autofill that's hard to override */
+/* This uses multiple techniques: box-shadow overlay, transition delay, and !important */
 /* ................................................... */
+
+/* Light mode (default) - force white background and black text */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
 textarea:-webkit-autofill,
 textarea:-webkit-autofill:hover,
 textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active,
 select:-webkit-autofill,
 select:-webkit-autofill:hover,
-select:-webkit-autofill:focus {
-  border: 1px solid transparent;
-  -webkit-text-fill-color: currentColor;
-  -webkit-box-shadow: 0 0 0px 1000px transparent inset;
-  transition: background-color 5000s ease-in-out 0s;
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+  -webkit-text-fill-color: #000000 !important;
+  -webkit-box-shadow: 0 0 0 9999px #ffffff inset !important;
+  box-shadow: 0 0 0 9999px #ffffff inset !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #000000 !important;
+  caret-color: #000000 !important;
+  transition: background-color 600000s 0s, color 600000s 0s !important;
+}
+
+/* Dark mode autofill - force white text and transparent background */
+/* Uses higher specificity to override light mode defaults */
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark input:-webkit-autofill:active,
+html.dark textarea:-webkit-autofill,
+html.dark textarea:-webkit-autofill:hover,
+html.dark textarea:-webkit-autofill:focus,
+html.dark textarea:-webkit-autofill:active,
+html.dark select:-webkit-autofill,
+html.dark select:-webkit-autofill:hover,
+html.dark select:-webkit-autofill:focus,
+html.dark select:-webkit-autofill:active,
+html[data-theme="dark"] input:-webkit-autofill,
+html[data-theme="dark"] input:-webkit-autofill:hover,
+html[data-theme="dark"] input:-webkit-autofill:focus,
+html[data-theme="dark"] input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 9999px transparent inset !important;
+  box-shadow: 0 0 0 9999px transparent inset !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  transition: background-color 600000s 0s, color 600000s 0s !important;
 }
 
 /* ................................................... */
 /* ?React Datepicker Styling */
 /* ................................................... */
+.react-datepicker-popper {
+  z-index: 99999 !important;
+}
+
 .react-datepicker-popper .react-datepicker {
   @apply bg-gray-0 font-inter text-gray-600 dark:border-gray-300 dark:bg-gray-100;
 }

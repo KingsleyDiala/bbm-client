@@ -1,5 +1,5 @@
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 
 interface DifferentBillingAddressProps {
   className?: string;
@@ -19,10 +19,10 @@ export default function DifferentBillingAddress({}: DifferentBillingAddressProps
       name="sameShippingAddress"
       control={control}
       render={({ field: { value, onChange } }) => (
-        <Checkbox
+        <CheckboxComponent
+          checked={value}
           value={value}
-          defaultChecked={value}
-          onChange={onChange}
+          onChange={(checked: boolean) => onChange(checked)}
           label="Shipping Address is the same as Billing Address"
         />
         // <RadioGroup

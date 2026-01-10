@@ -18,6 +18,7 @@ import AlertComponent from '@/components/alert';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
@@ -52,6 +53,7 @@ export default function VehiclesTable() {
   const store = useVehicleStore();
   const { closeModal, openModal } = useStackedModal();
   const { t } = useCommonTranslation();
+  const { canRead, canUpdate, canDelete } = useEntityPermissions('vehicles');
 
   // Fetch vehicles data
   const vehicleQuery = useQuery(QUERY_KEYS.VEHICLES, {
@@ -262,7 +264,7 @@ export default function VehiclesTable() {
             const { VehicleView } = module;
             openModal(<VehicleView vehicle={vehicle} onClose={closeModal} />, {
               size: '5xl',
-              className: 'max-w-[1900px] dark:bg-gray-30',
+              className: 'max-w-[1710px]',
             });
           }
         );
@@ -353,15 +355,16 @@ export default function VehiclesTable() {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onUpdate,
-        onRestoreItem: handleConfirmRestore,
-        onStatusChange,
-        onViewVehicle,
+        onViewVehicle: canRead ? onViewVehicle : undefined,
         t,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
+        onUpdate: canUpdate ? onUpdate : undefined,
+        onStatusChange: canUpdate ? onStatusChange : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -377,6 +380,9 @@ export default function VehiclesTable() {
       onStatusChange,
       onViewVehicle,
       t,
+      canRead,
+      canUpdate,
+      canDelete,
     ]
   );
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import type { Locale } from '@/i18n/request';
 import type {
   CommonTranslationFn,
@@ -11,6 +12,7 @@ import type {
   NavigationTranslationFn,
   PagesTranslationFn,
 } from '@/types/i18n';
+import { setLocaleCookie } from '@/lib/server-actions/locale';
 
 // Re-export the TableTranslationFn for easier access
 export type { TableTranslationFn, CommonTranslationFn } from '@/types/i18n';
@@ -96,6 +98,18 @@ export const usePagesTranslation = () => {
   };
 };
 
+// Credit Transactions translations hook - CLIENT ONLY
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const useCreditTransactionsTranslation = () => {
+  const t = useTranslations('creditTransactions') as (key: string) => string;
+  const locale = useLocale() as Locale;
+
+  return {
+    t,
+    locale,
+  };
+};
+
 // Locale formatting utilities
 export const useLocaleFormatting = () => {
   const locale = useLocale() as Locale;
@@ -139,19 +153,25 @@ export const useLocaleFormatting = () => {
 // Language switching functionality
 export const useLanguageSwitcher = () => {
   const locale = useLocale() as Locale;
+  const router = useRouter();
 
   const changeLanguage = async (newLocale: Locale) => {
-    // Import and call the server action to set the cookie
-    const { setLocaleCookie } = await import('@/lib/server-actions/locale');
-    await setLocaleCookie(newLocale);
+    try {
+      // Use server action to set the cookie - this is more reliable than client-side
+      await setLocaleCookie(newLocale);
 
-    // Also set cookie client-side as backup
-    document.cookie = `language=${newLocale}; path=/; max-age=${
-      365 * 24 * 60 * 60
-    }; SameSite=lax`;
+      // Use router.refresh() to trigger a server re-render with the new cookie
+      router.refresh();
 
-    // Hard reload to ensure server picks up the new cookie
-    window.location.href = window.location.href;
+      // Small delay then do a hard reload to ensure everything is fresh
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      window.location.reload();
+    } catch {
+      // Fallback: try client-side cookie setting
+      const maxAge = 365 * 24 * 60 * 60;
+      document.cookie = `language=${newLocale}; path=/; max-age=${maxAge}; SameSite=Lax`;
+      window.location.reload();
+    }
   };
 
   return {

@@ -2,7 +2,7 @@
 
 import { HeaderCell } from '@/components/ui/table';
 import { Title, Text } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Badge } from '@/components/ui/badge';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Avatar } from '@/components/ui/avatar';
@@ -61,10 +61,11 @@ export const getColumns = ({
     width: 30,
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
-        <Checkbox
-          value={row.id}
+        <CheckboxComponent
+          checked={false}
+          value={false}
           className="cursor-pointer"
-          {...(onChecked && { onChange: (e) => onChecked(e, e.target.value) })}
+          {...(onChecked && { onChange: (checked: boolean) => onChecked({ target: { checked, value: row.id } } as React.ChangeEvent<HTMLInputElement>, row.id) })}
         />
       </div>
     ),

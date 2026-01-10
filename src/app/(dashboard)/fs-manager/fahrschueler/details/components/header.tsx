@@ -1,31 +1,40 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
-import { Skeleton } from '@/components/ui/skeleton';
 import { TStudent } from 'store/fs-manager/types';
+import { DetailViewHeaderSkeleton } from '@/components/ui/detail-view-skeletons';
 import { Button } from 'rizzui';
+import { Tooltip } from '@heroui/react';
 import { GrUpdate } from 'react-icons/gr';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useQuery } from 'react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
 
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation, useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import ButtonGroupComponent from '@/components/ui/button-group';
-import { PiPlusBold } from 'react-icons/pi';
+import { PiPlusBold, PiWarningCircle, PiGraduationCap, PiFileText, PiArrowClockwise } from 'react-icons/pi';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import {
   IoCalendarNumberOutline,
   IoCalendarOutline,
   IoDocumentTextOutline,
 } from 'react-icons/io5';
 import { MdOutlinePlayLesson } from 'react-icons/md';
-import { RiMoneyEuroCircleLine } from 'react-icons/ri';
-import { PiGraduationCap } from 'react-icons/pi';
+import { RiMoneyEuroCircleLine, RiScales2Line } from 'react-icons/ri';
+import {
+  useExpiredApplications,
+  useReapplyForClass,
+} from '@/hooks/api/use-license-applications';
+import { useCanBook } from '@/hooks/api/use-credit-transactions';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 
 const StudentDetailHeader = (props: {
   student?: TStudent;
   isLoading: boolean;
+  isRefreshing?: boolean;
   refresh: VoidFunction;
 }) => {
   const param = useParams();
@@ -33,6 +42,11 @@ const StudentDetailHeader = (props: {
   const [id, setId] = useState('');
   const t = useTranslations('dashboard');
   const { t: tCommon } = useCommonTranslation();
+  const { t: tCredit } = useCreditTransactionsTranslation();
+  const locale = useLocale();
+
+  // RBAC permissions for students
+  const { canUpdate } = useEntityPermissions('students');
 
   const { openModal, closeModal } = useStackedModal();
 
@@ -45,7 +59,13 @@ const StudentDetailHeader = (props: {
     theoryClass: false,
     newEntry: false,
     classManagement: false,
+    complianceDocuments: false,
+    reapply: false,
+    creditLimit: false,
   });
+
+  // Reapply mutation
+  const reapplyMutation = useReapplyForClass();
 
   useEffect(() => {
     // Check that id is not undefined
@@ -65,6 +85,9 @@ const StudentDetailHeader = (props: {
         theoryClass: false,
         newEntry: false,
         classManagement: false,
+        complianceDocuments: false,
+        reapply: false,
+        creditLimit: false,
       };
     };
   }, []);
@@ -72,6 +95,49 @@ const StudentDetailHeader = (props: {
   const student = props.student
     ? props.student
     : store?.students?.find((student) => student.id === id);
+
+  // Fetch expired license applications
+  const { data: expiredApplications = [] } = useExpiredApplications(
+    student?.id
+  );
+
+  // Check if student can book (credit limit check)
+  const { data: canBookData, isLoading: isCheckingCanBook } = useCanBook(
+    student?.id,
+    { enabled: !!student?.id }
+  );
+
+  // Determine if booking is blocked due to credit limit
+  const isBookingBlocked = !isCheckingCanBook && canBookData?.canBook === false;
+  const bookingBlockedReason = canBookData?.reason;
+
+  // Build tooltip content for expired applications
+  const expiredApplicationsTooltip = useMemo(() => {
+    if (expiredApplications.length === 0) return null;
+
+    const dateLocale = locale === 'de' ? de : enUS;
+
+    if (expiredApplications.length === 1) {
+      const app = expiredApplications[0];
+      const expiryDate = app.expiry_date
+        ? format(new Date(app.expiry_date), 'dd.MM.yyyy', { locale: dateLocale })
+        : '-';
+      return tCommon('studentEntries.expiredApplicationTooltip' as any, {
+        className: app.class_name,
+        expiryDate,
+      });
+    }
+
+    // Multiple expired applications - list them
+    return expiredApplications
+      .map((app) => {
+        const expiryDate = app.expiry_date
+          ? format(new Date(app.expiry_date), 'dd.MM.yyyy', { locale: dateLocale })
+          : '-';
+        return `• ${app.class_name}: ${expiryDate}`;
+      })
+      .join('\n');
+  }, [expiredApplications, locale, tCommon]);
 
   // Fetch student documents for count and signature alerts
   const { data: documentsResponse } = useQuery(
@@ -178,7 +244,6 @@ const StudentDetailHeader = (props: {
         const ExamView = module.default;
         openModal(<ExamView student={student} closeModal={closeModal} />, {
           className: 'max-w-[900px]',
-          noPadding: true,
         });
 
         // Reset the flag after a short delay
@@ -203,7 +268,7 @@ const StudentDetailHeader = (props: {
       .then((module) => {
         const PaymentView = module.default;
         openModal(<PaymentView student={student} closeModal={closeModal} />, {
-          className: 'max-w-[800px] dark:bg-gray-50',
+          className: 'max-w-[800px]',
         });
 
         // Reset the flag after a short delay
@@ -230,7 +295,7 @@ const StudentDetailHeader = (props: {
         openModal(
           <AddToTheoryClassView student={student} closeModal={closeModal} />,
           {
-            className: 'max-w-[1300px] dark:bg-gray-0',
+            className: 'max-w-[1300px]',
           }
         );
 
@@ -302,54 +367,283 @@ const StudentDetailHeader = (props: {
       });
   }, [student, openModal, closeModal]);
 
+  const openComplianceDocuments = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.complianceDocuments) return;
+    isModalOpeningRef.current.complianceDocuments = true;
+
+    import('@/app/shared/compliance-documents/modal/create-update-document')
+      .then((module) => {
+        const CreateUpdateComplianceDocument = module.default;
+        openModal(
+          <CreateUpdateComplianceDocument
+            studentId={student.id}
+            onClose={closeModal}
+          />,
+          {
+            size: 'lg',
+            className: 'max-w-xl',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.complianceDocuments = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.complianceDocuments = false;
+      });
+  }, [student, openModal, closeModal]);
+
+  const openReapplyModal = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.reapply) return;
+    isModalOpeningRef.current.reapply = true;
+
+    import('../reapply-modal')
+      .then((module) => {
+        const ReapplyModal = module.default;
+        openModal(
+          <ReapplyModal
+            student={student}
+            expiredApplications={expiredApplications}
+            onReapply={(classId: string) => {
+              reapplyMutation.mutate(
+                { studentId: student.id, classId },
+                { onSuccess: () => closeModal() }
+              );
+            }}
+            isLoading={reapplyMutation.isLoading}
+            onClose={closeModal}
+          />,
+          {
+            size: 'lg',
+            className: 'max-w-xl',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.reapply = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.reapply = false;
+      });
+  }, [
+    student,
+    openModal,
+    closeModal,
+    expiredApplications,
+    reapplyMutation,
+  ]);
+
+  const openCreditLimit = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.creditLimit) return;
+    isModalOpeningRef.current.creditLimit = true;
+
+    import('../credit-limit-modal')
+      .then((module) => {
+        const CreditLimitModal = module.default;
+        openModal(
+          <CreditLimitModal
+            student={student}
+            onClose={closeModal}
+            onSuccess={() => {
+              // Refresh parent data on success
+              props.refresh();
+            }}
+          />,
+          {
+            size: 'lg',
+            className: 'max-w-md',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.creditLimit = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.creditLimit = false;
+      });
+  }, [student, openModal, closeModal, props]);
+
+  // Build dropdown buttons - conditionally include reapply button
+  // Booking-related buttons (exam, drive, theory) are disabled when credit limit is exceeded
+  const dropdownButtons = useMemo(() => {
+    const baseButtons = [
+      {
+        onClick: openExam,
+        label: tCommon('entities.exam'),
+        color: 'primary' as const,
+        description: isBookingBlocked
+          ? bookingBlockedReason || tCredit('creditLimitExceeded')
+          : tCommon('forms.messages.bookOrRecordExam'),
+        startContent: <IoCalendarOutline size={30} />,
+        disabled: isBookingBlocked,
+      },
+      {
+        onClick: openPayment,
+        label: tCommon('entities.credit'),
+        color: 'primary' as const,
+        description: tCommon('forms.messages.creditStudentAccount'),
+        startContent: <RiMoneyEuroCircleLine size={30} />,
+        // Payment is always allowed - students can still top up their balance
+      },
+      {
+        onClick: openDrive,
+        label: tCommon('entities.drivingAppointment'),
+        color: 'primary' as const,
+        description: isBookingBlocked
+          ? bookingBlockedReason || tCredit('creditLimitExceeded')
+          : tCommon('forms.messages.bookOrRecordDriving'),
+        startContent: <IoCalendarNumberOutline size={30} />,
+        disabled: isBookingBlocked,
+      },
+      {
+        onClick: openTheoryClasses,
+        label: tCommon('entities.theoryClass'),
+        color: 'primary' as const,
+        description: isBookingBlocked
+          ? bookingBlockedReason || tCredit('creditLimitExceeded')
+          : tCommon('forms.messages.addTheoryTopics'),
+        startContent: <MdOutlinePlayLesson size={30} />,
+        disabled: isBookingBlocked,
+      },
+      {
+        onClick: openDocuments,
+        label: tCommon('studentDocuments.title'),
+        color: 'primary' as const,
+        description: tCommon('forms.messages.viewStudentDocuments'),
+        startContent: <IoDocumentTextOutline size={30} />,
+      },
+      {
+        onClick: openClassManagement,
+        label: tCommon('forms.labels.class'),
+        color: 'primary' as const,
+        description: tCommon('forms.messages.manageStudentClasses'),
+        startContent: <PiGraduationCap size={30} />,
+      },
+      {
+        onClick: openComplianceDocuments,
+        label: tCommon('entities.complianceDocument'),
+        color: 'primary' as const,
+        description: tCommon('forms.messages.addComplianceDocument'),
+        startContent: <PiFileText size={30} />,
+      },
+      {
+        onClick: openCreditLimit,
+        label: tCredit('creditLimit.title'),
+        color: 'primary' as const,
+        description: tCredit('creditLimit.description'),
+        startContent: <RiScales2Line size={30} />,
+      },
+    ];
+
+    // Add reapply button if there are expired applications that can be reapplied
+    const reapplyableApps = expiredApplications.filter((app) => app.can_reapply);
+    if (reapplyableApps.length > 0) {
+      baseButtons.push({
+        onClick: openReapplyModal,
+        label: tCommon('studentEntries.reapplyForClass' as any),
+        color: 'primary' as const,
+        description: tCommon('studentEntries.reapplyDescription' as any),
+        startContent: <PiArrowClockwise size={30} />,
+      });
+    }
+
+    return baseButtons;
+  }, [
+    openExam,
+    openPayment,
+    openDrive,
+    openTheoryClasses,
+    openDocuments,
+    openClassManagement,
+    openComplianceDocuments,
+    openCreditLimit,
+    openReapplyModal,
+    expiredApplications,
+    tCommon,
+    tCredit,
+    isBookingBlocked,
+    bookingBlockedReason,
+  ]);
+
   if (!student) {
-    return <div className="flex h-[70px] items-center justify-between"></div>;
+    return <div className="flex pb-3 items-center justify-between"></div>;
   }
 
   if (props.isLoading) {
-    return (
-      <div className="flex h-[70px] items-center justify-between">
-        <div className="flex flex-col justify-center gap-2">
-          <Skeleton className="h-9 w-80" />
-          <Skeleton className="h-4 w-28" />
-        </div>
-        <div className="flex gap-3">
-          <Button
-            onClick={props.refresh}
-            isLoading={props.isLoading}
-            title={t('actions.refresh')}
-            variant="flat"
-          >
-            <GrUpdate size={15} />
-          </Button>
-          <Skeleton className="h-10 w-44" />
-        </div>
-      </div>
-    );
+    return <DetailViewHeaderSkeleton showDocumentsButton />;
   }
 
   return (
-    <div className="flex h-[70px] items-center justify-between">
+    <div className="flex pb-3 items-center justify-between">
       {props.student && (
         <>
           <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
-            <h1>
-              {student.first_name +
-                ' ' +
-                student.middle_name +
-                ' ' +
-                student.last_name}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1>
+                {student.first_name +
+                  ' ' +
+                  student.middle_name +
+                  ' ' +
+                  student.last_name}
+              </h1>
+              {expiredApplications.length > 0 && (
+                <Tooltip
+                  content={
+                    <div className="max-w-xs whitespace-pre-line text-sm">
+                      <span className="font-semibold text-orange-300">
+                        {expiredApplications.length > 1
+                          ? tCommon(
+                              'studentEntries.expiredApplicationsMultiple' as any,
+                              { count: expiredApplications.length }
+                            )
+                          : tCommon('studentEntries.expiredApplicationWarning' as any)}
+                      </span>
+                      <br />
+                      <span className="text-gray-200">
+                        {expiredApplicationsTooltip}
+                      </span>
+                    </div>
+                  }
+                  placement="bottom"
+                >
+                  <span className="inline-flex cursor-help items-center rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">
+                    <PiWarningCircle className="mr-1 h-4 w-4" />
+                    {tCommon('studentEntries.applicationExpired' as any)}
+                  </span>
+                </Tooltip>
+              )}
+            </div>
             <p>ID: {student.id}</p>
           </div>
           <div className="flex gap-3">
             <Button
               onClick={props.refresh}
-              isLoading={props.isLoading}
+              disabled={props.isRefreshing}
               title={t('actions.refresh')}
               variant="flat"
             >
-              <GrUpdate size={15} />
+              <GrUpdate
+                size={15}
+                className={props.isRefreshing ? 'animate-spin' : ''}
+              />
             </Button>
 
             {/* Documents Button with Badge */}
@@ -385,58 +679,17 @@ const StudentDetailHeader = (props: {
               )}
             </Button>
 
-            <ButtonGroupComponent
-              menuClassName="max-w-[400px]"
-              mainButton={{
-                onClick: openNewStudentEntryView,
-                label: tCommon('forms.buttons.add'),
-                startContent: <PiPlusBold />,
-              }}
-              dropdownButtons={[
-                {
-                  onClick: openExam,
-                  label: tCommon('entities.exam'),
-                  color: 'primary',
-                  description: tCommon('forms.messages.bookOrRecordExam'),
-                  startContent: <IoCalendarOutline size={30} />,
-                },
-                {
-                  onClick: openPayment,
-                  label: tCommon('entities.credit'),
-                  color: 'primary',
-                  description: tCommon('forms.messages.creditStudentAccount'),
-                  startContent: <RiMoneyEuroCircleLine size={30} />,
-                },
-                {
-                  onClick: openDrive,
-                  label: tCommon('entities.drivingAppointment'),
-                  color: 'primary',
-                  description: tCommon('forms.messages.bookOrRecordDriving'),
-                  startContent: <IoCalendarNumberOutline size={30} />,
-                },
-                {
-                  onClick: openTheoryClasses,
-                  label: tCommon('entities.theoryClass'),
-                  color: 'primary',
-                  description: tCommon('forms.messages.addTheoryTopics'),
-                  startContent: <MdOutlinePlayLesson size={30} />,
-                },
-                {
-                  onClick: openDocuments,
-                  label: tCommon('studentDocuments.title'),
-                  color: 'primary',
-                  description: tCommon('forms.messages.viewStudentDocuments'),
-                  startContent: <IoDocumentTextOutline size={30} />,
-                },
-                {
-                  onClick: openClassManagement,
-                  label: tCommon('forms.labels.class'),
-                  color: 'primary',
-                  description: tCommon('forms.messages.manageStudentClasses'),
-                  startContent: <PiGraduationCap size={30} />,
-                },
-              ]}
-            />
+            {canUpdate && (
+              <ButtonGroupComponent
+                menuClassName="max-w-[400px]"
+                mainButton={{
+                  onClick: openNewStudentEntryView,
+                  label: tCommon('forms.buttons.add'),
+                  startContent: <PiPlusBold />,
+                }}
+                dropdownButtons={dropdownButtons}
+              />
+            )}
           </div>
         </>
       )}

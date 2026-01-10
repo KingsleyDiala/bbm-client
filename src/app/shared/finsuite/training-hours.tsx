@@ -15,6 +15,8 @@ import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-stor
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const TrainingHoursModalView = dynamic(
   () => import('./modal/create-edit-training-hours')
@@ -23,6 +25,7 @@ const TrainingHoursModalView = dynamic(
 export default function TrainingHoursView() {
   const { openModal, closeModal } = useModal();
   const t = useTranslations('pages.trainingHours');
+  const { can } = useAuth();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -31,6 +34,9 @@ export default function TrainingHoursView() {
   const store = useTrainingHoursStore();
   const params = useParams();
   const pathname = usePathname();
+
+  // RBAC permission check - training hours uses MANAGE_PAYMENTS
+  const canManageTrainingHours = can.hasPermission(PERMISSIONS.MANAGE_PAYMENTS);
 
   const trainingQuery = useQuery({
     queryKey: QUERY_KEYS.TRAINING_DETAILS,
@@ -86,12 +92,14 @@ export default function TrainingHoursView() {
 
   return (
     <div className="@container">
-      <div className="col-span-2 mt-11 flex justify-end gap-4">
-        <Button type="button" color="primary" onClick={onCreateTrainingHour}>
-          <PiPlusBold className="me-1.5 h-4 w-4" />
-          {t('createButton')}
-        </Button>
-      </div>
+      {canManageTrainingHours && (
+        <div className="col-span-2 mt-11 flex justify-end gap-4">
+          <Button type="button" color="primary" onClick={onCreateTrainingHour}>
+            <PiPlusBold className="me-1.5 h-4 w-4" />
+            {t('createButton')}
+          </Button>
+        </div>
+      )}
       <HorizontalFormBlockWrapper
         childrenWrapperClassName="gap-0 @lg:gap-0"
         title={t('title')}
@@ -103,6 +111,9 @@ export default function TrainingHoursView() {
           className="mt-9 w-full @xs:col-span-full"
           data={store.trainingHours}
           isLoading={trainingQuery.isLoading}
+          canEditItem={canManageTrainingHours}
+          canDeleteItem={canManageTrainingHours}
+          canArchiveItem={canManageTrainingHours}
         />
       </HorizontalFormBlockWrapper>
     </div>

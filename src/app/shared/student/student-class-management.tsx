@@ -52,6 +52,8 @@ import {
   RejectLicenseModal,
   ProofDocumentViewer,
 } from './components';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { PiShieldWarning } from 'react-icons/pi';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
   ssr: false,
@@ -416,9 +418,13 @@ export default function StudentClassManagement({
     [openModal, closeModal, removeMutation, t, student]
   );
 
-  // Get auth context for admin-only actions
+  // RBAC permissions - use entity permissions instead of role-based checks
+  const { canUpdate, isLoading: isLoadingPermissions } =
+    useEntityPermissions('students');
+
+  // Get auth context for admin-only actions (verify/reject still needs admin role)
   const { isRole } = useAuth();
-  const canManageLicenses = isRole.anyAdmin();
+  const canManageLicenses = canUpdate && isRole.anyAdmin();
 
   // Get available classes for new license (excluding existing ones)
   const availableLicenseClasses = useMemo(() => {
@@ -628,6 +634,38 @@ export default function StudentClassManagement({
     rejectLicenseMutation.isLoading ||
     validationMutation.isLoading;
 
+  // Loading state for permissions
+  if (isLoadingPermissions) {
+    return (
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 rounded-2xl p-6 text-center">
+        <Loader size="lg" />
+        <p className="text-gray-600">{t('loading')}</p>
+      </div>
+    );
+  }
+
+  // RBAC guard - show permission denied message if user lacks update permission
+  if (!canUpdate) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl p-8 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+          <PiShieldWarning className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">
+          {t('permissions.accessDenied')}
+        </h3>
+        <p className="mb-6 max-w-md text-sm text-gray-500">
+          {t('permissions.noUpdatePermission')}
+        </p>
+        {onClose && (
+          <Button variant="outline" onClick={onClose}>
+            {t('dialogs.buttons.close')}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
@@ -646,7 +684,7 @@ export default function StudentClassManagement({
       <SimpleBar className="max-h-[calc(100vh-200px)] flex-1 pt-5">
         <div className="space-y-6 pr-2">
           {/* Add Classes Section */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:bg-gray-30">
             <h3 className="mb-4 text-lg font-semibold text-gray-900 ">
               {t('forms.buttons.add')} {t('forms.labels.class')}
             </h3>
@@ -718,7 +756,7 @@ export default function StudentClassManagement({
           </div>
 
           {/* Assigned Classes List */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:bg-gray-30">
             <h3 className="mb-4 text-lg font-semibold text-gray-900">
               {t('forms.labels.class')} ({studentClassesArray.length})
             </h3>
@@ -813,7 +851,7 @@ export default function StudentClassManagement({
           </div>
 
           {/* Existing Licenses Section */}
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:bg-gray-30">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <PiIdentificationCard className="h-5 w-5 text-gray-500" />

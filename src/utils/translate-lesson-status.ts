@@ -85,7 +85,9 @@ export function getLessonStatusTextColor(
  * @returns Whether the lesson can be marked as completed
  */
 export function canMarkAsCompleted(status: LessonStatus | string): boolean {
-  return status === LessonStatus.SCHEDULED || status === LessonStatus.RESCHEDULED;
+  return (
+    status === LessonStatus.SCHEDULED || status === LessonStatus.RESCHEDULED
+  );
 }
 
 /**

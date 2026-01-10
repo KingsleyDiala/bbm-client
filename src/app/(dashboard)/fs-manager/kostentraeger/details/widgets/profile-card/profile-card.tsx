@@ -7,8 +7,10 @@ import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import BenefactorContainerView from '../../../[[...id]]/create-edit/components/container';
 import { HiBuildingOffice2 } from 'react-icons/hi2';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
+  const { t } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
 
   const handleUpdate = () => {
@@ -29,7 +31,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
-            content={() => 'E-Mail senden'}
+            content={() => t('operations.benefactor.sendEmail')}
             placement="top"
             color="invert"
           >
@@ -47,7 +49,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
           </Tooltip>
           <Tooltip
             size="sm"
-            content={() => 'Kostenträger anrufen'}
+            content={() => t('operations.benefactor.call')}
             placement="top"
             color="invert"
           >
@@ -73,7 +75,7 @@ const ProfileCard = ({ benefactor }: { benefactor: TBenefactor }) => {
           onClick={handleUpdate}
           className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"
         >
-          Kostenträger bearbeiten
+          {t('operations.benefactor.edit')}
         </Button>
       )}
     </div>

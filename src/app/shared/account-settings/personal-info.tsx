@@ -106,7 +106,7 @@ export default function PersonalInfoView() {
       // Note: Session update not needed in our new auth system
       // User data will be updated automatically on next validation
 
-      methods.reset(defaultValues(response.data.data));
+      methods.reset(defaultValues(response.data));
 
       toast.success(<Text as="b">{t('saveSuccess')}</Text>);
     } catch (error) {
@@ -120,7 +120,9 @@ export default function PersonalInfoView() {
     'value'
   );
 
-  if (user.isLoading || user.isFetching || user.isRefetching) {
+  // Only show loading spinner on initial fetch (when no cached data exists)
+  // Background refetches keep showing existing data for better UX
+  if (user.isLoading) {
     return <LoadingSpinner className={'h-full w-full'} label={t('loading')} />;
   }
 

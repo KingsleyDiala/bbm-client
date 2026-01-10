@@ -9,6 +9,7 @@ import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
 import { useTranslatedMenuItems, MenuItem } from './translated-menu-items';
+import { useFilteredMenuItems } from '@/hooks/use-filtered-menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import { Modal } from '@/components/ui/modal';
 import SearchList from '@/components/search/search-list';
@@ -17,7 +18,8 @@ import BALogo from '@/components/logo';
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
-  const menuItems = useTranslatedMenuItems();
+  const rawMenuItems = useTranslatedMenuItems();
+  const menuItems = useFilteredMenuItems(rawMenuItems);
 
   return (
     <aside
@@ -46,7 +48,9 @@ export default function Sidebar({ className }: { className?: string }) {
           {menuItems.map((item: MenuItem, index: number) => {
             const isActive = pathname.startsWith(item?.href as string);
             const pathnameExistInDropdowns = item?.dropdownItems?.filter(
-              (dropdownItem) => pathname.startsWith(dropdownItem.href)
+              (dropdownItem) =>
+                pathname === dropdownItem.href ||
+                pathname.startsWith(dropdownItem.href + '/')
             );
             const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
             return (
@@ -92,41 +96,46 @@ export default function Sidebar({ className }: { className?: string }) {
                           </div>
                         )}
                       >
-                        {item?.dropdownItems?.map((dropdownItem, index: number) => {
-                          const isChildActive = pathname.startsWith(
-                            dropdownItem?.href
-                          );
+                        {item?.dropdownItems?.map(
+                          (dropdownItem, index: number) => {
+                            // Check if current path matches this dropdown item or any of its children
+                            // This ensures parent items (like FinSuite, Stammdaten) stay highlighted
+                            // when navigating to their child pages
+                            const isChildActive =
+                              pathname === dropdownItem?.href ||
+                              pathname.startsWith(dropdownItem?.href + '/');
 
-                          return (
-                            <Link
-                              href={dropdownItem?.href}
-                              key={dropdownItem?.name + index}
-                              className={cn(
-                                'mx-3.5 mb-0.5 flex items-center justify-between rounded-md px-3.5 py-2 font-medium capitalize last-of-type:mb-1 lg:last-of-type:mb-2 2xl:mx-5',
-                                isChildActive
-                                  ? 'text-primary'
-                                  : 'text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900'
-                              )}
-                            >
-                              <div className="flex items-center truncate">
-                                <span
-                                  className={cn(
-                                    'me-[18px] ms-1 inline-flex h-1 w-1 rounded-full bg-current transition-all duration-200',
-                                    isChildActive
-                                      ? 'bg-primary ring-[1px] ring-primary'
-                                      : 'opacity-40'
-                                  )}
-                                />{' '}
-                                <span className="truncate">
-                                  {dropdownItem?.name}
-                                </span>
-                              </div>
-                              {dropdownItem?.badge?.length
-                                ? getStatusBadge(dropdownItem?.badge)
-                                : null}
-                            </Link>
-                          );
-                        })}
+                            return (
+                              <Link
+                                href={dropdownItem?.href}
+                                key={dropdownItem?.name + index}
+                                className={cn(
+                                  'mx-3.5 mb-0.5 flex items-center justify-between rounded-md px-3.5 py-2 font-medium capitalize last-of-type:mb-1 lg:last-of-type:mb-2 2xl:mx-5',
+                                  isChildActive
+                                    ? 'text-primary'
+                                    : 'text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900'
+                                )}
+                              >
+                                <div className="flex items-center truncate">
+                                  <span
+                                    className={cn(
+                                      'me-[18px] ms-1 inline-flex h-1 w-1 rounded-full bg-current transition-all duration-200',
+                                      isChildActive
+                                        ? 'bg-primary ring-[1px] ring-primary'
+                                        : 'opacity-40'
+                                    )}
+                                  />{' '}
+                                  <span className="truncate">
+                                    {dropdownItem?.name}
+                                  </span>
+                                </div>
+                                {dropdownItem?.badge?.length
+                                  ? getStatusBadge(dropdownItem?.badge)
+                                  : null}
+                              </Link>
+                            );
+                          }
+                        )}
                       </Collapse>
                     ) : item.index ? (
                       <div

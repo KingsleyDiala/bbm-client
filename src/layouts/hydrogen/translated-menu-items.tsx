@@ -4,13 +4,11 @@ import { routes } from '@/config/routes';
 import {
   PiMagnifyingGlassDuotone,
   PiUserDuotone,
-  PiLayoutDuotone,
+  PiGearDuotone,
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
-import { IoColorPaletteOutline } from 'react-icons/io5';
-import { MdOutlineLightMode } from 'react-icons/md';
 import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export interface MenuItem {
@@ -36,7 +34,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
     },
     {
       name: t('menu.fahrschule'),
-      href: routes.fsManager.fahrschule,
+      href: routes.fahrschule,
       icon: <GiOverdrive />,
       badge: '',
     },
@@ -134,19 +132,21 @@ export function useTranslatedMenuItems(): MenuItem[] {
       name: t('sectionLabels.settings'),
     },
     {
-      name: t('menu.layout'),
-      href: routes.settings.layout,
-      icon: <PiLayoutDuotone />,
-    },
-    {
-      name: t('menu.colors'),
-      href: routes.settings.colors,
-      icon: <IoColorPaletteOutline />,
-    },
-    {
-      name: t('menu.appearance'),
-      href: routes.settings.appearance,
-      icon: <MdOutlineLightMode />,
+      name: t('menu.appSettings'),
+      href: '#',
+      icon: <PiGearDuotone />,
+      dropdownItems: [
+        {
+          name: t('settings.general'),
+          href: routes.einstellungen.index,
+          badge: '',
+        },
+        {
+          name: t('settings.dataRetention'),
+          href: routes.einstellungen.dataRetention,
+          badge: '',
+        },
+      ],
     },
   ];
 }

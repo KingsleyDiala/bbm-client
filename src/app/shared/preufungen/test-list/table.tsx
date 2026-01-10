@@ -53,6 +53,7 @@ export default function TestsPlansTable() {
   const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
+  const tests = useTestsPlanStore((state) => state.tests);
   const [initialSortSet, setInitialSortSet] = useState(false);
 
   // Fetch testPlans
@@ -81,12 +82,16 @@ export default function TestsPlansTable() {
           return false;
       }
 
-      // Filter by status
+      // Filter by status (case-insensitive comparison)
       if (
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        if (!filters.status.value?.includes(item.status)) return false;
+        const statusMatches = filters.status.value.some(
+          (filterStatus: string) =>
+            filterStatus?.toLowerCase() === item.status?.toLowerCase()
+        );
+        if (!statusMatches) return false;
       }
 
       // Filter by type
@@ -148,16 +153,16 @@ export default function TestsPlansTable() {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(store.tests, pageSize, applyFilters, filterState);
+  } = useTable(tests, pageSize, applyFilters, filterState);
 
   // Set initial sort by date (most recent first)
   React.useEffect(() => {
-    if (!initialSortSet && store.tests.length > 0) {
+    if (!initialSortSet && tests.length > 0) {
       handleSort('date');
       handleSort('date'); // Call twice to set to 'desc' (most recent first)
       setInitialSortSet(true);
     }
-  }, [store.tests.length, initialSortSet, handleSort]);
+  }, [tests.length, initialSortSet, handleSort]);
 
   const { openModal, closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();

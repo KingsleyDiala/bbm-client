@@ -1,0 +1,135 @@
+{
+  "title": "Unternehmenseinstellungen",
+  "description": "Verwalten Sie hier die grundlegenden Informationen Ihres Unternehmens.",
+
+  "tabs": {
+    "basic": "Stammdaten",
+    "openingHours": "Öffnungszeiten",
+    "address": "Adresse",
+    "legal": "Rechtliches",
+    "social": "Social Media",
+    "branding": "Branding",
+    "banking": "Bankverbindung",
+    "financial": "Finanzen"
+  },
+
+  "fields": {
+    "companyName": "Unternehmensname *",
+    "email": "E-Mail",
+    "website": "Webseite",
+    "phone1": "Telefon 1",
+    "phone2": "Telefon 2",
+    "address": "Straße und Hausnummer",
+    "postcode": "Postleitzahl",
+    "city": "Stadt",
+    "country": "Land",
+    "taxId": "Steuernummer",
+    "vatNumber": "USt-IdNr.",
+    "registrationNumber": "Handelsregisternummer",
+    "registrationCourt": "Registergericht",
+    "managingDirectors": "Geschäftsführer",
+    "bankName": "Bank",
+    "accountHolder": "Kontoinhaber",
+    "iban": "IBAN",
+    "bic": "BIC"
+  },
+
+  "placeholders": {
+    "companyName": "BA-Bildungsakademie GmbH",
+    "email": "service@example.de",
+    "website": "https://www.example.de",
+    "phone": "+49 123 456789",
+    "address": "Mittelhäuser Str. 70",
+    "postcode": "99860",
+    "city": "Erfurt",
+    "country": "Deutschland",
+    "taxId": "12/345/67890",
+    "vatNumber": "DE123456789",
+    "registrationNumber": "HRB 12345",
+    "registrationCourt": "Amtsgericht Erfurt",
+    "managingDirectors": "Max Mustermann, Erika Musterfrau",
+    "socialUrl": "https://{platform}/yourcompany",
+    "bankName": "Sparkasse Erfurt",
+    "accountHolder": "BA-Bildungsakademie GmbH",
+    "iban": "DE89 3704 0044 0532 0130 00",
+    "bic": "COBADEFFXXX"
+  },
+
+  "validation": {
+    "companyNameRequired": "Unternehmensname ist erforderlich",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "invalidPhone": "Ungültige Telefonnummer (z.B. +49 123 456789)",
+    "invalidUrl": "Ungültige URL",
+    "invalidHex": "Ungültiges Hex-Format",
+    "invalidIban": "Ungültige IBAN (z.B. DE89 3704 0044 0532 0130 00)",
+    "invalidBic": "Ungültiger BIC/SWIFT-Code (z.B. COBADEFFXXX)",
+    "creditLimitPositive": "Kreditlimit muss positiv sein",
+    "invalidTime": "Ungültiges Zeitformat (z.B. 09:00)"
+  },
+
+  "logo": {
+    "title": "Unternehmenslogo",
+    "altText": "Unternehmenslogo",
+    "noLogo": "Kein Logo",
+    "description": "Laden Sie Ihr Unternehmenslogo hoch. Empfohlenes Format: PNG oder SVG mit transparentem Hintergrund.",
+    "maxSize": "Maximale Dateigröße: 5 MB",
+    "upload": "Logo hochladen",
+    "uploading": "Hochladen...",
+    "remove": "Entfernen",
+    "deleteTitle": "Logo löschen",
+    "deleteDescription": "Möchten Sie das Unternehmenslogo wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "dropHere": "Datei hier ablegen",
+    "dragOrClick": "Datei hierher ziehen oder klicken zum Auswählen"
+  },
+
+  "colors": {
+    "title": "Unternehmensfarben",
+    "primary": "Primärfarbe",
+    "secondary": "Sekundärfarbe"
+  },
+
+  "banking": {
+    "description": "Diese Informationen werden auf Rechnungen angezeigt."
+  },
+
+  "openingHours": {
+    "description": "Legen Sie die Öffnungszeiten Ihrer Fahrschule fest.",
+    "days": {
+      "monday": "Montag",
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch",
+      "thursday": "Donnerstag",
+      "friday": "Freitag",
+      "saturday": "Samstag",
+      "sunday": "Sonntag"
+    },
+    "from": "Von",
+    "to": "Bis",
+    "closed": "Geschlossen"
+  },
+
+  "financial": {
+    "description": "Legen Sie die Standard-Kreditlimits für neue Schüler und Kostenträger fest. Diese Werte werden als Standardwerte verwendet und können pro Person überschrieben werden.",
+    "studentCreditLimit": "Standard-Kreditlimit für Schüler",
+    "benefactorCreditLimit": "Standard-Kreditlimit für Kostenträger",
+    "note": "Diese Limits gelten als Standardwerte für neu angelegte Schüler und Kostenträger. Individuelle Limits können in den jeweiligen Profilseiten angepasst werden.",
+    "billingTiming": {
+      "title": "Abrechnungszeitpunkt",
+      "description": "Wann sollen Schüler für Fahrstunden belastet werden?",
+      "immediate": "Bei Buchungsbestätigung (Sofort)",
+      "immediateDesc": "Der Betrag wird sofort bei Bestätigung der Buchung abgebucht.",
+      "onCompletion": "Nach Abschluss der Fahrstunde",
+      "onCompletionDesc": "Der Betrag wird erst nach Abschluss der Fahrstunde durch den Fahrlehrer abgebucht."
+    }
+  },
+
+  "messages": {
+    "loadError": "Fehler beim Laden der Einstellungen",
+    "saved": "Einstellungen gespeichert",
+    "saveError": "Fehler beim Speichern",
+    "logoUploaded": "Logo hochgeladen",
+    "logoUploadError": "Fehler beim Hochladen",
+    "logoDeleted": "Logo gelöscht",
+    "logoDeleteError": "Fehler beim Löschen"
+  }
+}

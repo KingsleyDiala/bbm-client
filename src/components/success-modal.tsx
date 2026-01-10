@@ -1,7 +1,7 @@
 'client';
 
 import React from 'react';
-import {Button} from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 
 interface SuccessProps {
   message: string;
@@ -9,7 +9,6 @@ interface SuccessProps {
 }
 
 const SuccessModal: React.FC<SuccessProps> = ({ message, buttonActon }) => {
-
   return (
     <div className=" w-full items-center justify-center overflow-y-auto overflow-x-hidden md:inset-0 md:h-full">
       <div className="relative h-full w-full p-4 md:h-auto">

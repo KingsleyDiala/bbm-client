@@ -11,28 +11,14 @@ export default function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Redirect home route to /fahrschule
+  // Redirect home route to analytics dashboard
   if (pathname === '/') {
-    return NextResponse.redirect(new URL('/fs-manager/fahrschueler', req.url));
-  }
-
-  // Create a standard response
-  const response = NextResponse.next();
-
-  // Add security headers for production
-  if (process.env.NODE_ENV === 'production') {
-    response.headers.set('X-Frame-Options', 'DENY');
-    response.headers.set('X-Content-Type-Options', 'nosniff');
-    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    response.headers.set('X-XSS-Protection', '1; mode=block');
-    response.headers.set(
-      'Strict-Transport-Security',
-      'max-age=31536000; includeSubDomains'
-    );
+    return NextResponse.redirect(new URL('/fs-manager/analysen', req.url));
   }
 
   // Set locale cookie for i18n (without affecting routing)
   let currentLocale = req.cookies.get(LOCALE_COOKIE_NAME)?.value;
+  let needsLocaleCookie = false;
 
   if (
     !currentLocale ||
@@ -46,8 +32,23 @@ export default function middleware(req: NextRequest) {
     )
       ? browserLang
       : 'de';
+    needsLocaleCookie = true;
+  }
 
-    // Set locale cookie based on browser preference, fallback to 'de'
+  // Create request headers with locale for server components
+  // This is the correct way to pass data from middleware to server components
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-locale', currentLocale);
+
+  // Create response with modified request headers
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  // Set locale cookie if it was missing or invalid
+  if (needsLocaleCookie) {
     response.cookies.set(LOCALE_COOKIE_NAME, currentLocale, {
       path: '/',
       maxAge: 365 * 24 * 60 * 60, // 1 year
@@ -56,8 +57,43 @@ export default function middleware(req: NextRequest) {
     });
   }
 
-  // Set locale header for next-intl (this is key for server-side rendering)
-  response.headers.set('x-locale', currentLocale);
+  // Add cache control headers to ensure locale changes are reflected immediately
+  // This prevents the browser from serving stale cached pages after locale switch
+  response.headers.set(
+    'Cache-Control',
+    'private, no-cache, no-store, must-revalidate'
+  );
+  response.headers.set('Pragma', 'no-cache');
+  response.headers.set('Expires', '0');
+
+  // Add security headers for production
+  if (process.env.NODE_ENV === 'production') {
+    response.headers.set('X-Frame-Options', 'DENY');
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    response.headers.set('X-XSS-Protection', '1; mode=block');
+    response.headers.set(
+      'Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains'
+    );
+
+    // Content Security Policy - permissive for Next.js/Tailwind compatibility
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
+    response.headers.set(
+      'Content-Security-Policy',
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Required for Next.js
+        "style-src 'self' 'unsafe-inline'", // Required for Tailwind
+        "img-src 'self' data: https: blob:",
+        "font-src 'self' data:",
+        `connect-src 'self' https://*.amazonaws.com ${apiUrl}`.trim(),
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ')
+    );
+  }
 
   // Public routes that don't require authentication
   const publicRoutes = [

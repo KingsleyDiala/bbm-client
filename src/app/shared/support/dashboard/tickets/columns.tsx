@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import EyeIcon from '@/components/icons/eye';
@@ -45,7 +45,7 @@ export const getColumns = ({
     width: 28,
     render: () => (
       <div className="inline-flex w-7 justify-end lg:w-9">
-        <Checkbox variant="flat" aria-label="Id" className="cursor-pointer" />
+        <CheckboxComponent variant="flat" aria-label="Id" className="cursor-pointer" />
       </div>
     ),
   },

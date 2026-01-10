@@ -1,10 +1,7 @@
 import React, { useCallback } from 'react';
 import dynamic from 'next/dynamic';
-// Dynamically import CreateStudentFormView for performance
-const CreateStudentFormView = dynamic(
-  () => import('../../../create-edit/components/container'),
-  { ssr: false }
-);
+// Dynamically import StudentEditForm for performance
+const StudentEditForm = dynamic(() => import('../../../edit'), { ssr: false });
 import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
@@ -14,19 +11,26 @@ import Link from 'next/link';
 import { IoIosPerson } from 'react-icons/io';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   const { openModal, closeModal } = useStackedModal();
   const t = useTranslations('dashboard');
 
+  // RBAC: Check if user can update students
+  const { canUpdate } = useEntityPermissions('students');
+
   // Memoized modal opener for performance
   const handleUpdateStudent = useCallback(() => {
+    if (!student) return;
     openModal(
-      <CreateStudentFormView onClose={closeModal} student={student} />,
+      <StudentEditForm
+        student={student}
+        onSuccess={closeModal}
+        onCancel={closeModal}
+      />,
       {
-        size: '5xl',
-        className: 'max-w-[1710px] dark:bg-gray-50',
-        isDismissible: false,
+        className: 'max-w-[1710px]',
       }
     );
   }, [openModal, closeModal, student]);
@@ -91,7 +95,8 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
         </p>
       </div>
 
-      {student && (
+      {/* RBAC: Only show edit button if user has update permission */}
+      {student && canUpdate && (
         <Button
           onClick={handleUpdateStudent}
           className="mt-5 w-[70%] bg-primary hover:bg-primary-dark active:!bg-primary-dark dark:text-gray-900"

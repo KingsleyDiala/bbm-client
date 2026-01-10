@@ -12,7 +12,7 @@ import { useHover } from '@/hooks/use-hover';
 import { useMedia } from '@/hooks/use-media';
 import { Title } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { getRelativeTime } from '@/utils/get-relative-time';
 import rangeMap from '@/utils/range-map';
@@ -79,7 +79,7 @@ export function MessageItem({ className, message }: MessageItemProps) {
       )}
     >
       {message.selected || isHover ? (
-        <Checkbox
+        <CheckboxComponent
           {...(isActive && {
             inputClassName:
               'bg-primary-lighter border-primary dark:bg-gray-0 dark:border-gray-200',
@@ -90,6 +90,7 @@ export function MessageItem({ className, message }: MessageItemProps) {
               color: 'primary',
             })}
           checked={message.selected}
+          value={message.selected}
           onChange={() => handleItemChange(message.id)}
         />
       ) : (
@@ -228,7 +229,7 @@ export default function MessageList({ className }: InboxListProps) {
       <div className={cn(className, 'sticky')}>
         <div className="mb-7 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Checkbox checked={selectAll} onChange={handleSelectAllChange} />
+            <CheckboxComponent checked={selectAll} value={selectAll} onChange={handleSelectAllChange} />
             <div className="overflow-hidden rounded border border-gray-200">
               <button
                 className={cn(

@@ -5,7 +5,7 @@ import {
   VisuallyHidden,
   RadioProps,
   cn,
-} from "@heroui/react";
+} from '@heroui/react';
 import addTimeSuffix from '@/utils/add-time-surfix';
 import { isEmpty } from 'lodash';
 import { Empty } from 'rizzui';

@@ -82,7 +82,7 @@ export const getColumns = ({
     key: 'date',
     width: 150,
     render: (_: Date, row: TCreditTransaction) => {
-      return <DateCell hideTime date={parseISO(row.date)} />;
+      return row.date ? <DateCell hideTime date={parseISO(row.date)} /> : null;
     },
   },
   {
@@ -188,7 +188,7 @@ export const getColumns = ({
                   title: t('dialogs.buttons.delete'),
                   description: 'Diesen Schüler dauerhaft löschen.',
                   startContent: <IoTrashOutline size={25} />,
-                  onClick: () => onDeleteItem(row.id, row.student_id),
+                  onClick: () => onDeleteItem(row.id, row.student_id ?? ''),
                   className: 'text-danger',
                   color: 'danger',
                 },

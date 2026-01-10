@@ -2,7 +2,7 @@
 
 import { Title } from '@/components/ui/text';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,10 @@ import PencilIcon from '@/components/icons/pencil';
 import ActionPopover from '@/app/shared/delete-popover';
 import { MdOutlinePriceChange } from 'react-icons/md';
 import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
+import {
+  getLocalizedPriceListCategory,
+  getLocalizedTrainingType,
+} from '@/utils/translation-helpers';
 
 type Columns = {
   data: any[];
@@ -18,12 +22,13 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onEditItem: (priceList: TPriceListItem) => void;
-  onDeleteItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
   t: (key: string) => string;
   tCommon: (key: string) => string;
+  // Action handlers - optional to support permission-based hiding
+  onArchiveItem?: (id: string) => void;
+  onEditItem?: (priceList: TPriceListItem) => void;
+  onDeleteItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
 };
 
 export const getColumns = ({
@@ -41,10 +46,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={tCommon('selectAll')}
+        <CheckboxComponent
+          label={tCommon('selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -55,9 +61,10 @@ export const getColumns = ({
     fixed: 'left',
     render: (_: any, row: any) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>
@@ -79,10 +86,26 @@ export const getColumns = ({
               row.archived_at && 'text-gray-400'
             }`}
           >
-            {row?.entry_type.name}
+            {getLocalizedTrainingType(row?.entry_type?.name, tCommon)}
           </Title>
         </div>
       </div>
+    ),
+  },
+  {
+    title: <HeaderCell title={t('category')} />,
+    onHeaderCell: () => onHeaderCellClick('category'),
+    dataIndex: 'entry_type',
+    key: 'category',
+    width: 120,
+    render: (_: string, row: TPriceListItem) => (
+      <span
+        className={`mr-6 block whitespace-nowrap ${
+          row.archived_at && 'text-gray-400'
+        }`}
+      >
+        {getLocalizedPriceListCategory(row?.entry_type?.category, tCommon)}
+      </span>
     ),
   },
   {
@@ -219,29 +242,42 @@ export const getColumns = ({
     key: 'action',
     width: 120,
     fixed: 'right',
-    render: (_: string, row: TPriceListItem) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => tCommon('edit')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            disabled={!!row.archived_at}
-            onClick={() => onEditItem(row)}
-            size="sm"
-            variant="outline"
-          >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-        <ActionPopover
-          title={tCommon('delete')}
-          description={t('deleteItemConfirmation')}
-          onClick={() => onDeleteItem(row.id)}
-        />
-      </div>
-    ),
+    render: (_: string, row: TPriceListItem) => {
+      // If no actions available, return empty div
+      if (!onEditItem && !onDeleteItem) {
+        return <div className="pe-4" />;
+      }
+
+      return (
+        <div className="flex items-center justify-end gap-3 pe-4">
+          {/* Edit button - only show if user has update permission */}
+          {onEditItem && (
+            <Tooltip
+              size="sm"
+              content={() => tCommon('edit')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                disabled={!!row.archived_at}
+                onClick={() => onEditItem(row)}
+                size="sm"
+                variant="outline"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          {/* Delete popover - only show if user has delete permission */}
+          {onDeleteItem && (
+            <ActionPopover
+              title={tCommon('delete')}
+              description={t('deleteItemConfirmation')}
+              onClick={() => onDeleteItem(row.id)}
+            />
+          )}
+        </div>
+      );
+    },
   },
 ];

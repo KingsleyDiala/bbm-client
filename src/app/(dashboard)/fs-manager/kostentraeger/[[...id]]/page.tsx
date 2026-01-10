@@ -26,7 +26,7 @@ const pageHeader = {
       name: 'Apps',
     },
     {
-      href: routes.fsManager.fahrschule,
+      href: routes.fahrschule,
       name: 'FS Manager',
     },
     {

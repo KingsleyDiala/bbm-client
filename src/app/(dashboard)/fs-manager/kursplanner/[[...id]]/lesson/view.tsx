@@ -28,7 +28,7 @@ const CourseLessonView: React.FC<CourseLessonViewProps> = (props) => {
   }, [store.courses]);
 
   return (
-    <div className="dark:bg-gray-0">
+    <div>
       <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
         <div>
           <h2 className="text-xl font-semibold text-gray-900">

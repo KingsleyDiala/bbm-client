@@ -5,10 +5,7 @@ import SignUpForm from './sign-up-form';
 
 export default function SignUpPageContent() {
   return (
-    <AuthWrapperFour
-      pageType="signUp"
-      isSocialLoginActive={true}
-    >
+    <AuthWrapperFour pageType="signUp" isSocialLoginActive={true}>
       <SignUpForm />
     </AuthWrapperFour>
   );

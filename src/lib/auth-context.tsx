@@ -1,6 +1,55 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+} from 'react';
+
+// =============================================================================
+// CONFIGURATION
+// =============================================================================
+
+/**
+ * Permission refresh configuration
+ * TTL (Time To Live) determines how often permissions are automatically refreshed
+ */
+const PERMISSION_REFRESH_CONFIG = {
+  /** How often to refresh permissions (in milliseconds) - default 5 minutes */
+  TTL_MS: 5 * 60 * 1000,
+  /** Whether to refresh on window focus (useful when user returns to tab) */
+  REFRESH_ON_FOCUS: true,
+  /** Minimum time between refreshes to prevent hammering the server (in ms) */
+  MIN_REFRESH_INTERVAL_MS: 30 * 1000, // 30 seconds
+  /** Whether TTL-based refresh is enabled */
+  ENABLED: true,
+};
+
+/**
+ * Validation retry configuration
+ * Used when validateAuth() fails due to network issues or race conditions
+ */
+const VALIDATION_RETRY_CONFIG = {
+  /** Maximum number of retries */
+  MAX_RETRIES: 3,
+  /** Initial delay in milliseconds (doubles with each retry) */
+  INITIAL_DELAY_MS: 500,
+  /** Error code indicating race condition from backend */
+  RACE_CONDITION_ERROR: 'REFRESH_TOKEN_RACE_CONDITION',
+};
+
+/**
+ * Sleep utility for retry delays
+ */
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+// =============================================================================
+// TYPES
+// =============================================================================
 
 // Types based on your existing user structure
 export interface User {
@@ -25,11 +74,13 @@ export interface AuthContextType extends AuthState {
     email: string,
     password: string,
     redirectUrl?: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{ success: boolean; error?: string; message?: string }>;
   logout: () => Promise<void>;
   refreshAuth: (silent?: boolean) => Promise<void>;
   refreshPermissions: () => Promise<void>;
   refreshTokens: () => Promise<boolean>;
+  /** Timestamp of last permission refresh (for debugging/monitoring) */
+  lastPermissionRefresh: number | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,12 +92,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: false,
   });
 
+  // Track last permission refresh timestamp
+  const lastRefreshRef = useRef<number | null>(null);
+  const [lastPermissionRefresh, setLastPermissionRefresh] = useState<
+    number | null
+  >(null);
+
+  // Ref to track if component is mounted (prevents state updates after unmount)
+  const isMountedRef = useRef(true);
+
+  // Ref to store the interval ID for cleanup
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
   /**
-   * Validate current authentication status
-   * Always attempt validation on initialization to handle edge cases
+   * Check if enough time has passed since last refresh
+   */
+  const canRefresh = useCallback(() => {
+    if (lastRefreshRef.current === null) return true;
+    const timeSinceLastRefresh = Date.now() - lastRefreshRef.current;
+    return timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS;
+  }, []);
+
+  /**
+   * Validate current authentication status with retry support
+   * Retries on network errors and 409 race conditions with exponential backoff
    * Uses the proxy route to ensure cookies work on mobile browsers
    */
-  const validateAuth = async (): Promise<User | null> => {
+  const validateAuth = async (retryCount = 0): Promise<User | null> => {
     try {
       // Use the proxy validation endpoint (same-origin for mobile compatibility)
       const response = await fetch('/api/auth/validate', {
@@ -82,6 +154,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      // Handle 409 Race Condition - retry with exponential backoff
+      if (response.status === 409) {
+        const result = (await response.json().catch(() => ({}))) as any;
+
+        if (
+          result.error === VALIDATION_RETRY_CONFIG.RACE_CONDITION_ERROR &&
+          retryCount < VALIDATION_RETRY_CONFIG.MAX_RETRIES
+        ) {
+          const delay =
+            VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
+          console.log(
+            `[Auth Context] Race condition on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+          );
+          await sleep(delay);
+          return validateAuth(retryCount + 1);
+        }
+      }
+
       // Handle expected auth failure responses
       if (response.status === 401 || response.status === 404) {
         // These are expected for unauthenticated users
@@ -91,8 +181,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Handle unexpected error status codes
       return null;
     } catch (error) {
-      console.error('[Auth Context] validateAuth - caught error:', error);
-      // Handle network issues silently in production
+      // Retry on network errors (fetch failures)
+      if (retryCount < VALIDATION_RETRY_CONFIG.MAX_RETRIES) {
+        const delay =
+          VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
+        console.log(
+          `[Auth Context] Network error on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+        );
+        await sleep(delay);
+        return validateAuth(retryCount + 1);
+      }
+
+      console.error('[Auth Context] validateAuth - max retries exceeded:', error);
+      // Handle network issues silently in production after retries exhausted
       return null;
     }
   };
@@ -105,7 +206,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string,
     redirectUrl?: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  ): Promise<{ success: boolean; error?: string; message?: string }> => {
     try {
       setAuthState((prev) => ({ ...prev, loading: true }));
 
@@ -140,6 +241,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             permissions: result.data.permissions || [],
           };
 
+          // Update last refresh timestamp on login
+          const now = Date.now();
+          lastRefreshRef.current = now;
+          setLastPermissionRefresh(now);
+
           setAuthState({
             user,
             loading: false,
@@ -152,7 +258,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           );
           const storedRedirectUrl = getAndClearRedirectUrl();
           const finalRedirectUrl =
-            redirectUrl || storedRedirectUrl || '/fs-manager/fahrschueler';
+            redirectUrl || storedRedirectUrl || '/fs-manager/analysen';
 
           // Use window.location.href for full page reload to ensure cookies are recognized by server
           // This bypasses client-side navigation and forces middleware to re-evaluate auth state
@@ -164,10 +270,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const errorData = (await response.json().catch(() => ({}))) as any;
       setAuthState((prev) => ({ ...prev, loading: false }));
-      return { success: false, error: errorData.message || 'Login failed' };
+      // Return both error code and message for proper error handling
+      return {
+        success: false,
+        error: errorData.error || 'AUTHENTICATION_FAILED',
+        message: errorData.message || 'Login failed',
+      };
     } catch (error: any) {
       setAuthState((prev) => ({ ...prev, loading: false }));
-      return { success: false, error: error.message || 'Login failed' };
+      return {
+        success: false,
+        error: 'AUTHENTICATION_FAILED',
+        message: error.message || 'Login failed',
+      };
     }
   };
 
@@ -179,6 +294,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Store current URL for redirect after login (before any async operations)
     const { storeRedirectUrl } = await import('@/utils/auth-redirect');
     storeRedirectUrl();
+
+    // Clear refresh interval on logout
+    if (refreshIntervalRef.current) {
+      clearInterval(refreshIntervalRef.current);
+      refreshIntervalRef.current = null;
+    }
 
     try {
       // Set a reasonable timeout (3 seconds as recommended by backend)
@@ -218,6 +339,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Clear session storage
       sessionStorage.clear();
 
+      // Reset refresh tracking
+      lastRefreshRef.current = null;
+      setLastPermissionRefresh(null);
+
       // Always clear local state regardless of backend response
       setAuthState({
         user: null,
@@ -241,23 +366,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const user = await validateAuth();
     const isAuthenticated = !!user;
 
-    setAuthState({
-      user,
-      loading: false,
-      isAuthenticated,
-    });
+    // Update refresh timestamp
+    if (user) {
+      const now = Date.now();
+      lastRefreshRef.current = now;
+      setLastPermissionRefresh(now);
+    }
+
+    if (isMountedRef.current) {
+      setAuthState({
+        user,
+        loading: false,
+        isAuthenticated,
+      });
+    }
   };
 
   /**
    * Refresh user permissions (useful when permissions change during session)
+   * Respects minimum refresh interval to prevent server overload
    */
-  const refreshPermissions = async () => {
+  const refreshPermissions = useCallback(async () => {
     if (!authState.isAuthenticated) return;
+
+    // Check if we can refresh (respect minimum interval)
+    if (!canRefresh()) {
+      return;
+    }
 
     try {
       // Call the validate endpoint to get fresh permissions
       const user = await validateAuth();
-      if (user) {
+      if (user && isMountedRef.current) {
+        // Update refresh timestamp
+        const now = Date.now();
+        lastRefreshRef.current = now;
+        setLastPermissionRefresh(now);
+
         setAuthState((prev) => ({
           ...prev,
           user: {
@@ -271,7 +416,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Silently handle permission refresh errors
       console.warn('Failed to refresh permissions:', error);
     }
-  };
+  }, [authState.isAuthenticated, canRefresh]);
 
   /**
    * Refresh authentication tokens and update permissions
@@ -308,10 +453,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             permissions: result.data.permissions || [],
           };
 
-          setAuthState((prev) => ({
-            ...prev,
-            user,
-          }));
+          // Update refresh timestamp
+          const now = Date.now();
+          lastRefreshRef.current = now;
+          setLastPermissionRefresh(now);
+
+          if (isMountedRef.current) {
+            setAuthState((prev) => ({
+              ...prev,
+              user,
+            }));
+          }
 
           return true;
         }
@@ -324,10 +476,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  /**
+   * Handle window focus - refresh permissions when user returns to tab
+   */
+  const handleWindowFocus = useCallback(() => {
+    if (
+      PERMISSION_REFRESH_CONFIG.REFRESH_ON_FOCUS &&
+      authState.isAuthenticated &&
+      canRefresh()
+    ) {
+      refreshPermissions();
+    }
+  }, [authState.isAuthenticated, canRefresh, refreshPermissions]);
+
   // Initialize auth state on mount
   useEffect(() => {
+    isMountedRef.current = true;
     refreshAuth();
+
+    return () => {
+      isMountedRef.current = false;
+    };
   }, []);
+
+  // Set up TTL-based permission refresh interval
+  useEffect(() => {
+    if (!PERMISSION_REFRESH_CONFIG.ENABLED || !authState.isAuthenticated) {
+      // Clear any existing interval if not authenticated
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+        refreshIntervalRef.current = null;
+      }
+      return;
+    }
+
+    // Set up interval for TTL-based refresh
+    refreshIntervalRef.current = setInterval(() => {
+      if (canRefresh()) {
+        refreshPermissions();
+      }
+    }, PERMISSION_REFRESH_CONFIG.TTL_MS);
+
+    // Cleanup on unmount or when auth state changes
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+        refreshIntervalRef.current = null;
+      }
+    };
+  }, [authState.isAuthenticated, canRefresh, refreshPermissions]);
+
+  // Set up window focus listener for permission refresh
+  useEffect(() => {
+    if (!PERMISSION_REFRESH_CONFIG.REFRESH_ON_FOCUS) return;
+
+    window.addEventListener('focus', handleWindowFocus);
+
+    return () => {
+      window.removeEventListener('focus', handleWindowFocus);
+    };
+  }, [handleWindowFocus]);
 
   const value: AuthContextType = {
     ...authState,
@@ -336,6 +544,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshAuth,
     refreshPermissions,
     refreshTokens,
+    lastPermissionRefresh,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

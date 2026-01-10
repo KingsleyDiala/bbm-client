@@ -27,6 +27,7 @@ import useBranchStore from 'store/fs-manager/stammdaten/branch-store';
 import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-api';
 import usePaymentMethodStore from 'store/fs-manager/stammdaten/payment-methods-store';
 import { cleanObject } from '@/utils/clean-object';
+import { useQueryClient } from 'react-query';
 
 interface ContainerProps {
   benefactor?: TBenefactor | undefined | null;
@@ -63,6 +64,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
   const benefactorStore = useBenefactorStore();
   const paymentMethodStore = usePaymentMethodStore();
   const branchStore = useBranchStore();
+  const queryClient = useQueryClient();
   // Onsubmit function
   const onSubmit: SubmitHandler<addBenefactorInput> = async (data) => {
     setIsLoading(true);
@@ -81,6 +83,8 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
           benefactor.id
         );
         benefactorStore.updateBenefactor(response.data);
+        // Invalidate the benefactor query to refresh the details view
+        await queryClient.invalidateQueries(['benefactor', benefactor.id]);
         toast.success(t('operations.benefactor.updateSuccess'));
         props.onClose
           ? props.onClose()
@@ -159,10 +163,12 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
       }) => {
         const isDisabled = Boolean(isDirty && isValid);
         return (
-          <>
+          <div className="flex max-h-[85vh] flex-col overflow-hidden">
             <ModalHeader
               heading={
-                !benefactor ? 'Kostenträger anlegen' : 'Kostenträger bearbeiten'
+                !benefactor
+                  ? t('operations.benefactor.create')
+                  : t('operations.benefactor.edit')
               }
             />
             <Body
@@ -177,7 +183,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
               isLoading={isLoading || isSubmitting}
               isDisabled={!isDisabled}
             />
-          </>
+          </div>
         );
       }}
     </Form>

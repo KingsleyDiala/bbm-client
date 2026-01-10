@@ -3,8 +3,7 @@
 import { Empty } from 'rizzui';
 import RcTable from 'rc-table';
 import { ActionIcon } from '@/components/ui/action-icon';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Popover } from '@/components/ui/popover';
 import { addSpacesToCamelCase } from '@/utils/add-spaces-to-camel-case';
 import { Title, Text } from '@/components/ui/text';
@@ -197,30 +196,45 @@ export function ToggleColumns<T>({
             <Title as="h6" className="mb-1 px-0.5 text-sm font-semibold">
               {t('tableFilter.toggleColumns')}
             </Title>
-            <CheckboxGroup
-              values={checkedColumns}
-              setValues={setCheckedColumns}
-              className="grid grid-cols-2 gap-x-6 gap-y-5 px-1.5 pb-3.5 pt-4"
-            >
+            <div className="grid grid-cols-2 gap-x-6 gap-y-6 px-1.5 pb-3.5 pt-4">
               {columns.map((column: any, index) => {
+                if (column.dataIndex?.toLowerCase() === 'checked') {
+                  return null;
+                }
+                const isChecked = checkedColumns.includes(column.dataIndex);
+                const label = addSpacesToCamelCase(
+                  column?.title?.props?.title ?? column.dataIndex
+                );
                 return (
-                  column.dataIndex?.toLowerCase() !== 'checked' && (
-                    <Checkbox
-                      key={index}
-                      value={column.dataIndex}
-                      label={addSpacesToCamelCase(
-                        column?.title?.props?.title ?? column.dataIndex
-                      )}
-                      labelClassName="ml-2 rtl:mr-2 text-[13px] font-medium"
-                      containerClassName="cursor-pointer capitalize"
-                      className={cn(
-                        hideIndex && index === hideIndex ? 'hidden' : ''
-                      )}
+                  <div
+                    key={index}
+                    className={cn(
+                      'flex cursor-pointer items-center capitalize',
+                      hideIndex && index === hideIndex ? 'hidden' : ''
+                    )}
+                  >
+                    <CheckboxComponent
+                      checked={isChecked}
+                      value={isChecked}
+                      visibleLabel={label}
+                      className="ml-2 rtl:mr-2"
+                      onChange={(checked: boolean) => {
+                        if (checked) {
+                          setCheckedColumns((prev) => [
+                            ...prev,
+                            column.dataIndex,
+                          ]);
+                        } else {
+                          setCheckedColumns((prev) =>
+                            prev.filter((v) => v !== column.dataIndex)
+                          );
+                        }
+                      }}
                     />
-                  )
+                  </div>
                 );
               })}
-            </CheckboxGroup>
+            </div>
           </div>
         )}
         shadow="sm"

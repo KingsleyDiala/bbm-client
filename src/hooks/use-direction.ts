@@ -1,23 +1,6 @@
 'use client';
 
-// import { useEffect } from 'react';
-// import { useLocalStorage } from '@/hooks/use-local-storage';
-
-// export function useDirection() {
-//   const [direction, setDirection] = useLocalStorage('iso-direction', 'ltr');
-
-//   useEffect(() => {
-//     document.documentElement.dir = direction ?? 'ltr';
-
-//     // eslint-disable-next-line react-hooks/exhaustive-deps
-//   }, [direction]);
-
-//   return {
-//     direction: direction ? direction : 'ltr',
-//     setDirection,
-//   };
-// }
-
+import { useEffect } from 'react';
 import { atom, useAtom } from 'jotai';
 
 // 1. set initial atom for isomorphic direction
@@ -27,10 +10,12 @@ const isomorphicDirectionAtom = atom(
 
 const isomorphicDirectionAtomWithPersistence = atom(
   (get) => get(isomorphicDirectionAtom),
-  // @ts-ignore
-  (get, set, newStorage: any) => {
+  (_get, set, newStorage: string) => {
     set(isomorphicDirectionAtom, newStorage);
-    localStorage.setItem('iso-direction', newStorage);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('iso-direction', newStorage);
+      document.documentElement.dir = newStorage;
+    }
   }
 );
 
@@ -39,6 +24,14 @@ export function useDirection() {
   const [direction, setDirection] = useAtom(
     isomorphicDirectionAtomWithPersistence
   );
+
+  // Apply direction on mount and when it changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const currentDir = direction ?? 'ltr';
+      document.documentElement.dir = currentDir;
+    }
+  }, [direction]);
 
   return {
     direction: direction === null ? 'ltr' : direction,

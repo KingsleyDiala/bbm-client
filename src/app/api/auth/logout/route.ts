@@ -40,7 +40,7 @@ export async function POST(_request: NextRequest) {
 
     // Clear all auth-related cookies on the Vercel app domain
     const authCookieNames = ['accessToken', 'refreshToken', 'deviceId'];
-    
+
     authCookieNames.forEach((cookieName) => {
       nextResponse.cookies.set(cookieName, '', {
         path: '/',
@@ -54,7 +54,7 @@ export async function POST(_request: NextRequest) {
     return nextResponse;
   } catch (error: any) {
     console.error('[Auth API] Logout error:', error);
-    
+
     // Even if backend fails, clear local cookies
     const nextResponse = NextResponse.json(
       { success: true, message: 'Logged out locally' },
@@ -62,7 +62,7 @@ export async function POST(_request: NextRequest) {
     );
 
     const authCookieNames = ['accessToken', 'refreshToken', 'deviceId'];
-    
+
     authCookieNames.forEach((cookieName) => {
       nextResponse.cookies.set(cookieName, '', {
         path: '/',

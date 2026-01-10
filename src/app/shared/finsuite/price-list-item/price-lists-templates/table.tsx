@@ -21,7 +21,19 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useTranslations } from 'next-intl';
 
-const PriceListTable = ({ className }: { className?: string }) => {
+interface PriceListTableProps {
+  className?: string;
+  canEditItem?: boolean;
+  canAddItem?: boolean;
+  canArchiveItem?: boolean;
+}
+
+const PriceListTable = ({
+  className,
+  canEditItem = true,
+  canAddItem = true,
+  canArchiveItem = true,
+}: PriceListTableProps) => {
   const store = usePriceListStore();
   const t = useTranslations('forms.tables.priceLists');
   const tCommon = useTranslations('common');
@@ -156,12 +168,15 @@ const PriceListTable = ({ className }: { className?: string }) => {
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchive,
-        onEditItem,
-        onRestore,
-        onAddItem,
+        onArchive: canArchiveItem ? onArchive : undefined,
+        onEditItem: canEditItem ? onEditItem : undefined,
+        onRestore: canArchiveItem ? onRestore : undefined,
+        onAddItem: canAddItem ? onAddItem : undefined,
         t,
         tCommon,
+        canEditItem,
+        canAddItem,
+        canArchiveItem,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -172,6 +187,9 @@ const PriceListTable = ({ className }: { className?: string }) => {
       onArchive,
       handleRowSelect,
       handleSelectAll,
+      canEditItem,
+      canAddItem,
+      canArchiveItem,
     ]
   );
   const { visibleColumns } = useColumn(columns);

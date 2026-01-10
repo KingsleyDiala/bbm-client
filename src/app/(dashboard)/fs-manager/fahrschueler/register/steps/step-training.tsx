@@ -34,7 +34,10 @@ import type { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-method
 import type { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import type { ExistingLicense } from '@/data/api/fs-manager/student-class-api';
 import { useMutation } from 'react-query';
+import { Badge } from '@/components/ui/badge';
+import { Tooltip } from '@/components/ui/tooltip';
 import studentApiHelper from '@/data/api/helper/fahrschule/students-data';
 import { Loader } from '@/components/ui/loader';
 import { DatePicker } from '@/components/ui/datepicker';
@@ -90,6 +93,10 @@ interface StepTrainingProps {
   courses: TTrainingCourse[];
   benefactors: TBenefactor[];
   onEligibilityChange?: (result: ValidateEligibilityResponse | null) => void;
+  // Edit mode props
+  isEditMode?: boolean;
+  studentExistingLicenses?: ExistingLicense[];
+  onManageLicenses?: () => void;
 }
 
 export default function StepTraining({
@@ -103,10 +110,16 @@ export default function StepTraining({
   courses,
   benefactors,
   onEligibilityChange,
+  isEditMode = false,
+  studentExistingLicenses = [],
+  onManageLicenses,
 }: StepTrainingProps) {
   const { t } = useFormsTranslation();
   const [showOptionalSection, setShowOptionalSection] = useState(false);
-  const [showExistingLicenses, setShowExistingLicenses] = useState(false);
+  // In edit mode, open existing licenses accordion by default if licenses exist
+  const [showExistingLicenses, setShowExistingLicenses] = useState(
+    isEditMode && studentExistingLicenses.length > 0
+  );
   const [eligibilityResult, setEligibilityResult] =
     useState<ValidateEligibilityResponse | null>(null);
 
@@ -278,64 +291,87 @@ export default function StepTraining({
 
       {/* Required Training Fields */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Branch Selection - REQUIRED */}
-        <Controller
-          name="training.branch_id"
-          control={control}
-          render={({ field: { onChange, value } }) => (
-            <MultiSelect
-              options={branchOptions}
-              label={`${t('studentRegistration.labels.branch')} *`}
-              value={value ? [value] : []}
-              onChange={(selected) => onChange(selected[0] || '')}
-              searchable
-              clearable
-              placeholder={t('studentRegistration.placeholders.selectBranch')}
-              error={errors.training?.branch_id?.message}
-            />
-          )}
-        />
+        {/* Branch Selection - REQUIRED (read-only in edit mode) */}
+        {isEditMode ? (
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-900">
+              {t('studentRegistration.labels.branch')}
+            </label>
+            <Tooltip
+              content={() => t('studentEdit.branchReadOnlyTooltip' as any)}
+              placement="top"
+            >
+              <div className="flex h-10 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700">
+                {branches.find((b) => b.id === watch('training.branch_id'))
+                  ?.name || '-'}
+              </div>
+            </Tooltip>
+          </div>
+        ) : (
+          <Controller
+            name="training.branch_id"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <MultiSelect
+                options={branchOptions}
+                label={`${t('studentRegistration.labels.branch')} *`}
+                value={value ? [value] : []}
+                onChange={(selected) => onChange(selected[0] || '')}
+                searchable
+                clearable
+                placeholder={t('studentRegistration.placeholders.selectBranch')}
+                error={errors.training?.branch_id?.message}
+              />
+            )}
+          />
+        )}
 
-        {/* Registration Date - OPTIONAL */}
-        <Controller
-          name="training.registration_date"
-          control={control}
-          render={({ field: { onChange, value } }) => (
-            <DatePicker
-              selected={value}
-              onChange={onChange}
-              inputProps={{
-                label: `${t(
-                  'studentRegistration.labels.registrationDate'
-                )} (${t('optional')})`,
-              }}
-              placeholderText={t('studentRegistration.placeholders.selectDate')}
-              maxDate={new Date()}
-              showYearDropdown
-              scrollableYearDropdown
-              showMonthDropdown
-              scrollableMonthYearDropdown
-              yearDropdownItemNumber={10}
-            />
-          )}
-        />
+        {/* Registration Date - OPTIONAL (hidden in edit mode) */}
+        {!isEditMode && (
+          <Controller
+            name="training.registration_date"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <DatePicker
+                selected={value}
+                onChange={onChange}
+                inputProps={{
+                  label: `${t(
+                    'studentRegistration.labels.registrationDate'
+                  )} (${t('optional')})`,
+                }}
+                placeholderText={t(
+                  'studentRegistration.placeholders.selectDate'
+                )}
+                maxDate={new Date()}
+                showYearDropdown
+                scrollableYearDropdown
+                showMonthDropdown
+                scrollableMonthYearDropdown
+                yearDropdownItemNumber={10}
+              />
+            )}
+          />
+        )}
 
-        {/* Issue Type - REQUIRED */}
-        <Controller
-          name="training.issue_type"
-          control={control}
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              returnType="string"
-              name="issue_type"
-              options={issueTypeOptions}
-              value={value}
-              onChange={onChange}
-              label={`${t('studentRegistration.labels.issueType')} *`}
-              errorMessage={errors.training?.issue_type?.message}
-            />
-          )}
-        />
+        {/* Issue Type - REQUIRED (hidden in edit mode) */}
+        {!isEditMode && (
+          <Controller
+            name="training.issue_type"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <SelectDropdown
+                returnType="string"
+                name="issue_type"
+                options={issueTypeOptions}
+                value={value}
+                onChange={onChange}
+                label={`${t('studentRegistration.labels.issueType')} *`}
+                errorMessage={errors.training?.issue_type?.message}
+              />
+            )}
+          />
+        )}
 
         {/* Courses - OPTIONAL */}
         <Controller
@@ -359,25 +395,37 @@ export default function StepTraining({
           )}
         />
 
-        {/* Price List - REQUIRED */}
-        <Controller
-          name="training.price_list_id"
-          control={control}
-          render={({ field: { onChange, value } }) => (
-            <MultiSelect
-              options={priceListOptions}
-              label={`${t('studentRegistration.labels.priceList')} *`}
-              value={value ? [value] : []}
-              onChange={(selected) => onChange(selected[0] || '')}
-              searchable
-              clearable
-              placeholder={t(
-                'studentRegistration.placeholders.selectPriceList'
-              )}
-              error={errors.training?.price_list_id?.message}
-            />
-          )}
-        />
+        {/* Price List - REQUIRED (read-only in edit mode) */}
+        {isEditMode ? (
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-900">
+              {t('studentRegistration.labels.priceList')}
+            </label>
+            <div className="flex h-10 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700">
+              {priceLists.find((p) => p.id === watch('training.price_list_id'))
+                ?.name || '-'}
+            </div>
+          </div>
+        ) : (
+          <Controller
+            name="training.price_list_id"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <MultiSelect
+                options={priceListOptions}
+                label={`${t('studentRegistration.labels.priceList')} *`}
+                value={value ? [value] : []}
+                onChange={(selected) => onChange(selected[0] || '')}
+                searchable
+                clearable
+                placeholder={t(
+                  'studentRegistration.placeholders.selectPriceList'
+                )}
+                error={errors.training?.price_list_id?.message}
+              />
+            )}
+          />
+        )}
 
         {/* Payment Methods - REQUIRED */}
         <Controller
@@ -402,68 +450,74 @@ export default function StepTraining({
           )}
         />
 
-        {/* Classes Selection - REQUIRED */}
-        <div className="sm:col-span-2">
-          <Controller
-            name="training.classes"
-            control={control}
-            render={({ field: { onChange, value } }) => (
-              <MultiSelect
-                options={classOptions}
-                label={`${t('studentRegistration.labels.classes')} *`}
-                value={value || []}
-                multiple
-                withCheckbox
-                withChips
-                onChange={onChange}
-                withSection
-                searchable
-                clearable
-                placeholder={t(
-                  'studentRegistration.placeholders.selectClasses'
-                )}
-                error={errors.training?.classes?.message}
-              />
-            )}
-          />
-        </div>
+        {/* Classes Selection - REQUIRED (hidden in edit mode - managed via dedicated endpoints) */}
+        {!isEditMode && (
+          <div className="sm:col-span-2">
+            <Controller
+              name="training.classes"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <MultiSelect
+                  options={classOptions}
+                  label={`${t('studentRegistration.labels.classes')} *`}
+                  value={value || []}
+                  multiple
+                  withCheckbox
+                  withChips
+                  onChange={onChange}
+                  withSection
+                  searchable
+                  clearable
+                  placeholder={t(
+                    'studentRegistration.placeholders.selectClasses'
+                  )}
+                  error={errors.training?.classes?.message}
+                />
+              )}
+            />
+          </div>
+        )}
 
-        {/* Eligibility Validation Results */}
-        <AnimatePresence mode="wait">
-          {eligibilityMutation.isLoading && (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-2 sm:col-span-2"
-            >
-              <Loader size="sm" />
-              <span className="text-sm text-gray-500">
-                {t('studentRegistration.eligibility.checking')}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Eligibility Validation Results (hidden in edit mode - class selection not available) */}
+        {!isEditMode && (
+          <>
+            <AnimatePresence mode="wait">
+              {eligibilityMutation.isLoading && (
+                <motion.div
+                  key="loading"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex items-center gap-2 sm:col-span-2"
+                >
+                  <Loader size="sm" />
+                  <span className="text-sm text-gray-500">
+                    {t('studentRegistration.eligibility.checking')}
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-        <AnimatePresence mode="wait">
-          {eligibilityResult && !eligibilityMutation.isLoading && (
-            <motion.div
-              key="result"
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="sm:col-span-2"
-            >
-              <EligibilityResultsCard result={eligibilityResult} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+            <AnimatePresence mode="wait">
+              {eligibilityResult && !eligibilityMutation.isLoading && (
+                <motion.div
+                  key="result"
+                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                  className="sm:col-span-2"
+                >
+                  <EligibilityResultsCard result={eligibilityResult} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        )}
 
-        {/* BF17 Registration Option */}
-        {hasBf17Eligible && (
+        {/* BF17 Registration Option (hidden in edit mode - set at registration) */}
+        {!isEditMode && hasBf17Eligible && (
           <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 sm:col-span-2">
             <div className="flex items-start gap-3">
               <PiLightning className="mt-0.5 h-5 w-5 text-blue-600" />
@@ -549,17 +603,26 @@ export default function StepTraining({
           className="flex w-full items-center justify-between p-4 text-left"
         >
           <div className="flex items-center gap-3">
-            <CheckboxComponent
-              checked={showExistingLicenses}
-              value={showExistingLicenses}
-              onChange={(checked: boolean) => setShowExistingLicenses(checked)}
-            />
+            {!isEditMode && (
+              <CheckboxComponent
+                checked={showExistingLicenses}
+                value={showExistingLicenses}
+                onChange={(checked: boolean) => setShowExistingLicenses(checked)}
+              />
+            )}
             <div>
               <h4 className="font-medium text-gray-900">
                 {t('studentRegistration.sections.existingLicenses')}
+                {isEditMode && studentExistingLicenses.length > 0 && (
+                  <Badge className="ml-2" variant="flat" color="primary">
+                    {studentExistingLicenses.length}
+                  </Badge>
+                )}
               </h4>
               <p className="text-sm text-gray-500">
-                {t('studentRegistration.labels.existingLicense')}
+                {isEditMode
+                  ? t('studentEdit.existingLicensesReadOnly' as any)
+                  : t('studentRegistration.labels.existingLicense')}
               </p>
             </div>
           </div>
@@ -580,134 +643,201 @@ export default function StepTraining({
               className="overflow-hidden"
             >
               <div className="space-y-4 border-t border-gray-200 p-4">
-                <AnimatePresence mode="popLayout">
-                  {fields.map((field, index) => (
-                    <motion.div
-                      key={field.id}
-                      initial={{ opacity: 0, y: -20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: 100 }}
-                      transition={{ duration: 0.2 }}
-                      layout
-                      className="rounded-lg border border-gray-200 p-4"
-                    >
-                      <div className="mb-3 flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">
-                          {t('studentRegistration.labels.license')} {index + 1}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="text"
-                          color="danger"
-                          size="sm"
-                          onClick={() => remove(index)}
+                {/* Edit Mode: Read-only display of existing licenses */}
+                {isEditMode ? (
+                  <>
+                    {studentExistingLicenses.length > 0 ? (
+                      <div className="space-y-3">
+                        {studentExistingLicenses.map((license) => (
+                          <div
+                            key={license.id}
+                            className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4"
+                          >
+                            <div className="flex items-center gap-4">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium text-gray-900">
+                                    {license.class?.name || '-'}
+                                  </span>
+                                  <Badge
+                                    variant="flat"
+                                    color={
+                                      license.status === 'VERIFIED'
+                                        ? 'success'
+                                        : license.status === 'REJECTED'
+                                          ? 'danger'
+                                          : 'warning'
+                                    }
+                                  >
+                                    {license.status}
+                                  </Badge>
+                                </div>
+                                <div className="mt-1 text-sm text-gray-500">
+                                  {license.issue_date
+                                    ? formatDate(license.issue_date, 'DD.MM.YYYY')
+                                    : '-'}
+                                  {license.license_number && (
+                                    <span className="ml-2">
+                                      • Nr. {license.license_number}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="py-4 text-center text-sm text-gray-500">
+                        {t('studentEdit.noExistingLicenses' as any)}
+                      </div>
+                    )}
+                    {/* Manage Licenses Button */}
+                    {onManageLicenses && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onManageLicenses}
+                        className="w-full"
+                      >
+                        <PiPlus className="mr-2 h-4 w-4" />
+                        {t('studentEdit.manageLicenses' as any)}
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  /* Registration Mode: Editable licenses form */
+                  <>
+                    <AnimatePresence mode="popLayout">
+                      {fields.map((field, index) => (
+                        <motion.div
+                          key={field.id}
+                          initial={{ opacity: 0, y: -20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, x: 100 }}
+                          transition={{ duration: 0.2 }}
+                          layout
+                          className="rounded-lg border border-gray-200 p-4"
                         >
-                          <PiTrash className="h-4 w-4" />
-                        </Button>
-                      </div>
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <Controller
-                          name={`training.existing_licenses.${index}.class_id`}
-                          control={control}
-                          render={({ field: { onChange, value } }) => (
-                            <MultiSelect
-                              options={classOptions}
-                              label={`${t(
-                                'studentRegistration.labels.classes'
-                              )} *`}
-                              value={value ? [value] : []}
-                              onChange={(selected) =>
-                                onChange(selected[0] || '')
-                              }
-                              withSection
-                              searchable
-                              clearable
+                          <div className="mb-3 flex items-center justify-between">
+                            <span className="text-sm font-medium text-gray-700">
+                              {t('studentRegistration.labels.license')} {index + 1}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="text"
+                              color="danger"
+                              size="sm"
+                              onClick={() => remove(index)}
+                            >
+                              <PiTrash className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <Controller
+                              name={`training.existing_licenses.${index}.class_id`}
+                              control={control}
+                              render={({ field: { onChange, value } }) => (
+                                <MultiSelect
+                                  options={classOptions}
+                                  label={`${t(
+                                    'studentRegistration.labels.classes'
+                                  )} *`}
+                                  value={value ? [value] : []}
+                                  onChange={(selected) =>
+                                    onChange(selected[0] || '')
+                                  }
+                                  withSection
+                                  searchable
+                                  clearable
+                                  placeholder={t(
+                                    'studentRegistration.placeholders.selectClasses'
+                                  )}
+                                />
+                              )}
+                            />
+                            <Controller
+                              name={`training.existing_licenses.${index}.issue_date`}
+                              control={control}
+                              render={({ field: { onChange, value } }) => (
+                                <DatePicker
+                                  selected={value ? new Date(value) : null}
+                                  onChange={(date) => {
+                                    if (date && !Array.isArray(date)) {
+                                      onChange(date.toISOString());
+                                    }
+                                  }}
+                                  inputProps={{
+                                    label: `${t(
+                                      'studentRegistration.labels.issueDate'
+                                    )} *`,
+                                  }}
+                                  placeholderText={t(
+                                    'studentRegistration.placeholders.selectDate'
+                                  )}
+                                  maxDate={new Date()}
+                                  showYearDropdown
+                                  scrollableYearDropdown
+                                  showMonthDropdown
+                                  scrollableMonthYearDropdown
+                                  yearDropdownItemNumber={40}
+                                />
+                              )}
+                            />
+                            <Input
+                              color="primary"
+                              label={t('studentRegistration.labels.licenseNumber')}
                               placeholder={t(
-                                'studentRegistration.placeholders.selectClasses'
+                                'studentRegistration.placeholders.enterLicenseNumber'
+                              )}
+                              {...register(
+                                `training.existing_licenses.${index}.license_number`
                               )}
                             />
-                          )}
-                        />
-                        <Controller
-                          name={`training.existing_licenses.${index}.issue_date`}
-                          control={control}
-                          render={({ field: { onChange, value } }) => (
-                            <DatePicker
-                              selected={value ? new Date(value) : null}
-                              onChange={(date) => {
-                                if (date && !Array.isArray(date)) {
-                                  onChange(date.toISOString());
-                                }
-                              }}
-                              inputProps={{
-                                label: `${t(
-                                  'studentRegistration.labels.issueDate'
-                                )} *`,
-                              }}
-                              placeholderText={t(
-                                'studentRegistration.placeholders.selectDate'
-                              )}
-                              maxDate={new Date()}
-                              showYearDropdown
-                              scrollableYearDropdown
-                              showMonthDropdown
-                              scrollableMonthYearDropdown
-                              yearDropdownItemNumber={40}
-                            />
-                          )}
-                        />
-                        <Input
-                          color="primary"
-                          label={t('studentRegistration.labels.licenseNumber')}
-                          placeholder={t(
-                            'studentRegistration.placeholders.enterLicenseNumber'
-                          )}
-                          {...register(
-                            `training.existing_licenses.${index}.license_number`
-                          )}
-                        />
-                        <Input
-                          color="primary"
-                          label={t(
-                            'studentRegistration.labels.issuingAuthority'
-                          )}
-                          placeholder={t(
-                            'studentRegistration.placeholders.enterIssuingAuthority'
-                          )}
-                          {...register(
-                            `training.existing_licenses.${index}.issuing_authority`
-                          )}
-                        />
-                      </div>
-                      <div className="mt-3">
-                        <Controller
-                          name={`training.existing_licenses.${index}.is_bf17`}
-                          control={control}
-                          render={({ field: { value, onChange } }) => (
-                            <CheckboxComponent
-                              checked={value || false}
-                              value={value || false}
-                              onChange={onChange}
+                            <Input
+                              color="primary"
                               label={t(
-                                'studentRegistration.labels.bf17License'
+                                'studentRegistration.labels.issuingAuthority'
+                              )}
+                              placeholder={t(
+                                'studentRegistration.placeholders.enterIssuingAuthority'
+                              )}
+                              {...register(
+                                `training.existing_licenses.${index}.issuing_authority`
                               )}
                             />
-                          )}
-                        />
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
+                          </div>
+                          <div className="mt-3">
+                            <Controller
+                              name={`training.existing_licenses.${index}.is_bf17`}
+                              control={control}
+                              render={({ field: { value, onChange } }) => (
+                                <CheckboxComponent
+                                  checked={value || false}
+                                  value={value || false}
+                                  onChange={onChange}
+                                  label={t(
+                                    'studentRegistration.labels.bf17License'
+                                  )}
+                                />
+                              )}
+                            />
+                          </div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={addExistingLicense}
-                  className="w-full"
-                >
-                  <PiPlus className="mr-2 h-4 w-4" />
-                  {t('studentRegistration.buttons.addLicense')}
-                </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addExistingLicense}
+                      className="w-full"
+                    >
+                      <PiPlus className="mr-2 h-4 w-4" />
+                      {t('studentRegistration.buttons.addLicense')}
+                    </Button>
+                  </>
+                )}
               </div>
             </motion.div>
           )}

@@ -26,6 +26,8 @@
     "cancel": "Abbrechen",
     "ok": "OK",
     "save": "Speichern",
+    "reset": "Zurücksetzen",
+    "create": "Erstellen",
     "assignStudents": "Schüler zuweisen",
     "assignVehicles": "Fahrzeuge zuweisen",
     "availability": "Verfügbarkeit"
@@ -68,7 +70,10 @@
     "selectAtLeastOne": "Bitte wählen Sie mindestens einen {field} aus",
     "integer": "Bitte geben Sie eine ganze Zahl ein",
     "creditValueRequired": "Anrechnungswert ist für diese Anrechnungsart erforderlich",
-    "sameClassNotAllowed": "Quell- und Zielklasse dürfen nicht identisch sein"
+    "sameClassNotAllowed": "Quell- und Zielklasse dürfen nicht identisch sein",
+    "expiryDateRequired": "Ablaufdatum ist für diesen Dokumenttyp erforderlich",
+    "expiryAfterIssue": "Ablaufdatum muss nach dem Ausstellungsdatum liegen",
+    "rejectionReasonRequired": "Ablehnungsgrund ist erforderlich"
   },
   "error": "Fehler",
   "warning": "Warnung",
@@ -176,7 +181,14 @@
     "insuranceExpiry": "Versicherung Ablaufdatum",
     "purchaseDate": "Kaufdatum",
     "purchasePrice": "Kaufpreis",
-    "maintenanceNotes": "Wartungshinweise"
+    "maintenanceNotes": "Wartungshinweise",
+    "createAsRequest": "Als Anfrage erstellen",
+    "createAsRequestDescription": "Erfordert Genehmigung vor der Terminerstellung",
+    "whoMustApprove": "Wer muss zustimmen?",
+    "instructorApproval": "Fahrlehrer",
+    "studentApproval": "Fahrschüler",
+    "expiresInHours": "Ablauf nach",
+    "hours": "Stunden"
   },
   "vehicleTypes": {
     "sedan": "Limousine",
@@ -190,7 +202,37 @@
     "motorcycle": "Motorrad"
   },
   "errors": {
-    "invalidTimeInterval": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt."
+    "invalidTimeInterval": "Bitte wähl eine Zeit, die im 45-Minuten-Intervall liegt.",
+    "atLeastOneApprover": "Mindestens ein Genehmiger muss ausgewählt werden."
+  },
+  "appointmentOptions": {
+    "title": "Terminoptionen",
+    "description": "Wählen Sie, wie der Termin erstellt werden soll",
+    "directAppointment": "Direkter Termin",
+    "directDescription": "Der Termin wird sofort erstellt und bestätigt",
+    "directFeature1": "Sofort im Kalender sichtbar",
+    "directFeature2": "Benachrichtigung an Schüler",
+    "requestApproval": "Genehmigung anfordern",
+    "requestDescription": "Der Termin muss erst genehmigt werden",
+    "requestFeature1": "Wartet auf Bestätigung",
+    "requestFeature2": "Kann abgelehnt werden",
+    "approvalSettings": "Genehmigungseinstellungen",
+    "whoMustApprove": "Wer muss den Termin bestätigen?",
+    "instructor": "Fahrlehrer",
+    "instructorMustConfirm": "Muss den Termin bestätigen",
+    "student": "Fahrschüler",
+    "studentMustConfirm": "Muss den Termin bestätigen",
+    "bothMustApprove": "Beide müssen zustimmen, bevor der Termin erstellt wird",
+    "expirationTime": "Ablaufzeit",
+    "expirationDescription": "Nach dieser Zeit wird die Anfrage automatisch abgelehnt",
+    "hours": "Stunden",
+    "summaryDirect": "Der Termin wird sofort erstellt",
+    "summaryDirectDetail": "Der Termin erscheint direkt im Kalender und der Schüler wird benachrichtigt",
+    "summaryRequest": "Der Termin wird als Anfrage erstellt",
+    "summaryBothApprovers": "Fahrlehrer und Schüler müssen beide zustimmen",
+    "summaryInstructorOnly": "Nur der Fahrlehrer muss zustimmen",
+    "summaryStudentOnly": "Nur der Schüler muss zustimmen",
+    "summaryNoApprover": "Bitte wählen Sie mindestens einen Genehmiger"
   },
   "messages": {
     "noVehiclesAvailable": "Für die ausgewählten Termine sind keine Fahrzeuge verfügbar."
@@ -403,6 +445,7 @@
     },
     "priceListItems": {
       "entryType": "Eintragart",
+      "category": "Kategorie",
       "class": "Klasse",
       "priceList": "Preisliste",
       "mainClassPrice": "Hauptklasse",
@@ -601,6 +644,25 @@
         "extension": "Erweiterung",
         "conversion": "Umschreibung"
       }
+    }
+  },
+  "studentEdit": {
+    "title": "Fahrschüler bearbeiten",
+    "branchReadOnlyTooltip": "Um die Filiale zu ändern, wenden Sie sich bitte an einen Administrator.",
+    "existingLicensesReadOnly": "Vorhandene Führerscheine können über die Lizenzverwaltung bearbeitet werden.",
+    "noExistingLicenses": "Keine vorhandenen Führerscheine registriert.",
+    "manageLicenses": "Führerscheine verwalten",
+    "buttons": {
+      "update": "Änderungen speichern",
+      "updating": "Wird gespeichert..."
+    },
+    "success": {
+      "title": "Erfolgreich aktualisiert",
+      "message": "Die Fahrschülerdaten wurden erfolgreich aktualisiert."
+    },
+    "errors": {
+      "title": "Aktualisierungsfehler",
+      "updateFailed": "Aktualisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
     }
   },
   "creditRules": {

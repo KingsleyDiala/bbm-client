@@ -12,9 +12,7 @@ type BookOnTripFinderProps = {
   applyFilter: (query: string, value: any) => void;
 };
 
-export default function BookOnTripFinder({
-  title,
-}: BookOnTripFinderProps) {
+export default function BookOnTripFinder({ title }: BookOnTripFinderProps) {
   return (
     <>
       <Collapse

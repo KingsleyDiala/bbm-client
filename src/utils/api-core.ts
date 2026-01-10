@@ -39,13 +39,13 @@ export interface AccountProfile {
 
 export interface AccountRole {
   id: string;
+  account_id: string;
   role: {
     id: string;
     name: string;
     german_name: string;
     permissions: string[];
   };
-  // Add other properties as needed
 }
 
 // Auth-specific methods
@@ -72,6 +72,29 @@ const authMethods = {
 
   verifyEmail: async (token: string) => {
     const response = await apiClient.post('/accounts/verify-email', { token });
+    return response;
+  },
+
+  // Student-specific endpoints (for onboarding flow)
+  verifyStudentEmail: async (token: string) => {
+    const response = await apiClient.post('/accounts/verify-student-email', {
+      token,
+    });
+    return response;
+  },
+
+  setInitialPassword: async (token: string, password: string) => {
+    const response = await apiClient.post('/accounts/set-initial-password', {
+      token,
+      password,
+    });
+    return response;
+  },
+
+  resendStudentVerification: async (email: string) => {
+    const response = await apiClient.post('/accounts/resend-verification', {
+      email,
+    });
     return response;
   },
 };

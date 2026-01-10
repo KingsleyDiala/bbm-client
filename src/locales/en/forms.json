@@ -26,6 +26,8 @@
     "cancel": "Cancel",
     "ok": "OK",
     "save": "Save",
+    "reset": "Reset",
+    "create": "Create",
     "assignStudents": "Assign Students",
     "assignVehicles": "Assign Vehicles",
     "availability": "Availability"
@@ -68,7 +70,10 @@
     "selectAtLeastOne": "Please select at least one {field}",
     "integer": "Please enter a whole number",
     "creditValueRequired": "Credit value is required for this credit type",
-    "sameClassNotAllowed": "Source and target class cannot be the same"
+    "sameClassNotAllowed": "Source and target class cannot be the same",
+    "expiryDateRequired": "Expiry date is required for this document type",
+    "expiryAfterIssue": "Expiry date must be after issue date",
+    "rejectionReasonRequired": "Rejection reason is required"
   },
   "error": "Error",
   "warning": "Warning",
@@ -176,7 +181,14 @@
     "insuranceExpiry": "Insurance Expiry",
     "purchaseDate": "Purchase Date",
     "purchasePrice": "Purchase Price",
-    "maintenanceNotes": "Maintenance Notes"
+    "maintenanceNotes": "Maintenance Notes",
+    "createAsRequest": "Create as request",
+    "createAsRequestDescription": "Requires approval before appointment is created",
+    "whoMustApprove": "Who must approve?",
+    "instructorApproval": "Instructor",
+    "studentApproval": "Student",
+    "expiresInHours": "Expires after",
+    "hours": "hours"
   },
   "vehicleTypes": {
     "sedan": "Sedan",
@@ -190,7 +202,37 @@
     "motorcycle": "Motorcycle"
   },
   "errors": {
-    "invalidTimeInterval": "Please select a time that is in 45-minute intervals."
+    "invalidTimeInterval": "Please select a time that is in 45-minute intervals.",
+    "atLeastOneApprover": "At least one approver must be selected."
+  },
+  "appointmentOptions": {
+    "title": "Appointment Options",
+    "description": "Choose how the appointment should be created",
+    "directAppointment": "Direct Appointment",
+    "directDescription": "The appointment will be created and confirmed immediately",
+    "directFeature1": "Immediately visible in calendar",
+    "directFeature2": "Student notification sent",
+    "requestApproval": "Request Approval",
+    "requestDescription": "The appointment must be approved first",
+    "requestFeature1": "Awaits confirmation",
+    "requestFeature2": "Can be declined",
+    "approvalSettings": "Approval Settings",
+    "whoMustApprove": "Who must confirm the appointment?",
+    "instructor": "Instructor",
+    "instructorMustConfirm": "Must confirm the appointment",
+    "student": "Student",
+    "studentMustConfirm": "Must confirm the appointment",
+    "bothMustApprove": "Both must agree before the appointment is created",
+    "expirationTime": "Expiration Time",
+    "expirationDescription": "The request will be automatically declined after this time",
+    "hours": "hours",
+    "summaryDirect": "The appointment will be created immediately",
+    "summaryDirectDetail": "The appointment will appear in the calendar and the student will be notified",
+    "summaryRequest": "The appointment will be created as a request",
+    "summaryBothApprovers": "Both instructor and student must approve",
+    "summaryInstructorOnly": "Only the instructor must approve",
+    "summaryStudentOnly": "Only the student must approve",
+    "summaryNoApprover": "Please select at least one approver"
   },
   "messages": {
     "noVehiclesAvailable": "No vehicles available for the selected time slots."
@@ -402,6 +444,7 @@
     },
     "priceListItems": {
       "entryType": "Entry Type",
+      "category": "Category",
       "class": "Class",
       "priceList": "Price List",
       "mainClassPrice": "Main Class Price",
@@ -600,6 +643,25 @@
         "extension": "Extension",
         "conversion": "Conversion"
       }
+    }
+  },
+  "studentEdit": {
+    "title": "Edit Student",
+    "branchReadOnlyTooltip": "To change the branch, please contact an administrator.",
+    "existingLicensesReadOnly": "Existing licenses can be edited via license management.",
+    "noExistingLicenses": "No existing licenses registered.",
+    "manageLicenses": "Manage Licenses",
+    "buttons": {
+      "update": "Save Changes",
+      "updating": "Saving..."
+    },
+    "success": {
+      "title": "Successfully Updated",
+      "message": "Student data has been updated successfully."
+    },
+    "errors": {
+      "title": "Update Error",
+      "updateFailed": "Update failed. Please try again."
     }
   },
   "creditRules": {

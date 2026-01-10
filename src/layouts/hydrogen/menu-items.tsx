@@ -2,13 +2,11 @@ import { routes } from '@/config/routes';
 import {
   PiMagnifyingGlassDuotone,
   PiUserDuotone,
-  PiLayoutDuotone,
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
+  PiGearDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
-import { IoColorPaletteOutline } from 'react-icons/io5';
-import { MdOutlineLightMode } from 'react-icons/md';
 
 // Note: do not add href in the label object, it is rendering as label
 export const menuItems = [
@@ -19,7 +17,7 @@ export const menuItems = [
   // label end
   {
     name: 'Fahrschule',
-    href: routes.fsManager.fahrschule,
+    href: routes.fahrschule,
     icon: <GiOverdrive />,
     badge: '',
   },
@@ -172,19 +170,21 @@ export const menuItems = [
     name: 'Einstellungen',
   },
   {
-    name: 'Layout',
-    href: routes.settings.layout,
-    icon: <PiLayoutDuotone />,
-  },
-  {
-    name: 'Farben',
-    href: routes.settings.colors,
-    icon: <IoColorPaletteOutline />,
-  },
-  {
-    name: 'Erscheinungsbild',
-    href: routes.settings.appearance,
-    icon: <MdOutlineLightMode />,
+    name: 'App-Einstellungen',
+    href: '#',
+    icon: <PiGearDuotone />,
+    dropdownItems: [
+      {
+        name: 'Allgemein',
+        href: routes.einstellungen.index,
+        badge: '',
+      },
+      {
+        name: 'Datenaufbewahrung',
+        href: routes.einstellungen.dataRetention,
+        badge: '',
+      },
+    ],
   },
   // label end
 ];

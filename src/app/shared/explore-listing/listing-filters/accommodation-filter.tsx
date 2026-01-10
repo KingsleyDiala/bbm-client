@@ -2,7 +2,7 @@ import cn from '@/utils/class-names';
 import { Title, Text } from '@/components/ui/text';
 import { AdvancedRadio } from '@/components/ui/advanced-radio';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { useMedia } from '@/hooks/use-media';
 import { useEffect, useState } from 'react';
 import { InitialStateType } from './filter-utils';
@@ -53,10 +53,11 @@ export default function AccommodationFilter({
             </AdvancedRadio>
           ))}
         </div>
-        <Checkbox
+        <CheckboxComponent
           label="Use exact match"
           className="mt-3"
-          labelClassName="text-gray-800"
+          checked={false}
+          value={false}
           size="sm"
         />
       </div>

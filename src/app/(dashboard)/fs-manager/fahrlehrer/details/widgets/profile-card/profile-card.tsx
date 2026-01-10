@@ -9,6 +9,7 @@ import { LuPencil } from 'react-icons/lu';
 import CreateUpdateInstructorView from '../../../create-edit/components/container';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const ProfileCard = ({
   instructor,
@@ -75,19 +76,21 @@ const ProfileCard = ({
         </p>
       </div>
 
+      {/* RBAC: Edit button requires UPDATE_INSTRUCTORS permission */}
       <ModalButton
         title={t('edit') + ' ' + t('entities.instructor')}
         label={t('edit') + ' ' + t('entities.instructor')}
-        customSize="1900px"
+        customSize="1710px"
         icon={<LuPencil className="me-1.5 " />}
         color="primary"
+        permission={PERMISSIONS.UPDATE_INSTRUCTORS}
         view={
           <CreateUpdateInstructorView
             instructor={instructor as any}
             onClose={closeModal}
           />
         }
-        className="w-[90%] max-w-[1900px]"
+        className="w-[90%] max-w-[1710px]"
       />
     </div>
   );

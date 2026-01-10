@@ -1,10 +1,10 @@
 import { metaObject } from '@/config/site.config';
-import ExecutiveDashboard from '@/app/shared/executive';
+import AnalyticsDashboardView from './view';
 
 export const metadata = {
-  ...metaObject('Executive Dashboard'),
+  ...metaObject('Analysen'),
 };
 
-export default function ExecutiveDashboardPage() {
-  return <ExecutiveDashboard />;
+export default function FahrschulePage() {
+  return <AnalyticsDashboardView />;
 }

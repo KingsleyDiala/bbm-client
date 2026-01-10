@@ -9,11 +9,15 @@ import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import BenefactorContainerView from '../../[[...id]]/create-edit/components/container';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { BenefactorDetailsView } from '..';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Footer(props: {
-  benefactor: TBenefactor;
+  benefactor?: TBenefactor;
   onClose?: VoidFunction;
+  isLoading?: boolean;
 }) {
+  const { t } = useCommonTranslation();
   const param = useParams();
   const router = useRouter();
   const safeBack = useSafeBack();
@@ -32,9 +36,7 @@ export default function Footer(props: {
                   benefactor={benefactor}
                 />
               ),
-              size: '5xl',
-              className: 'max-w-[1900px] dark:bg-gray-30',
-              isDismissible: false,
+              className: 'max-w-[1900px]',
             });
           }}
         />
@@ -44,26 +46,30 @@ export default function Footer(props: {
   };
 
   return (
-    <div className="flex h-[70px] items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
-      <div className="mt-3 flex items-center gap-3">
+    <div className="flex pt-3 items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
+      <div className="flex items-center gap-3">
         <Button
           variant="outline"
           onClick={() => (props.onClose ? props.onClose() : safeBack())}
         >
-          Schließen
+          {t('close')}
         </Button>
 
-        {props.benefactor && (
-          <Button
-            variant="flat"
-            onClick={() =>
-              props.benefactor
-                ? handleUpdate(props.benefactor)
-                : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
-            }
-          >
-            Bearbeiten
-          </Button>
+        {props.isLoading ? (
+          <Skeleton className="h-10 w-[110px] rounded-md" />
+        ) : (
+          props.benefactor && (
+            <Button
+              variant="flat"
+              onClick={() =>
+                props.benefactor
+                  ? handleUpdate(props.benefactor)
+                  : router.push(routes.fsManager.fahrschueler.update(param.id[0]))
+              }
+            >
+              {t('edit')}
+            </Button>
+          )
         )}
       </div>
     </div>

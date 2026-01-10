@@ -34,4 +34,3 @@ export default function LithiumIcon({
     </svg>
   );
 }
-

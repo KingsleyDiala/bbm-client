@@ -21,6 +21,7 @@ import {
   PiUsers,
   PiShareFat,
 } from 'react-icons/pi';
+import { createSafeMarkup } from '@/utils/sanitize-html';
 
 export type CommentPropsType = {
   commentData: {
@@ -170,9 +171,6 @@ function ModalCardText() {
 }
 
 function ModalCardComment({ commentData }: CommentPropsType) {
-  const renderHtml = (data: string) => {
-    return { __html: data };
-  };
   return (
     <div className="flex items-start gap-4 pr-3 pt-6">
       <Avatar
@@ -188,7 +186,7 @@ function ModalCardComment({ commentData }: CommentPropsType) {
         </Title>
         <span
           className="mt-1.5 block text-sm font-normal text-gray-800 [&_a]:text-primary-light"
-          dangerouslySetInnerHTML={renderHtml(commentData.userComment)}
+          dangerouslySetInnerHTML={createSafeMarkup(commentData.userComment)}
         />
         <div className="mt-3 flex gap-6">
           <LikeCounter />

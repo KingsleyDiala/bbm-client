@@ -1,0 +1,198 @@
+{
+  "title": "Rechnungen",
+  "description": "Rechnungen und Gutschriften verwalten",
+
+  "status": {
+    "DRAFT": "Entwurf",
+    "SENT": "Versendet",
+    "PARTIAL": "Teilweise bezahlt",
+    "PAID": "Bezahlt",
+    "OVERDUE": "Überfällig",
+    "VOID": "Storniert",
+    "VOIDED": "Storniert",
+    "REFUNDED": "Erstattet"
+  },
+
+  "type": {
+    "INVOICE": "Rechnung",
+    "CREDIT_NOTE": "Gutschrift",
+    "RECEIPT": "Quittung",
+    "REGISTRATION": "Anmeldung",
+    "ADVANCE_PAYMENT": "Vorauszahlung",
+    "SERVICE": "Rechnung",
+    "STATEMENT": "Kontoauszug"
+  },
+
+  "fields": {
+    "invoiceNumber": "Rechnungsnummer",
+    "issueDate": "Ausstellungsdatum",
+    "dueDate": "Fälligkeitsdatum",
+    "status": "Status",
+    "type": "Typ",
+    "subtotal": "Zwischensumme",
+    "taxAmount": "Steuerbetrag",
+    "totalAmount": "Gesamtbetrag",
+    "amountPaid": "Bezahlter Betrag",
+    "balanceDue": "Offener Betrag",
+    "notes": "Anmerkungen",
+    "reason": "Grund",
+    "voidReason": "Stornierungsgrund"
+  },
+
+  "actions": {
+    "finalize": "Finalisieren",
+    "void": "Stornieren",
+    "createCreditNote": "Gutschrift erstellen",
+    "downloadPdf": "PDF herunterladen",
+    "downloading": "Wird heruntergeladen...",
+    "print": "Drucken",
+    "sendEmail": "Per E-Mail senden",
+    "viewDetails": "Details anzeigen",
+    "view": "Anzeigen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen"
+  },
+
+  "finalize": {
+    "title": "Rechnung finalisieren",
+    "description": "Nach dem Finalisieren wird die Rechnung an den Kunden gesendet und kann nicht mehr bearbeitet werden.",
+    "confirmTitle": "Rechnung wirklich finalisieren?",
+    "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Die Rechnung wird an den Kunden versendet.",
+    "emailWillBeSent": "Eine E-Mail mit der Rechnung wird automatisch versendet.",
+    "finalizing": "Wird finalisiert...",
+    "invoiceLabel": "Rechnung"
+  },
+
+  "void": {
+    "title": "Rechnung stornieren",
+    "description": "Die Rechnung wird storniert und eventuell geleistete Zahlungen werden zurückerstattet.",
+    "confirmTitle": "Rechnung wirklich stornieren?",
+    "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "reasonRequired": "Bitte geben Sie einen Stornierungsgrund an.",
+    "reasonPlaceholder": "Grund für die Stornierung eingeben..."
+  },
+
+  "voidModal": {
+    "title": "Rechnung stornieren",
+    "subtitle": "Rechnung {invoiceNumber} stornieren",
+    "warningMessage": "Diese Aktion kann nicht rückgängig gemacht werden. Die Rechnung wird als storniert markiert und alle Zahlungen werden zurückerstattet.",
+    "invoiceNumber": "Rechnungsnummer",
+    "reasonLabel": "Stornierungsgrund",
+    "reasonPlaceholder": "Geben Sie den Grund für die Stornierung ein...",
+    "reasonRequired": "Bitte geben Sie einen Stornierungsgrund an",
+    "reasonMaxLength": "Der Stornierungsgrund darf maximal 500 Zeichen lang sein",
+    "characterCount": "{current} / {max} Zeichen",
+    "cancel": "Abbrechen",
+    "confirm": "Stornieren",
+    "voiding": "Storniere..."
+  },
+
+  "creditNote": {
+    "title": "Gutschrift erstellen",
+    "description": "Erstellen Sie eine Gutschrift für diese Rechnung.",
+    "fullCreditNote": "Vollständige Gutschrift",
+    "partialCreditNote": "Teilgutschrift",
+    "reasonRequired": "Bitte geben Sie einen Grund für die Gutschrift an.",
+    "reasonMaxLength": "Der Grund darf maximal 500 Zeichen lang sein.",
+    "reasonPlaceholder": "Grund für die Gutschrift eingeben...",
+    "lineItems": "Gutschriftspositionen",
+    "originalInvoice": "Originalrechnung",
+    "creating": "Wird erstellt..."
+  },
+
+  "table": {
+    "noInvoices": "Keine Rechnungen gefunden",
+    "noInvoicesDescription": "Rechnungen werden hier angezeigt, sobald sie erstellt werden.",
+    "overdue": "Überfällig",
+    "columns": {
+      "invoiceNumber": "Belegnr.",
+      "type": "Typ",
+      "customer": "Kunde",
+      "issueDate": "Ausstellungsdatum",
+      "dueDate": "Fälligkeitsdatum",
+      "amount": "Betrag",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "customerType": {
+      "student": "Fahrschüler",
+      "benefactor": "Kostenträger"
+    }
+  },
+
+  "filters": {
+    "allStatuses": "Alle Status",
+    "allTypes": "Alle Typen",
+    "dateRange": "Zeitraum",
+    "status": "Status",
+    "selectStatus": "Status auswählen",
+    "type": "Dokumenttyp",
+    "selectType": "Typ auswählen",
+    "issueDate": "Ausstellungsdatum",
+    "dueDate": "Fälligkeitsdatum",
+    "amount": "Betrag",
+    "benefactor": "Kostenträger",
+    "selectBenefactor": "Kostenträger auswählen",
+    "reset": "Zurücksetzen"
+  },
+
+  "view": {
+    "title": "Rechnung anzeigen",
+    "close": "Schließen",
+    "print": "Drucken",
+    "invoiceDetails": "Rechnungsdetails",
+    "lineItems": {
+      "description": "Beschreibung",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis",
+      "total": "Gesamt"
+    },
+    "subtotal": "Zwischensumme",
+    "vat": "MwSt.",
+    "grandTotal": "Gesamtsumme",
+    "bankDetails": "Bankverbindung",
+    "officeHours": "Sprechzeiten",
+    "paymentMethod": "Zahlungsmethode",
+    "paymentMethodText": "Überweisung auf das folgende Bankkonto:",
+    "termsTitle": "Hinweise / Allgemeine Geschäftsbedingungen",
+    "termsText": "Bitte begleichen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer innerhalb der angegebenen Zahlungsfrist. Es gelten unsere Allgemeinen Geschäftsbedingungen, die auf Anfrage gerne zugesandt werden. Bei Fragen zur Rechnung stehen wir Ihnen gerne zur Verfügung.",
+    "legalNotice": "Diese Rechnung wurde erstellt gemäß §14 UStG.",
+    "thankYou": "Vielen Dank für Ihr Vertrauen!",
+    "paymentTerms": "Zahlungsbedingungen: Zahlung fällig innerhalb von 14 Tagen",
+    "invoiceTitle": "RECHNUNG",
+    "accountHolder": "Kontoinhaber",
+    "noOfficeHours": "Keine Sprechzeiten konfiguriert",
+    "salutation": "Herrn/Frau",
+    "bank": "Bank",
+    "bic": "BIC",
+    "iban": "IBAN"
+  },
+
+  "success": {
+    "finalized": "Rechnung erfolgreich finalisiert",
+    "voided": "Rechnung erfolgreich storniert",
+    "creditNoteCreated": "Gutschrift erfolgreich erstellt",
+    "pdfDownloaded": "PDF erfolgreich heruntergeladen",
+    "emailSent": "E-Mail erfolgreich versendet"
+  },
+
+  "errors": {
+    "fetchFailed": "Rechnungen konnten nicht geladen werden",
+    "finalizeFailed": "Rechnung konnte nicht finalisiert werden",
+    "voidFailed": "Rechnung konnte nicht storniert werden",
+    "creditNoteFailed": "Gutschrift konnte nicht erstellt werden",
+    "pdfDownloadFailed": "PDF konnte nicht heruntergeladen werden",
+    "downloadFailed": "Download fehlgeschlagen",
+    "emailFailed": "E-Mail konnte nicht versendet werden",
+    "alreadyFinalized": "Rechnung ist bereits finalisiert",
+    "alreadyVoided": "Rechnung ist bereits storniert",
+    "cannotVoidPaid": "Bezahlte Rechnungen können nicht storniert werden"
+  },
+
+  "summary": {
+    "totalInvoices": "Rechnungen gesamt",
+    "totalAmount": "Gesamtbetrag",
+    "totalPaid": "Bezahlt",
+    "totalOutstanding": "Ausstehend"
+  }
+}

@@ -9,6 +9,7 @@ import ModalButton from '@/app/shared/modal-button';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { invoiceData } from '@/data/invoice-data';
 import VehicleContainerView from './create-edit/components/container';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 type TableLayoutProps = {
   data: unknown[];
@@ -38,10 +39,11 @@ export default function TableLayout({
           <ModalButton
             title="Fahrzeuge anlegen"
             label="Fahrzeuge anlegen"
-            customSize="1000px"
+            customSize="1710px"
             modalClassName="dark:bg-gray-30"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
+            permission={PERMISSIONS.CREATE_VEHICLES}
             view={<VehicleContainerView onClose={closeModal} />}
           />
         </div>

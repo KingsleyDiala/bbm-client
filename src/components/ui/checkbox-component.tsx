@@ -3,19 +3,26 @@ import { Checkbox } from '@heroui/react';
 import React from 'react';
 
 interface CheckboxComponentProps {
-  checked: boolean;
+  checked?: boolean;
   onChange?: (value: boolean) => void;
-  value: boolean;
+  value?: boolean;
   size?: 'sm' | 'md' | 'lg' | undefined;
+  /** Accessibility label for screen readers (not displayed visually) */
   label?: string;
+  'aria-label'?: string;
+  /** Visible label text displayed next to checkbox */
+  visibleLabel?: string;
   isDisabled?: boolean;
   className?: string;
+  variant?: 'flat' | 'solid';
 }
 const CheckboxComponent: React.FC<CheckboxComponentProps> = (props) => {
+  const ariaLabel = props['aria-label'] || props.label || props.visibleLabel;
+
   return (
     <Checkbox
       onValueChange={props.onChange}
-      aria-label={props.label}
+      aria-label={ariaLabel}
       size={props.size ?? 'md'}
       isSelected={props.checked}
       radius="none"
@@ -26,7 +33,7 @@ const CheckboxComponent: React.FC<CheckboxComponentProps> = (props) => {
         wrapper: cn('rounded-[4px] overflow-hidden'),
       }}
     >
-      {props.label}
+      {props.visibleLabel}
     </Checkbox>
   );
 };

@@ -73,7 +73,7 @@ const timelineData = [
   },
 ];
 
-export default function TrackingHistory({ }: { className?: string }) {
+export default function TrackingHistory({}: { className?: string }) {
   return (
     <>
       <Collapse

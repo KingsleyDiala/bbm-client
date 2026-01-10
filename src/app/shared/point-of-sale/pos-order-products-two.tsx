@@ -35,13 +35,7 @@ export default function POSOrderProductsTwo({
       >
         <div className="divide-y divide-gray-100">
           {orderedItems.map((item) => (
-            <div
-              key={item.id}
-              className={cn(
-                'group py-5',
-                itemClassName
-              )}
-            >
+            <div key={item.id} className={cn('group py-5', itemClassName)}>
               <div className="flex items-start pe-2">
                 <figure className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-lg bg-gray-100">
                   <Image
@@ -64,7 +58,7 @@ export default function POSOrderProductsTwo({
                     </>
                   )}
                 </figure>
-                <div className="ps-3 w-full truncate">
+                <div className="w-full truncate ps-3">
                   <Title
                     as="h3"
                     className="mb-1 truncate font-inter text-sm font-semibold text-gray-900"
@@ -77,14 +71,16 @@ export default function POSOrderProductsTwo({
                       {item.name}
                     </Link>
                   </Title>
-                  <div className='flex items-end justify-between'>
-                    <div className='flex gap-1 flex-col'>
+                  <div className="flex items-end justify-between">
+                    <div className="flex flex-col gap-1">
                       <div className="text-xs font-medium text-gray-500">
                         {toCurrency(item?.salePrice ?? item.price)} x{' '}
                         {item.quantity}
                       </div>
                       <div className="flex items-center gap-3 whitespace-nowrap font-semibold text-gray-900">
-                        {toCurrency((item?.salePrice ?? item.price) * item.quantity)}
+                        {toCurrency(
+                          (item?.salePrice ?? item.price) * item.quantity
+                        )}
                       </div>
                     </div>
                     <QuantityControl item={item} />

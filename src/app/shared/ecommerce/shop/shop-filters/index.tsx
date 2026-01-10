@@ -19,7 +19,8 @@ import { PiXBold } from 'react-icons/pi';
 import hasSearchedParams from '@/utils/has-searched-params';
 
 export default function ShopFilters() {
-  const { state, applyFilter, clearFilter, reset } = useFilterControls<typeof initialState>(initialState);
+  const { state, applyFilter, clearFilter, reset } =
+    useFilterControls<typeof initialState>(initialState);
 
   const { closeDrawer } = useDrawer();
 

@@ -1,0 +1,178 @@
+{
+  "title": "Data Retention",
+  "subtitle": "Manage retention policies and data deletion",
+  "pageHeader": {
+    "title": "Data Retention",
+    "breadcrumbHome": "Dashboard",
+    "breadcrumbCurrent": "Data Retention & Deletion"
+  },
+  "tabs": {
+    "configs": "Configuration",
+    "cleanup": "Cleanup",
+    "logs": "Logs"
+  },
+  "configTable": {
+    "entity": "Entity",
+    "category": "Category",
+    "softDeleteDays": "Retention (Days)",
+    "minRetentionDays": "Min. Retention",
+    "allowHardDelete": "Immediate Delete",
+    "requiresAnonymization": "Anonymization",
+    "pendingCount": "Pending",
+    "lastCleanup": "Last Cleanup",
+    "actions": "Actions",
+    "never": "Never"
+  },
+  "categories": {
+    "user": "User",
+    "financial": "Financial",
+    "operational": "Operational",
+    "audit": "Audit"
+  },
+  "entities": {
+    "User": "User",
+    "Account": "Account",
+    "Student": "Student",
+    "DrivingInstructor": "Driving Instructor",
+    "Vehicle": "Vehicle",
+    "Branch": "Branch",
+    "Role": "Role",
+    "Permission": "Permission",
+    "Session": "Session",
+    "Lesson": "Lesson",
+    "TrainingAppointment": "Training Appointment",
+    "BookingRequest": "Booking Request",
+    "LessonOffer": "Lesson Offer",
+    "TrainingInvoice": "Training Invoice",
+    "CreditTransaction": "Credit Transaction",
+    "Payment": "Payment",
+    "AuditLog": "Audit Log",
+    "LoginLog": "Login Log"
+  },
+  "editConfig": {
+    "title": "Edit Retention Policy",
+    "subtitle": "Configure retention settings for {entity}",
+    "softDeleteDays": "Retention Period (Days)",
+    "softDeleteDaysHelp": "How long deleted records are kept before permanent deletion",
+    "minRetentionDays": "Minimum Retention (Days)",
+    "minRetentionDaysHelp": "Legally required minimum retention period",
+    "minRetentionDaysValue": "{count} days",
+    "allowHardDelete": "Allow Immediate Deletion",
+    "allowHardDeleteHelp": "When enabled, records with no related data are immediately deleted",
+    "requiresAnonymization": "Requires Anonymization",
+    "requiresAnonymizationHelp": "Personal data is anonymized before deletion (GDPR)",
+    "legalBasis": "Legal Basis",
+    "legalBasisPlaceholder": "e.g., GDPR Art. 17, HGB § 257"
+  },
+  "cleanup": {
+    "title": "Data Cleanup",
+    "description": "Manage automatic cleanup of expired records",
+    "status": "Job Status",
+    "statusRunning": "Cleanup job is currently running...",
+    "statusStopped": "Stopped",
+    "schedule": "Schedule",
+    "lastRun": "Last Run",
+    "nextRun": "Next Run",
+    "lastResult": "Last Result",
+    "duration": "Duration",
+    "success": "Success",
+    "failed": "Failed",
+    "never": "Never",
+    "timezone": "Timezone",
+    "consecutiveFailures": "{count} consecutive failures",
+    "preview": "Preview",
+    "previewTitle": "Pending Cleanup",
+    "previewDescription": "These records will be processed in the next cleanup",
+    "totalPending": "Total Pending",
+    "triggerCleanup": "Run Cleanup",
+    "triggerCleanupConfirm": "Run cleanup now?",
+    "triggerCleanupWarning": "This action will permanently delete all expired records.",
+    "noPendingRecords": "No pending records",
+    "oldestRecord": "Oldest Record",
+    "pendingCount": "{count} pending"
+  },
+  "logs": {
+    "title": "Deletion Logs",
+    "description": "Overview of all deletion and restoration actions",
+    "filters": {
+      "entity": "Entity",
+      "action": "Action",
+      "dateRange": "Date Range",
+      "allEntities": "All Entities",
+      "allActions": "All Actions"
+    },
+    "actions": {
+      "SOFT_DELETED": "Soft Deleted",
+      "HARD_DELETED": "Hard Deleted",
+      "ANONYMIZED": "Anonymized",
+      "RESTORED": "Restored",
+      "PURGED": "Purged"
+    },
+    "table": {
+      "entity": "Entity",
+      "entityId": "Entity ID",
+      "action": "Action",
+      "deletedAt": "Deleted At",
+      "purgedAt": "Purged At",
+      "retentionDays": "Retention",
+      "deletedBy": "Deleted By",
+      "metadata": "Details"
+    },
+    "stats": {
+      "title": "Statistics",
+      "period": "Last {days} days",
+      "byAction": "By Action",
+      "byEntity": "By Entity",
+      "pendingDeletion": "Pending Deletions"
+    },
+    "noLogs": "No log entries found"
+  },
+  "actions": {
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "refresh": "Refresh"
+  },
+  "success": {
+    "configUpdated": "Retention policy has been updated",
+    "cleanupCompleted": "{count} records have been cleaned up",
+    "entityHardDeleted": "Record has been permanently deleted",
+    "entitySoftDeleted": "Record has been deleted and will be permanently removed after the retention period",
+    "entityRestored": "Record has been restored"
+  },
+  "errors": {
+    "fetchConfigsFailed": "Failed to load configurations",
+    "fetchConfigFailed": "Failed to load configuration",
+    "updateConfigFailed": "Failed to update configuration",
+    "fetchCleanupStatusFailed": "Failed to load status",
+    "fetchCleanupPreviewFailed": "Failed to load preview",
+    "cleanupFailed": "Cleanup failed",
+    "fetchLogsFailed": "Failed to load logs",
+    "fetchLogStatsFailed": "Failed to load statistics",
+    "deleteFailed": "Deletion failed",
+    "restoreFailed": "Restoration failed"
+  },
+  "loading": {
+    "configs": "Loading configurations...",
+    "cleanup": "Running cleanup...",
+    "logs": "Loading logs..."
+  },
+  "empty": {
+    "configs": "No configurations available",
+    "logs": "No log entries available"
+  },
+  "tooltips": {
+    "softDeleteDays": "Number of days a deleted record is retained",
+    "minRetentionDays": "Legal minimum retention period (cannot be undercut)",
+    "allowHardDelete": "Records without related data are immediately deleted",
+    "requiresAnonymization": "Personal data is anonymized before deletion",
+    "pendingCount": "Number of records scheduled for deletion"
+  },
+  "validation": {
+    "softDeleteDaysMin": "Retention period must be at least 1 day",
+    "softDeleteDaysMax": "Retention period cannot exceed 3650 days (10 years)",
+    "softDeleteDaysBelowMin": "Retention period cannot be below minimum retention"
+  }
+}

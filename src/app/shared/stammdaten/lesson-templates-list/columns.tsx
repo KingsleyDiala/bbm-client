@@ -1,7 +1,7 @@
 'use client';
 
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
@@ -19,8 +19,9 @@ type Columns = {
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onDeleteItem: (id: string) => void;
-  onEditItem: (template: TLessonTemplate) => void;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onEditItem?: (template: TLessonTemplate) => void;
   t: CommonTranslationFn;
 };
 
@@ -38,10 +39,11 @@ export const getColumns = ({
   {
     title: (
       <div className="ps-2">
-        <Checkbox
-          title={t('selectAll')}
+        <CheckboxComponent
+          label={t('selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
+          value={checkedItems.length === data.length}
           className="cursor-pointer"
         />
       </div>
@@ -51,9 +53,10 @@ export const getColumns = ({
     width: 60,
     render: (_: any, row: TLessonTemplate) => (
       <div className="inline-flex ps-2">
-        <Checkbox
+        <CheckboxComponent
           className="cursor-pointer"
           checked={checkedItems.includes(row.id)}
+          value={checkedItems.includes(row.id)}
           {...(onChecked && { onChange: () => onChecked(row.id) })}
         />
       </div>
@@ -154,39 +157,53 @@ export const getColumns = ({
     key: 'action',
     width: 110,
     fixed: 'right',
-    render: (_: string, row: TLessonTemplate) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
-        <Tooltip
-          size="sm"
-          content={() => t('edit')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onEditItem(row)}
-            size="sm"
-            variant="outline"
-            className="hover:!border-primary hover:!text-primary"
-          >
-            <PencilIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-        <Tooltip
-          size="sm"
-          content={() => t('delete')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onDeleteItem(row.id)}
-            size="sm"
-            variant="outline"
-            className="hover:!border-danger hover:!text-danger"
-          >
-            <TrashIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    ),
+    render: (_: string, row: TLessonTemplate) => {
+      // If no actions available, return empty div
+      if (!onEditItem && !onDeleteItem) {
+        return <div className="pe-4" />;
+      }
+
+      return (
+        <div className="flex items-center justify-end gap-3 pe-4">
+          {/* Edit button - only show if user has update permission */}
+          {onEditItem && (
+            <Tooltip
+              size="sm"
+              content={() => t('edit')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                onClick={() => onEditItem(row)}
+                size="sm"
+                variant="outline"
+                className="hover:!border-primary hover:!text-primary"
+              >
+                <PencilIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+
+          {/* Delete button - only show if user has delete permission */}
+          {onDeleteItem && (
+            <Tooltip
+              size="sm"
+              content={() => t('delete')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                onClick={() => onDeleteItem(row.id)}
+                size="sm"
+                variant="outline"
+                className="hover:!border-danger hover:!text-danger"
+              >
+                <TrashIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
+          )}
+        </div>
+      );
+    },
   },
 ];

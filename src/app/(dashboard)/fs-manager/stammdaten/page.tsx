@@ -8,6 +8,6 @@ export const metadata = {
 };
 
 export default function MasterPage() {
-  redirect(routes.fsManager.stammdaten.branches.index);
+  redirect(routes.fsManager.stammdaten.companySettings.index);
   return <PersonalInfoView />;
 }

@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
-import { Skeleton } from '@/components/ui/skeleton';
 import { TInstructor } from 'store/fs-manager/types';
+import { DetailViewHeaderSkeleton } from '@/components/ui/detail-view-skeletons';
 import { Button } from 'rizzui';
 import { GrUpdate } from 'react-icons/gr';
 import ButtonGroupComponent from '@/components/ui/button-group';
@@ -15,6 +15,10 @@ import AssignVehicleModal from '../widgets/vehicles/assign-vehicle-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useDisclosure } from '@heroui/react';
 import dynamic from 'next/dynamic';
+import { InstructorBookingWizard } from '@/components/booking';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const UpdateAvailability = dynamic(
   () => import('@/app/shared/instructors/availability'),
@@ -24,6 +28,7 @@ const UpdateAvailability = dynamic(
 const InstructorDetailHeader = (props: {
   instructor?: TInstructor;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   refresh?: () => void;
 }) => {
   const { t } = useCommonTranslation();
@@ -32,6 +37,12 @@ const InstructorDetailHeader = (props: {
   const [id, setId] = useState('');
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
+
+  // RBAC: Check permissions for instructor actions
+  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
+  const { can } = useAuth();
+  const canManageSchedule = can.hasPermission(PERMISSIONS.MANAGE_SCHEDULE);
+  const canManageBookings = can.hasPermission(PERMISSIONS.MANAGE_BOOKINGS);
 
   // Ref to prevent double modal opening
   const isModalOpeningRef = useRef({ appointment: false });
@@ -54,27 +65,24 @@ const InstructorDetailHeader = (props: {
     if (isModalOpeningRef.current.appointment) return;
     isModalOpeningRef.current.appointment = true;
 
-    import('../../../fahrschueler/new-entries/drive')
-      .then((module) => {
-        const DriveView = module.default;
-        openModal(
-          <DriveView instructor={instructor} closeModal={closeModal} />,
-          {
-            className: 'max-w-[1000px]',
-            noPadding: true,
-          }
-        );
+    openModal(
+      <InstructorBookingWizard
+        instructor={instructor}
+        onClose={closeModal}
+        onSuccess={props.refresh}
+      />,
+      {
+        size: '4xl',
+        isDismissible: false,
+        isKeyboardDismissDisabled: true,
+      }
+    );
 
-        // Reset the flag after a short delay
-        setTimeout(() => {
-          isModalOpeningRef.current.appointment = false;
-        }, 300);
-      })
-      .catch(() => {
-        // Reset flag on error
-        isModalOpeningRef.current.appointment = false;
-      });
-  }, [instructor, openModal, closeModal]);
+    // Reset the flag after a short delay
+    setTimeout(() => {
+      isModalOpeningRef.current.appointment = false;
+    }, 300);
+  }, [instructor, openModal, closeModal, props.refresh]);
 
   const handleAssignStudent = () => {
     openModal(
@@ -106,31 +114,81 @@ const InstructorDetailHeader = (props: {
     onOpen();
   };
 
-  if (!instructor) {
-    return (
-      <div className="flex h-[70px] items-center justify-between">
-        <div className="flex flex-col justify-center gap-2">
-          <Skeleton className="h-9 w-80" />
-          <Skeleton className="h-4 w-28" />
-        </div>
-        <div className="flex gap-3">
-          <Button
-            onClick={props.refresh}
-            isLoading={props.isLoading}
-            title={t('actions.refresh')}
-            variant="flat"
-          >
-            <GrUpdate size={15} />
-          </Button>
-          <Skeleton className="h-10 w-44" />
-        </div>
-      </div>
-    );
+  // RBAC: Build dropdown buttons array based on permissions
+  const dropdownButtons = useMemo(() => {
+    const buttons: Array<{
+      onClick: () => void;
+      label: string;
+      color: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+      description: string;
+      startContent: React.ReactNode;
+    }> = [];
+
+    // Book Appointment - requires MANAGE_BOOKINGS permission
+    if (canManageBookings) {
+      buttons.push({
+        onClick: handleBookAppointment,
+        label: t('entities.drivingAppointment'),
+        color: 'primary',
+        description: t('forms.messages.bookOrRecordDriving'),
+        startContent: <IoCalendarNumberOutline size={30} />,
+      });
+    }
+
+    // Assign Students - requires UPDATE_INSTRUCTORS permission
+    if (canUpdateInstructor) {
+      buttons.push({
+        onClick: handleAssignStudent,
+        label: t('forms.buttons.assignStudents'),
+        color: 'primary',
+        description: t('forms.descriptions.assignStudentsToInstructor'),
+        startContent: <PiUsersBold size={30} />,
+      });
+    }
+
+    // Assign Vehicles - requires UPDATE_INSTRUCTORS permission
+    if (canUpdateInstructor) {
+      buttons.push({
+        onClick: handleAssignVehicle,
+        label: t('forms.buttons.assignVehicles'),
+        color: 'primary',
+        description: t('forms.descriptions.assignVehiclesToInstructor'),
+        startContent: <IoCarSport size={30} />,
+      });
+    }
+
+    // Availability - requires UPDATE_INSTRUCTORS permission
+    if (canUpdateInstructor) {
+      buttons.push({
+        onClick: handleAvailability,
+        label: t('forms.buttons.availability'),
+        color: 'primary',
+        description: t('forms.descriptions.viewEditAvailability'),
+        startContent: <MdOutlineEventAvailable size={30} />,
+      });
+    }
+
+    return buttons;
+  }, [
+    canManageBookings,
+    canUpdateInstructor,
+    handleBookAppointment,
+    handleAssignStudent,
+    handleAssignVehicle,
+    handleAvailability,
+    t,
+  ]);
+
+  // Check if user has any action permissions
+  const hasAnyActionPermission = canManageBookings || canManageSchedule || canUpdateInstructor;
+
+  if (!instructor || props.isLoading) {
+    return <DetailViewHeaderSkeleton />;
   }
 
   return (
-    <div className="flex h-[70px] items-center justify-between">
-      {instructor && (
+    <div className="flex items-center justify-between pb-3">
+      {instructor && canUpdateInstructor && (
         <UpdateAvailability
           onClose={onClose}
           onOpenChange={onOpenChange}
@@ -151,49 +209,33 @@ const InstructorDetailHeader = (props: {
       <div className="flex items-center gap-3">
         <Button
           onClick={props.refresh}
-          isLoading={props.isLoading}
+          disabled={props.isRefreshing}
           title={t('actions.refresh')}
           variant="flat"
         >
-          <GrUpdate size={15} />
+          <GrUpdate
+            size={15}
+            className={props.isRefreshing ? 'animate-spin' : ''}
+          />
         </Button>
-        <ButtonGroupComponent
-          menuClassName="max-w-[400px]"
-          mainButton={{
-            onClick: handleBookAppointment,
-            label: t('studentEntries.bookDriveAppointment'),
-          }}
-          dropdownButtons={[
-            {
-              onClick: handleBookAppointment,
-              label: t('entities.drivingAppointment'),
-              color: 'primary',
-              description: t('forms.messages.bookOrRecordDriving'),
-              startContent: <IoCalendarNumberOutline size={30} />,
-            },
-            {
-              onClick: handleAssignStudent,
-              label: t('forms.buttons.assignStudents'),
-              color: 'primary',
-              description: t('forms.descriptions.assignStudentsToInstructor'),
-              startContent: <PiUsersBold size={30} />,
-            },
-            {
-              onClick: handleAssignVehicle,
-              label: t('forms.buttons.assignVehicles'),
-              color: 'primary',
-              description: t('forms.descriptions.assignVehiclesToInstructor'),
-              startContent: <IoCarSport size={30} />,
-            },
-            {
-              onClick: handleAvailability,
-              label: t('forms.buttons.availability'),
-              color: 'primary',
-              description: t('forms.descriptions.viewEditAvailability'),
-              startContent: <MdOutlineEventAvailable size={30} />,
-            },
-          ]}
-        />
+        {/* RBAC: Only show ButtonGroupComponent if user has any action permissions and has at least one button */}
+        {hasAnyActionPermission && dropdownButtons.length > 0 && (
+          <ButtonGroupComponent
+            menuClassName="max-w-[400px]"
+            mainButton={
+              canManageBookings
+                ? {
+                    onClick: handleBookAppointment,
+                    label: t('studentEntries.bookDriveAppointment'),
+                  }
+                : {
+                    onClick: dropdownButtons[0].onClick,
+                    label: dropdownButtons[0].label,
+                  }
+            }
+            dropdownButtons={dropdownButtons}
+          />
+        )}
       </div>
     </div>
   );

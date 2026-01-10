@@ -1,0 +1,431 @@
+{
+  "title": "Rollen & Berechtigungen",
+  "subtitle": "Verwalten Sie Benutzerrollen und deren Zugriffsberechtigungen",
+  "createRole": "Neue Rolle erstellen",
+  "editRole": "Rolle bearbeiten",
+  "deleteRole": "Rolle löschen",
+  "viewRole": "Rolle anzeigen",
+  "systemRole": "Systemrolle",
+  "customRole": "Benutzerdefinierte Rolle",
+  "permissions": "Berechtigungen",
+  "permissionsCount": "{count} Berechtigungen",
+  "users": "Benutzer",
+  "usersCount": "{count} Benutzer",
+  "totalUsers": "Gesamt {count} Benutzer",
+  "noUsers": "Keine Benutzer",
+  "addUser": "Benutzer hinzufügen",
+  "removeUser": "Benutzer entfernen",
+  "roleActions": "Rollenaktionen",
+  "rename": "Umbenennen",
+  "removeRole": "Rolle entfernen",
+  "protected": "Geschützt",
+  "protectedTooltip": "Systemrollen können nicht bearbeitet oder gelöscht werden",
+  "protectedTooltipSuperAdmin": "Systemrollen können nicht gelöscht werden",
+  "form": {
+    "roleName": "Rollenname",
+    "roleNamePlaceholder": "z.B. CUSTOM_ADMIN",
+    "roleNameHelp": "Nur Großbuchstaben und Unterstriche erlaubt",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Beschreiben Sie die Rolle...",
+    "selectPermissions": "Berechtigungen auswählen",
+    "selectAll": "Alle auswählen",
+    "deselectAll": "Alle abwählen",
+    "selectedPermissions": "{count} ausgewählt",
+    "selected": "ausgewählt",
+    "selectAllCategory": "Alle in Kategorie",
+    "deselectAllCategory": "Alle in Kategorie abwählen",
+    "previousCategory": "Vorherige",
+    "nextCategory": "Nächste",
+    "viewMode": "Ansicht",
+    "tabsView": "Kategorieansicht",
+    "listView": "Listenansicht"
+  },
+  "validation": {
+    "nameMinLength": "Rollenname muss mindestens 2 Zeichen lang sein",
+    "nameMaxLength": "Rollenname darf maximal 50 Zeichen lang sein",
+    "nameFormat": "Rollenname darf nur Großbuchstaben und Unterstriche enthalten",
+    "descriptionMaxLength": "Beschreibung darf maximal 255 Zeichen lang sein",
+    "permissionRequired": "Mindestens eine Berechtigung muss ausgewählt werden"
+  },
+  "categories": {
+    "User Management": "Benutzerverwaltung",
+    "user_management": "Benutzerverwaltung",
+    "Student Management": "Schülerverwaltung",
+    "student_management": "Schülerverwaltung",
+    "Instructor Management": "Fahrlehrerverwaltung",
+    "instructor_management": "Fahrlehrerverwaltung",
+    "Lesson Management": "Unterrichtsverwaltung",
+    "lesson_management": "Unterrichtsverwaltung",
+    "Document Management": "Dokumentenverwaltung",
+    "document_management": "Dokumentenverwaltung",
+    "Document Templates": "Dokumentvorlagen",
+    "document_templates": "Dokumentvorlagen",
+    "Student Documents": "Schülerdokumente",
+    "student_documents": "Schülerdokumente",
+    "Invoices": "Rechnungen",
+    "invoices": "Rechnungen",
+    "Financial Reports": "Finanzberichte",
+    "financial_reports": "Finanzberichte",
+    "Financial": "Finanzen",
+    "financial_management": "Finanzen",
+    "Exams": "Prüfungen",
+    "exam_management": "Prüfungen",
+    "Vehicles": "Fahrzeuge",
+    "vehicle_management": "Fahrzeuge",
+    "Reports": "Berichte",
+    "reports": "Berichte",
+    "Audit Logs": "Audit-Protokolle",
+    "audit_logs": "Audit-Protokolle",
+    "System Administration": "Systemverwaltung",
+    "system_administration": "Systemverwaltung",
+    "Data Retention": "Datenspeicherung",
+    "data_retention": "Datenspeicherung",
+    "Analytics": "Analysen",
+    "analytics": "Analysen"
+  },
+  "permissionNames": {
+    "CREATE_USERS": "Benutzer erstellen",
+    "READ_USERS": "Benutzer anzeigen",
+    "UPDATE_USERS": "Benutzer bearbeiten",
+    "DELETE_USERS": "Benutzer löschen",
+    "MANAGE_ROLES": "Rollen verwalten",
+
+    "CREATE_STUDENTS": "Schüler erstellen",
+    "READ_STUDENTS": "Schüler anzeigen",
+    "UPDATE_STUDENTS": "Schüler bearbeiten",
+    "DELETE_STUDENTS": "Schüler löschen",
+
+    "CREATE_INSTRUCTORS": "Fahrlehrer erstellen",
+    "READ_INSTRUCTORS": "Fahrlehrer anzeigen",
+    "UPDATE_INSTRUCTORS": "Fahrlehrer bearbeiten",
+    "DELETE_INSTRUCTORS": "Fahrlehrer löschen",
+
+    "TEACH_LESSONS": "Unterricht durchführen",
+    "BOOK_LESSONS": "Stunden buchen",
+    "CANCEL_LESSONS": "Stunden stornieren",
+    "MANAGE_SCHEDULE": "Terminplan verwalten",
+    "MANAGE_BOOKINGS": "Buchungen verwalten",
+
+    "CREATE_DOCUMENTS": "Dokumente erstellen",
+    "READ_DOCUMENTS": "Dokumente anzeigen",
+    "UPDATE_DOCUMENTS": "Dokumente bearbeiten",
+    "DELETE_DOCUMENTS": "Dokumente löschen",
+    "SIGN_DOCUMENTS": "Dokumente unterschreiben",
+
+    "CREATE_DOCUMENT_TEMPLATE": "Vorlage erstellen",
+    "READ_DOCUMENT_TEMPLATE": "Vorlage anzeigen",
+    "UPDATE_DOCUMENT_TEMPLATE": "Vorlage bearbeiten",
+    "DELETE_DOCUMENT_TEMPLATE": "Vorlage löschen",
+
+    "CREATE_STUDENT_DOCUMENT": "Schülerdokument erstellen",
+    "READ_STUDENT_DOCUMENT": "Schülerdokument anzeigen",
+    "UPDATE_STUDENT_DOCUMENT": "Schülerdokument bearbeiten",
+    "DELETE_STUDENT_DOCUMENT": "Schülerdokument löschen",
+
+    "CREATE_INVOICES": "Rechnungen erstellen",
+    "READ_INVOICES": "Rechnungen anzeigen",
+    "UPDATE_INVOICES": "Rechnungen bearbeiten",
+    "DELETE_INVOICES": "Rechnungen löschen",
+    "MANAGE_PAYMENTS": "Zahlungen verwalten",
+
+    "READ_FINANCIAL_REPORTS": "Finanzberichte anzeigen",
+
+    "SCHEDULE_EXAMS": "Prüfungen planen",
+    "MANAGE_EXAM_RESULTS": "Prüfungsergebnisse verwalten",
+
+    "CREATE_VEHICLES": "Fahrzeuge erstellen",
+    "READ_VEHICLES": "Fahrzeuge anzeigen",
+    "UPDATE_VEHICLES": "Fahrzeuge bearbeiten",
+    "DELETE_VEHICLES": "Fahrzeuge löschen",
+
+    "CREATE_REPORTS": "Berichte erstellen",
+    "READ_REPORTS": "Berichte anzeigen",
+    "UPDATE_REPORTS": "Berichte bearbeiten",
+    "DELETE_REPORTS": "Berichte löschen",
+
+    "READ_AUDIT_LOGS": "Audit-Logs anzeigen",
+
+    "MANAGE_SYSTEM": "System verwalten",
+    "MANAGE_BRANCHES": "Filialen verwalten",
+    "MANAGE_COMPANY_SETTINGS": "Unternehmenseinstellungen",
+    "MANAGE_FAHRSCHULE": "Fahrschule verwalten",
+    "READ_FAHRSCHULE": "Fahrschule anzeigen",
+    "MANAGE_NOTIFICATIONS": "Benachrichtigungen verwalten",
+
+    "READ_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien anzeigen",
+    "UPDATE_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien bearbeiten",
+    "READ_RETENTION_LOGS": "Löschprotokolle anzeigen",
+    "RUN_CLEANUP": "Datenbereinigung starten",
+
+    "READ_ANALYTICS": "Analysen anzeigen",
+    "READ_FINANCIAL_ANALYTICS": "Finanzanalysen anzeigen",
+    "READ_OWN_ANALYTICS": "Eigene Analysen anzeigen",
+    "READ_BRANCHES": "Filialen anzeigen"
+  },
+  "permissionDescriptions": {
+    "CREATE_USERS": "Neue Benutzerkonten erstellen",
+    "READ_USERS": "Benutzerinformationen und Profile einsehen",
+    "UPDATE_USERS": "Bestehende Benutzerkonten bearbeiten",
+    "DELETE_USERS": "Benutzerkonten löschen",
+    "MANAGE_ROLES": "Rollen und Berechtigungen verwalten",
+
+    "CREATE_STUDENTS": "Neue Schülerdatensätze erstellen",
+    "READ_STUDENTS": "Schülerdaten und Fortschritt einsehen",
+    "UPDATE_STUDENTS": "Bestehende Schülerdatensätze bearbeiten",
+    "DELETE_STUDENTS": "Schülerdatensätze löschen",
+
+    "CREATE_INSTRUCTORS": "Neue Fahrlehrerprofile erstellen",
+    "READ_INSTRUCTORS": "Fahrlehrerprofile einsehen",
+    "UPDATE_INSTRUCTORS": "Bestehende Fahrlehrerprofile bearbeiten",
+    "DELETE_INSTRUCTORS": "Fahrlehrerprofile löschen",
+
+    "TEACH_LESSONS": "Fahrstunden durchführen und bewerten",
+    "BOOK_LESSONS": "Fahrstunden buchen",
+    "CANCEL_LESSONS": "Fahrstunden stornieren",
+    "MANAGE_SCHEDULE": "Terminplan und Verfügbarkeit verwalten",
+    "MANAGE_BOOKINGS": "Buchungsanfragen und Angebote verwalten",
+
+    "CREATE_DOCUMENTS": "Neue Dokumente erstellen",
+    "READ_DOCUMENTS": "Dokumente einsehen",
+    "UPDATE_DOCUMENTS": "Bestehende Dokumente bearbeiten",
+    "DELETE_DOCUMENTS": "Dokumente löschen",
+    "SIGN_DOCUMENTS": "Dokumente digital unterschreiben",
+
+    "CREATE_DOCUMENT_TEMPLATE": "Neue Vorlagen erstellen",
+    "READ_DOCUMENT_TEMPLATE": "Vorlagen einsehen",
+    "UPDATE_DOCUMENT_TEMPLATE": "Bestehende Vorlagen bearbeiten",
+    "DELETE_DOCUMENT_TEMPLATE": "Vorlagen löschen",
+
+    "CREATE_STUDENT_DOCUMENT": "Schülerdokumente erstellen",
+    "READ_STUDENT_DOCUMENT": "Schülerdokumente einsehen",
+    "UPDATE_STUDENT_DOCUMENT": "Schülerdokumente bearbeiten",
+    "DELETE_STUDENT_DOCUMENT": "Schülerdokumente löschen",
+
+    "CREATE_INVOICES": "Rechnungen erstellen",
+    "READ_INVOICES": "Rechnungen einsehen",
+    "UPDATE_INVOICES": "Rechnungen bearbeiten",
+    "DELETE_INVOICES": "Rechnungen löschen",
+    "MANAGE_PAYMENTS": "Zahlungen verwalten und verfolgen",
+
+    "READ_FINANCIAL_REPORTS": "Finanzberichte einsehen",
+
+    "SCHEDULE_EXAMS": "Prüfungen planen und terminieren",
+    "MANAGE_EXAM_RESULTS": "Prüfungsergebnisse erfassen",
+
+    "CREATE_VEHICLES": "Neue Fahrzeuge hinzufügen",
+    "READ_VEHICLES": "Fahrzeugdaten einsehen",
+    "UPDATE_VEHICLES": "Fahrzeuginformationen bearbeiten",
+    "DELETE_VEHICLES": "Fahrzeuge entfernen",
+
+    "CREATE_REPORTS": "Berichte erstellen",
+    "READ_REPORTS": "Berichte einsehen",
+    "UPDATE_REPORTS": "Berichte bearbeiten",
+    "DELETE_REPORTS": "Berichte löschen",
+
+    "READ_AUDIT_LOGS": "Audit-Protokolle einsehen",
+
+    "MANAGE_SYSTEM": "Systemeinstellungen verwalten",
+    "MANAGE_BRANCHES": "Filialen verwalten",
+    "MANAGE_COMPANY_SETTINGS": "Unternehmenseinstellungen bearbeiten",
+    "MANAGE_FAHRSCHULE": "Fahrschuleinstellungen verwalten",
+    "READ_FAHRSCHULE": "Fahrschuldaten einsehen",
+    "MANAGE_NOTIFICATIONS": "Benachrichtigungen konfigurieren",
+
+    "READ_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien und Löschfristen einsehen",
+    "UPDATE_RETENTION_CONFIGS": "Aufbewahrungsrichtlinien und Löschfristen bearbeiten",
+    "READ_RETENTION_LOGS": "Protokolle über gelöschte Datensätze einsehen",
+    "RUN_CLEANUP": "Manuelle Datenbereinigung durchführen",
+
+    "READ_ANALYTICS": "Zugriff auf das Analytics-Dashboard und Übersichtsstatistiken",
+    "READ_FINANCIAL_ANALYTICS": "Zugriff auf finanzielle Analysen und Umsatzberichte",
+    "READ_OWN_ANALYTICS": "Eigene Leistungsanalysen und Statistiken einsehen",
+    "READ_BRANCHES": "Filialdaten und Standortinformationen einsehen"
+  },
+  "confirmDelete": {
+    "title": "Rolle löschen",
+    "message": "Möchten Sie die Rolle \"{name}\" wirklich löschen?",
+    "warning": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "hasUsers": "Diese Rolle ist {count} Benutzern zugewiesen. Bitte weisen Sie diese Benutzer zuerst einer anderen Rolle zu.",
+    "typeToConfirm": "Geben Sie \"{name}\" ein, um das Löschen zu bestätigen:",
+    "confirm": "Ja, löschen",
+    "cancel": "Abbrechen"
+  },
+  "success": {
+    "created": "Rolle erfolgreich erstellt",
+    "updated": "Rolle erfolgreich aktualisiert",
+    "deleted": "Rolle erfolgreich gelöscht",
+    "userAdded": "Benutzer erfolgreich zur Rolle hinzugefügt",
+    "usersAdded": "{count} Benutzer erfolgreich zur Rolle hinzugefügt",
+    "userRemoved": "Benutzer erfolgreich von der Rolle entfernt",
+    "usersRemoved": "{count} Benutzer erfolgreich von der Rolle entfernt"
+  },
+  "errors": {
+    "fetchFailed": "Rollen konnten nicht geladen werden",
+    "createFailed": "Rolle konnte nicht erstellt werden",
+    "updateFailed": "Rolle konnte nicht aktualisiert werden",
+    "deleteFailed": "Rolle konnte nicht gelöscht werden",
+    "notFound": "Rolle nicht gefunden",
+    "systemRoleProtected": "Systemrollen können nicht bearbeitet werden",
+    "nameExists": "Eine Rolle mit diesem Namen existiert bereits",
+    "hasUsers": "Rolle kann nicht gelöscht werden, da sie Benutzern zugewiesen ist",
+    "permissionRequired": "Mindestens eine Berechtigung muss ausgewählt werden",
+    "assignFailed": "Benutzer konnte nicht zur Rolle hinzugefügt werden",
+    "noUsersSelected": "Bitte wählen Sie mindestens einen Benutzer aus",
+    "unassignFailed": "Benutzer konnte nicht von der Rolle entfernt werden"
+  },
+  "loading": {
+    "roles": "Rollen werden geladen...",
+    "permissions": "Berechtigungen werden geladen...",
+    "saving": "Wird gespeichert...",
+    "deleting": "Wird gelöscht...",
+    "users": "Benutzer werden geladen...",
+    "addingUsers": "Benutzer werden hinzugefügt...",
+    "removingUsers": "Benutzer werden entfernt..."
+  },
+  "empty": {
+    "roles": "Keine Rollen vorhanden",
+    "permissions": "Keine Berechtigungen vorhanden",
+    "noAvailableUsers": "Keine verfügbaren Benutzer. Alle Benutzer haben diese Rolle bereits."
+  },
+  "addUsersToRole": {
+    "title": "Benutzer zu Rolle hinzufügen",
+    "subtitle": "Wählen Sie Benutzer aus, die zur Rolle \"{roleName}\" hinzugefügt werden sollen",
+    "selectUsers": "Benutzer auswählen",
+    "selectUsersPlaceholder": "Benutzer suchen und auswählen...",
+    "selectedCount": "{count} Benutzer ausgewählt",
+    "addButton": "Benutzer hinzufügen",
+    "cancelButton": "Abbrechen"
+  },
+  "removeUsersFromRole": {
+    "title": "Benutzer von Rolle entfernen",
+    "subtitle": "Wählen Sie Benutzer aus, die von der Rolle \"{roleName}\" entfernt werden sollen",
+    "selectUsers": "Benutzer auswählen",
+    "selectUsersPlaceholder": "Benutzer suchen und auswählen...",
+    "selectedCount": "{count} Benutzer ausgewählt",
+    "removeButton": "Benutzer entfernen",
+    "cancelButton": "Abbrechen",
+    "noUsersInRole": "Dieser Rolle sind derzeit keine Benutzer zugewiesen."
+  },
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "create": "Erstellen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen"
+  },
+  "pageHeader": {
+    "title": "Rollen und Berechtigungen",
+    "breadcrumbHome": "Dashboard",
+    "breadcrumbCurrent": "Rollenmanagement & Berechtigungen",
+    "addRole": "Neue Rolle hinzufügen"
+  },
+  "roleNames": {
+    "ADMIN": "Admin",
+    "INSTRUCTOR": "Fahrlehrer",
+    "MANAGER": "Manager",
+    "OWNER": "Inhaber",
+    "STUDENT": "Fahrschüler",
+    "SUPER_ADMIN": "Super Admin",
+    "USER": "Benutzer"
+  },
+  "statusNames": {
+    "ACTIVE": "Aktiv",
+    "DEACTIVATED": "Deaktiviert",
+    "PENDING": "Ausstehend"
+  },
+  "userRegistration": {
+    "createUser": "Benutzer anlegen",
+    "editUser": "Benutzer bearbeiten",
+    "steps": {
+      "personal": "Persönlich",
+      "contact": "Kontakt",
+      "access": "Zugang",
+      "review": "Prüfung"
+    },
+    "actions": {
+      "back": "Zurück",
+      "cancel": "Abbrechen",
+      "next": "Weiter",
+      "save": "Speichern",
+      "update": "Aktualisieren"
+    },
+    "success": {
+      "created": "Benutzer erfolgreich angelegt",
+      "updated": "Benutzer erfolgreich aktualisiert"
+    },
+    "errors": {
+      "emailTaken": "E-Mail bereits vergeben",
+      "createFailed": "Fehler beim Anlegen des Benutzers",
+      "updateFailed": "Fehler beim Aktualisieren des Benutzers"
+    },
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen",
+      "message": "Sie haben ungespeicherte Änderungen. Möchten Sie wirklich fortfahren?",
+      "stay": "Bleiben",
+      "discard": "Verwerfen"
+    },
+    "personal": {
+      "title": "Persönliche Informationen",
+      "description": "Geben Sie die persönlichen Daten des Benutzers ein",
+      "salutation": "Anrede *",
+      "firstName": "Vorname *",
+      "firstNamePlaceholder": "Vornamen eingeben",
+      "middleName": "Mittlerer Name (optional)",
+      "middleNamePlaceholder": "Mittlerer Name eingeben",
+      "lastName": "Nachname *",
+      "lastNamePlaceholder": "Nachname eingeben",
+      "birthday": "Geburtsdatum *"
+    },
+    "contact": {
+      "title": "Kontakt & Adresse",
+      "description": "Geben Sie die Kontaktinformationen des Benutzers ein",
+      "email": "E-Mail *",
+      "emailPlaceholder": "E-Mail Adresse des Benutzers eingeben",
+      "phone": "Telefon (optional)",
+      "address": "Straße und Hausnummer (optional)",
+      "addressPlaceholder": "Straße, Hausnummer Suchen...",
+      "postcode": "Postleitzahl (optional)",
+      "postcodePlaceholder": "Postleitzahl eingeben",
+      "city": "Stadt (optional)",
+      "cityPlaceholder": "Stadt eingeben",
+      "country": "Land (optional)",
+      "countryPlaceholder": "Land eingeben"
+    },
+    "access": {
+      "title": "Zugang & Sicherheit",
+      "description": "Konfigurieren Sie die Zugriffsrechte und das Passwort",
+      "role": "Rolle *",
+      "status": "Status *",
+      "activeSince": "Aktiv ab *",
+      "password": "Passwort *",
+      "newPassword": "Neues Passwort (optional)",
+      "passwordPlaceholder": "Ein Passwort für den Benutzer eingeben",
+      "passwordHelperText": "Achtung: dieses Passwort ist vorübergehend und muss bei der ersten Anmeldung geändert werden."
+    },
+    "review": {
+      "title": "Zusammenfassung",
+      "description": "Überprüfen Sie die eingegebenen Daten vor dem Speichern",
+      "edit": "Bearbeiten",
+      "saving": "Wird gespeichert...",
+      "salutation": "Anrede",
+      "firstName": "Vorname",
+      "middleName": "Mittlerer Name",
+      "lastName": "Nachname",
+      "birthday": "Geburtsdatum",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "Postleitzahl",
+      "city": "Stadt",
+      "country": "Land",
+      "roles": "Rollen",
+      "status": "Status",
+      "activeSince": "Aktiv ab",
+      "password": "Passwort"
+    },
+    "common": {
+      "selectDate": "Datum auswählen"
+    }
+  }
+}

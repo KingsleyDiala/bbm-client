@@ -2,28 +2,6 @@ import { TEventType } from '@/types';
 import { DrivingAppointmentTypes } from 'store/fs-manager/types';
 import { TrainingTestType } from '../pruefungsplaner/[[...id]]/form-default-values';
 
-export let navigate = {
-  PREVIOUS: 'ZURÜCK',
-  NEXT: 'NÄCHSTE',
-  TODAY: 'HEUTE',
-  DATE: 'DATUM',
-};
-
-export let views = {
-  MONTH: 'Monat',
-  WEEK: 'Woche',
-  WORK_WEEK: 'arbeits_woche',
-  DAY: 'Tag',
-  AGENDA: 'Tagesordnung',
-  ALLDAY: 'Ganztägig',
-  EVENT: 'Termin',
-  NOEVENTSINRANGE: 'Keine Ereignisse im Bereich',
-  SHOWMORE: 'mehr',
-  TIME: 'ZEIT',
-  TOMORROW: 'Morgen',
-  YESTERDAY: 'Gestern',
-};
-
 export const eventColors: Record<
   TEventType | DrivingAppointmentTypes | TrainingTestType,
   string

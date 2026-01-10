@@ -1,26 +1,19 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
-import useClassStore from 'store/fs-manager/class-store';
-import { AxiosResponse } from 'axios';
-import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
-import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import { TInstructor } from 'store/fs-manager/types';
-import useInstructorStore from 'store/fs-manager/instructors';
-import instructorApi from '@/data/api/fs-manager/instructor-api';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import {
   getVehicleStatusOptions,
   getTransmissionOptions,
 } from '@/app/(dashboard)/fs-manager/fahrzeuge/create-edit/components/container';
-import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 type FilterElementProps = {
@@ -35,12 +28,6 @@ type FilterElementProps = {
   limitFilters?: boolean;
 };
 
-// FilterElement utility data types
-type TData = {
-  classes: AxiosResponse<TClass[], any>;
-  instructors: AxiosResponse<TInstructor[], any>;
-};
-
 export default function FilterElement({
   isFiltered,
   filters,
@@ -49,36 +36,20 @@ export default function FilterElement({
   ...props
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
-  const classStore = useClassStore();
-  const instructorStore = useInstructorStore();
   const { t } = useCommonTranslation();
 
-  // Runs when the api call is successful
-  const onSuccessfulApiCall = (data: TData) => {
-    classStore.setClasses(data.classes.data ?? []);
-    instructorStore.setInstructor(data.instructors.data ?? []);
-  };
-
-  // Runs when the api call fails
-  const onErrorApiCall = () => {
-    toast.error(t('toast.errors.loadError'));
-  };
-
-  // Use Query to await al api branches and classes
-  const { refetch } = useQuery(
-    QUERY_KEYS.FILTER_DATA,
+  // Fetch filter data using the vehicle form dependencies endpoint
+  // This endpoint only requires vehicle permissions (CREATE_VEHICLES or UPDATE_VEHICLES),
+  // not instructor/class read permissions
+  const { data: filterData } = useQuery(
+    'VEHICLE_FILTER_DEPENDENCIES',
     async () => {
-      const classes = await classApi.getAll();
-      const instructors = await instructorApi.getAll();
-      return {
-        classes,
-        instructors,
-      };
+      const response = await vehicleApi.getFormDependencies();
+      return response.data;
     },
     {
-      onError: onErrorApiCall,
-      onSuccess: onSuccessfulApiCall,
-      enabled: false,
+      onError: () => toast.error(t('toast.errors.loadError')),
+      staleTime: 5 * 60 * 1000,
     }
   );
 
@@ -90,31 +61,26 @@ export default function FilterElement({
     })
   );
 
-  // Get the classes from the class store and map them to the class options (only active classes)
+  // Get classes from the filter data
   const classOptions: SelectOption[] = useMemo(
     () =>
-      classStore.classes
-        .filter((item) => item.is_active)
-        .map((item) => ({
-          value: item.id,
-          name: item.name,
-          label: item.name,
-          ...(item.category && { category: item.category }),
-        })),
-    [classStore.classes]
+      (filterData?.classes ?? []).map((item) => ({
+        value: item.id,
+        name: item.name,
+        label: item.name,
+      })),
+    [filterData?.classes]
   );
 
-  // Get the instructors from the store and map them to options with avatar and email
+  // Get instructors from the filter data
   const instructorOptions: SelectOption[] = useMemo(
     () =>
-      instructorStore.instructors.map((item) => ({
+      (filterData?.instructors ?? []).map((item) => ({
         value: item.id,
-        name: `${item.first_name} ${item.last_name}`,
-        label: `${item.first_name} ${item.last_name}`,
-        ...(item.image?.url && { avatar: item.image.url }),
-        email: item.email,
+        name: item.name,
+        label: item.name,
       })),
-    [instructorStore.instructors]
+    [filterData?.instructors]
   );
 
   // Car transmission options
@@ -125,12 +91,6 @@ export default function FilterElement({
       label: trans.name,
     })
   );
-
-  useEffect(() => {
-    if (!classStore.classes.length) {
-      refetch();
-    }
-  }, []);
 
   const renderFilters = () => {
     if (props.limitFilters) {

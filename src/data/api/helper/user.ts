@@ -21,15 +21,13 @@ const userApiHelper = {
   ): Promise<AxiosResponse<ApiResponse<TUser>>> => {
     return api.get(`/users/${id}`, params);
   },
-  create: async (
-    data: UserCreateInput
-  ): Promise<AxiosResponse<ApiResponse<TUser>>> => {
+  create: async (data: UserCreateInput): Promise<AxiosResponse<TUser>> => {
     return api.post(`/users`, data);
   },
   update: async (
     id: string,
     data: Partial<UserCreateInput>
-  ): Promise<AxiosResponse<ApiResponse<TUser>>> => {
+  ): Promise<AxiosResponse<TUser>> => {
     return api.patch(`/users/${id}`, data);
   },
   delete: async (ids: { ids: string | string[] }): Promise<AxiosResponse> => {
@@ -139,6 +137,7 @@ export type UserCreateInput = {
   created_at?: string | null;
   deleted_at?: string | null;
   archived_at?: string | null;
+  status?: UserStatus;
   roles?: string[];
   students?: string[];
   instructors?: string[];

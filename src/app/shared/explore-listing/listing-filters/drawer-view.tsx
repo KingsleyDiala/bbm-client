@@ -34,7 +34,8 @@ import { useColorPresetName } from '@/hooks/use-theme-color';
 import cn from '@/utils/class-names';
 
 export default function FilterDrawerView() {
-  const { state, reset, applyFilter, clearFilter } = useFilterControls<typeof initialState>(initialState);
+  const { state, reset, applyFilter, clearFilter } =
+    useFilterControls<typeof initialState>(initialState);
   const isWide = useMedia('(min-width: 1537px)', false);
   const { closeDrawer } = useDrawer();
   const { theme } = useTheme();

@@ -1,0 +1,243 @@
+{
+  "close": "Schließen",
+  "back": "Zurück",
+  "wizardTitle": "Buchung für {name}",
+
+  "progress": {
+    "student": "Schüler",
+    "lessonType": "Fahrstunde",
+    "instructor": "Fahrlehrer",
+    "dateTime": "Termin",
+    "options": "Optionen",
+    "confirm": "Bestätigen",
+    "success": "Fertig",
+    "step": "Schritt {current} von {total}",
+    "goBack": "Zurück zu {step}"
+  },
+
+  "eligibility": {
+    "title": "Buchung nicht möglich",
+    "noStudentId": "Keine Schüler-ID angegeben",
+    "cannotBook": "Buchung momentan nicht möglich",
+    "resolveIssues": "Bitte beheben Sie die folgenden Probleme, um fortzufahren",
+    "close": "Schließen",
+    "bookingRestricted": "Buchungen sind für diesen Schüler eingeschränkt",
+    "noClassAssigned": "Dem Schüler wurde keine Klasse zugewiesen",
+    "noInstructorsAssigned": "Dem Schüler wurden keine Fahrlehrer zugewiesen",
+    "noPriceList": "Dem Schüler wurde keine Preisliste zugewiesen",
+    "accountInactive": "Das Schülerkonto ist nicht aktiv",
+    "documentsUnsigned": "Erforderliche Dokumente müssen unterschrieben werden",
+    "creditLimitExceeded": "Kreditlimit überschritten. Bitte das Konto aufladen, bevor Sie buchen.",
+    "assignClass": "Klasse zuweisen",
+    "assignInstructor": "Fahrlehrer zuweisen",
+    "assignPriceList": "Preisliste zuweisen",
+    "signDocuments": "Dokumente unterschreiben",
+    "topUp": "Konto aufladen"
+  },
+
+  "lessonType": {
+    "title": "Fahrstunde auswählen",
+    "subtitle": "Wählen Sie die Art der Fahrstunde",
+    "selectClass": "Klasse auswählen",
+    "perUnit": "pro Einheit",
+    "selectClassFirst": "Bitte wählen Sie zuerst eine Klasse",
+    "selectClassFirstHint": "Die verfügbaren Fahrstundentypen und Preise hängen von der gewählten Klasse ab",
+    "noLessonTypesAvailable": "Keine Fahrstundentypen verfügbar",
+    "noLessonTypesHint": "Für diese Klasse wurden keine Fahrstundentypen in der Preisliste konfiguriert. Bitte wenden Sie sich an einen Administrator."
+  },
+
+  "categories": {
+    "practice": "Übungsfahrt",
+    "specialTrip": "Sonderfahrt",
+    "missed": "Fehlstunde",
+    "other": "Sonstige"
+  },
+
+  "student": {
+    "title": "Fahrschüler auswählen",
+    "subtitle": "Wählen Sie einen Fahrschüler für die Buchung",
+    "searchPlaceholder": "Schüler suchen...",
+    "noStudents": "Keine Fahrschüler zugewiesen",
+    "noStudentsDescription": "Diesem Fahrlehrer sind keine Fahrschüler zugewiesen",
+    "noSearchResults": "Keine Ergebnisse für \"{searchTerm}\"",
+    "showingFiltered": "{count} von {total} Schülern",
+    "showingAll": "{count} Schüler",
+    "noClasses": "Keine Klasse",
+    "bookingRestricted": "Buchung eingeschränkt",
+    "additionalIssues": "+{count} weitere Probleme"
+  },
+
+  "instructor": {
+    "title": "Fahrlehrer auswählen",
+    "subtitle": "Wählen Sie Ihren bevorzugten Fahrlehrer",
+    "slotsAvailable": "{count} Termine verfügbar",
+    "noSlots": "Keine Termine",
+    "noInstructors": "Keine Fahrlehrer verfügbar"
+  },
+
+  "datetime": {
+    "title": "Datum & Uhrzeit",
+    "subtitle": "Wählen Sie Ihren Wunschtermin",
+    "subtitleWithInstructor": "Termine von {name}",
+    "selectDate": "Bitte wählen Sie ein Datum",
+    "selectVehicle": "Fahrzeug auswählen",
+    "noVehicles": "Für diesen Zeitraum sind keine Fahrzeuge verfügbar",
+    "continue": "Weiter zur Bestätigung",
+    "durationExtended": "Dauer angepasst",
+    "durationTruncated": "Dauer gekürzt",
+    "durationAdjustedDetail": "Die Auswahl wurde von {original} auf {adjusted} Minuten angepasst, um die Mindestdauer zu erfüllen."
+  },
+
+  "calendar": {
+    "scrollLeft": "Frühere Tage anzeigen",
+    "scrollRight": "Spätere Tage anzeigen",
+    "slotsAvailable": "{count} Termine verfügbar",
+    "noAvailability": "Keine Termine",
+    "blocked": {
+      "vacation": "Urlaub",
+      "sick_leave": "Krankmeldung",
+      "training": "Fortbildung",
+      "holiday": "Feiertag",
+      "no_availability": "Nicht verfügbar",
+      "past": "Vergangen",
+      "booking_window": "Außerhalb des Buchungszeitraums"
+    }
+  },
+
+  "slots": {
+    "unit": "Einheit",
+    "units": "Einheiten",
+    "clear": "Auswahl löschen",
+    "noSlotsAvailable": "Für diesen Tag sind keine Termine verfügbar",
+    "helpText": "Klicken Sie auf aufeinanderfolgende Slots, um mehrere Einheiten zu buchen",
+    "selectUnits": "Anzahl der Einheiten",
+    "minutes": "min",
+    "helpTextUnits": "Wählen Sie einen Startzeitpunkt für {units} Einheit(en) ({duration} min)",
+    "unavailable": "Nicht verfügbar",
+    "blocked": {
+      "already_booked": "Bereits gebucht",
+      "past": "Vergangen",
+      "conflict": "Konflikt",
+      "instructor_unavailable": "Fahrlehrer nicht verfügbar",
+      "vehicle_unavailable": "Fahrzeug nicht verfügbar",
+      "vacation": "Urlaub",
+      "sick_leave": "Krankmeldung",
+      "training": "Fortbildung",
+      "holiday": "Feiertag",
+      "minimum_notice": "Mindestvorlaufzeit nicht eingehalten",
+      "booking_window": "Außerhalb des Buchungszeitraums"
+    }
+  },
+
+  "confirmation": {
+    "title": "Buchung bestätigen",
+    "subtitle": "Überprüfen Sie Ihre Auswahl und bestätigen Sie",
+    "summary": "Zusammenfassung",
+    "lessonType": "Fahrstunde",
+    "instructor": "Fahrlehrer",
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "vehicle": "Fahrzeug",
+    "priceBreakdown": "Preisübersicht",
+    "discount": "Rabatt",
+    "total": "Gesamtbetrag",
+    "pickupLocation": "Abholort",
+    "pickupPlaceholder": "z.B. Zuhause, Schule...",
+    "notes": "Anmerkungen",
+    "notesPlaceholder": "Haben Sie besondere Wünsche?",
+    "emailInvoice": "Rechnung per E-Mail senden",
+    "cancellationPolicy": "Stornierungsbedingungen",
+    "cancellationText": "Kostenlose Stornierung bis 24 Stunden vor dem Termin möglich.",
+    "editSelection": "Auswahl ändern",
+    "confirmBooking": "Buchung bestätigen"
+  },
+
+  "success": {
+    "title": "Buchung erfolgreich!",
+    "message": "Ihre Fahrstunde wurde erfolgreich gebucht.",
+    "bookingCreated": "Ihre Fahrstunde wurde erfolgreich gebucht.",
+    "lessonType": "Fahrstunde",
+    "instructor": "Fahrlehrer",
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "statusConfirmed": "Bestätigt",
+    "statusPending": "Ausstehend",
+    "bookAgain": "Weitere Stunde buchen",
+    "viewLessons": "Meine Fahrstunden",
+    "close": "Schließen"
+  },
+
+  "price": {
+    "perUnit": "Einheit"
+  },
+
+  "validation": {
+    "selectProduct": "Bitte wählen Sie eine Fahrstunde",
+    "selectInstructor": "Bitte wählen Sie einen Fahrlehrer",
+    "selectTimeSlot": "Bitte wählen Sie einen Termin",
+    "selectVehicle": "Bitte wählen Sie ein Fahrzeug",
+    "selectClass": "Bitte wählen Sie eine Klasse"
+  },
+
+  "errors": {
+    "bookingFailed": "Buchung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "bookingErrorTitle": "Buchung nicht möglich",
+    "understood": "Verstanden"
+  },
+
+  "adminRequest": {
+    "sectionTitle": "Terminoptionen",
+    "createAsRequest": "Als Anfrage erstellen (Genehmigung erforderlich)",
+    "createAsRequestHint": "Der Termin wird erst bestätigt, wenn die ausgewählten Parteien zugestimmt haben",
+    "whoMustApprove": "Wer muss zustimmen?",
+    "requireInstructor": "Fahrlehrer",
+    "requireStudent": "Fahrschüler",
+    "expiresIn": "Ablauf nach",
+    "hours": "Stunden",
+    "selectAtLeastOne": "Mindestens eine Genehmigung erforderlich",
+    "requestCreated": "Terminanfrage erstellt. Wartet auf Genehmigung."
+  },
+
+  "appointmentOptions": {
+    "title": "Terminoptionen",
+    "description": "Wählen Sie, wie dieser Termin erstellt werden soll",
+    "directAppointment": "Direkter Termin",
+    "directDescription": "Termin wird sofort erstellt und bestätigt",
+    "directFeature1": "Sofortige Bestätigung",
+    "directFeature2": "Keine Genehmigung erforderlich",
+    "requestApproval": "Genehmigung erforderlich",
+    "requestDescription": "Termin erfordert Genehmigung vor der Bestätigung",
+    "requestFeature1": "Fahrlehrer/Schüler müssen zustimmen",
+    "requestFeature2": "Automatischer Ablauf nach Zeitlimit",
+    "approvalSettings": "Genehmigungseinstellungen",
+    "whoMustApprove": "Wer muss diesem Termin zustimmen?",
+    "instructor": "Fahrlehrer",
+    "instructorMustConfirm": "Fahrlehrer muss den Termin bestätigen",
+    "student": "Fahrschüler",
+    "studentMustConfirm": "Fahrschüler muss den Termin bestätigen",
+    "atLeastOneApprover": "Mindestens eine Person muss zur Genehmigung ausgewählt werden",
+    "bothMustApprove": "Beide Parteien müssen zustimmen, bevor der Termin bestätigt wird",
+    "expirationTime": "Ablaufzeit",
+    "expirationDescription": "Die Anfrage läuft automatisch ab, wenn nicht innerhalb dieser Zeit genehmigt",
+    "hours": "Stunden",
+    "summaryRequest": "Dieser Termin wird als Anfrage erstellt",
+    "summaryDirect": "Dieser Termin wird direkt erstellt",
+    "summaryBothApprovers": "Fahrlehrer und Fahrschüler müssen zustimmen",
+    "summaryInstructorOnly": "Nur Fahrlehrer muss zustimmen",
+    "summaryStudentOnly": "Nur Fahrschüler muss zustimmen",
+    "summaryNoApprover": "Bitte wählen Sie mindestens eine Person aus",
+    "summaryDirectDetail": "Der Termin wird sofort bestätigt ohne Genehmigung",
+    "continue": "Weiter"
+  },
+
+  "vehicle": {
+    "title": "Fahrzeugbuchung",
+    "loading": "Fahrzeugdaten werden geladen...",
+    "selectInstructor": "Fahrlehrer auswählen",
+    "selectInstructorSubtitle": "Wählen Sie einen Fahrlehrer für dieses Fahrzeug",
+    "noInstructors": "Diesem Fahrzeug sind keine Fahrlehrer zugewiesen",
+    "fetchError": "Fahrzeugdaten konnten nicht geladen werden",
+    "instructorFetchError": "Fahrlehrerdaten konnten nicht geladen werden",
+    "changeInstructor": "Fahrlehrer wechseln"
+  }
+}

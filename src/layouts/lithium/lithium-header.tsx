@@ -7,18 +7,17 @@ import SearchWidget from '@/components/search/search';
 // import MessagesDropdown from '@/layouts/messages-dropdown';
 import NotificationDropdown from '@/layouts/notification-dropdown';
 import ProfileMenu from '@/layouts/profile-menu';
-import SettingsButton from '@/components/settings/settings-button';
 import HamburgerButton from '@/layouts/hamburger-button';
 import Logo from '@/components/logo';
 import {
   PiBellSimpleRingingDuotone,
   // PiChatsCircleDuotone,
-  PiGearDuotone,
   PiMagnifyingGlassDuotone,
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { menuItems } from '@/layouts/lithium/lithium-menu-items';
 import HeaderMenuLeft from '@/layouts/lithium/lithium-header-left-menu';
+import { useFilteredMenuItems } from '@/hooks/use-filtered-menu-items';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Sidebar from '@/layouts/hydrogen/sidebar';
@@ -33,6 +32,7 @@ import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 function HeaderMenusLeft() {
   const pathname = usePathname();
   const [hoveredMenu, setHoveredMenu] = useState<string>('');
+  const filteredMenuItems = useFilteredMenuItems(menuItems);
 
   useEffect(() => {
     setHoveredMenu('');
@@ -40,7 +40,7 @@ function HeaderMenusLeft() {
 
   return (
     <ul className="flex gap-8">
-      {menuItems.map((menu) => (
+      {filteredMenuItems.map((menu) => (
         <HeaderMenuLeft
           hoveredMenu={hoveredMenu}
           onLeave={() => setHoveredMenu('')}
@@ -98,9 +98,6 @@ function HeaderMenuRight() {
         </ActionIcon>
       </NotificationDropdown>
       <ThemeButtonSwitcher />
-      <SettingsButton className="rounded-full text-gray-700 shadow-none backdrop-blur-none hover:text-gray-1000 dark:bg-gray-100/0 3xl:h-10 3xl:w-10">
-        <PiGearDuotone className="h-[22px] w-auto animate-spin-slow" />
-      </SettingsButton>
       <ProfileMenu
         buttonClassName="w-auto sm:w-auto p-1 border border-gray-300"
         avatarClassName="!w-7 !h-7 sm:!h-8 sm:!w-8"

@@ -118,9 +118,9 @@ const selectClasses = {
 };
 
 const optionClasses = {
-  base: 'relative cursor-pointer select-none py-2.5 px-5 text-gray-900 dark:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-200 transition-colors duration-150 rounded-md mx-1',
+  base: 'relative cursor-pointer select-none py-2.5 px-5 text-gray-900 hover:bg-gray-100 transition-colors duration-150 rounded-md mx-1',
   withAvatar: 'py-3',
-  active: 'bg-gray-100 dark:bg-gray-200',
+  active: 'bg-gray-100',
   selected: 'font-medium',
   disabled: 'cursor-not-allowed opacity-50',
 };
@@ -271,7 +271,9 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       placement,
       open: isOpen,
       onOpenChange: setIsOpen,
-      strategy: 'fixed',
+      // Use absolute positioning when portal is disabled (inside modals)
+      // This ensures coordinates are calculated relative to the positioned ancestor
+      strategy: disablePortal ? 'absolute' : 'fixed',
       middleware: [offset(4), flip(), shift({ padding: 8 })],
       whileElementsMounted: autoUpdate,
     });
@@ -491,7 +493,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                               key={option.value}
                               size="sm"
                               classNames={{
-                                base: 'bg-primary/10 text-primary dark:bg-primary/20',
+                                base: 'bg-primary/10 text-primary',
                               }}
                               onClose={
                                 multiple
@@ -536,7 +538,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                             )}
                             <HiOutlineSelector
                               className={cn(
-                                'h-5 w-5 text-gray-600 transition-transform duration-200 dark:text-gray-600',
+                                'h-5 w-5 text-gray-600 transition-transform duration-200',
                                 open && 'rotate-180'
                               )}
                               aria-hidden="true"
@@ -564,225 +566,229 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                               minWidth: useContainerWidth
                                 ? `${containerWidth}px`
                                 : '200px',
-                              // When disablePortal is true, use absolute positioning
-                              ...(disablePortal && {
-                                position: 'absolute' as const,
-                                zIndex: 9999,
-                              }),
                             }}
                             className={cn(
-                              'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-white pb-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 drop-shadow-xl focus:outline-none dark:border-1 dark:border-gray-200 dark:bg-gray-0',
+                              'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-gray-0 pb-1 text-base shadow-lg ring-1 ring-gray-1000 ring-opacity-5 drop-shadow-xl focus:outline-none border border-gray-200',
                               disablePortal && 'z-[9999]',
                               dropdownClassName
                             )}
                             aria-hidden={false}
                           >
-                          {searchable && (
-                            <div className="sticky top-0 z-20 border-b border-gray-100 bg-white px-2 pb-2 dark:border-gray-200 dark:bg-gray-0">
-                              <div className="relative pt-2">
-                                <PiMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 z-20 mt-1 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                                <input
-                                  ref={searchInputRef}
-                                  type="text"
-                                  className="relative w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-300 dark:bg-gray-0 dark:text-gray-700"
-                                  placeholder={finalSearchPlaceholder}
-                                  value={searchTerm}
-                                  onChange={(e) =>
-                                    setSearchTerm(e.target.value)
+                            {searchable && (
+                              <div className="sticky top-0 z-20 border-b border-gray-100 bg-gray-0 px-2 pb-2">
+                                <div className="relative pt-2">
+                                  <PiMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 z-20 mt-1 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                  <input
+                                    ref={searchInputRef}
+                                    type="text"
+                                    className="relative w-full rounded-md border border-gray-300 bg-gray-0 py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                    placeholder={finalSearchPlaceholder}
+                                    value={searchTerm}
+                                    onChange={(e) =>
+                                      setSearchTerm(e.target.value)
+                                    }
+                                    onClick={(e) => e.stopPropagation()}
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                  />
+                                </div>
+                              </div>
+                            )}
+
+                            {filteredOptions.length === 0 ? (
+                              <div className="py-4">
+                                <Empty
+                                  image={
+                                    <SearchNotFoundIcon className="h-40 w-40" />
                                   }
-                                  onClick={(e) => e.stopPropagation()}
-                                  onMouseDown={(e) => e.stopPropagation()}
+                                  className="py-6"
+                                  text={finalEmptyMessage}
+                                  textClassName="text-sm"
                                 />
                               </div>
-                            </div>
-                          )}
+                            ) : withSection && groupedOptions ? (
+                              // Render with sections
+                              groupedOptions.map(
+                                ([category, categoryOptions]) => {
+                                  // Filter category options based on search
+                                  const filteredCategoryOptions =
+                                    searchable && searchTerm
+                                      ? categoryOptions.filter((option) => {
+                                          const term = searchTerm.toLowerCase();
+                                          const searchableText = (
+                                            option.name ||
+                                            option.label?.toString() ||
+                                            ''
+                                          ).toLowerCase();
+                                          return searchableText.includes(term);
+                                        })
+                                      : categoryOptions;
 
-                          {filteredOptions.length === 0 ? (
-                            <div className="py-4">
-                              <Empty
-                                image={
-                                  <SearchNotFoundIcon className="h-40 w-40" />
+                                  // Don't render empty categories
+                                  if (filteredCategoryOptions.length === 0)
+                                    return null;
+
+                                  return (
+                                    <div key={category}>
+                                      <div className="sticky top-0 z-[5] mb-1 bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-600">
+                                        {category}
+                                      </div>
+                                      {filteredCategoryOptions.map((option) => {
+                                        const isSelected = value.includes(
+                                          option.value
+                                        );
+
+                                        return (
+                                          <Listbox.Option
+                                            key={option.value}
+                                            value={option.value}
+                                            disabled={option.disabled}
+                                            className={({ active }) =>
+                                              cn(
+                                                optionClasses.base,
+                                                (option.avatar ||
+                                                  option.image ||
+                                                  option.email ||
+                                                  option.description) &&
+                                                  optionClasses.withAvatar,
+                                                active && optionClasses.active,
+                                                option.disabled &&
+                                                  optionClasses.disabled
+                                              )
+                                            }
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              handleToggleOption(option.value);
+                                            }}
+                                          >
+                                            {() => (
+                                              <div className="flex items-center gap-3">
+                                                {withCheckbox && multiple && (
+                                                  <CheckboxComponent
+                                                    value={isSelected}
+                                                    checked={isSelected}
+                                                    onChange={() => {}}
+                                                    isDisabled={option.disabled}
+                                                    className="pointer-events-none"
+                                                  />
+                                                )}
+                                                {(option.avatar ||
+                                                  option.image ||
+                                                  option.email) && (
+                                                  <Avatar
+                                                    name={option.name}
+                                                    className="flex-shrink-0"
+                                                    size="sm"
+                                                    src={
+                                                      option.avatar ||
+                                                      option.image
+                                                    }
+                                                    showFallback
+                                                  />
+                                                )}
+                                                <div className="flex min-w-0 flex-1 flex-col">
+                                                  <span
+                                                    className={cn(
+                                                      'block truncate text-sm',
+                                                      isSelected &&
+                                                        optionClasses.selected
+                                                    )}
+                                                  >
+                                                    {option.label ||
+                                                      option.name}
+                                                  </span>
+                                                  {(option.email ||
+                                                    option.description) && (
+                                                    <span className="block truncate text-xs text-gray-500">
+                                                      {option.email ||
+                                                        option.description}
+                                                    </span>
+                                                  )}
+                                                </div>
+                                              </div>
+                                            )}
+                                          </Listbox.Option>
+                                        );
+                                      })}
+                                    </div>
+                                  );
                                 }
-                                className="py-6"
-                                text={finalEmptyMessage}
-                                textClassName="text-sm"
-                              />
-                            </div>
-                          ) : withSection && groupedOptions ? (
-                            // Render with sections
-                            groupedOptions.map(
-                              ([category, categoryOptions]) => {
-                                // Filter category options based on search
-                                const filteredCategoryOptions =
-                                  searchable && searchTerm
-                                    ? categoryOptions.filter((option) => {
-                                        const term = searchTerm.toLowerCase();
-                                        const searchableText = (
-                                          option.name ||
-                                          option.label?.toString() ||
-                                          ''
-                                        ).toLowerCase();
-                                        return searchableText.includes(term);
-                                      })
-                                    : categoryOptions;
-
-                                // Don't render empty categories
-                                if (filteredCategoryOptions.length === 0)
-                                  return null;
+                              )
+                            ) : (
+                              // Render without sections
+                              filteredOptions.map((option) => {
+                                const isSelected = value.includes(option.value);
 
                                 return (
-                                  <div key={category}>
-                                    <div className="sticky top-0 z-[5] mb-1 bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-600 dark:bg-gray-50 dark:text-gray-700">
-                                      {category}
-                                    </div>
-                                    {filteredCategoryOptions.map((option) => {
-                                      const isSelected = value.includes(
-                                        option.value
-                                      );
-
-                                      return (
-                                        <Listbox.Option
-                                          key={option.value}
-                                          value={option.value}
-                                          disabled={option.disabled}
-                                          className={({ active }) =>
-                                            cn(
-                                              optionClasses.base,
-                                              (option.avatar ||
-                                                option.image ||
-                                                option.email ||
-                                                option.description) &&
-                                                optionClasses.withAvatar,
-                                              active && optionClasses.active,
-                                              option.disabled &&
-                                                optionClasses.disabled
-                                            )
-                                          }
-                                          onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            handleToggleOption(option.value);
-                                          }}
-                                        >
-                                          {() => (
-                                            <div className="flex items-center gap-3">
-                                              {withCheckbox && multiple && (
-                                                <CheckboxComponent
-                                                  value={isSelected}
-                                                  checked={isSelected}
-                                                  onChange={() => {}}
-                                                  isDisabled={option.disabled}
-                                                  className="pointer-events-none"
-                                                />
-                                              )}
-                                              {(option.avatar ||
-                                                option.image) && (
-                                                <Avatar
-                                                  alt={option.name}
-                                                  className="flex-shrink-0"
-                                                  size="sm"
-                                                  src={
-                                                    option.avatar ||
-                                                    option.image
-                                                  }
-                                                />
-                                              )}
-                                              <div className="flex min-w-0 flex-1 flex-col">
-                                                <span
-                                                  className={cn(
-                                                    'block truncate text-sm',
-                                                    isSelected &&
-                                                      optionClasses.selected
-                                                  )}
-                                                >
-                                                  {option.label || option.name}
-                                                </span>
-                                                {(option.email ||
-                                                  option.description) && (
-                                                  <span className="block truncate text-xs text-gray-500 dark:text-gray-600">
-                                                    {option.email ||
-                                                      option.description}
-                                                  </span>
-                                                )}
-                                              </div>
-                                            </div>
-                                          )}
-                                        </Listbox.Option>
-                                      );
-                                    })}
-                                  </div>
-                                );
-                              }
-                            )
-                          ) : (
-                            // Render without sections
-                            filteredOptions.map((option) => {
-                              const isSelected = value.includes(option.value);
-
-                              return (
-                                <Listbox.Option
-                                  key={option.value}
-                                  value={option.value}
-                                  disabled={option.disabled}
-                                  className={({ active }) =>
-                                    cn(
-                                      optionClasses.base,
-                                      (option.avatar ||
-                                        option.image ||
-                                        option.email ||
-                                        option.description) &&
-                                        optionClasses.withAvatar,
-                                      active && optionClasses.active,
-                                      option.disabled && optionClasses.disabled
-                                    )
-                                  }
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handleToggleOption(option.value);
-                                  }}
-                                >
-                                  {() => (
-                                    <div className="flex items-center gap-3">
-                                      {withCheckbox && multiple && (
-                                        <CheckboxComponent
-                                          checked={isSelected}
-                                          value={isSelected}
-                                          onChange={() => {}}
-                                          isDisabled={option.disabled}
-                                          className="pointer-events-none"
-                                        />
-                                      )}
-                                      {(option.avatar || option.image) && (
-                                        <Avatar
-                                          alt={option.name}
-                                          className="flex-shrink-0"
-                                          size="sm"
-                                          src={option.avatar || option.image}
-                                        />
-                                      )}
-                                      <div className="flex min-w-0 flex-1 flex-col">
-                                        <span
-                                          className={cn(
-                                            'block truncate text-sm',
-                                            isSelected && optionClasses.selected
-                                          )}
-                                        >
-                                          {option.label || option.name}
-                                        </span>
-                                        {(option.email ||
-                                          option.description) && (
-                                          <span className="block truncate text-xs text-gray-500 dark:text-gray-600">
-                                            {option.email || option.description}
-                                          </span>
+                                  <Listbox.Option
+                                    key={option.value}
+                                    value={option.value}
+                                    disabled={option.disabled}
+                                    className={({ active }) =>
+                                      cn(
+                                        optionClasses.base,
+                                        (option.avatar ||
+                                          option.image ||
+                                          option.email ||
+                                          option.description) &&
+                                          optionClasses.withAvatar,
+                                        active && optionClasses.active,
+                                        option.disabled &&
+                                          optionClasses.disabled
+                                      )
+                                    }
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      handleToggleOption(option.value);
+                                    }}
+                                  >
+                                    {() => (
+                                      <div className="flex items-center gap-3">
+                                        {withCheckbox && multiple && (
+                                          <CheckboxComponent
+                                            checked={isSelected}
+                                            value={isSelected}
+                                            onChange={() => {}}
+                                            isDisabled={option.disabled}
+                                            className="pointer-events-none"
+                                          />
                                         )}
+                                        {(option.avatar ||
+                                          option.image ||
+                                          option.email) && (
+                                          <Avatar
+                                            name={option.name}
+                                            className="flex-shrink-0"
+                                            size="sm"
+                                            src={option.avatar || option.image}
+                                            showFallback
+                                          />
+                                        )}
+                                        <div className="flex min-w-0 flex-1 flex-col">
+                                          <span
+                                            className={cn(
+                                              'block truncate text-sm',
+                                              isSelected &&
+                                                optionClasses.selected
+                                            )}
+                                          >
+                                            {option.label || option.name}
+                                          </span>
+                                          {(option.email ||
+                                            option.description) && (
+                                            <span className="block truncate text-xs text-gray-500">
+                                              {option.email ||
+                                                option.description}
+                                            </span>
+                                          )}
+                                        </div>
                                       </div>
-                                    </div>
-                                  )}
-                                </Listbox.Option>
-                              );
-                            })
-                          )}
+                                    )}
+                                  </Listbox.Option>
+                                );
+                              })
+                            )}
                           </Listbox.Options>
                         );
 

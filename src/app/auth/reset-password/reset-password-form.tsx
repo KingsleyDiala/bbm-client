@@ -31,20 +31,11 @@ export default function ResetPasswordForm() {
       password: z
         .string()
         .min(8, t('pages.resetPassword.passwordMinLength'))
-        .max(128, 'Passwort darf maximal 128 Zeichen lang sein')
-        .regex(
-          /[A-Z]/,
-          'Passwort muss mindestens einen Großbuchstaben enthalten'
-        )
-        .regex(
-          /[a-z]/,
-          'Passwort muss mindestens einen Kleinbuchstaben enthalten'
-        )
-        .regex(/\d/, 'Passwort muss mindestens eine Zahl enthalten')
-        .regex(
-          /[@$!%*?&]/,
-          'Passwort muss mindestens ein Sonderzeichen enthalten (@$!%*?&)'
-        ),
+        .max(128, t('pages.resetPassword.validation.maxLength'))
+        .regex(/[A-Z]/, t('pages.resetPassword.validation.uppercase'))
+        .regex(/[a-z]/, t('pages.resetPassword.validation.lowercase'))
+        .regex(/\d/, t('pages.resetPassword.validation.number'))
+        .regex(/[@$!%*?&]/, t('pages.resetPassword.validation.specialChar')),
       confirmPassword: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {
@@ -124,11 +115,10 @@ export default function ResetPasswordForm() {
 
         if (formErrors.length > 0) {
           setFieldError(formErrors);
-          errorMessage = 'Bitte überprüfen Sie Ihre Eingaben.';
+          errorMessage = t('pages.signUp.errors.validationFailed');
         }
       } else if (axiosError.response?.status === 429) {
-        errorMessage =
-          'Zu viele Versuche. Bitte versuchen Sie es später erneut.';
+        errorMessage = t('tooManyAttemptsError');
       } else if (error instanceof Error && error.message) {
         errorMessage = error.message;
       }

@@ -308,7 +308,9 @@ export default function ClassValidationResultsCard({
                         <span className="text-blue-500">
                           (-{credit.creditApplied}h
                           {credit.creditRule?.sourceClassName &&
-                            ` ${t('studentRegistration.eligibility.fromClass')} ${credit.creditRule.sourceClassName}`}
+                            ` ${t(
+                              'studentRegistration.eligibility.fromClass'
+                            )} ${credit.creditRule.sourceClassName}`}
                           )
                         </span>
                       </div>

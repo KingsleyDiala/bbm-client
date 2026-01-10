@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CheckboxGroup } from '@/components/ui/checkbox-group';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { InitialStateType, homeTypes } from './filter-utils';
@@ -38,16 +38,18 @@ export default function HometypeFilter({
       >
         {homeTypes?.map((item: any) => {
           return (
-            <Checkbox
+            <CheckboxComponent
               key={`${item.name}-key-${item.id}`}
-              label={
-                <div className="flex items-center justify-between text-gray-800">
-                  {item.name}
-                </div>
-              }
-              labelClassName="w-full"
-              name={'home_type'}
-              value={item.value}
+              label={item.name}
+              checked={values.includes(item.value)}
+              value={values.includes(item.value)}
+              onChange={(checked: boolean) => {
+                if (checked) {
+                  setValues([...values, item.value]);
+                } else {
+                  setValues(values.filter((v) => v !== item.value));
+                }
+              }}
             />
           );
         })}

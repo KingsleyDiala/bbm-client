@@ -1,7 +1,8 @@
 export const routes = {
-  home: '/',
+  home: '/fs-manager/analysen',
+  fahrschule: '/fahrschule',
   fsManager: {
-    fahrschule: '/fahrschule',
+    analysen: '/fs-manager/analysen',
     fahrschueler: {
       index: '/fs-manager/fahrschueler',
       create: '/fs-manager/fahrschueler/anlegen',
@@ -66,6 +67,8 @@ export const routes = {
         update: (id: string) =>
           `/fs-manager/finsuite/dokument-konfiguration/${id}/bearbeiten`,
       },
+      overdueInvoices: '/fs-manager/finsuite/offene-rechnungen',
+      invoices: '/fs-manager/finsuite/rechnungen',
     },
     stammdaten: {
       index: '/fs-manager/stammdaten',
@@ -100,6 +103,9 @@ export const routes = {
         create: '/fs-manager/stammdaten/anrechnungsregeln/anlegen',
         update: (id: string) =>
           `/fs-manager/stammdaten/anrechnungsregeln/${id}/bearbeiten`,
+      },
+      companySettings: {
+        index: '/fs-manager/stammdaten/unternehmen',
       },
     },
   },
@@ -199,7 +205,11 @@ export const routes = {
     personalInformation: '/account/profile-settings/personal-information',
     password: '/account/profile-settings/password',
     users: '/account/profile-settings/users',
-    rolePermission: '/account/permissions',
+    rolePermission: '/roles-permissions',
+  },
+  einstellungen: {
+    index: '/einstellungen',
+    dataRetention: '/einstellungen/data-retention',
   },
   settings: {
     layout: '/settings/layout',

@@ -15,9 +15,7 @@ type State<T> = T & {
 // @ts-ignore
 type Action<T, P> = { type: keyof State<T>; payload: P };
 
-export function useFilterControls<StateType>(
-  initialState: State<StateType>
-) {
+export function useFilterControls<StateType>(initialState: State<StateType>) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

@@ -1,0 +1,110 @@
+{
+  "title": "Führerscheinanträge",
+  "application": "Führerscheinantrag",
+  "description": "Verwaltung der TÜV-Anträge für die Führerscheinprüfung",
+
+  "status": {
+    "NOT_STARTED": "Nicht gestartet",
+    "DOCUMENTS_PENDING": "Dokumente ausstehend",
+    "SUBMITTED": "Eingereicht",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "EXPIRED": "Abgelaufen"
+  },
+
+  "fields": {
+    "class": "Führerscheinklasse",
+    "status": "Status",
+    "submissionDate": "Einreichungsdatum",
+    "approvalDate": "Genehmigungsdatum",
+    "expiryDate": "Ablaufdatum",
+    "rejectionReason": "Ablehnungsgrund",
+    "authorityReference": "Behördenreferenz",
+    "notes": "Notizen",
+    "createdAt": "Erstellt am",
+    "updatedAt": "Aktualisiert am"
+  },
+
+  "modal": {
+    "createTitle": "Neuen Führerscheinantrag erstellen",
+    "editTitle": "Führerscheinantrag bearbeiten",
+    "deleteTitle": "Führerscheinantrag löschen",
+    "deleteDescription": "Sind Sie sicher, dass Sie diesen Führerscheinantrag löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "selectClass": "Führerscheinklasse auswählen",
+    "selectStatus": "Status auswählen"
+  },
+
+  "actions": {
+    "create": "Antrag erstellen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "submit": "Einreichen",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen"
+  },
+
+  "messages": {
+    "noApplications": "Keine Führerscheinanträge gefunden",
+    "noApplicationsDescription": "Erstellen Sie einen neuen Antrag, um zu beginnen",
+    "documentsRequired": "Alle erforderlichen Dokumente müssen hochgeladen und verifiziert werden, bevor der Antrag eingereicht werden kann.",
+    "applicationApproved": "Antrag genehmigt. Der Schüler kann jetzt Prüfungen buchen.",
+    "applicationRejected": "Antrag abgelehnt. Bitte überprüfen Sie den Ablehnungsgrund.",
+    "applicationExpired": "Antrag abgelaufen. Ein neuer Antrag muss erstellt werden.",
+    "applicationRequired": "Ein genehmigter Führerscheinantrag ist erforderlich, um Prüfungen zu buchen."
+  },
+
+  "expiry": {
+    "expiresIn": "Läuft ab in {days} Tagen",
+    "expiresInDays": "Läuft ab in {days} Tagen",
+    "expiresInOneDay": "Läuft morgen ab",
+    "expiresInDaysWarning": "Achtung: Der Antrag läuft in {days} Tagen ab",
+    "expiresToday": "Läuft heute ab",
+    "expired": "Abgelaufen"
+  },
+
+  "banner": {
+    "expiryWarningTitle": "Führerscheinantrag läuft bald ab",
+    "expiryWarningDescription": "Der Führerscheinantrag für {className} läuft in {days} Tagen ab. Stellen Sie sicher, dass die Prüfung vor Ablauf gebucht wird.",
+    "expiryUrgentTitle": "Dringend: Führerscheinantrag läuft bald ab",
+    "expiryUrgentDescription": "Der Führerscheinantrag für {className} läuft in {days} Tagen ab. Sofortige Maßnahmen erforderlich.",
+    "expiredTitle": "Führerscheinantrag abgelaufen",
+    "expiredDescription": "Der Führerscheinantrag für {className} ist abgelaufen. Ein neuer Antrag muss erstellt werden, bevor Prüfungen gebucht werden können."
+  },
+
+  "validation": {
+    "classRequired": "Bitte wählen Sie eine Führerscheinklasse aus",
+    "statusRequired": "Bitte wählen Sie einen Status aus",
+    "rejectionReasonRequired": "Bei Ablehnung ist ein Ablehnungsgrund erforderlich",
+    "expiryDateRequired": "Bei Genehmigung ist ein Ablaufdatum erforderlich",
+    "approvalDateRequired": "Bei Genehmigung ist ein Genehmigungsdatum erforderlich",
+    "submissionDateRequired": "Bei Einreichung ist ein Einreichungsdatum erforderlich",
+    "duplicateApplication": "Es existiert bereits ein Antrag für diese Führerscheinklasse",
+    "maxLength": "Maximal {maxLength} Zeichen erlaubt"
+  },
+
+  "stats": {
+    "total": "Gesamt",
+    "approved": "Genehmigt",
+    "pending": "Ausstehend",
+    "rejected": "Abgelehnt"
+  },
+
+  "table": {
+    "noData": "Keine Anträge vorhanden",
+    "class": "Klasse",
+    "status": "Status",
+    "submissionDate": "Eingereicht am",
+    "expiryDate": "Läuft ab am",
+    "actions": "Aktionen"
+  },
+
+  "documentsCheck": {
+    "title": "Dokumente überprüfen",
+    "description": "Die folgenden Dokumente müssen verifiziert werden, bevor der Antrag eingereicht werden kann:",
+    "allVerified": "Alle erforderlichen Dokumente wurden verifiziert",
+    "missingDocuments": "Hinweis: Dokumente noch nicht vollständig verifiziert",
+    "cannotSubmit": "Es wird empfohlen, alle Dokumente zu verifizieren, bevor der Antrag bei der Behörde eingereicht wird. Sie können den Status trotzdem ändern."
+  }
+}

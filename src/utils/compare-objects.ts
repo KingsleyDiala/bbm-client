@@ -1,6 +1,9 @@
-import _ from 'lodash'
+import _ from 'lodash';
 
-export default function compareObjects<T extends object>(original: T, updated: T): Partial<T> {
+export default function compareObjects<T extends object>(
+  original: T,
+  updated: T
+): Partial<T> {
   const changedValues: Partial<T> = {};
 
   for (const key in original) {
@@ -9,7 +12,9 @@ export default function compareObjects<T extends object>(original: T, updated: T
         changedValues[key as keyof T] = updated[key];
       }
     } else if (_.isDate(original[key]) && _.isDate(updated[key])) {
-      if ((original[key] as Date).getTime() !== (updated[key] as Date).getTime()) {
+      if (
+        (original[key] as Date).getTime() !== (updated[key] as Date).getTime()
+      ) {
         changedValues[key as keyof T] = updated[key];
       }
     } else {

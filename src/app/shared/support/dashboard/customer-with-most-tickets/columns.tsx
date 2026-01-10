@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { getRelativeTime } from '@/utils/get-relative-time';
 import { Button } from '@/components/ui/button';
 import { StatusType } from '@/data/customer-with-most-tickets';
@@ -46,7 +46,7 @@ export const getColumns = ({
     width: 28,
     render: () => (
       <div className="inline-flex w-7 justify-end lg:w-9">
-        <Checkbox variant="flat" aria-label={'ID'} className="cursor-pointer" />
+        <CheckboxComponent variant="flat" aria-label={'ID'} className="cursor-pointer" />
       </div>
     ),
   },

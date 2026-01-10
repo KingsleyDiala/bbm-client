@@ -10,9 +10,7 @@ export const createResetPasswordSchema = (
         .string()
         .min(1, { message: t('validation.required') })
         .min(8, { message: t('validation.minLength', { minLength: 8 }) }),
-      confirmPassword: z
-        .string()
-        .min(1, { message: t('validation.required') }),
+      confirmPassword: z.string().min(1, { message: t('validation.required') }),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: t('validation.passwordMismatch'),

@@ -7,7 +7,7 @@ import cn from '@/utils/class-names';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
-import FeaturedAvatars from '../../../fahrschueler/create-edit/components/featured-avatars';
+import FeaturedAvatars from '@/app/shared/fs-manager/featured-avatars';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import React from 'react';
 import { useQuery } from 'react-query';

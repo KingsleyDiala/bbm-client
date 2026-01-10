@@ -1,0 +1,498 @@
+{
+  "title": "Analysen",
+  "description": "Detaillierte Analysen und Berichte Ihrer Fahrschule",
+
+  "overview": {
+    "title": "Dashboard-Übersicht",
+    "kpis": {
+      "totalStudents": "Schüler gesamt",
+      "activeStudents": "Aktive Schüler",
+      "newStudents": "Neue Schüler",
+      "totalLessons": "Fahrstunden gesamt",
+      "completedLessons": "Abgeschlossene Stunden",
+      "cancelledLessons": "Abgesagte Stunden",
+      "completionRate": "Abschlussquote",
+      "examPassRate": "Prüfungsbestehensquote",
+      "revenue": "Umsatz",
+      "outstandingBalance": "Ausstehender Saldo"
+    },
+    "comparison": {
+      "studentsChange": "Veränderung Schüler",
+      "lessonsChange": "Veränderung Fahrstunden",
+      "revenueChange": "Veränderung Umsatz",
+      "vsLastPeriod": "gegenüber Vorperiode"
+    }
+  },
+
+  "students": {
+    "title": "Schüleranalysen",
+    "description": "Statistiken zu Anmeldungen, Status und Fortschritt",
+    "totals": {
+      "total": "Schüler gesamt",
+      "totalInfo": "Gesamtzahl aller registrierten Schüler",
+      "new": "Neue Anmeldungen",
+      "newInfo": "Neue Schüler im gewählten Zeitraum"
+    },
+    "byStatus": {
+      "title": "Nach Status",
+      "active": "Aktiv",
+      "activeInfo": "Anzahl der aktiven Schüler",
+      "inactive": "Inaktiv",
+      "completed": "Abgeschlossen",
+      "cancelled": "Abgebrochen"
+    },
+    "byClass": {
+      "title": "Nach Führerscheinklasse",
+      "description": "Verteilung der Schüler nach Führerscheinklasse"
+    },
+    "enrollmentTrend": {
+      "title": "Anmeldeentwicklung",
+      "description": "Neue Anmeldungen im Zeitverlauf",
+      "trend": "Trend"
+    },
+    "completionStats": {
+      "title": "Abschlussstatistik",
+      "info": "Verschiedene Fortschrittsstatus",
+      "description": "Fortschritt der Schüler im Ausbildungsprozess"
+    }
+  },
+
+  "lessons": {
+    "title": "Fahrstundenanalysen",
+    "description": "Statistiken zu Fahrstunden und Terminen",
+    "totals": {
+      "total": "Fahrstunden gesamt",
+      "cancelled": "Abgesagt",
+      "lateCancellations": "Späte Absagen",
+      "cancellationRate": "Absagequote"
+    },
+    "byStatus": {
+      "title": "Nach Status",
+      "scheduled": "Geplant",
+      "completed": "Abgeschlossen",
+      "cancelled": "Abgesagt",
+      "noShow": "Nicht erschienen"
+    },
+    "byType": {
+      "title": "Nach Fahrstundentyp",
+      "normal": "Normalfahrt",
+      "highway": "Autobahn",
+      "night": "Nachtfahrt",
+      "countryside": "Überlandfahrt"
+    },
+    "peakHours": {
+      "title": "Stoßzeiten",
+      "description": "Beliebteste Uhrzeiten für Fahrstunden"
+    },
+    "revenueByType": {
+      "title": "Umsatz nach Fahrstundentyp"
+    }
+  },
+
+  "instructors": {
+    "title": "Fahrlehrer",
+    "description": "Leistung und Auslastung der Fahrlehrer",
+    "totals": {
+      "total": "Fahrlehrer gesamt",
+      "totalLessons": "Fahrstunden gesamt",
+      "totalRevenue": "Umsatz gesamt",
+      "avgRating": "Durchschnittliche Bewertung"
+    },
+    "byInstructor": {
+      "title": "Nach Fahrlehrer",
+      "columns": {
+        "name": "Name",
+        "lessons": "Fahrstunden",
+        "completed": "Abgeschlossen",
+        "revenue": "Umsatz",
+        "rating": "Bewertung"
+      }
+    },
+    "charts": {
+      "lessonsPerInstructor": "Fahrstunden pro Fahrlehrer",
+      "revenuePerInstructor": "Umsatz pro Fahrlehrer",
+      "ratingDistribution": "Bewertungsverteilung"
+    },
+    "noRating": "Keine Bewertung",
+    "ownAnalytics": {
+      "title": "Meine Analysen",
+      "uniqueStudents": "Unterrichtete Schüler",
+      "byStatus": "Nach Status",
+      "byType": "Nach Typ"
+    }
+  },
+
+  "exams": {
+    "title": "Prüfungsanalysen",
+    "description": "Bestehensquoten und Prüfungsstatistiken",
+    "totals": {
+      "total": "Prüfungen gesamt",
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "passRate": "Bestehensquote",
+      "firstTimePassRate": "Erstversuchsquote"
+    },
+    "byType": {
+      "title": "Nach Prüfungsart",
+      "theory": "Theorieprüfung",
+      "practical": "Praktische Prüfung"
+    },
+    "byClass": {
+      "title": "Nach Führerscheinklasse",
+      "columns": {
+        "class": "Klasse",
+        "total": "Gesamt",
+        "passed": "Bestanden",
+        "passRate": "Quote"
+      }
+    }
+  },
+
+  "financial": {
+    "title": "Finanzanalysen",
+    "description": "Umsatz, Rechnungen und Zahlungen",
+    "totals": {
+      "totalInvoices": "Rechnungen gesamt",
+      "totalInvoiced": "Gesamtbetrag",
+      "totalPaid": "Bezahlt",
+      "outstandingBalance": "Ausstehend"
+    },
+    "byStatus": {
+      "title": "Nach Rechnungsstatus",
+      "draft": "Entwurf",
+      "sent": "Versendet",
+      "paid": "Bezahlt",
+      "overdue": "Überfällig",
+      "cancelled": "Storniert"
+    },
+    "byPaymentType": {
+      "title": "Nach Zahlungsart",
+      "cash": "Bar",
+      "bankTransfer": "Überweisung",
+      "card": "Karte",
+      "directDebit": "Lastschrift"
+    },
+    "revenueTrend": {
+      "title": "Umsatzentwicklung",
+      "description": "Monatlicher Umsatzverlauf"
+    },
+    "creditTransactions": {
+      "title": "Guthabenbewegungen",
+      "credit": "Gutschrift",
+      "debit": "Abbuchung"
+    }
+  },
+
+  "vehicles": {
+    "title": "Fahrzeuganalysen",
+    "description": "Nutzung und Auslastung der Fahrzeuge",
+    "totals": {
+      "total": "Fahrzeuge gesamt",
+      "periodDays": "Betrachtete Tage"
+    },
+    "byStatus": {
+      "title": "Nach Status",
+      "active": "Aktiv",
+      "maintenance": "Wartung",
+      "inactive": "Inaktiv"
+    },
+    "usage": {
+      "title": "Fahrzeugnutzung",
+      "columns": {
+        "vehicle": "Fahrzeug",
+        "licensePlate": "Kennzeichen",
+        "appointments": "Termine",
+        "hours": "Stunden",
+        "utilization": "Auslastung"
+      }
+    }
+  },
+
+  "filters": {
+    "dateRange": "Zeitraum",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum",
+    "branch": "Filiale",
+    "allBranches": "Alle Filialen",
+    "granularity": "Auflösung",
+    "daily": "Täglich",
+    "weekly": "Wöchentlich",
+    "monthly": "Monatlich",
+    "apply": "Anwenden",
+    "reset": "Zurücksetzen"
+  },
+
+  "datePresets": {
+    "last7Days": "Letzte 7 Tage",
+    "last30Days": "Letzte 30 Tage",
+    "thisMonth": "Dieser Monat",
+    "lastMonth": "Letzter Monat",
+    "last3Months": "Letzte 3 Monate",
+    "thisYear": "Dieses Jahr",
+    "custom": "Benutzerdefiniert"
+  },
+
+  "charts": {
+    "noData": "Keine Daten verfügbar",
+    "loading": "Wird geladen...",
+    "trend": "Trend",
+    "comparison": "Vergleich",
+    "distribution": "Verteilung"
+  },
+
+  "empty": {
+    "title": "Keine Daten",
+    "description": "Für den ausgewählten Zeitraum sind keine Daten vorhanden.",
+    "suggestion": "Versuchen Sie, einen anderen Zeitraum auszuwählen."
+  },
+
+  "errors": {
+    "fetchFailed": "Fehler beim Laden der Analysen",
+    "invalidDateRange": "Ungültiger Zeitraum",
+    "noPermission": "Sie haben keine Berechtigung, diese Analysen anzuzeigen"
+  },
+
+  "export": {
+    "title": "Daten exportieren",
+    "csv": "Als CSV exportieren",
+    "pdf": "Als PDF exportieren",
+    "excel": "Als Excel exportieren"
+  },
+
+  "units": {
+    "currency": "EUR",
+    "hours": "Std.",
+    "percent": "%",
+    "count": "Anzahl",
+    "days": "Tage"
+  },
+
+  "bookingConversion": {
+    "title": "Buchungskonvertierung",
+    "description": "Analyse der Buchungsanfragen und Konvertierungsraten",
+    "totals": {
+      "totalRequests": "Anfragen gesamt",
+      "totalRequestsInfo": "Gesamtzahl der Buchungsanfragen",
+      "conversionRate": "Konvertierungsrate",
+      "conversionRateInfo": "Anteil der genehmigten Anfragen",
+      "rejectionRate": "Ablehnungsrate",
+      "rejectionRateInfo": "Anteil der abgelehnten Anfragen",
+      "avgResponseTime": "Ø Antwortzeit",
+      "avgResponseTimeInfo": "Durchschnittliche Zeit bis zur Antwort"
+    },
+    "byStatus": {
+      "title": "Nach Status",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt",
+      "expired": "Abgelaufen",
+      "pending": "Ausstehend"
+    },
+    "byInstructor": {
+      "title": "Nach Fahrlehrer",
+      "description": "Konvertierungsrate pro Fahrlehrer"
+    },
+    "trend": {
+      "title": "Konvertierungstrend",
+      "description": "Entwicklung der Buchungsanfragen über Zeit"
+    }
+  },
+
+  "cancellations": {
+    "title": "Absagen",
+    "description": "Analyse von Stornierungen und Absagegründen",
+    "totals": {
+      "totalCancelled": "Absagen gesamt",
+      "totalCancelledInfo": "Gesamtzahl der stornierten Termine",
+      "cancellationRate": "Absagequote",
+      "cancellationRateInfo": "Anteil der abgesagten Termine",
+      "lateCancellations": "Späte Absagen",
+      "lateCancellationsInfo": "Absagen innerhalb 24h vor Termin",
+      "lateCancellationRate": "Quote späte Absagen",
+      "lateCancellationRateInfo": "Anteil der späten Absagen"
+    },
+    "byReason": {
+      "title": "Nach Absagegrund",
+      "unknown": "Unbekannt"
+    },
+    "byInstructor": {
+      "title": "Nach Fahrlehrer",
+      "description": "Absagen pro Fahrlehrer"
+    },
+    "trend": {
+      "title": "Absagentrend",
+      "total": "Gesamt",
+      "late": "Spät",
+      "byStudent": "Durch Schüler",
+      "byInstructor": "Durch Fahrlehrer"
+    }
+  },
+
+  "retention": {
+    "title": "Schülerbindung",
+    "description": "Analyse der Schülerverbleibsquote und Abschlussraten",
+    "totals": {
+      "retentionRate": "Verbleibsquote",
+      "retentionRateInfo": "Anteil der aktiven Schüler",
+      "completionRate": "Abschlussquote",
+      "completionRateInfo": "Anteil der Schüler mit Abschluss",
+      "dropoutRate": "Abbruchquote",
+      "dropoutRateInfo": "Anteil der abgebrochenen Ausbildungen",
+      "avgDaysToCompletion": "Ø Ausbildungsdauer",
+      "avgDaysToCompletionInfo": "Durchschnittliche Tage bis Abschluss"
+    },
+    "status": {
+      "active": "Aktiv",
+      "completed": "Abgeschlossen",
+      "dropped": "Abgebrochen",
+      "inactive": "Inaktiv"
+    },
+    "byStatus": {
+      "title": "Nach Status"
+    },
+    "statusMetrics": {
+      "title": "Statusübergänge",
+      "description": "Durchschnittliche Tage in jedem Status",
+      "avgDays": "Ø Tage"
+    },
+    "enrollmentTrend": {
+      "title": "Anmeldetrend",
+      "enrolled": "Angemeldet",
+      "dropped": "Abgebrochen",
+      "netChange": "Nettoveränderung"
+    }
+  },
+
+  "utilization": {
+    "title": "Auslastung",
+    "description": "Analyse der Fahrlehrerauslastung",
+    "totals": {
+      "totalInstructors": "Fahrlehrer gesamt",
+      "totalInstructorsInfo": "Anzahl aktiver Fahrlehrer",
+      "avgUtilization": "Ø Auslastung",
+      "avgUtilizationInfo": "Durchschnittliche Auslastungsrate",
+      "totalScheduledHours": "Geplante Stunden",
+      "totalScheduledHoursInfo": "Summe aller geplanten Stunden",
+      "totalCompletedHours": "Abgeschlossene Stunden",
+      "totalCompletedHoursInfo": "Summe aller durchgeführten Stunden"
+    },
+    "summary": {
+      "periodDays": "Zeitraumtage",
+      "workDays": "Arbeitstage",
+      "maxHoursPerInstructor": "Max. Stunden/Fahrlehrer",
+      "totalInstructors": "Fahrlehrer"
+    },
+    "byInstructor": {
+      "title": "Nach Fahrlehrer",
+      "description": "Auslastung pro Fahrlehrer",
+      "utilizationRate": "Auslastungsrate"
+    },
+    "weeklyPattern": {
+      "title": "Wochenmuster",
+      "avgHours": "Ø Stunden/Termin",
+      "appointments": "Termine"
+    },
+    "instructorTable": {
+      "title": "Fahrlehrerdetails",
+      "description": "Detaillierte Auslastungsübersicht",
+      "name": "Name",
+      "scheduledHours": "Geplant",
+      "completedHours": "Abgeschlossen",
+      "cancelledHours": "Abgesagt",
+      "blockedDays": "Gesperrte Tage",
+      "utilization": "Auslastung"
+    }
+  },
+
+  "testCenters": {
+    "title": "Prüfstellen",
+    "description": "Leistungsanalyse der Prüfstellen",
+    "totals": {
+      "totalCenters": "Prüfstellen gesamt",
+      "totalCentersInfo": "Anzahl der Prüfstellen",
+      "totalExams": "Prüfungen gesamt",
+      "totalExamsInfo": "Gesamtzahl der Prüfungen",
+      "overallPassRate": "Gesamtbestehensquote",
+      "overallPassRateInfo": "Durchschnittliche Bestehensquote",
+      "passed": "Bestanden",
+      "passedInfo": "Bestandene / Gesamtprüfungen"
+    },
+    "summary": {
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "totalCenters": "Prüfstellen",
+      "totalExams": "Prüfungen"
+    },
+    "byCenter": {
+      "title": "Nach Prüfstelle",
+      "description": "Bestehensquote pro Prüfstelle",
+      "passRate": "Bestehensquote"
+    },
+    "byType": {
+      "title": "Nach Prüfungsart",
+      "theory": "Theorie",
+      "practical": "Praxis",
+      "passRate": "Quote"
+    },
+    "trend": {
+      "title": "Bestehensquote im Zeitverlauf",
+      "passRate": "Bestehensquote",
+      "total": "Prüfungen"
+    },
+    "centerTable": {
+      "title": "Prüfstellenübersicht",
+      "description": "Detaillierte Prüfungsstatistiken",
+      "name": "Name",
+      "city": "Stadt",
+      "totalExams": "Prüfungen",
+      "passed": "Bestanden",
+      "failed": "Nicht best.",
+      "passRate": "Quote"
+    }
+  },
+
+  "compliance": {
+    "title": "Dokumente",
+    "description": "Analyse des Dokumentenstatus und der Compliance",
+    "totals": {
+      "complianceRate": "Compliance-Rate",
+      "complianceRateInfo": "Anteil vollständig konformer Schüler",
+      "totalDocuments": "Dokumente gesamt",
+      "totalDocumentsInfo": "Gesamtzahl der erforderlichen Dokumente",
+      "verified": "Verifiziert",
+      "verifiedInfo": "Geprüfte und genehmigte Dokumente",
+      "expiringSoon": "Bald ablaufend",
+      "expiringSoonInfo": "Dokumente die in 30 Tagen ablaufen"
+    },
+    "status": {
+      "verified": "Verifiziert",
+      "pendingSubmission": "Ausstehend",
+      "pendingReview": "In Prüfung",
+      "rejected": "Abgelehnt",
+      "expiringSoon": "Bald ablaufend"
+    },
+    "students": {
+      "totalActive": "Aktive Schüler",
+      "fullyCompliant": "Vollständig konform"
+    },
+    "byStatus": {
+      "title": "Nach Status"
+    },
+    "byType": {
+      "title": "Nach Dokumenttyp",
+      "description": "Anzahl pro Dokumenttyp",
+      "count": "Anzahl"
+    },
+    "studentTable": {
+      "title": "Schüler-Compliance",
+      "description": "Dokumentenstatus pro Schüler",
+      "name": "Name",
+      "totalDocuments": "Dokumente",
+      "verified": "Verifiziert",
+      "pending": "Ausstehend",
+      "rejected": "Abgelehnt",
+      "status": "Status",
+      "compliant": "Konform",
+      "notCompliant": "Nicht konform"
+    }
+  }
+}

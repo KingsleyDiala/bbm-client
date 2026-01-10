@@ -10,13 +10,9 @@ import { TTrainingCourse } from './course';
 import { TVehicle } from './vehicle';
 import { TTrainingHour } from './finSuite/training-hours';
 
-
 export const classesData = {
   getAll: async (params?: any): Promise<AxiosResponse<TClass[]>> => {
-    const response = await accountApi.get(
-      `/fahrschule/classes`,
-      params
-    );
+    const response = await accountApi.get(`/fahrschule/classes`, params);
     return response;
   },
   getOne: async (id: string, params?: any): Promise<AxiosResponse<TClass>> => {
@@ -27,25 +23,16 @@ export const classesData = {
     return response;
   },
   create: async (data: any): Promise<AxiosResponse<TClass>> => {
-    const response = await accountApi.post(
-      `/fahrschule/classes`,
-      data
-    );
+    const response = await accountApi.post(`/fahrschule/classes`, data);
     return response;
   },
   update: async (id: string, data: any): Promise<AxiosResponse<TClass>> => {
-    const response = await accountApi.patch(
-      `/fahrschule/classes/${id}`,
-      data
-    );
+    const response = await accountApi.patch(`/fahrschule/classes/${id}`, data);
     return response;
   },
   delete: async (ids: string | string[]) => {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
-    const response = await accountApi.delete(
-      `/fahrschule/classes`,
-      payload
-    );
+    const response = await accountApi.delete(`/fahrschule/classes`, payload);
     return response;
   },
 };

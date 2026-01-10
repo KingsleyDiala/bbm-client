@@ -1,0 +1,107 @@
+{
+  "widget": {
+    "title": "Compliance Documents",
+    "empty": "No documents available"
+  },
+  "loading": "Loading documents...",
+  "progress": {
+    "label": "{verified} of {total} verified"
+  },
+  "validation": {
+    "checking": "Checking documents...",
+    "allVerified": "All required documents verified",
+    "incompleteTitle": "Documents incomplete",
+    "missing": "Missing",
+    "pendingVerification": "Pending Verification",
+    "expired": "Expired",
+    "rejected": "Rejected"
+  },
+  "documentTypes": {
+    "FIRST_AID": "First Aid Course",
+    "EYE_TEST_GROUP1": "Eye Test (Class B, A)",
+    "EYE_TEST_GROUP2": "Ophthalmological Certificate (Class C, D)",
+    "MEDICAL_EXAM": "Medical Examination",
+    "BIOMETRIC_PHOTO": "Biometric Photo"
+  },
+  "statuses": {
+    "PENDING_SUBMISSION": "Pending Submission",
+    "PENDING_VERIFICATION": "Pending Verification",
+    "VERIFIED": "Verified",
+    "REJECTED": "Rejected",
+    "EXPIRED": "Expired"
+  },
+  "table": {
+    "type": "Document Type",
+    "issueDate": "Issue Date",
+    "expiryDate": "Expiry Date",
+    "status": "Status",
+    "file": "File",
+    "actions": "Actions",
+    "view": "View",
+    "viewReason": "View reason",
+    "expiredDaysAgo": "Expired {days} days ago",
+    "expiresInDays": "Expires in {days} days"
+  },
+  "fields": {
+    "documentType": "Document Type",
+    "documentTypePlaceholder": "Select document type",
+    "issueDate": "Issue Date",
+    "issueDatePlaceholder": "Select date",
+    "expiryDate": "Expiry Date",
+    "expiryDatePlaceholder": "Select date",
+    "issuerName": "Issuer",
+    "issuerNamePlaceholder": "e.g. Red Cross Munich",
+    "certificateNumber": "Certificate Number",
+    "certificateNumberPlaceholder": "e.g. FA-2024-12345",
+    "document": "Document",
+    "notes": "Notes",
+    "notesPlaceholder": "Optional notes...",
+    "rejectionReason": "Rejection Reason",
+    "rejectionReasonPlaceholder": "Please provide the reason for rejection..."
+  },
+  "actions": {
+    "add": "Add Document",
+    "edit": "Edit",
+    "delete": "Delete",
+    "verify": "Verify",
+    "reject": "Reject"
+  },
+  "modal": {
+    "createTitle": "Add New Document",
+    "editTitle": "Edit Document",
+    "deleteTitle": "Delete Document",
+    "deleteDescription": "Are you sure you want to delete the \"{type}\" document?",
+    "rejectTitle": "Reject Document",
+    "createSuccess": "Document added successfully",
+    "updateSuccess": "Document updated successfully",
+    "deleteSuccess": "Document deleted successfully",
+    "verifySuccess": "Document verified successfully",
+    "rejectSuccess": "Document rejected",
+    "createError": "Failed to add document",
+    "updateError": "Failed to update document",
+    "deleteError": "Failed to delete document",
+    "verifyError": "Failed to verify document",
+    "rejectError": "Failed to reject document",
+    "allDocumentsUploadedTitle": "All Documents Uploaded",
+    "allDocumentsUploadedMessage": "All required documents have been uploaded. You can view and edit existing documents in the documents overview."
+  },
+  "upload": {
+    "placeholder": "Drop file here or click to select",
+    "supportedFormats": "PDF or image (JPG, PNG)",
+    "uploading": "Uploading...",
+    "success": "File uploaded successfully",
+    "error": "Failed to upload file",
+    "deleted": "File removed"
+  },
+  "preview": {
+    "title": "Document Preview",
+    "download": "Download",
+    "openExternal": "Open in new tab",
+    "close": "Close",
+    "loadError": "Failed to load preview",
+    "noPreview": "No preview available for this file type"
+  },
+  "errors": {
+    "loadFailed": "Failed to load documents"
+  }
+}

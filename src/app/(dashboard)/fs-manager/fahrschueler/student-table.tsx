@@ -22,6 +22,7 @@ import { useTranslations } from 'next-intl';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -31,10 +32,7 @@ const FilterElement = dynamic(
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
-const CreateStudentFormView = dynamic(
-  () => import('./create-edit/components/container'),
-  { ssr: false }
-);
+const StudentEditForm = dynamic(() => import('./edit'), { ssr: false });
 const ActionConfirmationBody = dynamic(
   () => import('@/app/shared/action-confirmation-body'),
   { ssr: false }
@@ -91,7 +89,7 @@ export default function StudentsTable() {
     <>
       {students && (
         <StudentsList
-          isLoading={apiRequest.isLoading || apiRequest.isRefetching}
+          isLoading={apiRequest.isLoading}
           students={students}
         />
       )}
@@ -123,6 +121,9 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
   const { t } = useCommonTranslation();
   const tDashboard = useTranslations('dashboard');
+
+  // Permission checks for student CRUD operations
+  const { canRead, canUpdate, canDelete } = useEntityPermissions('students');
 
   // Dynamic filter state with raw API values (not translated)
   const getFilterState = React.useCallback(
@@ -412,7 +413,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'lg',
-            backdrop: 'opaque',
             isDismissible: true,
             noPadding: true,
             isOpen: true,
@@ -450,7 +450,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'lg',
-            backdrop: 'opaque',
             noPadding: true,
             isDismissible: true,
             isOpen: true,
@@ -489,7 +488,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'lg',
-            backdrop: 'opaque',
             isDismissible: true,
             noPadding: true,
             isOpen: true,
@@ -513,8 +511,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const onViewStudent = useCallback(
     (student: TStudent) => {
       openModal(<StudentDetailsView onClose={closeModal} student={student} />, {
-        size: '5xl',
-        className: 'max-w-[1900px] dark:bg-gray-30',
+        className: 'max-w-[1900px]',
       });
     },
     [openModal, closeModal]
@@ -523,7 +520,11 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const onUpdateStudent = useCallback(
     (student: TStudent) => {
       openModal(
-        <CreateStudentFormView onClose={closeModal} student={student} />,
+        <StudentEditForm
+          student={student}
+          onSuccess={closeModal}
+          onCancel={closeModal}
+        />,
         {
           size: '5xl',
           className: 'max-w-[1710px]',
@@ -555,7 +556,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           openModal(
             <StudentDocumentsModal student={student} onClose={closeModal} />,
             {
-              size: '5xl',
               className: 'max-w-[1200px]',
             }
           );
@@ -572,16 +572,17 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         sortConfig,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onCopy: handleCopyToClipboard,
-        onViewStudent,
-        onUpdateStudent,
-        onNewEntry,
-        onViewDocuments,
+        onViewStudent: canRead ? onViewStudent : undefined,
+        onUpdateStudent: canUpdate ? onUpdateStudent : undefined,
+        onNewEntry: canUpdate ? onNewEntry : undefined,
+        onViewDocuments: canRead ? onViewDocuments : undefined,
         t: tDashboard,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -596,6 +597,9 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       onArchiveItem,
       onRestoreItem,
       onViewDocuments,
+      canRead,
+      canUpdate,
+      canDelete,
     ]
   );
 

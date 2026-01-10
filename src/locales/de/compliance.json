@@ -1,0 +1,107 @@
+{
+  "widget": {
+    "title": "Nachweisdokumente",
+    "empty": "Keine Dokumente vorhanden"
+  },
+  "loading": "Dokumente werden geladen...",
+  "progress": {
+    "label": "{verified} von {total} verifiziert"
+  },
+  "validation": {
+    "checking": "Dokumente werden überprüft...",
+    "allVerified": "Alle erforderlichen Dokumente verifiziert",
+    "incompleteTitle": "Dokumente unvollständig",
+    "missing": "Fehlend",
+    "pendingVerification": "Wartet auf Prüfung",
+    "expired": "Abgelaufen",
+    "rejected": "Abgelehnt"
+  },
+  "documentTypes": {
+    "FIRST_AID": "Erste-Hilfe-Kurs",
+    "EYE_TEST_GROUP1": "Sehtest (Klasse B, A)",
+    "EYE_TEST_GROUP2": "Augenärztliches Gutachten (Klasse C, D)",
+    "MEDICAL_EXAM": "Ärztliche Untersuchung",
+    "BIOMETRIC_PHOTO": "Biometrisches Passbild"
+  },
+  "statuses": {
+    "PENDING_SUBMISSION": "Ausstehend",
+    "PENDING_VERIFICATION": "Wartet auf Prüfung",
+    "VERIFIED": "Verifiziert",
+    "REJECTED": "Abgelehnt",
+    "EXPIRED": "Abgelaufen"
+  },
+  "table": {
+    "type": "Dokumenttyp",
+    "issueDate": "Ausstellungsdatum",
+    "expiryDate": "Ablaufdatum",
+    "status": "Status",
+    "file": "Datei",
+    "actions": "Aktionen",
+    "view": "Ansehen",
+    "viewReason": "Grund anzeigen",
+    "expiredDaysAgo": "Vor {days} Tagen abgelaufen",
+    "expiresInDays": "Läuft in {days} Tagen ab"
+  },
+  "fields": {
+    "documentType": "Dokumenttyp",
+    "documentTypePlaceholder": "Dokumenttyp auswählen",
+    "issueDate": "Ausstellungsdatum",
+    "issueDatePlaceholder": "Datum auswählen",
+    "expiryDate": "Ablaufdatum",
+    "expiryDatePlaceholder": "Datum auswählen",
+    "issuerName": "Aussteller",
+    "issuerNamePlaceholder": "z.B. DRK München",
+    "certificateNumber": "Zertifikatsnummer",
+    "certificateNumberPlaceholder": "z.B. FA-2024-12345",
+    "document": "Dokument",
+    "notes": "Notizen",
+    "notesPlaceholder": "Optionale Anmerkungen...",
+    "rejectionReason": "Ablehnungsgrund",
+    "rejectionReasonPlaceholder": "Bitte geben Sie den Grund für die Ablehnung an..."
+  },
+  "actions": {
+    "add": "Dokument hinzufügen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "verify": "Verifizieren",
+    "reject": "Ablehnen"
+  },
+  "modal": {
+    "createTitle": "Neues Dokument hinzufügen",
+    "editTitle": "Dokument bearbeiten",
+    "deleteTitle": "Dokument löschen",
+    "deleteDescription": "Möchten Sie das Dokument \"{type}\" wirklich löschen?",
+    "rejectTitle": "Dokument ablehnen",
+    "createSuccess": "Dokument wurde erfolgreich hinzugefügt",
+    "updateSuccess": "Dokument wurde erfolgreich aktualisiert",
+    "deleteSuccess": "Dokument wurde erfolgreich gelöscht",
+    "verifySuccess": "Dokument wurde erfolgreich verifiziert",
+    "rejectSuccess": "Dokument wurde abgelehnt",
+    "createError": "Fehler beim Hinzufügen des Dokuments",
+    "updateError": "Fehler beim Aktualisieren des Dokuments",
+    "deleteError": "Fehler beim Löschen des Dokuments",
+    "verifyError": "Fehler beim Verifizieren des Dokuments",
+    "rejectError": "Fehler beim Ablehnen des Dokuments",
+    "allDocumentsUploadedTitle": "Alle Dokumente hochgeladen",
+    "allDocumentsUploadedMessage": "Alle erforderlichen Dokumente wurden bereits hochgeladen. Sie können die vorhandenen Dokumente in der Dokumentenübersicht einsehen und bearbeiten."
+  },
+  "upload": {
+    "placeholder": "Datei hier ablegen oder klicken zum Auswählen",
+    "supportedFormats": "PDF oder Bild (JPG, PNG)",
+    "uploading": "Wird hochgeladen...",
+    "success": "Datei erfolgreich hochgeladen",
+    "error": "Fehler beim Hochladen der Datei",
+    "deleted": "Datei wurde entfernt"
+  },
+  "preview": {
+    "title": "Dokumentvorschau",
+    "download": "Herunterladen",
+    "openExternal": "In neuem Tab öffnen",
+    "close": "Schließen",
+    "loadError": "Vorschau konnte nicht geladen werden",
+    "noPreview": "Keine Vorschau für diesen Dateityp verfügbar"
+  },
+  "errors": {
+    "loadFailed": "Fehler beim Laden der Dokumente"
+  }
+}

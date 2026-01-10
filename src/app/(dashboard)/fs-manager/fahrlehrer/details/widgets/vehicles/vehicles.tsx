@@ -15,6 +15,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 type VehicleData = {
   id: string;
@@ -31,13 +32,20 @@ interface IVehicles {
   onRefresh?: () => void;
 }
 
-const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) => {
+const Vehicles: React.FC<IVehicles> = ({
+  vehicles,
+  instructorId,
+  onRefresh,
+}) => {
   const { t } = useCommonTranslation();
   const store = useVehicleStore();
   const isMedium = useMedia('(max-width: 1200px)', false);
   const { closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
   const queryClient = useQueryClient();
+
+  // RBAC: Check if user can update instructors (required for unassigning vehicles)
+  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
 
   // Fetch vehicles
   useQuery(QUERY_KEYS.VEHICLES, vehicleApi.getAll, {
@@ -118,7 +126,7 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) =>
       <Disclosure defaultOpen={true}>
         {({ open }) => (
           <>
-            <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-200 dark:text-gray-800">
+            <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800">
               <h2>{t('forms.labels.vehicle')}</h2>
               <PiCaretUpBold
                 className={`${
@@ -144,7 +152,10 @@ const Vehicles: React.FC<IVehicles> = ({ vehicles, instructorId, onRefresh }) =>
                       data={vehiclesData}
                       // @ts-ignore
                       getColumns={getColumns}
-                      onUnassignVehicle={onUnassignVehicle}
+                      // RBAC: Only pass unassign handler if user has UPDATE_INSTRUCTORS permission
+                      onUnassignVehicle={
+                        canUpdateInstructor ? onUnassignVehicle : undefined
+                      }
                       scroll={{ x: isMedium ? 1000 : 0, y: 360 }}
                     />
                   </Disclosure.Panel>

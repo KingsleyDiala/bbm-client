@@ -11,7 +11,7 @@ import SizeAndPricing, {
   sizeAndPricingSchema,
   sizeAndPricingValues,
 } from '@/app/shared/multi-step/size-pricing';
-import Footer from '@/app/multi-step/form-two/footer';
+import Footer from '@/(other-pages)/multi-step/form-two/footer';
 
 const formStoreAtom = atomWithStorage(
   'multiStepFormOneStore',

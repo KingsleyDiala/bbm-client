@@ -1,5 +1,8 @@
 // Converts a base64 data URL to a File object
-export function base64ToFile(dataUrl: string, filename = 'signature.png'): File {
+export function base64ToFile(
+  dataUrl: string,
+  filename = 'signature.png'
+): File {
   const arr = dataUrl.split(',');
   const mimeMatch = arr[0].match(/:(.*?);/);
   const mime = mimeMatch ? mimeMatch[1] : 'image/png';

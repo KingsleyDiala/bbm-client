@@ -17,6 +17,7 @@ import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useOpenTemplateModal } from '@/app/(dashboard)/fs-manager/stammdaten/lesson-templates/create-edit/open-template-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const LessonTemplateTable = ({
   className,
@@ -33,6 +34,7 @@ const LessonTemplateTable = ({
   const openTemplateModal = useOpenTemplateModal();
   const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
+  const { canUpdate, canDelete } = useEntityPermissions('lessons');
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -118,8 +120,9 @@ const LessonTemplateTable = ({
         onHeaderCellClick,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onDeleteItem,
-        onEditItem,
+        // Permission-protected actions: only pass handlers if user has permission
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onEditItem: canUpdate ? onEditItem : undefined,
         t,
       }),
     [
@@ -131,6 +134,8 @@ const LessonTemplateTable = ({
       handleRowSelect,
       handleSelectAll,
       t,
+      canUpdate,
+      canDelete,
     ]
   );
 

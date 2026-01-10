@@ -49,6 +49,26 @@ export const vehicleApiHelper = {
   getAppointments: (id: string, params?: Record<string, any>) => {
     return accountApi.get(`/fahrschule/vehicles/${id}/appointments`, params);
   },
+
+  /**
+   * Get form dependencies (instructors, classes) for vehicle create/edit forms.
+   * This endpoint requires only vehicle management permissions (CREATE_VEHICLES or UPDATE_VEHICLES),
+   * not instructor/class read permissions. Returns minimal data for dropdown selection.
+   */
+  getFormDependencies: async (): Promise<
+    AxiosResponse<VehicleFormDependencies>
+  > => {
+    const response = await accountApi.get(`/fahrschule/vehicles/form-dependencies`);
+    return response;
+  },
+};
+
+/**
+ * Minimal instructor/class data for dropdown selection in vehicle forms
+ */
+export type VehicleFormDependencies = {
+  instructors: Array<{ id: string; name: string }>;
+  classes: Array<{ id: string; name: string }>;
 };
 
 export type TVehicle = {

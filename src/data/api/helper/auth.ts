@@ -5,87 +5,125 @@ import {
   httpClient,
 } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
-import { ROLES } from '@/config/constants';
-import { PERMISSIONS } from '@/data/users-data';
 
-// Extended roles and permissions for the application
-const EXTENDED_ROLES = {
-  ...ROLES,
+/**
+ * System Roles - Matches ba-server/src/constants/rbac.ts
+ * These are the only valid roles in the BABM system.
+ */
+export const ROLES = {
   SUPER_ADMIN: 'SUPER_ADMIN',
   ADMIN: 'ADMIN',
+  OWNER: 'OWNER',
   MANAGER: 'MANAGER',
   INSTRUCTOR: 'INSTRUCTOR',
   STUDENT: 'STUDENT',
   USER: 'USER',
 } as const;
 
-const EXTENDED_PERMISSIONS = {
-  ...PERMISSIONS,
-  // User Management
+/**
+ * Granular CRUD Permissions - Matches ba-server/src/constants/rbac.ts
+ * Pattern: CREATE_X, READ_X, UPDATE_X, DELETE_X for CRUD operations
+ * Pattern: MANAGE_X, SIGN_X, BOOK_X, etc. for action-based permissions
+ */
+export const PERMISSIONS = {
+  // User Management (Granular CRUD)
+  CREATE_USERS: 'CREATE_USERS',
   READ_USERS: 'READ_USERS',
-  WRITE_USERS: 'WRITE_USERS',
+  UPDATE_USERS: 'UPDATE_USERS',
   DELETE_USERS: 'DELETE_USERS',
   MANAGE_ROLES: 'MANAGE_ROLES',
 
-  // Student Management
+  // Student Management (Granular CRUD)
+  CREATE_STUDENTS: 'CREATE_STUDENTS',
   READ_STUDENTS: 'READ_STUDENTS',
-  WRITE_STUDENTS: 'WRITE_STUDENTS',
+  UPDATE_STUDENTS: 'UPDATE_STUDENTS',
   DELETE_STUDENTS: 'DELETE_STUDENTS',
 
-  // Instructor Management
+  // Instructor Management (Granular CRUD)
+  CREATE_INSTRUCTORS: 'CREATE_INSTRUCTORS',
   READ_INSTRUCTORS: 'READ_INSTRUCTORS',
-  WRITE_INSTRUCTORS: 'WRITE_INSTRUCTORS',
+  UPDATE_INSTRUCTORS: 'UPDATE_INSTRUCTORS',
   DELETE_INSTRUCTORS: 'DELETE_INSTRUCTORS',
 
-  // Lesson Management
+  // Lesson Management (Action-based)
   TEACH_LESSONS: 'TEACH_LESSONS',
   BOOK_LESSONS: 'BOOK_LESSONS',
   CANCEL_LESSONS: 'CANCEL_LESSONS',
   MANAGE_SCHEDULE: 'MANAGE_SCHEDULE',
+  MANAGE_BOOKINGS: 'MANAGE_BOOKINGS',
 
-  // Document Management
-  READ_DOCUMENTS: 'READ_DOCUMENTS',
+  // Document Management (Granular CRUD)
   CREATE_DOCUMENTS: 'CREATE_DOCUMENTS',
+  READ_DOCUMENTS: 'READ_DOCUMENTS',
+  UPDATE_DOCUMENTS: 'UPDATE_DOCUMENTS',
+  DELETE_DOCUMENTS: 'DELETE_DOCUMENTS',
   SIGN_DOCUMENTS: 'SIGN_DOCUMENTS',
-  MANAGE_TEMPLATES: 'MANAGE_TEMPLATES',
 
-  // Document Template Management (Specific permissions)
+  // Document Template Management (Granular CRUD)
   CREATE_DOCUMENT_TEMPLATE: 'CREATE_DOCUMENT_TEMPLATE',
   READ_DOCUMENT_TEMPLATE: 'READ_DOCUMENT_TEMPLATE',
   UPDATE_DOCUMENT_TEMPLATE: 'UPDATE_DOCUMENT_TEMPLATE',
   DELETE_DOCUMENT_TEMPLATE: 'DELETE_DOCUMENT_TEMPLATE',
 
-  // Student Document Management (Specific permissions)
+  // Student Document Management (Granular CRUD)
   CREATE_STUDENT_DOCUMENT: 'CREATE_STUDENT_DOCUMENT',
   READ_STUDENT_DOCUMENT: 'READ_STUDENT_DOCUMENT',
   UPDATE_STUDENT_DOCUMENT: 'UPDATE_STUDENT_DOCUMENT',
+  DELETE_STUDENT_DOCUMENT: 'DELETE_STUDENT_DOCUMENT',
 
-  // Financial Management
-  READ_INVOICES: 'READ_INVOICES',
+  // Invoices (Granular CRUD)
   CREATE_INVOICES: 'CREATE_INVOICES',
+  READ_INVOICES: 'READ_INVOICES',
+  UPDATE_INVOICES: 'UPDATE_INVOICES',
+  DELETE_INVOICES: 'DELETE_INVOICES',
   MANAGE_PAYMENTS: 'MANAGE_PAYMENTS',
-  VIEW_FINANCIAL_REPORTS: 'VIEW_FINANCIAL_REPORTS',
 
-  // Exam Management
+  // Financial Reports
+  READ_FINANCIAL_REPORTS: 'READ_FINANCIAL_REPORTS',
+
+  // Exam Management (Action-based)
   SCHEDULE_EXAMS: 'SCHEDULE_EXAMS',
   MANAGE_EXAM_RESULTS: 'MANAGE_EXAM_RESULTS',
 
-  // Vehicle Management
+  // Vehicle Management (Granular CRUD)
+  CREATE_VEHICLES: 'CREATE_VEHICLES',
   READ_VEHICLES: 'READ_VEHICLES',
-  MANAGE_VEHICLES: 'MANAGE_VEHICLES',
+  UPDATE_VEHICLES: 'UPDATE_VEHICLES',
+  DELETE_VEHICLES: 'DELETE_VEHICLES',
 
-  // Reports & Analytics
-  READ_REPORTS: 'READ_REPORTS',
+  // Reports (Granular CRUD)
   CREATE_REPORTS: 'CREATE_REPORTS',
+  READ_REPORTS: 'READ_REPORTS',
+  UPDATE_REPORTS: 'UPDATE_REPORTS',
+  DELETE_REPORTS: 'DELETE_REPORTS',
+
+  // Audit Logs
+  READ_AUDIT_LOGS: 'READ_AUDIT_LOGS',
 
   // System Administration
   MANAGE_SYSTEM: 'MANAGE_SYSTEM',
   MANAGE_BRANCHES: 'MANAGE_BRANCHES',
-  VIEW_AUDIT_LOGS: 'VIEW_AUDIT_LOGS',
+  READ_BRANCHES: 'READ_BRANCHES',
+  MANAGE_COMPANY_SETTINGS: 'MANAGE_COMPANY_SETTINGS',
+  MANAGE_FAHRSCHULE: 'MANAGE_FAHRSCHULE',
+  READ_FAHRSCHULE: 'READ_FAHRSCHULE',
+  MANAGE_NOTIFICATIONS: 'MANAGE_NOTIFICATIONS',
+
+  // Data Retention
+  READ_RETENTION_CONFIGS: 'READ_RETENTION_CONFIGS',
+  UPDATE_RETENTION_CONFIGS: 'UPDATE_RETENTION_CONFIGS',
+  READ_RETENTION_LOGS: 'READ_RETENTION_LOGS',
+  RUN_CLEANUP: 'RUN_CLEANUP',
+
+  // Analytics
+  READ_ANALYTICS: 'READ_ANALYTICS',
+  READ_FINANCIAL_ANALYTICS: 'READ_FINANCIAL_ANALYTICS',
+  READ_OWN_ANALYTICS: 'READ_OWN_ANALYTICS',
 } as const;
 
-// Re-export extended constants for backward compatibility
-export { EXTENDED_ROLES as ROLES, EXTENDED_PERMISSIONS as PERMISSIONS };
+// Types for external use
+export type RoleType = (typeof ROLES)[keyof typeof ROLES];
+export type PermissionType = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
 // Utility functions for permission and role checking
 export const hasPermission = (
@@ -222,6 +260,29 @@ export const authApiHelper = {
   // Verify email
   verifyEmail: async (token: string): Promise<AxiosResponse<void>> => {
     return httpClient.auth.verifyEmail(token);
+  },
+
+  // Student-specific endpoints (for onboarding flow)
+  // Verify student email and trigger set-password email
+  verifyStudentEmail: async (
+    token: string
+  ): Promise<AxiosResponse<{ message: string }>> => {
+    return httpClient.auth.verifyStudentEmail(token);
+  },
+
+  // Set initial password for student (after email verification)
+  setInitialPassword: async (
+    token: string,
+    password: string
+  ): Promise<AxiosResponse<{ message: string }>> => {
+    return httpClient.auth.setInitialPassword(token, password);
+  },
+
+  // Resend verification email for student
+  resendStudentVerification: async (
+    email: string
+  ): Promise<AxiosResponse<{ message: string }>> => {
+    return httpClient.auth.resendStudentVerification(email);
   },
 };
 

@@ -6,7 +6,19 @@
   "save": "Save",
   "cancel": "Cancel",
   "uncategorized": "Uncategorized",
+  "appointmentStatus": {
+    "pending": "Pending",
+    "planned": "Planned",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "failed": "Failed",
+    "passed": "Passed",
+    "archived": "Archived",
+    "rescheduled": "Rescheduled",
+    "missed": "Missed"
+  },
   "trainingTypes": {
+    "NORMAL": "Normal Driving Lesson",
     "THEORY": "Theory",
     "PRACTICAL": "Practical Driving",
     "SPECIAL_HIGHWAY": "Highway Drive",
@@ -34,7 +46,26 @@
     "MissedLesson": "Missed Lesson",
     "Instruction": "Instruction",
     "SimulatorSession": "Simulator Session",
-    "ManualTraining": "Manual Training"
+    "ManualTraining": "Manual Training",
+    "PracticeDriveType1": "Practice Drive Type 1",
+    "PracticeDriveType2": "Practice Drive Type 2",
+    "NightDriveLighting": "Night Drive (Lighting)",
+    "ExamDrive": "Exam Drive",
+    "TestDrive": "Test Drive",
+    "PracticalExercise": "Practical Exercise",
+    "ObservationDrive": "Observation Drive",
+    "OtherMissedLesson": "Other/Missed Lesson",
+    "TheoryExam": "Theory Exam",
+    "PracticalExam": "Practical Exam",
+    "LessonNormal": "Normal Driving Lesson",
+    "LessonHighway": "Highway Drive",
+    "LessonOverland": "Rural/Cross-Country Drive",
+    "LessonNight": "Night Drive",
+    "LessonSpecial": "Special Drive",
+    "LessonTheory": "Theory Lesson",
+    "LessonExam": "Exam",
+    "LessonSimulator": "Simulator Session",
+    "NightLightingDrive": "Night/Lighting Drive"
   },
   "complianceDocumentTypes": {
     "FIRST_AID": "First Aid Course",
@@ -42,6 +73,16 @@
     "EYE_TEST_GROUP2": "Eye Test (Group 2)",
     "MEDICAL_EXAM": "Medical Examination",
     "BIOMETRIC_PHOTO": "Biometric Photo"
+  },
+  "priceListCategories": {
+    "THEORY": "Theory",
+    "PRACTICE": "Practice",
+    "EXAM": "Exam",
+    "SPECIAL_TRIP": "Special Trip",
+    "FEE": "Fee",
+    "MISSING": "Missing",
+    "MATERIAL": "Material",
+    "OTHER": "Other"
   },
   "delete": "Delete",
   "edit": "Edit",
@@ -76,18 +117,22 @@
     "payment": "Payment",
     "driveAppointment": "Driving Appointment",
     "theoryClass": "Theory Class",
+    "complianceDocument": "Compliance Document",
+    "licenseApplication": "License Application",
     "bookDriveAppointment": "Book Driving Appointment",
     "driveBookingDescription": "Only available appointments can be booked. Unavailable days are crossed out.",
     "successfullyBooked": "Successfully booked",
     "bookExam": "Book Exam Appointment",
     "examBookingDescription": "Only available exam appointments can be booked. Unavailable days are crossed out.",
     "bookingError": "Error booking appointment. Please try again.",
+    "bookingErrorDescription": "An error occurred while processing your booking. Please try again or contact support if the problem persists.",
     "pendingExamTitle": "Pending Exam",
     "pendingExamDescription": "This student has one or more exams to complete. Please note that the exams must be completed before proceeding.",
     "creditProcessedSuccessfully": "Credit was processed successfully",
     "accountCreditedSuccessfully": "Account was credited successfully",
     "topUpCredit": "Top Up Credit",
     "creditDescription": "Add credit to the student's account. Available balance will be updated accordingly.",
+    "benefactorCreditDescription": "Add credit to pay for future driving lessons or exams. The amount will be credited to the benefactor's account and can be used for bookings.",
     "book": "Book",
     "loading": "Loading...",
     "errorLoadingCourse": "Error loading course",
@@ -108,7 +153,21 @@
     "editCredit": "Edit Credit",
     "studentLoadError": "Error loading student data",
     "studentLoadFailure": "Failed to load student",
-    "studentFetchError": "Error fetching student information"
+    "studentFetchError": "Error fetching student information",
+    "bookingNotPossible": "Booking not possible",
+    "canBook": "Can book",
+    "cannotBook": "Cannot book",
+    "bookingRestricted": "Booking restricted",
+    "expiredApplicationWarning": "Expired Application",
+    "expiredApplicationTooltip": "The license application for class {{className}} expired on {{expiryDate}}. Exam bookings are not possible until a new application is submitted.",
+    "expiredApplicationsMultiple": "{{count}} expired applications",
+    "reapplyForClass": "Reapply",
+    "reapplyDescription": "Submit a new license application for this class as the previous one has expired.",
+    "applicationExpired": "Application expired",
+    "cannotBookExamExpired": "Exam booking not possible - license application expired",
+    "examBookingBlockedExpired": "The license application for class {{className}} has expired. Please submit a new application to book exams.",
+    "noExpiredApplications": "No expired applications found",
+    "noStudentFound": "No student found"
   },
   "studentDocuments": {
     "title": "Student Documents",
@@ -178,6 +237,13 @@
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
+  "rbac": {
+    "accessDenied": "Access Denied",
+    "noPermissionToAssignStudents": "You do not have permission to assign students to an instructor.",
+    "noPermissionToAssignVehicles": "You do not have permission to assign vehicles to an instructor.",
+    "noPermissionToEditInstructor": "You do not have permission to edit instructor information.",
+    "noPermissionToCreateInstructor": "You do not have permission to create new instructors."
+  },
   "open": "Open",
   "import": "Import",
   "export": "Export",
@@ -254,6 +320,26 @@
       "inactive": "Inactive",
       "draft": "Draft",
       "archived": "Archived"
+    },
+    "paymentDescriptions": {
+      "label": "Select Description",
+      "placeholder": "Select or enter description",
+      "customOption": "Enter custom description",
+      "backToSelect": "← Select description",
+      "suggestions": {
+        "accountTopUp": "Account Top-up",
+        "prepaymentLessons": "Prepayment for Lessons",
+        "prepaymentTheory": "Prepayment for Theory",
+        "paymentBaseFee": "Payment Base Fee",
+        "paymentExamFees": "Payment Exam Fees",
+        "paymentMaterials": "Payment Materials",
+        "registrationFee": "Registration Fee",
+        "examFee": "Exam Fee",
+        "learningMaterials": "Learning Materials",
+        "specialTrips": "Special Trips",
+        "otherPayment": "Other Payment",
+        "other": "Other"
+      }
     },
     "labels": {
       "firstName": "First Name",
@@ -338,6 +424,7 @@
       "tuv": "TÜV",
       "visualAid": "Visual Aid",
       "examType": "Exam Type",
+      "testType": "Test Type",
       "classes": "Classes",
       "drivingLicense": "Driving License",
       "theoryLessons": "Theory Lessons",
@@ -457,6 +544,7 @@
       "selectTestCenter": "Select test center",
       "selectTuv": "Select TÜV",
       "selectExamType": "Select exam type",
+      "selectTestType": "Select test type",
       "selectClasses": "Select classes",
       "searchAddress": "Search address...",
       "searchStudent": "Search student...",
@@ -606,11 +694,14 @@
       "bookOrRecordDriving": "Book or record a driving appointment",
       "addTheoryTopics": "Add topics for theory class",
       "viewStudentDocuments": "View all documents for this student",
-      "manageStudentClasses": "Manage class assignments for this student"
+      "manageStudentClasses": "Manage class assignments for this student",
+      "addComplianceDocument": "Add compliance document (First aid, Eye test, etc.)",
+      "createLicenseApplication": "Create license application for TÜV"
     }
   },
 
   "appointments": {
+    "descriptionFormat": "{lessonType} with {studentName} at {time}",
     "editDrivingAppointment": "Edit Driving Appointment",
     "bookDrivingAppointment": "Book Driving Appointment",
     "bookingInfo": "Only available appointments can be booked. Each additional minute booked will be charged as a complete unit.",
@@ -657,7 +748,17 @@
     "drivingInstructor": "Driving Instructor:",
     "createdAt": "Created on:",
     "updatedAt": "Updated on:",
-    "close": "Close"
+    "close": "Close",
+    "cancellationReasonLabel": "Reason for cancellation",
+    "cancellationReasonPlaceholder": "Please provide a reason for cancelling this appointment...",
+    "cancellationReasonMinLength": "Please provide at least 3 characters",
+    "cancellationReasonTitle": "Cancellation Reason",
+    "requestCreated": "Appointment request created",
+    "requestWaitingForApproval": "The request is waiting for approval.",
+    "appointmentOptions": "Appointment Options",
+    "chooseAppointmentType": "Choose how the appointment should be created: directly or as a request requiring approval.",
+    "createRequest": "Create Request",
+    "statusCancelled": "Cancelled"
   },
 
   "loadingStates": {
@@ -950,7 +1051,21 @@
   "accountSettings": "Account Settings",
   "activityLog": "Activity Log",
   "personalInformation": "Personal Information",
-  "security": "Security",
+  "security": {
+    "label": "Security",
+    "account_locked_title": "Account Locked",
+    "account_locked_message": "Your account has been locked after too many failed login attempts. It will automatically unlock in {{minutes}} minutes.",
+    "new_location_login_title": "Login from New Location",
+    "new_location_login_message": "We detected a login from a new location ({{location}}). If this wasn't you, please change your password.",
+    "suspicious_activity_title": "Suspicious Activity Detected",
+    "suspicious_activity_message": "We detected unusual activity on your account. Please review your recent login sessions.",
+    "password_changed_title": "Password Changed",
+    "password_changed_message": "Your password has been successfully changed.",
+    "two_factor_enabled_title": "Two-Factor Authentication Enabled",
+    "two_factor_enabled_message": "Two-factor authentication has been enabled on your account.",
+    "two_factor_disabled_title": "Two-Factor Authentication Disabled",
+    "two_factor_disabled_message": "Two-factor authentication has been disabled on your account."
+  },
   "preferences": "Preferences",
   "signOut": "Sign out",
   "signingOutTitle": "Signing out",
@@ -967,6 +1082,17 @@
   "thisWeek": "This week",
   "thisMonth": "This month",
 
+  "permissions": {
+    "accessDenied": "Access Denied",
+    "noUpdatePermission": "You do not have permission to edit this record.",
+    "noCreatePermission": "You do not have permission to create new records.",
+    "noDeletePermission": "You do not have permission to delete this record.",
+    "noReadPermission": "You do not have permission to view this data.",
+    "noBookingPermission": "You do not have permission to create or manage bookings.",
+    "noScheduleExamsPermission": "You do not have permission to schedule or manage exams.",
+    "noManageExamResultsPermission": "You do not have permission to record exam results."
+  },
+
   "dialogs": {
     "buttons": {
       "delete": "Delete",
@@ -982,7 +1108,13 @@
       "continue": "Continue",
       "ok": "OK",
       "remove": "Remove",
-      "verify": "Verify"
+      "verify": "Verify",
+      "stay": "Stay",
+      "discard": "Discard"
+    },
+    "unsavedChanges": {
+      "title": "Unsaved Changes",
+      "message": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost."
     },
     "titles": {
       "delete": "Delete Item",
@@ -1041,7 +1173,9 @@
       "deleteCourseWithCounts": "This course has {lessonCount} lessons and {studentCount} students enrolled. Are you sure you want to delete it?",
       "archiveCourseWithCounts": "This will archive the course along with {lessonCount} lessons ({signedCount} have signed attendance records). {studentCount} students are enrolled. Archived courses can be viewed but not modified. Continue?",
       "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?",
-      "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class."
+      "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class.",
+      "deleteTuv": "Are you sure you want to delete this TÜV entry? This action cannot be undone.",
+      "deleteTuvMultiple": "Are you sure you want to delete {count} TÜV entries? This action cannot be undone."
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -1153,6 +1287,7 @@
       "appointmentCancelled": "Appointment successfully cancelled",
       "appointmentCompleted": "Appointment marked as completed!",
       "appointmentBooked": "Driving appointment was booked",
+      "requestCreated": "Appointment request was created",
       "creditProcessed": "Credit was successfully processed",
       "accountCredited": "Account was successfully credited",
       "fileDeleted": "File successfully deleted",
@@ -1263,7 +1398,128 @@
     "drivingAppointment": "Driving Appointment",
     "drivingAppointments": "Driving Appointments",
     "theoryClass": "Theory Class",
-    "theoryClasses": "Theory Classes"
+    "theoryClasses": "Theory Classes",
+    "complianceDocument": "Compliance Document",
+    "complianceDocuments": "Compliance Documents"
+  },
+
+  "instructorRegistration": {
+    "stepLabels": {
+      "photo": "Photo",
+      "personal": "Personal",
+      "training": "Training",
+      "review": "Review"
+    },
+    "form": {
+      "loading": "Loading data...",
+      "close": "Close",
+      "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "saving": "Saving...",
+      "save": "Save",
+      "update": "Update",
+      "unsavedChanges": {
+        "title": "Unsaved Changes",
+        "description": "You have unsaved changes. Do you really want to continue?",
+        "stay": "Stay",
+        "discard": "Discard"
+      },
+      "success": {
+        "created": "Instructor successfully created",
+        "updated": "Instructor successfully updated"
+      },
+      "errors": {
+        "emailExists": "Email address already taken",
+        "emailAlreadyExists": "Email already exists",
+        "conflict": "Data conflict occurred",
+        "generic": "An error occurred"
+      }
+    },
+    "steps": {
+      "photo": {
+        "title": "Profile Photo",
+        "description": "Select a profile photo for the instructor",
+        "selectAvatar": "Select avatar",
+        "uploadPhoto": "Upload photo",
+        "or": "or",
+        "dragDrop": "Drag and drop file here or click",
+        "maxSize": "Maximum size: 5MB",
+        "formats": "JPG, PNG or GIF",
+        "removeImage": "Remove image",
+        "currentImage": "Current image",
+        "loadingError": "Error loading images"
+      },
+      "personal": {
+        "title": "Personal Information",
+        "description": "Enter the instructor's personal details",
+        "fields": {
+          "salutation": "Salutation",
+          "birthday": "Date of Birth",
+          "birthdayPlaceholder": "Select date",
+          "firstName": "First Name",
+          "firstNamePlaceholder": "Enter first name",
+          "lastName": "Last Name",
+          "lastNamePlaceholder": "Enter last name",
+          "middleName": "Middle Name (optional)",
+          "middleNamePlaceholder": "Enter middle name",
+          "email": "Email",
+          "emailPlaceholder": "Enter email address",
+          "telephone": "Phone",
+          "address": "Address",
+          "addressPlaceholder": "Enter address",
+          "postcode": "Postal Code",
+          "postcodePlaceholder": "Enter postal code",
+          "city": "City",
+          "cityPlaceholder": "Enter city",
+          "country": "Country"
+        }
+      },
+      "training": {
+        "title": "Training Information",
+        "description": "Select the classes and vehicles for the instructor",
+        "fields": {
+          "classes": "License Classes",
+          "classesPlaceholder": "Select classes",
+          "classesDescription": "Select the license classes this instructor is authorized to teach",
+          "vehicles": "Vehicles",
+          "vehiclesPlaceholder": "Select vehicles",
+          "vehiclesDescription": "Select the vehicles this instructor is authorized to use",
+          "additionalInfo": "Additional Information (optional)",
+          "additionalInfoPlaceholder": "Enter additional information"
+        }
+      },
+      "review": {
+        "title": "Review",
+        "description": "Review the entered data before saving",
+        "sections": {
+          "photo": "Profile Photo",
+          "personal": "Personal Information",
+          "training": "Training & Vehicles",
+          "noPhoto": "No photo selected",
+          "photoUploaded": "Photo uploaded",
+          "instructorPhoto": "Instructor Photo",
+          "notes": "Notes"
+        },
+        "edit": "Edit",
+        "saving": "Saving...",
+        "fields": {
+          "salutation": "Salutation",
+          "firstName": "First Name",
+          "lastName": "Last Name",
+          "middleName": "Middle Name",
+          "email": "Email",
+          "telephone": "Phone",
+          "address": "Address",
+          "postcode": "Postal Code",
+          "city": "City",
+          "country": "Country",
+          "birthday": "Date of Birth",
+          "classes": "Classes",
+          "vehicles": "Vehicles"
+        }
+      }
+    }
   },
 
   "operations": {
@@ -1271,7 +1527,13 @@
       "createSuccess": "Benefactor successfully created",
       "updateSuccess": "Benefactor successfully updated",
       "createError": "Error creating benefactor!",
-      "selectPlaceholder": "Select benefactor"
+      "selectPlaceholder": "Select benefactor",
+      "create": "Create Benefactor",
+      "edit": "Edit Benefactor",
+      "sendEmail": "Send email",
+      "call": "Call benefactor",
+      "companyName": "Company Name",
+      "paymentList": "Payment List"
     },
     "student": {
       "archivedSuccess": "Student successfully archived"
@@ -1294,6 +1556,12 @@
     "download": "Download",
     "file": "File",
     "files": "Files",
+    "name": "Name",
+    "address": "Address",
+    "postcode": "Postcode",
+    "city": "City",
+    "phone": "Phone",
+    "email": "Email",
     "filters": {
       "selectClass": "Select class",
       "selectTrainingType": "Select training type",
@@ -1321,6 +1589,10 @@
       "editInstructor": "Update instructor information",
       "availability": "Availability",
       "viewEditAvailability": "View and edit availability",
+      "adjustAvailability": "Adjust Availability",
+      "weeklyAvailabilityDescription": "Adjustment of weekly availability for {name}",
+      "availabilityUpdateSuccess": "Update successful",
+      "availabilityUpdateError": "Error saving data. Please try again.",
       "dangerZone": "Danger Zone",
       "archive": "Archive",
       "archiveInstructor": "Archive this instructor",
@@ -1438,14 +1710,21 @@
       "topUp": "Top Up",
       "adjustment": "Adjustment",
       "deduction": "Deduction",
+      "refundType": "Refund",
       "deleted": "Payment deleted successfully",
       "deleteError": "Error deleting payment",
       "edit": "Edit",
       "editDescription": "Edit this payment record",
-      "invoice": "Invoice",
-      "invoiceDescription": "Generate invoice for this payment",
+      "receipt": "Receipt",
+      "receiptDescription": "View or download receipt",
       "copyId": "Copy ID",
       "copyIdDescription": "Copy payment ID to clipboard",
+      "copyReceiptId": "Copy Receipt Number",
+      "copyReceiptIdDescription": "Copy receipt number to clipboard",
+      "refund": "Refund",
+      "refundDescription": "Issue a refund for this payment",
+      "fullyRefunded": "Fully refunded",
+      "partiallyRefunded": "Partially refunded",
       "dangerZone": "Danger Zone",
       "delete": "Delete",
       "deleteDescription": "Permanently delete this payment record"
@@ -1719,7 +1998,8 @@
       "trainingHours": "Training Hours",
       "documentTemplates": "Document Templates",
       "documentConfig": "Document Configuration",
-      "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers."
+      "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers.",
+      "invoices": "Invoices"
     }
   },
 
@@ -2023,7 +2303,111 @@
         "loggedDevices": {
           "title": "Where you're logged in",
           "notificationText": "We'll notify you via {email} if there is unusual activity on your account.",
-          "activeNow": "Active now"
+          "activeNow": "Active now",
+          "currentSession": "Current Session",
+          "otherDevices": "Other Devices",
+          "noOtherSessions": "No other active sessions",
+          "noOtherSessionsDesc": "You're only logged in on this device.",
+          "current": "Current",
+          "revoke": "End",
+          "revokeTitle": "End session?",
+          "revokeMessage": "The device will be logged out and will need to sign in again.",
+          "revokeSuccess": "Session ended",
+          "revokeError": "Failed to end session",
+          "revokeAllTitle": "End all other sessions?",
+          "revokeAllMessage": "All other devices will be logged out.",
+          "revokeAllButton": "End all other sessions",
+          "revokeAllSuccess": "All other sessions ended",
+          "suspiciousTip": "Don't recognize a session?",
+          "suspiciousTipDesc": "End suspicious sessions immediately and change your password.",
+          "browser": "Browser",
+          "os": "Operating System",
+          "location": "Location",
+          "lastActive": "Last Active",
+          "unknownDevice": "Unknown Device",
+          "unknownBrowser": "Unknown",
+          "unknownLocation": "Unknown Location",
+          "retry": "Retry"
+        }
+      },
+      "notificationSettings": {
+        "title": "Notification Settings",
+        "description": "Choose how and when you want to be notified.",
+        "loadError": "Failed to load settings",
+        "saveSuccess": "Settings saved",
+        "saveError": "Failed to save settings",
+        "retry": "Retry",
+        "channelOptions": {
+          "none": "None",
+          "inapp": "In-App",
+          "email": "Email",
+          "both": "Both"
+        },
+        "channels": {
+          "title": "Notification Channels",
+          "description": "Enable or disable notification channels",
+          "email": {
+            "title": "Email",
+            "description": "Receive notifications via email"
+          },
+          "inapp": {
+            "title": "In-App",
+            "description": "Show notifications in notification center"
+          }
+        },
+        "lessonReminders": {
+          "title": "Driving Lessons",
+          "description": "Reminders and confirmations for your driving lessons",
+          "upcomingLessons": {
+            "admin": {
+              "title": "Lesson Reminders",
+              "description": "Notifications about upcoming driving lessons"
+            },
+            "instructor": {
+              "title": "Lesson Reminders",
+              "description": "Get notified 24 hours before your lesson"
+            },
+            "student": {
+              "title": "Lesson Reminders",
+              "description": "Get notified 24 hours before your lesson"
+            }
+          },
+          "lessonConfirmations": {
+            "admin": {
+              "title": "Booking Activities",
+              "description": "Stay informed about booking requests and confirmations"
+            },
+            "instructor": {
+              "title": "Booking Requests",
+              "description": "Get notified when students request a booking"
+            },
+            "student": {
+              "title": "Booking Confirmations",
+              "description": "Get notified when bookings are confirmed or rejected"
+            }
+          },
+          "scheduleChanges": {
+            "admin": {
+              "title": "Schedule Changes",
+              "description": "Stay informed about cancellations and reschedules"
+            },
+            "instructor": {
+              "title": "Schedule Changes",
+              "description": "Get notified about cancellations or reschedules"
+            },
+            "student": {
+              "title": "Schedule Changes",
+              "description": "Get notified about cancellations or reschedules"
+            }
+          }
+        },
+        "platform": {
+          "title": "Platform",
+          "description": "News and announcements about the platform",
+          "platformUpdates": {
+            "title": "Platform Updates",
+            "description": "Important announcements and system updates"
+          }
         }
       },
       "usersTable": {
@@ -2039,6 +2423,7 @@
         "columns": {
           "selectAll": "Select all",
           "name": "Name",
+          "role": "Role",
           "phone": "Phone",
           "activeDate": "Active since",
           "createdAt": "Created at",
@@ -2053,6 +2438,11 @@
           "resetButton": "Clear",
           "searchPlaceholder": "Search users...",
           "createButton": "Create User"
+        },
+        "status": {
+          "ACTIVE": "Active",
+          "PENDING": "Pending",
+          "DEACTIVATED": "Deactivated"
         }
       }
     }
@@ -2368,6 +2758,16 @@
     }
   },
 
+  "tuv": {
+    "title": "TÜV",
+    "success": {
+      "deleted": "TÜV entry deleted successfully"
+    },
+    "errors": {
+      "deleteFailed": "Error deleting TÜV entry"
+    }
+  },
+
   "days": "days",
   "enabled": "Enabled",
   "disabled": "Disabled",
@@ -2394,5 +2794,137 @@
     "draft": "Draft",
     "inactive": "Inactive",
     "archived": "Archived"
+  },
+
+  "calendar": {
+    "pendingRequest": {
+      "title": "Pending Request",
+      "studentRequest": "Student Request",
+      "adminRequest": "Admin Request",
+      "instructorOffer": "Instructor Offer",
+      "request": "Request",
+      "lesson": "Driving Lesson",
+      "warningTitle": "This request is not yet confirmed",
+      "warningDescription": "This time slot is reserved for a pending booking request. The request still needs to be approved or declined.",
+      "requestedStart": "Requested start:",
+      "requestedEnd": "Requested end:",
+      "lessonType": "Lesson type:",
+      "manageHint": "To approve or decline this request, go to Requests & Offers."
+    },
+    "settings": {
+      "title": "Calendar Settings",
+      "settingsButton": "Settings",
+      "weekendsOnlyHint": "Only available in week view",
+      "showCancelled": "Show cancelled appointments"
+    },
+    "navigate": {
+      "previous": "Back",
+      "next": "Next",
+      "today": "Today",
+      "date": "Date"
+    },
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "workWeek": "Work Week",
+      "day": "Day",
+      "agenda": "Agenda",
+      "allDay": "All Day",
+      "event": "Event",
+      "noEventsInRange": "No events in this range",
+      "showMore": "more",
+      "time": "Time",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "weekends": "Weekends",
+      "done": "Done"
+    },
+    "loading": "Loading data...",
+    "availability": {
+      "outsideTitle": "Outside Availability",
+      "outsideDescription": "The selected time slot ({startTime} - {endTime} on {dayName}) is outside the instructor's regular availability.",
+      "instructorAvailableFrom": "The instructor is available on this day from {from} to {till}.",
+      "instructorNotAvailable": "The instructor is not available on this day.",
+      "proceedAnyway": "Would you like to proceed anyway?",
+      "continueAnyway": "Continue Anyway"
+    },
+    "errors": {
+      "invalidTimeRange": "Invalid Time Range",
+      "pastDateDescription": "The date from {startDate} to {endDate} is in the past! Please select a date range in the future.",
+      "notAvailable": "Not Available",
+      "appointmentOverlap": "Appointment Overlap",
+      "appointmentOverlapDescription": "This appointment overlaps with another appointment.",
+      "updateError": "Error updating appointment. Please try again.",
+      "pastAppointmentsNotAllowed": "Past Appointments Not Allowed",
+      "pastAppointmentDescription": "The appointment cannot be in the past.",
+      "invalidInterval": "Invalid Time Interval",
+      "invalidIntervalDescription": "Please select a time in 45-minute intervals.",
+      "requestError": "Something went wrong with the request."
+    },
+    "update": {
+      "confirmTitle": "Update Appointment?",
+      "confirmDescription": "The appointment will be changed to start at {startDate} and end at {endDate}.",
+      "updateButton": "Update"
+    }
+  },
+
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "layout": "Layout",
+      "colors": "Colors"
+    },
+    "theme": {
+      "title": "Appearance",
+      "description": "Choose the color scheme for the user interface",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "direction": {
+      "title": "Text Direction",
+      "description": "Set the reading direction of the user interface",
+      "ltr": "LTR",
+      "rtl": "RTL"
+    },
+    "layout": {
+      "title": "Choose Layout",
+      "description": "Select the navigation layout style"
+    },
+    "colors": {
+      "title": "Color Scheme",
+      "description": "Choose your preferred accent color",
+      "presets": {
+        "blue": "Blue",
+        "sky": "Sky",
+        "cyan": "Cyan",
+        "navy": "Navy",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "purple": "Purple",
+        "fuchsia": "Fuchsia",
+        "pink": "Pink",
+        "rose": "Rose",
+        "coral": "Coral",
+        "red": "Red",
+        "maroon": "Maroon",
+        "orange": "Orange",
+        "amber": "Amber",
+        "yellow": "Yellow",
+        "gold": "Gold",
+        "lime": "Lime",
+        "green": "Green",
+        "emerald": "Emerald",
+        "mint": "Mint",
+        "teal": "Teal",
+        "olive": "Olive",
+        "slate": "Slate",
+        "gray": "Gray",
+        "zinc": "Zinc",
+        "neutral": "Neutral",
+        "stone": "Stone"
+      }
+    }
   }
 }

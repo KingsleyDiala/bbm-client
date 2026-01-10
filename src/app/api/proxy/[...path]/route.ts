@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Generic API proxy route that forwards all requests to the backend
  * This ensures cookies (set on Vercel domain) are properly forwarded to the backend
- * 
+ *
  * This is essential for mobile browser compatibility where:
  * - Cookies are set on the Vercel app domain (same-origin)
  * - API requests need those cookies to authenticate with the backend
@@ -19,7 +19,7 @@ async function handleRequest(request: NextRequest, method: string) {
     const url = new URL(request.url);
     const pathSegments = url.pathname.replace('/api/proxy/', '');
     const searchParams = url.search;
-    
+
     // Build backend URL
     const backendUrl = `${process.env.NEXT_PUBLIC_API_URL}/${pathSegments}${searchParams}`;
 
@@ -47,6 +47,12 @@ async function handleRequest(request: NextRequest, method: string) {
       headers['Accept'] = acceptHeader;
     }
 
+    // Forward Accept-Language header for localized API responses
+    const acceptLanguageHeader = request.headers.get('accept-language');
+    if (acceptLanguageHeader) {
+      headers['Accept-Language'] = acceptLanguageHeader;
+    }
+
     // Build fetch options
     const fetchOptions: RequestInit = {
       method,
@@ -56,9 +62,24 @@ async function handleRequest(request: NextRequest, method: string) {
 
     // Add body for methods that support it
     if (method !== 'GET' && method !== 'HEAD') {
-      const body = await request.text();
-      if (body) {
-        fetchOptions.body = body;
+      const contentType = request.headers.get('content-type') || '';
+
+      // Handle multipart/form-data (file uploads) - must preserve binary data
+      if (contentType.includes('multipart/form-data')) {
+        // Clone the request to get the body as a stream
+        // We need to pass the raw body to preserve binary file data
+        const body = await request.arrayBuffer();
+        if (body.byteLength > 0) {
+          fetchOptions.body = body;
+          // Preserve the original content-type header with boundary
+          headers['Content-Type'] = contentType;
+        }
+      } else {
+        // For JSON and other text-based content types
+        const body = await request.text();
+        if (body) {
+          fetchOptions.body = body;
+        }
       }
     }
 
@@ -133,7 +154,10 @@ async function handleRequest(request: NextRequest, method: string) {
             } else if (trimmedAttr === 'secure') {
               options.secure = true;
             } else if (trimmedAttr.startsWith('samesite=')) {
-              const sameSiteValue = trimmedAttr.split('=')[1] as 'lax' | 'strict' | 'none';
+              const sameSiteValue = trimmedAttr.split('=')[1] as
+                | 'lax'
+                | 'strict'
+                | 'none';
               options.sameSite = sameSiteValue;
             }
           });

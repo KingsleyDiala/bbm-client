@@ -19,6 +19,8 @@ import { MdSettingsBackupRestore } from 'react-icons/md';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useAuth } from '@/hooks/use-auth';
+import { PermissionType } from '@/data/api/helper/auth';
 
 type DeletePopoverProps = {
   title: string;
@@ -35,6 +37,8 @@ type DeletePopoverProps = {
     | 'bottom-start'
     | 'top-end'
     | 'top-start';
+  /** Optional permission check - hides popover if user lacks this permission */
+  permission?: PermissionType;
 };
 
 export default function ActionPopover({
@@ -44,8 +48,15 @@ export default function ActionPopover({
   variant = 'delete',
   children,
   placement = 'left',
+  permission,
 }: DeletePopoverProps) {
   const { t } = useCommonTranslation();
+  const { can } = useAuth();
+
+  // If permission is specified and user lacks it, don't render
+  if (permission && !can.hasPermission(permission)) {
+    return null;
+  }
 
   return (
     <Popover

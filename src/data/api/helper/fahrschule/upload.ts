@@ -4,7 +4,6 @@ import { TInstructor, TStudent } from 'store/fs-manager/types';
 import { TUser } from '../user';
 import { TFeaturedImage } from '../../featured-image-api';
 
-
 export type ImageParams = {
   file_name?: string;
   file_type?: string;
@@ -20,10 +19,7 @@ export const imageData = {
   getAll: async (
     params?: Record<string, any>
   ): Promise<AxiosResponse<TFile[]>> => {
-    return await accountApi.get(
-      `/fahrschule/files/upload/images`,
-      params
-    );
+    return await accountApi.get(`/fahrschule/files/upload/images`, params);
   },
 
   // Fetch a single image by ID
@@ -39,10 +35,7 @@ export const imageData = {
 
   // Create a new image
   create: async (data: Partial<TFile>): Promise<AxiosResponse<TFile>> => {
-    return await accountApi.post(
-      `/fahrschule/files/upload/images`,
-      data
-    );
+    return await accountApi.post(`/fahrschule/files/upload/images`, data);
   },
 
   // Update an existing image
@@ -62,10 +55,7 @@ export const imageData = {
     const column = isInt ? 'ids' : 'urls';
 
     const payload = { [column]: ids };
-    return await accountApi.delete(
-      `/fahrschule/files/upload/images`,
-      payload
-    );
+    return await accountApi.delete(`/fahrschule/files/upload/images`, payload);
   },
 };
 

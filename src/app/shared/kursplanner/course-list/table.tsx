@@ -27,6 +27,7 @@ import { CourseHistoryModal } from '@/components/audit/course-history-modal';
 
 import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 import { useAlert } from '@/hooks/use-alert';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/kursplanner/course-list/filter-element'),
@@ -54,6 +55,7 @@ export default function CourseTable() {
   const showAlert = useAlert();
   const { t } = useCommonTranslation();
   const openLessonModal = useOpenLessonModal();
+  const { canCreate, canUpdate, canDelete } = useEntityPermissions('lessons');
 
   // Fetch courses
   const apiRequest = useQuery(QUERY_KEYS.COURSES, courseApi.getAll, {
@@ -95,12 +97,16 @@ export default function CourseTable() {
         }
       }
 
-      // Filter by status
+      // Filter by status (case-insensitive)
       if (
         filters?.status?.value?.length &&
         filters.status.value.some((value: string) => value !== '')
       ) {
-        if (!filters.status.value?.includes(item.status)) {
+        const statusMatches = filters.status.value.some(
+          (filterStatus: string) =>
+            filterStatus?.toLowerCase() === item.status?.toLowerCase()
+        );
+        if (!statusMatches) {
           return false;
         }
       }
@@ -211,7 +217,7 @@ export default function CourseTable() {
       />,
       {
         scrollBehavior: 'inside',
-        className: ' max-w-[1400px] dark:bg-gray-0',
+        className: ' max-w-[1400px]',
       }
     );
   };
@@ -221,7 +227,7 @@ export default function CourseTable() {
       openModal(
         <CoursePlanContainerView course={course} onClose={closeModal} />,
         {
-          className: 'max-w-[1000px] dark:bg-gray-30',
+          className: 'max-w-[1000px]',
         }
       );
     },
@@ -361,19 +367,20 @@ export default function CourseTable() {
       getColumns({
         data: store.courses,
         sortConfig,
-        onUpdate,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
         onCourseInfo,
-        onAddLesson,
         onViewDetails,
         onViewHistory,
         t,
+        // Permission-protected actions: only pass handlers if user has permission
+        onUpdate: canUpdate ? onUpdate : undefined,
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
+        onAddLesson: canCreate ? onAddLesson : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -384,6 +391,9 @@ export default function CourseTable() {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      canCreate,
+      canUpdate,
+      canDelete,
     ]
   );
 

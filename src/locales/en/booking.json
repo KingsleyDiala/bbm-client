@@ -1,0 +1,243 @@
+{
+  "close": "Close",
+  "back": "Back",
+  "wizardTitle": "Booking for {name}",
+
+  "progress": {
+    "student": "Student",
+    "lessonType": "Lesson Type",
+    "instructor": "Instructor",
+    "dateTime": "Date & Time",
+    "options": "Options",
+    "confirm": "Confirm",
+    "success": "Done",
+    "step": "Step {current} of {total}",
+    "goBack": "Back to {step}"
+  },
+
+  "eligibility": {
+    "title": "Booking Not Available",
+    "noStudentId": "No student ID provided",
+    "cannotBook": "Booking not available at this time",
+    "resolveIssues": "Please resolve the following issues to continue",
+    "close": "Close",
+    "bookingRestricted": "Bookings are restricted for this student",
+    "noClassAssigned": "No class assigned to student",
+    "noInstructorsAssigned": "No instructors assigned to student",
+    "noPriceList": "No price list assigned to student",
+    "accountInactive": "Student account is not active",
+    "documentsUnsigned": "Required documents must be signed",
+    "creditLimitExceeded": "Credit limit exceeded. Please top up the account before booking.",
+    "assignClass": "Assign class",
+    "assignInstructor": "Assign instructor",
+    "assignPriceList": "Assign price list",
+    "signDocuments": "Sign documents",
+    "topUp": "Top up account"
+  },
+
+  "lessonType": {
+    "title": "Select Lesson Type",
+    "subtitle": "Choose the type of lesson you want to book",
+    "selectClass": "Select Class",
+    "perUnit": "per unit",
+    "selectClassFirst": "Please select a class first",
+    "selectClassFirstHint": "Available lesson types and prices depend on the selected class",
+    "noLessonTypesAvailable": "No lesson types available",
+    "noLessonTypesHint": "No lesson types are configured for this class in the price list. Please contact an administrator."
+  },
+
+  "categories": {
+    "practice": "Practice Drive",
+    "specialTrip": "Special Trip",
+    "missed": "Missed Lesson",
+    "other": "Other"
+  },
+
+  "student": {
+    "title": "Select Student",
+    "subtitle": "Choose a student for this booking",
+    "searchPlaceholder": "Search students...",
+    "noStudents": "No students assigned",
+    "noStudentsDescription": "No students are assigned to this instructor",
+    "noSearchResults": "No results for \"{searchTerm}\"",
+    "showingFiltered": "{count} of {total} students",
+    "showingAll": "{count} students",
+    "noClasses": "No class",
+    "bookingRestricted": "Booking restricted",
+    "additionalIssues": "+{count} more issues"
+  },
+
+  "instructor": {
+    "title": "Select Instructor",
+    "subtitle": "Choose your preferred driving instructor",
+    "slotsAvailable": "{count} slots available",
+    "noSlots": "No slots",
+    "noInstructors": "No instructors available"
+  },
+
+  "datetime": {
+    "title": "Date & Time",
+    "subtitle": "Select your preferred appointment",
+    "subtitleWithInstructor": "Appointments with {name}",
+    "selectDate": "Please select a date",
+    "selectVehicle": "Select Vehicle",
+    "noVehicles": "No vehicles available for this time period",
+    "continue": "Continue to confirmation",
+    "durationExtended": "Duration adjusted",
+    "durationTruncated": "Duration shortened",
+    "durationAdjustedDetail": "The selection was adjusted from {original} to {adjusted} minutes to meet the minimum duration."
+  },
+
+  "calendar": {
+    "scrollLeft": "Show earlier days",
+    "scrollRight": "Show later days",
+    "slotsAvailable": "{count} slots available",
+    "noAvailability": "No availability",
+    "blocked": {
+      "vacation": "Vacation",
+      "sick_leave": "Sick leave",
+      "training": "Training",
+      "holiday": "Holiday",
+      "no_availability": "Not available",
+      "past": "Past",
+      "booking_window": "Outside booking window"
+    }
+  },
+
+  "slots": {
+    "unit": "unit",
+    "units": "units",
+    "clear": "Clear selection",
+    "noSlotsAvailable": "No slots available for this day",
+    "helpText": "Click consecutive slots to book multiple units",
+    "selectUnits": "Number of units",
+    "minutes": "min",
+    "helpTextUnits": "Select a start time for {units} unit(s) ({duration} min)",
+    "unavailable": "Unavailable",
+    "blocked": {
+      "already_booked": "Already booked",
+      "past": "Past",
+      "conflict": "Conflict",
+      "instructor_unavailable": "Instructor unavailable",
+      "vehicle_unavailable": "Vehicle unavailable",
+      "vacation": "Vacation",
+      "sick_leave": "Sick leave",
+      "training": "Training",
+      "holiday": "Holiday",
+      "minimum_notice": "Minimum notice not met",
+      "booking_window": "Outside booking window"
+    }
+  },
+
+  "confirmation": {
+    "title": "Confirm Booking",
+    "subtitle": "Review your selection and confirm",
+    "summary": "Summary",
+    "lessonType": "Lesson Type",
+    "instructor": "Instructor",
+    "date": "Date",
+    "time": "Time",
+    "vehicle": "Vehicle",
+    "priceBreakdown": "Price Breakdown",
+    "discount": "Discount",
+    "total": "Total",
+    "pickupLocation": "Pickup Location",
+    "pickupPlaceholder": "e.g., Home, School...",
+    "notes": "Notes",
+    "notesPlaceholder": "Any special requests?",
+    "emailInvoice": "Send invoice by email",
+    "cancellationPolicy": "Cancellation Policy",
+    "cancellationText": "Free cancellation up to 24 hours before the appointment.",
+    "editSelection": "Edit Selection",
+    "confirmBooking": "Confirm Booking"
+  },
+
+  "success": {
+    "title": "Booking Successful!",
+    "message": "Your driving lesson has been booked successfully.",
+    "bookingCreated": "Your driving lesson has been booked successfully.",
+    "lessonType": "Lesson Type",
+    "instructor": "Instructor",
+    "date": "Date",
+    "time": "Time",
+    "statusConfirmed": "Confirmed",
+    "statusPending": "Pending",
+    "bookAgain": "Book Another Lesson",
+    "viewLessons": "View My Lessons",
+    "close": "Close"
+  },
+
+  "price": {
+    "perUnit": "unit"
+  },
+
+  "validation": {
+    "selectProduct": "Please select a lesson type",
+    "selectInstructor": "Please select an instructor",
+    "selectTimeSlot": "Please select a time slot",
+    "selectVehicle": "Please select a vehicle",
+    "selectClass": "Please select a class"
+  },
+
+  "errors": {
+    "bookingFailed": "Booking failed. Please try again.",
+    "bookingErrorTitle": "Booking Not Possible",
+    "understood": "Understood"
+  },
+
+  "adminRequest": {
+    "sectionTitle": "Appointment Options",
+    "createAsRequest": "Create as request (approval required)",
+    "createAsRequestHint": "The appointment will only be confirmed once the selected parties have approved",
+    "whoMustApprove": "Who must approve?",
+    "requireInstructor": "Instructor",
+    "requireStudent": "Student",
+    "expiresIn": "Expires in",
+    "hours": "hours",
+    "selectAtLeastOne": "At least one approval is required",
+    "requestCreated": "Appointment request created. Waiting for approval."
+  },
+
+  "appointmentOptions": {
+    "title": "Appointment Options",
+    "description": "Choose how this appointment should be created",
+    "directAppointment": "Direct Appointment",
+    "directDescription": "Appointment is created and confirmed immediately",
+    "directFeature1": "Immediate confirmation",
+    "directFeature2": "No approval required",
+    "requestApproval": "Approval Required",
+    "requestDescription": "Appointment requires approval before confirmation",
+    "requestFeature1": "Instructor/student must approve",
+    "requestFeature2": "Automatic expiration after time limit",
+    "approvalSettings": "Approval Settings",
+    "whoMustApprove": "Who must approve this appointment?",
+    "instructor": "Instructor",
+    "instructorMustConfirm": "Instructor must confirm the appointment",
+    "student": "Student",
+    "studentMustConfirm": "Student must confirm the appointment",
+    "atLeastOneApprover": "At least one person must be selected for approval",
+    "bothMustApprove": "Both parties must approve before the appointment is confirmed",
+    "expirationTime": "Expiration Time",
+    "expirationDescription": "The request will automatically expire if not approved within this time",
+    "hours": "hours",
+    "summaryRequest": "This appointment will be created as a request",
+    "summaryDirect": "This appointment will be created directly",
+    "summaryBothApprovers": "Instructor and student must both approve",
+    "summaryInstructorOnly": "Only instructor must approve",
+    "summaryStudentOnly": "Only student must approve",
+    "summaryNoApprover": "Please select at least one person",
+    "summaryDirectDetail": "The appointment will be confirmed immediately without approval",
+    "continue": "Continue"
+  },
+
+  "vehicle": {
+    "title": "Vehicle Booking",
+    "loading": "Loading vehicle data...",
+    "selectInstructor": "Select Instructor",
+    "selectInstructorSubtitle": "Choose an instructor for this vehicle",
+    "noInstructors": "No instructors assigned to this vehicle",
+    "fetchError": "Failed to load vehicle data",
+    "instructorFetchError": "Failed to load instructor data",
+    "changeInstructor": "Change instructor"
+  }
+}

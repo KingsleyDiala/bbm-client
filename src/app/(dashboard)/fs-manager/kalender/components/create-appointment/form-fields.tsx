@@ -155,9 +155,9 @@ export default function FormFields(props: SelectFieldsProps) {
     queryFn: () =>
       priceListProductData.getAll({
         categories: [
-          PriceListProductsCategory.PRAXIS,
-          PriceListProductsCategory.SONDERFAHRT,
-          PriceListProductsCategory.VERMISST,
+          PriceListProductsCategory.PRACTICE,
+          PriceListProductsCategory.SPECIAL_TRIP,
+          PriceListProductsCategory.MISSING,
         ],
       }),
     onError: () => {
@@ -455,6 +455,8 @@ export default function FormFields(props: SelectFieldsProps) {
           />
         </div>
       )}
+
+      {/* Note: Admin Request Configuration has been moved to a dedicated step (AppointmentOptionsStep) */}
     </div>
   );
 }

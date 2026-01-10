@@ -5,7 +5,10 @@ import { TDocumentTemplateStatus } from '@/types/document-templates';
 // Base schema with static validation messages (for TypeScript types)
 export const createDocumentTemplateSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  description: z.string().max(500, 'Description must be at most 500 characters').optional(),
+  description: z
+    .string()
+    .max(500, 'Description must be at most 500 characters')
+    .optional(),
   template_content: z
     .any()
     .refine((val) => val !== null && val !== undefined, 'Content is required'),
@@ -32,7 +35,10 @@ export const createDocumentTemplateSchemaWithTranslations = (
       .min(1, t('table.documentTemplates.form.validation.nameRequired')),
     description: z
       .string()
-      .max(500, t('table.documentTemplates.form.validation.descriptionMaxLength'))
+      .max(
+        500,
+        t('table.documentTemplates.form.validation.descriptionMaxLength')
+      )
       .optional(),
     template_content: z
       .any()

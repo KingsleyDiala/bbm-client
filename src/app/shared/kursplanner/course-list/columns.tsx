@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { HeaderCell } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxComponent from '@/components/ui/checkbox-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import AvatarCard from '@/components/ui/avatar-card';
@@ -143,41 +143,46 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCourseInfo: (lessons: TLesson[], course: TTrainingCourse) => void;
-  onUpdate: (course: TTrainingCourse) => void;
-  onAddLesson: (course: TTrainingCourse) => void;
   onViewDetails: (course: TTrainingCourse) => void;
   onViewHistory: (course: TTrainingCourse) => void;
   t: CommonTranslationFn;
+  // Action handlers - optional to support permission-based hiding
+  onDeleteItem?: (id: string) => void;
+  onArchiveItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
+  onUpdate?: (course: TTrainingCourse) => void;
+  onAddLesson?: (course: TTrainingCourse) => void;
 };
 
 export const getColumns = ({
   data,
   sortConfig,
   checkedItems,
-  onDeleteItem,
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
-  onArchiveItem,
-  onRestoreItem,
   onCourseInfo,
   t,
-  ...props
+  onDeleteItem,
+  onArchiveItem,
+  onRestoreItem,
+  onUpdate,
+  onAddLesson,
+  onViewDetails,
+  onViewHistory,
 }: Columns) => {
   return [
     {
       title: (
         <div className="ps-2">
-          <Checkbox
-            title={t('table.columns.selectAll')}
+          <CheckboxComponent
+            label={t('table.columns.selectAll')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
+            value={checkedItems.length === data.length}
             className="cursor-pointer"
           />
         </div>
@@ -187,9 +192,10 @@ export const getColumns = ({
       width: 60,
       render: (_: any, row: TTrainingCourse) => (
         <div className="inline-flex ps-2">
-          <Checkbox
+          <CheckboxComponent
             className="cursor-pointer"
             checked={checkedItems.includes(row.id)}
+            value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
           />
         </div>
@@ -424,8 +430,118 @@ export const getColumns = ({
         const disabledKeys: string[] = [];
 
         // Delete: disabled if has signed attendances, completed, or has progress
-        if (!protection.canDelete) {
+        if (!protection.canDelete || !onDeleteItem) {
           disabledKeys.push(t('delete'));
+        }
+
+        // Build dropdown items based on permissions
+        const actionItems: any[] = [
+          // View details - always available (read permission)
+          {
+            title: t('table.columns.viewDetails'),
+            description: t('table.columns.viewDetailsDescription'),
+            startContent: (
+              <PiEye className={cn(iconClasses, 'h-6 w-6')} />
+            ),
+            onClick: () => onViewDetails(row),
+            color: 'primary' as const,
+          },
+          // View history - always available (read permission)
+          {
+            title: t('table.columns.viewHistory'),
+            description: t('table.columns.viewHistoryDesc'),
+            startContent: (
+              <MdHistory className={cn(iconClasses, 'h-6 w-6')} />
+            ),
+            onClick: () => onViewHistory(row),
+            color: 'primary' as const,
+          },
+        ];
+
+        // Add lesson - only if handler provided (permission check) and protection allows
+        if (onAddLesson && protection.canAddLesson && row.status !== 'ARCHIVED') {
+          actionItems.push({
+            title: t('table.columns.addLesson'),
+            description: t('table.columns.addLessonDescription'),
+            startContent: (
+              <PiPlus className={cn(iconClasses, 'h-6 w-6')} />
+            ),
+            onClick: () => onAddLesson(row),
+            color: 'primary' as const,
+          });
+        }
+
+        // Edit course - only if handler provided (permission check) and protection allows
+        if (onUpdate && protection.canEdit && row.status !== 'ARCHIVED') {
+          actionItems.push({
+            title: t('table.columns.editCourse'),
+            description: t('table.columns.editCourseDescription'),
+            startContent: (
+              <PencilIcon className={cn(iconClasses, 'h-6 w-6')} />
+            ),
+            onClick: () => onUpdate(row),
+            color: 'primary' as const,
+          });
+        }
+
+        // Archive/Restore - only if handlers provided (permission check)
+        if (onArchiveItem && onRestoreItem) {
+          actionItems.push({
+            onClick: () =>
+              !row.archived_at
+                ? onArchiveItem(row.id)
+                : onRestoreItem(row.id),
+            color: 'warning' as const,
+            title: !row.archived_at ? t('archive') : t('restore'),
+            description: !row.archived_at
+              ? t('table.columns.archiveCourse')
+              : t('table.columns.restoreCourse'),
+            startContent: !row.archived_at ? (
+              <IoArchiveOutline
+                className={cn(iconClasses, 'text-warning')}
+              />
+            ) : (
+              <MdSettingsBackupRestore
+                className={cn(iconClasses, 'h-6 w-6')}
+              />
+            ),
+          });
+        }
+
+        // Build danger zone items
+        const dangerItems: any[] = [];
+        if (onDeleteItem) {
+          dangerItems.push({
+            title: t('delete'),
+            description:
+              !protection.canDelete && protection.lockReasonKey
+                ? t(protection.lockReasonKey as any)
+                : t('table.columns.deleteCourse'),
+            startContent: (
+              <TrashIcon
+                className={cn(iconClasses, 'h-6 w-6 text-danger')}
+              />
+            ),
+            onClick: () =>
+              protection.canDelete && onDeleteItem(row.id),
+            className: 'text-danger',
+            color: 'danger' as const,
+          });
+        }
+
+        // Build sections
+        const sections: any[] = [
+          {
+            title: t('table.columns.actions'),
+            dropdownItems: actionItems,
+          },
+        ];
+
+        if (dangerItems.length > 0) {
+          sections.push({
+            title: t('table.columns.dangerZone'),
+            dropdownItems: dangerItems,
+          });
         }
 
         return (
@@ -465,104 +581,7 @@ export const getColumns = ({
                   </ActionIcon>
                 </Tooltip>
               }
-              section={[
-                {
-                  title: t('table.columns.actions'),
-                  dropdownItems: [
-                    {
-                      title: t('table.columns.viewDetails'),
-                      description: t('table.columns.viewDetailsDescription'),
-                      startContent: (
-                        <PiEye className={cn(iconClasses, 'h-6 w-6')} />
-                      ),
-                      onClick: () => props.onViewDetails(row),
-                      color: 'primary' as const,
-                    },
-                    {
-                      title: t('table.columns.viewHistory'),
-                      description: t('table.columns.viewHistoryDesc'),
-                      startContent: (
-                        <MdHistory className={cn(iconClasses, 'h-6 w-6')} />
-                      ),
-                      onClick: () => props.onViewHistory(row),
-                      color: 'primary' as const,
-                    },
-                    ...(protection.canAddLesson && row.status !== 'ARCHIVED'
-                      ? [
-                          {
-                            title: t('table.columns.addLesson'),
-                            description: t(
-                              'table.columns.addLessonDescription'
-                            ),
-                            startContent: (
-                              <PiPlus className={cn(iconClasses, 'h-6 w-6')} />
-                            ),
-                            onClick: () => props.onAddLesson(row),
-                            color: 'primary' as const,
-                          },
-                        ]
-                      : []),
-                    ...(protection.canEdit && row.status !== 'ARCHIVED'
-                      ? [
-                          {
-                            title: t('table.columns.editCourse'),
-                            description: t(
-                              'table.columns.editCourseDescription'
-                            ),
-                            startContent: (
-                              <PencilIcon
-                                className={cn(iconClasses, 'h-6 w-6')}
-                              />
-                            ),
-                            onClick: () => props.onUpdate(row),
-                            color: 'primary' as const,
-                          },
-                        ]
-                      : []),
-                    {
-                      onClick: () =>
-                        !row.archived_at
-                          ? onArchiveItem(row.id)
-                          : onRestoreItem(row.id),
-                      color: 'warning' as const,
-                      title: !row.archived_at ? t('archive') : t('restore'),
-                      description: !row.archived_at
-                        ? t('table.columns.archiveCourse')
-                        : t('table.columns.restoreCourse'),
-                      startContent: !row.archived_at ? (
-                        <IoArchiveOutline
-                          className={cn(iconClasses, 'text-warning')}
-                        />
-                      ) : (
-                        <MdSettingsBackupRestore
-                          className={cn(iconClasses, 'h-6 w-6')}
-                        />
-                      ),
-                    },
-                  ],
-                },
-                {
-                  title: t('table.columns.dangerZone'),
-                  dropdownItems: [
-                    {
-                      title: t('delete'),
-                      description:
-                        !protection.canDelete && protection.lockReasonKey
-                          ? t(protection.lockReasonKey as any)
-                          : t('table.columns.deleteCourse'),
-                      startContent: (
-                        <TrashIcon
-                          className={cn(iconClasses, 'h-6 w-6 text-danger')}
-                        />
-                      ),
-                      onClick: () =>
-                        protection.canDelete && onDeleteItem(row.id),
-                      className: 'text-danger',
-                      color: 'danger' as const,
-                    },
-                  ],
-                },
-              ]}
+              section={sections}
             />
           </div>
         );
