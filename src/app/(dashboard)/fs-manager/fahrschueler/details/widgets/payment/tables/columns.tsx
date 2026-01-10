@@ -31,12 +31,18 @@ type Columns = {
   locale: Language;
 };
 
+// Helper to check if transaction has any refunds
+function hasRefunds(transaction: TCreditTransaction): boolean {
+  return (transaction.refund_transactions?.length ?? 0) > 0;
+}
+
 // Helper to check if transaction is fully refunded
 function isFullyRefunded(transaction: TCreditTransaction): boolean {
-  if (!transaction.refund_transactions?.length) return false;
+  if (!hasRefunds(transaction)) return false;
   const originalAmount = Math.abs(Number(transaction.amount));
-  const refundedAmount = transaction.refund_transactions.reduce(
-    (sum, refund) => sum + Number(refund.amount),
+  // Use absolute value since refund amounts are stored as negative
+  const refundedAmount = transaction.refund_transactions!.reduce(
+    (sum, refund) => sum + Math.abs(Number(refund.amount)),
     0
   );
   return refundedAmount >= originalAmount;
@@ -55,6 +61,9 @@ function getPaymentType(
 
     case CreditTransactionType.DEDUCTION:
       return translate('table.payment.deduction');
+
+    case CreditTransactionType.REFUND:
+      return translate('table.payment.refundType');
 
     default:
       return '';
@@ -192,27 +201,41 @@ export const getColumns = ({
             {
               title: translate('table.payment.actions'),
               dropdownItems: [
+                // Edit action - not available for REFUND transactions or transactions with refunds
+                ...(row.type !== CreditTransactionType.REFUND &&
+                !hasRefunds(row)
+                  ? [
+                      {
+                        title: translate('table.payment.edit'),
+                        description: translate('table.payment.editDescription'),
+                        startContent: <PencilIcon className="h-4 w-4" />,
+                        color: 'primary' as const,
+                        onClick: () => props.onEdit(row),
+                      },
+                    ]
+                  : []),
                 {
-                  title: translate('table.payment.edit'),
-                  description: translate('table.payment.editDescription'),
-                  startContent: <PencilIcon className="h-4 w-4" />,
-                  color: 'primary',
-                  onClick: () => props.onEdit(row),
-                },
-                {
-                  title: translate('table.payment.invoice'),
-                  description: translate('table.payment.invoiceDescription'),
+                  title: translate('table.payment.receipt'),
+                  description: translate('table.payment.receiptDescription'),
                   startContent: <FaRegFilePdf size={25} />,
                   color: 'primary',
                   onClick: () => props.onInvoicePdfView(row),
                 },
-                {
-                  title: translate('table.payment.copyId'),
-                  description: translate('table.payment.copyIdDescription'),
-                  startContent: <PiCopySimpleLight size={25} />,
-                  onClick: () => props.onCopy(row.id),
-                  color: 'primary',
-                },
+                // Copy Receipt ID - only show if invoice exists
+                ...(row.invoice?.invoice_number_formatted
+                  ? [
+                      {
+                        title: translate('table.payment.copyReceiptId'),
+                        description: translate(
+                          'table.payment.copyReceiptIdDescription'
+                        ),
+                        startContent: <PiCopySimpleLight size={25} />,
+                        onClick: () =>
+                          props.onCopy(row.invoice!.invoice_number_formatted ?? ''),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
                 // Refund action - for TOP_UP and DEDUCTION transactions that aren't fully refunded
                 ...((row.type === CreditTransactionType.DEDUCTION ||
                   row.type === CreditTransactionType.TOP_UP) &&

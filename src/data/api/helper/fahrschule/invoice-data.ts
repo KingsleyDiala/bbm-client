@@ -18,6 +18,11 @@ export enum InvoiceStatus {
 export enum InvoiceType {
   INVOICE = 'INVOICE',
   CREDIT_NOTE = 'CREDIT_NOTE',
+  REGISTRATION = 'REGISTRATION',
+  ADVANCE_PAYMENT = 'ADVANCE_PAYMENT',
+  SERVICE = 'SERVICE',
+  STATEMENT = 'STATEMENT',
+  RECEIPT = 'RECEIPT', // Quittung - payment received confirmation
 }
 
 export enum CoverageCategory {
@@ -41,7 +46,9 @@ export interface InvoiceLineItem {
   quantity: number;
   unit_price: number;
   tax_rate: number;
-  total: number;
+  total: number; // Alias for line_total (for backwards compatibility)
+  line_total: number; // Net amount (before tax)
+  line_tax: number; // Tax amount
   category: CoverageCategory | null;
   created_at: string;
   updated_at: string;
@@ -62,6 +69,7 @@ export interface TrainingInvoice {
   balance_due: number;
   issue_date: string;
   due_date: string;
+  delivery_date: string | null; // Leistungsdatum (§14 UStG)
   sent_at: string | null;
   paid_at: string | null;
   voided_at: string | null;
@@ -72,8 +80,19 @@ export interface TrainingInvoice {
   updated_at: string;
 }
 
+export interface CreditTransaction {
+  id: string;
+  student_id: string;
+  amount: number | string;
+  description: string | null;
+  type: string;
+  date: string | null;
+  created_at: string;
+}
+
 export interface TrainingInvoiceWithItems extends TrainingInvoice {
   invoice_line_items: InvoiceLineItem[];
+  credit_transactions?: CreditTransaction[];
 }
 
 export interface TrainingInvoiceWithRelations extends TrainingInvoiceWithItems {
@@ -82,12 +101,21 @@ export interface TrainingInvoiceWithRelations extends TrainingInvoiceWithItems {
     first_name: string;
     last_name: string;
     email: string | null;
+    address?: string | null;
+    postcode?: string | null;
+    city?: string | null;
+    salutation?: string | null;
+    gender?: string | null;
   } | null;
   benefactor: {
     id: string;
     first_name: string;
     last_name: string;
     email: string | null;
+    address?: string | null;
+    postcode?: string | null;
+    city?: string | null;
+    salutation?: string | null;
   } | null;
 }
 

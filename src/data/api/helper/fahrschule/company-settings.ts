@@ -55,6 +55,20 @@ export type TCompanySettings = {
   default_benefactor_credit_limit?: number | string | null;
   // Billing Configuration
   billing_timing?: 'IMMEDIATE' | 'ON_COMPLETION' | null;
+  // Invoice Configuration
+  default_tax_rate?: number | string | null;
+  invoice_payment_terms_days?: number | null;
+  invoice_footer_text?: string | null;
+  invoice_terms_conditions?: string | null;
+  invoice_legal_disclaimer?: string | null;
+  invoice_payment_instructions?: string | null;
+  // Invoice Display Toggles
+  invoice_show_tax_id?: boolean;
+  invoice_show_vat_number?: boolean;
+  invoice_show_registration?: boolean;
+  invoice_show_court?: boolean;
+  invoice_show_directors?: boolean;
+  invoice_show_contact?: boolean;
   // Opening Hours
   monday_is_open?: boolean;
   monday_open_time?: string | null;

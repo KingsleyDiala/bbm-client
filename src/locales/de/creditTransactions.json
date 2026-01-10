@@ -119,6 +119,7 @@
     "refundNumber": "Erstattung #{number}",
     "totalRefunded": "Gesamtbetrag erstattet",
     "maxRefundable": "Maximal erstattbar",
+    "refundAmount": "Erstattungsbetrag",
     "alreadyFullyRefunded": "Diese Transaktion wurde bereits vollständig erstattet"
   },
 

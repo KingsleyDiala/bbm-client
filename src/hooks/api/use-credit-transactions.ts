@@ -341,8 +341,8 @@ export const useCreditTransactions = (studentId: string | undefined) => {
 };
 
 /**
- * Hook to create a credit transaction (legacy)
- * @deprecated Use useTopUp or useDeduct instead
+ * Hook to create a credit transaction
+ * Used for top-up with payment method and email options
  */
 export const useCreateCreditTransaction = () => {
   const t = useTranslations('creditTransactions');
@@ -372,6 +372,7 @@ export const useCreateCreditTransaction = () => {
             studentId,
           ]);
           queryClient.invalidateQueries([QUERY_KEYS.CAN_BOOK, studentId]);
+          queryClient.invalidateQueries([QUERY_KEYS.STUDENT, studentId]);
         }
         queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
       },
@@ -385,7 +386,7 @@ export const useCreateCreditTransaction = () => {
 };
 
 /**
- * Hook to update a credit transaction (legacy)
+ * Hook to update a credit transaction
  */
 export const useUpdateCreditTransaction = () => {
   const t = useTranslations('creditTransactions');
@@ -414,6 +415,8 @@ export const useUpdateCreditTransaction = () => {
             QUERY_KEYS.STUDENT_BALANCE,
             studentId,
           ]);
+          queryClient.invalidateQueries([QUERY_KEYS.CAN_BOOK, studentId]);
+          queryClient.invalidateQueries([QUERY_KEYS.STUDENT, studentId]);
         }
         queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
       },

@@ -7,14 +7,44 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import DateCell from '@/components/ui/date-cell';
 import EyeIcon from '@/components/icons/eye';
-import { PiDownload } from 'react-icons/pi';
+import { PiDownload, PiSpinner } from 'react-icons/pi';
 import {
   InvoiceStatus,
+  InvoiceType,
   TrainingInvoiceWithRelations,
   getInvoiceStatusDisplay,
 } from '@/data/api/helper/fahrschule/invoice-data';
 import InvoiceLifecycleActions from '@/components/invoice/invoice-lifecycle-actions';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
+
+// ============================================================================
+// TYPE BADGE
+// ============================================================================
+
+function getTypeBadge(type: InvoiceType, t: (key: string) => string) {
+  const colorMap: Record<InvoiceType, { bg: string; text: string }> = {
+    [InvoiceType.INVOICE]: { bg: 'bg-blue-100', text: 'text-blue-700' },
+    [InvoiceType.CREDIT_NOTE]: { bg: 'bg-purple-100', text: 'text-purple-700' },
+    [InvoiceType.RECEIPT]: { bg: 'bg-green-100', text: 'text-green-700' },
+    [InvoiceType.REGISTRATION]: { bg: 'bg-cyan-100', text: 'text-cyan-700' },
+    [InvoiceType.ADVANCE_PAYMENT]: {
+      bg: 'bg-orange-100',
+      text: 'text-orange-700',
+    },
+    [InvoiceType.SERVICE]: { bg: 'bg-blue-100', text: 'text-blue-700' },
+    [InvoiceType.STATEMENT]: { bg: 'bg-gray-100', text: 'text-gray-700' },
+  };
+
+  const colors = colorMap[type] || { bg: 'bg-gray-100', text: 'text-gray-700' };
+
+  return (
+    <Badge
+      className={`${colors.bg} ${colors.text} px-2 py-0.5 text-xs font-medium`}
+    >
+      {t(`type.${type}`)}
+    </Badge>
+  );
+}
 
 // ============================================================================
 // STATUS BADGE
@@ -54,6 +84,7 @@ type ColumnsProps = {
   onHeaderCellClick: (value: string) => { onClick: () => void };
   onViewInvoice: (invoice: TrainingInvoiceWithRelations) => void;
   onDownloadPdf: (invoiceId: string, invoiceNumber: string) => void;
+  downloadingInvoiceId: string | null;
   t: (key: string) => string;
   tCommon: (key: string) => string;
 };
@@ -67,6 +98,7 @@ export const getColumns = ({
   onHeaderCellClick,
   onViewInvoice,
   onDownloadPdf,
+  downloadingInvoiceId,
   t,
   tCommon,
 }: ColumnsProps) => [
@@ -90,6 +122,13 @@ export const getColumns = ({
         {row.invoice_number_formatted || `#${row.invoice_number}`}
       </Text>
     ),
+  },
+  {
+    title: <HeaderCell title={t('table.columns.type')} />,
+    dataIndex: 'invoice_type',
+    key: 'invoice_type',
+    width: 120,
+    render: (value: InvoiceType) => getTypeBadge(value, t),
   },
   {
     title: <HeaderCell title={t('table.columns.customer')} />,
@@ -135,7 +174,7 @@ export const getColumns = ({
     dataIndex: 'issue_date',
     key: 'issue_date',
     width: 150,
-    render: (value: string) => <DateCell date={new Date(value)} />,
+    render: (value: string) => <DateCell date={new Date(value)} hideTime />,
   },
   {
     title: (
@@ -158,7 +197,7 @@ export const getColumns = ({
 
       return (
         <div className="flex items-center gap-1">
-          <DateCell date={new Date(value)} />
+          <DateCell date={new Date(value)} hideTime />
           {isOverdue && (
             <Badge color="danger" className="ml-1 text-xs">
               {t('table.overdue')}
@@ -176,7 +215,6 @@ export const getColumns = ({
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'total_amount'
         }
-        className="justify-end"
       />
     ),
     onHeaderCell: () => onHeaderCellClick('total_amount'),
@@ -184,7 +222,7 @@ export const getColumns = ({
     key: 'total_amount',
     width: 130,
     render: (value: number) => (
-      <Text className="text-right font-semibold text-gray-900">
+      <Text className=" font-semibold text-gray-900">
         {convertToDecimalPlaces(value)} €
       </Text>
     ),
@@ -193,7 +231,7 @@ export const getColumns = ({
     title: <HeaderCell title={t('table.columns.status')} />,
     dataIndex: 'status',
     key: 'status',
-    width: 160,
+    width: 100,
     render: (value: InvoiceStatus) => getStatusBadge(value, t),
   },
   {
@@ -202,7 +240,7 @@ export const getColumns = ({
     ),
     dataIndex: 'action',
     key: 'action',
-    width: 150,
+    width: 130,
     render: (_: string, row: TrainingInvoiceWithRelations) => (
       <div className="flex items-center justify-end gap-2 pe-4">
         {/* View Invoice Button */}
@@ -226,7 +264,11 @@ export const getColumns = ({
         {row.status !== InvoiceStatus.DRAFT && (
           <Tooltip
             size="sm"
-            content={() => t('actions.downloadPdf')}
+            content={() =>
+              downloadingInvoiceId === row.id
+                ? t('actions.downloading')
+                : t('actions.downloadPdf')
+            }
             placement="top"
             color="invert"
           >
@@ -234,6 +276,7 @@ export const getColumns = ({
               size="sm"
               variant="outline"
               className="hover:text-gray-700"
+              disabled={downloadingInvoiceId === row.id}
               onClick={() =>
                 onDownloadPdf(
                   row.id,
@@ -241,7 +284,11 @@ export const getColumns = ({
                 )
               }
             >
-              <PiDownload className="h-4 w-4" />
+              {downloadingInvoiceId === row.id ? (
+                <PiSpinner className="h-4 w-4 animate-spin" />
+              ) : (
+                <PiDownload className="h-4 w-4" />
+              )}
             </ActionIcon>
           </Tooltip>
         )}

@@ -76,8 +76,8 @@ const VoidInvoiceModal = ({
       size="lg"
       backdrop="blur"
       classNames={{
-        base: 'bg-white',
-        backdrop: 'bg-black/50',
+        base: 'bg-gray-0',
+        backdrop: 'bg-gray-1000/50',
       }}
     >
       <ModalHeader className="flex items-center gap-3 border-b border-gray-200 pb-4">

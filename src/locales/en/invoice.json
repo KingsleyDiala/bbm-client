@@ -8,13 +8,19 @@
     "PARTIAL": "Partially Paid",
     "PAID": "Paid",
     "OVERDUE": "Overdue",
+    "VOID": "Voided",
     "VOIDED": "Voided",
     "REFUNDED": "Refunded"
   },
 
   "type": {
     "INVOICE": "Invoice",
-    "CREDIT_NOTE": "Credit Note"
+    "CREDIT_NOTE": "Credit Note",
+    "RECEIPT": "Receipt",
+    "REGISTRATION": "Registration",
+    "ADVANCE_PAYMENT": "Advance Payment",
+    "SERVICE": "Invoice",
+    "STATEMENT": "Statement"
   },
 
   "fields": {
@@ -39,6 +45,7 @@
     "createCreditNote": "Create Credit Note",
     "downloadPdf": "Download PDF",
     "downloading": "Downloading...",
+    "print": "Print",
     "sendEmail": "Send Email",
     "viewDetails": "View Details",
     "view": "View",
@@ -86,9 +93,11 @@
     "fullCreditNote": "Full Credit Note",
     "partialCreditNote": "Partial Credit Note",
     "reasonRequired": "Please provide a reason for the credit note.",
+    "reasonMaxLength": "The reason must not exceed 500 characters.",
     "reasonPlaceholder": "Enter reason for credit note...",
     "lineItems": "Credit Note Line Items",
-    "originalInvoice": "Original Invoice"
+    "originalInvoice": "Original Invoice",
+    "creating": "Creating..."
   },
 
   "table": {
@@ -96,7 +105,8 @@
     "noInvoicesDescription": "Invoices will appear here once created.",
     "overdue": "Overdue",
     "columns": {
-      "invoiceNumber": "Invoice No.",
+      "invoiceNumber": "Document No.",
+      "type": "Type",
       "customer": "Customer",
       "issueDate": "Issue Date",
       "dueDate": "Due Date",
@@ -116,6 +126,8 @@
     "dateRange": "Date Range",
     "status": "Status",
     "selectStatus": "Select status",
+    "type": "Document Type",
+    "selectType": "Select type",
     "issueDate": "Issue Date",
     "dueDate": "Due Date",
     "amount": "Amount",
@@ -146,7 +158,14 @@
     "termsText": "Please pay the invoice amount within the specified payment period, quoting the invoice number. Our general terms and conditions apply, which will be sent upon request. If you have any questions about the invoice, please contact us.",
     "legalNotice": "This invoice was created in accordance with §14 UStG.",
     "thankYou": "Thank you for your trust!",
-    "paymentTerms": "Payment terms: Payment due within 14 days"
+    "paymentTerms": "Payment terms: Payment due within 14 days",
+    "invoiceTitle": "INVOICE",
+    "accountHolder": "Account Holder",
+    "noOfficeHours": "No office hours configured",
+    "salutation": "To",
+    "bank": "Bank",
+    "bic": "BIC",
+    "iban": "IBAN"
   },
 
   "success": {

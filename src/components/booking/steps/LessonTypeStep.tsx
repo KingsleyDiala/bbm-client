@@ -11,7 +11,7 @@
  * with prices already resolved from the student's price list.
  */
 
-import React, { useMemo, useEffect, useCallback } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAtom, useSetAtom } from 'jotai';
 import { useTranslations } from 'next-intl';

@@ -119,6 +119,7 @@
     "refundNumber": "Refund #{number}",
     "totalRefunded": "Total Refunded",
     "maxRefundable": "Maximum refundable",
+    "refundAmount": "Refund Amount",
     "alreadyFullyRefunded": "This transaction has already been fully refunded"
   },
 

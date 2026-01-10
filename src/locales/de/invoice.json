@@ -8,13 +8,19 @@
     "PARTIAL": "Teilweise bezahlt",
     "PAID": "Bezahlt",
     "OVERDUE": "Überfällig",
+    "VOID": "Storniert",
     "VOIDED": "Storniert",
     "REFUNDED": "Erstattet"
   },
 
   "type": {
     "INVOICE": "Rechnung",
-    "CREDIT_NOTE": "Gutschrift"
+    "CREDIT_NOTE": "Gutschrift",
+    "RECEIPT": "Quittung",
+    "REGISTRATION": "Anmeldung",
+    "ADVANCE_PAYMENT": "Vorauszahlung",
+    "SERVICE": "Rechnung",
+    "STATEMENT": "Kontoauszug"
   },
 
   "fields": {
@@ -39,6 +45,7 @@
     "createCreditNote": "Gutschrift erstellen",
     "downloadPdf": "PDF herunterladen",
     "downloading": "Wird heruntergeladen...",
+    "print": "Drucken",
     "sendEmail": "Per E-Mail senden",
     "viewDetails": "Details anzeigen",
     "view": "Anzeigen",
@@ -86,9 +93,11 @@
     "fullCreditNote": "Vollständige Gutschrift",
     "partialCreditNote": "Teilgutschrift",
     "reasonRequired": "Bitte geben Sie einen Grund für die Gutschrift an.",
+    "reasonMaxLength": "Der Grund darf maximal 500 Zeichen lang sein.",
     "reasonPlaceholder": "Grund für die Gutschrift eingeben...",
     "lineItems": "Gutschriftspositionen",
-    "originalInvoice": "Originalrechnung"
+    "originalInvoice": "Originalrechnung",
+    "creating": "Wird erstellt..."
   },
 
   "table": {
@@ -96,7 +105,8 @@
     "noInvoicesDescription": "Rechnungen werden hier angezeigt, sobald sie erstellt werden.",
     "overdue": "Überfällig",
     "columns": {
-      "invoiceNumber": "Rechnungsnr.",
+      "invoiceNumber": "Belegnr.",
+      "type": "Typ",
       "customer": "Kunde",
       "issueDate": "Ausstellungsdatum",
       "dueDate": "Fälligkeitsdatum",
@@ -116,6 +126,8 @@
     "dateRange": "Zeitraum",
     "status": "Status",
     "selectStatus": "Status auswählen",
+    "type": "Dokumenttyp",
+    "selectType": "Typ auswählen",
     "issueDate": "Ausstellungsdatum",
     "dueDate": "Fälligkeitsdatum",
     "amount": "Betrag",
@@ -146,7 +158,14 @@
     "termsText": "Bitte begleichen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer innerhalb der angegebenen Zahlungsfrist. Es gelten unsere Allgemeinen Geschäftsbedingungen, die auf Anfrage gerne zugesandt werden. Bei Fragen zur Rechnung stehen wir Ihnen gerne zur Verfügung.",
     "legalNotice": "Diese Rechnung wurde erstellt gemäß §14 UStG.",
     "thankYou": "Vielen Dank für Ihr Vertrauen!",
-    "paymentTerms": "Zahlungsbedingungen: Zahlung fällig innerhalb von 14 Tagen"
+    "paymentTerms": "Zahlungsbedingungen: Zahlung fällig innerhalb von 14 Tagen",
+    "invoiceTitle": "RECHNUNG",
+    "accountHolder": "Kontoinhaber",
+    "noOfficeHours": "Keine Sprechzeiten konfiguriert",
+    "salutation": "Herrn/Frau",
+    "bank": "Bank",
+    "bic": "BIC",
+    "iban": "IBAN"
   },
 
   "success": {

@@ -321,6 +321,26 @@
       "draft": "Draft",
       "archived": "Archived"
     },
+    "paymentDescriptions": {
+      "label": "Select Description",
+      "placeholder": "Select or enter description",
+      "customOption": "Enter custom description",
+      "backToSelect": "← Select description",
+      "suggestions": {
+        "accountTopUp": "Account Top-up",
+        "prepaymentLessons": "Prepayment for Lessons",
+        "prepaymentTheory": "Prepayment for Theory",
+        "paymentBaseFee": "Payment Base Fee",
+        "paymentExamFees": "Payment Exam Fees",
+        "paymentMaterials": "Payment Materials",
+        "registrationFee": "Registration Fee",
+        "examFee": "Exam Fee",
+        "learningMaterials": "Learning Materials",
+        "specialTrips": "Special Trips",
+        "otherPayment": "Other Payment",
+        "other": "Other"
+      }
+    },
     "labels": {
       "firstName": "First Name",
       "lastName": "Last Name",
@@ -681,6 +701,7 @@
   },
 
   "appointments": {
+    "descriptionFormat": "{lessonType} with {studentName} at {time}",
     "editDrivingAppointment": "Edit Driving Appointment",
     "bookDrivingAppointment": "Book Driving Appointment",
     "bookingInfo": "Only available appointments can be booked. Each additional minute booked will be charged as a complete unit.",
@@ -1689,14 +1710,17 @@
       "topUp": "Top Up",
       "adjustment": "Adjustment",
       "deduction": "Deduction",
+      "refundType": "Refund",
       "deleted": "Payment deleted successfully",
       "deleteError": "Error deleting payment",
       "edit": "Edit",
       "editDescription": "Edit this payment record",
-      "invoice": "Invoice",
-      "invoiceDescription": "Generate invoice for this payment",
+      "receipt": "Receipt",
+      "receiptDescription": "View or download receipt",
       "copyId": "Copy ID",
       "copyIdDescription": "Copy payment ID to clipboard",
+      "copyReceiptId": "Copy Receipt Number",
+      "copyReceiptIdDescription": "Copy receipt number to clipboard",
       "refund": "Refund",
       "refundDescription": "Issue a refund for this payment",
       "fullyRefunded": "Fully refunded",

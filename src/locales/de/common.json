@@ -322,6 +322,26 @@
       "draft": "Entwurf",
       "archived": "Archiviert"
     },
+    "paymentDescriptions": {
+      "label": "Beschreibung auswählen",
+      "placeholder": "Beschreibung auswählen oder eingeben",
+      "customOption": "Eigene Beschreibung eingeben",
+      "backToSelect": "← Beschreibung auswählen",
+      "suggestions": {
+        "accountTopUp": "Kontoaufladung",
+        "prepaymentLessons": "Vorauszahlung Fahrstunden",
+        "prepaymentTheory": "Vorauszahlung Theorie",
+        "paymentBaseFee": "Zahlung Grundbetrag",
+        "paymentExamFees": "Zahlung Prüfungsgebühren",
+        "paymentMaterials": "Zahlung Lehrmaterial",
+        "registrationFee": "Anmeldegebühr",
+        "examFee": "Prüfungsgebühr",
+        "learningMaterials": "Lehrmaterial",
+        "specialTrips": "Sonderfahrten",
+        "otherPayment": "Sonstige Zahlung",
+        "other": "Sonstiges"
+      }
+    },
     "labels": {
       "firstName": "Vorname",
       "lastName": "Nachname",
@@ -692,6 +712,7 @@
   },
 
   "appointments": {
+    "descriptionFormat": "{lessonType} mit {studentName} um {time} Uhr",
     "editDrivingAppointment": "Fahrtermin bearbeiten",
     "bookDrivingAppointment": "Fahrtermin buchen",
     "bookingInfo": "Nur verfügbare Termine können gebucht werden. Jede weitere gebuchte Minute wird als komplette Einheit berechnet.",
@@ -1702,14 +1723,17 @@
       "topUp": "Aufladung",
       "adjustment": "Anpassung",
       "deduction": "Abzug",
+      "refundType": "Rückerstattung",
       "deleted": "Zahlung erfolgreich gelöscht",
       "deleteError": "Fehler beim Löschen der Zahlung",
       "edit": "Bearbeiten",
       "editDescription": "Diesen Zahlungseintrag bearbeiten",
-      "invoice": "Rechnung",
-      "invoiceDescription": "Rechnung für diese Zahlung erstellen",
+      "receipt": "Beleg",
+      "receiptDescription": "Beleg anzeigen oder herunterladen",
       "copyId": "ID kopieren",
       "copyIdDescription": "Zahlungs-ID in die Zwischenablage kopieren",
+      "copyReceiptId": "Belegnummer kopieren",
+      "copyReceiptIdDescription": "Belegnummer in die Zwischenablage kopieren",
       "refund": "Erstatten",
       "refundDescription": "Erstattung für diese Zahlung ausstellen",
       "fullyRefunded": "Vollständig erstattet",

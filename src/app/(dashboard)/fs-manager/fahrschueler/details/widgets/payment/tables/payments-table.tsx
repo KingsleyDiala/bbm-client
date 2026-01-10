@@ -25,8 +25,8 @@ const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
 const AlertComponent = dynamic(() => import('@/components/alert'), {
   ssr: false,
 });
-const InvoiceDetailModal = dynamic(
-  () => import('@/components/invoice/invoice-detail-modal'),
+const InvoiceViewContent = dynamic(
+  () => import('@/components/invoice/invoice-view-modal'),
   { ssr: false }
 );
 const RefundModal = dynamic(() => import('../refund-modal'), { ssr: false });
@@ -122,23 +122,45 @@ export default function PaymentTable({
 
   const onInvoicePdfView = useCallback(
     (data: TCreditTransaction) => {
-      const student = data.student_id
-        ? (studentStore.getStudent(data.student_id) as TStudent)
-        : null;
+      // Open the invoice view directly
+      if (data.invoice) {
+        const student = data.student_id
+          ? (studentStore.getStudent(data.student_id) as TStudent)
+          : null;
 
-      // Open the detailed invoice modal with line items
-      openModal(
-        <InvoiceDetailModal
-          transaction={data}
-          student={student || undefined}
-          onClose={closeModal}
-        />,
-        {
-          size: '5xl',
-        }
-      );
+        // Build the invoice object with student data for the view
+        const invoiceWithRelations = {
+          ...data.invoice,
+          student: student
+            ? {
+                id: student.id,
+                first_name: student.first_name,
+                last_name: student.last_name,
+                email: student.email,
+                address: student.address,
+                postcode: student.postcode,
+                city: student.city,
+                salutation: student.salutation,
+                gender: student.gender,
+              }
+            : null,
+        };
+
+        openModal(
+          <InvoiceViewContent
+            invoice={invoiceWithRelations as any}
+            onClose={() => {}}  // InvoiceViewContent already handles closing via its own closeModal
+          />,
+          {
+            size: '4xl',
+            scrollBehavior: 'inside',
+            noPadding: true,
+            className: 'min-h-[85vh] max-h-[95vh]',
+          }
+        );
+      }
     },
-    [openModal, closeModal, studentStore]
+    [openModal, studentStore]
   );
 
   const onRefund = useCallback(

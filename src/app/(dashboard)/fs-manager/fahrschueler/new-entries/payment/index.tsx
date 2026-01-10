@@ -8,19 +8,12 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import InputFields from './input-fields';
 import SelectFieldsSchema, { AddCreditInput } from './validatorSchema';
-import toast from 'react-hot-toast';
-import { isAxiosError } from 'axios';
 import SimpleBar from 'simplebar-react';
-import useStudentStore from 'store/fs-manager/students';
-import studentApi from '@/data/api/fs-manager/students-api';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
-import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
-import {
-  CreateCreditTransactionType,
-  CreditTransactionType,
-  TCreditTransaction,
-} from '@/data/api/helper/fahrschule/credit-transaction-data';
+import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
+import { useCreateCreditTransaction, useUpdateCreditTransaction } from '@/hooks/api/use-credit-transactions';
+import { CreditTransactionType } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { GiTakeMyMoney } from 'react-icons/gi';
 import { parseISO } from 'date-fns';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -34,9 +27,12 @@ interface ViewProps {
 }
 const PaymentView: React.FC<ViewProps> = (props) => {
   const safeBack = useSafeBack();
-  const studentStore = useStudentStore();
   const { t } = useCommonTranslation();
   const transaction = props.credit_transaction;
+
+  // Hooks for mutations with proper query invalidation
+  const createMutation = useCreateCreditTransaction();
+  const updateMutation = useUpdateCreditTransaction();
 
   // RBAC permissions - defensive check for form-level protection
   const { canUpdate, isLoading: isLoadingPermissions } =
@@ -63,71 +59,43 @@ const PaymentView: React.FC<ViewProps> = (props) => {
     // Validate that student_id exists
     const studentId = data.student_id || props.student?.id;
     if (!studentId) {
-      toast.error(t('forms.validation.required'));
       return;
     }
 
     // UPDATE DATA
-    if (!!props.credit_transaction) {
-      try {
-        const changedFields: Partial<AddCreditInput> = Object.keys(
-          methods.formState.dirtyFields
-        ).reduce((acc: any, key) => {
-          if ((methods.formState.dirtyFields as any)[key]) {
-            acc[key] =
-              key === 'date' && data[key]
-                ? (data[key] as Date).toISOString()
-                : (data as any)[key];
-          }
-          return acc;
-        }, {} as Partial<AddCreditInput>);
-
-        await creditTransactionApi.update(
-          props.credit_transaction.id,
-          changedFields
-        );
-
-        const students = await studentApi.getOne(studentId);
-
-        studentStore.updateStudent(students.data);
-
-        // Display success message
-        toast.success(t('studentEntries.creditProcessedSuccessfully'));
-        // Push to details view
-        props.closeModal && props.closeModal();
-      } catch (error) {
-        if (isAxiosError(error) && error.status === 409) {
-        } else {
-          toast.error(t('studentEntries.dataSaveError'));
+    if (props.credit_transaction) {
+      const changedFields: Partial<AddCreditInput> = Object.keys(
+        methods.formState.dirtyFields
+      ).reduce((acc: any, key) => {
+        if ((methods.formState.dirtyFields as any)[key]) {
+          acc[key] =
+            key === 'date' && data[key]
+              ? (data[key] as Date).toISOString()
+              : (data as any)[key];
         }
-      }
-    }
+        return acc;
+      }, {} as Partial<AddCreditInput>);
 
+      await updateMutation.mutateAsync({
+        id: props.credit_transaction.id,
+        data: changedFields,
+      });
+
+      props.closeModal?.();
+    }
     // CREATE NEW DATA
     else {
-      try {
-        const payload: CreateCreditTransactionType = {
-          ...data,
-          date: data.date.toISOString(),
-          type: CreditTransactionType.TOP_UP, // TODO implement type selection
-        };
+      await createMutation.mutateAsync({
+        student_id: studentId,
+        amount: data.amount ?? 0,
+        description: data.description,
+        payment_method_id: data.payment_method_id,
+        date: data.date.toISOString(),
+        email_invoice: data.email_invoice,
+        type: CreditTransactionType.TOP_UP,
+      });
 
-        await creditTransactionApi.create(payload);
-
-        const students = await studentApi.getOne(studentId);
-
-        studentStore.updateStudent(students.data);
-
-        // Display success message
-        toast.success(t('studentEntries.accountCreditedSuccessfully'));
-        // Push to details view
-        props.closeModal && props.closeModal();
-      } catch (error) {
-        if (isAxiosError(error) && error.status === 409) {
-        } else {
-          toast.error(t('studentEntries.dataSaveError'));
-        }
-      }
+      props.closeModal?.();
     }
   };
   const isDisabled = Boolean(

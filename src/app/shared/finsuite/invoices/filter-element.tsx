@@ -12,7 +12,10 @@ import DateRangePicker from '@/components/ui/date-range-picker';
 import PriceField from '@/components/controlled-table/price-field';
 import { DateValue, RangeValue } from '@heroui/react';
 import { Badge, Text } from 'rizzui';
-import { InvoiceStatus } from '@/data/api/helper/fahrschule/invoice-data';
+import {
+  InvoiceStatus,
+  InvoiceType,
+} from '@/data/api/helper/fahrschule/invoice-data';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { useQuery } from 'react-query';
 import studentFormDependenciesApi from '@/data/api/fs-manager/student-form-dependencies-api';
@@ -67,7 +70,7 @@ export default function FilterElement({
     }
   );
 
-  // Status options with badges (not memoized - translations are stable)
+  // Status options with badges - only commonly used statuses
   const statusOptions: StatusOption[] = [
     {
       value: InvoiceStatus.DRAFT,
@@ -89,18 +92,6 @@ export default function FilterElement({
           <Badge color="info" renderAsDot />
           <Text className="ms-2 font-medium text-blue-700">
             {t('status.SENT')}
-          </Text>
-        </div>
-      ),
-    },
-    {
-      value: InvoiceStatus.PARTIAL,
-      name: t('status.PARTIAL'),
-      label: (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-yellow-700">
-            {t('status.PARTIAL')}
           </Text>
         </div>
       ),
@@ -141,16 +132,53 @@ export default function FilterElement({
         </div>
       ),
     },
+  ];
+
+  // Type options with badges - only document types in active use
+  const typeOptions: StatusOption[] = [
     {
-      value: InvoiceStatus.REFUNDED,
-      name: t('status.REFUNDED'),
+      value: InvoiceType.SERVICE,
+      name: t('type.SERVICE'),
       label: (
-        <div className="flex items-center">
-          <Badge className="bg-purple-500" renderAsDot />
-          <Text className="ms-2 font-medium text-purple-700">
-            {t('status.REFUNDED')}
-          </Text>
-        </div>
+        <Badge className="bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+          {t('type.SERVICE')}
+        </Badge>
+      ),
+    },
+    {
+      value: InvoiceType.CREDIT_NOTE,
+      name: t('type.CREDIT_NOTE'),
+      label: (
+        <Badge className="bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
+          {t('type.CREDIT_NOTE')}
+        </Badge>
+      ),
+    },
+    {
+      value: InvoiceType.REGISTRATION,
+      name: t('type.REGISTRATION'),
+      label: (
+        <Badge className="bg-cyan-100 px-2 py-0.5 text-xs font-medium text-cyan-700">
+          {t('type.REGISTRATION')}
+        </Badge>
+      ),
+    },
+    {
+      value: InvoiceType.ADVANCE_PAYMENT,
+      name: t('type.ADVANCE_PAYMENT'),
+      label: (
+        <Badge className="bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+          {t('type.ADVANCE_PAYMENT')}
+        </Badge>
+      ),
+    },
+    {
+      value: InvoiceType.RECEIPT,
+      name: t('type.RECEIPT'),
+      label: (
+        <Badge className="bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+          {t('type.RECEIPT')}
+        </Badge>
       ),
     },
   ];
@@ -242,6 +270,19 @@ export default function FilterElement({
         options={statusOptions}
         value={filters['status']?.value ?? []}
         onChange={(e) => updateFilter('status', e as any[], 'array')}
+        className="min-w-[200px]"
+      />
+
+      {/* Type Filter */}
+      <Select
+        {...getSelectProps(isMediumScreen)}
+        label={t('filters.type')}
+        placeholder={t('filters.selectType')}
+        aria-label="type-filter"
+        name="type-filter"
+        options={typeOptions}
+        value={filters['invoice_type']?.value ?? []}
+        onChange={(e) => updateFilter('invoice_type', e as any[], 'array')}
         className="min-w-[200px]"
       />
 

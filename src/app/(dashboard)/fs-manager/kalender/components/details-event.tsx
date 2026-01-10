@@ -106,8 +106,14 @@ function PendingRequestDetails({
             {getInitiatorLabel()}
           </Badge>
         </div>
-        {event.description && (
-          <Text className="mt-3 xl:leading-6">{event.description}</Text>
+        {event.student && (
+          <Text className="mt-3 xl:leading-6">
+            {(t as any)('appointments.descriptionFormat', {
+              lessonType: translateAppointmentType(event.title?.replace('⏳ ', '') || '', t),
+              studentName: `${event.student.first_name} ${event.student.last_name}`,
+              time: format(event.start, 'HH:mm'),
+            })}
+          </Text>
         )}
 
         <ul className="mt-7 flex flex-col gap-[18px] text-gray-600">
@@ -492,8 +498,14 @@ function DetailsEvents({
           </Title>
           {event.status && <AppointmentStatusChip status={event.status} />}
         </div>
-        {event.description && (
-          <Text className="mt-3 xl:leading-6">{event.description}</Text>
+        {event.student && (
+          <Text className="mt-3 xl:leading-6">
+            {(t as any)('appointments.descriptionFormat', {
+              lessonType: translateAppointmentType(event.title, t),
+              studentName: `${event.student.first_name} ${event.student.last_name}`,
+              time: format(event.start, 'HH:mm'),
+            })}
+          </Text>
         )}
 
         <ul className="mt-7 flex flex-col gap-[18px] text-gray-600">

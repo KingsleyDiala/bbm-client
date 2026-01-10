@@ -5,4 +5,4 @@ export { default as FinalizeInvoiceModal } from './finalize-invoice-modal';
 export { default as VoidInvoiceModal } from './void-invoice-modal';
 export { default as CreateCreditNoteModal } from './create-credit-note-modal';
 export { default as InvoiceLifecycleActions } from './invoice-lifecycle-actions';
-export { default as InvoiceViewModal } from './invoice-view-modal';
+export { default as InvoiceViewContent, useInvoiceViewModal } from './invoice-view-modal';

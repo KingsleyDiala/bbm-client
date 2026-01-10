@@ -30,6 +30,7 @@ const CreateCreditNoteModal = ({
   totalAmount,
 }: CreateCreditNoteModalProps): JSX.Element => {
   const t = useTranslations('invoice');
+  const tCommon = useTranslations('common');
   const createCreditNote = useCreateCreditNote();
 
   const [reason, setReason] = useState('');
@@ -49,7 +50,7 @@ const CreateCreditNoteModal = ({
       return false;
     }
     if (reason.length > 500) {
-      setError('Der Grund darf maximal 500 Zeichen lang sein.');
+      setError(t('creditNote.reasonMaxLength'));
       return false;
     }
     setError('');
@@ -89,8 +90,8 @@ const CreateCreditNoteModal = ({
       size="lg"
       backdrop="blur"
       classNames={{
-        base: 'bg-white',
-        backdrop: 'bg-black/50',
+        base: 'bg-gray-0',
+        backdrop: 'bg-gray-1000/50',
       }}
     >
       <ModalHeader className="border-b border-gray-200 pb-4">
@@ -130,7 +131,7 @@ const CreateCreditNoteModal = ({
                   {t('fields.totalAmount')}:
                 </span>
                 <span className="text-sm font-medium text-gray-900">
-                  {totalAmount.toFixed(2)} €
+                  {Number(totalAmount).toFixed(2)} €
                 </span>
               </div>
             </div>
@@ -158,10 +159,10 @@ const CreateCreditNoteModal = ({
 
       <ModalFooter className="border-t border-gray-200 pt-4">
         <Button variant="outline" onClick={onClose} disabled={isLoading}>
-          Abbrechen
+          {tCommon('cancel')}
         </Button>
         <Button onClick={handleSubmit} disabled={isLoading}>
-          {isLoading ? 'Wird erstellt...' : 'Gutschrift erstellen'}
+          {isLoading ? t('creditNote.creating') : t('actions.createCreditNote')}
         </Button>
       </ModalFooter>
     </Modal>

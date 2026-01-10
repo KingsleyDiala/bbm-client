@@ -13,8 +13,11 @@ import {
   useInvoices,
   useDownloadInvoicePdf,
 } from '@/hooks/api/use-invoice-lifecycle';
-import { TrainingInvoiceWithRelations } from '@/data/api/helper/fahrschule/invoice-data';
-import InvoiceViewModal from '@/components/invoice/invoice-view-modal';
+import {
+  InvoiceType,
+  TrainingInvoiceWithRelations,
+} from '@/data/api/helper/fahrschule/invoice-data';
+import { useInvoiceViewModal } from '@/components/invoice/invoice-view-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -24,6 +27,7 @@ const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
 interface InvoiceFilterState extends FilterState {
   status: { type: 'array'; value: string[] };
+  invoice_type: { type: 'array'; value: string[] };
   issue_date: { type: 'date'; value: [Date | null, Date | null] };
   due_date: { type: 'date'; value: [Date | null, Date | null] };
   amount: { type: 'range'; value: [string, string] };
@@ -37,6 +41,7 @@ interface InvoiceTableProps {
 // Initial filter state (defined outside component to prevent re-creation)
 const filterState: InvoiceFilterState = {
   status: { type: 'array', value: [] },
+  invoice_type: { type: 'array', value: [] },
   issue_date: { type: 'date', value: [null, null] },
   due_date: { type: 'date', value: [null, null] },
   amount: { type: 'range', value: ['', ''] },
@@ -49,13 +54,14 @@ const filterState: InvoiceFilterState = {
 
 const InvoiceTable = ({ className }: InvoiceTableProps) => {
   const [pageSize, setPageSize] = useState(15);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<
+    string | null
+  >(null);
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
 
-  // Modal state for invoice view
-  const [selectedInvoice, setSelectedInvoice] =
-    useState<TrainingInvoiceWithRelations | null>(null);
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  // Stacked modal hook for invoice view
+  const { openInvoiceView } = useInvoiceViewModal();
 
   // Fetch invoices
   const { data: invoicesResponse, isLoading: isQueryLoading } = useInvoices();
@@ -77,20 +83,27 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
     },
   });
 
-  const onViewInvoice = useCallback((invoice: TrainingInvoiceWithRelations) => {
-    setSelectedInvoice(invoice);
-    setIsViewModalOpen(true);
-  }, []);
+  const onViewInvoice = useCallback(
+    (invoice: TrainingInvoiceWithRelations) => {
+      openInvoiceView(invoice);
+    },
+    [openInvoiceView]
+  );
 
   const onDownloadPdf = useCallback(
     (invoiceId: string, invoiceNumber: string) => {
+      setDownloadingInvoiceId(invoiceId);
       downloadPdf.mutate(
         {
           invoiceId,
           filename: `Rechnung-${invoiceNumber}.pdf`,
         },
         {
+          onSuccess: () => {
+            setDownloadingInvoiceId(null);
+          },
           onError: (error: any) => {
+            setDownloadingInvoiceId(null);
             toast.error(
               error?.response?.data?.message ||
                 error?.message ||
@@ -114,6 +127,11 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
       searchTerm: string
     ) => {
       return data.filter((invoice) => {
+        // Normalize status - treat VOID and VOIDED as the same
+        const normalizeStatus = (status: string): string => {
+          return status === 'VOID' ? 'VOIDED' : status;
+        };
+
         // Filter by status (multi-select)
         const statusFilter = filters.status?.value;
         if (
@@ -121,36 +139,78 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           Array.isArray(statusFilter) &&
           statusFilter.length > 0
         ) {
-          if (!statusFilter.includes(invoice.status)) {
+          const normalizedInvoiceStatus = normalizeStatus(invoice.status);
+          if (!statusFilter.includes(normalizedInvoiceStatus)) {
             return false;
           }
         }
 
+        // Filter by invoice type (multi-select)
+        const typeFilter = filters.invoice_type?.value;
+        if (typeFilter && Array.isArray(typeFilter) && typeFilter.length > 0) {
+          if (!typeFilter.includes(invoice.invoice_type)) {
+            return false;
+          }
+        }
+
+        // Helper to normalize date to midnight for date-only comparison
+        const normalizeDate = (date: Date): Date => {
+          const normalized = new Date(date);
+          normalized.setHours(0, 0, 0, 0);
+          return normalized;
+        };
+
+        // Helper to convert DateValue to Date
+        const toDate = (value: any): Date => {
+          if (typeof value === 'object' && 'toDate' in value) {
+            return (value as { toDate: (tz: string) => Date }).toDate('UTC');
+          }
+          return new Date(value);
+        };
+
         // Filter by issue date range
         if (filters.issue_date?.value) {
           const [startDate, endDate] = filters.issue_date.value;
-          const issueDate = new Date(invoice.issue_date);
+          if (startDate || endDate) {
+            const issueDate = normalizeDate(new Date(invoice.issue_date));
 
-          if (startDate && issueDate < new Date(startDate)) return false;
-          if (endDate && issueDate > new Date(endDate)) return false;
+            if (startDate) {
+              const start = normalizeDate(toDate(startDate));
+              if (issueDate < start) return false;
+            }
+            if (endDate) {
+              const end = normalizeDate(toDate(endDate));
+              if (issueDate > end) return false;
+            }
+          }
         }
 
         // Filter by due date range
         if (filters.due_date?.value) {
           const [startDate, endDate] = filters.due_date.value;
-          const dueDate = new Date(invoice.due_date);
+          if (startDate || endDate) {
+            const dueDate = normalizeDate(new Date(invoice.due_date));
 
-          if (startDate && dueDate < new Date(startDate)) return false;
-          if (endDate && dueDate > new Date(endDate)) return false;
+            if (startDate) {
+              const start = normalizeDate(toDate(startDate));
+              if (dueDate < start) return false;
+            }
+            if (endDate) {
+              const end = normalizeDate(toDate(endDate));
+              if (dueDate > end) return false;
+            }
+          }
         }
 
         // Filter by amount range
         if (filters.amount?.value) {
           const [minAmount, maxAmount] = filters.amount.value;
-          const amount = invoice.total_amount;
+          const amount = Number(invoice.total_amount) || 0;
 
-          if (minAmount && amount < parseFloat(minAmount)) return false;
-          if (maxAmount && amount > parseFloat(maxAmount)) return false;
+          if (minAmount && minAmount !== '' && amount < parseFloat(minAmount))
+            return false;
+          if (maxAmount && maxAmount !== '' && amount > parseFloat(maxAmount))
+            return false;
         }
 
         // Filter by benefactor
@@ -222,11 +282,18 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
         onHeaderCellClick,
         onViewInvoice,
         onDownloadPdf,
+        downloadingInvoiceId,
         t,
         tCommon,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sortConfig?.key, sortConfig?.direction, onViewInvoice, onDownloadPdf]
+    [
+      sortConfig?.key,
+      sortConfig?.direction,
+      onViewInvoice,
+      onDownloadPdf,
+      downloadingInvoiceId,
+    ]
   );
 
   const { visibleColumns, checkedColumns, setCheckedColumns } =
@@ -263,7 +330,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
         // @ts-expect-error - ControlledTable columns type
         columns={visibleColumns}
         showLoadingText
-        variant="modern"
+        variant="classic"
         rowKey={(record) => record.id}
         className="w-full text-sm"
         paginatorOptions={{
@@ -296,18 +363,6 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           />
         }
       />
-
-      {/* Invoice View Modal */}
-      {selectedInvoice && (
-        <InvoiceViewModal
-          isOpen={isViewModalOpen}
-          onClose={() => {
-            setIsViewModalOpen(false);
-            setSelectedInvoice(null);
-          }}
-          invoice={selectedInvoice}
-        />
-      )}
     </div>
   );
 };

@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { useRefund } from '@/hooks/api/use-credit-transactions';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from 'rizzui';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 
@@ -17,8 +16,7 @@ interface Props {
 }
 
 /**
- * RefundModal - Form for refunding a transaction
- * Supports partial refunds and shows refund history
+ * RefundModal - Form for processing a full refund of a transaction
  */
 const RefundModal = ({
   transaction,
@@ -38,32 +36,19 @@ const RefundModal = ({
   }, [transaction.refund_transactions]);
 
   const originalAmount = Math.abs(Number(transaction.amount));
-  const maxRefundable = originalAmount - alreadyRefunded;
+  const refundAmount = originalAmount - alreadyRefunded;
 
-  const [amount, setAmount] = useState<string>(maxRefundable.toFixed(2));
   const [reason, setReason] = useState<string>('');
-  const [error, setError] = useState<string>('');
 
-  const numericAmount = parseFloat(amount) || 0;
-
-  // Validation
-  const isAmountValid = numericAmount > 0 && numericAmount <= maxRefundable;
-  const isFullyRefunded = maxRefundable <= 0;
+  const isFullyRefunded = refundAmount <= 0;
 
   const handleSubmit = async () => {
-    setError('');
-
-    if (!isAmountValid) {
-      setError(t('refund.exceedsOriginal'));
-      return;
-    }
-
     try {
       await refundMutation.mutateAsync({
         transactionId: transaction.id,
         studentId: transaction.student_id ?? '',
         data: {
-          amount: numericAmount,
+          amount: refundAmount,
           reason: reason.trim() || undefined,
         },
       });
@@ -107,40 +92,19 @@ const RefundModal = ({
         </div>
       </div>
 
-      {/* Refund History */}
-      {transaction.refund_transactions &&
-        transaction.refund_transactions.length > 0 && (
-          <div className="rounded-lg border border-orange-200 bg-orange-50 p-4">
-            <h4 className="mb-2 text-sm font-medium text-orange-800">
-              {t('refund.history')}
-            </h4>
-            <div className="space-y-2">
-              {transaction.refund_transactions.map((refund, idx) => (
-                <div
-                  key={refund.id}
-                  className="flex items-center justify-between text-sm"
-                >
-                  <span className="text-orange-700">
-                    {t('refund.refundNumber', { number: idx + 1 })}
-                    {refund.refund_reason && `: ${refund.refund_reason}`}
-                  </span>
-                  <span className="font-medium text-orange-800">
-                    {convertToDecimalPlaces(Number(refund.amount))} €
-                  </span>
-                </div>
-              ))}
-              <div className="mt-2 flex items-center justify-between border-t border-orange-200 pt-2 text-sm font-medium">
-                <span className="text-orange-800">
-                  {t('refund.totalRefunded')}
-                </span>
-                <span className="text-orange-900">
-                  {convertToDecimalPlaces(alreadyRefunded)} € /{' '}
-                  {convertToDecimalPlaces(originalAmount)} €
-                </span>
-              </div>
-            </div>
+      {/* Refund Amount Display */}
+      {!isFullyRefunded && (
+        <div className="rounded-lg border border-orange-200 bg-orange-50 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-orange-800">
+              {t('refund.refundAmount')}
+            </span>
+            <span className="text-lg font-semibold text-orange-900">
+              {convertToDecimalPlaces(refundAmount)} €
+            </span>
           </div>
-        )}
+        </div>
+      )}
 
       {/* Fully Refunded Warning */}
       {isFullyRefunded && (
@@ -154,58 +118,23 @@ const RefundModal = ({
 
       {/* Form */}
       {!isFullyRefunded && (
-        <>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              {t('form.amount')} *
-            </label>
-            <Input
-              color="primary"
-              type="number"
-              value={amount}
-              onChange={(e) => {
-                const value = e.target.value;
-                setAmount(value);
-                setError('');
-              }}
-              min={0.01}
-              max={maxRefundable}
-              step={0.01}
-              placeholder={t('form.amountPlaceholder')}
-              suffix="€"
-              className="w-full"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              {t('refund.maxRefundable')}:{' '}
-              {convertToDecimalPlaces(maxRefundable)} €
-            </p>
-            {numericAmount > maxRefundable && (
-              <p className="mt-1 text-xs text-red-500">
-                {t('refund.exceedsOriginal')}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              {t('form.refundReason')}
-            </label>
-            <Textarea
-              color="primary"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              maxLength={500}
-              placeholder={t('form.refundReasonPlaceholder')}
-              className="w-full"
-              rows={3}
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              {reason.length}/500 {t('form.characters')}
-            </p>
-          </div>
-
-          {error && <p className="text-sm text-red-500">{error}</p>}
-        </>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-gray-700">
+            {t('form.refundReason')}
+          </label>
+          <Textarea
+            color="primary"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            maxLength={500}
+            placeholder={t('form.refundReasonPlaceholder')}
+            className="w-full"
+            rows={3}
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            {reason.length}/500 {t('form.characters')}
+          </p>
+        </div>
       )}
 
       {/* Footer */}
@@ -218,12 +147,10 @@ const RefundModal = ({
             variant="solid"
             color="warning"
             onClick={handleSubmit}
-            disabled={!isAmountValid || refundMutation.isLoading}
+            disabled={refundMutation.isLoading}
             isLoading={refundMutation.isLoading}
           >
-            {t('actions.refund')}{' '}
-            {numericAmount > 0 &&
-              `(${convertToDecimalPlaces(numericAmount)} €)`}
+            {t('actions.refund')} ({convertToDecimalPlaces(refundAmount)} €)
           </Button>
         )}
       </div>

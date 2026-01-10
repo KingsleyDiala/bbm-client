@@ -211,7 +211,7 @@ const InvoiceLifecycleActions = ({
         placement="bottom-end"
         classNames={{
           base: 'before:bg-default-200',
-          content: 'border border-gray-200 bg-white shadow-lg',
+          content: 'border border-gray-200 shadow-lg',
         }}
       >
         <DropdownTrigger>

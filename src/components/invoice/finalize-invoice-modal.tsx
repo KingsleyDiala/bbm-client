@@ -44,8 +44,8 @@ export default function FinalizeInvoiceModal({
       size="lg"
       backdrop="blur"
       classNames={{
-        base: 'bg-white',
-        backdrop: 'bg-black/50',
+        base: 'bg-gray-0',
+        backdrop: 'bg-gray-1000/50',
       }}
     >
       <ModalHeader className="flex items-center gap-3 border-b border-gray-200 pb-4">
@@ -66,7 +66,7 @@ export default function FinalizeInvoiceModal({
         <div className="space-y-4">
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-0">
                 <PiEnvelope className="h-5 w-5 text-gray-600" />
               </div>
               <div>

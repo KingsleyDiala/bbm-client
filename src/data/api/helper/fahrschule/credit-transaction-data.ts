@@ -478,6 +478,10 @@ export type TTrainingInvoice = {
   deleted_at?: Date | null;
   archived_at?: Date | null;
 
+  // Additional fields
+  invoice_number_formatted?: string | null;
+  delivery_date?: Date | null;
+
   // Relationships
   credit_transactions: TCreditTransaction[];
   benefactor?: TBenefactor | null;
@@ -485,6 +489,7 @@ export type TTrainingInvoice = {
   file_id?: string | null;
   file?: File | null;
   line_items?: TInvoiceLineItem[];
+  invoice_line_items?: TInvoiceLineItem[]; // Backend sends this name
   reminders?: TPaymentReminder[];
   is_booking_restricted?: boolean;
 };
