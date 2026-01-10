@@ -915,13 +915,13 @@ export default function StudentClassManagement({
                             {license.issue_date && (
                               <span>
                                 {t('studentClassManagement.issuedOn')}:{' '}
-                                {formatDate(license.issue_date, 'DD.MM.YYYY')}
+                                {formatDate(license.issue_date, 'dd.MM.yyyy')}
                               </span>
                             )}
                             {license.expiry_date && (
                               <span>
                                 {t('studentClassManagement.expiresOn')}:{' '}
-                                {formatDate(license.expiry_date, 'DD.MM.YYYY')}
+                                {formatDate(license.expiry_date, 'dd.MM.yyyy')}
                               </span>
                             )}
                             {license.license_number && (

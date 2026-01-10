@@ -7,8 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DateValue } from '@internationalized/date';
 import { useMedia } from '@/hooks/use-media';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { registerLocale } from 'react-datepicker';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
@@ -23,7 +22,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 const getStatusOptions = (t: any) => [
   {

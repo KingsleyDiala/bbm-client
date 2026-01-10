@@ -13,8 +13,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
 import { DatePicker } from '@/components/ui/datepicker';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import dynamic from 'next/dynamic';
 import cn from '@/utils/class-names';
 import QuantityInput from '@/components/ui/quantity-input';
@@ -23,7 +22,7 @@ import MultiSelect from '@/components/ui/multi-select';
 import QuillEditor from '@/components/ui/quill-editor';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),

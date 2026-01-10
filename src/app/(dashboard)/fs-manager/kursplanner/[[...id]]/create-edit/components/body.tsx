@@ -37,8 +37,7 @@ const TextEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 });
 
 // Internationalization
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { registerLocale } from 'react-datepicker';
 import { addCourseInput } from '@/utils/validators/kursplanner-schema';
 import { useQuery } from '@tanstack/react-query';
@@ -55,7 +54,7 @@ import QuillLoader from '@/components/loader/quill-loader';
 import { QUERY_KEYS } from '@/config/query-config';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 interface BodyProps {
   register: any;

@@ -4,7 +4,7 @@ import { Button, Text, Title, Badge } from 'rizzui';
 import { MdOutlineCalendarMonth, MdOutlineClass, MdOutlineDelete, MdOutlineCancel } from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture } from 'date-fns';
-import de from 'date-fns/locale/de';
+import { de } from 'date-fns/locale';
 import { IoCarSportOutline } from 'react-icons/io5';
 import { AiOutlineUser } from 'react-icons/ai';
 import NewAppointmentView from './create-appointment';

@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import { format } from 'date-fns';
 import AvgDeliveryTime from '@/app/shared/logistics/dashboard/avg-delivery-time';
 import ComplaintRate from '@/app/shared/logistics/dashboard/complaint-rate';
 import ComplaintReason from '@/app/shared/logistics/dashboard/complaint-reason';
@@ -13,7 +13,7 @@ import TopCustomer from '@/app/shared/logistics/dashboard/top-customer';
 import TopShipmentCountries from '@/app/shared/logistics/dashboard/top-shipment-countries';
 import ShipmentTableWidget from '@/app/shared/logistics/dashboard/shipment-table';
 
-const thisMonth = dayjs(new Date()).format('MMMM YYYY');
+const thisMonth = format(new Date(), 'MMMM yyyy');
 
 export default function LogisticsDashboard() {
   return (

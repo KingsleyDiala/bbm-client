@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -35,10 +35,11 @@ const PriceListTable = ({
   canArchiveItem = true,
 }: PriceListTableProps) => {
   const store = usePriceListStore();
+  // Use selectors to properly subscribe to state changes
+  const priceLists = usePriceListStore((state) => state.priceLists);
   const t = useTranslations('forms.tables.priceLists');
   const tCommon = useTranslations('common');
   const [pageSize, setPageSize] = useState(100);
-  const priceLists = store.priceLists;
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
@@ -48,6 +49,14 @@ const PriceListTable = ({
     queryKey: [QUERY_KEYS.PRICE_LISTS],
     queryFn: priceListApi.getAll,
   });
+
+  // Sync query data to store (v5 pattern)
+  useEffect(() => {
+    if (priceListsQuery.data) {
+      store.setPriceLists(priceListsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListsQuery.data]);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {

@@ -43,10 +43,10 @@ export const getColumns = () => [
     render: (date: Date) => (
       <span className="ms-6 block">
         <Text className="mb-1 text-gray-700">
-          {formatDate(date, 'MMMM D, YYYY')}
+          {formatDate(date, 'MMMM d, yyyy')}
         </Text>
         <Text className="text-[13px] text-gray-500">
-          {formatDate(date, 'h:mm A')}
+          {formatDate(date, 'h:mm a')}
         </Text>
       </span>
     ),

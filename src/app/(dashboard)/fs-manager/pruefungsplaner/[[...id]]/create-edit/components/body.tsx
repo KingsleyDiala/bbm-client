@@ -12,8 +12,7 @@ import dynamic from 'next/dynamic';
 import { DatePicker } from '@/components/ui/datepicker';
 import QuillLoader from '@/components/loader/quill-loader';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import {
   useCommonTranslation,
   useFormsTranslation,
@@ -22,7 +21,7 @@ import MultiSelect from '@/components/ui/multi-select';
 import QuantityInput from '@/components/ui/quantity-input';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {

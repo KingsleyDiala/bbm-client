@@ -44,6 +44,7 @@ const CreateCourseModal: React.FC = () => {
         size: '4xl',
         className: 'dark:bg-gray-30',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        noPadding: false,
       });
     } else if (shouldOpenEditModal && course) {
       openModal({
@@ -51,6 +52,7 @@ const CreateCourseModal: React.FC = () => {
         size: '4xl',
         className: 'dark:bg-gray-30',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        noPadding: false,
       });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.courses]);

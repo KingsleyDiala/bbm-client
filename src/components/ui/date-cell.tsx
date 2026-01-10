@@ -27,16 +27,16 @@ export default function DateCell({
 
   // Use locale-specific default formats if not provided
   const defaultDateFormat =
-    dateFormat || (locale === 'de' ? 'DD. MMMM YYYY' : 'MMMM D, YYYY');
+    dateFormat || (locale === 'de' ? 'dd. MMMM yyyy' : 'MMMM d, yyyy');
   const defaultTimeFormat =
-    timeFormat || (locale === 'de' ? 'HH:mm' : 'h:mm A');
+    timeFormat || (locale === 'de' ? 'HH:mm' : 'h:mm a');
   const timeSuffix = locale === 'de' ? ' Uhr' : '';
 
   return (
     <div className={cn(className, 'grid gap-1')}>
       {!hideDate && (
         <time
-          dateTime={formatDateWithLocale(date, 'YYYY-MM-DD', locale)}
+          dateTime={formatDateWithLocale(date, 'yyyy-MM-dd', locale)}
           className={cn('font-medium text-gray-700', dateClassName)}
         >
           {formatDateWithLocale(date, defaultDateFormat, locale)}

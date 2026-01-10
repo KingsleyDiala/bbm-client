@@ -140,7 +140,7 @@ export default function StepReview({
 
   const formatDisplayDate = (date: Date | string | undefined) => {
     if (!date) return '-';
-    return formatDate(date, 'DD.MM.YYYY');
+    return formatDate(date, 'dd.MM.yyyy');
   };
 
   return (

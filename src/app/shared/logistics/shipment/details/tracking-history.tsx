@@ -70,10 +70,10 @@ export const getColumns = () => [
     render: (date: Date) => (
       <div className="ml-6">
         <Text className="mb-1 text-gray-700">
-          {formatDate(date, 'MMMM D, YYYY')}
+          {formatDate(date, 'MMMM d, yyyy')}
         </Text>
         <Text className="text-[13px] text-gray-500">
-          {formatDate(date, 'h:mm A')}
+          {formatDate(date, 'h:mm a')}
         </Text>
       </div>
     ),
@@ -86,10 +86,10 @@ export const getColumns = () => [
     render: (updatedAt: Date) => (
       <>
         <Text className="mb-1 text-gray-700">
-          {formatDate(updatedAt, 'MMMM D, YYYY')}
+          {formatDate(updatedAt, 'MMMM d, yyyy')}
         </Text>
         <Text className="text-[13px] text-gray-500">
-          {formatDate(updatedAt, 'h:mm A')}
+          {formatDate(updatedAt, 'h:mm a')}
         </Text>
       </>
     ),

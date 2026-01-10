@@ -247,9 +247,9 @@ export default function StepTraining({
     key: course.id,
     description:
       course.start_date && course.end_date
-        ? `${formatDate(course.start_date, 'DD.MM.YYYY')} - ${formatDate(
+        ? `${formatDate(course.start_date, 'dd.MM.yyyy')} - ${formatDate(
             course.end_date,
-            'DD.MM.YYYY'
+            'dd.MM.yyyy'
           )}`
         : '',
   }));
@@ -672,7 +672,7 @@ export default function StepTraining({
                                 </div>
                                 <div className="mt-1 text-sm text-gray-500">
                                   {license.issue_date
-                                    ? formatDate(license.issue_date, 'DD.MM.YYYY')
+                                    ? formatDate(license.issue_date, 'dd.MM.yyyy')
                                     : '-'}
                                   {license.license_number && (
                                     <span className="ml-2">

@@ -10,14 +10,13 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Translations
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { useEffect, useState } from 'react';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 // Dynamic imports
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {

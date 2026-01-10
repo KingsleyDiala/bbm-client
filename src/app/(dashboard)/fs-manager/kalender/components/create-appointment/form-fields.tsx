@@ -15,8 +15,7 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { DatePicker } from '@/components/ui/datepicker';
 // Translations
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import CheckboxComponent from '@/components/ui/checkbox-component';
 import useInstructorStore from 'store/fs-manager/instructors';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
@@ -34,7 +33,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),

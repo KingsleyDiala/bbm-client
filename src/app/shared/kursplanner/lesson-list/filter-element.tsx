@@ -6,8 +6,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DateValue } from '@internationalized/date';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { registerLocale } from 'react-datepicker';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
@@ -18,7 +17,7 @@ import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 export const statusOptions = [
   {

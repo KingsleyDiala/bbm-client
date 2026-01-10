@@ -6,11 +6,10 @@ import type { FullVehicleSchemaType } from '../types';
 import { DatePicker } from '@/components/ui/datepicker';
 import MoneyInput from '@/components/ui/money-input';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 interface StepDatesFinancialProps {
   className?: string;

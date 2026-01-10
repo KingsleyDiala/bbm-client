@@ -26,7 +26,7 @@ import userApi from '@/data/api/general/user-api';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
 import { DatePicker } from '@/components/ui/datepicker';
-import de from 'date-fns/locale/de';
+import { de } from 'date-fns/locale';
 import { registerLocale } from 'react-datepicker';
 import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
 import { getSelectOptions } from '@/utils/format-select-options';

@@ -1,16 +1,28 @@
 'use client';
 
 import type { CalendarEvent } from '@/types';
-import dayjs from 'dayjs';
 import { useCallback, useMemo } from 'react';
-import { Calendar, dayjsLocalizer } from 'react-big-calendar';
+import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
+import { format, parse, startOfWeek, getDay } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import EventForm from '@/app/shared/event-calendar/event-form';
 import DetailsEvents from '@/app/shared/event-calendar/details-event';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import cn from '@/utils/class-names';
 
-const localizer = dayjsLocalizer(dayjs);
+const locales = {
+  de: de,
+  en: enUS,
+};
+
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales,
+});
 
 // rbc-active -> black button active
 const calendarToolbarClassName =
@@ -50,13 +62,13 @@ export default function EventCalendarView() {
       },
       scrollToTime: new Date(2023, 10, 27, 6),
       formats: {
-        dateFormat: 'D',
+        dateFormat: 'd',
         weekdayFormat: (date: Date, culture: any, localizer: any) =>
-          localizer.format(date, 'ddd', culture),
+          localizer.format(date, 'EEE', culture),
         dayFormat: (date: Date, culture: any, localizer: any) =>
-          localizer.format(date, 'ddd M/D', culture),
+          localizer.format(date, 'EEE M/d', culture),
         timeGutterFormat: (date: Date, culture: any, localizer: any) =>
-          localizer.format(date, 'hh A', culture),
+          localizer.format(date, 'hh a', culture),
       },
     }),
     []

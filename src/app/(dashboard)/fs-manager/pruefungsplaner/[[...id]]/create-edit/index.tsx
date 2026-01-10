@@ -43,12 +43,14 @@ const CreateEditTestPlanModal: React.FC = () => {
         view: <View />,
         size: '3xl',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        noPadding: false,
       });
     } else if (shouldOpenEditModal && testPlan) {
       openModal({
         view: <View testPlan={testPlan as any} />,
         size: '3xl',
         backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        noPadding: false,
       });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.tests]);

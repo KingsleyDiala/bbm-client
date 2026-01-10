@@ -1,25 +1,26 @@
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
-import de from 'dayjs/locale/de';
-import localizedFormat from 'dayjs/plugin/localizedFormat';
+import { format, parseISO } from 'date-fns';
+import { toZonedTime } from 'date-fns-tz';
+import { de } from 'date-fns/locale';
 
-// Use the plugins
-dayjs.extend(utc);
-dayjs.extend(timezone);
-dayjs.extend(localizedFormat);
-dayjs.locale(de);
+const TIMEZONE = 'Europe/Berlin';
 
+/**
+ * Format a date with German locale and Europe/Berlin timezone
+ *
+ * Note: date-fns format tokens differ from dayjs:
+ * - dd = day of month (01-31)
+ * - MMMM = full month name
+ * - yyyy = 4-digit year
+ * - MMM = abbreviated month name
+ */
 export function formatDate(
   date?: Date | string,
-  format: string = 'DD. MMMM YYYY'
+  formatStr: string = 'dd. MMMM yyyy'
 ): string {
   if (!date) return '';
-  const newDate = new Date(date);
-  return dayjs(newDate)
-    .locale('de')
-    .tz('Europe/Berlin', true)
-    .utc()
-    .local()
-    .format(format);
+
+  const parsedDate = typeof date === 'string' ? parseISO(date) : new Date(date);
+  const zonedDate = toZonedTime(parsedDate, TIMEZONE);
+
+  return format(zonedDate, formatStr, { locale: de });
 }

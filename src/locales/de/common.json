@@ -377,7 +377,7 @@
       "time": "Zeit",
       "timeFormat": {
         "suffix": "Uhr",
-        "defaultDateFormat": "DD. MMMM YYYY",
+        "defaultDateFormat": "dd. MMMM yyyy",
         "defaultTimeFormat": "HH:mm"
       },
       "password": "Passwort",

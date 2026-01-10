@@ -26,8 +26,10 @@ import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
+  // Use selectors to properly subscribe to state changes
+  const listItems = usePriceListStore((state) => state.priceListItems);
+  const isStoreLoading = usePriceListStore((state) => state.isLoading);
   const [pageSize, setPageSize] = useState(15);
-  const listItems = store.priceListItems;
   const t = useTranslations('forms.tables.priceListItems');
   const tCommon = useTranslations('common');
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
@@ -275,7 +277,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     );
   }
 
-  if (store.isLoading) {
+  if (isStoreLoading) {
     return (
       <div className="flex h-[400px] w-full items-center justify-center">
         <LoadingSpinner />

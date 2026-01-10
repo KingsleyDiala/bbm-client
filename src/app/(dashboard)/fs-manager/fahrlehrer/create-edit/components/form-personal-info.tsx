@@ -11,12 +11,11 @@ import { PhoneNumber } from '@/components/ui/phone-input';
 import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from './form-select-data';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
   ssr: false,

@@ -10,13 +10,12 @@ import { PhoneNumber } from '@/components/ui/phone-input';
 import { DatePicker } from '@/components/ui/datepicker';
 import type { FullInstructorSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import en from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from '../../create-edit/components/form-select-data';
 
 registerLocale('de', de);
-registerLocale('en', en);
+registerLocale('en', enUS);
 
 const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
   ssr: false,
@@ -63,7 +62,8 @@ export default function StepPersonal({
               : country.name?.common,
           flag: country.flags?.png,
         }))
-        .sort((a, b) => a.name.localeCompare(b.name))
+        .filter((item) => item.name)
+        .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
     : [];
 
   return (

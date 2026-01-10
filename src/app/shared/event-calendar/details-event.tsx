@@ -54,16 +54,16 @@ function DetailsEvents({ event }: { event: CalendarEvent }) {
             <MdOutlineCalendarMonth className="h-5 w-5" />
             <span>Event Start:</span>
             <span className="font-medium text-gray-1000">
-              {formatDate(event.start, 'MMMM D, YYYY')} at{' '}
-              {formatDate(event.start, 'h:mm A')}
+              {formatDate(event.start, 'MMMM d, yyyy')} at{' '}
+              {formatDate(event.start, 'h:mm a')}
             </span>
           </li>
           <li className="flex gap-2">
             <MdOutlineCalendarMonth className="h-5 w-5" />
             <span>Event End:</span>
             <span className="font-medium text-gray-1000">
-              {formatDate(event.end, 'MMMM D, YYYY')} at{' '}
-              {formatDate(event.end, 'h:mm A')}
+              {formatDate(event.end, 'MMMM d, yyyy')} at{' '}
+              {formatDate(event.end, 'h:mm a')}
             </span>
           </li>
           {event.location && (

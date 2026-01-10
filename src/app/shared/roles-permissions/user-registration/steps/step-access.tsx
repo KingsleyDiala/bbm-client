@@ -9,8 +9,7 @@ import { DatePicker } from '@/components/ui/datepicker';
 import { Password } from 'rizzui';
 import type { FullUserSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import enUS from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { UserStatus } from '@/data/api/helper/user';
 import type { TRole } from '@/data/api/helper/roles';
 

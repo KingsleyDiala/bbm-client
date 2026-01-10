@@ -3,7 +3,7 @@
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Title, Text } from '@/components/ui/text';
-import dayjs from 'dayjs';
+import { format } from 'date-fns';
 import { ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { PiArrowSquareOut } from 'react-icons/pi';
 import { RoundedTopBarFill } from '@/components/charts/rounded-topbar';
@@ -126,10 +126,10 @@ export const getColumns = ({ sortConfig, onHeaderCellClick }: Columns) => [
     render: (value: Date) => (
       <div className="">
         <Text className="mb-1 font-medium text-gray-700">
-          {dayjs(value).format('mm')}m {dayjs(value).format('ss')}s
+          {format(new Date(value), 'mm')}m {format(new Date(value), 'ss')}s
         </Text>
         <Text className="text-[13px] text-gray-500">
-          {dayjs(value).format('DD MMM YYYY')}
+          {format(new Date(value), 'dd MMM yyyy')}
         </Text>
       </div>
     ),

@@ -9,8 +9,7 @@ import SelectLoader from '@/components/loader/select-loader';
 import { DatePicker } from '@/components/ui/datepicker';
 import type { FullUserSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
-import de from 'date-fns/locale/de';
-import enUS from 'date-fns/locale/en-US';
+import { de, enUS } from 'date-fns/locale';
 import { salutationOption } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-select-data';
 
 // Register both locales for date picker
