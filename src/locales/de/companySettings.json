@@ -10,7 +10,10 @@
     "social": "Social Media",
     "branding": "Branding",
     "banking": "Bankverbindung",
-    "financial": "Finanzen"
+    "financial": "Finanzen",
+    "invoiceDisplay": "Rechnungsanzeige",
+    "paymentReminders": "Mahnwesen",
+    "cancellationPolicy": "Stornobedingungen"
   },
 
   "fields": {
@@ -64,7 +67,12 @@
     "invalidIban": "Ungültige IBAN (z.B. DE89 3704 0044 0532 0130 00)",
     "invalidBic": "Ungültiger BIC/SWIFT-Code (z.B. COBADEFFXXX)",
     "creditLimitPositive": "Kreditlimit muss positiv sein",
-    "invalidTime": "Ungültiges Zeitformat (z.B. 09:00)"
+    "invalidTime": "Ungültiges Zeitformat (z.B. 09:00)",
+    "reminderDaysMin": "Mindestens 1 Tag erforderlich",
+    "reminderDaysMax": "Maximal 90 Tage erlaubt",
+    "duplicateTierHours": "Eine Stufe mit diesem Stundenwert existiert bereits",
+    "tiersNotUnique": "Stundenwerte der Stufen müssen eindeutig sein",
+    "tiersNotAscending": "Stufen müssen aufsteigend nach Stunden sortiert sein"
   },
 
   "logo": {
@@ -120,6 +128,102 @@
       "immediateDesc": "Der Betrag wird sofort bei Bestätigung der Buchung abgebucht.",
       "onCompletion": "Nach Abschluss der Fahrstunde",
       "onCompletionDesc": "Der Betrag wird erst nach Abschluss der Fahrstunde durch den Fahrlehrer abgebucht."
+    }
+  },
+
+  "invoiceDisplay": {
+    "description": "Steuern Sie, welche Informationen auf Rechnungen angezeigt werden.",
+    "sections": {
+      "paymentTerms": "Zahlungsbedingungen",
+      "customTexts": "Benutzerdefinierte Texte",
+      "displayToggles": "Anzeigeoptionen",
+      "behavior": "Verhalten"
+    },
+    "paymentTerms": {
+      "title": "Zahlungsfrist",
+      "days": "Zahlungsziel (Tage)",
+      "daysDesc": "Anzahl der Tage bis zur Fälligkeit der Rechnung nach Rechnungsstellung.",
+      "taxRate": "Standard-Steuersatz",
+      "taxRateDesc": "Der Standard-MwSt.-Satz für neue Rechnungen (z.B. 0.19 für 19%)."
+    },
+    "customTexts": {
+      "footerText": "Fußzeile",
+      "footerTextDesc": "Benutzerdefinierter Text am Ende der Rechnung (z.B. Dankesnachricht).",
+      "footerPlaceholder": "Vielen Dank für Ihr Vertrauen!",
+      "paymentInstructions": "Zahlungshinweise",
+      "paymentInstructionsDesc": "Spezielle Zahlungsanweisungen für den Kunden.",
+      "paymentInstructionsPlaceholder": "Bitte überweisen Sie den Betrag unter Angabe der Rechnungsnummer.",
+      "termsConditions": "Allgemeine Geschäftsbedingungen",
+      "termsConditionsDesc": "AGB-Text oder Verweis auf AGB.",
+      "termsConditionsPlaceholder": "Es gelten unsere Allgemeinen Geschäftsbedingungen...",
+      "legalDisclaimer": "Rechtlicher Hinweis",
+      "legalDisclaimerDesc": "Rechtliche Hinweise oder Haftungsausschluss.",
+      "legalDisclaimerPlaceholder": "Kleinunternehmer gemäß § 19 UStG..."
+    },
+    "toggles": {
+      "title": "Angezeigte Unternehmensdaten",
+      "description": "Wählen Sie, welche Unternehmensinformationen auf Rechnungen angezeigt werden sollen.",
+      "showTaxId": "Steuernummer anzeigen",
+      "showTaxIdDesc": "Zeigt die Steuernummer auf der Rechnung an.",
+      "showVatNumber": "USt-IdNr. anzeigen",
+      "showVatNumberDesc": "Zeigt die Umsatzsteuer-Identifikationsnummer an.",
+      "showRegistration": "Handelsregisternummer anzeigen",
+      "showRegistrationDesc": "Zeigt die Handelsregisternummer auf der Rechnung an.",
+      "showCourt": "Registergericht anzeigen",
+      "showCourtDesc": "Zeigt das Registergericht auf der Rechnung an.",
+      "showDirectors": "Geschäftsführer anzeigen",
+      "showDirectorsDesc": "Zeigt die Namen der Geschäftsführer auf der Rechnung an.",
+      "showContact": "Kontaktdaten anzeigen",
+      "showContactDesc": "Zeigt Telefon und E-Mail auf der Rechnung an."
+    },
+    "hideBankWhenPaid": "Bankdaten bei bezahlten Rechnungen ausblenden",
+    "hideBankWhenPaidDesc": "Blendet die Bankverbindung und Öffnungszeiten auf vollständig bezahlten Rechnungen aus, da keine Zahlung mehr erforderlich ist."
+  },
+
+  "paymentReminders": {
+    "description": "Konfigurieren Sie automatische Zahlungserinnerungen für überfällige Rechnungen.",
+    "enabled": "Automatische Mahnungen aktivieren",
+    "enabledDesc": "Wenn aktiviert, werden überfällige Rechnungen automatisch gemahnt.",
+    "schedule": {
+      "title": "Mahnungsintervalle",
+      "description": "Legen Sie fest, nach wie vielen Tagen nach Fälligkeit eine Mahnung versendet werden soll.",
+      "firstReminder": "1. Mahnung",
+      "secondReminder": "2. Mahnung",
+      "thirdReminder": "3. Mahnung",
+      "daysAfterDue": "Tage nach Fälligkeit",
+      "finalNoticeInfo": "Die letzte Mahnung (Mahnbescheid) wird automatisch 9 Tage nach der 3. Mahnung versendet und kann eine Buchungssperre auslösen."
+    },
+    "restrictBooking": "Buchungssperre bei Mahnbescheid",
+    "restrictBookingDesc": "Sperrt die Buchungsmöglichkeit für Schüler nach dem Mahnbescheid bis die Rechnung beglichen ist.",
+    "autoOverdue": {
+      "title": "Automatische Statusänderung",
+      "enabled": "Rechnungen automatisch als überfällig markieren",
+      "enabledDesc": "Markiert Rechnungen automatisch als 'Überfällig', wenn das Fälligkeitsdatum überschritten ist."
+    },
+    "cronInfo": "Die Mahnungen werden täglich um 09:00 Uhr automatisch verarbeitet. Die Statusprüfung für überfällige Rechnungen erfolgt täglich um Mitternacht."
+  },
+
+  "cancellationPolicy": {
+    "description": "Konfigurieren Sie die Stornogebühren für kurzfristige Absagen.",
+    "enableMultiTier": "Mehrstufige Stornobedingungen aktivieren",
+    "enableMultiTierDesc": "Ermöglicht gestaffelte Gebühren basierend auf dem Zeitpunkt der Stornierung.",
+    "defaultSettings": "Standard-Stornobedingungen",
+    "windowHours": "Stornofrist",
+    "hoursBeforeStart": "Stunden vor Terminbeginn",
+    "feePercent": "Stornogebühr",
+    "defaultSettingsNote": "Diese Einstellungen gelten, wenn die mehrstufigen Stornobedingungen deaktiviert sind. Bei aktivierten Staffelgebühren werden die unten konfigurierten Stufen verwendet.",
+    "hours": "Stunden",
+    "tiers": {
+      "title": "Stornogebühren-Staffel",
+      "description": "Definieren Sie verschiedene Gebührenstufen basierend auf dem Zeitpunkt der Stornierung vor dem Termin.",
+      "add": "Stufe hinzufügen",
+      "addFirst": "Erste Stufe hinzufügen",
+      "empty": "Keine Stufen konfiguriert. Fügen Sie mindestens eine Stufe hinzu.",
+      "lessThan": "Weniger als",
+      "chargesFee": "Gebühr",
+      "example": "Vorschau der Stornobedingungen:",
+      "exampleItem": "Stornierung weniger als {hours} Stunden vorher = {fee}% Gebühr",
+      "exampleFree": "Stornierung mehr als {hours} Stunden vorher = Kostenlos"
     }
   },
 

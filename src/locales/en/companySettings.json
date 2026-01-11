@@ -10,7 +10,10 @@
     "social": "Social Media",
     "branding": "Branding",
     "banking": "Banking",
-    "financial": "Financial"
+    "financial": "Financial",
+    "invoiceDisplay": "Invoice Display",
+    "paymentReminders": "Reminders",
+    "cancellationPolicy": "Cancellation Policy"
   },
 
   "fields": {
@@ -64,7 +67,12 @@
     "invalidIban": "Invalid IBAN (e.g. DE89 3704 0044 0532 0130 00)",
     "invalidBic": "Invalid BIC/SWIFT code (e.g. COBADEFFXXX)",
     "creditLimitPositive": "Credit limit must be positive",
-    "invalidTime": "Invalid time format (e.g. 09:00)"
+    "invalidTime": "Invalid time format (e.g. 09:00)",
+    "reminderDaysMin": "At least 1 day required",
+    "reminderDaysMax": "Maximum 90 days allowed",
+    "duplicateTierHours": "A tier with this hour value already exists",
+    "tiersNotUnique": "Tier hours must be unique",
+    "tiersNotAscending": "Tiers must be in ascending order by hours"
   },
 
   "logo": {
@@ -120,6 +128,102 @@
       "immediateDesc": "The amount is charged immediately when the booking is confirmed.",
       "onCompletion": "After Lesson Completion",
       "onCompletionDesc": "The amount is charged only after the lesson is marked as completed by the instructor."
+    }
+  },
+
+  "invoiceDisplay": {
+    "description": "Control which information is displayed on invoices.",
+    "sections": {
+      "paymentTerms": "Payment Terms",
+      "customTexts": "Custom Texts",
+      "displayToggles": "Display Options",
+      "behavior": "Behavior"
+    },
+    "paymentTerms": {
+      "title": "Payment Terms",
+      "days": "Payment Due (Days)",
+      "daysDesc": "Number of days until invoice is due after issue date.",
+      "taxRate": "Default Tax Rate",
+      "taxRateDesc": "The default VAT rate for new invoices (e.g., 0.19 for 19%)."
+    },
+    "customTexts": {
+      "footerText": "Footer Text",
+      "footerTextDesc": "Custom text at the bottom of the invoice (e.g., thank you message).",
+      "footerPlaceholder": "Thank you for your business!",
+      "paymentInstructions": "Payment Instructions",
+      "paymentInstructionsDesc": "Special payment instructions for the customer.",
+      "paymentInstructionsPlaceholder": "Please transfer the amount using the invoice number as reference.",
+      "termsConditions": "Terms & Conditions",
+      "termsConditionsDesc": "Terms and conditions text or reference.",
+      "termsConditionsPlaceholder": "Our general terms and conditions apply...",
+      "legalDisclaimer": "Legal Disclaimer",
+      "legalDisclaimerDesc": "Legal notices or liability disclaimer.",
+      "legalDisclaimerPlaceholder": "Small business according to § 19 UStG..."
+    },
+    "toggles": {
+      "title": "Displayed Company Information",
+      "description": "Choose which company information should be displayed on invoices.",
+      "showTaxId": "Show Tax ID",
+      "showTaxIdDesc": "Displays the tax ID on the invoice.",
+      "showVatNumber": "Show VAT Number",
+      "showVatNumberDesc": "Displays the VAT identification number.",
+      "showRegistration": "Show Registration Number",
+      "showRegistrationDesc": "Displays the commercial register number on the invoice.",
+      "showCourt": "Show Registration Court",
+      "showCourtDesc": "Displays the registration court on the invoice.",
+      "showDirectors": "Show Managing Directors",
+      "showDirectorsDesc": "Displays the names of managing directors on the invoice.",
+      "showContact": "Show Contact Details",
+      "showContactDesc": "Displays phone and email on the invoice."
+    },
+    "hideBankWhenPaid": "Hide bank details on paid invoices",
+    "hideBankWhenPaidDesc": "Hides bank details and opening hours on fully paid invoices since no payment is required."
+  },
+
+  "paymentReminders": {
+    "description": "Configure automatic payment reminders for overdue invoices.",
+    "enabled": "Enable Automatic Reminders",
+    "enabledDesc": "When enabled, overdue invoices will be automatically reminded.",
+    "schedule": {
+      "title": "Reminder Schedule",
+      "description": "Set after how many days past due a reminder should be sent.",
+      "firstReminder": "1st Reminder",
+      "secondReminder": "2nd Reminder",
+      "thirdReminder": "3rd Reminder",
+      "daysAfterDue": "days after due",
+      "finalNoticeInfo": "The final notice will be sent automatically 9 days after the 3rd reminder and may trigger a booking restriction."
+    },
+    "restrictBooking": "Booking Restriction on Final Notice",
+    "restrictBookingDesc": "Blocks booking capability for students after final notice until the invoice is paid.",
+    "autoOverdue": {
+      "title": "Automatic Status Change",
+      "enabled": "Auto-mark invoices as overdue",
+      "enabledDesc": "Automatically marks invoices as 'Overdue' when past their due date."
+    },
+    "cronInfo": "Payment reminders are processed daily at 9:00 AM. The overdue status check runs daily at midnight."
+  },
+
+  "cancellationPolicy": {
+    "description": "Configure cancellation fees for late cancellations.",
+    "enableMultiTier": "Enable Multi-Tier Cancellation Policy",
+    "enableMultiTierDesc": "Allows graduated fees based on when the cancellation occurs.",
+    "defaultSettings": "Default Cancellation Settings",
+    "windowHours": "Cancellation Window",
+    "hoursBeforeStart": "hours before appointment start",
+    "feePercent": "Cancellation Fee",
+    "defaultSettingsNote": "These settings apply when multi-tier policy is disabled. When enabled, the configured tiers below will be used instead.",
+    "hours": "hours",
+    "tiers": {
+      "title": "Cancellation Fee Tiers",
+      "description": "Define different fee levels based on when the cancellation occurs before the appointment.",
+      "add": "Add Tier",
+      "addFirst": "Add First Tier",
+      "empty": "No tiers configured. Add at least one tier.",
+      "lessThan": "Less than",
+      "chargesFee": "Charges fee",
+      "example": "Cancellation policy preview:",
+      "exampleItem": "Cancellation less than {hours} hours before = {fee}% fee",
+      "exampleFree": "Cancellation more than {hours} hours before = Free"
     }
   },
 

@@ -55,6 +55,13 @@ export type TCompanySettings = {
   default_benefactor_credit_limit?: number | string | null;
   // Billing Configuration
   billing_timing?: 'IMMEDIATE' | 'ON_COMPLETION' | null;
+  // Payment Reminder Settings (Mahnwesen)
+  payment_reminder_enabled?: boolean | null;
+  payment_reminder_first_days?: number | null;
+  payment_reminder_second_days?: number | null;
+  payment_reminder_final_days?: number | null;
+  payment_reminder_restrict_booking?: boolean | null;
+  auto_mark_overdue?: boolean | null;
   // Invoice Configuration
   default_tax_rate?: number | string | null;
   invoice_payment_terms_days?: number | null;
@@ -69,6 +76,7 @@ export type TCompanySettings = {
   invoice_show_court?: boolean;
   invoice_show_directors?: boolean;
   invoice_show_contact?: boolean;
+  invoice_hide_bank_when_paid?: boolean;
   // Opening Hours
   monday_is_open?: boolean;
   monday_open_time?: string | null;
@@ -107,6 +115,32 @@ export type TCompanySettingsUpdate = Omit<
   | 'logo_file'
   | 'favicon_file'
 >;
+
+// Cancellation Policy Types
+export type TCancellationPolicyTier = {
+  id: string;
+  hours_before: number;
+  fee_percent: number;
+};
+
+export type TCancellationPolicySettings = {
+  enabled: boolean;
+  default_cancellation_window_hours: number;
+  default_late_cancellation_fee_percent: number;
+  tiers: TCancellationPolicyTier[];
+};
+
+export type TCancellationPolicyUpdate = {
+  enabled: boolean;
+  default_cancellation_window_hours: number;
+  default_late_cancellation_fee_percent: number;
+  tiers: Omit<TCancellationPolicyTier, 'id'>[];
+};
+
+export type TCancellationPolicyResponse = {
+  data: TCancellationPolicySettings;
+  message?: string;
+};
 
 // API response with message
 export type TCompanySettingsResponse = {
@@ -173,6 +207,27 @@ export const companySettingsData = {
   deleteFavicon: async (): Promise<AxiosResponse<TCompanySettingsResponse>> => {
     const response = await accountApi.delete(
       '/fahrschule/company-settings/favicon'
+    );
+    return response;
+  },
+
+  // Get cancellation policy settings
+  getCancellationPolicy: async (): Promise<
+    AxiosResponse<TCancellationPolicyResponse>
+  > => {
+    const response = await accountApi.get(
+      '/fahrschule/company-settings/cancellation-policy'
+    );
+    return response;
+  },
+
+  // Update cancellation policy settings
+  updateCancellationPolicy: async (
+    data: TCancellationPolicyUpdate
+  ): Promise<AxiosResponse<TCancellationPolicyResponse>> => {
+    const response = await accountApi.put(
+      '/fahrschule/company-settings/cancellation-policy',
+      data
     );
     return response;
   },
