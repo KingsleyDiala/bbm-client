@@ -91,7 +91,7 @@ export default function PersonalInfoView() {
 
   const onSubmit: SubmitHandler<PersonalInfoFormTypes> = async (data) => {
     try {
-      let comparedObj = compareObjects(
+      const comparedObj = compareObjects(
         defaultValues(user?.data?.data.data),
         data
       );

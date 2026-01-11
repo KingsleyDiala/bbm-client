@@ -2012,7 +2012,8 @@
       "documentTemplates": "Dokumentvorlagen",
       "documentConfig": "Dokumentkonfiguration",
       "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest.",
-      "invoices": "Rechnungen"
+      "invoices": "Rechnungen",
+      "settings": "Einstellungen"
     }
   },
 

@@ -98,7 +98,7 @@ function OneWayFilter({ state }: any) {
     };
 
     function makeQueryString(queryObj: any) {
-      let path = [];
+      const path = [];
       for (const [key, value] of Object.entries(queryObj)) {
         path.push(`${key}=${value}`);
       }
@@ -241,7 +241,7 @@ function RoundWayFilter({ state }: any) {
     };
 
     function makeQueryString(queryObj: any) {
-      let path = [];
+      const path = [];
       for (const [key, value] of Object.entries(queryObj)) {
         path.push(`${key}=${value}`);
       }

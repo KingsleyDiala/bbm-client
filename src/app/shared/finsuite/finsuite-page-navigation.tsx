@@ -39,6 +39,10 @@ export default function FinSuitePageNavigation() {
       label: t('navigation.finSuite.invoices' as any),
       value: routes.fsManager.finSuite.invoices,
     },
+    {
+      label: t('navigation.finSuite.settings' as any),
+      value: routes.fsManager.finSuite.settings,
+    },
   ];
 
   const {

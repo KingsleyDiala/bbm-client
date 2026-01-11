@@ -28,13 +28,10 @@ import {
   PiScalesBold,
   PiShareNetworkBold,
   PiPaletteBold,
-  PiBankBold,
   PiUploadSimpleBold,
   PiTrashBold,
-  PiCurrencyEurBold,
   PiClockBold,
 } from 'react-icons/pi';
-import MoneyInput from '@/components/ui/money-input';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import Image from 'next/image';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
@@ -87,8 +84,6 @@ export default function CompanySettingsView() {
       { id: 'legal', name: t('tabs.legal'), icon: PiScalesBold },
       { id: 'social', name: t('tabs.social'), icon: PiShareNetworkBold },
       { id: 'branding', name: t('tabs.branding'), icon: PiPaletteBold },
-      { id: 'banking', name: t('tabs.banking'), icon: PiBankBold },
-      { id: 'financial', name: t('tabs.financial'), icon: PiCurrencyEurBold },
     ],
     [t]
   );
@@ -213,17 +208,6 @@ export default function CompanySettingsView() {
       tiktok_url: settingsData?.tiktok_url || '',
       primary_color: settingsData?.primary_color || '',
       secondary_color: settingsData?.secondary_color || '',
-      bank_name: settingsData?.bank_name || '',
-      bank_iban: settingsData?.bank_iban || '',
-      bank_bic: settingsData?.bank_bic || '',
-      bank_account_holder: settingsData?.bank_account_holder || '',
-      default_student_credit_limit: settingsData?.default_student_credit_limit
-        ? Number(settingsData.default_student_credit_limit)
-        : 500,
-      default_benefactor_credit_limit: settingsData?.default_benefactor_credit_limit
-        ? Number(settingsData.default_benefactor_credit_limit)
-        : 500,
-      billing_timing: settingsData?.billing_timing || 'IMMEDIATE',
       // Opening Hours
       monday_is_open: settingsData?.monday_is_open ?? true,
       monday_open_time: settingsData?.monday_open_time || '09:00',
@@ -269,7 +253,7 @@ export default function CompanySettingsView() {
       return val;
     };
 
-    // Check if field is a boolean opening hours field
+    // Check if field is a boolean field (opening hours)
     const isBooleanField = (field: string) => field.endsWith('_is_open');
 
     // Compare each field and only include changed ones
@@ -296,13 +280,6 @@ export default function CompanySettingsView() {
       'tiktok_url',
       'primary_color',
       'secondary_color',
-      'bank_name',
-      'bank_iban',
-      'bank_bic',
-      'bank_account_holder',
-      'default_student_credit_limit',
-      'default_benefactor_credit_limit',
-      'billing_timing',
       // Opening Hours
       'monday_is_open',
       'monday_open_time',
@@ -328,15 +305,8 @@ export default function CompanySettingsView() {
     ];
 
     for (const field of fieldsToCheck) {
-      // For credit limits, compare as numbers
-      if (field === 'default_student_credit_limit' || field === 'default_benefactor_credit_limit') {
-        const newNum = data[field] ?? null;
-        const oldNum = settings[field] ? Number(settings[field]) : null;
-        if (newNum !== oldNum) {
-          (changedFields as Record<string, unknown>)[field] = newNum;
-        }
       // For boolean fields (opening hours), compare directly
-      } else if (isBooleanField(field)) {
+      if (isBooleanField(field)) {
         const newBool = data[field] as boolean;
         const oldBool = settings[field as keyof typeof settings] as boolean;
         if (newBool !== oldBool) {
@@ -985,189 +955,6 @@ export default function CompanySettingsView() {
     </>
   );
 
-  const renderBanking = () => (
-    <>
-      <Title as="h3" className="mb-4 text-lg font-semibold">
-        {t('tabs.banking')}
-      </Title>
-      <Text className="mb-4 text-sm text-gray-500">
-        {t('banking.description')}
-      </Text>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Controller
-          name="bank_name"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              color="primary"
-              label={t('fields.bankName')}
-              placeholder={t('placeholders.bankName')}
-              error={errors.bank_name?.message}
-            />
-          )}
-        />
-        <Controller
-          name="bank_account_holder"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              color="primary"
-              label={t('fields.accountHolder')}
-              placeholder={t('placeholders.accountHolder')}
-              error={errors.bank_account_holder?.message}
-            />
-          )}
-        />
-        <Controller
-          name="bank_iban"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              color="primary"
-              label={t('fields.iban')}
-              placeholder={t('placeholders.iban')}
-              error={errors.bank_iban?.message}
-            />
-          )}
-        />
-        <Controller
-          name="bank_bic"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              color="primary"
-              label={t('fields.bic')}
-              placeholder={t('placeholders.bic')}
-              error={errors.bank_bic?.message}
-            />
-          )}
-        />
-      </div>
-    </>
-  );
-
-  const renderFinancial = () => (
-    <>
-      <Title as="h3" className="mb-4 text-lg font-semibold">
-        {t('tabs.financial')}
-      </Title>
-      <Text className="mb-10 text-sm text-gray-500">
-        {t('financial.description')}
-      </Text>
-      <div className="grid gap-8 md:grid-cols-2">
-        <Controller
-          name="default_student_credit_limit"
-          control={control}
-          render={({ field }) => (
-            <MoneyInput
-              label={t('financial.studentCreditLimit')}
-              value={field.value ?? 500}
-              onValueChange={(val) => field.onChange(val ?? 500)}
-              placeholder="€ 500,00"
-              errorMessage={errors.default_student_credit_limit?.message}
-              minValue={0}
-              maxValue={999999.99}
-            />
-          )}
-        />
-        <Controller
-          name="default_benefactor_credit_limit"
-          control={control}
-          render={({ field }) => (
-            <MoneyInput
-              label={t('financial.benefactorCreditLimit')}
-              value={field.value ?? 500}
-              onValueChange={(val) => field.onChange(val ?? 500)}
-              placeholder="€ 500,00"
-              errorMessage={errors.default_benefactor_credit_limit?.message}
-              minValue={0}
-              maxValue={999999.99}
-            />
-          )}
-        />
-      </div>
-
-      {/* Note about credit limits */}
-      <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
-        <Text className="text-sm text-blue-800">
-          {t('financial.note')}
-        </Text>
-      </div>
-
-      {/* Billing Timing Section */}
-      <div className="mt-10 border-t border-gray-200 pt-8">
-        <Text className="mb-2 font-medium text-gray-900">
-          {t('financial.billingTiming.title')}
-        </Text>
-        <Text className="mb-6 text-sm text-gray-500">
-          {t('financial.billingTiming.description')}
-        </Text>
-        <Controller
-          name="billing_timing"
-          control={control}
-          render={({ field }) => (
-            <div className="space-y-4">
-              <label
-                className={cn(
-                  'flex cursor-pointer items-start gap-4 rounded-lg border-2 p-4 transition-all',
-                  field.value === 'IMMEDIATE'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-gray-200 hover:border-gray-300'
-                )}
-              >
-                <input
-                  type="radio"
-                  name="billing_timing"
-                  value="IMMEDIATE"
-                  checked={field.value === 'IMMEDIATE'}
-                  onChange={() => field.onChange('IMMEDIATE')}
-                  className="mt-1 h-4 w-4 text-primary focus:ring-primary"
-                />
-                <div className="flex-1">
-                  <Text className="font-medium text-gray-900">
-                    {t('financial.billingTiming.immediate')}
-                  </Text>
-                  <Text className="mt-1 text-sm text-gray-500">
-                    {t('financial.billingTiming.immediateDesc')}
-                  </Text>
-                </div>
-              </label>
-              <label
-                className={cn(
-                  'flex cursor-pointer items-start gap-4 rounded-lg border-2 p-4 transition-all',
-                  field.value === 'ON_COMPLETION'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-gray-200 hover:border-gray-300'
-                )}
-              >
-                <input
-                  type="radio"
-                  name="billing_timing"
-                  value="ON_COMPLETION"
-                  checked={field.value === 'ON_COMPLETION'}
-                  onChange={() => field.onChange('ON_COMPLETION')}
-                  className="mt-1 h-4 w-4 text-primary focus:ring-primary"
-                />
-                <div className="flex-1">
-                  <Text className="font-medium text-gray-900">
-                    {t('financial.billingTiming.onCompletion')}
-                  </Text>
-                  <Text className="mt-1 text-sm text-gray-500">
-                    {t('financial.billingTiming.onCompletionDesc')}
-                  </Text>
-                </div>
-              </label>
-            </div>
-          )}
-        />
-      </div>
-    </>
-  );
-
   const getTabContent = () => {
     switch (selectedTab) {
       case 'basic':
@@ -1182,10 +969,6 @@ export default function CompanySettingsView() {
         return renderSocialMedia();
       case 'branding':
         return renderBranding();
-      case 'banking':
-        return renderBanking();
-      case 'financial':
-        return renderFinancial();
       default:
         return renderBasicInfo();
     }
@@ -1201,53 +984,57 @@ export default function CompanySettingsView() {
       />
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
-        {/* Custom Tab List */}
-        <div className="flex space-x-1 rounded-xl bg-gray-100  p-1">
-          {tabs.map((tab) => (
-            <motion.button
-              key={tab.id}
-              type="button"
-              onClick={() => setSelectedTab(tab.id)}
-              className={cn(
-                'relative flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium leading-5 outline-none',
-                selectedTab === tab.id
-                  ? 'text-primary'
-                  : 'text-gray-600 hover:text-gray-900'
-              )}
-              whileHover={{ scale: selectedTab === tab.id ? 1 : 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.15 }}
-            >
-              {selectedTab === tab.id && (
-                <motion.div
-                  layoutId="activeTab"
-                  className="absolute inset-0 rounded-lg bg-gray-0 shadow-md"
-                  transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-2">
-                <tab.icon className="h-5 w-5" />
-                <span className="hidden sm:inline">{tab.name}</span>
-              </span>
-            </motion.button>
-          ))}
-        </div>
+        <div className="flex flex-col gap-6 lg:flex-row">
+          {/* Vertical Tab List - Left Side */}
+          <div className="w-full shrink-0 lg:w-56">
+            <div className="flex flex-row gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1 lg:flex-col lg:overflow-x-visible">
+              {tabs.map((tab) => (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedTab(tab.id)}
+                  className={cn(
+                    'relative flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-medium leading-5 outline-none transition-colors',
+                    selectedTab === tab.id
+                      ? 'text-white'
+                      : 'text-gray-600 hover:text-gray-900'
+                  )}
+                  whileHover={{ scale: selectedTab === tab.id ? 1 : 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  {selectedTab === tab.id && (
+                    <motion.div
+                      layoutId="activeTab"
+                      className="absolute inset-0 rounded-lg bg-primary shadow-md"
+                      transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-3">
+                    <tab.icon className="h-5 w-5 shrink-0" />
+                    <span>{tab.name}</span>
+                  </span>
+                </motion.button>
+              ))}
+            </div>
+          </div>
 
-        {/* Tab Content with AnimatePresence */}
-        <div className="mt-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedTab}
-              variants={tabContentVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
-              className="space-y-6 rounded-xl bg-gray-0 p-6 shadow"
-            >
-              {getTabContent()}
-            </motion.div>
-          </AnimatePresence>
+          {/* Tab Content - Right Side */}
+          <div className="min-w-0 flex-1">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedTab}
+                variants={tabContentVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={{ duration: 0.25, ease: 'easeInOut' }}
+                className="space-y-6 rounded-xl bg-gray-0 p-6 shadow"
+              >
+                {getTabContent()}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Action Buttons at Bottom */}

@@ -79,7 +79,7 @@ export default function ProfileSettingsView() {
     try {
       const userId = user.data?.data.data.id as string;
 
-      let comparedObj: any = compareObjects(
+      const comparedObj: any = compareObjects(
         defaultValues(user?.data?.data.data),
         data
       );

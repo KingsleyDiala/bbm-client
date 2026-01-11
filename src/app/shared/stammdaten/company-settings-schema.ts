@@ -149,35 +149,6 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
       .refine(isValidHexColor, { message: t('validation.invalidHex') })
       .optional()
       .or(z.literal('')),
-    bank_name: z.string().max(100).optional().or(z.literal('')),
-    bank_iban: z
-      .string()
-      .max(34)
-      .refine(isValidIban, { message: t('validation.invalidIban') })
-      .optional()
-      .or(z.literal('')),
-    bank_bic: z
-      .string()
-      .max(11)
-      .refine(isValidBic, { message: t('validation.invalidBic') })
-      .optional()
-      .or(z.literal('')),
-    bank_account_holder: z.string().max(100).optional().or(z.literal('')),
-    // Credit Limits
-    default_student_credit_limit: z
-      .number()
-      .min(0, t('validation.creditLimitPositive'))
-      .max(999999.99)
-      .optional()
-      .nullable(),
-    default_benefactor_credit_limit: z
-      .number()
-      .min(0, t('validation.creditLimitPositive'))
-      .max(999999.99)
-      .optional()
-      .nullable(),
-    // Billing Configuration
-    billing_timing: z.enum(['IMMEDIATE', 'ON_COMPLETION']).optional().nullable(),
     // Opening Hours
     monday_is_open: z.boolean().optional(),
     monday_open_time: z
@@ -287,13 +258,6 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   tiktok_url: '',
   primary_color: '',
   secondary_color: '',
-  bank_name: '',
-  bank_iban: '',
-  bank_bic: '',
-  bank_account_holder: '',
-  default_student_credit_limit: 500,
-  default_benefactor_credit_limit: 500,
-  billing_timing: 'IMMEDIATE',
   // Opening Hours - Weekdays open 09:00-18:00, Weekends closed
   monday_is_open: true,
   monday_open_time: '09:00',

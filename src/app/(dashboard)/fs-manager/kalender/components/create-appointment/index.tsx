@@ -202,7 +202,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         };
 
         // @ts-ignore
-        let comparedObj = compareObjects(defaultValues, payload);
+        const comparedObj = compareObjects(defaultValues, payload);
         // Make sure start and end dates are present in the updated object
 
         // @ts-ignore

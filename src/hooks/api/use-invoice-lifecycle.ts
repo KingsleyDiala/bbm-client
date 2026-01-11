@@ -266,3 +266,50 @@ export const useDownloadInvoicePdf = () => {
     },
   });
 };
+
+/**
+ * Hook to print invoice PDF
+ * Fetches the PDF from API and opens it in browser print dialog
+ */
+export const usePrintInvoicePdf = () => {
+  const t = useTranslations('invoice');
+
+  return useMutation<void, Error, { invoiceId: string }>({
+    mutationFn: async ({ invoiceId }) => {
+      const response = await invoiceApiHelper.getPdf(invoiceId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+
+      // Create a hidden iframe to load and print the PDF
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = 'none';
+      iframe.src = url;
+
+      document.body.appendChild(iframe);
+
+      // Wait for PDF to load, then trigger print
+      iframe.onload = () => {
+        setTimeout(() => {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+
+          // Clean up after print dialog closes
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+            window.URL.revokeObjectURL(url);
+          }, 1000);
+        }, 500);
+      };
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.printFailed'));
+      toast.error(message);
+      console.error('Error printing invoice PDF:', message);
+    },
+  });
+};

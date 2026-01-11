@@ -13,7 +13,7 @@ export function truncateText(
   );
 
   let truncated = '';
-  for (let word of words) {
+  for (const word of words) {
     if ((truncated + word).length > options.maxLength) break;
     truncated += word;
   }

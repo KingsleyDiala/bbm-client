@@ -32,7 +32,7 @@ export interface FlightingCardProps {
   quickest: boolean;
 }
 
-let countPerPage = 6;
+const countPerPage = 6;
 
 export default function FlightingCard() {
   const [isLoading, setLoading] = useState(false);

@@ -369,7 +369,7 @@ export default function VehicleRegistrationForm({
       if (vehicle) {
         // Update existing vehicle
         const defaultValue = VehicleDefaultValues(vehicle);
-        let updates: Record<string, unknown> = compareObjects(defaultValue, {
+        const updates: Record<string, unknown> = compareObjects(defaultValue, {
           ...flatData,
           status: mapStatusToEnum(flatData.status),
         });

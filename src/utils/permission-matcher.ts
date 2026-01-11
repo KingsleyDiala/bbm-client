@@ -46,7 +46,7 @@ export interface RouteAccessResult {
  */
 export function patternToRegex(pattern: string): RegExp {
   // Escape special regex characters except * and /
-  let regexStr = pattern
+  const regexStr = pattern
     .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
     // Replace ** with a placeholder to avoid double processing
     .replace(/\*\*/g, '{{MULTI_SEGMENT}}')

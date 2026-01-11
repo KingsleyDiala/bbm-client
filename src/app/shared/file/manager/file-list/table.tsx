@@ -278,7 +278,7 @@ export default function FileListTable({
       return;
     }
     let previewUrl = file.url;
-    let isHeic =
+    const isHeic =
       file.type === 'image/heic' ||
       file.type === 'image/heif' ||
       file.original_name?.toLowerCase().endsWith('.heic');

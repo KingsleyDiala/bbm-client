@@ -69,6 +69,7 @@ export const routes = {
       },
       overdueInvoices: '/fs-manager/finsuite/offene-rechnungen',
       invoices: '/fs-manager/finsuite/rechnungen',
+      settings: '/fs-manager/finsuite/einstellungen',
     },
     stammdaten: {
       index: '/fs-manager/stammdaten',
