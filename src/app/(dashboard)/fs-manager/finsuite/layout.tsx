@@ -22,7 +22,7 @@ const pageHeader = {
       name: 'Apps',
     },
     {
-      href: routes.fsManager.fahrschueler.index,
+      href: routes.fsManager.students.index,
       name: 'Fs Manager',
     },
     {

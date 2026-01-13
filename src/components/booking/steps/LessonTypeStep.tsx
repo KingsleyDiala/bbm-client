@@ -18,7 +18,7 @@ import { useTranslations } from 'next-intl';
 import { PiCar, PiNavigationArrow, PiWarning, PiInfo } from 'react-icons/pi';
 import SimpleBar from 'simplebar-react';
 import cn from '@/utils/class-names';
-import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/kalender/utils/translate-appointment-type';
+import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/calendar/utils/translate-appointment-type';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 import { TStudent } from 'store/fs-manager/types';

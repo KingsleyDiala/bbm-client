@@ -5,9 +5,9 @@
  * It supports pattern matching with wildcards for flexible route matching.
  *
  * Pattern syntax:
- * - Exact match: '/fs-manager/fahrschueler'
- * - Single segment wildcard: '/fs-manager/fahrschueler/*' (matches one path segment)
- * - Multi-segment wildcard: '/fs-manager/fahrschueler/**' (matches any nested path)
+ * - Exact match: '/fs-manager/students'
+ * - Single segment wildcard: '/fs-manager/students/*' (matches one path segment)
+ * - Multi-segment wildcard: '/fs-manager/students/**' (matches any nested path)
  *
  * @see /docs/PERMISSION_MATRIX.md for complete permission documentation
  */
@@ -46,73 +46,73 @@ export interface RoutePermissionConfig {
  * The first matching pattern wins.
  *
  * Example ordering:
- * 1. '/fs-manager/fahrschueler/anlegen' (most specific - CREATE)
- * 2. '/fs-manager/fahrschueler/{id}/bearbeiten' (specific action - UPDATE)
- * 3. '/fs-manager/fahrschueler/{id}' (single ID - READ)
- * 4. '/fs-manager/fahrschueler' (list view - READ)
+ * 1. '/fs-manager/students/create' (most specific - CREATE)
+ * 2. '/fs-manager/students/{id}/edit' (specific action - UPDATE)
+ * 3. '/fs-manager/students/{id}' (single ID - READ)
+ * 4. '/fs-manager/students' (list view - READ)
  */
 export const routePermissions: RoutePermissionConfig[] = [
   // ============================================
-  // STUDENTS (Fahrschüler)
+  // STUDENTS
   // ============================================
   {
-    pattern: '/fs-manager/fahrschueler/anlegen',
+    pattern: '/fs-manager/students/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_STUDENTS },
   },
   {
-    pattern: '/fs-manager/fahrschueler/new-entries/**',
+    pattern: '/fs-manager/students/new-entries/**',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_STUDENTS },
   },
   {
-    pattern: '/fs-manager/fahrschueler/*/bearbeiten',
+    pattern: '/fs-manager/students/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_STUDENTS },
   },
   {
-    pattern: '/fs-manager/fahrschueler/*',
+    pattern: '/fs-manager/students/*',
     requirement: { type: 'permission', value: PERMISSIONS.READ_STUDENTS },
   },
   {
-    pattern: '/fs-manager/fahrschueler',
+    pattern: '/fs-manager/students',
     requirement: { type: 'permission', value: PERMISSIONS.READ_STUDENTS },
   },
 
   // ============================================
-  // INSTRUCTORS (Fahrlehrer)
+  // INSTRUCTORS
   // ============================================
   {
-    pattern: '/fs-manager/fahrlehrer/anlegen',
+    pattern: '/fs-manager/instructors/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_INSTRUCTORS },
   },
   {
-    pattern: '/fs-manager/fahrlehrer/*/bearbeiten',
+    pattern: '/fs-manager/instructors/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_INSTRUCTORS },
   },
   {
-    pattern: '/fs-manager/fahrlehrer/*',
+    pattern: '/fs-manager/instructors/*',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INSTRUCTORS },
   },
   {
-    pattern: '/fs-manager/fahrlehrer',
+    pattern: '/fs-manager/instructors',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INSTRUCTORS },
   },
 
   // ============================================
-  // VEHICLES (Fahrzeuge)
+  // VEHICLES
   // ============================================
   {
-    pattern: '/fs-manager/fahrzeuge/anlegen',
+    pattern: '/fs-manager/vehicles/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_VEHICLES },
   },
   {
-    pattern: '/fs-manager/fahrzeuge/*/bearbeiten',
+    pattern: '/fs-manager/vehicles/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_VEHICLES },
   },
   {
-    pattern: '/fs-manager/fahrzeuge/*',
+    pattern: '/fs-manager/vehicles/*',
     requirement: { type: 'permission', value: PERMISSIONS.READ_VEHICLES },
   },
   {
-    pattern: '/fs-manager/fahrzeuge',
+    pattern: '/fs-manager/vehicles',
     requirement: { type: 'permission', value: PERMISSIONS.READ_VEHICLES },
   },
 
@@ -120,11 +120,11 @@ export const routePermissions: RoutePermissionConfig[] = [
   // CALENDAR & SCHEDULING
   // ============================================
   {
-    pattern: '/fs-manager/kalender',
+    pattern: '/fs-manager/calendar',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
-    pattern: '/fs-manager/kalender/**',
+    pattern: '/fs-manager/calendar/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
@@ -133,42 +133,42 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
-  // COURSE PLANNER (Kursplanner)
+  // COURSE PLANNER
   // ============================================
   {
-    pattern: '/fs-manager/kursplanner/anlegen',
+    pattern: '/fs-manager/course-planner/create',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
-    pattern: '/fs-manager/kursplanner/*/bearbeiten',
+    pattern: '/fs-manager/course-planner/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
-    pattern: '/fs-manager/kursplanner/**',
+    pattern: '/fs-manager/course-planner/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
-    pattern: '/fs-manager/kursplanner',
+    pattern: '/fs-manager/course-planner',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
 
   // ============================================
-  // EXAM PLANNER (Prüfungsplaner)
+  // EXAM PLANNER
   // ============================================
   {
-    pattern: '/fs-manager/pruefungsplaner/anlegen',
+    pattern: '/fs-manager/exam-planner/create',
     requirement: { type: 'permission', value: PERMISSIONS.SCHEDULE_EXAMS },
   },
   {
-    pattern: '/fs-manager/pruefungsplaner/*/bearbeiten',
+    pattern: '/fs-manager/exam-planner/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.SCHEDULE_EXAMS },
   },
   {
-    pattern: '/fs-manager/pruefungsplaner/**',
+    pattern: '/fs-manager/exam-planner/**',
     requirement: { type: 'permission', value: PERMISSIONS.SCHEDULE_EXAMS },
   },
   {
-    pattern: '/fs-manager/pruefungsplaner',
+    pattern: '/fs-manager/exam-planner',
     requirement: { type: 'permission', value: PERMISSIONS.SCHEDULE_EXAMS },
   },
 
@@ -176,19 +176,19 @@ export const routePermissions: RoutePermissionConfig[] = [
   // FINSUITE - Documents
   // ============================================
   {
-    pattern: '/fs-manager/finsuite/dokumente/anlegen',
+    pattern: '/fs-manager/finsuite/documents/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_DOCUMENTS },
   },
   {
-    pattern: '/fs-manager/finsuite/dokumente/*/bearbeiten',
+    pattern: '/fs-manager/finsuite/documents/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_DOCUMENTS },
   },
   {
-    pattern: '/fs-manager/finsuite/dokumente/**',
+    pattern: '/fs-manager/finsuite/documents/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_DOCUMENTS },
   },
   {
-    pattern: '/fs-manager/finsuite/dokumente',
+    pattern: '/fs-manager/finsuite/documents',
     requirement: { type: 'permission', value: PERMISSIONS.READ_DOCUMENTS },
   },
 
@@ -196,19 +196,19 @@ export const routePermissions: RoutePermissionConfig[] = [
   // FINSUITE - Document Configuration (Templates)
   // ============================================
   {
-    pattern: '/fs-manager/finsuite/dokument-konfiguration/anlegen',
+    pattern: '/fs-manager/finsuite/document-config/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_DOCUMENT_TEMPLATE },
   },
   {
-    pattern: '/fs-manager/finsuite/dokument-konfiguration/*/bearbeiten',
+    pattern: '/fs-manager/finsuite/document-config/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_DOCUMENT_TEMPLATE },
   },
   {
-    pattern: '/fs-manager/finsuite/dokument-konfiguration/**',
+    pattern: '/fs-manager/finsuite/document-config/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_DOCUMENT_TEMPLATE },
   },
   {
-    pattern: '/fs-manager/finsuite/dokument-konfiguration',
+    pattern: '/fs-manager/finsuite/document-config',
     requirement: { type: 'permission', value: PERMISSIONS.READ_DOCUMENT_TEMPLATE },
   },
 
@@ -216,39 +216,39 @@ export const routePermissions: RoutePermissionConfig[] = [
   // FINSUITE - Invoices & Pricing
   // ============================================
   {
-    pattern: '/fs-manager/finsuite/rechnungen/anlegen',
+    pattern: '/fs-manager/finsuite/invoices/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/rechnungen/*/bearbeiten',
+    pattern: '/fs-manager/finsuite/invoices/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/rechnungen/**',
+    pattern: '/fs-manager/finsuite/invoices/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/rechnungen',
+    pattern: '/fs-manager/finsuite/invoices',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/offene-rechnungen',
+    pattern: '/fs-manager/finsuite/overdue-invoices',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/preisliste/**',
+    pattern: '/fs-manager/finsuite/price-list/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/preisliste',
+    pattern: '/fs-manager/finsuite/price-list',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/ausbildungsstunden/**',
+    pattern: '/fs-manager/finsuite/training-hours/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
   {
-    pattern: '/fs-manager/finsuite/ausbildungsstunden',
+    pattern: '/fs-manager/finsuite/training-hours',
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
 
@@ -259,121 +259,121 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
-  // STAMMDATEN - Branches (Filialen)
+  // MASTER DATA - Branches
   // ============================================
   {
-    pattern: '/fs-manager/stammdaten/filialen/anlegen',
+    pattern: '/fs-manager/master-data/branches/create',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_BRANCHES },
   },
   {
-    pattern: '/fs-manager/stammdaten/filialen/*/bearbeiten',
+    pattern: '/fs-manager/master-data/branches/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_BRANCHES },
   },
   {
-    pattern: '/fs-manager/stammdaten/filialen/**',
+    pattern: '/fs-manager/master-data/branches/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_BRANCHES },
   },
   {
-    pattern: '/fs-manager/stammdaten/filialen',
+    pattern: '/fs-manager/master-data/branches',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_BRANCHES },
   },
 
   // ============================================
-  // STAMMDATEN - Company Settings (Unternehmen)
+  // MASTER DATA - Company Settings
   // ============================================
   {
-    pattern: '/fs-manager/stammdaten/unternehmen/**',
+    pattern: '/fs-manager/master-data/company/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_COMPANY_SETTINGS },
   },
   {
-    pattern: '/fs-manager/stammdaten/unternehmen',
+    pattern: '/fs-manager/master-data/company',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_COMPANY_SETTINGS },
   },
 
   // ============================================
-  // STAMMDATEN - Payment Methods (Zahlungsart)
+  // MASTER DATA - Payment Methods
   // ============================================
   {
-    pattern: '/fs-manager/stammdaten/zahlungsart/**',
+    pattern: '/fs-manager/master-data/payment-methods/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_PAYMENTS },
   },
   {
-    pattern: '/fs-manager/stammdaten/zahlungsart',
+    pattern: '/fs-manager/master-data/payment-methods',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_PAYMENTS },
   },
 
   // ============================================
-  // STAMMDATEN - Classes, TUV, Lesson Templates, Credit Rules
+  // MASTER DATA - Classes, TUV, Lesson Templates, Credit Rules
   // (System management permissions)
   // ============================================
   {
-    pattern: '/fs-manager/stammdaten/klassen/**',
+    pattern: '/fs-manager/master-data/classes/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/klassen',
+    pattern: '/fs-manager/master-data/classes',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/tuv/**',
+    pattern: '/fs-manager/master-data/tuv/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/tuv',
+    pattern: '/fs-manager/master-data/tuv',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/lesson-templates/**',
+    pattern: '/fs-manager/master-data/lesson-templates/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/lesson-templates',
+    pattern: '/fs-manager/master-data/lesson-templates',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SCHEDULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/anrechnungsregeln/**',
+    pattern: '/fs-manager/master-data/credit-rules/**',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
   {
-    pattern: '/fs-manager/stammdaten/anrechnungsregeln',
+    pattern: '/fs-manager/master-data/credit-rules',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
 
-  // STAMMDATEN - Main index
+  // MASTER DATA - Main index
   {
-    pattern: '/fs-manager/stammdaten',
+    pattern: '/fs-manager/master-data',
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
 
   // ============================================
-  // COST CARRIERS (Kostenträger)
+  // COST CARRIERS
   // ============================================
   {
-    pattern: '/fs-manager/kostentraeger/anlegen',
+    pattern: '/fs-manager/cost-carriers/create',
     requirement: { type: 'permission', value: PERMISSIONS.CREATE_STUDENTS },
   },
   {
-    pattern: '/fs-manager/kostentraeger/*/bearbeiten',
+    pattern: '/fs-manager/cost-carriers/*/edit',
     requirement: { type: 'permission', value: PERMISSIONS.UPDATE_STUDENTS },
   },
   {
-    pattern: '/fs-manager/kostentraeger/**',
+    pattern: '/fs-manager/cost-carriers/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_STUDENTS },
   },
   {
-    pattern: '/fs-manager/kostentraeger',
+    pattern: '/fs-manager/cost-carriers',
     requirement: { type: 'permission', value: PERMISSIONS.READ_STUDENTS },
   },
 
   // ============================================
-  // FAHRSCHULE DASHBOARD (Main Landing Page)
+  // DRIVING SCHOOL DASHBOARD (Main Landing Page)
   // ============================================
   {
-    pattern: '/fahrschule/**',
+    pattern: '/driving-school/**',
     requirement: { type: 'permission', value: PERMISSIONS.READ_FAHRSCHULE },
   },
   {
-    pattern: '/fahrschule',
+    pattern: '/driving-school',
     requirement: { type: 'permission', value: PERMISSIONS.READ_FAHRSCHULE },
   },
 
@@ -421,7 +421,7 @@ export const routePermissions: RoutePermissionConfig[] = [
   // DATA RETENTION (Admin roles only)
   // ============================================
   {
-    pattern: '/einstellungen/data-retention',
+    pattern: '/settings/data-retention',
     requirement: {
       type: 'roles',
       values: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.OWNER],
@@ -441,7 +441,7 @@ export const routePermissions: RoutePermissionConfig[] = [
     requirement: { type: 'authenticated' },
   },
   {
-    pattern: '/einstellungen',
+    pattern: '/settings',
     requirement: { type: 'authenticated' },
   },
   {

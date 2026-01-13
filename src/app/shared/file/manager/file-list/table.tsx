@@ -9,7 +9,7 @@ import { getColumns } from '@/app/shared/file/manager/file-list/columns';
 import FileFilters from '@/app/shared/file/manager/file-filters';
 import ControlledTable from '@/components/controlled-table';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import ApiError from '@/components/ui/api-error';
 import AlertComponent from '@/components/alert';

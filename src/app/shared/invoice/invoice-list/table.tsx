@@ -7,7 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/invoice/invoice-list/columns';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
   { ssr: false }

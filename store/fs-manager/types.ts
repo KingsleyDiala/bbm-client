@@ -3,14 +3,14 @@ import {
   StudentPaymentMethodType,
   BenefactorType,
   TrainingProgressType,
-} from './stammdaten/types';
+} from './master-data/types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { TTestPlan } from './test-store';
-import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/exam-planner/[[...id]]/form-default-values';
 import {
   TCreditTransaction,
   TTrainingInvoice,

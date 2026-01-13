@@ -1,4 +1,4 @@
-import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-default-values';
+import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/instructors/create-edit/components/form-default-values';
 import instructorApiHelper from '../helper/fahrschule/instructor';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TTrainingAppointment } from 'store/fs-manager/types';

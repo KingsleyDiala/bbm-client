@@ -39,7 +39,7 @@ import SwitchComponent from '@/components/ui/switch-component';
 import {
   isValidIban,
   isValidBic,
-} from '@/app/shared/stammdaten/company-settings-schema';
+} from '@/app/shared/master-data/company-settings-schema';
 
 // Types for financial settings form
 type TranslationFn = (key: string) => string;

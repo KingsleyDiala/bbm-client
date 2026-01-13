@@ -2,7 +2,7 @@ import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TBranch } from './branch';
 import type { TStudent } from 'store/fs-manager/types';
-import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-manager/stammdaten/types';
+import type { StudentPaymentMethodType as StudentPaymentMethod } from 'store/fs-manager/master-data/types';
 import { TCreditTransaction } from './credit-transaction-data';
 
 export const benefactorApi = {

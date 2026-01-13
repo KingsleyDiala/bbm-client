@@ -17,7 +17,7 @@ import usePriceListStore, {
 import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
 import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 import axios from 'axios';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import FilterElement from './filter-element';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';

@@ -7,7 +7,7 @@ import { getColumns } from './shipment-table-columns';
 import ShipmentTableFilters from './shipment-table-filters';
 import ControlledTable from '@/components/controlled-table';
 import { pendingShipments } from '@/data/pending-shipments';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },

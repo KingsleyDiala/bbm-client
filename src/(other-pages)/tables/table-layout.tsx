@@ -16,12 +16,12 @@ import { TStudent } from 'store/fs-manager/types';
 import { ProtectedButton } from '@/components/auth/protected-actions';
 
 const StudentRegistrationForm = dynamic(
-  () => import('../../app/(dashboard)/fs-manager/fahrschueler/register'),
+  () => import('../../app/(dashboard)/fs-manager/students/register'),
   { ssr: false }
 );
 
 const StudentView = dynamic(
-  () => import('../../app/(dashboard)/fs-manager/fahrschueler/edit'),
+  () => import('../../app/(dashboard)/fs-manager/students/edit'),
   { ssr: false }
 );
 

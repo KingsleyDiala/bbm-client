@@ -9,7 +9,7 @@ export const pageLinks = [
   // label end
   {
     name: 'Fahrschule',
-    href: routes.fahrschule,
+    href: routes.drivingSchool,
   },
 
   // label start
@@ -19,55 +19,55 @@ export const pageLinks = [
   // label end
   {
     name: 'Fahrschüler',
-    href: routes.fsManager.fahrschueler.index,
+    href: routes.fsManager.students.index,
   },
   {
     name: 'Fahrschüler anlegen',
-    href: routes.fsManager.fahrschueler.create,
+    href: routes.fsManager.students.create,
   },
   {
     name: 'Fahrlehrer',
-    href: routes.fsManager.fahrlehrer.index,
+    href: routes.fsManager.instructors.index,
   },
   {
     name: 'Fahrlehrer anlegen',
-    href: routes.fsManager.fahrlehrer.create,
+    href: routes.fsManager.instructors.create,
   },
   {
     name: 'Fahrzeuge',
-    href: routes.fsManager.fahrzeuge.index,
+    href: routes.fsManager.vehicles.index,
   },
   {
     name: 'Fahrzeuge anlegen',
-    href: routes.fsManager.fahrzeuge.create,
+    href: routes.fsManager.vehicles.create,
   },
   {
     name: 'Weiterbildung',
-    href: routes.fsManager.weiterbildung,
+    href: routes.fsManager.furtherTraining,
   },
   {
     name: 'Kostenträger',
-    href: routes.fsManager.kostentraeger.index,
+    href: routes.fsManager.costCarriers.index,
   },
   {
     name: 'Kostenträger anlegen',
-    href: routes.fsManager.kostentraeger.create,
+    href: routes.fsManager.costCarriers.create,
   },
   {
     name: 'Prüfungsplaner',
-    href: routes.fsManager.pruefungsplaner.index,
+    href: routes.fsManager.examPlanner.index,
   },
   {
     name: 'Prüfungsplaner anlegen',
-    href: routes.fsManager.pruefungsplaner.create,
+    href: routes.fsManager.examPlanner.create,
   },
   {
     name: 'Kursplanner',
-    href: routes.fsManager.kursplanner.index,
+    href: routes.fsManager.coursePlanner.index,
   },
   {
     name: 'Kursplanner anlegen',
-    href: routes.fsManager.kursplanner.create,
+    href: routes.fsManager.coursePlanner.create,
   },
   {
     name: 'DataSuite',
@@ -87,39 +87,39 @@ export const pageLinks = [
   },
   {
     name: 'Stammdaten',
-    href: routes.fsManager.stammdaten.index,
+    href: routes.fsManager.masterData.index,
   },
   {
     name: 'Filialen',
-    href: routes.fsManager.stammdaten.branches.index,
+    href: routes.fsManager.masterData.branches.index,
   },
   {
     name: 'Filiale anlegen',
-    href: routes.fsManager.stammdaten.branches.create,
+    href: routes.fsManager.masterData.branches.create,
   },
   {
     name: 'Klassen',
-    href: routes.fsManager.stammdaten.classes.index,
+    href: routes.fsManager.masterData.classes.index,
   },
   {
     name: 'Klasse anlegen',
-    href: routes.fsManager.stammdaten.classes.create,
+    href: routes.fsManager.masterData.classes.create,
   },
   {
     name: 'Zahlungsmethoden',
-    href: routes.fsManager.stammdaten.paymentMethods.index,
+    href: routes.fsManager.masterData.paymentMethods.index,
   },
   {
     name: 'Zahlungsmethode anlegen',
-    href: routes.fsManager.stammdaten.paymentMethods.create,
+    href: routes.fsManager.masterData.paymentMethods.create,
   },
   {
     name: 'TÜV',
-    href: routes.fsManager.stammdaten.tuv.index,
+    href: routes.fsManager.masterData.tuv.index,
   },
   {
     name: 'TÜV anlegen',
-    href: routes.fsManager.stammdaten.tuv.create,
+    href: routes.fsManager.masterData.tuv.create,
   },
   // label start
   {
@@ -145,10 +145,10 @@ export const pageLinks = [
   // label end
   {
     name: 'App-Einstellungen',
-    href: routes.einstellungen.index,
+    href: routes.settings.index,
   },
   {
     name: 'Datenaufbewahrung',
-    href: routes.einstellungen.dataRetention,
+    href: routes.settings.dataRetention,
   },
 ];

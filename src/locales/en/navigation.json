@@ -2,34 +2,6 @@
   "dashboard": "Dashboard",
   "home": "Home",
   "navigation": "Navigation",
-
-  "breadcrumbs": {
-    "home": "Home",
-    "dashboard": "Dashboard",
-    "account": "Account",
-    "settings": "Settings",
-    "profile": "Profile",
-    "profileSettings": "Profile Settings",
-    "personalInformation": "Personal Information",
-    "password": "Password",
-    "notification": "Notifications",
-    "billing": "Billing",
-    "team": "Team",
-    "integration": "Integration",
-    "users": "Users",
-    "apps": "Apps",
-    "fsManager": "FS Manager",
-    "fahrschueler": "Students",
-    "fahrlehrer": "Instructors",
-    "shipmentList": "Shipment List",
-    "eventCalendar": "Event Calendar"
-  },
-
-  "buttons": {
-    "createShipment": "Create Shipment",
-    "createEvent": "Create Event",
-    "addCategory": "Add Category"
-  },
   "menuLabel": "Menu",
   "sidebar": "Sidebar",
   "header": "Header",
@@ -55,8 +27,39 @@
     "analytics": "Analytics"
   },
 
+  "pageHeaders": {
+    "dashboard": "Dashboard",
+    "analytics": "Analytics",
+    "fileManager": "File Manager",
+    "welcome": "Welcome",
+    "comingSoon": "Coming Soon",
+    "maintenance": "Maintenance",
+    "accessDenied": "Access Denied",
+    "pageNotFound": "Page Not Found",
+    "serverError": "Server Error",
+    "expiredToken": "Expired Token",
+    "createNew": "Create New",
+    "editItem": "Edit Item",
+    "viewDetails": "View Details",
+    "addNew": "Add New",
+    "allShipments": "All Shipments",
+    "eventCalendar": "Event Calendar",
+    "branches": "Branches",
+    "classes": "Classes",
+    "paymentMethods": "Payment Methods",
+    "contractTypes": "Contract Types",
+    "general": "General",
+    "classCategories": "Class Categories",
+    "vehicles": "Vehicles",
+    "students": "Students",
+    "instructors": "Instructors",
+    "lessonTemplates": "Lesson Templates",
+    "creditRules": "Credit Rules",
+    "companySettings": "Company Settings"
+  },
+
   "menu": {
-    "fahrschule": "Driving School",
+    "drivingSchool": "Driving School",
     "fsManager": "FS Manager",
     "fileManager": "File Manager",
     "search": "Search",
@@ -66,16 +69,16 @@
   },
 
   "fsManager": {
-    "fahrschueler": "Students",
-    "fahrlehrer": "Instructors",
-    "fahrzeuge": "Vehicles",
-    "kalender": "Calendar",
-    "kostentraeger": "Cost Centers",
-    "pruefungsplaner": "Exam Planner",
-    "kursplanner": "Course Planner",
+    "students": "Students",
+    "instructors": "Instructors",
+    "vehicles": "Vehicles",
+    "calendar": "Calendar",
+    "costCarriers": "Cost Carriers",
+    "examPlanner": "Exam Planner",
+    "coursePlanner": "Course Planner",
     "finSuite": "FinSuite",
-    "stammdaten": "Master Data",
-    "fahrschule": "Driving School"
+    "masterData": "Master Data",
+    "drivingSchool": "Driving School"
   },
 
   "settings": {
@@ -95,35 +98,32 @@
     "import": "Import"
   },
 
-  "pageHeaders": {
+  "breadcrumbs": {
+    "home": "Home",
     "dashboard": "Dashboard",
-    "analytics": "Analytics",
-    "fileManager": "File Manager",
-    "welcome": "Welcome",
-    "comingSoon": "Coming Soon",
-    "maintenance": "Maintenance",
-    "accessDenied": "Access Denied",
-    "pageNotFound": "Page Not Found",
-    "serverError": "Server Error",
-    "expiredToken": "Expired Token",
-    "createNew": "Create New",
-    "editItem": "Edit Item",
-    "viewDetails": "View Details",
-    "addNew": "Add New",
-    "allShipments": "All Shipments",
-    "eventCalendar": "Event Calendar",
-    "niederlassungen": "Branches",
-    "klassen": "Classes",
-    "zahlungsarten": "Payment Methods",
-    "vertragsarten": "Contract Types",
-    "allgemein": "General",
-    "klassenKategorien": "Class Categories",
-    "fahrzeuge": "Vehicles",
-    "fahrschueler": "Students",
-    "fahrlehrer": "Instructors",
-    "lessonTemplates": "Lesson Templates",
-    "creditRules": "Credit Rules",
-    "companySettings": "Company Settings"
+    "account": "Account",
+    "settings": "Settings",
+    "profile": "Profile",
+    "profileSettings": "Profile Settings",
+    "personalInformation": "Personal Information",
+    "password": "Password",
+    "notification": "Notifications",
+    "billing": "Billing",
+    "team": "Team",
+    "integration": "Integration",
+    "users": "Users",
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "students": "Students",
+    "instructors": "Instructors",
+    "shipmentList": "Shipment List",
+    "eventCalendar": "Event Calendar"
+  },
+
+  "buttons": {
+    "createShipment": "Create Shipment",
+    "createEvent": "Create Event",
+    "addCategory": "Add Category"
   },
 
   "tabs": {

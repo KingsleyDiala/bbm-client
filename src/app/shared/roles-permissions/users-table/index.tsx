@@ -6,7 +6,7 @@ import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/roles-permissions/users-table/columns';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { TUser } from '@/data/api/helper/user';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import userApi from '@/data/api/general/user-api';

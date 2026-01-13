@@ -19,7 +19,9 @@ import { isMenuItemAccessible } from '@/utils/permission-matcher';
 
 function LinkMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
-  const isActive = pathname.startsWith(item.href as string);
+  // Use exact match only for sidebar menu items
+  // Each menu item should only highlight when on that exact page
+  const isActive = pathname === item.href;
   const Icon = item.icon;
   return (
     <Link
@@ -44,15 +46,20 @@ function LinkMenuItem({ item }: { item: ItemType }) {
 
 function CollapsibleMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
+
+  // Helper to check if a route is active (exact match or child route)
+  const isRouteActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
   const pathnameExistInDropdowns: any = item?.subMenuItems?.filter(
     (dropdownItem) => {
-      return pathname.startsWith(dropdownItem.href as string);
+      return isRouteActive(dropdownItem.href as string);
     }
   );
 
   const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
   const isActive = item.subMenuItems?.some((subMenuItem) =>
-    pathname.startsWith(subMenuItem.href as string)
+    isRouteActive(subMenuItem.href as string)
   );
 
   const Icon = item.icon;
@@ -90,7 +97,8 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
       )}
     >
       {item?.subMenuItems?.map((subMenuItem, index) => {
-        const isChildActive = pathname.startsWith(subMenuItem?.href as string);
+        // Use exact match only for individual submenu item highlighting
+        const isChildActive = pathname === subMenuItem?.href;
 
         return (
           <Link

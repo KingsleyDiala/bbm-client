@@ -68,39 +68,39 @@ export const berylliumMenuItems: MenuItemsType[] = [
         subMenuItems: [
           {
             name: 'Fahrschüler',
-            href: routes.fsManager.fahrschueler.index,
+            href: routes.fsManager.students.index,
           },
           {
             name: 'Fahrlehrer',
-            href: routes.fsManager.fahrlehrer.index,
+            href: routes.fsManager.instructors.index,
           },
           {
             name: 'Fahrzeuge',
-            href: routes.fsManager.fahrzeuge.index,
+            href: routes.fsManager.vehicles.index,
           },
           {
             name: 'Weiterbildung',
-            href: routes.fsManager.weiterbildung,
+            href: routes.fsManager.furtherTraining,
           },
           {
             name: 'Kostenträger',
-            href: routes.fsManager.kostentraeger.index,
+            href: routes.fsManager.costCarriers.index,
           },
           {
             name: 'Prüfungsplaner',
-            href: routes.fsManager.pruefungsplaner.index,
+            href: routes.fsManager.examPlanner.index,
           },
           {
             name: 'Kursplanner',
-            href: routes.fsManager.kursplanner.index,
+            href: routes.fsManager.coursePlanner.index,
           },
           {
             name: 'Kontrolle',
-            href: routes.fsManager.kontrolle,
+            href: routes.fsManager.control,
           },
           {
             name: 'Erfassung',
-            href: routes.fsManager.erfassung,
+            href: routes.fsManager.entry,
           },
           {
             name: 'DataSuite',
@@ -112,7 +112,7 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Stammdaten',
-            href: routes.fsManager.stammdaten.index,
+            href: routes.fsManager.masterData.index,
           },
         ],
       },
@@ -204,13 +204,13 @@ export const berylliumMenuItems: MenuItemsType[] = [
     menuItems: [
       {
         name: 'Allgemein',
-        href: routes.einstellungen.index,
+        href: routes.settings.index,
         icon: IoSettingsOutline,
         badge: '',
       },
       {
         name: 'Datenaufbewahrung',
-        href: routes.einstellungen.dataRetention,
+        href: routes.settings.dataRetention,
         icon: PiFolderLock,
         badge: '',
       },

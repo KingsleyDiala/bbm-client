@@ -41,7 +41,7 @@ export const menuItems: MenuItemsType[] = [
     dropdownItems: [
       {
         name: 'Fahrschule',
-        href: routes.fahrschule,
+        href: routes.drivingSchool,
         icon: (
           <span>
             <GiOverdrive className="h-5 w-5" />
@@ -63,39 +63,39 @@ export const menuItems: MenuItemsType[] = [
         subMenuItems: [
           {
             name: 'Fahrschüler',
-            href: routes.fsManager.fahrschueler.index,
+            href: routes.fsManager.students.index,
           },
           {
             name: 'Fahrlehrer',
-            href: routes.fsManager.fahrlehrer.index,
+            href: routes.fsManager.instructors.index,
           },
           {
             name: 'Fahrzeuge',
-            href: routes.fsManager.fahrzeuge.index,
+            href: routes.fsManager.vehicles.index,
           },
           {
             name: 'Weiterbildung',
-            href: routes.fsManager.weiterbildung,
+            href: routes.fsManager.furtherTraining,
           },
           {
             name: 'Kostenträger',
-            href: routes.fsManager.kostentraeger.index,
+            href: routes.fsManager.costCarriers.index,
           },
           {
             name: 'Prüfungsplaner',
-            href: routes.fsManager.pruefungsplaner.index,
+            href: routes.fsManager.examPlanner.index,
           },
           {
             name: 'Kursplanner',
-            href: routes.fsManager.kursplanner.index,
+            href: routes.fsManager.coursePlanner.index,
           },
           {
             name: 'Kontrolle',
-            href: routes.fsManager.kontrolle,
+            href: routes.fsManager.control,
           },
           {
             name: 'Erfassung',
-            href: routes.fsManager.erfassung,
+            href: routes.fsManager.entry,
           },
           {
             name: 'DataSuite',
@@ -107,7 +107,7 @@ export const menuItems: MenuItemsType[] = [
           },
           {
             name: 'Stammdaten',
-            href: routes.fsManager.stammdaten.index,
+            href: routes.fsManager.masterData.index,
           },
         ],
       },
@@ -205,7 +205,7 @@ export const menuItems: MenuItemsType[] = [
     dropdownItems: [
       {
         name: 'Allgemein',
-        href: routes.einstellungen.index,
+        href: routes.settings.index,
         icon: (
           <span className="text-gray-500">
             <PiGearDuotone className="h-5 w-5" />
@@ -214,7 +214,7 @@ export const menuItems: MenuItemsType[] = [
       },
       {
         name: 'Datenaufbewahrung',
-        href: routes.einstellungen.dataRetention,
+        href: routes.settings.dataRetention,
         icon: (
           <span className="text-gray-500">
             <PiFolderLockDuotone className="h-5 w-5" />

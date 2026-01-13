@@ -98,12 +98,9 @@ export default function Sidebar({ className }: { className?: string }) {
                       >
                         {item?.dropdownItems?.map(
                           (dropdownItem, index: number) => {
-                            // Check if current path matches this dropdown item or any of its children
-                            // This ensures parent items (like FinSuite, Stammdaten) stay highlighted
-                            // when navigating to their child pages
-                            const isChildActive =
-                              pathname === dropdownItem?.href ||
-                              pathname.startsWith(dropdownItem?.href + '/');
+                            // Use exact match for dropdown items to prevent sibling routes from highlighting
+                            // For parent/child relationships, use sub-navigation within the page instead
+                            const isChildActive = pathname === dropdownItem?.href;
 
                             return (
                               <Link

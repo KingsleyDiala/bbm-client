@@ -13,7 +13,7 @@ import { getDateRangeStateValues } from '@/utils/get-formatted-date';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { useMedia } from '@/hooks/use-media';
 import { ticketsData } from '@/data/tickets-data';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 
 const statuses = [
   {

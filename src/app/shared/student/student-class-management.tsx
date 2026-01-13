@@ -27,7 +27,7 @@ import type { TStudent } from 'store/fs-manager/types';
 import toast from 'react-hot-toast';
 import WarningModal from '@/components/modal/warning-modal';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import useClassStore from 'store/fs-manager/master-data/class-store';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';

@@ -1,116 +1,110 @@
 export const routes = {
-  home: '/fahrschule',
-  fahrschule: '/fahrschule',
+  home: '/driving-school',
+  drivingSchool: '/driving-school',
   fsManager: {
-    fahrschueler: {
-      index: '/fs-manager/fahrschueler',
-      create: '/fs-manager/fahrschueler/anlegen',
-      details: (id: string) => `/fs-manager/fahrschueler/${id}`,
-      update: (id: string) => `/fs-manager/fahrschueler/${id}/bearbeiten`,
+    students: {
+      index: '/fs-manager/students',
+      create: '/fs-manager/students/create',
+      details: (id: string) => `/fs-manager/students/${id}`,
+      update: (id: string) => `/fs-manager/students/${id}/edit`,
     },
-    fahrlehrer: {
-      index: '/fs-manager/fahrlehrer',
-      create: '/fs-manager/fahrlehrer/anlegen',
-      details: (id: string) => `/fs-manager/fahrlehrer/${id}`,
-      update: (id: string) => `/fs-manager/fahrlehrer/${id}/bearbeiten`,
+    instructors: {
+      index: '/fs-manager/instructors',
+      create: '/fs-manager/instructors/create',
+      details: (id: string) => `/fs-manager/instructors/${id}`,
+      update: (id: string) => `/fs-manager/instructors/${id}/edit`,
     },
-    weiterbildung: '/fs-manager/weiterbildung',
-    kostentraeger: {
-      index: '/fs-manager/kostentraeger',
-      create: '/fs-manager/kostentraeger/anlegen',
-      update: (id: string) => `/fs-manager/kostentraeger/${id}/bearbeiten`,
+    furtherTraining: '/fs-manager/further-training',
+    costCarriers: {
+      index: '/fs-manager/cost-carriers',
+      create: '/fs-manager/cost-carriers/create',
+      update: (id: string) => `/fs-manager/cost-carriers/${id}/edit`,
     },
-    fahrzeuge: {
-      index: '/fs-manager/fahrzeuge',
-      create: '/fs-manager/fahrzeuge/anlegen',
-      details: (id: string) => `/fs-manager/fahrzeuge/${id}`,
-      update: (id: string) => `/fs-manager/fahrzeuge/${id}/bearbeiten`,
+    vehicles: {
+      index: '/fs-manager/vehicles',
+      create: '/fs-manager/vehicles/create',
+      details: (id: string) => `/fs-manager/vehicles/${id}`,
+      update: (id: string) => `/fs-manager/vehicles/${id}/edit`,
     },
-    calendar: '/fs-manager/kalender',
-    kursplanner: {
-      index: '/fs-manager/kursplanner',
-      create: '/fs-manager/kursplanner/anlegen',
-      update: (id: string) => `/fs-manager/kursplanner/${id}/bearbeiten`,
+    calendar: '/fs-manager/calendar',
+    coursePlanner: {
+      index: '/fs-manager/course-planner',
+      create: '/fs-manager/course-planner/create',
+      update: (id: string) => `/fs-manager/course-planner/${id}/edit`,
     },
-    pruefungsplaner: {
-      index: '/fs-manager/pruefungsplaner',
-      create: '/fs-manager/pruefungsplaner/anlegen',
-      update: (id: string) => `/fs-manager/pruefungsplaner/${id}/bearbeiten`,
+    examPlanner: {
+      index: '/fs-manager/exam-planner',
+      create: '/fs-manager/exam-planner/create',
+      update: (id: string) => `/fs-manager/exam-planner/${id}/edit`,
     },
-    kontrolle: '/fs-manager/kontrolle',
-    erfassung: '/fs-manager/erfassung',
+    control: '/fs-manager/control',
+    entry: '/fs-manager/entry',
     dataSuite: '/fs-manager/datasuite',
     finSuite: {
       index: '/fs-manager/finsuite',
       priceList: {
-        index: '/fs-manager/finsuite/preisliste',
-        create: '/fs-manager/finsuite/preisliste/anlegen',
-        update: (id: string) =>
-          `/fs-manager/finsuite/preisliste/${id}/bearbeiten`,
+        index: '/fs-manager/finsuite/price-list',
+        create: '/fs-manager/finsuite/price-list/create',
+        update: (id: string) => `/fs-manager/finsuite/price-list/${id}/edit`,
       },
       trainingHours: {
-        index: '/fs-manager/finsuite/ausbildungsstunden',
-        create: '/fs-manager/finsuite/ausbildungsstunden/anlegen',
-        update: (id: string) =>
-          `/fs-manager/finsuite/ausbildungsstunden/${id}/bearbeiten`,
+        index: '/fs-manager/finsuite/training-hours',
+        create: '/fs-manager/finsuite/training-hours/create',
+        update: (id: string) => `/fs-manager/finsuite/training-hours/${id}/edit`,
       },
       documents: {
-        index: '/fs-manager/finsuite/dokumente',
-        create: '/fs-manager/finsuite/dokumente/anlegen',
-        update: (id: string) =>
-          `/fs-manager/finsuite/dokumente/${id}/bearbeiten`,
+        index: '/fs-manager/finsuite/documents',
+        create: '/fs-manager/finsuite/documents/create',
+        update: (id: string) => `/fs-manager/finsuite/documents/${id}/edit`,
       },
       documentConfig: {
-        index: '/fs-manager/finsuite/dokument-konfiguration',
-        create: '/fs-manager/finsuite/dokument-konfiguration/anlegen',
-        update: (id: string) =>
-          `/fs-manager/finsuite/dokument-konfiguration/${id}/bearbeiten`,
+        index: '/fs-manager/finsuite/document-config',
+        create: '/fs-manager/finsuite/document-config/create',
+        update: (id: string) => `/fs-manager/finsuite/document-config/${id}/edit`,
       },
-      overdueInvoices: '/fs-manager/finsuite/offene-rechnungen',
-      invoices: '/fs-manager/finsuite/rechnungen',
-      settings: '/fs-manager/finsuite/einstellungen',
+      overdueInvoices: '/fs-manager/finsuite/overdue-invoices',
+      invoices: '/fs-manager/finsuite/invoices',
+      settings: '/fs-manager/finsuite/settings',
       reconciliation: {
-        index: '/fs-manager/finsuite/abstimmung',
-        discrepancies: '/fs-manager/finsuite/abstimmung/diskrepanzen',
-        runs: '/fs-manager/finsuite/abstimmung/laeufe',
+        index: '/fs-manager/finsuite/reconciliation',
+        discrepancies: '/fs-manager/finsuite/reconciliation/discrepancies',
+        runs: '/fs-manager/finsuite/reconciliation/runs',
       },
     },
-    stammdaten: {
-      index: '/fs-manager/stammdaten',
+    masterData: {
+      index: '/fs-manager/master-data',
       branches: {
-        index: '/fs-manager/stammdaten/filialen',
-        create: '/fs-manager/stammdaten/filialen/anlegen',
-        update: (id: string) =>
-          `/fs-manager/stammdaten/filialen/${id}/bearbeiten`,
+        index: '/fs-manager/master-data/branches',
+        create: '/fs-manager/master-data/branches/create',
+        update: (id: string) => `/fs-manager/master-data/branches/${id}/edit`,
       },
       classes: {
-        index: '/fs-manager/stammdaten/klassen',
-        create: '/fs-manager/stammdaten/klassen/anlegen',
-        update: (id: string) =>
-          `/fs-manager/stammdaten/klassen/${id}/bearbeiten`,
+        index: '/fs-manager/master-data/classes',
+        create: '/fs-manager/master-data/classes/create',
+        update: (id: string) => `/fs-manager/master-data/classes/${id}/edit`,
       },
       paymentMethods: {
-        index: '/fs-manager/stammdaten/zahlungsart',
-        create: '/fs-manager/stammdaten/zahlungsart/anlegen',
+        index: '/fs-manager/master-data/payment-methods',
+        create: '/fs-manager/master-data/payment-methods/create',
         update: (id: string) =>
-          `/fs-manager/stammdaten/zahlungsart/${id}/bearbeiten`,
+          `/fs-manager/master-data/payment-methods/${id}/edit`,
       },
       tuv: {
-        index: '/fs-manager/stammdaten/tuv',
-        create: '/fs-manager/stammdaten/tuv/anlegen',
-        update: (id: string) => `/fs-manager/stammdaten/tuv/${id}/bearbeiten`,
+        index: '/fs-manager/master-data/tuv',
+        create: '/fs-manager/master-data/tuv/create',
+        update: (id: string) => `/fs-manager/master-data/tuv/${id}/edit`,
       },
       lessonTemplates: {
-        index: '/fs-manager/stammdaten/lesson-templates',
+        index: '/fs-manager/master-data/lesson-templates',
       },
       creditRules: {
-        index: '/fs-manager/stammdaten/anrechnungsregeln',
-        create: '/fs-manager/stammdaten/anrechnungsregeln/anlegen',
+        index: '/fs-manager/master-data/credit-rules',
+        create: '/fs-manager/master-data/credit-rules/create',
         update: (id: string) =>
-          `/fs-manager/stammdaten/anrechnungsregeln/${id}/bearbeiten`,
+          `/fs-manager/master-data/credit-rules/${id}/edit`,
       },
       companySettings: {
-        index: '/fs-manager/stammdaten/unternehmen',
+        index: '/fs-manager/master-data/company',
       },
     },
   },
@@ -212,11 +206,9 @@ export const routes = {
     users: '/account/profile-settings/users',
     rolePermission: '/roles-permissions',
   },
-  einstellungen: {
-    index: '/einstellungen',
-    dataRetention: '/einstellungen/data-retention',
-  },
   settings: {
+    index: '/settings',
+    dataRetention: '/settings/data-retention',
     layout: '/settings/layout',
     colors: '/settings/colors',
     appearance: '/settings/appearance',

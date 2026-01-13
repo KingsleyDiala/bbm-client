@@ -2,7 +2,7 @@ import type {
   ExistingLicense,
   CreateExistingLicensePayload,
 } from '@/data/api/fs-manager/student-class-api';
-import type { ValidateEligibilityResponse } from '@/app/(dashboard)/fs-manager/fahrschueler/register/types';
+import type { ValidateEligibilityResponse } from '@/app/(dashboard)/fs-manager/students/register/types';
 
 // Shared class option type for multi-select dropdowns
 // Uses index signature to be compatible with MultiSelectOption

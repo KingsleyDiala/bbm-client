@@ -1,4 +1,4 @@
-import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/exam-planner/[[...id]]/form-default-values';
 import { ApiCore } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import {

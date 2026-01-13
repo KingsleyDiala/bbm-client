@@ -8,5 +8,5 @@ export const metadata = {
 
 export default async function FileDashboardPage() {
   // Server-side redirect to the fahrschule dashboard
-  redirect(routes.fahrschule);
+  redirect(routes.drivingSchool);
 }

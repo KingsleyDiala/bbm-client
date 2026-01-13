@@ -1,0 +1,61 @@
+'use client';
+import React, { useEffect, useState } from 'react';
+import { useCustomModal as useModal } from '@/app/shared/modal-views/use-custom-modal';
+import { usePathname, useParams } from 'next/navigation';
+import { routes } from '@/config/routes';
+import View from './components/container';
+import useTestPlanStore from 'store/fs-manager/test-store';
+import { useTheme } from 'next-themes';
+
+const CreateEditTestPlanModal: React.FC = () => {
+  const { openModal } = useModal();
+  const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
+  const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
+  const [id, setId] = useState<string>('');
+  const pathname = usePathname();
+  const params = useParams();
+  const store = useTestPlanStore();
+  const createUrl = routes.fsManager.examPlanner.create;
+  const editUrl = routes.fsManager.examPlanner.update(id);
+  const theme = useTheme();
+
+  useEffect(() => {
+    if (pathname === createUrl) {
+      setShouldOpenCreateModal(true);
+    } else if (pathname === editUrl) {
+      setShouldOpenEditModal(true);
+    } else {
+      setShouldOpenCreateModal(false);
+    }
+  }, [editUrl, createUrl]);
+
+  useEffect(() => {
+    // Set the id if it exists
+    if (params['id']) {
+      setId(params['id'][0]);
+    }
+
+    const testPlan = store.getTest(id);
+
+    // If the url is the create or edit url, open the modal respectively
+    if (shouldOpenCreateModal) {
+      openModal({
+        view: <View />,
+        size: '3xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        noPadding: false,
+      });
+    } else if (shouldOpenEditModal && testPlan) {
+      openModal({
+        view: <View testPlan={testPlan as any} />,
+        size: '3xl',
+        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
+        noPadding: false,
+      });
+    }
+  }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.tests]);
+
+  return null;
+};
+
+export default CreateEditTestPlanModal;

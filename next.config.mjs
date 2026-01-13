@@ -25,15 +25,62 @@ const nextConfig = {
     // optimizeCss disabled - causes out of memory errors on Vercel (8GB limit)
     // optimizeCss: true,
     optimizePackageImports: [
+      // Icon libraries (major build time impact)
       'react-icons',
-      'recharts',
+      'react-icons/pi',
+      'react-icons/hi',
+      'react-icons/io5',
+      'react-icons/gi',
+      'react-icons/fa',
       'lucide-react',
-      'framer-motion',
+      '@heroicons/react',
+      // UI Component libraries
+      '@heroui/react',
+      'rizzui',
+      '@headlessui/react',
+      '@radix-ui/react-alert-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-popover',
+      // Tiptap editor (many extensions)
       '@tiptap/react',
       '@tiptap/extensions',
-      '@heroui/react',
+      '@tiptap/starter-kit',
+      '@tiptap/pm',
+      '@tiptap/extension-bubble-menu',
+      '@tiptap/extension-character-count',
+      '@tiptap/extension-color',
+      '@tiptap/extension-highlight',
+      '@tiptap/extension-image',
+      '@tiptap/extension-link',
+      '@tiptap/extension-placeholder',
+      '@tiptap/extension-table',
+      '@tiptap/extension-table-cell',
+      '@tiptap/extension-table-header',
+      '@tiptap/extension-table-row',
+      '@tiptap/extension-task-item',
+      '@tiptap/extension-task-list',
+      '@tiptap/extension-text-align',
+      '@tiptap/extension-text-style',
+      '@tiptap/extension-typography',
+      '@tiptap/extension-underline',
+      // Charts and data visualization
+      'recharts',
+      // Animation
+      'framer-motion',
+      // Date utilities
       'date-fns',
-      'dayjs',
+      'date-fns-tz',
+      // Calendar
+      'react-big-calendar',
+      // DnD
+      '@dnd-kit/core',
+      '@dnd-kit/sortable',
+      '@dnd-kit/utilities',
+      // React utilities
+      'react-hook-form',
+      'react-use',
+      // Lodash (tree-shaking)
+      'lodash',
     ],
   },
   // Enable build caching
@@ -97,6 +144,8 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Standalone output for smaller deployment size and faster cold starts
+  output: 'standalone',
   async headers() {
     return [
       {

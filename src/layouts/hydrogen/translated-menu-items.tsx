@@ -33,8 +33,8 @@ export function useTranslatedMenuItems(): MenuItem[] {
       name: t('sectionLabels.overview'),
     },
     {
-      name: t('menu.fahrschule'),
-      href: routes.fahrschule,
+      name: t('menu.drivingSchool'),
+      href: routes.drivingSchool,
       icon: <GiOverdrive />,
       badge: '',
     },
@@ -49,38 +49,38 @@ export function useTranslatedMenuItems(): MenuItem[] {
       icon: <GiSteeringWheel />,
       dropdownItems: [
         {
-          name: t('fsManager.fahrschueler'),
-          href: routes.fsManager.fahrschueler.index,
+          name: t('fsManager.students'),
+          href: routes.fsManager.students.index,
           badge: '',
         },
         {
-          name: t('fsManager.fahrlehrer'),
-          href: routes.fsManager.fahrlehrer.index,
+          name: t('fsManager.instructors'),
+          href: routes.fsManager.instructors.index,
           badge: '',
         },
         {
-          name: t('fsManager.fahrzeuge'),
-          href: routes.fsManager.fahrzeuge.index,
+          name: t('fsManager.vehicles'),
+          href: routes.fsManager.vehicles.index,
           badge: '',
         },
         {
-          name: t('fsManager.kalender'),
+          name: t('fsManager.calendar'),
           href: routes.fsManager.calendar,
           badge: '',
         },
         {
-          name: t('fsManager.kostentraeger'),
-          href: routes.fsManager.kostentraeger.index,
+          name: t('fsManager.costCarriers'),
+          href: routes.fsManager.costCarriers.index,
           badge: '',
         },
         {
-          name: t('fsManager.pruefungsplaner'),
-          href: routes.fsManager.pruefungsplaner.index,
+          name: t('fsManager.examPlanner'),
+          href: routes.fsManager.examPlanner.index,
           badge: '',
         },
         {
-          name: t('fsManager.kursplanner'),
-          href: routes.fsManager.kursplanner.index,
+          name: t('fsManager.coursePlanner'),
+          href: routes.fsManager.coursePlanner.index,
           badge: '',
         },
         {
@@ -89,8 +89,8 @@ export function useTranslatedMenuItems(): MenuItem[] {
           badge: '',
         },
         {
-          name: t('fsManager.stammdaten'),
-          href: routes.fsManager.stammdaten.index,
+          name: t('fsManager.masterData'),
+          href: routes.fsManager.masterData.index,
           badge: '',
         },
       ],
@@ -138,12 +138,12 @@ export function useTranslatedMenuItems(): MenuItem[] {
       dropdownItems: [
         {
           name: t('settings.general'),
-          href: routes.einstellungen.index,
+          href: routes.settings.index,
           badge: '',
         },
         {
           name: t('settings.dataRetention'),
-          href: routes.einstellungen.dataRetention,
+          href: routes.settings.dataRetention,
           badge: '',
         },
       ],

@@ -1,6 +1,6 @@
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { useGlobalFetch } from '../use-global-fetch';
-import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/form-default-values';
+import { ModifiedTInstructor } from '@/app/(dashboard)/fs-manager/instructors/create-edit/components/form-default-values';
 
 export const useFetchInstructors = () => {
   const { useFetchData, useCreateData, useUpdateData } = useGlobalFetch({

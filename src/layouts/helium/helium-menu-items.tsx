@@ -20,7 +20,7 @@ export const menuItems = [
   // label end
   {
     name: 'navigation:menu.fahrschule',
-    href: routes.fahrschule,
+    href: routes.drivingSchool,
     icon: <GiOverdrive />,
     badge: '',
   },
@@ -61,47 +61,47 @@ export const menuItems = [
     dropdownItems: [
       {
         name: 'navigation:fsManager.fahrschueler',
-        href: routes.fsManager.fahrschueler.index,
+        href: routes.fsManager.students.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.fahrlehrer',
-        href: routes.fsManager.fahrlehrer.index,
+        href: routes.fsManager.instructors.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.fahrzeuge',
-        href: routes.fsManager.fahrzeuge.index,
+        href: routes.fsManager.vehicles.index,
         badge: '',
       },
       {
         name: 'Weiterbildung',
-        href: routes.fsManager.weiterbildung,
+        href: routes.fsManager.furtherTraining,
         badge: '',
       },
       {
         name: 'navigation:fsManager.kostentraeger',
-        href: routes.fsManager.kostentraeger.index,
+        href: routes.fsManager.costCarriers.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.pruefungsplaner',
-        href: routes.fsManager.pruefungsplaner.index,
+        href: routes.fsManager.examPlanner.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.kursplanner',
-        href: routes.fsManager.kursplanner.index,
+        href: routes.fsManager.coursePlanner.index,
         badge: '',
       },
       {
         name: 'Kontrolle',
-        href: routes.fsManager.kontrolle,
+        href: routes.fsManager.control,
         badge: '',
       },
       {
         name: 'Erfassung',
-        href: routes.fsManager.erfassung,
+        href: routes.fsManager.entry,
         badge: '',
       },
       {
@@ -116,7 +116,7 @@ export const menuItems = [
       },
       {
         name: 'navigation:fsManager.stammdaten',
-        href: routes.fsManager.stammdaten.index,
+        href: routes.fsManager.masterData.index,
         badge: '',
       },
     ],

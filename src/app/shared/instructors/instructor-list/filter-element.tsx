@@ -15,7 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import useClassStore from 'store/fs-manager/master-data/class-store';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
