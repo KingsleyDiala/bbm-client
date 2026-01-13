@@ -149,6 +149,26 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Apply CSP to all pages to allow S3 iframe embedding
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://*.amazonaws.com https://randomuser.me https://cloudflare-ipfs.com https://avatars.githubusercontent.com https://picsum.photos https://flagcdn.com https://utfs.io https://images.unsplash.com",
+              "font-src 'self' data:",
+              "frame-src 'self' https://*.amazonaws.com https://ba-business-manager-private.s3.eu-central-1.amazonaws.com https://ba-business-manager.s3.eu-central-1.amazonaws.com",
+              "connect-src 'self' https://*.amazonaws.com http://localhost:* https://localhost:* " + (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'),
+              "media-src 'self' https://*.amazonaws.com",
+              "object-src 'self' https://*.amazonaws.com",
+            ].join('; '),
+          },
+        ],
+      },
+      {
         source: '/api/:path*',
         headers: [
           { key: 'Access-Control-Allow-Credentials', value: 'true' },
