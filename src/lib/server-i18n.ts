@@ -40,6 +40,8 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications,
       navigation,
       pages,
+      paymentCollection,
+      reconciliation,
       retention,
       roles,
       tables,
@@ -84,6 +86,12 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/pages.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/paymentCollection.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/reconciliation.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/retention.json`).then(
         (module) => module.default
       ),
@@ -110,6 +118,8 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications,
       navigation,
       pages,
+      paymentCollection,
+      reconciliation,
       retention,
       roles,
       tables,
@@ -138,6 +148,8 @@ export async function getServerSideMessages(locale: Language) {
       licenseApplications: {},
       navigation: {},
       pages: {},
+      paymentCollection: {},
+      reconciliation: {},
       retention: {},
       roles: {},
       tables: {},

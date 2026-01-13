@@ -13,7 +13,6 @@ import { ActionIcon, Tooltip } from 'rizzui';
 import { HiDotsVertical } from 'react-icons/hi';
 import { FaRegFilePdf } from 'react-icons/fa6';
 import { IoTrashOutline } from 'react-icons/io5';
-import { LuPencil } from 'react-icons/lu';
 import { PiCopySimpleLight } from 'react-icons/pi';
 
 import { type CommonKeys } from '@/types/i18n';
@@ -25,7 +24,6 @@ interface Columns {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy: (id: string) => void;
-  onEdit: (data: TCreditTransaction) => void;
   onInvoicePdfView: (id: TCreditTransaction) => void;
   t: (key: CommonKeys, options?: any) => string;
 }
@@ -54,7 +52,6 @@ export const getColumns = ({
   onDeleteItem,
   onHeaderCellClick,
   onCopy,
-  onEdit,
   onInvoicePdfView,
   t,
 }: Columns) => [
@@ -158,13 +155,6 @@ export const getColumns = ({
             {
               title: 'Aktionen',
               dropdownItems: [
-                {
-                  title: 'Bearbeiten',
-                  description: 'Zahlungsdetails aktualisieren',
-                  startContent: <LuPencil size={20} />,
-                  color: 'primary',
-                  onClick: () => onEdit(row),
-                },
                 {
                   title: 'Rechnung',
                   description: 'Rechnung für die Zahlung anzeigen',

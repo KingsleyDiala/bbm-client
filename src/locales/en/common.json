@@ -93,6 +93,13 @@
   "clear": "Clear",
   "submit": "Submit",
   "status": "Status",
+  "type": "Type",
+  "trigger": "Trigger",
+  "duration": "Duration",
+  "entitiesCount": "Entities",
+  "startedAt": "Started",
+  "actionsColumn": "Actions",
+  "errorMessage": "Error Message",
   "active": "Active",
   "inactive": "Inactive",
   "archived": "Archived",
@@ -640,6 +647,7 @@
       "preview": "Preview",
       "apply": "Apply",
       "book": "Book",
+      "recordPayment": "Record Payment",
       "assignStudents": "Assign Students",
       "assignVehicles": "Assign Vehicles",
       "assign": "Assign",
@@ -691,6 +699,7 @@
       "createNewEvent": "Create a new event",
       "bookOrRecordExam": "Book or record an exam appointment",
       "creditStudentAccount": "Credit student account with funds",
+      "recordPaymentOrCredit": "Record payment or add credit",
       "bookOrRecordDriving": "Book or record a driving appointment",
       "addTheoryTopics": "Add topics for theory class",
       "viewStudentDocuments": "View all documents for this student",
@@ -1523,6 +1532,7 @@
   },
 
   "operations": {
+    "view": "View",
     "benefactor": {
       "createSuccess": "Benefactor successfully created",
       "updateSuccess": "Benefactor successfully updated",
@@ -2000,7 +2010,9 @@
       "documentConfig": "Document Configuration",
       "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers.",
       "invoices": "Invoices",
-      "settings": "Settings"
+      "paymentCollection": "Payment Collection",
+      "settings": "Settings",
+      "reconciliation": "Reconciliation"
     }
   },
 

@@ -13,7 +13,8 @@
     "financial": "Finanzen",
     "invoiceDisplay": "Rechnungsanzeige",
     "paymentReminders": "Mahnwesen",
-    "cancellationPolicy": "Stornobedingungen"
+    "cancellationPolicy": "Stornobedingungen",
+    "adminUtilities": "Admin-Werkzeuge"
   },
 
   "fields": {
@@ -225,6 +226,25 @@
       "exampleItem": "Stornierung weniger als {hours} Stunden vorher = {fee}% Gebühr",
       "exampleFree": "Stornierung mehr als {hours} Stunden vorher = Kostenlos"
     }
+  },
+
+  "adminUtilities": {
+    "description": "Verwaltungswerkzeuge für Systemadministratoren.",
+    "warning": "Achtung: Diese Funktionen können bei vielen Dokumenten einige Zeit in Anspruch nehmen. Bitte starten Sie den Vorgang nicht mehrfach.",
+    "regenerateSuccess": "PDF-Regenerierung erfolgreich abgeschlossen",
+    "regenerateError": "Fehler bei der PDF-Regenerierung",
+    "pdfRegeneration": {
+      "title": "PDF-Regenerierung",
+      "description": "Generieren Sie alle PDFs mit der aktuellen Vorlage neu. Dies ist nützlich, wenn sich das Design der Dokumente geändert hat.",
+      "invoices": "Rechnungen",
+      "invoicesDesc": "Alle Rechnungs-PDFs mit der aktuellen Vorlage neu generieren.",
+      "receipts": "Quittungen",
+      "receiptsDesc": "Alle Quittungs-PDFs mit der aktuellen Vorlage neu generieren.",
+      "creditNotes": "Gutschriften",
+      "creditNotesDesc": "Alle Gutschrift-PDFs mit der aktuellen Vorlage neu generieren.",
+      "regenerateButton": "Neu generieren"
+    },
+    "info": "Die neu generierten PDFs ersetzen die vorhandenen Dokumente in S3. Die URLs bleiben unverändert."
   },
 
   "messages": {

@@ -132,6 +132,23 @@ export const QUERY_KEYS = {
   ANALYTICS_UTILIZATION: 'analytics_utilization',
   ANALYTICS_TEST_CENTERS: 'analytics_test_centers',
   ANALYTICS_COMPLIANCE: 'analytics_compliance',
+  // Payment Collection Wizard
+  PAYMENT_COLLECTION_SETTINGS: 'payment_collection_settings',
+  PAYMENT_COLLECTION_PAYER_INFO: 'payment_collection_payer_info',
+  PAYMENT_COLLECTION_UNPAID_INVOICES: 'payment_collection_unpaid_invoices',
+  PAYMENT_COLLECTION_ADVANCE_PREVIEW: 'payment_collection_advance_preview',
+  PAYMENT_RECORDS: 'payment_records',
+  PAYMENT_RECORD: 'payment_record',
+  // Financial Reconciliation
+  RECONCILIATION_DASHBOARD: 'reconciliation_dashboard',
+  RECONCILIATION_DISCREPANCIES: 'reconciliation_discrepancies',
+  RECONCILIATION_DISCREPANCY: 'reconciliation_discrepancy',
+  RECONCILIATION_RUNS: 'reconciliation_runs',
+  RECONCILIATION_RUN: 'reconciliation_run',
+  RECONCILIATION_RUN_PROGRESS: 'reconciliation_run_progress',
+  RECONCILIATION_PENDING_COUNT: 'reconciliation_pending_count',
+  // Financial Ledger
+  LEDGER_ENTRIES: 'ledger_entries',
 };
 
 /**

@@ -27,9 +27,10 @@ const AddToTheoryClassView = dynamic(
   () => import('../../new-entries/theory-class'),
   { ssr: false }
 );
-const PaymentView = dynamic(() => import('../../new-entries/payment'), {
-  ssr: false,
-});
+const PaymentCollectionModal = dynamic(
+  () => import('@/app/shared/finsuite/payment-collection/payment-collection-modal'),
+  { ssr: false }
+);
 const StudentClassManagement = dynamic(
   () => import('@/app/shared/student/student-class-management'),
   { ssr: false }
@@ -99,9 +100,13 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   }, [closeModal, openModal, props.closeModal, props.student, safeBack]);
 
   const openPayment = useCallback(() => {
-    openModal(<PaymentView student={props.student} closeModal={closeModal} />, {
-      className: 'max-w-[800px]',
-    });
+    openModal(
+      <PaymentCollectionModal student={props.student} closeModal={closeModal} />,
+      {
+        className: 'max-w-[1000px]',
+        noPadding: true,
+      }
+    );
   }, [closeModal, openModal, props.student]);
 
   const openClassManagement = useCallback(() => {

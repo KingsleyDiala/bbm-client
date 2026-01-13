@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useScrollableSlider } from '@/hooks/use-scrollable-slider';
 import { PiCaretLeftBold, PiCaretRightBold } from 'react-icons/pi';
 import { usePathname } from 'next/navigation';
@@ -12,11 +13,13 @@ import { LAYOUT_OPTIONS } from '@/config/enums';
 import { useBerylliumSidebars } from '@/layouts/beryllium/beryllium-utils';
 import { routes } from '@/config/routes';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { usePendingDiscrepancyCount } from '@/hooks/api/use-reconciliation';
 
 export default function FinSuitePageNavigation() {
   const pathname = usePathname();
   const { t } = useCommonTranslation();
   const { layout } = useLayout();
+  const { data: pendingCount = 0 } = usePendingDiscrepancyCount();
 
   const menuItems = [
     {
@@ -38,6 +41,11 @@ export default function FinSuitePageNavigation() {
     {
       label: t('navigation.finSuite.invoices' as any),
       value: routes.fsManager.finSuite.invoices,
+    },
+    {
+      label: t('navigation.finSuite.reconciliation' as any),
+      value: routes.fsManager.finSuite.reconciliation.index,
+      badge: pendingCount > 0 ? pendingCount : undefined,
     },
     {
       label: t('navigation.finSuite.settings' as any),
@@ -95,9 +103,18 @@ export default function FinSuitePageNavigation() {
               >
                 <Text
                   as="span"
-                  className="inline-flex rounded-md px-2.5 py-1.5 transition-all duration-200 group-hover:bg-gray-100/70"
+                  className="inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 transition-all duration-200 group-hover:bg-gray-100/70"
                 >
                   {menu.label}
+                  {menu.badge !== undefined && menu.badge > 0 && (
+                    <Badge
+                      size="sm"
+                      color="danger"
+                      className="h-5 min-w-[20px] rounded-full px-1.5 text-xs"
+                    >
+                      {menu.badge > 99 ? '99+' : menu.badge}
+                    </Badge>
+                  )}
                 </Text>
               </Link>
             ))}

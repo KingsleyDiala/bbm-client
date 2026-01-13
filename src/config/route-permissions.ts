@@ -366,20 +366,12 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
-  // ANALYTICS DASHBOARD
+  // FAHRSCHULE DASHBOARD (Main Landing Page)
   // ============================================
   {
-    pattern: '/fs-manager/analysen/**',
-    requirement: { type: 'permission', value: PERMISSIONS.READ_ANALYTICS },
+    pattern: '/fahrschule/**',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_FAHRSCHULE },
   },
-  {
-    pattern: '/fs-manager/analysen',
-    requirement: { type: 'permission', value: PERMISSIONS.READ_ANALYTICS },
-  },
-
-  // ============================================
-  // FAHRSCHULE OVERVIEW
-  // ============================================
   {
     pattern: '/fahrschule',
     requirement: { type: 'permission', value: PERMISSIONS.READ_FAHRSCHULE },

@@ -76,6 +76,15 @@ function getStatusBadge(status: InvoiceStatus, t: (key: string) => string) {
 }
 
 // ============================================================================
+// VOIDED CHECK HELPER
+// ============================================================================
+
+// Helper to check if invoice is voided (handles both VOID and VOIDED from API)
+const isInvoiceVoided = (status: InvoiceStatus | string): boolean => {
+  return status === InvoiceStatus.VOIDED || (status as string) === 'VOID';
+};
+
+// ============================================================================
 // COLUMN TYPES
 // ============================================================================
 
@@ -136,13 +145,14 @@ export const getColumns = ({
     key: 'customer',
     width: 250,
     render: (_: any, row: TrainingInvoiceWithRelations) => {
+      // Student uses first_name + last_name, Benefactor uses name field
       const displayName = row.student
         ? `${row.student.first_name} ${row.student.last_name}`
         : row.benefactor
-        ? `${row.benefactor.first_name} ${row.benefactor.last_name}`
+        ? row.benefactor.name
         : tCommon('unknown');
 
-      const email = row.student?.email || row.benefactor?.email;
+      const customerNumber = row.student?.id || row.benefactor?.id;
       const customerType = row.student
         ? t('table.customerType.student')
         : row.benefactor
@@ -152,7 +162,11 @@ export const getColumns = ({
       return (
         <div className="flex flex-col">
           <Text className="font-medium text-gray-900">{displayName}</Text>
-          {email && <Text className="text-xs text-gray-500">{email}</Text>}
+          {customerNumber && (
+            <Text className="text-xs text-gray-500">
+              {t('table.customerNumber')}: {customerNumber}
+            </Text>
+          )}
           {customerType && (
             <Text className="text-xs text-gray-400">{customerType}</Text>
           )}
@@ -189,7 +203,7 @@ export const getColumns = ({
     onHeaderCell: () => onHeaderCellClick('due_date'),
     dataIndex: 'due_date',
     key: 'due_date',
-    width: 150,
+    width: 180,
     render: (value: string, row: TrainingInvoiceWithRelations) => {
       const isOverdue =
         row.status === InvoiceStatus.OVERDUE ||
@@ -199,7 +213,7 @@ export const getColumns = ({
         <div className="flex items-center gap-1">
           <DateCell date={new Date(value)} hideTime />
           {isOverdue && (
-            <Badge color="danger" className="ml-1 text-xs">
+            <Badge size="sm" color="danger" className="ml-1 text-xs">
               {t('table.overdue')}
             </Badge>
           )}
@@ -228,6 +242,65 @@ export const getColumns = ({
     ),
   },
   {
+    title: (
+      <HeaderCell
+        title={t('table.columns.paid')}
+        sortable
+        ascending={
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount_paid'
+        }
+      />
+    ),
+    onHeaderCell: () => onHeaderCellClick('amount_paid'),
+    dataIndex: 'amount_paid',
+    key: 'amount_paid',
+    width: 150,
+    render: (_: number, row: TrainingInvoiceWithRelations) => {
+      const amountPaid = Number(row.amount_paid || 0);
+      const balanceDue = Number(row.balance_due || 0);
+      const totalAmount = Number(row.total_amount || 0);
+      const isPaid = row.status === InvoiceStatus.PAID;
+
+      // For paid invoices, show full amount in green
+      if (isPaid) {
+        return (
+          <Text className="font-medium text-green-600">
+            {convertToDecimalPlaces(totalAmount)} €
+          </Text>
+        );
+      }
+
+      // For voided invoices, show dash (no open amount)
+      if (isInvoiceVoided(row.status)) {
+        return <Text className="text-gray-400">—</Text>;
+      }
+
+      // For unpaid invoices with no payment
+      if (amountPaid === 0) {
+        return (
+          <div className="flex flex-col">
+            <Text className="text-gray-400">0,00 €</Text>
+            <Text className="text-xs text-gray-500">
+              {t('table.openAmount')}: {convertToDecimalPlaces(balanceDue)} €
+            </Text>
+          </div>
+        );
+      }
+
+      // For partially paid invoices
+      return (
+        <div className="flex flex-col">
+          <Text className="font-medium text-green-600">
+            {convertToDecimalPlaces(amountPaid)} €
+          </Text>
+          <Text className="text-xs text-orange-600">
+            {t('table.openAmount')}: {convertToDecimalPlaces(balanceDue)} €
+          </Text>
+        </div>
+      );
+    },
+  },
+  {
     title: <HeaderCell title={t('table.columns.status')} />,
     dataIndex: 'status',
     key: 'status',
@@ -241,6 +314,7 @@ export const getColumns = ({
     dataIndex: 'action',
     key: 'action',
     width: 130,
+    fixed: 'right',
     render: (_: string, row: TrainingInvoiceWithRelations) => (
       <div className="flex items-center justify-end gap-2 pe-4">
         {/* View Invoice Button */}

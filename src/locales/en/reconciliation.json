@@ -1,0 +1,243 @@
+{
+  "title": "Financial Reconciliation",
+  "description": "Overview of financial discrepancies and reconciliation runs",
+
+  "dashboard": {
+    "title": "Reconciliation Dashboard",
+    "description": "Overview of financial discrepancies and reconciliation runs",
+    "triggerButton": "Start Reconciliation",
+    "allDiscrepancies": "All Discrepancies"
+  },
+
+  "stats": {
+    "pending": "Pending",
+    "pendingDescription": "Awaiting review",
+    "underReview": "Under Review",
+    "underReviewDescription": "Currently being reviewed",
+    "resolvedToday": "Resolved Today",
+    "resolvedTodayDescription": "Completed today",
+    "totalUnresolved": "Total Open",
+    "totalUnresolvedDescription": "Not yet resolved"
+  },
+
+  "lastRun": {
+    "title": "Last Reconciliation",
+    "entitiesChecked": "entities checked"
+  },
+
+  "discrepancies": {
+    "title": "Discrepancies",
+    "description": "All detected financial discrepancies",
+    "recentPending": "Recent Pending Discrepancies",
+    "viewAll": "View All",
+    "noDiscrepancies": "No pending discrepancies",
+    "allMatched": "All financial data is correctly reconciled",
+    "difference": "Difference"
+  },
+
+  "runs": {
+    "title": "Reconciliation Runs",
+    "description": "History of all reconciliation runs",
+    "newRun": "Start New Reconciliation",
+    "running": "Reconciliation running...",
+    "entitiesChecked": "entities checked",
+    "discrepanciesFound": "discrepancies found"
+  },
+
+  "entityTypes": {
+    "STUDENT": "Student",
+    "BENEFACTOR": "Benefactor",
+    "INVOICE": "Invoice",
+    "APPOINTMENT": "Appointment"
+  },
+
+  "discrepancyTypes": {
+    "BALANCE_MISMATCH": "Balance Mismatch",
+    "INVOICE_BALANCE_MISMATCH": "Invoice Balance Mismatch",
+    "APPOINTMENT_PRICE_ERROR": "Price Error",
+    "LEDGER_CHAIN_BROKEN": "Ledger Chain Broken",
+    "MISSING_LEDGER_ENTRY": "Missing Ledger Entry",
+    "ORPHAN_LEDGER_ENTRY": "Orphan Ledger Entry"
+  },
+
+  "status": {
+    "PENDING": "Pending",
+    "UNDER_REVIEW": "Under Review",
+    "RESOLVED": "Resolved",
+    "ACKNOWLEDGED": "Acknowledged",
+    "FALSE_POSITIVE": "False Positive"
+  },
+
+  "runStatus": {
+    "RUNNING": "Running",
+    "COMPLETED": "Completed",
+    "COMPLETED_WITH_ERRORS": "Completed with Errors",
+    "FAILED": "Failed"
+  },
+
+  "runTypes": {
+    "FULL": "Full Reconciliation",
+    "QUICK": "Quick Verification",
+    "ONE_TIME_MIGRATION": "One-Time Migration"
+  },
+
+  "triggers": {
+    "SCHEDULED": "Scheduled (Cron Job)",
+    "MANUAL": "Manually Triggered",
+    "TRANSACTION": "Transaction Based",
+    "MIGRATION": "Migration Script"
+  },
+
+  "detail": {
+    "title": "Discrepancy Details",
+    "entityInfo": "Entity Information",
+    "valueComparison": "Value Comparison",
+    "stored": "Stored",
+    "calculated": "Calculated",
+    "difference": "Difference",
+    "breakdown": "Breakdown",
+    "detectedAt": "Detected at",
+    "resolvedAt": "Resolved at",
+    "resolvedBy": "Resolved by",
+    "reconciliationRun": "Reconciliation Run",
+    "editDiscrepancy": "Edit Discrepancy",
+    "description": "Description",
+    "discrepancyType": "Discrepancy Type",
+    "name": "Name",
+    "invoiceNumber": "Invoice Number",
+    "productName": "Product",
+    "appointmentUnits": "Units",
+    "expectedPrice": "Expected Price",
+    "class": "Class",
+    "student": "Student",
+    "benefactor": "Benefactor",
+    "instructor": "Instructor",
+    "appointmentDate": "Appointment",
+    "invoiceDate": "Invoice Date",
+    "invoiceStatus": "Invoice Status",
+    "studentNumber": "Student Number",
+    "email": "Email",
+    "telephone": "Telephone",
+    "contactPerson": "Contact Person",
+    "status": "Status",
+    "invoiceTotal": "Total Invoices",
+    "paymentTotal": "Total Payments",
+    "topUpTotal": "Total Top-ups",
+    "refundTotal": "Refunds",
+    "runType": "Type",
+    "trigger": "Trigger",
+    "startedAt": "Started at"
+  },
+
+  "resolve": {
+    "title": "Edit Discrepancy",
+    "description": "Select a new status and optionally add notes",
+    "newStatus": "New Status",
+    "notes": "Notes",
+    "notesPlaceholder": "Describe the actions taken or the reason for this status change...",
+    "notesRequired": "Please add a description of the resolution",
+    "updateStatus": "Update Status",
+    "saving": "Saving..."
+  },
+
+  "statusOptions": {
+    "underReview": {
+      "label": "Under Review",
+      "description": "Mark this discrepancy as under review"
+    },
+    "resolved": {
+      "label": "Resolved",
+      "description": "The discrepancy has been fixed and verified"
+    },
+    "acknowledged": {
+      "label": "Acknowledged",
+      "description": "Known issue, will not be fixed"
+    },
+    "falsePositive": {
+      "label": "False Positive",
+      "description": "This discrepancy was a detection error"
+    }
+  },
+
+  "blocked": {
+    "title": "Transaction Blocked",
+    "description": "This transaction cannot be processed due to a detected financial discrepancy.",
+    "detectedDiscrepancy": "Detected Discrepancy",
+    "whatMeans": "What does this mean?",
+    "explanation": "The stored balance does not match the calculated balance. This may indicate missing or incorrect transactions. To prevent financial losses, this transaction has been blocked.",
+    "viewInDashboard": "View in Reconciliation Dashboard",
+    "requestReview": "Request Review",
+    "reviewNotes": "Notes for Review (optional)",
+    "reviewNotesPlaceholder": "Describe why this transaction needs to be processed or provide additional information...",
+    "sendRequest": "Request Review",
+    "sending": "Sending...",
+    "retry": "Try Again",
+    "helpText": "If you have questions, please contact your administrator or finance team."
+  },
+
+  "progress": {
+    "running": "Reconciliation running...",
+    "percentComplete": "Progress",
+    "cancel": "Cancel"
+  },
+
+  "quickLinks": {
+    "manageDiscrepancies": "Manage Discrepancies",
+    "manageDiscrepanciesDescription": "View and edit all financial discrepancies",
+    "reconciliationRuns": "Reconciliation Runs",
+    "reconciliationRunsDescription": "History of all reconciliation runs"
+  },
+
+  "summary": {
+    "title": "Breakdown",
+    "students": "Students",
+    "benefactors": "Benefactors",
+    "invoices": "Invoices",
+    "appointments": "Appointments",
+    "ledger": "Ledger Chains",
+    "checked": "checked",
+    "discrepancies": "discrepancies",
+    "entriesChecked": "entries checked",
+    "brokenChains": "broken chains"
+  },
+
+  "filters": {
+    "entity": "Entity",
+    "type": "Discrepancy Type",
+    "status": "Status",
+    "dateRange": "Select Date Range",
+    "reset": "Reset"
+  },
+
+  "actions": {
+    "viewDetails": "View Details",
+    "resolve": "Edit",
+    "resolved": "Resolved"
+  },
+
+  "table": {
+    "entity": "Entity",
+    "type": "Type",
+    "description": "Description",
+    "difference": "Difference",
+    "status": "Status",
+    "detectedAt": "Detected At",
+    "actions": "Actions"
+  },
+
+  "success": {
+    "reconciliationStarted": "Reconciliation has been started",
+    "reconciliationCompleted": "Reconciliation completed successfully",
+    "reconciliationCompletedWithErrors": "{count} discrepancies found",
+    "discrepancyUpdated": "Discrepancy has been updated",
+    "bulkUpdateSuccess": "{count} discrepancies have been updated"
+  },
+
+  "errors": {
+    "reconciliationFailed": "Reconciliation failed",
+    "triggerReconciliationFailed": "Could not start reconciliation",
+    "updateDiscrepancyFailed": "Could not update discrepancy",
+    "bulkUpdateFailed": "Bulk update failed",
+    "fetchFailed": "Could not load data"
+  }
+}

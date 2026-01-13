@@ -16,7 +16,8 @@ import { LuPencil } from 'react-icons/lu';
 import { IoArchiveOutline } from 'react-icons/io5';
 import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
-import { RiMoneyEuroCircleLine, RiMoneyEuroBoxLine } from 'react-icons/ri';
+import { RiMoneyEuroBoxLine } from 'react-icons/ri';
+import { PiMoney } from 'react-icons/pi';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -90,8 +91,8 @@ type Columns = {
   onArchiveItem?: (id: string) => void;
   onRestoreItem?: (id: string) => void;
   onUpdate?: (benefactor: TBenefactor) => void;
-  onAddCredit?: (benefactor: TBenefactor) => void;
   onEditCreditLimit?: (benefactor: TBenefactor) => void;
+  onPaymentCollection?: (benefactor: TBenefactor) => void;
 };
 
 const iconClasses =
@@ -109,8 +110,8 @@ export const getColumns = ({
   onArchiveItem,
   onRestoreItem,
   onUpdate,
-  onAddCredit,
   onEditCreditLimit,
+  onPaymentCollection,
 }: Columns) => [
   {
     title: (
@@ -254,15 +255,13 @@ export const getColumns = ({
         });
       }
 
-      // Add credit - only if handler provided (permission check)
-      if (onAddCredit) {
+      // Payment Collection - only if handler provided (permission check)
+      if (onPaymentCollection) {
         actionItems.push({
-          title: 'Konto aufladen',
-          description: 'Guthaben auf das Konto hinzufügen',
-          startContent: (
-            <RiMoneyEuroCircleLine className={cn(iconClasses, 'h-6 w-6')} />
-          ),
-          onClick: () => onAddCredit(row),
+          title: 'Zahlung',
+          description: 'Zahlung vom Kostenträger einziehen',
+          startContent: <PiMoney className={cn(iconClasses, 'h-6 w-6')} />,
+          onClick: () => onPaymentCollection(row),
           color: 'primary',
         });
       }

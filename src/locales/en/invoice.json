@@ -105,6 +105,7 @@
     "noInvoices": "No invoices found",
     "noInvoicesDescription": "Invoices will appear here once created.",
     "overdue": "Overdue",
+    "customerNumber": "Customer Number",
     "columns": {
       "invoiceNumber": "Document No.",
       "type": "Type",
@@ -112,9 +113,12 @@
       "issueDate": "Issue Date",
       "dueDate": "Due Date",
       "amount": "Amount",
+      "paid": "Paid",
       "status": "Status",
       "actions": "Actions"
     },
+    "openAmount": "Open",
+    "viewInvoiceDescription": "View invoice details and line items",
     "customerType": {
       "student": "Student",
       "benefactor": "Benefactor"
@@ -131,7 +135,10 @@
     "selectType": "Select type",
     "issueDate": "Issue Date",
     "dueDate": "Due Date",
+    "paidDate": "Paid Date",
     "amount": "Amount",
+    "student": "Student",
+    "selectStudent": "Select student",
     "benefactor": "Benefactor",
     "selectBenefactor": "Select benefactor",
     "reset": "Reset"

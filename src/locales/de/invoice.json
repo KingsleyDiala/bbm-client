@@ -105,6 +105,7 @@
     "noInvoices": "Keine Rechnungen gefunden",
     "noInvoicesDescription": "Rechnungen werden hier angezeigt, sobald sie erstellt werden.",
     "overdue": "Überfällig",
+    "customerNumber": "Kundennummer",
     "columns": {
       "invoiceNumber": "Belegnr.",
       "type": "Typ",
@@ -112,9 +113,12 @@
       "issueDate": "Ausstellungsdatum",
       "dueDate": "Fälligkeitsdatum",
       "amount": "Betrag",
+      "paid": "Bezahlt",
       "status": "Status",
       "actions": "Aktionen"
     },
+    "openAmount": "Offen",
+    "viewInvoiceDescription": "Rechnungsdetails und Positionen anzeigen",
     "customerType": {
       "student": "Fahrschüler",
       "benefactor": "Kostenträger"
@@ -131,7 +135,10 @@
     "selectType": "Typ auswählen",
     "issueDate": "Ausstellungsdatum",
     "dueDate": "Fälligkeitsdatum",
+    "paidDate": "Bezahldatum",
     "amount": "Betrag",
+    "student": "Fahrschüler",
+    "selectStudent": "Fahrschüler auswählen",
     "benefactor": "Kostenträger",
     "selectBenefactor": "Kostenträger auswählen",
     "reset": "Zurücksetzen"

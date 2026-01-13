@@ -13,7 +13,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import AlertComponent from '@/components/alert';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { QUERY_KEYS } from '@/config/query-config';
-import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import InvoicePdfModal from '@/components/invoice/transaction-payment';
@@ -167,26 +166,6 @@ export default function PaymentTable({
     handleSelectAll,
   } = useTable(data, pageSize, applyFilters);
 
-  const onEdit = (data: TCreditTransaction) => {
-    const benefactor =
-      data.benefactor_id && benefactorStore.getBenefactor(data.benefactor_id);
-    if (benefactor) {
-      openModal(
-        <PaymentView
-          benefactor={benefactor}
-          credit_transaction={data}
-          closeModal={async () => {
-            await invalidateQuery.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
-            closeModal();
-          }}
-        />,
-        {
-          size: '4xl',
-        }
-      );
-    }
-  };
-
   const onCopy = (value: string) => {
     copyToClipboard(value);
     toast.success('ID kopiert');
@@ -200,7 +179,6 @@ export default function PaymentTable({
         onHeaderCellClick,
         onDeleteItem: deletePrompt,
         onChecked: handleRowSelect,
-        onEdit: onEdit,
         onCopy,
         onInvoicePdfView,
         t,

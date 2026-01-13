@@ -11,9 +11,9 @@ export default function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Redirect home route to analytics dashboard
+  // Redirect home route to fahrschule dashboard
   if (pathname === '/') {
-    return NextResponse.redirect(new URL('/fs-manager/analysen', req.url));
+    return NextResponse.redirect(new URL('/fahrschule', req.url));
   }
 
   // Set locale cookie for i18n (without affecting routing)

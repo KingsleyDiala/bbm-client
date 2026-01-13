@@ -13,7 +13,8 @@
     "financial": "Financial",
     "invoiceDisplay": "Invoice Display",
     "paymentReminders": "Reminders",
-    "cancellationPolicy": "Cancellation Policy"
+    "cancellationPolicy": "Cancellation Policy",
+    "adminUtilities": "Admin Tools"
   },
 
   "fields": {
@@ -225,6 +226,25 @@
       "exampleItem": "Cancellation less than {hours} hours before = {fee}% fee",
       "exampleFree": "Cancellation more than {hours} hours before = Free"
     }
+  },
+
+  "adminUtilities": {
+    "description": "Administration tools for system administrators.",
+    "warning": "Warning: These operations may take some time when processing many documents. Please do not start the process multiple times.",
+    "regenerateSuccess": "PDF regeneration completed successfully",
+    "regenerateError": "Error during PDF regeneration",
+    "pdfRegeneration": {
+      "title": "PDF Regeneration",
+      "description": "Regenerate all PDFs using the current template. This is useful when document design has changed.",
+      "invoices": "Invoices",
+      "invoicesDesc": "Regenerate all invoice PDFs using the current template.",
+      "receipts": "Receipts",
+      "receiptsDesc": "Regenerate all receipt PDFs using the current template.",
+      "creditNotes": "Credit Notes",
+      "creditNotesDesc": "Regenerate all credit note PDFs using the current template.",
+      "regenerateButton": "Regenerate"
+    },
+    "info": "The regenerated PDFs will replace existing documents in S3. The URLs will remain unchanged."
   },
 
   "messages": {

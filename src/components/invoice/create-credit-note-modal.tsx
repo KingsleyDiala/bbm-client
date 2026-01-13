@@ -6,6 +6,10 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '@heroui/react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateCreditNote } from '@/hooks/api/use-invoice-lifecycle';
+import {
+  useBlockedTransaction,
+  parseBlockedTransactionError,
+} from '@/hooks/use-blocked-transaction';
 import { PiReceipt } from 'react-icons/pi';
 
 interface CreateCreditNoteModalProps {
@@ -32,6 +36,7 @@ const CreateCreditNoteModal = ({
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
   const createCreditNote = useCreateCreditNote();
+  const { showBlockedTransaction } = useBlockedTransaction();
 
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
@@ -69,6 +74,15 @@ const CreateCreditNoteModal = ({
       {
         onSuccess: () => {
           onClose();
+        },
+        onError: (error) => {
+          // Check if this is a blocked transaction error (reconciliation mismatch)
+          const blockedError = parseBlockedTransactionError(error);
+          if (blockedError) {
+            showBlockedTransaction(blockedError, handleSubmit);
+            onClose();
+          }
+          // Other errors are handled by the hook with toast
         },
       }
     );

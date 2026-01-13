@@ -10,6 +10,7 @@ import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
 import Balance from '../widgets/balance/balance';
 import Payments from '../widgets/payment/index';
+import Invoices from '../widgets/invoices';
 import Exams from '../widgets/exams/exams';
 import ComplianceDocuments from '../widgets/compliance-documents';
 import LicenseApplications from '../widgets/license-applications';
@@ -40,7 +41,7 @@ const StudentDetailsBody = (props: {
   }, [param]);
 
   if (isLoading || props.isLoading) {
-    return <DetailViewBodySkeleton sidebarType="student" contentPanels={8} />;
+    return <DetailViewBodySkeleton sidebarType="student" contentPanels={9} />;
   }
 
   if (props.isError) {
@@ -79,6 +80,7 @@ const StudentDetailsBody = (props: {
               <Training student={student} />
               <Appointment student={student} />
               <Payments student={student} />
+              <Invoices student={student} />
               <BenefactorCoverage student={student} />
               <Exams student={student} />
               <ComplianceDocuments student={student} />

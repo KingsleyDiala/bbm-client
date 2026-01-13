@@ -1,0 +1,200 @@
+{
+  "title": "Record Payment",
+  "description": "Record payments from students or benefactors.",
+
+  "steps": {
+    "selectPayer": "Select Payer",
+    "selectInvoices": "Select Invoices",
+    "paymentDetails": "Payment Details",
+    "calculationHelper": "Calculation Helper",
+    "confirmation": "Confirmation"
+  },
+
+  "payer": {
+    "title": "Select Payer",
+    "description": "Choose whether the payment is from a student or a benefactor.",
+    "student": "Student",
+    "studentDescription": "Payment directly from the student",
+    "benefactor": "Benefactor",
+    "benefactorDescription": "Payment from a benefactor (employer, parents, etc.)",
+    "selectStudent": "Select Student",
+    "selectBenefactor": "Select Benefactor",
+    "searchPlaceholder": "Search...",
+    "currentBalance": "Current Balance",
+    "availableCredit": "Available Credit",
+    "outstandingAmount": "Outstanding Amount",
+    "creditLimit": "Credit Limit",
+    "bookingRestricted": "Booking Restricted",
+    "restrictionReason": "Reason"
+  },
+
+  "invoices": {
+    "title": "Select Invoices",
+    "description": "Select the invoices to be paid. Invoices are sorted by due date (oldest first).",
+    "noInvoices": "No outstanding invoices",
+    "invoiceNumber": "Invoice No.",
+    "customerNumber": "Customer Number",
+    "customerNumberShort": "Cust. #",
+    "issueDate": "Issue Date",
+    "issueDateShort": "Issued",
+    "dueDate": "Due Date",
+    "dueDateShort": "Due",
+    "totalAmount": "Total Amount",
+    "totalAmountShort": "Total",
+    "amountPaid": "Already Paid",
+    "balanceDue": "Balance Due",
+    "balanceDueShort": "Balance",
+    "status": "Status",
+    "overdue": "Overdue",
+    "selectedTotal": "Selected",
+    "advancePayment": "Advance Payment",
+    "advancePaymentDescription": "Payment without invoice allocation (credited to balance)",
+    "advanceAmount": "Advance Amount",
+    "advanceAmountPlaceholder": "0.00",
+    "smartTopUp": {
+      "title": "Automatic Invoice Settlement",
+      "description": "The payment will be automatically used to settle outstanding invoices.",
+      "willPay": "These invoices will be fully paid:",
+      "willPartiallyPay": "This invoice will be partially paid:",
+      "remainingOnInvoice": "Remaining balance on invoice",
+      "remainingCredit": "Remaining credit after settlement",
+      "noOpenInvoices": "No open invoices. The full amount will be credited to the account.",
+      "totalOutstanding": "Total outstanding",
+      "invoiceCount": "{count, plural, =1 {# invoice} other {# invoices}} will be settled"
+    }
+  },
+
+  "payment": {
+    "title": "Payment Details",
+    "description": "Enter the payment method(s) and amounts.",
+    "applyCredit": "Apply existing credit",
+    "creditToApply": "Credit to Apply",
+    "amountToCollect": "Amount to Collect",
+    "paymentMethod": "Payment Method",
+    "amount": "Amount",
+    "addMethod": "Add Another Payment Method",
+    "removeMethod": "Remove",
+    "methods": {
+      "CASH": "Cash",
+      "CARD": "Card",
+      "BANK_TRANSFER": "Bank Transfer",
+      "ONLINE": "Online Payment"
+    },
+    "splitPayment": "Split Payment",
+    "splitPaymentDescription": "You can split the amount across multiple payment methods.",
+    "totalPayment": "Total Payment",
+    "paymentMethods": "Payment Methods",
+    "overpayment": "Overpayment",
+    "overpaymentNote": "This amount will be credited to the payer's balance.",
+    "notes": "Notes",
+    "notesPlaceholder": "Optional notes about the payment..."
+  },
+
+  "calculation": {
+    "title": "Calculation Helper",
+    "description": "Calculate change for cash payments.",
+    "amountReceived": "Amount Received",
+    "amountReceivedPlaceholder": "0.00",
+    "changeDue": "Change Due",
+    "breakdown": "Breakdown",
+    "breakdownDescription": "Optional breakdown of bills and coins",
+    "notes": "Transaction Notes"
+  },
+
+  "confirmation": {
+    "title": "Summary & Confirmation",
+    "description": "Review the payment details before confirming.",
+    "payer": "Payer",
+    "invoicesAllocated": "Invoice Allocations",
+    "creditApplied": "Credit Applied",
+    "paymentMethods": "Payment Methods",
+    "totalCollected": "Total Collected",
+    "overpaymentCredited": "Overpayment Credited",
+    "receiptPreview": "Receipt Preview",
+    "confirmPayment": "Confirm Payment",
+    "processing": "Processing...",
+    "receiptOptions": "Receipt Options",
+    "printReceipt": "Print Receipt",
+    "emailReceipt": "Email Receipt"
+  },
+
+  "result": {
+    "title": "Payment Successful",
+    "paymentNumber": "Payment Number",
+    "receiptNumber": "Receipt Number",
+    "newPayment": "Record New Payment",
+    "viewPayments": "View Payments",
+    "printReceipt": "Print Receipt"
+  },
+
+  "validation": {
+    "selectPayer": "Please select a payer",
+    "selectInvoiceOrAdvance": "Please select at least one invoice or enter an advance payment amount",
+    "addPaymentMethod": "Please add at least one payment method",
+    "amountRequired": "Amount is required",
+    "amountPositive": "Amount must be positive",
+    "insufficientPayment": "Total payment does not cover selected invoices"
+  },
+
+  "messages": {
+    "paymentRecorded": "Payment recorded successfully",
+    "paymentVoided": "Payment voided",
+    "paymentError": "Error processing payment",
+    "voidError": "Error voiding payment",
+    "loadError": "Error loading data",
+    "loadingPayer": "Loading payer information...",
+    "loadingPayerInfo": "Loading payer information...",
+    "couldNotLoadPayer": "Could not load payer information for {name}.",
+    "couldNotLoadPayerGeneric": "Could not load payer information."
+  },
+
+  "buttons": {
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close"
+  },
+
+  "navigation": {
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+
+  "list": {
+    "title": "Payment Overview",
+    "description": "Overview of all recorded payments.",
+    "newPayment": "New Payment",
+    "searchPlaceholder": "Search...",
+    "filterStatus": "Status",
+    "filterDateRange": "Date Range",
+    "columns": {
+      "paymentNumber": "Payment No.",
+      "date": "Date",
+      "payer": "Payer",
+      "amount": "Amount",
+      "status": "Status",
+      "receipt": "Receipt",
+      "actions": "Actions"
+    },
+    "status": {
+      "COMPLETED": "Completed",
+      "VOIDED": "Voided"
+    },
+    "actions": {
+      "view": "View Details",
+      "void": "Void",
+      "printReceipt": "Print Receipt"
+    },
+    "voidDialog": {
+      "title": "Void Payment",
+      "description": "Are you sure you want to void this payment? This action will reverse the invoice payments and adjust the account balance.",
+      "reason": "Void Reason",
+      "reasonPlaceholder": "Enter a reason for voiding...",
+      "confirm": "Void Payment",
+      "cancel": "Cancel"
+    }
+  }
+}

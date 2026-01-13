@@ -1,8 +1,7 @@
 export const routes = {
-  home: '/fs-manager/analysen',
+  home: '/fahrschule',
   fahrschule: '/fahrschule',
   fsManager: {
-    analysen: '/fs-manager/analysen',
     fahrschueler: {
       index: '/fs-manager/fahrschueler',
       create: '/fs-manager/fahrschueler/anlegen',
@@ -70,6 +69,11 @@ export const routes = {
       overdueInvoices: '/fs-manager/finsuite/offene-rechnungen',
       invoices: '/fs-manager/finsuite/rechnungen',
       settings: '/fs-manager/finsuite/einstellungen',
+      reconciliation: {
+        index: '/fs-manager/finsuite/abstimmung',
+        discrepancies: '/fs-manager/finsuite/abstimmung/diskrepanzen',
+        runs: '/fs-manager/finsuite/abstimmung/laeufe',
+      },
     },
     stammdaten: {
       index: '/fs-manager/stammdaten',

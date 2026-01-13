@@ -5,6 +5,10 @@ import { PiArrowCounterClockwise, PiWarningCircle } from 'react-icons/pi';
 import { useTranslations } from 'next-intl';
 import { TCreditTransaction } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { useRefund } from '@/hooks/api/use-credit-transactions';
+import {
+  useBlockedTransaction,
+  parseBlockedTransactionError,
+} from '@/hooks/use-blocked-transaction';
 import { Button } from '@/components/ui/button';
 import { Textarea } from 'rizzui';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
@@ -25,6 +29,7 @@ const RefundModal = ({
 }: Props): JSX.Element => {
   const t = useTranslations('creditTransactions');
   const refundMutation = useRefund();
+  const { showBlockedTransaction } = useBlockedTransaction();
 
   // Calculate already refunded amount
   const alreadyRefunded = useMemo(() => {
@@ -54,8 +59,15 @@ const RefundModal = ({
       });
       onSuccess?.();
       onClose();
-    } catch (err) {
-      // Error is handled by the hook with toast
+    } catch (error) {
+      // Check if this is a blocked transaction error (reconciliation mismatch)
+      const blockedError = parseBlockedTransactionError(error);
+      if (blockedError) {
+        showBlockedTransaction(blockedError, handleSubmit);
+        onClose();
+        return;
+      }
+      // Other errors are handled by the hook with toast
     }
   };
 

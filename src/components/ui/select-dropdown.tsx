@@ -254,6 +254,7 @@ export default function Select({
           base: [
             userSelect ? 'min-h-10' : 'h-10',
             'rounded-md',
+            'px-4',
             '!outline-none',
             '!ring-0',
             '!border-0',

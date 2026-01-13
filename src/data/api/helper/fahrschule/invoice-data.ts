@@ -36,6 +36,34 @@ export enum CoverageCategory {
 }
 
 // ============================================================================
+// UTILITY FUNCTIONS & CONSTANTS
+// ============================================================================
+
+/**
+ * Status badge colors for invoice status display
+ */
+export const INVOICE_STATUS_COLORS: Record<
+  string,
+  'secondary' | 'info' | 'success' | 'danger' | 'warning'
+> = {
+  DRAFT: 'secondary',
+  SENT: 'info',
+  PAID: 'success',
+  OVERDUE: 'danger',
+  PARTIAL: 'warning',
+  VOIDED: 'secondary',
+  VOID: 'secondary', // API may return VOID instead of VOIDED
+  REFUNDED: 'secondary',
+};
+
+/**
+ * Helper to check if invoice is voided (handles both VOID and VOIDED from API)
+ */
+export const isInvoiceVoided = (status: InvoiceStatus | string): boolean => {
+  return status === InvoiceStatus.VOIDED || (status as string) === 'VOID';
+};
+
+// ============================================================================
 // TYPES
 // ============================================================================
 
@@ -109,13 +137,12 @@ export interface TrainingInvoiceWithRelations extends TrainingInvoiceWithItems {
   } | null;
   benefactor: {
     id: string;
-    first_name: string;
-    last_name: string;
+    name: string; // Benefactors use 'name' field (company/organization name)
+    contact_person?: string | null;
     email: string | null;
     address?: string | null;
     postcode?: string | null;
     city?: string | null;
-    salutation?: string | null;
   } | null;
 }
 
@@ -170,6 +197,25 @@ export type ListInvoicesResponse = ApiResponse<{
   total: number;
   page: number;
   limit: number;
+}>;
+
+export interface FilterStudent {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  avatar: string | null;
+}
+
+export interface FilterBenefactor {
+  id: string;
+  name: string;
+  email: string | null;
+}
+
+export type GetInvoiceFilterDependenciesResponse = ApiResponse<{
+  students: FilterStudent[];
+  benefactors: FilterBenefactor[];
 }>;
 
 // ============================================================================
@@ -252,6 +298,62 @@ export const invoiceApiHelper = {
     return apiClient.get(BASE_URL, {
       params: { ...params, studentId },
     });
+  },
+
+  /**
+   * Get benefactor invoices
+   */
+  getBenefactorInvoices: async (
+    benefactorId: string,
+    params?: {
+      page?: number;
+      limit?: number;
+      status?: InvoiceStatus;
+    }
+  ): Promise<AxiosResponse<ListInvoicesResponse>> => {
+    return apiClient.get(BASE_URL, {
+      params: { ...params, benefactorId },
+    });
+  },
+
+  /**
+   * Get filter dependencies (students and benefactors for filtering)
+   */
+  getFilterDependencies: async (): Promise<
+    AxiosResponse<GetInvoiceFilterDependenciesResponse>
+  > => {
+    return apiClient.get(`${BASE_URL}/filter-dependencies`);
+  },
+
+  // ============================================================================
+  // ADMIN PDF REGENERATION
+  // ============================================================================
+
+  /**
+   * Regenerate all invoice PDFs (admin only)
+   */
+  regenerateInvoices: async (): Promise<
+    AxiosResponse<ApiResponse<{ total: number; success: number; failed: number }>>
+  > => {
+    return apiClient.post(`${BASE_URL}/admin/regenerate-invoices`);
+  },
+
+  /**
+   * Regenerate all receipt PDFs (admin only)
+   */
+  regenerateReceipts: async (): Promise<
+    AxiosResponse<ApiResponse<{ total: number; success: number; failed: number }>>
+  > => {
+    return apiClient.post(`${BASE_URL}/admin/regenerate-receipts`);
+  },
+
+  /**
+   * Regenerate all credit note PDFs (admin only)
+   */
+  regenerateCreditNotes: async (): Promise<
+    AxiosResponse<ApiResponse<{ total: number; success: number; failed: number }>>
+  > => {
+    return apiClient.post(`${BASE_URL}/admin/regenerate-credit-notes`);
   },
 };
 

@@ -4,6 +4,7 @@ import PersonalInformation from '../widgets/personal-information/personal-inform
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Balance from '../widgets/balance/balance';
 import Payments from '../widgets/payment/index';
+import Invoices from '../widgets/invoices/index';
 import { useParams } from 'next/navigation';
 import ApiError from '@/components/ui/api-error';
 import useBenefactorStore from 'store/fs-manager/benefactors';
@@ -76,6 +77,7 @@ const BenefactorDetailsBody = (props: {
               {benefactor?.students && (
                 <Students students={benefactor.students} />
               )}
+              <Invoices benefactor={benefactor} />
               <Payments benefactor={benefactor} />
             </div>
           </SimpleBar>

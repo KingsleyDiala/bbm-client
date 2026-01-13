@@ -18,6 +18,7 @@ import {
   TCancellationPolicyUpdate,
   TCancellationPolicyTier,
 } from '@/data/api/helper/fahrschule/company-settings';
+import { invoiceApiHelper } from '@/data/api/helper/fahrschule/invoice-data';
 import {
   PiBankBold,
   PiCurrencyEurBold,
@@ -26,6 +27,9 @@ import {
   PiProhibitBold,
   PiPlusBold,
   PiTrashBold,
+  PiGearBold,
+  PiFilePdfBold,
+  PiArrowsClockwiseBold,
 } from 'react-icons/pi';
 import MoneyInput from '@/components/ui/money-input';
 import { useTranslations } from 'next-intl';
@@ -251,6 +255,46 @@ export default function FinancialSettingsView() {
     },
   });
 
+  // PDF Regeneration mutations
+  const regenerateInvoicesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await invoiceApiHelper.regenerateInvoices();
+      return response.data;
+    },
+    onSuccess: (data) => {
+      toast.success(data.message || t('adminUtilities.regenerateSuccess'));
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t('adminUtilities.regenerateError'));
+    },
+  });
+
+  const regenerateReceiptsMutation = useMutation({
+    mutationFn: async () => {
+      const response = await invoiceApiHelper.regenerateReceipts();
+      return response.data;
+    },
+    onSuccess: (data) => {
+      toast.success(data.message || t('adminUtilities.regenerateSuccess'));
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t('adminUtilities.regenerateError'));
+    },
+  });
+
+  const regenerateCreditNotesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await invoiceApiHelper.regenerateCreditNotes();
+      return response.data;
+    },
+    onSuccess: (data) => {
+      toast.success(data.message || t('adminUtilities.regenerateSuccess'));
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t('adminUtilities.regenerateError'));
+    },
+  });
+
   const {
     control,
     handleSubmit,
@@ -470,6 +514,11 @@ export default function FinancialSettingsView() {
       id: 'cancellationPolicy',
       label: t('tabs.cancellationPolicy'),
       icon: <PiProhibitBold className="h-4 w-4" />,
+    },
+    {
+      id: 'adminUtilities',
+      label: t('tabs.adminUtilities'),
+      icon: <PiGearBold className="h-4 w-4" />,
     },
   ];
 
@@ -1564,6 +1613,133 @@ export default function FinancialSettingsView() {
     );
   };
 
+  // Section: Admin Utilities (PDF Regeneration)
+  const renderAdminUtilities = () => {
+    const isAnyRegenerating =
+      regenerateInvoicesMutation.isPending ||
+      regenerateReceiptsMutation.isPending ||
+      regenerateCreditNotesMutation.isPending;
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100">
+            <PiGearBold className="h-5 w-5 text-purple-600" />
+          </div>
+          <div>
+            <Title as="h3" className="text-lg font-semibold">
+              {t('tabs.adminUtilities')}
+            </Title>
+            <Text className="text-sm text-gray-500">
+              {t('adminUtilities.description')}
+            </Text>
+          </div>
+        </div>
+
+        {/* Warning Banner */}
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <Text className="text-sm text-amber-800">
+            {t('adminUtilities.warning')}
+          </Text>
+        </div>
+
+        {/* PDF Regeneration Section */}
+        <div className="space-y-4">
+          <Text className="font-medium text-gray-900">
+            {t('adminUtilities.pdfRegeneration.title')}
+          </Text>
+          <Text className="text-sm text-gray-500">
+            {t('adminUtilities.pdfRegeneration.description')}
+          </Text>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {/* Regenerate Invoices */}
+            <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <PiFilePdfBold className="h-5 w-5 text-blue-600" />
+                <Text className="font-medium text-gray-900">
+                  {t('adminUtilities.pdfRegeneration.invoices')}
+                </Text>
+              </div>
+              <Text className="mb-4 text-sm text-gray-500">
+                {t('adminUtilities.pdfRegeneration.invoicesDesc')}
+              </Text>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => regenerateInvoicesMutation.mutate()}
+                disabled={isAnyRegenerating || !canUpdate}
+                isLoading={regenerateInvoicesMutation.isPending}
+                className="w-full"
+              >
+                <PiArrowsClockwiseBold className="mr-2 h-4 w-4" />
+                {t('adminUtilities.pdfRegeneration.regenerateButton')}
+              </Button>
+            </div>
+
+            {/* Regenerate Receipts */}
+            <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <PiFilePdfBold className="h-5 w-5 text-green-600" />
+                <Text className="font-medium text-gray-900">
+                  {t('adminUtilities.pdfRegeneration.receipts')}
+                </Text>
+              </div>
+              <Text className="mb-4 text-sm text-gray-500">
+                {t('adminUtilities.pdfRegeneration.receiptsDesc')}
+              </Text>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => regenerateReceiptsMutation.mutate()}
+                disabled={isAnyRegenerating || !canUpdate}
+                isLoading={regenerateReceiptsMutation.isPending}
+                className="w-full"
+              >
+                <PiArrowsClockwiseBold className="mr-2 h-4 w-4" />
+                {t('adminUtilities.pdfRegeneration.regenerateButton')}
+              </Button>
+            </div>
+
+            {/* Regenerate Credit Notes */}
+            <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <PiFilePdfBold className="h-5 w-5 text-purple-600" />
+                <Text className="font-medium text-gray-900">
+                  {t('adminUtilities.pdfRegeneration.creditNotes')}
+                </Text>
+              </div>
+              <Text className="mb-4 text-sm text-gray-500">
+                {t('adminUtilities.pdfRegeneration.creditNotesDesc')}
+              </Text>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => regenerateCreditNotesMutation.mutate()}
+                disabled={isAnyRegenerating || !canUpdate}
+                isLoading={regenerateCreditNotesMutation.isPending}
+                className="w-full"
+              >
+                <PiArrowsClockwiseBold className="mr-2 h-4 w-4" />
+                {t('adminUtilities.pdfRegeneration.regenerateButton')}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Info Box */}
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+          <Text className="text-sm text-blue-800">
+            {t('adminUtilities.info')}
+          </Text>
+        </div>
+      </div>
+    );
+  };
+
   // Animation variants for tab content
   const tabContentVariants = {
     initial: { opacity: 0, y: 10 },
@@ -1584,6 +1760,8 @@ export default function FinancialSettingsView() {
         return renderPaymentReminders();
       case 'cancellationPolicy':
         return renderCancellationPolicy();
+      case 'adminUtilities':
+        return renderAdminUtilities();
       default:
         return renderBanking();
     }

@@ -25,10 +25,12 @@ const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 interface InvoiceFilterState extends FilterState {
   status: { type: 'array'; value: string[] };
   invoice_type: { type: 'array'; value: string[] };
+  student: { type: 'array'; value: string[] };
+  benefactor: { type: 'array'; value: string[] };
   issue_date: { type: 'date'; value: [Date | null, Date | null] };
   due_date: { type: 'date'; value: [Date | null, Date | null] };
+  paid_at: { type: 'date'; value: [Date | null, Date | null] };
   amount: { type: 'range'; value: [string, string] };
-  benefactor: { type: 'array'; value: string[] };
 }
 
 interface InvoiceTableProps {
@@ -39,10 +41,12 @@ interface InvoiceTableProps {
 const filterState: InvoiceFilterState = {
   status: { type: 'array', value: [] },
   invoice_type: { type: 'array', value: [] },
+  student: { type: 'array', value: [] },
+  benefactor: { type: 'array', value: [] },
   issue_date: { type: 'date', value: [null, null] },
   due_date: { type: 'date', value: [null, null] },
+  paid_at: { type: 'date', value: [null, null] },
   amount: { type: 'range', value: ['', ''] },
-  benefactor: { type: 'array', value: [] },
 };
 
 // ============================================================================
@@ -150,6 +154,21 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           }
         }
 
+        // Filter by student (multi-select)
+        const studentFilter = filters.student?.value;
+        if (
+          studentFilter &&
+          Array.isArray(studentFilter) &&
+          studentFilter.length > 0
+        ) {
+          if (
+            !invoice.student_id ||
+            !studentFilter.includes(invoice.student_id)
+          ) {
+            return false;
+          }
+        }
+
         // Helper to normalize date to midnight for date-only comparison
         const normalizeDate = (date: Date): Date => {
           const normalized = new Date(date);
@@ -199,6 +218,26 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           }
         }
 
+        // Filter by paid date range
+        if (filters.paid_at?.value) {
+          const [startDate, endDate] = filters.paid_at.value;
+          if (startDate || endDate) {
+            // If filtering by paid date but invoice has no paid_at, exclude it
+            if (!invoice.paid_at) return false;
+
+            const paidDate = normalizeDate(new Date(invoice.paid_at));
+
+            if (startDate) {
+              const start = normalizeDate(toDate(startDate));
+              if (paidDate < start) return false;
+            }
+            if (endDate) {
+              const end = normalizeDate(toDate(endDate));
+              if (paidDate > end) return false;
+            }
+          }
+        }
+
         // Filter by amount range
         if (filters.amount?.value) {
           const [minAmount, maxAmount] = filters.amount.value;
@@ -234,8 +273,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
             invoice.student?.first_name,
             invoice.student?.last_name,
             invoice.student?.email,
-            invoice.benefactor?.first_name,
-            invoice.benefactor?.last_name,
+            invoice.benefactor?.name, // Benefactors use 'name' field
             invoice.benefactor?.email,
           ].some((value) => value?.toLowerCase().includes(searchLower));
 
@@ -323,7 +361,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
         showSearch
         isLoading={isLoading || isQueryLoading}
         data={tableData}
-        scroll={{ x: columnMinWidth, y: 600 }}
+        scroll={{ x: columnMinWidth }}
         // @ts-expect-error - ControlledTable columns type
         columns={visibleColumns}
         showLoadingText
@@ -350,6 +388,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           checkedColumns,
           setCheckedColumns,
           enableDrawerFilter: true,
+          mediumScreen: '1440px', // Show quick filters on screens larger than 1440px
         }}
         filterElement={
           <FilterElement

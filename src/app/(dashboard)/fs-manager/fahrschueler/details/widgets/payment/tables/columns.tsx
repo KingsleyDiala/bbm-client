@@ -13,7 +13,6 @@ import { ActionIcon, Tooltip } from 'rizzui';
 import { HiDotsVertical } from 'react-icons/hi';
 import { FaRegFilePdf } from 'react-icons/fa6';
 import { IoTrashOutline } from 'react-icons/io5';
-import PencilIcon from '@/components/icons/pencil';
 import { PiCopySimpleLight, PiArrowCounterClockwise } from 'react-icons/pi';
 import { Language } from '@/lib/i18n-constants';
 import { TableTranslationFn } from '@/hooks/use-translation';
@@ -24,7 +23,6 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onCopy: (id: string) => void;
-  onEdit: (data: TCreditTransaction) => void;
   onInvoicePdfView: (data: TCreditTransaction) => void;
   onRefund: (data: TCreditTransaction) => void;
   translate: TableTranslationFn;
@@ -201,19 +199,6 @@ export const getColumns = ({
             {
               title: translate('table.payment.actions'),
               dropdownItems: [
-                // Edit action - not available for REFUND transactions or transactions with refunds
-                ...(row.type !== CreditTransactionType.REFUND &&
-                !hasRefunds(row)
-                  ? [
-                      {
-                        title: translate('table.payment.edit'),
-                        description: translate('table.payment.editDescription'),
-                        startContent: <PencilIcon className="h-4 w-4" />,
-                        color: 'primary' as const,
-                        onClick: () => props.onEdit(row),
-                      },
-                    ]
-                  : []),
                 {
                   title: translate('table.payment.receipt'),
                   description: translate('table.payment.receiptDescription'),

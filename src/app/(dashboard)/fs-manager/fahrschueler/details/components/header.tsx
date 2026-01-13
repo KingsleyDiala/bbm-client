@@ -262,12 +262,16 @@ const StudentDetailHeader = (props: {
     if (isModalOpeningRef.current.payment) return;
     isModalOpeningRef.current.payment = true;
 
-    import('../../new-entries/payment')
+    import('@/app/shared/finsuite/payment-collection/payment-collection-modal')
       .then((module) => {
-        const PaymentView = module.default;
-        openModal(<PaymentView student={student} closeModal={closeModal} />, {
-          className: 'max-w-[800px]',
-        });
+        const PaymentCollectionModal = module.default;
+        openModal(
+          <PaymentCollectionModal student={student} closeModal={closeModal} />,
+          {
+            className: 'max-w-[1000px]',
+            noPadding: true,
+          }
+        );
 
         // Reset the flag after a short delay
         setTimeout(() => {

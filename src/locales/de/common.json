@@ -93,6 +93,13 @@
   "clear": "Löschen",
   "submit": "Absenden",
   "status": "Status",
+  "type": "Typ",
+  "trigger": "Auslöser",
+  "duration": "Dauer",
+  "entitiesCount": "Entitäten",
+  "startedAt": "Gestartet",
+  "actionsColumn": "Aktionen",
+  "errorMessage": "Fehlermeldung",
   "active": "Aktiv",
   "inactive": "Inaktiv",
   "archived": "Archiviert",
@@ -651,6 +658,7 @@
       "preview": "Vorschau",
       "apply": "Anwenden",
       "book": "Buchen",
+      "recordPayment": "Zahlung erfassen",
       "assignStudents": "Schüler zuweisen",
       "assignVehicles": "Fahrzeuge zuweisen",
       "assign": "Zuweisen",
@@ -702,6 +710,7 @@
       "createNewEvent": "Neues Event erstellen",
       "bookOrRecordExam": "Einen Prüfungstermin buchen oder protokollieren",
       "creditStudentAccount": "Schüler Konto mit Gutschrift aufladen",
+      "recordPaymentOrCredit": "Zahlung erfassen oder Gutschrift aufladen",
       "bookOrRecordDriving": "Fahrtermin buchen oder protokollieren",
       "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
       "viewStudentDocuments": "Alle Dokumente für diesen Schüler anzeigen",
@@ -1533,6 +1542,7 @@
   },
 
   "operations": {
+    "view": "Anzeigen",
     "benefactor": {
       "createSuccess": "Kostenträger erfolgreich angelegt",
       "updateSuccess": "Kostenträger erfolgreich bearbeitet",
@@ -2013,7 +2023,9 @@
       "documentConfig": "Dokumentkonfiguration",
       "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest.",
       "invoices": "Rechnungen",
-      "settings": "Einstellungen"
+      "paymentCollection": "Zahlungseingang",
+      "settings": "Einstellungen",
+      "reconciliation": "Abstimmung"
     }
   },
 

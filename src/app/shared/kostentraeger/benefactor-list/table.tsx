@@ -23,8 +23,8 @@ import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/kostentraeger/details';
-import PaymentView from '@/app/(dashboard)/fs-manager/kostentraeger/new-entries/payment';
 import BenefactorCreditLimitModal from '@/app/(dashboard)/fs-manager/kostentraeger/details/credit-limit-modal';
+import PaymentCollectionModal from '@/app/shared/finsuite/payment-collection/payment-collection-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
@@ -383,12 +383,6 @@ export default function CourseTable() {
     );
   };
 
-  const onAddCredit = (benefactor: TBenefactor) => {
-    openModal(<PaymentView closeModal={closeModal} benefactor={benefactor} />, {
-      size: '4xl',
-    });
-  };
-
   const onEditCreditLimit = (benefactor: TBenefactor) => {
     openModal(
       <BenefactorCreditLimitModal
@@ -397,6 +391,19 @@ export default function CourseTable() {
       />,
       {
         size: 'md',
+      }
+    );
+  };
+
+  const onPaymentCollection = (benefactor: TBenefactor) => {
+    openModal(
+      <PaymentCollectionModal
+        benefactor={benefactor}
+        closeModal={closeModal}
+      />,
+      {
+        noPadding: true,
+        className: 'max-w-[1000px]',
       }
     );
   };
@@ -417,8 +424,8 @@ export default function CourseTable() {
         onDeleteItem: canDelete ? handleConfirmDelete : undefined,
         onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
         onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
-        onAddCredit: canUpdate ? onAddCredit : undefined,
         onEditCreditLimit: canUpdate ? onEditCreditLimit : undefined,
+        onPaymentCollection: canUpdate ? onPaymentCollection : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

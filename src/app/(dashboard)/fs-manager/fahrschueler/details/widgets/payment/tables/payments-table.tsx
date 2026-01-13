@@ -19,9 +19,6 @@ import { TStudent } from 'store/fs-manager/types';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy modal/view components for performance
-const PaymentView = dynamic(() => import('../../../../new-entries/payment'), {
-  ssr: false,
-});
 const AlertComponent = dynamic(() => import('@/components/alert'), {
   ssr: false,
 });
@@ -99,27 +96,6 @@ export default function PaymentTable({
   const deleteMutation = useMutation({ mutationFn: onDeleteItem });
 
   // Memoized modal openers for performance
-  const onEdit = useCallback(
-    (data: TCreditTransaction) => {
-      const student = data.student_id
-        ? studentStore.getStudent(data.student_id)
-        : null;
-      if (student) {
-        openModal(
-          <PaymentView
-            student={student}
-            credit_transaction={data}
-            closeModal={closeModal}
-          />,
-          {
-            className: 'max-w-[800px]',
-          }
-        );
-      }
-    },
-    [openModal, closeModal, studentStore]
-  );
-
   const onInvoicePdfView = useCallback(
     (data: TCreditTransaction) => {
       // Open the invoice view directly
@@ -258,7 +234,6 @@ export default function PaymentTable({
         onHeaderCellClick,
         onDeleteItem: deletePrompt,
         onChecked: handleRowSelect,
-        onEdit: onEdit,
         onCopy,
         onInvoicePdfView,
         onRefund,

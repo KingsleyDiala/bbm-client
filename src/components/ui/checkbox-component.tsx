@@ -30,7 +30,17 @@ const CheckboxComponent: React.FC<CheckboxComponentProps> = (props) => {
       isDisabled={props.isDisabled}
       classNames={{
         base: cn('p-0', props.className),
-        wrapper: cn('rounded-[4px] overflow-hidden'),
+        wrapper: cn(
+          'rounded-[4px] overflow-hidden',
+          '!ring-0 !ring-offset-0 !outline-none',
+          'after:!ring-0 after:!border-0 after:!shadow-none',
+          'before:!ring-0 before:!shadow-none',
+          'group-data-[hover=true]:before:!bg-transparent',
+          'group-data-[hover=true]:!ring-0',
+          'group-data-[focus-visible=true]:!ring-0 group-data-[focus-visible=true]:!ring-offset-0',
+          'focus-visible:!ring-0 focus-visible:!ring-offset-0',
+          'hover:!ring-0'
+        ),
       }}
     >
       {props.visibleLabel}

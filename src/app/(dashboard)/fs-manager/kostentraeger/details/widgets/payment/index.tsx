@@ -1,16 +1,17 @@
+'use client';
+
 import React from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
-import PaymentTable from './tables/payments-table';
+import LedgerTable from './tables/ledger-table';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
-import useTrainingCourseStore from 'store/fs-manager/kursplanner';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useLedgerEntries } from '@/hooks/api/use-reconciliation';
 
 const Payments: React.FC<{ benefactor?: TBenefactor }> = (props) => {
   const { t } = useCommonTranslation();
-  const coursesStore = useTrainingCourseStore();
 
   const disclosureName = 'payment';
   const localStorageKey = 'benefactor-detail-view';
@@ -21,13 +22,12 @@ const Payments: React.FC<{ benefactor?: TBenefactor }> = (props) => {
     false
   );
 
-  const transactions = React.useMemo(() => {
-    const transactions = props.benefactor?.credit_transactions
-      ? props.benefactor.credit_transactions
-      : [];
-
-    return transactions;
-  }, [props.benefactor, coursesStore.courses]);
+  // Fetch ledger entries from the single source of truth
+  const { data: ledgerEntries, isLoading } = useLedgerEntries(
+    'benefactor',
+    props.benefactor?.id,
+    { limit: 100 }
+  );
 
   return (
     <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
@@ -58,10 +58,10 @@ const Payments: React.FC<{ benefactor?: TBenefactor }> = (props) => {
                     className=" w-full rounded-lg px-5 py-7 text-sm text-gray-500"
                     static
                   >
-                    <PaymentTable
+                    <LedgerTable
                       variant="classic"
-                      title={t('operations.benefactor.paymentList')}
-                      data={transactions}
+                      data={ledgerEntries ?? []}
+                      isLoading={isLoading}
                     />
                   </Disclosure.Panel>
                 </motion.div>

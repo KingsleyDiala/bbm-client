@@ -7,7 +7,6 @@ import { TStudent } from 'store/fs-manager/types';
 import NewStudentEntryView from './view';
 import DriveView from '../../new-entries/drive';
 import ExamView from '../../new-entries/exams';
-import PaymentView from '../../new-entries/payment';
 import AddToTheoryClassView from '../../new-entries/theory-class';
 import {
   IoCalendarNumberOutline,
@@ -53,9 +52,20 @@ export default function NewRecord(props: RoleCardProps) {
   };
 
   const openPayment = () => {
-    openModal(<PaymentView student={props.student} closeModal={closeModal} />, {
-      className: 'max-w-[800px]',
-    });
+    if (!props.student) return;
+    // Dynamic import to avoid circular dependencies
+    import('@/app/shared/finsuite/payment-collection/payment-collection-modal').then(
+      (module) => {
+        const PaymentCollectionModal = module.default;
+        openModal(
+          <PaymentCollectionModal student={props.student} closeModal={closeModal} />,
+          {
+            className: 'max-w-[1000px]',
+            noPadding: true,
+          }
+        );
+      }
+    );
   };
 
   const openTheoryClasses = () => {
@@ -116,9 +126,9 @@ export default function NewRecord(props: RoleCardProps) {
               props.student
                 ? openPayment()
                 : addQuery('newPaymentEntry', 'true', { replaceAll: true }),
-            label: t('entities.credit'),
+            label: t('entities.payment'),
             color: 'primary',
-            description: t('forms.messages.creditStudentAccount'),
+            description: t('forms.messages.recordPaymentOrCredit'),
             startContent: <RiMoneyEuroCircleLine size={30} />,
           },
           {
