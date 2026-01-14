@@ -2520,7 +2520,8 @@
     "fileTypes": "File Types",
     "createdOn": "Created On",
     "title": "File Manager",
-    "list": "List"
+    "list": "List",
+    "noPreviewAvailable": "No preview available"
   },
 
   "fileUpload": {

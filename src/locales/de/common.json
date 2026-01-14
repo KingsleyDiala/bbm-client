@@ -2533,7 +2533,8 @@
     "fileTypes": "Datei-Typen",
     "createdOn": "Erstellt am",
     "title": "Datei-Manager",
-    "list": "Liste"
+    "list": "Liste",
+    "noPreviewAvailable": "Keine Vorschau verfügbar"
   },
 
   "fileUpload": {

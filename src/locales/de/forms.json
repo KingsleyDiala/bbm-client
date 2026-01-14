@@ -358,7 +358,8 @@
     "download": "Herunterladen",
     "downloadFile": "Datei herunterladen",
     "previewNotAvailable": "Vorschau nicht verfügbar",
-    "previewNotAvailableDescription": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Klicken Sie auf Herunterladen, um die Datei anzuzeigen."
+    "previewNotAvailableDescription": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Klicken Sie auf Herunterladen, um die Datei anzuzeigen.",
+    "documentNotAvailable": "Dokument nicht verfügbar"
   },
   "timeFormat": {
     "suffix": "Uhr"

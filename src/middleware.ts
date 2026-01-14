@@ -68,7 +68,8 @@ export default function middleware(req: NextRequest) {
 
   // Add security headers for production
   if (process.env.NODE_ENV === 'production') {
-    response.headers.set('X-Frame-Options', 'DENY');
+    // Allow framing from same origin (needed for S3 document previews)
+    response.headers.set('X-Frame-Options', 'SAMEORIGIN');
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.headers.set('X-XSS-Protection', '1; mode=block');
@@ -77,18 +78,22 @@ export default function middleware(req: NextRequest) {
       'max-age=31536000; includeSubDomains'
     );
 
-    // Content Security Policy - permissive for Next.js/Tailwind compatibility
+    // Content Security Policy - permissive for Next.js/Tailwind/S3 compatibility
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
     response.headers.set(
       'Content-Security-Policy',
       [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Required for Next.js
-        "style-src 'self' 'unsafe-inline'", // Required for Tailwind
-        "img-src 'self' data: https: blob:",
-        "font-src 'self' data:",
-        `connect-src 'self' https://*.amazonaws.com ${apiUrl}`.trim(),
-        "frame-ancestors 'none'",
+        "default-src 'self' https://*.amazonaws.com",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://*.vercel.live", // Required for Next.js + Vercel
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // Required for Tailwind + Google Fonts
+        "img-src 'self' data: https: http: blob:",
+        "font-src 'self' data: https:",
+        `connect-src 'self' https: wss: ${apiUrl}`.trim(),
+        "frame-src 'self' https://*.amazonaws.com blob: data:", // Allow S3 document embedding and data URLs for PDF preview
+        "media-src 'self' https://*.amazonaws.com blob:",
+        "object-src 'self' https://*.amazonaws.com blob:",
+        "worker-src 'self' blob:",
+        "frame-ancestors 'self'", // Allow same-origin framing
         "base-uri 'self'",
         "form-action 'self'",
       ].join('; ')

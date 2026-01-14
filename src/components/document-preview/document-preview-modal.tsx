@@ -217,6 +217,21 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
     const { preview_data, content_type } = previewResponse.data;
 
+    // Additional guard: ensure preview_data is a non-empty string
+    if (!preview_data || typeof preview_data !== 'string' || preview_data.trim() === '') {
+      return (
+        <div className="flex h-full min-h-[500px] flex-col items-center justify-center space-y-4 p-4">
+          <IoDocumentTextOutline className="h-12 w-12 text-gray-400 sm:h-16 sm:w-16" />
+          <Text className="text-center text-sm text-gray-600 sm:text-base">
+            {t('noPreviewAvailable')}
+          </Text>
+          <Button onClick={() => refetch()} variant="outline" size="sm">
+            {t('actions.tryAgain')}
+          </Button>
+        </div>
+      );
+    }
+
     if (content_type === 'application/pdf') {
       const pdfUrl = `data:application/pdf;base64,${preview_data}`;
       return (

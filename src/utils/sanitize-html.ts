@@ -1,8 +1,9 @@
 import DOMPurify from "dompurify";
 
 /**
- * Extended allowed tags for rich content including tables, images, iframes
- * Security: All dangerous tags (script, object, embed, form) are explicitly forbidden
+ * Extended allowed tags for rich content including tables and images
+ * Security: All dangerous tags (script, object, embed, form, iframe) are explicitly forbidden
+ * Note: iframe removed to prevent CSP violations from empty/invalid srcs in templates
  */
 const ALLOWED_TAGS = [
   // Text formatting
@@ -30,7 +31,6 @@ const ALLOWED_TAGS = [
   // Links & media
   "a",
   "img",
-  "iframe",
   // Tables
   "table",
   "thead",
@@ -63,7 +63,7 @@ const ALLOWED_ATTR = [
   "rel",
   "class",
   "style",
-  "src",
+  "src", // For img tags
   "alt",
   "title",
   "width",
@@ -71,8 +71,6 @@ const ALLOWED_ATTR = [
   "colspan",
   "rowspan",
   "scope",
-  "allowfullscreen",
-  "frameborder",
 ];
 
 /**
@@ -98,7 +96,7 @@ export function sanitizeHtml(html: string): string {
     ALLOWED_ATTR,
     ALLOW_DATA_ATTR: false,
     ADD_ATTR: ["target"], // Allow target="_blank" on links
-    FORBID_TAGS: ["script", "object", "embed", "form", "input", "button"],
+    FORBID_TAGS: ["script", "object", "embed", "form", "input", "button", "iframe"],
     FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover", "onmouseout"],
   });
 }

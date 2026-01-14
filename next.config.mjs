@@ -151,10 +151,10 @@ const nextConfig = {
     const cspValue = [
       "default-src 'self' https://*.amazonaws.com",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://*.vercel.live",
-      "style-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "img-src 'self' data: blob: https: http:",
       "font-src 'self' data: https:",
-      "frame-src 'self' https://*.amazonaws.com blob:",
+      "frame-src 'self' https://*.amazonaws.com blob: data:",
       "connect-src 'self' https: wss: http://localhost:* https://localhost:*",
       "media-src 'self' https://*.amazonaws.com blob:",
       "object-src 'self' https://*.amazonaws.com blob:",
