@@ -2,6 +2,7 @@
   "dashboard": "Dashboard",
   "home": "Home",
   "navigation": "Navigation",
+  "contacts": "Contacts",
   "menuLabel": "Menu",
   "sidebar": "Sidebar",
   "header": "Header",
@@ -55,7 +56,8 @@
     "instructors": "Instructors",
     "lessonTemplates": "Lesson Templates",
     "creditRules": "Credit Rules",
-    "companySettings": "Company Settings"
+    "companySettings": "Company Settings",
+    "contacts": "Contacts"
   },
 
   "menu": {
@@ -117,7 +119,8 @@
     "students": "Students",
     "instructors": "Instructors",
     "shipmentList": "Shipment List",
-    "eventCalendar": "Event Calendar"
+    "eventCalendar": "Event Calendar",
+    "contacts": "Contacts"
   },
 
   "buttons": {
@@ -158,5 +161,31 @@
     "notifications": "Notifications",
     "messages": "Messages",
     "help": "Help"
+  },
+
+  "search": {
+    "placeholder": "Search here",
+    "clear": "Clear",
+    "quickLinks": "Quick Links",
+    "noResults": "No Result Found",
+    "createStudent": "Create Student",
+    "createInstructor": "Create Instructor",
+    "createVehicle": "Create Vehicle",
+    "createCostCarrier": "Create Cost Carrier",
+    "createExam": "Create Exam",
+    "createCourse": "Create Course",
+    "createBranch": "Create Branch",
+    "createClass": "Create Class",
+    "createPaymentMethod": "Create Payment Method",
+    "priceList": "Price List",
+    "trainingHours": "Training Hours",
+    "documents": "Documents",
+    "invoices": "Invoices",
+    "overdueInvoices": "Overdue Invoices",
+    "tuv": "TÜV",
+    "personalInformation": "Personal Information",
+    "profileSettings": "Profile Settings",
+    "rolesPermissions": "Roles & Permissions",
+    "appSettings": "App Settings"
   }
 }

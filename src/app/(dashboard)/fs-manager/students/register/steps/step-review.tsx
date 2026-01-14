@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/class-names';
@@ -14,6 +14,7 @@ import {
   PiCheckCircle,
   PiIdentificationCard,
   PiX,
+  PiUsersFour,
 } from 'react-icons/pi';
 import type { FullRegistrationSchemaType, RegistrationStep } from '../types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
@@ -57,6 +58,23 @@ export default function StepReview({
   const selectedImageId = watch('review.image_id');
   const imagePreview = watch('review.image_preview');
 
+  // Calculate if student is a minor (under 18)
+  const isMinor = useMemo(() => {
+    const birthday = formData.personal?.birthday;
+    if (!birthday) return false;
+    const birthDate = new Date(birthday);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+    return age < 18;
+  }, [formData.personal?.birthday]);
+
   // Fetch avatars from API
   const avatarsQuery = useQuery({
     queryKey: [QUERY_KEYS.AVATARS],
@@ -92,6 +110,21 @@ export default function StepReview({
     classes.find((c) => c.id === id)?.name || id;
   const getBranchName = (id: string) =>
     branches.find((b) => b.id === id)?.name || id;
+
+  // Translate guardian relationship value to localized string
+  const getGuardianRelationshipLabel = (value: string | undefined): string => {
+    if (!value) return '-';
+    const relationshipMap: Record<string, string> = {
+      Mutter: t('studentRegistration.options.guardianRelationship.mother'),
+      Vater: t('studentRegistration.options.guardianRelationship.father'),
+      Vormund: t('studentRegistration.options.guardianRelationship.guardian'),
+      Großeltern: t(
+        'studentRegistration.options.guardianRelationship.grandparent'
+      ),
+      Sonstige: t('studentRegistration.options.guardianRelationship.other'),
+    };
+    return relationshipMap[value] || value;
+  };
   const getInstructorName = (id: string) => {
     const ins = instructors.find((i) => i.id === id);
     return ins ? `${ins.first_name} ${ins.last_name}` : id;
@@ -272,6 +305,56 @@ export default function StepReview({
             />
           </SummaryGrid>
         </SummaryCard>
+
+        {/* Guardian Information Card - Only shown for minors */}
+        {isMinor && (
+          <SummaryCard
+            title={t('studentRegistration.sections.guardianInfo')}
+            icon={<PiUsersFour className="h-5 w-5" />}
+            onEdit={() => onGoToStep(0 as RegistrationStep)}
+            editLabel={t('studentRegistration.buttons.edit')}
+          >
+            <SummaryGrid>
+              <SummaryItem
+                label={t('studentRegistration.labels.guardianName')}
+                value={formData.personal?.guardian_name || '-'}
+              />
+              <SummaryItem
+                label={t('studentRegistration.labels.guardianRelationship')}
+                value={getGuardianRelationshipLabel(
+                  formData.personal?.guardian_relationship
+                )}
+              />
+              <SummaryItem
+                label={t('studentRegistration.labels.guardianPhone')}
+                value={formData.personal?.guardian_phone || '-'}
+              />
+              <SummaryItem
+                label={t('studentRegistration.labels.guardianEmail')}
+                value={formData.personal?.guardian_email || '-'}
+              />
+              {/* Second Guardian (if provided) */}
+              {formData.personal?.second_guardian_name && (
+                <>
+                  <SummaryItem
+                    label={t('studentRegistration.labels.secondGuardianName')}
+                    value={formData.personal.second_guardian_name}
+                  />
+                  <SummaryItem
+                    label={t('studentRegistration.labels.secondGuardianRelationship')}
+                    value={getGuardianRelationshipLabel(
+                      formData.personal.second_guardian_relationship
+                    )}
+                  />
+                  <SummaryItem
+                    label={t('studentRegistration.labels.secondGuardianPhone')}
+                    value={formData.personal.second_guardian_phone || '-'}
+                  />
+                </>
+              )}
+            </SummaryGrid>
+          </SummaryCard>
+        )}
 
         {/* Address Card */}
         <SummaryCard

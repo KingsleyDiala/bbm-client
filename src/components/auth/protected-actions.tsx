@@ -126,6 +126,13 @@ export const ENTITY_PERMISSIONS = {
     update: PERMISSIONS.MANAGE_PAYMENTS,
     delete: PERMISSIONS.MANAGE_PAYMENTS,
   },
+  // Contacts management
+  contacts: {
+    create: PERMISSIONS.CREATE_CONTACTS,
+    read: PERMISSIONS.READ_CONTACTS,
+    update: PERMISSIONS.UPDATE_CONTACTS,
+    delete: PERMISSIONS.DELETE_CONTACTS,
+  },
 } as const;
 
 export type EntityType = keyof typeof ENTITY_PERMISSIONS;

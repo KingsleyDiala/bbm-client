@@ -95,6 +95,15 @@ export interface PersonalInfoData {
   middle_name?: string;
   visual_aid?: boolean;
   extra_personal_info?: string;
+  // Guardian information (required for minors under 18)
+  guardian_name?: string;
+  guardian_phone?: string;
+  guardian_email?: string;
+  guardian_relationship?: string;
+  // Second guardian (optional, for joint custody)
+  second_guardian_name?: string;
+  second_guardian_phone?: string;
+  second_guardian_relationship?: string;
 }
 
 export interface AddressData {
@@ -152,64 +161,154 @@ export enum RegistrationStep {
 
 // ============ ZOD SCHEMAS ============
 
+/**
+ * Calculate if a person is a minor (under 18) based on birthday
+ */
+function calculateIsMinor(birthday: Date | null | undefined): boolean {
+  if (!birthday) return false;
+
+  const today = new Date();
+  const birthDate = new Date(birthday);
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  const dayDiff = today.getDate() - birthDate.getDate();
+
+  // If birthday hasn't occurred yet this year, subtract 1
+  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+    age -= 1;
+  }
+
+  return age < 18;
+}
+
 export const createPersonalInfoSchema = (
   t: (key: string, params?: any) => string
 ) =>
-  z.object({
-    // Required fields
-    salutation: z
-      .string({ required_error: t('validation.required') })
-      .min(1, { message: t('validation.required') })
-      .max(10, { message: t('validation.maxLength', { maxLength: 10 }) }),
-    first_name: z
-      .string({ required_error: t('validation.required') })
-      .min(1, { message: t('validation.required') })
-      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
-    last_name: z
-      .string({ required_error: t('validation.required') })
-      .min(1, { message: t('validation.required') })
-      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
-    birthday: z
-      .date({
-        required_error: t('validation.required'),
-        invalid_type_error: t('validation.invalidDate'),
-      })
-      .min(new Date('1900-01-01T23:00:00.000Z')),
-    email: z
-      .string({ required_error: t('validation.required') })
-      .email({ message: t('validation.invalidEmail') })
-      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) }),
-    telephone: z.coerce
-      .string({ required_error: t('validation.required') })
-      .min(10, { message: t('validation.minLength', { minLength: 10 }) })
-      .max(20, { message: t('validation.maxLength', { maxLength: 20 }) }),
-    place_of_birth: z
-      .string({ required_error: t('validation.required') })
-      .min(2, { message: t('validation.minLength', { minLength: 2 }) })
-      .max(25, { message: t('validation.maxLength', { maxLength: 25 }) }),
-    citizenship: z
-      .string({ required_error: t('validation.required') })
-      .min(2, { message: t('validation.minLength', { minLength: 2 }) })
-      .max(100, { message: t('validation.maxLength', { maxLength: 100 }) }),
-    language: z
-      .string({ required_error: t('validation.required') })
-      .min(2, { message: t('validation.minLength', { minLength: 2 }) })
-      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
-    // Optional fields
-    title: z
-      .string()
-      .max(10, { message: t('validation.maxLength', { maxLength: 10 }) })
-      .optional(),
-    middle_name: z
-      .string()
-      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) })
-      .optional(),
-    visual_aid: z.boolean().optional(),
-    extra_personal_info: z
-      .string()
-      .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })
-      .optional(),
-  });
+  z
+    .object({
+      // Required fields
+      salutation: z
+        .string({ required_error: t('validation.required') })
+        .min(1, { message: t('validation.required') })
+        .max(10, { message: t('validation.maxLength', { maxLength: 10 }) }),
+      first_name: z
+        .string({ required_error: t('validation.required') })
+        .min(1, { message: t('validation.required') })
+        .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
+      last_name: z
+        .string({ required_error: t('validation.required') })
+        .min(1, { message: t('validation.required') })
+        .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
+      birthday: z
+        .date({
+          required_error: t('validation.required'),
+          invalid_type_error: t('validation.invalidDate'),
+        })
+        .min(new Date('1900-01-01T23:00:00.000Z')),
+      email: z
+        .string({ required_error: t('validation.required') })
+        .email({ message: t('validation.invalidEmail') })
+        .max(50, { message: t('validation.maxLength', { maxLength: 50 }) }),
+      telephone: z.coerce
+        .string({ required_error: t('validation.required') })
+        .min(10, { message: t('validation.minLength', { minLength: 10 }) })
+        .max(20, { message: t('validation.maxLength', { maxLength: 20 }) }),
+      place_of_birth: z
+        .string({ required_error: t('validation.required') })
+        .min(2, { message: t('validation.minLength', { minLength: 2 }) })
+        .max(25, { message: t('validation.maxLength', { maxLength: 25 }) }),
+      citizenship: z
+        .string({ required_error: t('validation.required') })
+        .min(2, { message: t('validation.minLength', { minLength: 2 }) })
+        .max(100, { message: t('validation.maxLength', { maxLength: 100 }) }),
+      language: z
+        .string({ required_error: t('validation.required') })
+        .min(2, { message: t('validation.minLength', { minLength: 2 }) })
+        .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
+      // Optional fields
+      title: z
+        .string()
+        .max(10, { message: t('validation.maxLength', { maxLength: 10 }) })
+        .optional(),
+      middle_name: z
+        .string()
+        .max(30, { message: t('validation.maxLength', { maxLength: 30 }) })
+        .optional(),
+      visual_aid: z.boolean().optional(),
+      extra_personal_info: z
+        .string()
+        .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })
+        .optional(),
+      // Guardian information (conditionally required for minors under 18)
+      guardian_name: z
+        .string()
+        .max(200, { message: t('validation.maxLength', { maxLength: 200 }) })
+        .optional(),
+      guardian_phone: z
+        .string()
+        .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+        .optional(),
+      guardian_email: z
+        .string()
+        .email({ message: t('validation.invalidEmail') })
+        .max(255, { message: t('validation.maxLength', { maxLength: 255 }) })
+        .optional()
+        .or(z.literal('')),
+      guardian_relationship: z
+        .string()
+        .max(100, { message: t('validation.maxLength', { maxLength: 100 }) })
+        .optional(),
+      // Second guardian (optional, for joint custody)
+      second_guardian_name: z
+        .string()
+        .max(200, { message: t('validation.maxLength', { maxLength: 200 }) })
+        .optional(),
+      second_guardian_phone: z
+        .string()
+        .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+        .optional(),
+      second_guardian_relationship: z
+        .string()
+        .max(100, { message: t('validation.maxLength', { maxLength: 100 }) })
+        .optional(),
+    })
+    .superRefine((data, ctx) => {
+      // Conditional validation: Guardian fields required for minors (under 18)
+      const isMinor = calculateIsMinor(data.birthday);
+
+      if (isMinor) {
+        // Guardian name is required for minors
+        if (!data.guardian_name || data.guardian_name.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.guardianRequiredForMinor'),
+            path: ['guardian_name'],
+          });
+        }
+
+        // Guardian phone is required for minors
+        if (!data.guardian_phone || data.guardian_phone.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.guardianRequiredForMinor'),
+            path: ['guardian_phone'],
+          });
+        }
+
+        // Guardian relationship is required for minors
+        if (
+          !data.guardian_relationship ||
+          data.guardian_relationship.trim() === ''
+        ) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.guardianRequiredForMinor'),
+            path: ['guardian_relationship'],
+          });
+        }
+      }
+    });
 
 export const createAddressSchema = (t: (key: string, params?: any) => string) =>
   z.object({

@@ -306,7 +306,23 @@
     "tryAgain": "Try Again",
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "create": "Create",
+    "clear": "Clear",
+    "edit": "Edit",
+    "add": "Add"
+  },
+
+  "searchInput": {
+    "placeholder": "Search...",
+    "noResults": "No results found"
+  },
+
+  "errors": {
+    "loadFailed": "Failed to load data",
+    "saveFailed": "Failed to save data",
+    "deleteFailed": "Failed to delete",
+    "unexpected": "An unexpected error occurred"
   },
 
   "tableFilter": {
@@ -1289,6 +1305,7 @@
       "created": "Successfully created",
       "createdSuccessfully": "{item} successfully created",
       "updatedSuccessfully": "{item} successfully updated",
+      "deletedSuccessfully": "{item} successfully deleted",
       "booked": "Successfully booked",
       "bookingSuccessful": "Successfully booked",
       "creditUpdated": "Credit was successfully updated",
@@ -1317,7 +1334,19 @@
       "vehicleDeleted": "Vehicle deleted",
       "vehicleArchived": "Vehicle successfully archived",
       "vehicleRestored": "Vehicle successfully restored",
-      "vehicleStatusUpdated": "Vehicle status updated successfully"
+      "vehicleStatusUpdated": "Vehicle status updated successfully",
+      "tagCreated": "Tag created successfully",
+      "tagUpdated": "Tag updated successfully",
+      "tagDeleted": "Tag deleted successfully",
+      "linkAdded": "Entity linked successfully",
+      "linkRemoved": "Entity link removed",
+      "guardianAdded": "Guardian relationship added",
+      "guardianRemoved": "Guardian relationship removed",
+      "predefinedTagsCreated": "Predefined tags created successfully",
+      "deletedCount": "{count} item(s) deleted successfully"
+    },
+    "info": {
+      "tagsAlreadyExist": "Predefined tags already exist"
     },
     "errors": {
       "deleteError": "Error deleting",
@@ -1383,7 +1412,15 @@
       "saveDataError": "An error occurred while saving the data",
       "fileTypeNotSupported": "File type cannot be displayed",
       "heicConversionFailed": "HEIC file could not be converted",
-      "imageNotDisplayed": "This image is not displayed"
+      "imageNotDisplayed": "This image is not displayed",
+      "tagCreateFailed": "Error creating tag",
+      "tagUpdateFailed": "Error updating tag",
+      "tagDeleteFailed": "Error deleting tag",
+      "linkFailed": "Error linking entity",
+      "removeLinkFailed": "Error removing entity link",
+      "guardianFailed": "Error adding guardian relationship",
+      "removeGuardianFailed": "Error removing guardian relationship",
+      "predefinedTagsFailed": "Error creating predefined tags"
     }
   },
 

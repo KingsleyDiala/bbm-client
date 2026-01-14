@@ -346,6 +346,18 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // CONTACTS (Standalone App)
+  // ============================================
+  {
+    pattern: '/contacts/*',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_CONTACTS },
+  },
+  {
+    pattern: '/contacts',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_CONTACTS },
+  },
+
+  // ============================================
   // COST CARRIERS
   // ============================================
   {

@@ -221,6 +221,14 @@ export default function StudentRegistrationForm({
         language: 'de',
         visual_aid: false,
         extra_personal_info: '',
+        // Guardian information (for minors)
+        guardian_name: '',
+        guardian_phone: '',
+        guardian_email: '',
+        guardian_relationship: '',
+        second_guardian_name: '',
+        second_guardian_phone: '',
+        second_guardian_relationship: '',
       },
       address: {
         address: '',
@@ -357,6 +365,14 @@ export default function StudentRegistrationForm({
         citizenship: data.personal.citizenship,
         visual_aid: data.personal.visual_aid,
         extra_personal_info: data.personal.extra_personal_info,
+        // Guardian information (for minors)
+        guardian_name: data.personal.guardian_name,
+        guardian_phone: data.personal.guardian_phone,
+        guardian_email: data.personal.guardian_email,
+        guardian_relationship: data.personal.guardian_relationship,
+        second_guardian_name: data.personal.second_guardian_name,
+        second_guardian_phone: data.personal.second_guardian_phone,
+        second_guardian_relationship: data.personal.second_guardian_relationship,
         // Address
         address: data.address.address,
         postcode: data.address.postcode,

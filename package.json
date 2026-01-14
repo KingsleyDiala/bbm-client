@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "clean": "rimraf -g \"{node_modules,.next,.cache}\" && pnpm install",
-    "dev": "next dev",
+    "kill-ports": "lsof -ti:3000 | xargs kill -9 2>/dev/null; lsof -ti:3001 | xargs kill -9 2>/dev/null; echo 'Ports 3000 and 3001 cleared'",
+    "dev": "pnpm kill-ports; next dev",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
     "build:analyze": "ANALYZE=true pnpm build",
     "start": "next start",

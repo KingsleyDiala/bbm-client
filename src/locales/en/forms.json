@@ -73,7 +73,8 @@
     "sameClassNotAllowed": "Source and target class cannot be the same",
     "expiryDateRequired": "Expiry date is required for this document type",
     "expiryAfterIssue": "Expiry date must be after issue date",
-    "rejectionReasonRequired": "Rejection reason is required"
+    "rejectionReasonRequired": "Rejection reason is required",
+    "guardianRequiredForMinor": "Required for minor students"
   },
   "error": "Error",
   "warning": "Warning",
@@ -270,6 +271,7 @@
       "postalCode": "Postal Code",
       "city": "City",
       "country": "Country",
+      "ownerName": "Owner/Manager",
       "active": "Active"
     },
     "placeholders": {
@@ -279,7 +281,8 @@
       "address": "Branch address",
       "postalCode": "Enter postal code",
       "city": "Enter city",
-      "country": "Select country"
+      "country": "Select country",
+      "ownerName": "Enter owner name"
     },
     "buttons": {
       "cancel": "Cancel",
@@ -472,7 +475,9 @@
       "trainingConfig": "Training Configuration",
       "existingLicenses": "Existing Licenses",
       "paymentSetup": "Payment Setup",
-      "reviewSummary": "Review Summary"
+      "reviewSummary": "Review Summary",
+      "guardianInfo": "Legal Guardian Information",
+      "guardianInfoDescription": "Since the student is a minor (under 18 years old), legal guardian information is required."
     },
     "labels": {
       "salutation": "Salutation",
@@ -516,7 +521,16 @@
       "testCenter": "Test Center",
       "bf17License": "BF17 License (Accompanied Driving at 17)",
       "license": "License",
-      "registerBf17": "Register for BF17 (Accompanied Driving at 17)"
+      "registerBf17": "Register for BF17 (Accompanied Driving at 17)",
+      "guardianName": "Guardian Name",
+      "guardianPhone": "Guardian Phone",
+      "guardianEmail": "Guardian Email",
+      "guardianRelationship": "Relationship",
+      "primaryGuardian": "Primary Guardian",
+      "secondGuardian": "Second Guardian",
+      "secondGuardianName": "Second Guardian Name",
+      "secondGuardianPhone": "Second Guardian Phone",
+      "secondGuardianRelationship": "Second Guardian Relationship"
     },
     "placeholders": {
       "selectSalutation": "Select salutation",
@@ -550,7 +564,10 @@
       "enterNotes": "Enter any additional notes...",
       "selectCourses": "Select training courses",
       "enterReturnNumber": "Enter return number",
-      "enterTestCenter": "Enter test center"
+      "enterTestCenter": "Enter test center",
+      "enterGuardianName": "Enter guardian name",
+      "enterGuardianEmail": "Enter guardian email",
+      "selectGuardianRelationship": "Select relationship"
     },
     "buttons": {
       "next": "Next",
@@ -563,7 +580,9 @@
       "showLess": "Hide Additional Details",
       "edit": "Edit",
       "uploadPhoto": "Upload Photo",
-      "changePhoto": "Change Photo"
+      "changePhoto": "Change Photo",
+      "addSecondGuardian": "Add Second Guardian",
+      "hideSecondGuardian": "Hide Second Guardian"
     },
     "validation": {
       "firstNameRequired": "First name is required",
@@ -643,6 +662,13 @@
         "firstIssue": "First Issue",
         "extension": "Extension",
         "conversion": "Conversion"
+      },
+      "guardianRelationship": {
+        "mother": "Mother",
+        "father": "Father",
+        "guardian": "Legal Guardian",
+        "grandparent": "Grandparent",
+        "other": "Other"
       }
     }
   },

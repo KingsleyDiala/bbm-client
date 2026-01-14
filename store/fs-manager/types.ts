@@ -92,6 +92,14 @@ export type TStudent = {
   extra_personal_info?: string;
   extra_training_info?: string;
   visual_aid?: boolean;
+  // Guardian information (for minors)
+  guardian_name?: string;
+  guardian_phone?: string;
+  guardian_email?: string;
+  guardian_relationship?: string;
+  second_guardian_name?: string;
+  second_guardian_phone?: string;
+  second_guardian_relationship?: string;
   total?: number;
   to_pay?: number;
   status?: string;

@@ -7,6 +7,7 @@ import {
   PiGearDuotone,
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
+  PiAddressBookDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useNavigationTranslation } from '@/hooks/use-translation';
@@ -94,6 +95,11 @@ export function useTranslatedMenuItems(): MenuItem[] {
           badge: '',
         },
       ],
+    },
+    {
+      name: t('contacts'),
+      href: routes.contacts.index,
+      icon: <PiAddressBookDuotone />,
     },
     {
       name: t('menu.fileManager'),

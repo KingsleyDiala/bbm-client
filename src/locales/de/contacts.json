@@ -1,0 +1,271 @@
+{
+  "title": "Kontakte",
+  "subtitle": "Verwalten Sie Kontakte für Schüler, Fahrlehrer und Kostenträger",
+  "pageHeader": {
+    "title": "Kontakte",
+    "breadcrumbHome": "Dashboard",
+    "breadcrumbCurrent": "Kontakte"
+  },
+  "search": {
+    "placeholder": "Kontakte suchen...",
+    "noResults": "Keine Kontakte gefunden",
+    "clearSearch": "Suche löschen"
+  },
+  "alphabetFilter": {
+    "all": "Alle",
+    "favorites": "Favoriten"
+  },
+  "list": {
+    "empty": "Keine Kontakte vorhanden",
+    "emptyDescription": "Erstellen Sie Ihren ersten Kontakt, um loszulegen",
+    "selectContact": "Wählen Sie einen Kontakt aus, um Details anzuzeigen",
+    "contactsCount": "{count} Kontakte",
+    "favoritesCount": "{count} Favoriten"
+  },
+  "empty": {
+    "noContacts": "Noch keine Kontakte",
+    "noSearchResults": "Keine Kontakte gefunden, die Ihrer Suche entsprechen"
+  },
+  "count": "{count} Kontakte",
+  "detail": {
+    "noContact": "Kein Kontakt ausgewählt",
+    "noContactDescription": "Wählen Sie einen Kontakt aus der Liste aus oder erstellen Sie einen neuen",
+    "selectContact": "Kontakt auswählen",
+    "selectContactHint": "Wählen Sie einen Kontakt aus der Liste, um Details anzuzeigen",
+    "emails": "E-Mail-Adressen",
+    "phones": "Telefonnummern",
+    "address": "Adresse",
+    "company": "Unternehmen",
+    "position": "Position",
+    "birthday": "Geburtstag",
+    "notes": "Notizen",
+    "tags": "Tags",
+    "entityLinks": "Verknüpfungen",
+    "guardianLinks": "Erziehungsberechtigter von"
+  },
+  "form": {
+    "createTitle": "Neuer Kontakt",
+    "editTitle": "Kontakt bearbeiten",
+    "uploadPhoto": "Foto hochladen",
+    "sections": {
+      "basicInfo": "Grundinformationen",
+      "emails": "E-Mail-Adressen",
+      "phones": "Telefonnummern",
+      "address": "Adresse",
+      "tags": "Tags",
+      "notes": "Notizen"
+    },
+    "isFavorite": "Favorit",
+    "addEmail": "E-Mail hinzufügen",
+    "emailLabel": "Bezeichnung",
+    "addPhone": "Telefon hinzufügen",
+    "phoneLabel": "Bezeichnung",
+    "selectTags": "Tags auswählen",
+    "noTagsAvailable": "Keine Tags verfügbar",
+    "createTag": "Tag erstellen"
+  },
+  "fields": {
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "company": "Unternehmen",
+    "position": "Position",
+    "birthday": "Geburtstag",
+    "street": "Straße",
+    "city": "Stadt",
+    "postalCode": "Postleitzahl",
+    "country": "Land",
+    "address": "Adresse",
+    "linkedEntities": "Verknüpfungen",
+    "guardianOf": "Erziehungsberechtigter von",
+    "notes": "Notizen",
+    "tags": "Tags"
+  },
+  "placeholders": {
+    "firstName": "Vorname eingeben",
+    "lastName": "Nachname eingeben",
+    "company": "Unternehmen eingeben",
+    "position": "Position eingeben",
+    "birthday": "Datum auswählen",
+    "email": "E-Mail eingeben",
+    "phone": "Telefonnummer eingeben",
+    "street": "Straße eingeben",
+    "city": "Stadt eingeben",
+    "postalCode": "PLZ eingeben",
+    "country": "Land eingeben",
+    "notes": "Notizen eingeben..."
+  },
+  "labels": {
+    "primary": "Primär",
+    "optional": "(optional)",
+    "required": "*"
+  },
+  "emailLabels": {
+    "PRIMARY": "Primär",
+    "WORK": "Arbeit",
+    "PERSONAL": "Privat",
+    "OTHER": "Sonstig",
+    "primary": "Primär",
+    "work": "Arbeit",
+    "personal": "Privat",
+    "other": "Sonstig"
+  },
+  "phoneLabels": {
+    "MOBILE": "Mobil",
+    "WORK": "Arbeit",
+    "HOME": "Privat",
+    "FAX": "Fax",
+    "OTHER": "Sonstig",
+    "mobile": "Mobil",
+    "work": "Arbeit",
+    "home": "Privat",
+    "fax": "Fax",
+    "other": "Sonstig"
+  },
+  "entityTypes": {
+    "STUDENT": "Fahrschüler",
+    "INSTRUCTOR": "Fahrlehrer",
+    "BENEFACTOR": "Kostenträger",
+    "student": "Fahrschüler",
+    "instructor": "Fahrlehrer",
+    "benefactor": "Kostenträger"
+  },
+  "entityLink": {
+    "title": "Entity verknüpfen",
+    "description": "Verknüpfen Sie {name} mit Fahrschülern, Fahrlehrern oder Kostenträgern",
+    "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+    "linkedSection": "Bereits verknüpft",
+    "availableSection": "Verfügbar",
+    "linked": "Verknüpft",
+    "noSearchResults": "Keine Ergebnisse für Ihre Suche",
+    "noEntities": "Keine Einträge verfügbar"
+  },
+  "guardianTypes": {
+    "PARENT": "Elternteil",
+    "GUARDIAN": "Vormund",
+    "LEGAL_REPRESENTATIVE": "Gesetzlicher Vertreter",
+    "EMERGENCY_CONTACT": "Notfallkontakt"
+  },
+  "guardianLink": {
+    "title": "Vormundschaft verwalten",
+    "description": "Verwalten Sie die Vormundschaftsbeziehungen von {name}",
+    "addGuardianship": "Vormundschaft hinzufügen",
+    "selectStudent": "Fahrschüler auswählen",
+    "selectStudentPlaceholder": "Fahrschüler suchen...",
+    "relationshipType": "Beziehungstyp",
+    "primaryGuardian": "Hauptvormund",
+    "addButton": "Hinzufügen",
+    "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+    "noSearchResults": "Keine Ergebnisse für Ihre Suche",
+    "noStudents": "Keine Fahrschüler verfügbar",
+    "currentGuardianships": "Aktuelle Vormundschaften",
+    "availableStudents": "Verfügbare Fahrschüler",
+    "moreStudents": "+{count} weitere Fahrschüler",
+    "removeButton": "Entfernen"
+  },
+  "relationshipTypes": {
+    "PARENT": "Elternteil",
+    "GUARDIAN": "Vormund",
+    "LEGAL_REPRESENTATIVE": "Gesetzlicher Vertreter",
+    "EMERGENCY_CONTACT": "Notfallkontakt",
+    "parent": "Elternteil",
+    "guardian": "Vormund",
+    "legal_representative": "Gesetzlicher Vertreter",
+    "emergency_contact": "Notfallkontakt"
+  },
+  "tags": {
+    "title": "Tags verwalten",
+    "createTag": "Tag erstellen",
+    "editTag": "Tag bearbeiten",
+    "deleteTag": "Tag löschen",
+    "name": "Name",
+    "namePlaceholder": "Tag-Name eingeben",
+    "color": "Farbe",
+    "contactsWithTag": "{count} Kontakte",
+    "noTags": "Keine Tags vorhanden",
+    "predefinedTags": {
+      "family": "Familie",
+      "work": "Arbeit",
+      "friend": "Freund",
+      "vip": "VIP",
+      "emergency": "Notfallkontakt",
+      "guardian": "Erziehungsberechtigter"
+    }
+  },
+  "actions": {
+    "create": "Kontakt erstellen",
+    "createNew": "Neuen Kontakt erstellen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "addFavorite": "Zu Favoriten hinzufügen",
+    "removeFavorite": "Aus Favoriten entfernen",
+    "linkEntity": "Mit Entity verknüpfen",
+    "unlinkEntity": "Verknüpfung entfernen",
+    "addGuardian": "Als Erziehungsberechtigter hinzufügen"
+  },
+  "confirmDelete": {
+    "title": "Kontakt löschen",
+    "message": "Möchten Sie den Kontakt \"{name}\" wirklich löschen?",
+    "warning": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "confirm": "Ja, löschen",
+    "cancel": "Abbrechen"
+  },
+  "duplicateWarning": {
+    "title": "Mögliche Duplikate gefunden",
+    "description": "Wir haben ähnliche Kontakte in Ihrer Datenbank gefunden",
+    "foundMessage": "{count, plural, =1 {Es wurde # ähnlicher Kontakt gefunden} other {Es wurden # ähnliche Kontakte gefunden}}:",
+    "proceedQuestion": "Möchten Sie den Kontakt trotzdem erstellen?",
+    "createAnyway": "Trotzdem erstellen"
+  },
+  "success": {
+    "created": "Kontakt erfolgreich erstellt",
+    "updated": "Kontakt erfolgreich aktualisiert",
+    "deleted": "Kontakt erfolgreich gelöscht",
+    "favoriteAdded": "Zu Favoriten hinzugefügt",
+    "favoriteRemoved": "Aus Favoriten entfernt",
+    "tagCreated": "Tag erfolgreich erstellt",
+    "tagUpdated": "Tag erfolgreich aktualisiert",
+    "tagDeleted": "Tag erfolgreich gelöscht"
+  },
+  "errors": {
+    "fetchFailed": "Kontakte konnten nicht geladen werden",
+    "createFailed": "Kontakt konnte nicht erstellt werden",
+    "updateFailed": "Kontakt konnte nicht aktualisiert werden",
+    "deleteFailed": "Kontakt konnte nicht gelöscht werden",
+    "notFound": "Kontakt nicht gefunden",
+    "tagCreateFailed": "Tag konnte nicht erstellt werden",
+    "tagUpdateFailed": "Tag konnte nicht aktualisiert werden",
+    "tagDeleteFailed": "Tag konnte nicht gelöscht werden",
+    "duplicateEmail": "Diese E-Mail-Adresse wird bereits verwendet",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "invalidPhone": "Ungültige Telefonnummer"
+  },
+  "validation": {
+    "firstNameRequired": "Vorname ist erforderlich",
+    "lastNameRequired": "Nachname ist erforderlich",
+    "emailRequired": "E-Mail ist erforderlich",
+    "emailInvalid": "Ungültige E-Mail-Adresse",
+    "phoneInvalid": "Ungültige Telefonnummer",
+    "tagNameRequired": "Tag-Name ist erforderlich",
+    "tagColorRequired": "Farbe ist erforderlich"
+  },
+  "loading": {
+    "contacts": "Kontakte werden geladen...",
+    "saving": "Wird gespeichert...",
+    "deleting": "Wird gelöscht..."
+  },
+  "permissions": {
+    "noCreate": "Sie haben keine Berechtigung, Kontakte zu erstellen",
+    "noEdit": "Sie haben keine Berechtigung, Kontakte zu bearbeiten",
+    "noDelete": "Sie haben keine Berechtigung, Kontakte zu löschen"
+  },
+  "export": {
+    "button": "Exportieren",
+    "title": "Kontakte exportieren",
+    "description": "{count} Kontakte werden als CSV-Datei exportiert",
+    "confirmButton": "Exportieren"
+  }
+}

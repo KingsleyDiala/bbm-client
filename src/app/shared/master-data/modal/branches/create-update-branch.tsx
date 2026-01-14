@@ -120,6 +120,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
     country: props.branch?.country || 'Deutschland',
     phone: props.branch?.phone || '',
     email: props.branch?.email || '',
+    owner_name: props.branch?.owner_name || '',
     is_active: props.branch?.is_active || false,
   };
 
@@ -290,6 +291,15 @@ export function BranchForm({ register, control, errors }: any) {
             returnType="string"
           />
         )}
+      />
+      <Input
+        autoComplete="off"
+        type="text"
+        label={formsT('branch.labels.ownerName')}
+        labelClassName="text-sm font-medium text-gray-900"
+        placeholder={formsT('branch.placeholders.ownerName')}
+        {...register('owner_name')}
+        error={errors?.owner_name?.message}
       />
 
       <Controller

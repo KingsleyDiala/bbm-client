@@ -307,7 +307,23 @@
     "tryAgain": "Erneut versuchen",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "create": "Erstellen",
+    "clear": "Löschen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen"
+  },
+
+  "searchInput": {
+    "placeholder": "Suchen...",
+    "noResults": "Keine Ergebnisse gefunden"
+  },
+
+  "errors": {
+    "loadFailed": "Daten konnten nicht geladen werden",
+    "saveFailed": "Daten konnten nicht gespeichert werden",
+    "deleteFailed": "Löschen fehlgeschlagen",
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten"
   },
 
   "tableFilter": {
@@ -1300,6 +1316,7 @@
       "created": "Erfolgreich erstellt",
       "createdSuccessfully": "{item} erfolgreich angelegt",
       "updatedSuccessfully": "{item} erfolgreich aktualisiert",
+      "deletedSuccessfully": "{item} erfolgreich gelöscht",
       "booked": "Erfolgreich gebucht",
       "bookingSuccessful": "Erfolgreich gebucht",
       "creditUpdated": "Gutschrift wurde erfolgreich aktualisiert",
@@ -1328,7 +1345,19 @@
       "vehicleDeleted": "Fahrzeug gelöscht",
       "vehicleArchived": "Fahrzeug erfolgreich archiviert",
       "vehicleRestored": "Fahrzeug erfolgreich wiederhergestellt",
-      "vehicleStatusUpdated": "Fahrzeugstatus erfolgreich aktualisiert"
+      "vehicleStatusUpdated": "Fahrzeugstatus erfolgreich aktualisiert",
+      "tagCreated": "Tag erfolgreich erstellt",
+      "tagUpdated": "Tag erfolgreich aktualisiert",
+      "tagDeleted": "Tag erfolgreich gelöscht",
+      "linkAdded": "Entität erfolgreich verknüpft",
+      "linkRemoved": "Entitätsverknüpfung entfernt",
+      "guardianAdded": "Erziehungsberechtigten-Beziehung hinzugefügt",
+      "guardianRemoved": "Erziehungsberechtigten-Beziehung entfernt",
+      "predefinedTagsCreated": "Vordefinierte Tags erfolgreich erstellt",
+      "deletedCount": "{count} Element(e) erfolgreich gelöscht"
+    },
+    "info": {
+      "tagsAlreadyExist": "Vordefinierte Tags existieren bereits"
     },
     "errors": {
       "deleteError": "Fehler beim Löschen",
@@ -1393,7 +1422,15 @@
       "saveDataError": "Es ist ein Fehler beim Speichern der Daten aufgetreten",
       "fileTypeNotSupported": "Dateityp kann nicht angezeigt werden",
       "heicConversionFailed": "HEIC-Datei konnte nicht konvertiert werden",
-      "imageNotDisplayed": "Dieses Bild wird nicht angezeigt"
+      "imageNotDisplayed": "Dieses Bild wird nicht angezeigt",
+      "tagCreateFailed": "Fehler beim Erstellen des Tags",
+      "tagUpdateFailed": "Fehler beim Aktualisieren des Tags",
+      "tagDeleteFailed": "Fehler beim Löschen des Tags",
+      "linkFailed": "Fehler beim Verknüpfen der Entität",
+      "removeLinkFailed": "Fehler beim Entfernen der Entitätsverknüpfung",
+      "guardianFailed": "Fehler beim Hinzufügen der Erziehungsberechtigten-Beziehung",
+      "removeGuardianFailed": "Fehler beim Entfernen der Erziehungsberechtigten-Beziehung",
+      "predefinedTagsFailed": "Fehler beim Erstellen vordefinierter Tags"
     }
   },
 

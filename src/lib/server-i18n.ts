@@ -32,6 +32,7 @@ export async function getServerSideMessages(locale: Language) {
       common,
       companySettings,
       compliance,
+      contacts,
       creditTransactions,
       dashboard,
       errors,
@@ -60,6 +61,9 @@ export async function getServerSideMessages(locale: Language) {
         (module) => module.default
       ),
       import(`../locales/${locale}/compliance.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/contacts.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/creditTransactions.json`).then(
@@ -110,6 +114,7 @@ export async function getServerSideMessages(locale: Language) {
       common,
       companySettings,
       compliance,
+      contacts,
       creditTransactions,
       dashboard,
       errors,
@@ -140,6 +145,7 @@ export async function getServerSideMessages(locale: Language) {
       common: {},
       companySettings: {},
       compliance: {},
+      contacts: {},
       creditTransactions: {},
       dashboard: {},
       errors: {},

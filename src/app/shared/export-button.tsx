@@ -4,7 +4,7 @@ import { PiArrowLineUpBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/class-names';
 import { exportToCSV } from '@/utils/export-to-csv';
-import { useModal } from './modal-views/use-modal';
+import { useStackedModal } from './modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
 import { useTranslations } from 'next-intl';
 
@@ -35,30 +35,28 @@ export default function ExportButton({
   disabled,
   color = 'DEFAULT',
 }: ExportButtonProps) {
-  const { openModal, closeModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const t = useTranslations('dashboard');
 
   const openConfirmation = () => {
-    openModal({
-      view: (
-        <AlertComponent
-          title={t('export.title')}
-          description={t('export.description', { count: data.length })}
-          actionButton={{
-            label: t('export.confirmButton'),
-            color: 'primary',
-            onClick: async () => {
-              exportToCSV(data, header, fileName);
-              closeModal();
-            },
-          }}
-          cancelButton={{
-            label: t('export.cancelButton'),
-            onClick: () => closeModal(),
-          }}
-        />
-      ),
-    });
+    openModal(
+      <AlertComponent
+        title={t('export.title')}
+        description={t('export.description', { count: data.length })}
+        actionButton={{
+          label: t('export.confirmButton'),
+          color: 'primary',
+          onClick: async () => {
+            exportToCSV(data, header, fileName);
+            closeModal();
+          },
+        }}
+        cancelButton={{
+          label: t('export.cancelButton'),
+          onClick: () => closeModal(),
+        }}
+      />
+    );
   };
   return (
     <Button

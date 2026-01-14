@@ -108,6 +108,10 @@ export const routes = {
       },
     },
   },
+  contacts: {
+    index: '/contacts',
+    details: (id: string) => `/contacts/${id}`,
+  },
   eCommerce: {
     dashboard: '/ecommerce',
     products: '/ecommerce/products',

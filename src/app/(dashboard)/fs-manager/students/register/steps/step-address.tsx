@@ -67,6 +67,7 @@ export default function StepAddress({ className }: StepAddressProps) {
             // @ts-expect-error - AddressAutofill has a type mismatch with React 18
             <AddressAutofill
               accessToken={accessToken}
+              options={{ language: 'de', country: 'DE' }}
               onRetrieve={(res: {
                 features: Array<{
                   properties: {

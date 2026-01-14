@@ -13,7 +13,13 @@ import type { FormsTranslationFn } from '@/types/i18n';
 import { debounce } from 'lodash';
 import Spinner from '@/components/ui/spinner';
 import cn from '@/utils/class-names';
-import { PiCaretDown, PiCaretUp, PiCheckCircle } from 'react-icons/pi';
+import {
+  PiCaretDown,
+  PiCaretUp,
+  PiCheckCircle,
+  PiUsersFour,
+  PiWarning,
+} from 'react-icons/pi';
 import { motion, AnimatePresence } from 'framer-motion';
 import studentApiHelper from '@/data/api/helper/fahrschule/students-data';
 import type { FullRegistrationSchemaType } from '../types';
@@ -92,6 +98,57 @@ const getLanguageOptions = (t: FormsTranslationFn) => [
   },
 ];
 
+// Guardian relationship options
+const getGuardianRelationshipOptions = (t: FormsTranslationFn) => [
+  {
+    value: 'Mutter',
+    name: t('studentRegistration.options.guardianRelationship.mother'),
+    label: t('studentRegistration.options.guardianRelationship.mother'),
+  },
+  {
+    value: 'Vater',
+    name: t('studentRegistration.options.guardianRelationship.father'),
+    label: t('studentRegistration.options.guardianRelationship.father'),
+  },
+  {
+    value: 'Vormund',
+    name: t('studentRegistration.options.guardianRelationship.guardian'),
+    label: t('studentRegistration.options.guardianRelationship.guardian'),
+  },
+  {
+    value: 'Großeltern',
+    name: t('studentRegistration.options.guardianRelationship.grandparent'),
+    label: t('studentRegistration.options.guardianRelationship.grandparent'),
+  },
+  {
+    value: 'Sonstige',
+    name: t('studentRegistration.options.guardianRelationship.other'),
+    label: t('studentRegistration.options.guardianRelationship.other'),
+  },
+];
+
+/**
+ * Calculate exact age from birthdate
+ * Returns true if student is a minor (under 18)
+ */
+function calculateIsMinor(birthday: Date | null | undefined): boolean {
+  if (!birthday) return false;
+
+  const today = new Date();
+  const birthDate = new Date(birthday);
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  const dayDiff = today.getDate() - birthDate.getDate();
+
+  // If birthday hasn't occurred yet this year, subtract 1
+  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+    age -= 1;
+  }
+
+  return age < 18;
+}
+
 interface StepPersonalInfoProps {
   className?: string;
   countries?: CountryInfo[];
@@ -103,6 +160,7 @@ export default function StepPersonalInfo({
 }: StepPersonalInfoProps) {
   const { t } = useFormsTranslation();
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
+  const [showSecondGuardian, setShowSecondGuardian] = useState(false);
   const [emailValidating, setEmailValidating] = useState(false);
   const [emailValidationError, setEmailValidationError] = useState<
     string | null
@@ -119,6 +177,13 @@ export default function StepPersonalInfo({
   } = useFormContext<FullRegistrationSchemaType>();
 
   const emailValue = watch('personal.email');
+  const birthdayValue = watch('personal.birthday');
+
+  // Calculate if student is a minor based on birthday
+  const isMinor = useMemo(
+    () => calculateIsMinor(birthdayValue),
+    [birthdayValue]
+  );
 
   // Countries options for citizenship field
   const countriesOptions = useMemo(() => {
@@ -138,6 +203,10 @@ export default function StepPersonalInfo({
   const salutationOptions = useMemo(() => getSalutationOptions(t), [t]);
   const titleOptions = useMemo(() => getTitleOptions(t), [t]);
   const languageOptions = useMemo(() => getLanguageOptions(t), [t]);
+  const guardianRelationshipOptions = useMemo(
+    () => getGuardianRelationshipOptions(t),
+    [t]
+  );
 
   // Debounced email validation
   const validateEmailWithApi = useCallback(
@@ -439,6 +508,206 @@ export default function StepPersonalInfo({
           )}
         </AnimatePresence>
       </div>
+
+      {/* Guardian Information Section - Only shown for minors (under 18) */}
+      <AnimatePresence>
+        {isMinor && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            className="mt-6 overflow-hidden rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
+          >
+            {/* Section Header with Warning */}
+            <div className="border-b border-amber-200 p-4 dark:border-amber-800">
+              <div className="flex items-start gap-3">
+                <PiWarning className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600" />
+                <div>
+                  <h4 className="font-medium text-gray-900">
+                    {t('studentRegistration.sections.guardianInfo')}
+                  </h4>
+                  <p className="mt-1 text-sm text-amber-700">
+                    {t('studentRegistration.sections.guardianInfoDescription')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Primary Guardian Fields */}
+            <div className="p-4">
+              <div className="mb-4 flex items-center gap-2">
+                <PiUsersFour className="h-5 w-5 text-gray-600" />
+                <span className="text-sm font-medium text-gray-700">
+                  {t('studentRegistration.labels.primaryGuardian')}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Guardian Name */}
+                <Input
+                  color="primary"
+                  label={`${t('studentRegistration.labels.guardianName')} *`}
+                  placeholder={t(
+                    'studentRegistration.placeholders.enterGuardianName'
+                  )}
+                  {...register('personal.guardian_name')}
+                  error={errors.personal?.guardian_name?.message}
+                />
+
+                {/* Guardian Relationship */}
+                <Controller
+                  name="personal.guardian_relationship"
+                  control={control}
+                  render={({ field: { onChange, value } }) => (
+                    <SelectDropdown
+                      returnType="string"
+                      name="guardian_relationship"
+                      options={guardianRelationshipOptions}
+                      value={value}
+                      onChange={onChange}
+                      label={`${t(
+                        'studentRegistration.labels.guardianRelationship'
+                      )} *`}
+                      errorMessage={
+                        errors.personal?.guardian_relationship?.message
+                      }
+                    />
+                  )}
+                />
+
+                {/* Guardian Phone */}
+                <Controller
+                  name="personal.guardian_phone"
+                  control={control}
+                  render={({ field: { onChange, value } }) => (
+                    <PhoneNumber
+                      color="primary"
+                      label={`${t(
+                        'studentRegistration.labels.guardianPhone'
+                      )} *`}
+                      country="de"
+                      value={value || ''}
+                      onChange={onChange}
+                      error={errors.personal?.guardian_phone?.message}
+                    />
+                  )}
+                />
+
+                {/* Guardian Email */}
+                <Input
+                  color="primary"
+                  label={`${t('studentRegistration.labels.guardianEmail')} (${t(
+                    'optional'
+                  )})`}
+                  placeholder={t(
+                    'studentRegistration.placeholders.enterGuardianEmail'
+                  )}
+                  type="email"
+                  {...register('personal.guardian_email')}
+                  error={errors.personal?.guardian_email?.message}
+                />
+              </div>
+
+              {/* Add Second Guardian Toggle */}
+              <div className="mt-6 border-t border-amber-200 pt-4 dark:border-amber-800">
+                <button
+                  type="button"
+                  onClick={() => setShowSecondGuardian(!showSecondGuardian)}
+                  className="flex items-center gap-2 text-sm text-primary hover:text-primary/80"
+                >
+                  {showSecondGuardian ? (
+                    <PiCaretUp className="h-4 w-4" />
+                  ) : (
+                    <PiCaretDown className="h-4 w-4" />
+                  )}
+                  {showSecondGuardian
+                    ? t('studentRegistration.buttons.hideSecondGuardian')
+                    : t('studentRegistration.buttons.addSecondGuardian')}
+                </button>
+              </div>
+
+              {/* Second Guardian Fields */}
+              <AnimatePresence>
+                {showSecondGuardian && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-4 rounded-lg border border-gray-200 bg-gray-0 p-4">
+                      <div className="mb-4 flex items-center gap-2">
+                        <PiUsersFour className="h-5 w-5 text-gray-600" />
+                        <span className="text-sm font-medium text-gray-700">
+                          {t('studentRegistration.labels.secondGuardian')}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          ({t('optional')})
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {/* Second Guardian Name */}
+                        <Input
+                          color="primary"
+                          label={t('studentRegistration.labels.guardianName')}
+                          placeholder={t(
+                            'studentRegistration.placeholders.enterGuardianName'
+                          )}
+                          {...register('personal.second_guardian_name')}
+                          error={errors.personal?.second_guardian_name?.message}
+                        />
+
+                        {/* Second Guardian Relationship */}
+                        <Controller
+                          name="personal.second_guardian_relationship"
+                          control={control}
+                          render={({ field: { onChange, value } }) => (
+                            <SelectDropdown
+                              returnType="string"
+                              name="second_guardian_relationship"
+                              options={guardianRelationshipOptions}
+                              value={value}
+                              onChange={onChange}
+                              label={t(
+                                'studentRegistration.labels.guardianRelationship'
+                              )}
+                              errorMessage={
+                                errors.personal?.second_guardian_relationship
+                                  ?.message
+                              }
+                            />
+                          )}
+                        />
+
+                        {/* Second Guardian Phone */}
+                        <Controller
+                          name="personal.second_guardian_phone"
+                          control={control}
+                          render={({ field: { onChange, value } }) => (
+                            <PhoneNumber
+                              color="primary"
+                              label={t(
+                                'studentRegistration.labels.guardianPhone'
+                              )}
+                              country="de"
+                              value={value || ''}
+                              onChange={onChange}
+                              error={
+                                errors.personal?.second_guardian_phone?.message
+                              }
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

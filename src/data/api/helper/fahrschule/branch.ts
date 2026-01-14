@@ -34,6 +34,7 @@ export type TBranch = {
   country: string;
   phone?: string;
   email?: string;
+  owner_name?: string;
   is_active: boolean;
   created_at: Date;
   archive_at?: Date | null;

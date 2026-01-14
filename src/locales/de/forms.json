@@ -73,7 +73,8 @@
     "sameClassNotAllowed": "Quell- und Zielklasse dürfen nicht identisch sein",
     "expiryDateRequired": "Ablaufdatum ist für diesen Dokumenttyp erforderlich",
     "expiryAfterIssue": "Ablaufdatum muss nach dem Ausstellungsdatum liegen",
-    "rejectionReasonRequired": "Ablehnungsgrund ist erforderlich"
+    "rejectionReasonRequired": "Ablehnungsgrund ist erforderlich",
+    "guardianRequiredForMinor": "Erforderlich für minderjährige Fahrschüler"
   },
   "error": "Fehler",
   "warning": "Warnung",
@@ -270,6 +271,7 @@
       "postalCode": "Postleitzahl",
       "city": "Stadt",
       "country": "Land",
+      "ownerName": "Inhaber/Geschäftsführer",
       "active": "Aktiv"
     },
     "placeholders": {
@@ -279,7 +281,8 @@
       "address": "Adresse der Niederlassung",
       "postalCode": "Postleitzahl eingeben",
       "city": "Stadt eingeben",
-      "country": "Land auswählen"
+      "country": "Land auswählen",
+      "ownerName": "Name des Inhabers eingeben"
     },
     "buttons": {
       "add": "Hinzufügen",
@@ -473,7 +476,9 @@
       "trainingConfig": "Ausbildungskonfiguration",
       "existingLicenses": "Vorhandene Führerscheine",
       "paymentSetup": "Zahlungseinstellungen",
-      "reviewSummary": "Zusammenfassung"
+      "reviewSummary": "Zusammenfassung",
+      "guardianInfo": "Erziehungsberechtigte",
+      "guardianInfoDescription": "Da der Fahrschüler minderjährig ist (unter 18 Jahren), sind die Daten eines Erziehungsberechtigten erforderlich."
     },
     "labels": {
       "salutation": "Anrede",
@@ -517,7 +522,16 @@
       "testCenter": "Prüfzentrum",
       "bf17License": "BF17 Führerschein (Begleitetes Fahren ab 17)",
       "license": "Führerschein",
-      "registerBf17": "Für BF17 anmelden (Begleitetes Fahren ab 17)"
+      "registerBf17": "Für BF17 anmelden (Begleitetes Fahren ab 17)",
+      "guardianName": "Name des Erziehungsberechtigten",
+      "guardianPhone": "Telefon des Erziehungsberechtigten",
+      "guardianEmail": "E-Mail des Erziehungsberechtigten",
+      "guardianRelationship": "Verwandtschaftsverhältnis",
+      "primaryGuardian": "Erster Erziehungsberechtigter",
+      "secondGuardian": "Zweiter Erziehungsberechtigter",
+      "secondGuardianName": "Name des zweiten Erziehungsberechtigten",
+      "secondGuardianPhone": "Telefon des zweiten Erziehungsberechtigten",
+      "secondGuardianRelationship": "Verwandtschaftsverhältnis (zweiter)"
     },
     "placeholders": {
       "selectSalutation": "Anrede auswählen",
@@ -551,7 +565,10 @@
       "enterNotes": "Zusätzliche Notizen eingeben...",
       "selectCourses": "Ausbildungskurse auswählen",
       "enterReturnNumber": "Rückläufernummer eingeben",
-      "enterTestCenter": "Prüfzentrum eingeben"
+      "enterTestCenter": "Prüfzentrum eingeben",
+      "enterGuardianName": "Name des Erziehungsberechtigten eingeben",
+      "enterGuardianEmail": "E-Mail des Erziehungsberechtigten eingeben",
+      "selectGuardianRelationship": "Verwandtschaftsverhältnis auswählen"
     },
     "buttons": {
       "next": "Weiter",
@@ -564,7 +581,9 @@
       "showLess": "Zusätzliche Details ausblenden",
       "edit": "Bearbeiten",
       "uploadPhoto": "Foto hochladen",
-      "changePhoto": "Foto ändern"
+      "changePhoto": "Foto ändern",
+      "addSecondGuardian": "Zweiten Erziehungsberechtigten hinzufügen",
+      "hideSecondGuardian": "Zweiten Erziehungsberechtigten ausblenden"
     },
     "validation": {
       "firstNameRequired": "Vorname ist erforderlich",
@@ -644,6 +663,13 @@
         "firstIssue": "Erstausfertigung",
         "extension": "Erweiterung",
         "conversion": "Umschreibung"
+      },
+      "guardianRelationship": {
+        "mother": "Mutter",
+        "father": "Vater",
+        "guardian": "Vormund",
+        "grandparent": "Großeltern",
+        "other": "Sonstige"
       }
     }
   },

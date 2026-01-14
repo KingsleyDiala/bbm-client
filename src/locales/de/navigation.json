@@ -2,6 +2,7 @@
   "dashboard": "Dashboard",
   "home": "Startseite",
   "navigation": "Navigation",
+  "contacts": "Kontakte",
   "menuLabel": "Menü",
   "sidebar": "Seitenleiste",
   "header": "Kopfzeile",
@@ -55,7 +56,8 @@
     "instructors": "Fahrlehrer",
     "lessonTemplates": "Unterrichtsvorlagen",
     "creditRules": "Anrechnungsregeln",
-    "companySettings": "Unternehmen"
+    "companySettings": "Unternehmen",
+    "contacts": "Kontakte"
   },
 
   "menu": {
@@ -117,7 +119,8 @@
     "students": "Fahrschüler",
     "instructors": "Fahrlehrer",
     "shipmentList": "Sendungsliste",
-    "eventCalendar": "Ereigniskalender"
+    "eventCalendar": "Ereigniskalender",
+    "contacts": "Kontakte"
   },
 
   "buttons": {
@@ -158,5 +161,31 @@
     "notifications": "Benachrichtigungen",
     "messages": "Nachrichten",
     "help": "Hilfe"
+  },
+
+  "search": {
+    "placeholder": "Suche hier",
+    "clear": "Löschen",
+    "quickLinks": "Schnellsuche Links",
+    "noResults": "Kein Ergebnis gefunden",
+    "createStudent": "Fahrschüler anlegen",
+    "createInstructor": "Fahrlehrer anlegen",
+    "createVehicle": "Fahrzeug anlegen",
+    "createCostCarrier": "Kostenträger anlegen",
+    "createExam": "Prüfung anlegen",
+    "createCourse": "Kurs anlegen",
+    "createBranch": "Filiale anlegen",
+    "createClass": "Klasse anlegen",
+    "createPaymentMethod": "Zahlungsart anlegen",
+    "priceList": "Preisliste",
+    "trainingHours": "Ausbildungsstunden",
+    "documents": "Dokumente",
+    "invoices": "Rechnungen",
+    "overdueInvoices": "Offene Rechnungen",
+    "tuv": "TÜV",
+    "personalInformation": "Persönliche Informationen",
+    "profileSettings": "Kontoeinstellungen",
+    "rolesPermissions": "Benutzer & Berechtigungen",
+    "appSettings": "App-Einstellungen"
   }
 }

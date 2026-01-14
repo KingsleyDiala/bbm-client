@@ -3,25 +3,21 @@
 import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
 // import ImportButton from '@/app/shared/import-button';
 import ExportButton from '@/app/shared/export-button';
+import { Button } from '@/components/ui/button';
 import { PiPlusBold } from 'react-icons/pi';
-import React from 'react';
+import React, { useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import useStudentStore from 'store/fs-manager/students';
 import { parseISO } from 'date-fns';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { TStudent } from 'store/fs-manager/types';
-import { ProtectedButton } from '@/components/auth/protected-actions';
 
+// Dynamic import for student registration form
 const StudentRegistrationForm = dynamic(
-  () => import('../../app/(dashboard)/fs-manager/students/register'),
-  { ssr: false }
-);
-
-const StudentView = dynamic(
-  () => import('../../app/(dashboard)/fs-manager/students/edit'),
+  () => import('@/app/(dashboard)/fs-manager/students/register'),
   { ssr: false }
 );
 
@@ -35,9 +31,21 @@ export default function TableLayout({
   children,
   ...props
 }: React.PropsWithChildren<TableLayoutProps>) {
-  const { openModal, closeModal } = useStackedModal();
   const studentStore = useStudentStore();
   const t = useTranslations('dashboard');
+  const { canCreate } = useEntityPermissions('students');
+  const { openModal, closeModal } = useStackedModal();
+
+  // Open the student registration form in a modal
+  const handleOpenCreateModal = useCallback(() => {
+    openModal(
+      <StudentRegistrationForm onSuccess={closeModal} onCancel={closeModal} />,
+      {
+        size: '5xl',
+        className: 'max-w-[1710px]',
+      }
+    );
+  }, [openModal, closeModal]);
 
   const data: any[] = React.useMemo(() => {
     return props.data
@@ -147,33 +155,6 @@ export default function TableLayout({
 
   const header = Object.keys(data[0] || {}).join(', ');
 
-  // Handle opening form
-  const handleCreateStudent = () => {
-    const handleSuccess = (student: TStudent) => {
-      closeModal();
-      // Add the newly created student to the store and open the view modal
-      studentStore.addStudent(student);
-      openModal(<StudentView student={student} />, {
-        className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
-      });
-    };
-
-    const handleCancel = () => {
-      closeModal();
-    };
-
-    openModal(
-      <StudentRegistrationForm
-        onSuccess={handleSuccess}
-        onCancel={handleCancel}
-      />,
-      {
-        className: 'max-w-[1500px]',
-        isDismissible: false,
-      }
-    );
-  };
   return (
     <>
       <PageHeader {...props}>
@@ -189,16 +170,12 @@ export default function TableLayout({
             header={props.header ? props.header : header}
           />
           {/* <ImportButton title={'Import File'} /> */}
-          <ProtectedButton
-            entity="students"
-            action="create"
-            title={t('students.create')}
-            className="bg-primary hover:bg-primary-dark dark:text-gray-800 active:dark:bg-primary"
-            onClick={handleCreateStudent}
-          >
-            <PiPlusBold className="me-1.5 " />
-            {t('students.create')}
-          </ProtectedButton>
+          {canCreate && (
+            <Button color="primary" onClick={handleOpenCreateModal}>
+              <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('students.create')}
+            </Button>
+          )}
         </div>
       </PageHeader>
 
