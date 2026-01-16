@@ -77,6 +77,8 @@ export type TCompanySettings = {
   invoice_show_directors?: boolean;
   invoice_show_contact?: boolean;
   invoice_hide_bank_when_paid?: boolean;
+  // Cost Estimate Settings
+  cost_estimate_retention_days?: number | null;
   // Opening Hours
   monday_is_open?: boolean;
   monday_open_time?: string | null;

@@ -117,6 +117,8 @@ const createFinancialSettingsSchema = (t: TranslationFn) =>
       .nullable(),
     payment_reminder_restrict_booking: z.boolean().optional().nullable(),
     auto_mark_overdue: z.boolean().optional().nullable(),
+    // Cost Estimate Settings
+    cost_estimate_retention_days: z.number().min(1).max(365).optional().nullable(),
   });
 
 type FinancialSettingsFormData = z.infer<
@@ -153,6 +155,8 @@ const financialSettingsDefaultValues: FinancialSettingsFormData = {
   payment_reminder_final_days: 21,
   payment_reminder_restrict_booking: true,
   auto_mark_overdue: true,
+  // Cost Estimate Settings
+  cost_estimate_retention_days: 30,
 };
 
 export default function FinancialSettingsView() {
@@ -353,6 +357,9 @@ export default function FinancialSettingsView() {
       payment_reminder_restrict_booking:
         settingsData?.payment_reminder_restrict_booking ?? true,
       auto_mark_overdue: settingsData?.auto_mark_overdue ?? true,
+      // Cost Estimate Settings
+      cost_estimate_retention_days:
+        settingsData?.cost_estimate_retention_days ?? 30,
     }),
     []
   );
@@ -420,6 +427,8 @@ export default function FinancialSettingsView() {
       'payment_reminder_final_days',
       'payment_reminder_restrict_booking',
       'auto_mark_overdue',
+      // Cost Estimate Settings
+      'cost_estimate_retention_days',
     ];
 
     for (const field of fieldsToCheck) {
@@ -717,6 +726,47 @@ export default function FinancialSettingsView() {
             </div>
           )}
         />
+      </div>
+
+      {/* Cost Estimate Retention Section */}
+      <div className="border-t border-gray-200 pt-6">
+        <Text className="mb-2 font-medium text-gray-900">
+          {t('financial.costEstimateRetention.title')}
+        </Text>
+        <Text className="mb-4 text-sm text-gray-500">
+          {t('financial.costEstimateRetention.description')}
+        </Text>
+        <Controller
+          name="cost_estimate_retention_days"
+          control={control}
+          render={({ field }) => (
+            <div className="max-w-xs">
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  color="primary"
+                  value={field.value ?? 30}
+                  onChange={(e) => field.onChange(Number(e.target.value))}
+                  min={1}
+                  max={365}
+                  className="w-24"
+                />
+                <Text className="text-sm text-gray-500">
+                  {t('financial.costEstimateRetention.days')}
+                </Text>
+              </div>
+              <Text className="mt-2 text-xs text-gray-500">
+                {t('financial.costEstimateRetention.helper')}
+              </Text>
+            </div>
+          )}
+        />
+        {/* Info box about student estimates */}
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3">
+          <Text className="text-sm text-blue-800">
+            {t('financial.costEstimateRetention.studentNote')}
+          </Text>
+        </div>
       </div>
     </div>
   );

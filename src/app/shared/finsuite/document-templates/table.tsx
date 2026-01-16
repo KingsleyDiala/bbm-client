@@ -1,13 +1,17 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
 import { getColumns } from './columns';
 import { useTable, FilterState } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+import ButtonGroupComponent from '@/components/ui/button-group';
+import {
+  exportData,
+  type ExportFormat,
+  type ExportColumn,
+} from '@/utils/export-data';
 import toast from 'react-hot-toast';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +30,18 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { AuditHistoryModal } from '@/components/audit/audit-history-modal';
 import DocumentPreviewModal from '@/components/document-preview/document-preview-modal';
 import FilterElement from './filter-element';
+import BulkAssignBranchesModal from './bulk-assign-branches-modal';
+import { getDocumentTypeLabel } from '@/utils/document-types';
+import {
+  PiCheckCircleBold,
+  PiXCircleBold,
+  PiArchiveBold,
+  PiNotePencilBold,
+  PiDownloadSimpleBold,
+  PiFileTextBold,
+  PiFilePdfBold,
+  PiBuildingsBold,
+} from 'react-icons/pi';
 
 interface DocumentTemplateTableProps {
   className?: string;
@@ -43,12 +59,13 @@ const DocumentTemplateTable = ({
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
   const { can } = useAuth();
-  const { t } = useCommonTranslation();
+  const { t: tCommon } = useCommonTranslation();
+  // Cast t to accept any string key for dynamic translation keys
+  const t = tCommon as (key: string, options?: Record<string, unknown>) => string;
   const { closeModal, openModal } = useStackedModal();
 
   // Check permissions
   const canUpdate = can.updateDocumentTemplate();
-  const canDelete = can.deleteDocumentTemplate();
 
   // Filter function for document templates
   const applyFilters = React.useCallback(
@@ -367,45 +384,6 @@ const DocumentTemplateTable = ({
     [canUpdate, queryClient, t, showConfirmationModal, closeModal]
   );
 
-  const onDelete = useCallback(
-    async (template: TDocumentTemplate) => {
-      if (!canDelete) {
-        toast.error(t('table.documentTemplates.noPermissionDelete'));
-        return;
-      }
-
-      showConfirmationModal({
-        title: t('table.documentTemplates.deleteTemplate'),
-        description: t('table.documentTemplates.deleteConfirm'),
-        confirmLabel: t('delete'),
-        confirmColor: 'danger',
-        onConfirm: async () => {
-          try {
-            await documentTemplatesApi.delete(template.id);
-            toast.success(t('table.documentTemplates.deleted'));
-            await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
-            closeModal();
-          } catch (error) {
-            // Provide specific error messages based on status code
-            if (isAxiosError(error)) {
-              if (error.response?.status === 401) {
-                toast.error(t('informationBanners.sessionExpired'));
-              } else if (error.response?.status === 403) {
-                toast.error(t('table.documentTemplates.noPermissionDelete'));
-              } else if (error.response?.status === 400) {
-                toast.error(t('table.documentTemplates.deleteFailed'));
-              } else {
-                toast.error(t('table.documentTemplates.deleteFailed'));
-              }
-            } else {
-              toast.error(t('table.documentTemplates.deleteFailed'));
-            }
-          }
-        },
-      });
-    },
-    [canDelete, queryClient, t, showConfirmationModal, closeModal]
-  );
 
   // Memoize the data to prevent unnecessary re-renders
   const templateData = React.useMemo(() => {
@@ -450,7 +428,6 @@ const DocumentTemplateTable = ({
         onView: canUpdate ? (onView as any) : undefined,
         onEdit: canUpdate ? (onEdit as any) : undefined,
         onToggleStatus: canUpdate ? (onToggleStatus as any) : undefined,
-        onDelete: canDelete ? (onDelete as any) : undefined,
         onViewHistory: onViewHistory as any,
         onCopy: handleCopyToClipboard,
         t,
@@ -462,11 +439,9 @@ const DocumentTemplateTable = ({
       handleSelectAll,
       handleRowSelect,
       canUpdate,
-      canDelete,
       onView,
       onEdit,
       onToggleStatus,
-      onDelete,
       onViewHistory,
       handleCopyToClipboard,
       t,
@@ -478,36 +453,276 @@ const DocumentTemplateTable = ({
 
   const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
-  const onExport = useCallback(() => {
-    if (!templatesQuery.data?.data?.length) {
-      toast.error(t('table.documentTemplates.noDataToExport'));
+  // Get selected templates for bulk operations
+  const selectedTemplates = useMemo(() => {
+    return (
+      templatesQuery.data?.data?.filter((template) =>
+        selectedRowKeys.includes(template.id)
+      ) || []
+    );
+  }, [templatesQuery.data?.data, selectedRowKeys]);
+
+  // Export columns definition with German headers
+  const exportColumns: ExportColumn[] = useMemo(
+    () => [
+      {
+        key: 'name',
+        header: t('table.documentTemplates.templateName'),
+      },
+      {
+        key: 'description',
+        header: t('table.documentTemplates.description'),
+        formatter: (value) => value || '',
+      },
+      {
+        key: 'document_type',
+        header: t('table.documentTemplates.documentType'),
+        formatter: (value) => getDocumentTypeLabel(value, t),
+      },
+      {
+        key: 'requires_signature',
+        header: t('table.documentTemplates.requiresSignature'),
+        formatter: (value) =>
+          value
+            ? t('table.documentTemplates.yes')
+            : t('table.documentTemplates.no'),
+      },
+      {
+        key: 'status',
+        header: t('table.documentTemplates.status'),
+        formatter: (value) => t(`table.documentTemplates.${value.toLowerCase()}`),
+      },
+      {
+        key: 'priority',
+        header: t('table.documentTemplates.form.metadata.priorityLabel'),
+        formatter: (value) =>
+          t(`table.documentTemplates.form.metadata.priorities.${value}`),
+      },
+      {
+        key: 'branches',
+        header: t('table.documentTemplates.form.metadata.branchesLabel'),
+        formatter: (value) =>
+          Array.isArray(value)
+            ? (value as Array<{ name: string }>).map((b) => b.name).join(', ')
+            : '',
+      },
+      {
+        key: 'created_at',
+        header: t('table.documentTemplates.created'),
+        formatter: (value) =>
+          value
+            ? new Date(value).toLocaleDateString('de-DE', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+              })
+            : '',
+      },
+      {
+        key: 'updated_at',
+        header: t('table.documentTemplates.updated'),
+        formatter: (value) =>
+          value
+            ? new Date(value).toLocaleDateString('de-DE', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+              })
+            : '',
+      },
+      {
+        key: 'created_by',
+        header: t('table.documentTemplates.createdBy'),
+        formatter: (value) => value || '',
+      },
+    ],
+    [t]
+  );
+
+  // Export handler for different formats
+  const handleExport = useCallback(
+    (format: ExportFormat) => {
+      if (selectedTemplates.length === 0) {
+        toast.error(t('table.documentTemplates.noDataToExport'));
+        return;
+      }
+
+      // Remove duplicates based on template ID
+      const uniqueTemplates = Array.from(
+        new Map(selectedTemplates.map((t) => [t.id, t])).values()
+      );
+
+      exportData(format, {
+        filename: `dokumentvorlagen-${new Date().toISOString().split('T')[0]}`,
+        title: t('table.documentTemplates.exportTitle'),
+        columns: exportColumns,
+        data: uniqueTemplates,
+      });
+
+      toast.success(t('table.documentTemplates.exportSuccess'));
+    },
+    [selectedTemplates, exportColumns, t]
+  );
+
+  // Bulk status change handler
+  const handleBulkStatusChange = useCallback(
+    async (status: TDocumentTemplateStatus) => {
+      if (!canUpdate) {
+        toast.error(t('table.documentTemplates.noPermissionUpdate'));
+        return;
+      }
+
+      if (selectedRowKeys.length === 0) {
+        toast.error(t('table.documentTemplates.bulk.noTemplatesSelected'));
+        return;
+      }
+
+      const statusLabels: Record<TDocumentTemplateStatus, string> = {
+        [TDocumentTemplateStatus.ACTIVE]: t('table.documentTemplates.active'),
+        [TDocumentTemplateStatus.INACTIVE]: t('table.documentTemplates.inactive'),
+        [TDocumentTemplateStatus.ARCHIVED]: t('table.documentTemplates.archived'),
+        [TDocumentTemplateStatus.DRAFT]: t('table.documentTemplates.draft'),
+      };
+
+      showConfirmationModal({
+        title: t('table.documentTemplates.bulk.changeStatusTitle'),
+        description: t('table.documentTemplates.bulk.changeStatusDescription', {
+          count: selectedRowKeys.length,
+          status: statusLabels[status],
+        }),
+        confirmLabel: t('table.documentTemplates.bulk.changeStatus'),
+        confirmColor:
+          status === TDocumentTemplateStatus.ARCHIVED ? 'warning' : 'primary',
+        onConfirm: async () => {
+          try {
+            const result = await documentTemplatesApi.bulkUpdateStatus(
+              selectedRowKeys,
+              status
+            );
+            await queryClient.invalidateQueries({
+              queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
+            });
+            closeModal();
+            toast.success(
+              result.message ||
+                t('table.documentTemplates.bulk.statusChangeSuccess', {
+                  count: result.updated,
+                })
+            );
+          } catch (error) {
+            if (isAxiosError(error)) {
+              if (error.response?.status === 401) {
+                toast.error(t('informationBanners.sessionExpired'));
+              } else if (error.response?.status === 403) {
+                toast.error(t('table.documentTemplates.noPermissionUpdate'));
+              } else {
+                toast.error(
+                  error.response?.data?.message ||
+                    t('table.documentTemplates.bulk.statusChangeFailed')
+                );
+              }
+            } else {
+              toast.error(t('table.documentTemplates.bulk.statusChangeFailed'));
+            }
+          }
+        },
+      });
+    },
+    [canUpdate, selectedRowKeys, queryClient, t, showConfirmationModal, closeModal]
+  );
+
+  // Open bulk assign branches modal
+  const handleOpenAssignBranchesModal = useCallback(() => {
+    if (!canUpdate) {
+      toast.error(t('table.documentTemplates.noPermissionUpdate'));
       return;
     }
 
-    const exportData = templatesQuery.data?.data?.map((template) => ({
-      [t('table.documentTemplates.templateName')]: template.name,
-      [t('table.documentTemplates.description')]: template.description || '',
-      [t('table.documentTemplates.documentType')]: template.document_type,
-      [t('table.documentTemplates.fields')]: 0, // TDocumentTemplate doesn't have fields
-      [t('table.documentTemplates.usage')]: 0, // TDocumentTemplate doesn't have usage_count
-      [t('table.documentTemplates.requiresSignature')]:
-        template.requires_signature
-          ? t('table.documentTemplates.yes')
-          : t('table.documentTemplates.no'),
-      [t('table.documentTemplates.status')]:
-        template.status === TDocumentTemplateStatus.ACTIVE
-          ? t('table.documentTemplates.active')
-          : t('table.documentTemplates.inactive'),
-      [t('table.documentTemplates.created')]: template.created_at,
-      [t('table.documentTemplates.by')]: template.created_by || '',
-    }));
+    if (selectedRowKeys.length === 0) {
+      toast.error(t('table.documentTemplates.bulk.noTemplatesSelected'));
+      return;
+    }
 
-    exportToCSV(
-      exportData,
-      'Document Templates',
-      `document-templates-${new Date().toISOString().split('T')[0]}`
+    openModal(
+      <BulkAssignBranchesModal
+        selectedIds={selectedRowKeys}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+      }
     );
-  }, [templatesQuery.data?.data, t]);
+  }, [canUpdate, selectedRowKeys, openModal, closeModal, t]);
+
+  // Status change dropdown buttons
+  const statusDropdownButtons = useMemo(
+    () => [
+      {
+        label: t('table.documentTemplates.active'),
+        description: t('table.documentTemplates.bulk.setToActive'),
+        onClick: () => handleBulkStatusChange(TDocumentTemplateStatus.ACTIVE),
+        startContent: <PiCheckCircleBold className="text-lg text-success" />,
+        color: 'success' as const,
+      },
+      {
+        label: t('table.documentTemplates.inactive'),
+        description: t('table.documentTemplates.bulk.setToInactive'),
+        onClick: () => handleBulkStatusChange(TDocumentTemplateStatus.INACTIVE),
+        startContent: <PiXCircleBold className="text-lg text-danger" />,
+        color: 'danger' as const,
+      },
+      {
+        label: t('table.documentTemplates.draft'),
+        description: t('table.documentTemplates.bulk.setToDraft'),
+        onClick: () => handleBulkStatusChange(TDocumentTemplateStatus.DRAFT),
+        startContent: <PiNotePencilBold className="text-lg text-primary" />,
+        color: 'primary' as const,
+      },
+      {
+        label: t('table.documentTemplates.archived'),
+        description: t('table.documentTemplates.bulk.setToArchived'),
+        onClick: () => handleBulkStatusChange(TDocumentTemplateStatus.ARCHIVED),
+        startContent: <PiArchiveBold className="text-lg text-warning" />,
+        color: 'warning' as const,
+      },
+    ],
+    [t, handleBulkStatusChange]
+  );
+
+  // Export dropdown buttons
+  const exportDropdownButtons = useMemo(
+    () => [
+      {
+        label: 'CSV',
+        description: t('table.documentTemplates.bulk.exportAsCSV'),
+        onClick: () => handleExport('csv'),
+        startContent: <PiDownloadSimpleBold className="text-lg text-success" />,
+        color: 'success' as const,
+      },
+      {
+        label: 'Excel',
+        description: t('table.documentTemplates.bulk.exportAsExcel'),
+        onClick: () => handleExport('excel'),
+        startContent: <PiFileTextBold className="text-lg text-success" />,
+        color: 'success' as const,
+      },
+      {
+        label: 'JSON',
+        description: t('table.documentTemplates.bulk.exportAsJSON'),
+        onClick: () => handleExport('json'),
+        startContent: <PiFileTextBold className="text-lg text-primary" />,
+        color: 'primary' as const,
+      },
+      {
+        label: 'PDF',
+        description: t('table.documentTemplates.bulk.exportAsPDF'),
+        onClick: () => handleExport('pdf'),
+        startContent: <PiFilePdfBold className="text-lg text-danger" />,
+        color: 'danger' as const,
+      },
+    ],
+    [t, handleExport]
+  );
 
   return (
     <div className={className}>
@@ -555,13 +770,50 @@ const DocumentTemplateTable = ({
         }
         tableFooter={
           <TableFooter checkedItems={selectedRowKeys}>
-            <Button
-              size="sm"
-              onClick={onExport}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              {t('table.documentTemplates.export')}
-            </Button>
+            <div className="flex items-center gap-3">
+              {/* Status Change Button Group */}
+              {canUpdate && (
+                <ButtonGroupComponent
+                  size="sm"
+                  mainButton={{
+                    label: t('table.documentTemplates.bulk.changeStatus'),
+                    onClick: () =>
+                      handleBulkStatusChange(TDocumentTemplateStatus.ACTIVE),
+                    startContent: <PiCheckCircleBold />,
+                    disabled: selectedRowKeys.length === 0,
+                  }}
+                  dropdownButtons={statusDropdownButtons}
+                  menuClassName="max-w-[300px]"
+                />
+              )}
+
+              {/* Export Button Group */}
+              <ButtonGroupComponent
+                size="sm"
+                mainButton={{
+                  label: t('table.documentTemplates.export'),
+                  onClick: () => handleExport('csv'),
+                  startContent: <PiDownloadSimpleBold />,
+                  disabled: selectedRowKeys.length === 0,
+                }}
+                dropdownButtons={exportDropdownButtons}
+                menuClassName="max-w-[300px]"
+              />
+
+              {/* Assign Branches Button Group */}
+              {canUpdate && (
+                <ButtonGroupComponent
+                  size="sm"
+                  mainButton={{
+                    label: t('table.documentTemplates.bulk.assignBranches'),
+                    onClick: handleOpenAssignBranchesModal,
+                    startContent: <PiBuildingsBold />,
+                    disabled: selectedRowKeys.length === 0,
+                  }}
+                  disableDropdown
+                />
+              )}
+            </div>
           </TableFooter>
         }
       />

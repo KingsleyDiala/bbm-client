@@ -66,6 +66,7 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
 
   return (
     <Collapse
+      key={`${item.name}-${pathname}`}
       defaultOpen={isDropdownOpen}
       className="testing [&_>_div]:mx-4 [&_>_div]:my-2 [&_>_div]:px-4 [&_>_div]:py-2 [&_>_div]:lg:my-0 [&_>_div]:2xl:mx-0 [&_>_div]:2xl:my-0"
       panelClassName="[&_>_a]:px-0 xl:!mt-2 2xl!:mt-2 3xl:!mt-2 [&_>_a]:mx-0 [&_>_a]:py-0 [&_>_a]:ps-4 [&_>_a]:my-0 space-y-5"
@@ -97,8 +98,11 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
       )}
     >
       {item?.subMenuItems?.map((subMenuItem, index) => {
-        // Use exact match only for individual submenu item highlighting
-        const isChildActive = pathname === subMenuItem?.href;
+        // Check exact match OR if current path is a child of this submenu item
+        // This ensures FinSuite stays highlighted when on /fs-manager/finsuite/invoices
+        const isChildActive =
+          pathname === subMenuItem?.href ||
+          pathname.startsWith((subMenuItem?.href as string) + '/');
 
         return (
           <Link

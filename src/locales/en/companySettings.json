@@ -129,6 +129,13 @@
       "immediateDesc": "The amount is charged immediately when the booking is confirmed.",
       "onCompletion": "After Lesson Completion",
       "onCompletionDesc": "The amount is charged only after the lesson is marked as completed by the instructor."
+    },
+    "costEstimateRetention": {
+      "title": "Cost Estimate Retention Period",
+      "description": "Set how long cost estimates for custom recipients should be stored.",
+      "days": "days",
+      "helper": "After this period, cost estimates will be automatically deleted.",
+      "studentNote": "Cost estimates for registered students are stored permanently and are part of the student's documents."
     }
   },
 

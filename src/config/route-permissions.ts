@@ -252,6 +252,22 @@ export const routePermissions: RoutePermissionConfig[] = [
     requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
   },
 
+  // ============================================
+  // FINSUITE - Cost Estimates
+  // ============================================
+  {
+    pattern: '/fs-manager/finsuite/cost-estimates/create',
+    requirement: { type: 'permission', value: PERMISSIONS.CREATE_COST_ESTIMATE },
+  },
+  {
+    pattern: '/fs-manager/finsuite/cost-estimates/*',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_COST_ESTIMATE },
+  },
+  {
+    pattern: '/fs-manager/finsuite/cost-estimates',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_COST_ESTIMATE },
+  },
+
   // FINSUITE - Main dashboard
   {
     pattern: '/fs-manager/finsuite',

@@ -129,6 +129,13 @@
       "immediateDesc": "Der Betrag wird sofort bei Bestätigung der Buchung abgebucht.",
       "onCompletion": "Nach Abschluss der Fahrstunde",
       "onCompletionDesc": "Der Betrag wird erst nach Abschluss der Fahrstunde durch den Fahrlehrer abgebucht."
+    },
+    "costEstimateRetention": {
+      "title": "Aufbewahrungsfrist für Kostenvoranschläge",
+      "description": "Legen Sie fest, wie lange Kostenvoranschläge für individuelle Empfänger gespeichert werden sollen.",
+      "days": "Tage",
+      "helper": "Nach Ablauf dieser Frist werden die Kostenvoranschläge automatisch gelöscht.",
+      "studentNote": "Kostenvoranschläge für registrierte Fahrschüler werden dauerhaft gespeichert und sind Teil der Schülerdokumente."
     }
   },
 

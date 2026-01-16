@@ -46,7 +46,9 @@ export default function MultiStepDocumentTemplateForm({
 }: MultiStepDocumentTemplateFormProps) {
   const [currentStep, setCurrentStep] = useState<FormStep>('content');
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
-  const { t } = useCommonTranslation();
+  const { t: tCommon } = useCommonTranslation();
+  // Cast t to accept any string key for dynamic translation keys
+  const t = tCommon as (key: string, options?: Record<string, unknown>) => string;
 
   // Create initial values object for change tracking
   const initialValues = useMemo(

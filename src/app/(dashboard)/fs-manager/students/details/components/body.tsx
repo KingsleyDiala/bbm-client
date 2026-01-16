@@ -13,6 +13,7 @@ import Payments from '../widgets/payment/index';
 import Invoices from '../widgets/invoices';
 import Exams from '../widgets/exams/exams';
 import ComplianceDocuments from '../widgets/compliance-documents';
+import StudentDocuments from '../widgets/student-documents';
 import LicenseApplications from '../widgets/license-applications';
 import BenefactorCoverage from '../widgets/benefactor-coverage';
 import { DetailViewBodySkeleton } from '@/components/ui/detail-view-skeletons';
@@ -84,6 +85,7 @@ const StudentDetailsBody = (props: {
               <BenefactorCoverage student={student} />
               <Exams student={student} />
               <ComplianceDocuments student={student} />
+              <StudentDocuments student={student} />
               <LicenseApplications student={student} />
             </div>
           </SimpleBar>

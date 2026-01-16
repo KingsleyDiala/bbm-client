@@ -49,7 +49,9 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   onClose,
 }) => {
   const { closeModal } = useStackedModal();
-  const { t } = useCommonTranslation();
+  const { t: tCommon } = useCommonTranslation();
+  // Cast t to accept any string key for dynamic translation keys
+  const t = tCommon as (key: string) => string;
 
   // Create translated options
   const formatOptions = [
@@ -275,6 +277,9 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           <div className="flex items-center space-x-3">
             <IoDocumentTextOutline className="h-6 w-6 text-primary sm:h-8 sm:w-8" />
             <div className="min-w-0 flex-1">
+              <Text className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                {t('documentPreview.title')}
+              </Text>
               <Text className="truncate text-lg font-semibold sm:text-xl">
                 {template.name}
               </Text>

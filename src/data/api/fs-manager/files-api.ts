@@ -1,4 +1,4 @@
-import { accountApi } from '@/utils/api-core';
+import { accountApi, httpClient } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 
 // File metadata interface
@@ -178,25 +178,37 @@ const filesApi = {
    */
   downloadFile: async (fileId: string, fileName?: string): Promise<void> => {
     try {
-      // Use the backend endpoint to download file with proper headers
-      const response = await accountApi.get(
-        `/fahrschule/files/download/${fileId}`,
-        {
-          responseType: 'blob', // Important for file downloads
-          headers: {
-            Accept: 'application/octet-stream',
-          },
-        }
+      // Use httpClient.downloadFile which properly sets responseType: 'blob'
+      // Note: accountApi.get doesn't pass responseType correctly (treats it as query params)
+      const response = await httpClient.downloadFile(
+        `/fahrschule/files/download/${fileId}`
       );
 
-      // Create blob URL from response
-      const blob = new Blob([response.data]);
+      // response.data is a Blob when using responseType: 'blob'
+      const blob = response.data as Blob;
+
+      // Get content type from response headers
+      const contentType =
+        response.headers['content-type'] || 'application/octet-stream';
+
+      // Create object URL for the blob
       const blobUrl = URL.createObjectURL(blob);
+
+      // Determine the file extension based on content type
+      let downloadFileName = fileName || `file-${fileId}`;
+
+      // Ensure PDF files have the .pdf extension
+      if (
+        contentType === 'application/pdf' &&
+        !downloadFileName.toLowerCase().endsWith('.pdf')
+      ) {
+        downloadFileName = `${downloadFileName}.pdf`;
+      }
 
       // Create download link
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = fileName || `file-${fileId}`;
+      link.download = downloadFileName;
 
       // Trigger download
       document.body.appendChild(link);

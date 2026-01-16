@@ -15,7 +15,6 @@ import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { IoArchiveOutline, IoDocumentTextOutline } from 'react-icons/io5';
 import { MdOutlineCheck } from 'react-icons/md';
 
-import DeleteIcon from '@/components/icons/delete';
 import { LuPencil } from 'react-icons/lu';
 import { PiCopySimpleLight } from 'react-icons/pi';
 import {
@@ -111,7 +110,6 @@ type Columns = {
   onView?: (template: TDocumentTemplate) => void;
   onEdit?: (template: TDocumentTemplate) => void;
   onToggleStatus?: (template: TDocumentTemplate) => void;
-  onDelete?: (template: TDocumentTemplate) => void;
   onCopy?: (id: string) => void;
   onViewHistory?: (template: TDocumentTemplate) => void;
   t: (key: any) => string;
@@ -363,21 +361,6 @@ export const getColumns = ({
                       },
                     ]
                   : []),
-              ],
-            },
-            {
-              title: t('table.documentTemplates.dangerZone'),
-              dropdownItems: [
-                {
-                  title: t('table.documentTemplates.deleteTemplate'),
-                  description: t('table.documentTemplates.deleteTemplateDesc'),
-                  startContent: (
-                    <DeleteIcon className={cn(iconClasses, 'text-danger')} />
-                  ),
-                  onClick: () => props.onDelete && props.onDelete(row),
-                  className: 'text-danger',
-                  color: 'danger',
-                },
               ],
             },
           ]}

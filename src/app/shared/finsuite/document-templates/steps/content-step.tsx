@@ -7,14 +7,16 @@ import { Textarea } from '@/components/ui/textarea';
 import SelectDropdown from '@/components/ui/select-dropdown';
 import type { TemplateDependencyDocumentType } from '@/types/document-templates';
 import type { CreateDocumentTemplateForm } from '../schema';
-import type { CommonTranslationFn } from '@/types/i18n';
 import { SimpleEditor } from '@/components/tiptap-templates/simple/simple-editor';
+
+// Use a more flexible translation function type that accepts dynamic keys
+type FlexibleTranslationFn = (key: string, options?: Record<string, unknown>) => string;
 
 interface ContentStepProps {
   control: Control<CreateDocumentTemplateForm>;
   errors: FieldErrors<CreateDocumentTemplateForm>;
   documentTypes: TemplateDependencyDocumentType[];
-  t: CommonTranslationFn;
+  t: FlexibleTranslationFn;
 }
 
 export default function ContentStep({
@@ -61,11 +63,17 @@ export default function ContentStep({
                 placeholder={t(
                   'table.documentTemplates.form.documentTypePlaceholder'
                 )}
-                options={documentTypes.map((type) => ({
-                  value: type.value,
-                  name: type.value,
-                  label: type.label,
-                }))}
+                options={documentTypes.map((type) => {
+                  // Translate the document type value to display label
+                  const translatedLabel = t(
+                    `table.documentTypes.${type.value.toLowerCase()}`
+                  );
+                  return {
+                    value: type.value,
+                    name: translatedLabel,
+                    label: translatedLabel,
+                  };
+                })}
                 errorMessage={errors.document_type?.message}
                 returnType="string"
                 className="w-full"

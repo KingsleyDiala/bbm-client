@@ -5,6 +5,27 @@
   "success": "Erfolgreich",
   "save": "Speichern",
   "cancel": "Abbrechen",
+  "ok": "OK",
+  "understood": "Verstanden",
+  "createdAt": "Erstellt am",
+  "feedbackModal": {
+    "defaultTitles": {
+      "error": "Fehler",
+      "warning": "Warnung",
+      "info": "Information",
+      "success": "Erfolgreich",
+      "notice": "Hinweis"
+    },
+    "buttons": {
+      "ok": "OK",
+      "understood": "Verstanden",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "retry": "Erneut versuchen",
+      "continue": "Weiter"
+    }
+  },
   "uncategorized": "Nicht kategorisiert",
   "appointmentStatus": {
     "pending": "Ausstehend",
@@ -311,7 +332,13 @@
     "create": "Erstellen",
     "clear": "Löschen",
     "edit": "Bearbeiten",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "view": "Anzeigen",
+    "change": "Ändern",
+    "remove": "Entfernen",
+    "actions": "Aktionen",
+    "dangerZone": "Gefahrenzone"
   },
 
   "searchInput": {
@@ -323,7 +350,10 @@
     "loadFailed": "Daten konnten nicht geladen werden",
     "saveFailed": "Daten konnten nicht gespeichert werden",
     "deleteFailed": "Löschen fehlgeschlagen",
-    "unexpected": "Ein unerwarteter Fehler ist aufgetreten"
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten",
+    "loadClassesFailed": "Klassen konnten nicht geladen werden",
+    "loadPriceListsFailed": "Preislisten konnten nicht geladen werden",
+    "loadPriceListItemsFailed": "Preislisten-Positionen konnten nicht geladen werden"
   },
 
   "tableFilter": {
@@ -963,6 +993,7 @@
   "noPermissionToViewTemplate": "Keine Berechtigung, diese Vorlage anzuzeigen",
   "invalidTemplateData": "Ungültige Vorlagendaten",
   "documentPreview": {
+    "title": "Vorlagenvorschau",
     "formats": {
       "pdf": "PDF",
       "html": "HTML"
@@ -1791,7 +1822,7 @@
     },
     "documentTemplates": {
       "title": "Dokumentvorlagen",
-      "description": "Dokumentvorlagen für Ihre Fahrschule verwalten",
+      "description": "Erstellen und verwalten Sie Dokumentvorlagen wie Ausbildungsverträge, Anmeldungen und Bescheinigungen für Ihre Fahrschüler.",
       "addTemplate": "Vorlage hinzufügen",
       "templateId": "Vorlagen-ID",
       "templateName": "Vorlagenname",
@@ -1811,6 +1842,7 @@
       "yes": "Ja",
       "no": "Nein",
       "by": "von",
+      "createdBy": "Erstellt von",
       "viewTemplate": "Vorlage anzeigen",
       "editTemplate": "Vorlage bearbeiten",
       "editTemplateDesc": "Diese Vorlage bearbeiten",
@@ -1867,6 +1899,35 @@
       "requiresSignature": "Unterschrift erforderlich",
       "export": "Exportieren",
       "selectAll": "Alle auswählen",
+      "exportTitle": "Dokumentvorlagen",
+      "exportSuccess": "Export erfolgreich erstellt",
+      "descriptionLabel": "Beschreibung",
+      "bulk": {
+        "changeStatus": "Status ändern",
+        "changeStatusTitle": "Status ändern",
+        "changeStatusDescription": "Möchten Sie den Status von {count} Vorlage(n) auf \"{status}\" ändern?",
+        "statusChangeSuccess": "Status von {count} Vorlage(n) erfolgreich geändert",
+        "statusChangeFailed": "Fehler beim Ändern des Status",
+        "setToActive": "Vorlage(n) aktivieren",
+        "setToInactive": "Vorlage(n) deaktivieren",
+        "setToDraft": "Vorlage(n) als Entwurf setzen",
+        "setToArchived": "Vorlage(n) archivieren",
+        "noTemplatesSelected": "Keine Vorlagen ausgewählt",
+        "assignBranches": "Filialen zuweisen",
+        "assignBranchesTitle": "Filialen zuweisen",
+        "assignBranchesDescription": "Wählen Sie Filialen aus, die den {count} ausgewählten Vorlage(n) hinzugefügt werden sollen.",
+        "selectBranches": "Filialen auswählen",
+        "selectBranchesPlaceholder": "Filialen suchen und auswählen...",
+        "assignBranchesNote": "Die ausgewählten Filialen werden zu den bestehenden Filialen der Vorlagen hinzugefügt.",
+        "branchesAssigned": "Filialen erfolgreich zu {count} Vorlage(n) hinzugefügt",
+        "assignBranchesFailed": "Fehler beim Zuweisen der Filialen",
+        "noBranchesSelected": "Bitte wählen Sie mindestens eine Filiale aus",
+        "assigning": "Wird zugewiesen...",
+        "exportAsCSV": "Als CSV-Datei exportieren",
+        "exportAsExcel": "Als Excel-Datei exportieren",
+        "exportAsJSON": "Als JSON-Datei exportieren",
+        "exportAsPDF": "Als PDF-Datei exportieren (Druckansicht)"
+      },
       "form": {
         "createTemplate": "Dokumentvorlage erstellen",
         "templateNameLabel": "Vorlagenname",
@@ -2008,7 +2069,14 @@
       "REPORT": "Bericht",
       "LETTER": "Brief",
       "FORM": "Formular",
-      "OTHER": "Sonstiges"
+      "OTHER": "Sonstiges",
+      "CONSENT_FORM": "Einverständniserklärung",
+      "TERMS_AND_CONDITIONS": "AGB",
+      "DATA_PROTECTION": "Datenschutz",
+      "EXAM_APPLICATION": "Prüfungsantrag",
+      "COST_ESTIMATE": "Kostenvoranschlag",
+      "TRAINING_CONTRACT": "Ausbildungsvertrag",
+      "TRAINING_CERTIFICATE": "Ausbildungsnachweis"
     }
   },
 
@@ -2060,6 +2128,7 @@
       "documentConfig": "Dokumentkonfiguration",
       "documentConfigDescription": "Konfigurieren Sie Layout-Einstellungen für Dokumente. Legen Sie Logos, Seitenränder, Kopf- und Fußzeilen fest.",
       "invoices": "Rechnungen",
+      "costEstimates": "Kostenvoranschläge",
       "paymentCollection": "Zahlungseingang",
       "settings": "Einstellungen",
       "reconciliation": "Abstimmung"
@@ -2528,13 +2597,51 @@
       "student": "Unterschrift Fahrschüler/in",
       "instructor": "Unterschrift Fahrlehrer/in",
       "guardian": "Unterschrift Erziehungsberechtigte/r",
+      "guardian1": "1. Erziehungsberechtigte/r",
+      "guardian2": "2. Erziehungsberechtigte/r",
       "drivingSchool": "Unterschrift Fahrschule"
     },
     "hints": {
       "student": "Unterschrift des Fahrschülers erforderlich",
       "instructor": "Unterschrift des Fahrlehrers erforderlich",
       "guardian": "Unterschrift des Erziehungsberechtigten erforderlich",
+      "guardian1": "Unterschrift des 1. Erziehungsberechtigten erforderlich",
+      "guardian2": "Unterschrift des 2. Erziehungsberechtigten erforderlich",
       "drivingSchool": "Unterschrift der Fahrschule erforderlich"
+    },
+    "selectType": "Unterschrift auswählen",
+    "selectTypePlaceholder": "Wählen Sie, wer unterschreibt",
+    "signerName": "Name des Unterzeichners",
+    "signerNamePlaceholder": "Geben Sie Ihren vollständigen Namen ein",
+    "signerNameRequired": "Name des Unterzeichners ist für Erziehungsberechtigte erforderlich",
+    "confirmIdentity": {
+      "label": "Identitätsbestätigung",
+      "student": "Ich bestätige, dass ich der/die oben genannte Fahrschüler/in bin und meine persönlichen Daten korrekt sind. Ich stimme zu, dieses Dokument elektronisch zu unterschreiben und bestätige die Richtigkeit meiner Angaben.",
+      "guardian1": "Ich bestätige, dass ich der/die 1. Erziehungsberechtigte des/der oben genannten Fahrschülers/in bin. Ich stimme dieser Erklärung im Namen meines Mündels zu und unterschreibe dieses Dokument elektronisch.",
+      "guardian2": "Ich bestätige, dass ich der/die 2. Erziehungsberechtigte des/der oben genannten Fahrschülers/in bin. Ich stimme dieser Erklärung im Namen meines Mündels zu und unterschreibe dieses Dokument elektronisch.",
+      "drivingSchool": "Ich bestätige, dass ich ein bevollmächtigter Vertreter der Fahrschule bin und dieses Dokument im Namen der Fahrschule unterschreibe.",
+      "required": "Sie müssen Ihre Identität bestätigen, um dieses Dokument zu unterschreiben"
+    },
+    "status": {
+      "title": "Unterschriftsstatus",
+      "signed": "Unterschrieben",
+      "pending": "Ausstehend",
+      "notRequired": "Nicht erforderlich",
+      "signedAt": "Unterschrieben am",
+      "signedBy": "Unterschrieben von",
+      "collectSignature": "Unterschrift sammeln",
+      "allCollected": "Alle erforderlichen Unterschriften wurden gesammelt",
+      "missingSignatures": "Fehlende Unterschriften"
+    },
+    "types": {
+      "drivingSchool": "Fahrschule",
+      "student": "Fahrschüler/in",
+      "guardian1": "1. Erziehungsberechtigte/r",
+      "guardian2": "2. Erziehungsberechtigte/r"
+    },
+    "errors": {
+      "drivingSchoolNotConfigured": "Fahrschul-Unterschrift nicht konfiguriert",
+      "drivingSchoolNotConfiguredDescription": "Bitte konfigurieren Sie die Fahrschul-Unterschrift in den Dokumentlayout-Einstellungen, bevor Sie Dokumente unterschreiben können."
     }
   },
 

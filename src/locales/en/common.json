@@ -5,6 +5,27 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "ok": "OK",
+  "understood": "Understood",
+  "createdAt": "Created at",
+  "feedbackModal": {
+    "defaultTitles": {
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information",
+      "success": "Success",
+      "notice": "Notice"
+    },
+    "buttons": {
+      "ok": "OK",
+      "understood": "Understood",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "close": "Close",
+      "retry": "Try Again",
+      "continue": "Continue"
+    }
+  },
   "uncategorized": "Uncategorized",
   "appointmentStatus": {
     "pending": "Pending",
@@ -310,7 +331,13 @@
     "create": "Create",
     "clear": "Clear",
     "edit": "Edit",
-    "add": "Add"
+    "add": "Add",
+    "back": "Back",
+    "view": "View",
+    "change": "Change",
+    "remove": "Remove",
+    "actions": "Actions",
+    "dangerZone": "Danger Zone"
   },
 
   "searchInput": {
@@ -322,7 +349,10 @@
     "loadFailed": "Failed to load data",
     "saveFailed": "Failed to save data",
     "deleteFailed": "Failed to delete",
-    "unexpected": "An unexpected error occurred"
+    "unexpected": "An unexpected error occurred",
+    "loadClassesFailed": "Failed to load classes",
+    "loadPriceListsFailed": "Failed to load price lists",
+    "loadPriceListItemsFailed": "Failed to load price list items"
   },
 
   "tableFilter": {
@@ -952,6 +982,7 @@
   "noPermissionToViewTemplate": "No permission to view this template",
   "invalidTemplateData": "Invalid template data",
   "documentPreview": {
+    "title": "Template Preview",
     "formats": {
       "pdf": "PDF",
       "html": "HTML"
@@ -1778,7 +1809,7 @@
     },
     "documentTemplates": {
       "title": "Document Templates",
-      "description": "Manage document templates for your driving school",
+      "description": "Create and manage document templates such as training contracts, registrations, and certificates for your students.",
       "addTemplate": "Add Template",
       "templateId": "Template ID",
       "templateName": "Template Name",
@@ -1798,6 +1829,7 @@
       "yes": "Yes",
       "no": "No",
       "by": "by",
+      "createdBy": "Created by",
       "viewTemplate": "View Template",
       "editTemplate": "Edit Template",
       "editTemplateDesc": "Edit this template",
@@ -1854,6 +1886,35 @@
       "requiresSignature": "Requires Signature",
       "export": "Export",
       "selectAll": "Select All",
+      "exportTitle": "Document Templates",
+      "exportSuccess": "Export created successfully",
+      "descriptionLabel": "Description",
+      "bulk": {
+        "changeStatus": "Change Status",
+        "changeStatusTitle": "Change Status",
+        "changeStatusDescription": "Do you want to change the status of {count} template(s) to \"{status}\"?",
+        "statusChangeSuccess": "Successfully changed status of {count} template(s)",
+        "statusChangeFailed": "Failed to change status",
+        "setToActive": "Activate template(s)",
+        "setToInactive": "Deactivate template(s)",
+        "setToDraft": "Set template(s) as draft",
+        "setToArchived": "Archive template(s)",
+        "noTemplatesSelected": "No templates selected",
+        "assignBranches": "Assign Branches",
+        "assignBranchesTitle": "Assign Branches",
+        "assignBranchesDescription": "Select branches to add to the {count} selected template(s).",
+        "selectBranches": "Select Branches",
+        "selectBranchesPlaceholder": "Search and select branches...",
+        "assignBranchesNote": "Selected branches will be added to the existing branches of the templates.",
+        "branchesAssigned": "Successfully added branches to {count} template(s)",
+        "assignBranchesFailed": "Failed to assign branches",
+        "noBranchesSelected": "Please select at least one branch",
+        "assigning": "Assigning...",
+        "exportAsCSV": "Export as CSV file",
+        "exportAsExcel": "Export as Excel file",
+        "exportAsJSON": "Export as JSON file",
+        "exportAsPDF": "Export as PDF file (Print view)"
+      },
       "form": {
         "createTemplate": "Create Document Template",
         "templateNameLabel": "Template Name",
@@ -1995,7 +2056,14 @@
       "REPORT": "Report",
       "LETTER": "Letter",
       "FORM": "Form",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "CONSENT_FORM": "Consent Declaration",
+      "TERMS_AND_CONDITIONS": "Terms and Conditions",
+      "DATA_PROTECTION": "Data Protection",
+      "EXAM_APPLICATION": "Examination Application",
+      "COST_ESTIMATE": "Cost Estimate",
+      "TRAINING_CONTRACT": "Training Contract",
+      "TRAINING_CERTIFICATE": "Training Certificate"
     }
   },
 
@@ -2047,6 +2115,7 @@
       "documentConfig": "Document Configuration",
       "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers.",
       "invoices": "Invoices",
+      "costEstimates": "Cost Estimates",
       "paymentCollection": "Payment Collection",
       "settings": "Settings",
       "reconciliation": "Reconciliation"
@@ -2515,6 +2584,8 @@
       "student": "Student Signature",
       "instructor": "Instructor Signature",
       "guardian": "Guardian Signature",
+      "guardian1": "1st Legal Guardian",
+      "guardian2": "2nd Legal Guardian",
       "drivingSchool": "Driving School Signature"
     },
     "hints": {
@@ -2522,6 +2593,40 @@
       "instructor": "Instructor signature required here",
       "guardian": "Legal guardian signature required here",
       "drivingSchool": "Driving school signature required here"
+    },
+    "selectType": "Select Signature",
+    "selectTypePlaceholder": "Select who is signing",
+    "signerName": "Signer Name",
+    "signerNamePlaceholder": "Enter the name of the signer",
+    "signerNameRequired": "Signer name is required for guardian signatures",
+    "confirmIdentity": {
+      "label": "I confirm my identity",
+      "student": "I confirm that I am the above-named student and that my personal information is correct. I agree to sign this document electronically and confirm the accuracy of my information.",
+      "guardian1": "I confirm that I am the 1st legal guardian of the above-named student. I agree to this declaration on behalf of my ward and sign this document electronically.",
+      "guardian2": "I confirm that I am the 2nd legal guardian of the above-named student. I agree to this declaration on behalf of my ward and sign this document electronically.",
+      "drivingSchool": "I confirm that I am an authorized representative of the driving school and sign this document on behalf of the driving school.",
+      "required": "You must confirm your identity to sign this document"
+    },
+    "status": {
+      "title": "Signature Status",
+      "signed": "Signed",
+      "pending": "Pending",
+      "notRequired": "Not Required",
+      "signedAt": "Signed at",
+      "signedBy": "Signed by",
+      "collectSignature": "Collect Signature",
+      "allCollected": "All required signatures have been collected",
+      "missingSignatures": "Missing signatures"
+    },
+    "types": {
+      "drivingSchool": "Driving School",
+      "student": "Student",
+      "guardian1": "1st Legal Guardian",
+      "guardian2": "2nd Legal Guardian"
+    },
+    "errors": {
+      "drivingSchoolNotConfigured": "Driving School Signature Not Configured",
+      "drivingSchoolNotConfiguredDescription": "Please configure the driving school signature in document layout settings before you can sign documents."
     }
   },
 

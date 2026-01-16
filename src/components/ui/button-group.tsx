@@ -86,13 +86,13 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
         props.dropdownButtons &&
         props.dropdownButtons.length > 0 && (
           <Dropdown
-            backdrop="opaque"
             placement="bottom-end"
-            className="rounded-lg"
+            shouldBlockScroll={false}
+            className="z-50 rounded-lg"
             classNames={{
-              base: 'before:bg-default-200',
+              base: 'z-50 before:bg-default-200',
               content:
-                'p-1.5 border border-default-200 bg-gradient-to-br from-white to-default-200 dark:from-default-50 dark:to-black',
+                'z-50 p-1.5 border border-default-200 bg-gradient-to-br from-white to-default-200 dark:from-default-50 dark:to-black',
             }}
           >
             <DropdownTrigger>

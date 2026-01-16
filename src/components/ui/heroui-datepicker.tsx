@@ -1,18 +1,17 @@
 import React, { useMemo } from 'react';
 import { DatePicker as HeroUIDatePicker } from '@heroui/react';
-import type { DatePickerProps as HeroUIDatePickerProps } from '@heroui/react';
+import type { DatePickerProps as BaseHeroUIDatePickerProps } from '@heroui/react';
 import {
   DateValue,
   getLocalTimeZone,
   parseAbsoluteToLocal,
-  today,
   CalendarDate,
 } from '@internationalized/date';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
 import { I18nProvider } from '@react-aria/i18n';
 
 export interface HeroUIDatePickerProps
-  extends Omit<HeroUIDatePickerProps, 'value' | 'onChange'> {
+  extends Omit<BaseHeroUIDatePickerProps, 'value' | 'onChange' | 'maxValue' | 'minValue'> {
   'aria-label'?: string;
   /** The selected date */
   value?: Date | null;
@@ -42,17 +41,18 @@ export default function HeroUIDatepicker({
   ...props
 }: HeroUIDatePickerProps) {
   // Convert JS Date to DateValue
-  const dateValue: DateValue | null = useMemo(() => {
+  const dateValue = useMemo((): DateValue | null => {
     if (!value) return null;
     try {
-      return parseAbsoluteToLocal(value.toISOString());
+      // value is a Date object, so toISOString() is available
+      return parseAbsoluteToLocal((value as Date).toISOString());
     } catch {
       return null;
     }
   }, [value]);
 
   // Convert maxDate to CalendarDate
-  const maxDateValue: CalendarDate | undefined = useMemo(() => {
+  const maxDateValue = useMemo((): DateValue | undefined => {
     if (!maxDate) return undefined;
     return new CalendarDate(
       maxDate.getFullYear(),
@@ -62,7 +62,7 @@ export default function HeroUIDatepicker({
   }, [maxDate]);
 
   // Convert minDate to CalendarDate
-  const minDateValue: CalendarDate | undefined = useMemo(() => {
+  const minDateValue = useMemo((): DateValue | undefined => {
     if (!minDate) return undefined;
     return new CalendarDate(
       minDate.getFullYear(),
@@ -120,8 +120,8 @@ export default function HeroUIDatepicker({
         labelPlacement={labelPlacement}
         value={dateValue}
         onChange={handleChange}
-        maxValue={maxDateValue}
-        minValue={minDateValue}
+        maxValue={maxDateValue as any}
+        minValue={minDateValue as any}
         popoverProps={{
           classNames: {
             content: 'z-[9999]',

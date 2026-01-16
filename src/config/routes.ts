@@ -70,6 +70,11 @@ export const routes = {
         discrepancies: '/fs-manager/finsuite/reconciliation/discrepancies',
         runs: '/fs-manager/finsuite/reconciliation/runs',
       },
+      costEstimates: {
+        index: '/fs-manager/finsuite/cost-estimates',
+        create: '/fs-manager/finsuite/cost-estimates/create',
+        details: (id: string) => `/fs-manager/finsuite/cost-estimates/${id}`,
+      },
     },
     masterData: {
       index: '/fs-manager/master-data',

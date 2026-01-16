@@ -1,5 +1,5 @@
 import cn from '@/utils/class-names';
-import { Title, Text } from '@/components/ui/text';
+import { Title } from '@/components/ui/text';
 
 export default function HorizontalFormBlockWrapper({
   title,
@@ -31,14 +31,16 @@ export default function HorizontalFormBlockWrapper({
         >
           {title}
         </Title>
-        <Text
-          className={cn(
-            'mt-1 leading-relaxed text-gray-500',
-            descriptionClassName
-          )}
-        >
-          {description}
-        </Text>
+        {description && (
+          <p
+            className={cn(
+              'mt-1 leading-relaxed text-gray-500',
+              descriptionClassName
+            )}
+          >
+            {description}
+          </p>
+        )}
       </div>
       <div
         className={cn(

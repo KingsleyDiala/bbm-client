@@ -23,6 +23,7 @@ export default getRequestConfig(async () => {
     companySettings,
     compliance,
     contacts,
+    costEstimate,
     creditTransactions,
     dashboard,
     errors,
@@ -54,6 +55,9 @@ export default getRequestConfig(async () => {
       (module) => module.default
     ),
     import(`../locales/${validLocale}/contacts.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/costEstimate.json`).then(
       (module) => module.default
     ),
     import(`../locales/${validLocale}/creditTransactions.json`).then(
@@ -101,6 +105,7 @@ export default getRequestConfig(async () => {
       companySettings,
       compliance,
       contacts,
+      costEstimate,
       creditTransactions,
       dashboard,
       errors,

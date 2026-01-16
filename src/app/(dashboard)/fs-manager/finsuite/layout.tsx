@@ -7,8 +7,12 @@ import FinSuitePageNavigation from '@/app/shared/finsuite/finsuite-page-navigati
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
+import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 import useClassStore from 'store/fs-manager/class-store';
+import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 const pageHeader = {
   title: 'FinSuite',
@@ -36,11 +40,23 @@ export default function FinSuitePageLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const t = useTranslations('errors');
   const classStore = useClassStore();
+  const priceListStore = usePriceListStore();
 
   const classesQuery = useQuery({
     queryKey: [QUERY_KEYS.CLASSES],
     queryFn: () => classApi.getAll(),
+  });
+
+  const priceListsQuery = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LISTS],
+    queryFn: () => priceListApi.getAll(),
+  });
+
+  const priceListItemsQuery = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LIST_ITEMS],
+    queryFn: () => priceListItemApi.getAll(),
   });
 
   // Handle classes query success/error
@@ -53,9 +69,37 @@ export default function FinSuitePageLayout({
 
   useEffect(() => {
     if (classesQuery.error) {
-      toast.error(`Klassen konnten nicht geladen werden`);
+      toast.error(t('loadClassesFailed'));
     }
-  }, [classesQuery.error]);
+  }, [classesQuery.error, t]);
+
+  // Handle price lists query success/error
+  useEffect(() => {
+    if (priceListsQuery.data) {
+      priceListStore.setPriceLists(priceListsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListsQuery.data]);
+
+  useEffect(() => {
+    if (priceListsQuery.error) {
+      toast.error(t('loadPriceListsFailed'));
+    }
+  }, [priceListsQuery.error, t]);
+
+  // Handle price list items query success/error
+  useEffect(() => {
+    if (priceListItemsQuery.data) {
+      priceListStore.setPriceListItems(priceListItemsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListItemsQuery.data]);
+
+  useEffect(() => {
+    if (priceListItemsQuery.error) {
+      toast.error(t('loadPriceListItemsFailed'));
+    }
+  }, [priceListItemsQuery.error, t]);
 
   return (
     <>

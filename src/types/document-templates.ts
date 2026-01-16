@@ -85,49 +85,55 @@ export interface DocumentTemplateResponse {
   errors?: Record<string, string>;
 }
 
+// Document type values - must match backend Prisma enum
 export type DocumentType =
-  | 'AUSBILDUNGSVERTRAG'
-  | 'AGB'
-  | 'AUSBILDUNGSNACHWEIS'
-  | 'PRUEFUNGSANTRAG'
-  | 'DATENSCHUTZ'
-  | 'EINVERSTAENDNISERKLAERUNG'
-  | 'KOSTENVORANSCHLAG'
-  | 'RECHNUNG'
-  | 'BESCHEINIGUNG'
-  | 'SONSTIGES';
+  | 'TRAINING_CONTRACT'
+  | 'TERMS_AND_CONDITIONS'
+  | 'TRAINING_CERTIFICATE'
+  | 'EXAM_APPLICATION'
+  | 'DATA_PROTECTION'
+  | 'CONSENT_FORM'
+  | 'COST_ESTIMATE'
+  | 'CERTIFICATE'
+  | 'OTHER';
 
 // Document type configuration for API and translations
+// Values match backend Prisma DocumentType enum
 export const DOCUMENT_TYPES: { value: DocumentType; translationKey: string }[] =
   [
     {
-      value: 'AUSBILDUNGSVERTRAG',
-      translationKey: 'table.documentTypes.ausbildungsvertrag',
-    },
-    { value: 'AGB', translationKey: 'table.documentTypes.agb' },
-    {
-      value: 'AUSBILDUNGSNACHWEIS',
-      translationKey: 'table.documentTypes.ausbildungsnachweis',
+      value: 'TRAINING_CONTRACT',
+      translationKey: 'table.documentTypes.training_contract',
     },
     {
-      value: 'PRUEFUNGSANTRAG',
-      translationKey: 'table.documentTypes.pruefungsantrag',
-    },
-    { value: 'DATENSCHUTZ', translationKey: 'table.documentTypes.datenschutz' },
-    {
-      value: 'EINVERSTAENDNISERKLAERUNG',
-      translationKey: 'table.documentTypes.einverstaendniserklaerung',
+      value: 'TERMS_AND_CONDITIONS',
+      translationKey: 'table.documentTypes.terms_and_conditions',
     },
     {
-      value: 'KOSTENVORANSCHLAG',
-      translationKey: 'table.documentTypes.kostenvoranschlag',
+      value: 'TRAINING_CERTIFICATE',
+      translationKey: 'table.documentTypes.training_certificate',
     },
-    { value: 'RECHNUNG', translationKey: 'table.documentTypes.rechnung' },
     {
-      value: 'BESCHEINIGUNG',
-      translationKey: 'table.documentTypes.bescheinigung',
+      value: 'EXAM_APPLICATION',
+      translationKey: 'table.documentTypes.exam_application',
     },
-    { value: 'SONSTIGES', translationKey: 'table.documentTypes.sonstiges' },
+    {
+      value: 'DATA_PROTECTION',
+      translationKey: 'table.documentTypes.data_protection',
+    },
+    {
+      value: 'CONSENT_FORM',
+      translationKey: 'table.documentTypes.consent_form',
+    },
+    {
+      value: 'COST_ESTIMATE',
+      translationKey: 'table.documentTypes.cost_estimate',
+    },
+    {
+      value: 'CERTIFICATE',
+      translationKey: 'table.documentTypes.certificate',
+    },
+    { value: 'OTHER', translationKey: 'table.documentTypes.other' },
   ];
 
 export const FIELD_TYPES: {
@@ -287,17 +293,17 @@ export enum TStudentDocumentStatus {
   EXPIRED = 'EXPIRED',
 }
 
+// Document type enum - must match backend Prisma DocumentType enum
 export enum EDocumentType {
-  AUSBILDUNGSVERTRAG = 'AUSBILDUNGSVERTRAG',
-  AGB = 'AGB',
-  AUSBILDUNGSNACHWEIS = 'AUSBILDUNGSNACHWEIS',
-  PRUEFUNGSANTRAG = 'PRUEFUNGSANTRAG',
-  DATENSCHUTZ = 'DATENSCHUTZ',
-  EINVERSTAENDNISERKLAERUNG = 'EINVERSTAENDNISERKLAERUNG',
-  KOSTENVORANSCHLAG = 'KOSTENVORANSCHLAG',
-  RECHNUNG = 'RECHNUNG',
-  BESCHEINIGUNG = 'BESCHEINIGUNG',
-  SONSTIGES = 'SONSTIGES',
+  TRAINING_CONTRACT = 'TRAINING_CONTRACT',
+  TERMS_AND_CONDITIONS = 'TERMS_AND_CONDITIONS',
+  TRAINING_CERTIFICATE = 'TRAINING_CERTIFICATE',
+  EXAM_APPLICATION = 'EXAM_APPLICATION',
+  DATA_PROTECTION = 'DATA_PROTECTION',
+  CONSENT_FORM = 'CONSENT_FORM',
+  COST_ESTIMATE = 'COST_ESTIMATE',
+  CERTIFICATE = 'CERTIFICATE',
+  OTHER = 'OTHER',
 }
 
 export enum TDocumentPriority {
@@ -305,4 +311,32 @@ export enum TDocumentPriority {
   MEDIUM = 'MEDIUM',
   HIGH = 'HIGH',
   URGENT = 'URGENT',
+}
+
+// Multi-signature types for consent forms
+export type SignatureType = 'student' | 'guardian1' | 'guardian2' | 'drivingSchool';
+
+export interface SignatureStatus {
+  signed: boolean;
+  signedAt?: string | null;
+  required: boolean;
+  signerName?: string | null;
+  actualSignerName?: string | null;
+}
+
+export interface DocumentSignatureStatusResponse {
+  documentId: string;
+  fullySignedRequired: boolean;
+  /** Whether the driving school signature is configured in layout settings */
+  drivingSchoolSignatureConfigured: boolean;
+  drivingSchool: SignatureStatus;
+  student: SignatureStatus;
+  guardian1: SignatureStatus;
+  guardian2: SignatureStatus;
+}
+
+export interface SignDocumentParams {
+  signatureType: SignatureType;
+  signerName?: string;
+  confirmedIdentity: boolean;
 }

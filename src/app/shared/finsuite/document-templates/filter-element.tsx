@@ -7,6 +7,7 @@ import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
+import MultiSelect, { MultiSelectOption } from '@/components/ui/multi-select';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from '@tanstack/react-query';
 import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-templates-api';
@@ -40,12 +41,12 @@ export default function FilterElement({
   const { t } = useCommonTranslation();
 
   // Fetch template dependencies from API
+  // Note: getDependencies already returns the dependencies object directly (not wrapped in data)
   const { data: dependencies, isLoading } = useQuery({
     queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATE_DEPENDENCIES],
     queryFn: documentTemplatesApi.getDependencies,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
-    select: (data: any) => data?.data as { documentTypes: any[]; branches: any[]; classes: any[] },
   });
 
   // Status filter options with proper badge display (standardized to app standards)
@@ -145,8 +146,8 @@ export default function FilterElement({
       label: branch.name,
     })) || [];
 
-  // Class filter options from API
-  const classOptions: SelectOption[] =
+  // Class filter options from API (using MultiSelectOption for search support)
+  const classOptions: MultiSelectOption[] =
     dependencies?.classes?.map((classItem) => ({
       value: classItem.id,
       name: classItem.name,
@@ -279,27 +280,36 @@ export default function FilterElement({
         selectionMode="multiple"
       />
 
-      {/* Class Filter */}
-      <Select
-        name="class-filter"
-        isLoading={isLoading}
+      {/* Class Filter - Using MultiSelect for search functionality */}
+      <MultiSelect
         options={classOptions}
-        value={filters['class']?.value}
-        withSection
+        isLoading={isLoading}
+        value={
+          Array.isArray(filters['class']?.value)
+            ? filters['class']?.value
+            : filters['class']?.value
+              ? [filters['class']?.value]
+              : []
+        }
         onChange={(value) => {
-          updateFilter('class', value as string, 'string');
+          updateFilter('class', value as string[], 'array');
         }}
         className="w-full min-w-[200px] !max-w-[400px]"
-        {...(isMediumScreen && {
-          label: t('table.documentTemplates.form.metadata.classesLabel'),
-          labelClassName: 'font-medium text-gray-700',
-        })}
-        withCheckBox
+        label={
+          isMediumScreen
+            ? t('table.documentTemplates.form.metadata.classesLabel')
+            : undefined
+        }
+        labelClassName={isMediumScreen ? 'font-medium text-gray-700' : undefined}
         placeholder={t(
           'table.documentTemplates.form.metadata.filters.classPlaceholder'
         )}
+        searchable
+        multiple
+        withSection
+        withCheckbox
         withChips
-        selectionMode="multiple"
+        clearable
       />
 
       {/* Reset Filter Button */}

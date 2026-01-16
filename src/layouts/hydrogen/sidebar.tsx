@@ -59,6 +59,7 @@ export default function Sidebar({ className }: { className?: string }) {
                   <>
                     {item?.dropdownItems ? (
                       <Collapse
+                        key={`${item.name}-${pathname}`}
                         defaultOpen={isDropdownOpen}
                         header={({ open, toggle }) => (
                           <div
@@ -98,9 +99,11 @@ export default function Sidebar({ className }: { className?: string }) {
                       >
                         {item?.dropdownItems?.map(
                           (dropdownItem, index: number) => {
-                            // Use exact match for dropdown items to prevent sibling routes from highlighting
-                            // For parent/child relationships, use sub-navigation within the page instead
-                            const isChildActive = pathname === dropdownItem?.href;
+                            // Check exact match OR if current path is a child of this dropdown item
+                            // This ensures FinSuite stays highlighted when on /fs-manager/finsuite/invoices
+                            const isChildActive =
+                              pathname === dropdownItem?.href ||
+                              pathname.startsWith(dropdownItem?.href + '/');
 
                             return (
                               <Link

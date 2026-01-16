@@ -283,6 +283,59 @@ export const documentTemplatesApi = {
       return handleError('Error fetching template dependencies', error);
     }
   },
+
+  /**
+   * Bulk update status for multiple templates
+   * @param ids - Array of template IDs
+   * @param status - New status to set
+   * @returns Promise with success response
+   */
+  bulkUpdateStatus: async (
+    ids: string[],
+    status: TDocumentTemplateStatus
+  ): Promise<{ success: boolean; message: string; updated: number }> => {
+    try {
+      const response = await apiClient.patch('/documents/templates/bulk/status', {
+        ids,
+        status,
+      });
+      return {
+        success: true,
+        message: response.message,
+        updated: response.data?.updated || ids.length,
+      };
+    } catch (error) {
+      return handleError('Error bulk updating template statuses', error);
+    }
+  },
+
+  /**
+   * Bulk assign branches to multiple templates (adds to existing branches)
+   * @param ids - Array of template IDs
+   * @param branchIds - Array of branch IDs to add
+   * @returns Promise with success response
+   */
+  bulkAssignBranches: async (
+    ids: string[],
+    branchIds: string[]
+  ): Promise<{ success: boolean; message: string; updated: number }> => {
+    try {
+      const response = await apiClient.patch(
+        '/documents/templates/bulk/assign-branches',
+        {
+          ids,
+          branch_ids: branchIds,
+        }
+      );
+      return {
+        success: true,
+        message: response.message,
+        updated: response.data?.updated || ids.length,
+      };
+    } catch (error) {
+      return handleError('Error bulk assigning branches to templates', error);
+    }
+  },
 };
 
 export default documentTemplatesApi;

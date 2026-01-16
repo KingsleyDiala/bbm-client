@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Title } from '@/components/ui/text';
@@ -18,18 +18,41 @@ interface DocumentViewerModalProps {
   onSign?: () => void;
   canBeSigned?: boolean;
   isLoading?: boolean;
+  /** Callback to refresh the document URL (e.g., after signing) */
+  onRefreshDocument?: () => Promise<string | null>;
+  /** Callback to check if document can still be signed */
+  checkCanBeSigned?: () => Promise<boolean>;
 }
 
 export default function DocumentViewerModal({
   onClose,
-  documentUrl,
+  documentUrl: initialDocumentUrl,
   documentName,
   mimeType = 'application/pdf',
   onDownload,
   onSign,
-  canBeSigned = false,
+  canBeSigned: initialCanBeSigned = false,
   isLoading = false,
+  onRefreshDocument,
+  checkCanBeSigned,
 }: DocumentViewerModalProps) {
+  const [documentUrl, setDocumentUrl] = useState(initialDocumentUrl);
+  const [canBeSigned, setCanBeSigned] = useState(initialCanBeSigned);
+
+  // Update state when props change
+  useEffect(() => {
+    setDocumentUrl(initialDocumentUrl);
+  }, [initialDocumentUrl]);
+
+  useEffect(() => {
+    setCanBeSigned(initialCanBeSigned);
+  }, [initialCanBeSigned]);
+
+  // Note: onRefreshDocument and checkCanBeSigned are available for future use
+  // to implement document refresh after signing
+  void onRefreshDocument;
+  void checkCanBeSigned;
+
   const formsT = useTranslations('forms');
   const tCommon = useTranslations('common');
   const isPdf = mimeType?.includes('pdf');

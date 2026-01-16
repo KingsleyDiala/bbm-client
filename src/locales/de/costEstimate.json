@@ -1,0 +1,202 @@
+{
+  "title": "Kostenvoranschläge",
+  "description": "Kostenvoranschläge erstellen und verwalten",
+
+  "status": {
+    "DRAFT": "Entwurf",
+    "SENT": "Versendet",
+    "EXPIRED": "Abgelaufen"
+  },
+
+  "type": {
+    "STUDENT": "Fahrschüler",
+    "CUSTOM": "Individuell"
+  },
+
+  "fields": {
+    "estimateNumber": "KV-Nr.",
+    "recipientName": "Empfänger",
+    "recipientEmail": "E-Mail",
+    "recipientPhone": "Telefon",
+    "recipientAddress": "Adresse",
+    "recipientCity": "Stadt",
+    "recipientPostcode": "PLZ",
+    "class": "Führerscheinklasse",
+    "priceList": "Preisliste",
+    "subtotal": "Zwischensumme",
+    "discountType": "Rabattart",
+    "discountValue": "Rabattwert",
+    "discountAmount": "Rabattbetrag",
+    "taxAmount": "MwSt.",
+    "totalAmount": "Gesamtbetrag",
+    "validUntil": "Gültig bis",
+    "notes": "Anmerkungen",
+    "createdAt": "Erstellt am",
+    "status": "Status",
+    "type": "Typ"
+  },
+
+  "actions": {
+    "create": "Kostenvoranschlag erstellen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "deleteDesc": "Diesen Kostenvoranschlag endgültig löschen",
+    "view": "Anzeigen",
+    "preview": "Vorschau",
+    "previewDesc": "PDF in neuem Tab öffnen",
+    "download": "PDF herunterladen",
+    "downloadPdf": "PDF herunterladen",
+    "downloadPdfDesc": "PDF auf Ihr Gerät speichern",
+    "downloading": "Wird heruntergeladen...",
+    "loading": "Wird geladen...",
+    "send": "Per E-Mail senden",
+    "sendEmail": "E-Mail senden",
+    "sendEmailDesc": "Kostenvoranschlag per E-Mail senden",
+    "sending": "Wird gesendet...",
+    "convert": "Als Fahrschüler anlegen",
+    "convertToStudent": "Als Fahrschüler anlegen",
+    "convertToStudentDesc": "Neuen Fahrschüler aus Empfängerdaten erstellen",
+    "print": "Drucken"
+  },
+
+  "create": {
+    "title": "Kostenvoranschlag erstellen",
+    "subtitle": "Erstellen Sie einen neuen Kostenvoranschlag",
+    "tabs": {
+      "student": "Fahrschüler",
+      "custom": "Individuell"
+    },
+    "studentMode": {
+      "title": "Fahrschüler auswählen",
+      "searchPlaceholder": "Fahrschüler suchen...",
+      "selectStudent": "Bitte wählen Sie einen Fahrschüler aus",
+      "noStudents": "Keine Fahrschüler gefunden"
+    },
+    "customMode": {
+      "title": "Empfänger-Informationen",
+      "recipientSection": "Empfänger"
+    },
+    "classSection": {
+      "title": "Führerscheinklasse & Preisliste",
+      "selectClass": "Klasse auswählen",
+      "selectPriceList": "Preisliste auswählen"
+    },
+    "lineItemsSection": {
+      "title": "Positionen",
+      "description": "Beschreibung",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis",
+      "total": "Summe",
+      "actions": "Aktionen",
+      "noItemsForCombination": "Keine Positionen für diese Kombination gefunden",
+      "selectClassAndPriceList": "Bitte wählen Sie Klasse und Preisliste aus",
+      "selectAtLeastOne": "Bitte wählen Sie mindestens eine Position aus",
+      "deleteItem": "Position entfernen",
+      "mandatory": "Pflicht",
+      "mandatoryWarning": {
+        "title": "Pflichtposition entfernen",
+        "message": "Diese Position ist eine Pflichtposition mit {hours} Pflichtstunden. Möchten Sie sie wirklich entfernen?",
+        "confirm": "Trotzdem entfernen",
+        "cancel": "Abbrechen"
+      }
+    },
+    "discountSection": {
+      "title": "Rabatt",
+      "noDiscount": "Kein Rabatt",
+      "percentage": "Prozent",
+      "fixed": "Festbetrag"
+    },
+    "summary": {
+      "title": "Zusammenfassung",
+      "subtotal": "Zwischensumme",
+      "discount": "Rabatt",
+      "tax": "MwSt. (19%)",
+      "total": "Gesamtbetrag"
+    },
+    "notesPlaceholder": "Optionale Anmerkungen hinzufügen...",
+    "creating": "Wird erstellt...",
+    "cancel": "Abbrechen"
+  },
+
+  "validation": {
+    "recipientNameRequired": "Empfängername ist erforderlich",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "classRequired": "Führerscheinklasse ist erforderlich",
+    "priceListRequired": "Preisliste ist erforderlich"
+  },
+
+  "table": {
+    "noEstimates": "Keine Kostenvoranschläge gefunden",
+    "noEstimatesDescription": "Kostenvoranschläge werden hier angezeigt, sobald sie erstellt werden.",
+    "columns": {
+      "estimateNumber": "KV-Nr.",
+      "type": "Typ",
+      "recipient": "Empfänger",
+      "class": "Klasse",
+      "createdAt": "Erstellt am",
+      "validUntil": "Gültig bis",
+      "amount": "Betrag",
+      "status": "Status",
+      "actions": "Aktionen"
+    }
+  },
+
+  "filters": {
+    "status": "Status",
+    "selectStatus": "Status auswählen",
+    "type": "Typ",
+    "selectType": "Typ auswählen",
+    "createdAt": "Erstellt am",
+    "reset": "Zurücksetzen"
+  },
+
+  "deleteConfirm": {
+    "title": "Kostenvoranschlag löschen",
+    "message": "Möchten Sie den Kostenvoranschlag {number} wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+  },
+
+  "sendEmail": {
+    "title": "Kostenvoranschlag senden",
+    "subtitle": "Kostenvoranschlag {number} per E-Mail senden",
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "empfaenger@beispiel.de",
+    "messageLabel": "Nachricht (optional)",
+    "messagePlaceholder": "Optionale Nachricht hinzufügen...",
+    "cancel": "Abbrechen",
+    "send": "Senden",
+    "sending": "Wird gesendet..."
+  },
+
+  "convert": {
+    "title": "Als Fahrschüler anlegen",
+    "subtitle": "Die Empfängerdaten werden als neuer Fahrschüler angelegt.",
+    "confirm": "Fortfahren",
+    "cancel": "Abbrechen"
+  },
+
+  "preview": {
+    "title": "Kostenvoranschlag-Vorschau",
+    "close": "Schließen",
+    "openNewTab": "In neuem Tab öffnen",
+    "download": "Herunterladen"
+  },
+
+  "messages": {
+    "created": "Kostenvoranschlag erfolgreich erstellt",
+    "updated": "Kostenvoranschlag erfolgreich aktualisiert",
+    "deleted": "Kostenvoranschlag erfolgreich gelöscht",
+    "sent": "Kostenvoranschlag erfolgreich versendet",
+    "pdfGenerated": "PDF erfolgreich generiert",
+    "pdfDownloaded": "PDF erfolgreich heruntergeladen"
+  },
+
+  "errors": {
+    "fetchFailed": "Kostenvoranschläge konnten nicht geladen werden",
+    "createFailed": "Kostenvoranschlag konnte nicht erstellt werden",
+    "updateFailed": "Kostenvoranschlag konnte nicht aktualisiert werden",
+    "deleteFailed": "Kostenvoranschlag konnte nicht gelöscht werden",
+    "sendFailed": "Kostenvoranschlag konnte nicht versendet werden",
+    "downloadFailed": "PDF konnte nicht heruntergeladen werden",
+    "pdfGenerationFailed": "PDF konnte nicht generiert werden"
+  }
+}
