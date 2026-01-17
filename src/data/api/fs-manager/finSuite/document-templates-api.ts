@@ -336,6 +336,137 @@ export const documentTemplatesApi = {
       return handleError('Error bulk assigning branches to templates', error);
     }
   },
+
+  // ==========================================================================
+  // Bulk Regeneration APIs
+  // ==========================================================================
+
+  /**
+   * Get bulk regeneration preview - shows which students would be affected
+   * @param templateId - Template ID
+   * @param params - Preview parameters
+   * @returns Promise with preview data
+   */
+  getBulkRegenerationPreview: async (
+    templateId: string,
+    params: {
+      includeSignedDocuments: boolean;
+      includeUnsignedDocuments: boolean;
+      studentIds?: string[];
+      branchIds: string[];
+    }
+  ): Promise<{
+    success: boolean;
+    data: {
+      totalStudents: number;
+      students: Array<{
+        id: string;
+        name: string;
+        currentDocumentStatus: string | null;
+        documentId: string | null;
+      }>;
+      templateName: string;
+      templateVersion: string;
+      templateType: string;
+    };
+  }> => {
+    try {
+      const response = await apiClient.post(
+        `/documents/templates/${templateId}/bulk-regeneration/preview`,
+        params
+      );
+      return response;
+    } catch (error) {
+      return handleError('Error fetching bulk regeneration preview', error);
+    }
+  },
+
+  /**
+   * Start bulk regeneration job
+   * @param templateId - Template ID
+   * @param params - Regeneration parameters
+   * @returns Promise with job ID
+   */
+  startBulkRegeneration: async (
+    templateId: string,
+    params: {
+      includeSignedDocuments: boolean;
+      includeUnsignedDocuments: boolean;
+      studentIds?: string[];
+      branchIds: string[];
+    }
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: { jobId: string };
+  }> => {
+    try {
+      const response = await apiClient.post(
+        `/documents/templates/${templateId}/bulk-regeneration/start`,
+        params
+      );
+      return response;
+    } catch (error) {
+      return handleError('Error starting bulk regeneration', error);
+    }
+  },
+
+  /**
+   * Get bulk regeneration job status
+   * @param jobId - Job ID
+   * @returns Promise with job status
+   */
+  getBulkRegenerationStatus: async (
+    jobId: string
+  ): Promise<{
+    success: boolean;
+    data: {
+      id: string;
+      status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+      totalCount: number;
+      processedCount: number;
+      successCount: number;
+      errorCount: number;
+      errorDetails: Array<{
+        studentId: string;
+        studentName: string;
+        error: string;
+      }> | null;
+      startedAt: string | null;
+      completedAt: string | null;
+      createdAt: string;
+    };
+  }> => {
+    try {
+      const response = await apiClient.get(
+        `/documents/bulk-regeneration/${jobId}/status`
+      );
+      return response;
+    } catch (error) {
+      return handleError('Error fetching bulk regeneration status', error);
+    }
+  },
+
+  /**
+   * Cancel bulk regeneration job
+   * @param jobId - Job ID
+   * @returns Promise with success response
+   */
+  cancelBulkRegeneration: async (
+    jobId: string
+  ): Promise<{ success: boolean; message: string }> => {
+    try {
+      const response = await apiClient.post(
+        `/documents/bulk-regeneration/${jobId}/cancel`
+      );
+      return {
+        success: true,
+        message: response.message,
+      };
+    } catch (error) {
+      return handleError('Error cancelling bulk regeneration', error);
+    }
+  },
 };
 
 export default documentTemplatesApi;

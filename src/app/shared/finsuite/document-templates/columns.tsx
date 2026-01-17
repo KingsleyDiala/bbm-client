@@ -16,7 +16,7 @@ import { IoArchiveOutline, IoDocumentTextOutline } from 'react-icons/io5';
 import { MdOutlineCheck } from 'react-icons/md';
 
 import { LuPencil } from 'react-icons/lu';
-import { PiCopySimpleLight } from 'react-icons/pi';
+import { PiCopySimpleLight, PiUsersThreeBold } from 'react-icons/pi';
 import {
   TDocumentTemplate,
   TDocumentTemplateStatus,
@@ -112,6 +112,7 @@ type Columns = {
   onToggleStatus?: (template: TDocumentTemplate) => void;
   onCopy?: (id: string) => void;
   onViewHistory?: (template: TDocumentTemplate) => void;
+  onBulkRegenerate?: (template: TDocumentTemplate) => void;
   t: (key: any) => string;
 };
 
@@ -312,6 +313,21 @@ export const getColumns = ({
                     props.onViewHistory && props.onViewHistory(row),
                   color: 'primary',
                 },
+                // Show bulk regenerate option only for ACTIVE templates
+                ...(row.status === TDocumentTemplateStatus.ACTIVE && props.onBulkRegenerate
+                  ? [
+                      {
+                        title: t('table.documentTemplates.bulkRegenerate.action'),
+                        description: t('table.documentTemplates.bulkRegenerate.actionDesc'),
+                        startContent: (
+                          <PiUsersThreeBold className={cn(iconClasses)} />
+                        ),
+                        onClick: () =>
+                          props.onBulkRegenerate && props.onBulkRegenerate(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
                 // Show disable/reactivate/activate option based on template status
                 ...(row.status === TDocumentTemplateStatus.ACTIVE
                   ? [

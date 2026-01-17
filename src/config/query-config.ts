@@ -149,6 +149,8 @@ export const QUERY_KEYS = {
   RECONCILIATION_PENDING_COUNT: 'reconciliation_pending_count',
   // Financial Ledger
   LEDGER_ENTRIES: 'ledger_entries',
+  // Bulk Regeneration
+  BULK_REGENERATION_STATUS: 'bulk_regeneration_status',
 };
 
 /**

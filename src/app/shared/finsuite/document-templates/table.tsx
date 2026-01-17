@@ -31,6 +31,7 @@ import { AuditHistoryModal } from '@/components/audit/audit-history-modal';
 import DocumentPreviewModal from '@/components/document-preview/document-preview-modal';
 import FilterElement from './filter-element';
 import BulkAssignBranchesModal from './bulk-assign-branches-modal';
+import BulkRegenerateModal from './bulk-regenerate-modal';
 import { getDocumentTypeLabel } from '@/utils/document-types';
 import {
   PiCheckCircleBold,
@@ -417,6 +418,27 @@ const DocumentTemplateTable = ({
     [handleSort]
   );
 
+  // Open bulk regenerate modal for a single template
+  const handleOpenBulkRegenerateModal = useCallback(
+    (template: TDocumentTemplate) => {
+      if (!canUpdate) {
+        toast.error(t('table.documentTemplates.noPermissionUpdate'));
+        return;
+      }
+
+      openModal(
+        <BulkRegenerateModal
+          template={template}
+          onClose={closeModal}
+        />,
+        {
+          size: 'xl',
+        }
+      );
+    },
+    [canUpdate, openModal, closeModal, t]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -430,6 +452,7 @@ const DocumentTemplateTable = ({
         onToggleStatus: canUpdate ? (onToggleStatus as any) : undefined,
         onViewHistory: onViewHistory as any,
         onCopy: handleCopyToClipboard,
+        onBulkRegenerate: canUpdate ? handleOpenBulkRegenerateModal : undefined,
         t,
       }),
     [
@@ -444,6 +467,7 @@ const DocumentTemplateTable = ({
       onToggleStatus,
       onViewHistory,
       handleCopyToClipboard,
+      handleOpenBulkRegenerateModal,
       t,
     ]
   );
