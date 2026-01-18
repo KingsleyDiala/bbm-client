@@ -148,7 +148,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       registration_date: { type: 'date', value: [null, null] },
       status: {
         type: 'array',
-        value: ['Aktiv', 'Entwurf', 'Inaktiv'],
+        value: ['ACTIVE', 'INACTIVE'],
       },
       isArchived: { type: 'boolean', value: false },
       branch: { type: 'array', value: [] },
@@ -360,7 +360,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       try {
         const response = await studentApi.update(id, {
           archived_at: new Date().toISOString(),
-          status: 'Archived',
+          status: 'ARCHIVED',
         });
         store.updateStudent(response.data);
         // Filter out the archived student from the list
@@ -379,7 +379,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       try {
         const response = await studentApi.update(id, {
           archived_at: null,
-          status: 'Active',
+          status: 'ACTIVE',
         });
         store.updateStudent(response.data);
         // Remove the student from the list

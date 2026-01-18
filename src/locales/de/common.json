@@ -131,7 +131,6 @@
     "cancelled": "Abgesagt",
     "archived": "Archiviert"
   },
-  "actionsColumn": "Aktionen",
   "restore": "Wiederherstellen",
   "archive": "Archivieren",
   "selectAll": "Alle auswählen",
@@ -196,6 +195,16 @@
     "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {{className}} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
     "noExpiredApplications": "Keine abgelaufenen Anträge gefunden",
     "noStudentFound": "Kein Schüler gefunden"
+  },
+  "studentStatus": {
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "quit": "Abgebrochen",
+    "transferredOut": "Wechsel (ausgehend)",
+    "transferredIn": "Wechsel (eingehend)",
+    "completed": "Abgeschlossen",
+    "suspended": "Gesperrt",
+    "archived": "Archiviert"
   },
   "studentDocuments": {
     "title": "Schülerdokumente",
@@ -287,7 +296,65 @@
   "view": "Ansehen",
   "preview": "Vorschau",
   "loadMore": "Mehr laden",
-  "settings": "Einstellungen",
+  "settings": {
+    "title": "Einstellungen",
+    "tabs": {
+      "general": "Allgemein",
+      "layout": "Layout",
+      "colors": "Farben"
+    },
+    "theme": {
+      "title": "Erscheinungsbild",
+      "description": "Wählen Sie das Farbschema für die Benutzeroberfläche",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
+    "direction": {
+      "title": "Textrichtung",
+      "description": "Legen Sie die Leserichtung der Benutzeroberfläche fest",
+      "ltr": "LTR",
+      "rtl": "RTL"
+    },
+    "layout": {
+      "title": "Layout wählen",
+      "description": "Wählen Sie das Layout für die Navigationsleiste"
+    },
+    "colors": {
+      "title": "Farbschema",
+      "description": "Wählen Sie Ihre bevorzugte Akzentfarbe",
+      "presets": {
+        "blue": "Blau",
+        "sky": "Himmelblau",
+        "cyan": "Cyan",
+        "navy": "Marineblau",
+        "indigo": "Indigo",
+        "violet": "Violett",
+        "purple": "Lila",
+        "fuchsia": "Fuchsia",
+        "pink": "Rosa",
+        "rose": "Rose",
+        "coral": "Koralle",
+        "red": "Rot",
+        "maroon": "Weinrot",
+        "orange": "Orange",
+        "amber": "Bernstein",
+        "yellow": "Gelb",
+        "gold": "Gold",
+        "lime": "Limette",
+        "green": "Grün",
+        "emerald": "Smaragd",
+        "mint": "Minze",
+        "teal": "Blaugrün",
+        "olive": "Oliv",
+        "slate": "Schiefer",
+        "gray": "Grau",
+        "zinc": "Zink",
+        "neutral": "Neutral",
+        "stone": "Stein"
+      }
+    }
+  },
   "profile": "Profil",
   "logout": "Abmelden",
   "language": "Sprache",
@@ -309,7 +376,6 @@
   "of": "von",
   "items": "Elemente",
   "total": "Gesamt",
-
   "audit": {
     "historyTitle": "Dokumenthistorie",
     "loadingHistory": "Historie wird geladen...",
@@ -319,7 +385,6 @@
     "totalEntries": "{{count}} Einträge gefunden",
     "footerNote": "Zeige alle Auditeinträge für dieses Dokument"
   },
-
   "actions": {
     "close": "Schließen",
     "showResults": "Ergebnisse zeigen",
@@ -340,12 +405,10 @@
     "actions": "Aktionen",
     "dangerZone": "Gefahrenzone"
   },
-
   "searchInput": {
     "placeholder": "Suchen...",
     "noResults": "Keine Ergebnisse gefunden"
   },
-
   "errors": {
     "loadFailed": "Daten konnten nicht geladen werden",
     "saveFailed": "Daten konnten nicht gespeichert werden",
@@ -355,19 +418,16 @@
     "loadPriceListsFailed": "Preislisten konnten nicht geladen werden",
     "loadPriceListItemsFailed": "Preislisten-Positionen konnten nicht geladen werden"
   },
-
   "tableFilter": {
     "title": "Tabellenfilter",
     "filters": "Filter",
     "toggleColumns": "Spalten umschalten"
   },
-
   "pagination": {
     "of": "von",
     "pages": "Seiten",
     "rowsPerPage": "Zeilen pro Seite:"
   },
-
   "forms": {
     "options": {
       "active": "Aktiv",
@@ -756,6 +816,7 @@
       "createNewEvent": "Neues Event erstellen",
       "bookOrRecordExam": "Einen Prüfungstermin buchen oder protokollieren",
       "creditStudentAccount": "Schüler Konto mit Gutschrift aufladen",
+      "recordPayment": "Zahlung vom Schüler erfassen",
       "recordPaymentOrCredit": "Zahlung erfassen oder Gutschrift aufladen",
       "bookOrRecordDriving": "Fahrtermin buchen oder protokollieren",
       "addTheoryTopics": "Themen für den Theorieunterricht eintragen",
@@ -765,7 +826,6 @@
       "createLicenseApplication": "Führerscheinantrag für TÜV erstellen"
     }
   },
-
   "appointments": {
     "descriptionFormat": "{lessonType} mit {studentName} um {time} Uhr",
     "editDrivingAppointment": "Fahrtermin bearbeiten",
@@ -826,7 +886,6 @@
     "createRequest": "Anfrage erstellen",
     "statusCancelled": "Storniert"
   },
-
   "loadingStates": {
     "loading": "Laden...",
     "loadingData": "Daten werden geladen...",
@@ -845,7 +904,6 @@
     "submitting": "Übermittlung...",
     "generatingPreview": "Vorschau wird generiert..."
   },
-
   "emptyStates": {
     "noData": "Keine Daten verfügbar",
     "noResults": "Keine Ergebnisse gefunden",
@@ -870,7 +928,6 @@
     "tryDifferentSearch": "Versuchen Sie eine andere Suche",
     "clearFilters": "Filter zurücksetzen"
   },
-
   "statusMessages": {
     "active": "Aktiv",
     "inactive": "Inaktiv",
@@ -900,7 +957,6 @@
     "error": "Fehler",
     "info": "Information"
   },
-
   "helpTexts": {
     "selectOption": "Bitte wählen Sie eine Option",
     "requiredField": "Dieses Feld ist erforderlich",
@@ -922,7 +978,6 @@
     "confirmAction": "Aktion bestätigen?",
     "cannotUndo": "Diese Aktion kann nicht rückgängig gemacht werden"
   },
-
   "informationBanners": {
     "welcome": "Willkommen in der Fahrschul-Management-Software!",
     "beta": "Diese Funktion befindet sich noch in der Beta-Phase",
@@ -939,7 +994,6 @@
     "sessionExpiring": "Ihre Sitzung läuft in {{minutes}} Minuten ab",
     "sessionExpired": "Ihre Sitzung ist abgelaufen - Bitte melden Sie sich erneut an"
   },
-
   "notifications": "Benachrichtigungen",
   "notificationSystem": {
     "failedToLoad": "Benachrichtigungen konnten nicht geladen werden",
@@ -1020,7 +1074,6 @@
     "unknownUser": "Unbekannter Benutzer",
     "defaultAction": "Aktion"
   },
-
   "lessonHistory": {
     "title": "Unterrichtsverlauf",
     "subtitle": "Alle Änderungen an diesem Unterricht anzeigen",
@@ -1095,7 +1148,6 @@
       "value": "Wert"
     }
   },
-
   "protection": {
     "lessonHasSignatures": "Unterricht ist gesperrt - Teilnehmer haben Anwesenheit unterschrieben",
     "lessonCompleted": "Abgeschlossener Unterricht kann nicht geändert werden",
@@ -1111,7 +1163,6 @@
     "someStudentsLocked": "Einige Teilnehmer können nicht entfernt werden, da sie die Anwesenheit unterschrieben haben",
     "fieldsLockedNotice": "Einige Felder sind gesperrt, da Teilnehmer die Anwesenheit für diesen Unterricht unterschrieben haben"
   },
-
   "darkMode": "Dunkler Modus",
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
@@ -1148,7 +1199,6 @@
   "yesterday": "Gestern",
   "thisWeek": "Diese Woche",
   "thisMonth": "Dieser Monat",
-
   "permissions": {
     "accessDenied": "Zugriff verweigert",
     "noUpdatePermission": "Sie haben keine Berechtigung, diesen Datensatz zu bearbeiten.",
@@ -1159,7 +1209,6 @@
     "noScheduleExamsPermission": "Sie haben keine Berechtigung, Prüfungen zu planen oder zu verwalten.",
     "noManageExamResultsPermission": "Sie haben keine Berechtigung, Prüfungsergebnisse zu erfassen."
   },
-
   "dialogs": {
     "buttons": {
       "delete": "Löschen",
@@ -1261,19 +1310,16 @@
       "cannotRemoveSignedStudents": "Schüler, die ihre Anwesenheit bereits unterschrieben haben, können nicht entfernt werden. Bitte lösche zuerst die Unterschrift, bevor du den Schüler aus diesem Unterricht entfernst."
     }
   },
-
   "tooltips": {
     "editVehicle": "Fahrzeug bearbeiten",
     "deleteVehicle": "Fahrzeug löschen",
     "archiveVehicle": "Fahrzeug archivieren",
     "restoreVehicle": "Fahrzeug wiederherstellen"
   },
-
   "vehicleActions": {
     "createVehicle": "Fahrzeug anlegen",
     "editVehicle": "Fahrzeug bearbeiten"
   },
-
   "vehicleStatus": {
     "aktiv": "Aktiv",
     "inaktiv": "Inaktiv",
@@ -1286,7 +1332,6 @@
     "setAsDamaged": "Fahrzeug als beschädigt markieren",
     "setAsReserved": "Fahrzeug als reserviert markieren"
   },
-
   "vehicleStatuses": {
     "active": "Aktiv",
     "inactive": "Inaktiv",
@@ -1298,12 +1343,10 @@
     "damaged": "Beschädigt",
     "archived": "Archiviert"
   },
-
   "vehicleTransmissions": {
     "manual": "Schaltung",
     "automatic": "Automatik"
   },
-
   "vehicleOptions": {
     "fuelTypes": {
       "petrol": "Benzin",
@@ -1331,12 +1374,96 @@
       "purple": "Violett"
     }
   },
-
   "vehicleDetails": {
     "basicInformation": "Grundlegende Informationen",
     "technicalDetails": "Technische Details"
   },
-
+  "excuseLetter": {
+    "title": "Entschuldigungsschreiben",
+    "description": "Erstellen Sie ein Entschuldigungsschreiben für einen Termin des Fahrschülers",
+    "selectAppointment": "Termin auswählen",
+    "selectAppointmentDescription": "Wählen Sie den Termin, für den ein Entschuldigungsschreiben erstellt werden soll",
+    "appointmentType": "Terminart",
+    "trainingAppointments": "Fahrstunden & Termine",
+    "lessons": "Theorieunterricht",
+    "noAppointments": "Keine Termine gefunden",
+    "noAppointmentsDescription": "Für diesen Fahrschüler sind keine Termine verfügbar",
+    "recipient": "Empfänger",
+    "recipientPlaceholder": "z.B. Name der Schule oder Arbeitgeber (optional)",
+    "recipientDescription": "Optional: Geben Sie den Empfänger des Schreibens an (z.B. Schule, Arbeitgeber)",
+    "generate": "Entschuldigungsschreiben erstellen",
+    "generating": "Wird erstellt...",
+    "showPreview": "Vorschau anzeigen",
+    "generatingPreview": "Vorschau wird erstellt...",
+    "preview": "Vorschau",
+    "download": "Herunterladen",
+    "print": "Drucken",
+    "sendEmail": "Per E-Mail senden",
+    "recipientEmail": "E-Mail-Adresse des Empfängers",
+    "recipientEmailPlaceholder": "E-Mail-Adresse eingeben",
+    "send": "Senden",
+    "emailSent": "E-Mail erfolgreich versendet",
+    "emailSentSuccess": "Das Entschuldigungsschreiben wurde erfolgreich per E-Mail versendet",
+    "emailError": "Fehler beim Versenden der E-Mail",
+    "emailRequired": "Bitte geben Sie eine E-Mail-Adresse ein",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+    "downloadStarted": "Download gestartet",
+    "success": "Entschuldigungsschreiben erfolgreich erstellt",
+    "error": "Fehler beim Erstellen des Entschuldigungsschreibens",
+    "selectAppointmentFirst": "Bitte wählen Sie zuerst einen Termin aus",
+    "futureAppointment": "Zukünftiger Termin",
+    "pastAppointment": "Vergangener Termin",
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "instructor": "Fahrlehrer",
+    "course": "Kurs",
+    "actions": "Aktionen",
+    "downloadDesc": "PDF-Dokument herunterladen",
+    "printDesc": "Dokument drucken",
+    "sendEmailDesc": "Dokument per E-Mail versenden"
+  },
+  "ausbildungsnachweis": {
+    "title": "Ausbildungsnachweis",
+    "description": "Erstellen Sie einen Ausbildungsnachweis für den Fahrschulwechsel",
+    "selectClass": "Führerscheinklasse auswählen",
+    "class": "Klasse",
+    "actions": "Aktionen",
+    "selectClassDescription": "Wählen Sie die Führerscheinklasse, für die der Nachweis erstellt werden soll",
+    "noClasses": "Keine Klassen gefunden",
+    "noClassesDescription": "Für diesen Fahrschüler sind keine Führerscheinklassen zugewiesen",
+    "generate": "Ausbildungsnachweis erstellen",
+    "generating": "Wird erstellt...",
+    "showPreview": "Vorschau anzeigen",
+    "generatingPreview": "Vorschau wird erstellt...",
+    "preview": "Vorschau",
+    "download": "Herunterladen",
+    "print": "Drucken",
+    "sendEmail": "Per E-Mail senden",
+    "recipientEmail": "E-Mail-Adresse des Empfängers",
+    "recipientEmailPlaceholder": "E-Mail-Adresse eingeben",
+    "recipientName": "Name der neuen Fahrschule",
+    "recipientNamePlaceholder": "z.B. Fahrschule Müller",
+    "recipientNameDescription": "Optional: Geben Sie den Namen der neuen Fahrschule an",
+    "send": "Senden",
+    "sending": "Wird gesendet...",
+    "emailSent": "E-Mail erfolgreich versendet",
+    "emailSentSuccess": "Der Ausbildungsnachweis wurde erfolgreich per E-Mail versendet",
+    "emailError": "Fehler beim Versenden der E-Mail",
+    "emailRequired": "Bitte geben Sie eine E-Mail-Adresse ein",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+    "downloadStarted": "Download gestartet",
+    "success": "Ausbildungsnachweis erfolgreich erstellt",
+    "error": "Fehler beim Erstellen des Ausbildungsnachweises",
+    "selectClassFirst": "Bitte wählen Sie zuerst eine Führerscheinklasse aus",
+    "downloadDesc": "PDF-Dokument herunterladen",
+    "printDesc": "Dokument drucken",
+    "sendEmailDesc": "Dokument per E-Mail versenden",
+    "sendEmailDescription": "Senden Sie den Ausbildungsnachweis per E-Mail an die aufnehmende Fahrschule",
+    "trainingProgress": "Ausbildungsfortschritt",
+    "theoryLessons": "Theorieunterricht",
+    "practicalLessons": "Praktische Fahrstunden",
+    "examStatus": "Prüfungsstatus"
+  },
   "toast": {
     "success": {
       "deleted": "Gelöscht",
@@ -1464,7 +1591,6 @@
       "predefinedTagsFailed": "Fehler beim Erstellen vordefinierter Tags"
     }
   },
-
   "entities": {
     "student": "Schüler",
     "students": "Schüler",
@@ -1489,7 +1615,6 @@
     "complianceDocument": "Nachweisdokument",
     "complianceDocuments": "Nachweisdokumente"
   },
-
   "instructorRegistration": {
     "stepLabels": {
       "photo": "Foto",
@@ -1608,7 +1733,6 @@
       }
     }
   },
-
   "operations": {
     "view": "Anzeigen",
     "benefactor": {
@@ -1635,7 +1759,6 @@
       "uploadPlaceholder": "Datei ablegen oder auswählen"
     }
   },
-
   "table": {
     "selected": "ausgewählt",
     "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Bitte mit Vorsicht vorgehen.",
@@ -1768,7 +1891,10 @@
       "unknown": "Unbekannt",
       "viewDetails": "Details anzeigen",
       "copyId": "ID kopieren",
-      "idCopied": "ID in die Zwischenablage kopiert"
+      "copyIdDesc": "Termin-ID in die Zwischenablage kopieren",
+      "idCopied": "ID in die Zwischenablage kopiert",
+      "generateExcuseLetter": "Entschuldigungsschreiben erstellen",
+      "generateExcuseLetterDesc": "Ein Entschuldigungsschreiben für diesen Termin generieren"
     },
     "exams": {
       "date": "Datum",
@@ -2131,10 +2257,12 @@
       "EXAM_APPLICATION": "Prüfungsantrag",
       "COST_ESTIMATE": "Kostenvoranschlag",
       "TRAINING_CONTRACT": "Ausbildungsvertrag",
-      "TRAINING_CERTIFICATE": "Ausbildungsnachweis"
+      "TRAINING_CERTIFICATE": "Ausbildungsnachweis",
+      "EXCUSE_LETTER": "Entschuldigungsschreiben",
+      "excuse_letter": "Entschuldigungsschreiben",
+      "entschuldigungsschreiben": "Entschuldigungsschreiben"
     }
   },
-
   "apiError": {
     "badRequest": {
       "title": "Schlechte Anfrage",
@@ -2174,7 +2302,6 @@
     },
     "retryButton": "Erneut versuchen"
   },
-
   "navigation": {
     "finSuite": {
       "priceList": "Preisliste",
@@ -2189,7 +2316,6 @@
       "reconciliation": "Abstimmung"
     }
   },
-
   "editor": {
     "toolbar": {
       "save": "Dokument speichern",
@@ -2699,7 +2825,6 @@
       "drivingSchoolNotConfiguredDescription": "Bitte konfigurieren Sie die Fahrschul-Unterschrift in den Dokumentlayout-Einstellungen, bevor Sie Dokumente unterschreiben können."
     }
   },
-
   "documentConfig": {
     "signature": {
       "title": "Schulunterschrift",
@@ -2716,7 +2841,6 @@
       "removeSignature": "Unterschrift entfernen"
     }
   },
-
   "button": {
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -2725,7 +2849,6 @@
     "deleteFiles": "Dateien löschen",
     "reset": "Zurücksetzen"
   },
-
   "fileManager": {
     "allFiles": "Alle Dateien",
     "searchPlaceholder": "Datei suchen...",
@@ -2735,7 +2858,6 @@
     "list": "Liste",
     "noPreviewAvailable": "Keine Vorschau verfügbar"
   },
-
   "fileUpload": {
     "uploadFiles": "Dateien hochladen",
     "upload": "Hochladen",
@@ -2749,7 +2871,6 @@
     "browse": "durchsuchen",
     "searchOnDevice": "auf deinem Gerät suchen"
   },
-
   "datePicker": {
     "today": "Heute",
     "yesterday": "Gestern",
@@ -2762,7 +2883,6 @@
     "selectDate": "Datum wählen",
     "apply": "Übernehmen"
   },
-
   "fileTypes": {
     "image": "Bild",
     "pdf": "PDF",
@@ -2775,7 +2895,6 @@
     "text": "Text",
     "code": "Code"
   },
-
   "alert": {
     "deleteFile": {
       "title": "Datei löschen",
@@ -2786,7 +2905,6 @@
       "description": "Diese {count} Datei(en) können nicht wiederhergestellt werden. Sind Sie sicher, dass Sie sie löschen möchten?"
     }
   },
-
   "filters": {
     "lessonDate": "Unterrichtsdatum",
     "courseDate": "Kursdatum",
@@ -2798,7 +2916,6 @@
     "selectBranch": "Filiale auswählen",
     "reset": "Zurücksetzen"
   },
-
   "lessons": {
     "createLesson": "Unterricht anlegen",
     "editLesson": "Theorieunterricht bearbeiten",
@@ -2889,7 +3006,6 @@
       "studentMarked": "{name} als {status} markiert"
     }
   },
-
   "courses": {
     "dateInformation": "Datumsinformationen",
     "startDate": "Startdatum",
@@ -2936,7 +3052,6 @@
       "loadingError": "Fehler beim Laden von Ausbildungsklassen & Filialen! Versuche es noch einmal."
     }
   },
-
   "lessonTemplates": {
     "title": "Unterrichtsvorlagen",
     "description": "Vorlagen für häufig verwendete Unterrichtskonfigurationen verwalten",
@@ -2983,7 +3098,6 @@
       "selectBranches": "Filialen auswählen"
     }
   },
-
   "tuv": {
     "title": "TÜV",
     "success": {
@@ -2993,11 +3107,9 @@
       "deleteFailed": "Fehler beim Löschen des TÜV-Eintrags"
     }
   },
-
   "days": "Tage",
   "enabled": "Aktiviert",
   "disabled": "Deaktiviert",
-
   "pageHeaders": {
     "apps": "Apps",
     "fsManager": "FS Manager",
@@ -3006,7 +3118,6 @@
     "calendar": "Terminkalender",
     "vehicles": "Fahrzeuge"
   },
-
   "testStatus": {
     "scheduled": "Geplant",
     "completed": "Abgeschlossen",
@@ -3014,14 +3125,12 @@
     "postponed": "Aufgeschoben",
     "archived": "Archiviert"
   },
-
   "instructorStatus": {
     "active": "Aktiv",
     "draft": "Entwurf",
     "inactive": "Inaktiv",
     "archived": "Archiviert"
   },
-
   "calendar": {
     "pendingRequest": {
       "title": "Ausstehende Anfrage",
@@ -3093,64 +3202,44 @@
       "updateButton": "Aktualisieren"
     }
   },
-
-  "settings": {
-    "title": "Einstellungen",
-    "tabs": {
-      "general": "Allgemein",
-      "layout": "Layout",
-      "colors": "Farben"
-    },
-    "theme": {
-      "title": "Erscheinungsbild",
-      "description": "Wählen Sie das Farbschema für die Benutzeroberfläche",
-      "light": "Hell",
-      "dark": "Dunkel",
-      "system": "System"
-    },
-    "direction": {
-      "title": "Textrichtung",
-      "description": "Legen Sie die Leserichtung der Benutzeroberfläche fest",
-      "ltr": "LTR",
-      "rtl": "RTL"
-    },
-    "layout": {
-      "title": "Layout wählen",
-      "description": "Wählen Sie das Layout für die Navigationsleiste"
-    },
-    "colors": {
-      "title": "Farbschema",
-      "description": "Wählen Sie Ihre bevorzugte Akzentfarbe",
-      "presets": {
-        "blue": "Blau",
-        "sky": "Himmelblau",
-        "cyan": "Cyan",
-        "navy": "Marineblau",
-        "indigo": "Indigo",
-        "violet": "Violett",
-        "purple": "Lila",
-        "fuchsia": "Fuchsia",
-        "pink": "Rosa",
-        "rose": "Rose",
-        "coral": "Koralle",
-        "red": "Rot",
-        "maroon": "Weinrot",
-        "orange": "Orange",
-        "amber": "Bernstein",
-        "yellow": "Gelb",
-        "gold": "Gold",
-        "lime": "Limette",
-        "green": "Grün",
-        "emerald": "Smaragd",
-        "mint": "Minze",
-        "teal": "Blaugrün",
-        "olive": "Oliv",
-        "slate": "Schiefer",
-        "gray": "Grau",
-        "zinc": "Zink",
-        "neutral": "Neutral",
-        "stone": "Stein"
-      }
-    }
+  "documentTypes": {
+    "ausbildungsvertrag": "Ausbildungsvertrag",
+    "agb": "AGB",
+    "ausbildungsnachweis": "Ausbildungsnachweis",
+    "pruefungsantrag": "Prüfungsantrag",
+    "datenschutz": "Datenschutz",
+    "einverstaendniserklaerung": "Einverständniserklärung",
+    "kostenvoranschlag": "Kostenvoranschlag",
+    "rechnung": "Rechnung",
+    "bescheinigung": "Bescheinigung",
+    "sonstiges": "Sonstiges",
+    "training_contract": "Ausbildungsvertrag",
+    "terms_and_conditions": "AGB",
+    "training_certificate": "Ausbildungsnachweis",
+    "exam_application": "Prüfungsantrag",
+    "data_protection": "Datenschutz",
+    "consent_form": "Einverständniserklärung",
+    "cost_estimate": "Kostenvoranschlag",
+    "invoice": "Rechnung",
+    "certificate": "Bescheinigung",
+    "other": "Sonstiges",
+    "CONTRACT": "Vertrag",
+    "INVOICE": "Rechnung",
+    "CERTIFICATE": "Zertifikat",
+    "AGREEMENT": "Vereinbarung",
+    "REPORT": "Bericht",
+    "LETTER": "Brief",
+    "FORM": "Formular",
+    "OTHER": "Sonstiges",
+    "CONSENT_FORM": "Einverständniserklärung",
+    "TERMS_AND_CONDITIONS": "AGB",
+    "DATA_PROTECTION": "Datenschutz",
+    "EXAM_APPLICATION": "Prüfungsantrag",
+    "COST_ESTIMATE": "Kostenvoranschlag",
+    "TRAINING_CONTRACT": "Ausbildungsvertrag",
+    "TRAINING_CERTIFICATE": "Ausbildungsnachweis",
+    "EXCUSE_LETTER": "Entschuldigungsschreiben",
+    "excuse_letter": "Entschuldigungsschreiben",
+    "entschuldigungsschreiben": "Entschuldigungsschreiben"
   }
 }

@@ -35,6 +35,7 @@ type ColumnTypes = {
   onChecked?: (id: string) => void;
   onViewDetails: (value: TTrainingAppointment) => void;
   onCopyID: (value: string) => void;
+  onGenerateExcuseLetter?: (appointment: TTrainingAppointment) => void;
   t: TableTranslationFn;
 };
 
@@ -54,6 +55,7 @@ interface BasicTableWidgetProps {
     onChecked,
     onViewDetails,
     onCopyID,
+    onGenerateExcuseLetter,
     t,
   }: ColumnTypes) => any;
   data: TTrainingAppointment[];
@@ -69,6 +71,7 @@ interface BasicTableWidgetProps {
   };
   sticky?: boolean;
   isLoading?: boolean;
+  onGenerateExcuseLetter?: (appointment: TTrainingAppointment) => void;
 }
 
 export default function AppointmentsTable({
@@ -82,6 +85,7 @@ export default function AppointmentsTable({
   noGutter,
   sticky,
   scroll = { x: 520, y: 400 },
+  onGenerateExcuseLetter,
   ...props
 }: BasicTableWidgetProps) {
   const { t } = useCommonTranslation();
@@ -162,6 +166,7 @@ export default function AppointmentsTable({
         handleSelectAll,
         onViewDetails,
         onCopyID: handleCopyToClipboard,
+        onGenerateExcuseLetter,
         t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -173,6 +178,7 @@ export default function AppointmentsTable({
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      onGenerateExcuseLetter,
       t,
     ]
   );

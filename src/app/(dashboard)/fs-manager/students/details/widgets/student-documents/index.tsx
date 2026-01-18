@@ -108,12 +108,13 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
     return groups;
   }, [documents]);
 
-  // Calculate document counts
+  // Calculate document counts (excluding archived documents from signature count)
   const documentCounts = useMemo(() => {
     const total = documents.length;
     const signed = documents.filter((d) => d.status === 'SIGNED').length;
+    // Only count non-archived documents that need signature
     const needsSignature = documents.filter(
-      (d) => d.signature_required && d.status !== 'SIGNED'
+      (d) => d.signature_required && d.status !== 'SIGNED' && !d.archived_at
     ).length;
     return { total, signed, needsSignature };
   }, [documents]);

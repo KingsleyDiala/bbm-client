@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { PiCaretUpBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import AppointmentsTable from './tables/appointment-table';
@@ -14,11 +14,20 @@ import { TClass } from '@/data/api/helper/fahrschule/class';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import dynamic from 'next/dynamic';
+import { ExcuseLetterAppointmentType } from '@/types/excuse-letters';
+
+// Dynamically import ExcuseLetterModal
+const ExcuseLetterModal = dynamic(() => import('../../excuse-letter-modal'), {
+  ssr: false,
+});
 
 const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const coursesStore = useTrainingCourseStore();
   const t = useTranslations('dashboard');
   const { t: commonT } = useCommonTranslation();
+  const { openModal, closeModal } = useStackedModal();
 
   const disclosureName = 'appointment';
   const localStorageKey = 'student-detail-view';
@@ -26,6 +35,32 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const { isOpen, toggleDisclosure } = useDisclosureState(
     localStorageKey,
     disclosureName
+  );
+
+  // Handler for generating excuse letter from appointment row
+  const handleGenerateExcuseLetter = useCallback(
+    (appointment: TTrainingAppointment) => {
+      if (!props.student) return;
+
+      // Determine appointment type - lessons from course planner are theory lessons
+      const isLesson = appointment.type === t('training.theoryLesson');
+      const appointmentType: ExcuseLetterAppointmentType = isLesson
+        ? 'lesson'
+        : 'training_appointment';
+
+      openModal(
+        <ExcuseLetterModal
+          student={props.student}
+          closeModal={closeModal}
+          preSelectedAppointment={{
+            id: appointment.id,
+            type: appointmentType,
+          }}
+        />,
+        { size: '2xl' }
+      );
+    },
+    [props.student, openModal, closeModal, t]
   );
 
   const courseQuery = useQuery({
@@ -146,6 +181,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
                       data={appointments}
                       // @ts-ignore
                       getColumns={getColumnsWithTranslation}
+                      onGenerateExcuseLetter={handleGenerateExcuseLetter}
                     />
                   </Disclosure.Panel>
                 </motion.div>

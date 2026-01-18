@@ -95,6 +95,7 @@ export type DocumentType =
   | 'CONSENT_FORM'
   | 'COST_ESTIMATE'
   | 'CERTIFICATE'
+  | 'EXCUSE_LETTER'
   | 'OTHER';
 
 // Document type configuration for API and translations
@@ -132,6 +133,10 @@ export const DOCUMENT_TYPES: { value: DocumentType; translationKey: string }[] =
     {
       value: 'CERTIFICATE',
       translationKey: 'table.documentTypes.certificate',
+    },
+    {
+      value: 'EXCUSE_LETTER',
+      translationKey: 'table.documentTypes.excuse_letter',
     },
     { value: 'OTHER', translationKey: 'table.documentTypes.other' },
   ];
@@ -303,6 +308,7 @@ export enum EDocumentType {
   CONSENT_FORM = 'CONSENT_FORM',
   COST_ESTIMATE = 'COST_ESTIMATE',
   CERTIFICATE = 'CERTIFICATE',
+  EXCUSE_LETTER = 'EXCUSE_LETTER',
   OTHER = 'OTHER',
 }
 

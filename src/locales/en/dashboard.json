@@ -119,6 +119,16 @@
       "delete": "Delete",
       "deleteDesc": "Permanently delete this student",
       "dangerZone": "Danger Zone"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "quit": "Quit",
+      "transferredOut": "Transferred Out",
+      "transferredIn": "Transferred In",
+      "completed": "Completed",
+      "suspended": "Suspended",
+      "archived": "Archived"
     }
   }
 }

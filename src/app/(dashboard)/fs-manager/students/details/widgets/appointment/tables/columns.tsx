@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
@@ -23,6 +24,18 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 import { truncateText } from '@/utils/trucate-text';
 import { IoCopyOutline } from 'react-icons/io5';
+import { PiFileText } from 'react-icons/pi';
+import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
+import cn from '@/utils/class-names';
+
+// Dynamically import dropdown for performance
+const DropdownMenuComponent = dynamic(
+  () => import('@/components/ui/dropdown-menu'),
+  { ssr: false }
+);
+
+const iconClasses =
+  'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
 function getStatusBadge(status: string, t: (key: string) => string) {
   switch (status.toLowerCase()) {
@@ -72,6 +85,7 @@ type ColumnsProps = {
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
   onViewDetails: (value: TTrainingAppointment) => void;
   onCopyID: (id: string) => void;
+  onGenerateExcuseLetter?: (appointment: TTrainingAppointment) => void;
   t: TableTranslationFn;
 };
 
@@ -80,6 +94,7 @@ export const getColumns = ({
   onHeaderCellClick,
   onViewDetails,
   onCopyID,
+  onGenerateExcuseLetter,
   t,
 }: ColumnsProps) => [
   {
@@ -256,9 +271,9 @@ export const getColumns = ({
     ),
     dataIndex: 'action',
     key: 'action',
-    width: 130,
+    width: 120,
     render: (_: string, row: TTrainingAppointment) => (
-      <div className="flex items-center justify-end gap-3 pe-4">
+      <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
           content={() => t('table.appointments.viewDetails')}
@@ -271,29 +286,61 @@ export const getColumns = ({
             size="sm"
             variant="outline"
             aria-label={t('table.appointments.viewDetails')}
-            className="cursor-pointer hover:text-gray-700"
+            className="cursor-pointer hover:!border-primary hover:text-primary"
           >
-            <EyeIcon className="h-4 w-4" />
+            <HiOutlineEye className="h-4 w-4 opacity-60" />
           </ActionIcon>
         </Tooltip>
-        {/* COPY APPOINTMENT ID */}
-        <Tooltip
-          size="sm"
-          content={() => t('table.appointments.copyId')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onCopyID(row.id)}
-            tag="span"
-            size="sm"
-            variant="outline"
-            aria-label={t('table.appointments.copyId')}
-            className="cursor-pointer hover:text-gray-700"
-          >
-            <IoCopyOutline className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+        <DropdownMenuComponent
+          button={
+            <Tooltip
+              size="sm"
+              content={() => t('table.appointments.actions')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="cursor-pointer hover:!border-primary hover:text-primary"
+              >
+                <HiDotsVertical className="h-4 w-4 opacity-60" />
+              </ActionIcon>
+            </Tooltip>
+          }
+          section={[
+            {
+              title: t('table.appointments.actions'),
+              dropdownItems: [
+                // Generate Excuse Letter (conditionally added)
+                ...(onGenerateExcuseLetter
+                  ? [
+                      {
+                        title: t('table.appointments.generateExcuseLetter'),
+                        description: t(
+                          'table.appointments.generateExcuseLetterDesc'
+                        ),
+                        startContent: (
+                          <PiFileText className={cn(iconClasses)} />
+                        ),
+                        onClick: () => onGenerateExcuseLetter(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // Copy Appointment ID
+                {
+                  title: t('table.appointments.copyId'),
+                  description: t('table.appointments.copyIdDesc'),
+                  startContent: <IoCopyOutline className={cn(iconClasses)} />,
+                  onClick: () => onCopyID(row.id),
+                  color: 'primary' as const,
+                },
+              ],
+            },
+          ]}
+        />
       </div>
     ),
   },

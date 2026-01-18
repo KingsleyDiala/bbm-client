@@ -430,13 +430,18 @@ const DocumentTemplateTable = ({
         <BulkRegenerateModal
           template={template}
           onClose={closeModal}
+          onSuccess={() => {
+            queryClient.invalidateQueries({
+              queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
+            });
+          }}
         />,
         {
           size: 'xl',
         }
       );
     },
-    [canUpdate, openModal, closeModal, t]
+    [canUpdate, openModal, closeModal, t, queryClient]
   );
 
   const columns = React.useMemo(

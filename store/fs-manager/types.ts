@@ -27,6 +27,17 @@ export enum Day {
   Sonntag = 'Sonntag',
 }
 
+export enum StudentStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  QUIT = 'QUIT',
+  TRANSFERRED_OUT = 'TRANSFERRED_OUT',
+  TRANSFERRED_IN = 'TRANSFERRED_IN',
+  COMPLETED = 'COMPLETED',
+  SUSPENDED = 'SUSPENDED',
+  ARCHIVED = 'ARCHIVED',
+}
+
 export type TInstructor = {
   id: string; // VarChar(10)
   first_name: string; // VarChar(25)
@@ -102,7 +113,7 @@ export type TStudent = {
   second_guardian_relationship?: string;
   total?: number;
   to_pay?: number;
-  status?: string;
+  status?: StudentStatus | string;
   deleted_at?: string;
   eye_aid?: boolean;
   tuvs?: TuvType[];

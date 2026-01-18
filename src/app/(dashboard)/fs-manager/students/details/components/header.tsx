@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from 'react';
 import { useParams } from 'next/navigation';
 import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
@@ -12,9 +18,18 @@ import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
 
-import { useCommonTranslation, useCreditTransactionsTranslation } from '@/hooks/use-translation';
+import {
+  useCommonTranslation,
+  useCreditTransactionsTranslation,
+} from '@/hooks/use-translation';
 import ButtonGroupComponent from '@/components/ui/button-group';
-import { PiPlusBold, PiWarningCircle, PiGraduationCap, PiFileText, PiArrowClockwise } from 'react-icons/pi';
+import {
+  PiPlusBold,
+  PiWarningCircle,
+  PiGraduationCap,
+  PiFileText,
+  PiArrowClockwise,
+} from 'react-icons/pi';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import {
   IoCalendarNumberOutline,
@@ -62,6 +77,8 @@ const StudentDetailHeader = (props: {
     complianceDocuments: false,
     reapply: false,
     creditLimit: false,
+    excuseLetter: false,
+    ausbildungsnachweis: false,
   });
 
   // Reapply mutation
@@ -88,6 +105,8 @@ const StudentDetailHeader = (props: {
         complianceDocuments: false,
         reapply: false,
         creditLimit: false,
+        excuseLetter: false,
+        ausbildungsnachweis: false,
       };
     };
   }, []);
@@ -120,7 +139,9 @@ const StudentDetailHeader = (props: {
     if (expiredApplications.length === 1) {
       const app = expiredApplications[0];
       const expiryDate = app.expiry_date
-        ? format(new Date(app.expiry_date), 'dd.MM.yyyy', { locale: dateLocale })
+        ? format(new Date(app.expiry_date), 'dd.MM.yyyy', {
+            locale: dateLocale,
+          })
         : '-';
       return tCommon('studentEntries.expiredApplicationTooltip' as any, {
         className: app.class_name,
@@ -132,7 +153,9 @@ const StudentDetailHeader = (props: {
     return expiredApplications
       .map((app) => {
         const expiryDate = app.expiry_date
-          ? format(new Date(app.expiry_date), 'dd.MM.yyyy', { locale: dateLocale })
+          ? format(new Date(app.expiry_date), 'dd.MM.yyyy', {
+              locale: dateLocale,
+            })
           : '-';
         return `• ${app.class_name}: ${expiryDate}`;
       })
@@ -166,9 +189,13 @@ const StudentDetailHeader = (props: {
         : [];
 
     const total = documents.length;
+    // Only count non-archived documents that need signature
     const needingSignature = documents.filter(
       (doc: any) =>
-        doc.signature_required && doc.status === 'GENERATED' && !doc.signed_at
+        doc.signature_required &&
+        doc.status === 'GENERATED' &&
+        !doc.signed_at &&
+        !doc.archived_at
     ).length;
 
     return { total, needingSignature };
@@ -439,13 +466,7 @@ const StudentDetailHeader = (props: {
         // Reset flag on error
         isModalOpeningRef.current.reapply = false;
       });
-  }, [
-    student,
-    openModal,
-    closeModal,
-    expiredApplications,
-    reapplyMutation,
-  ]);
+  }, [student, openModal, closeModal, expiredApplications, reapplyMutation]);
 
   const openCreditLimit = useCallback(() => {
     if (!student) return;
@@ -483,6 +504,63 @@ const StudentDetailHeader = (props: {
       });
   }, [student, openModal, closeModal, props]);
 
+  const openExcuseLetter = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.excuseLetter) return;
+    isModalOpeningRef.current.excuseLetter = true;
+
+    import('../excuse-letter-modal')
+      .then((module) => {
+        const ExcuseLetterModal = module.default;
+        openModal(
+          <ExcuseLetterModal student={student} onClose={closeModal} />,
+          {
+            size: '2xl',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.excuseLetter = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.excuseLetter = false;
+      });
+  }, [student, openModal, closeModal]);
+
+  const openAusbildungsnachweis = useCallback(() => {
+    if (!student) return;
+
+    // Prevent double execution
+    if (isModalOpeningRef.current.ausbildungsnachweis) return;
+    isModalOpeningRef.current.ausbildungsnachweis = true;
+
+    import('../ausbildungsnachweis-modal')
+      .then((module) => {
+        const AusbildungsnachweisModal = module.default;
+        openModal(
+          <AusbildungsnachweisModal student={student} onClose={closeModal} />,
+          {
+            size: 'lg',
+            className: 'max-w-lg',
+          }
+        );
+
+        // Reset the flag after a short delay
+        setTimeout(() => {
+          isModalOpeningRef.current.ausbildungsnachweis = false;
+        }, 300);
+      })
+      .catch(() => {
+        // Reset flag on error
+        isModalOpeningRef.current.ausbildungsnachweis = false;
+      });
+  }, [student, openModal, closeModal]);
+
   // Build dropdown buttons - conditionally include reapply button
   // Booking-related buttons (exam, drive, theory) are disabled when credit limit is exceeded
   const dropdownButtons = useMemo(() => {
@@ -499,11 +577,11 @@ const StudentDetailHeader = (props: {
       },
       {
         onClick: openPayment,
-        label: tCommon('entities.credit'),
+        label: tCommon('entities.payment'),
         color: 'primary' as const,
-        description: tCommon('forms.messages.creditStudentAccount'),
+        description: tCommon('forms.messages.recordPayment'),
         startContent: <RiMoneyEuroCircleLine size={30} />,
-        // Payment is always allowed - students can still top up their balance
+        // Payment is always allowed - students can still record payments
       },
       {
         onClick: openDrive,
@@ -553,10 +631,30 @@ const StudentDetailHeader = (props: {
         description: tCredit('creditLimit.description'),
         startContent: <RiScales2Line size={30} />,
       },
+      {
+        onClick: openAusbildungsnachweis,
+        label: tCommon('ausbildungsnachweis.title'),
+        color: 'primary' as const,
+        description: tCommon('ausbildungsnachweis.description'),
+        startContent: (
+          <span>
+            <PiGraduationCap size={30} />
+          </span>
+        ),
+      },
+      {
+        onClick: openExcuseLetter,
+        label: tCommon('excuseLetter.title'),
+        color: 'primary' as const,
+        description: tCommon('excuseLetter.description'),
+        startContent: <PiFileText size={30} />,
+      },
     ];
 
     // Add reapply button if there are expired applications that can be reapplied
-    const reapplyableApps = expiredApplications.filter((app) => app.can_reapply);
+    const reapplyableApps = expiredApplications.filter(
+      (app) => app.can_reapply
+    );
     if (reapplyableApps.length > 0) {
       baseButtons.push({
         onClick: openReapplyModal,
@@ -577,6 +675,8 @@ const StudentDetailHeader = (props: {
     openClassManagement,
     openComplianceDocuments,
     openCreditLimit,
+    openExcuseLetter,
+    openAusbildungsnachweis,
     openReapplyModal,
     expiredApplications,
     tCommon,
@@ -586,7 +686,7 @@ const StudentDetailHeader = (props: {
   ]);
 
   if (!student) {
-    return <div className="flex pb-3 items-center justify-between"></div>;
+    return <div className="flex items-center justify-between pb-3"></div>;
   }
 
   if (props.isLoading) {
@@ -594,7 +694,7 @@ const StudentDetailHeader = (props: {
   }
 
   return (
-    <div className="flex pb-3 items-center justify-between">
+    <div className="flex items-center justify-between pb-3">
       {props.student && (
         <>
           <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
@@ -616,7 +716,9 @@ const StudentDetailHeader = (props: {
                               'studentEntries.expiredApplicationsMultiple' as any,
                               { count: expiredApplications.length }
                             )
-                          : tCommon('studentEntries.expiredApplicationWarning' as any)}
+                          : tCommon(
+                              'studentEntries.expiredApplicationWarning' as any
+                            )}
                       </span>
                       <br />
                       <span className="text-gray-200">

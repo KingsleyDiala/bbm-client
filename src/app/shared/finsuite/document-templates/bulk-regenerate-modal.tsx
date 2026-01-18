@@ -107,6 +107,11 @@ export default function BulkRegenerateModal({
   const [previewData, setPreviewData] = useState<PreviewData | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [jobStatus, setJobStatus] = useState<JobStatusData | null>(null);
+  const [pollCount, setPollCount] = useState(0);
+  const [isPollingTimedOut, setIsPollingTimedOut] = useState(false);
+
+  // Maximum poll count: 300 polls * 2 seconds = 10 minutes
+  const MAX_POLL_COUNT = 300;
 
   // Student selection state
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('all');
@@ -228,10 +233,22 @@ export default function BulkRegenerateModal({
   // Poll for job status when in progress
   const statusQuery = useQuery({
     queryKey: [QUERY_KEYS.BULK_REGENERATION_STATUS, jobId],
-    queryFn: () => documentTemplatesApi.getBulkRegenerationStatus(jobId!),
-    enabled: !!jobId && currentStep === 'progress',
+    queryFn: async () => {
+      const result = await documentTemplatesApi.getBulkRegenerationStatus(
+        jobId!
+      );
+      // Increment poll count on each successful fetch
+      setPollCount((prev) => prev + 1);
+      return result;
+    },
+    enabled: !!jobId && currentStep === 'progress' && !isPollingTimedOut,
     refetchInterval: (query) => {
       const status = query.state.data?.data?.status;
+      // Stop polling if max count reached
+      if (pollCount >= MAX_POLL_COUNT) {
+        setIsPollingTimedOut(true);
+        return false;
+      }
       // Poll every 2 seconds while in progress or pending
       if (status === 'IN_PROGRESS' || status === 'PENDING') {
         return 2000;
@@ -257,6 +274,9 @@ export default function BulkRegenerateModal({
     ) {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_DOCUMENTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
       });
     }
   }, [jobStatus?.status, queryClient]);
@@ -303,9 +323,10 @@ export default function BulkRegenerateModal({
     return (
       jobStatus?.status === 'COMPLETED' ||
       jobStatus?.status === 'FAILED' ||
-      jobStatus?.status === 'CANCELLED'
+      jobStatus?.status === 'CANCELLED' ||
+      isPollingTimedOut
     );
-  }, [jobStatus?.status]);
+  }, [jobStatus?.status, isPollingTimedOut]);
 
   const progressPercentage = useMemo(() => {
     if (!jobStatus || jobStatus.totalCount === 0) return 0;
@@ -518,7 +539,7 @@ export default function BulkRegenerateModal({
       {/* Loading state */}
       {studentsQuery.isLoading && (
         <div className="flex items-center justify-center py-8">
-          <Loader variant="spinner" size="lg" />
+          <Loader size="lg" />
         </div>
       )}
 
@@ -664,7 +685,29 @@ export default function BulkRegenerateModal({
             {t('table.documentTemplates.bulkRegenerate.cancelledStatus')}
           </Badge>
         )}
+        {isPollingTimedOut &&
+          jobStatus?.status !== 'COMPLETED' &&
+          jobStatus?.status !== 'FAILED' &&
+          jobStatus?.status !== 'CANCELLED' && (
+            <Badge color="warning" size="lg" className="gap-2">
+              <PiWarningBold className="h-4 w-4" />
+              {t('table.documentTemplates.bulkRegenerate.timedOut')}
+            </Badge>
+          )}
       </div>
+
+      {/* Timeout Warning */}
+      {isPollingTimedOut &&
+        jobStatus?.status !== 'COMPLETED' &&
+        jobStatus?.status !== 'FAILED' &&
+        jobStatus?.status !== 'CANCELLED' && (
+          <div className="flex items-start gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <PiWarningBold className="mt-0.5 h-5 w-5 text-orange-600" />
+            <Text className="text-sm text-gray-700">
+              {t('table.documentTemplates.bulkRegenerate.timeoutMessage')}
+            </Text>
+          </div>
+        )}
 
       {/* Progress Bar */}
       <div className="space-y-2">
@@ -700,19 +743,25 @@ export default function BulkRegenerateModal({
             {t('table.documentTemplates.bulkRegenerate.total')}
           </Text>
         </div>
-        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-center">
-          <Text className="text-2xl font-bold text-green-700">
-            {jobStatus?.successCount || 0}
-          </Text>
-          <Text className="text-xs text-green-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-center">
+          <div className="flex items-center justify-center gap-2">
+            <PiCheckCircleBold className="h-5 w-5 text-green-600" />
+            <Text className="text-2xl font-bold text-gray-900">
+              {jobStatus?.successCount || 0}
+            </Text>
+          </div>
+          <Text className="text-xs text-gray-500">
             {t('table.documentTemplates.bulkRegenerate.success')}
           </Text>
         </div>
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
-          <Text className="text-2xl font-bold text-red-700">
-            {jobStatus?.errorCount || 0}
-          </Text>
-          <Text className="text-xs text-red-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-center">
+          <div className="flex items-center justify-center gap-2">
+            <PiXCircleBold className="h-5 w-5 text-red-600" />
+            <Text className="text-2xl font-bold text-gray-900">
+              {jobStatus?.errorCount || 0}
+            </Text>
+          </div>
+          <Text className="text-xs text-gray-500">
             {t('table.documentTemplates.bulkRegenerate.errors')}
           </Text>
         </div>
@@ -721,16 +770,19 @@ export default function BulkRegenerateModal({
       {/* Error Details */}
       {jobStatus?.errorDetails && jobStatus.errorDetails.length > 0 && (
         <div>
-          <Text className="mb-2 font-medium text-red-700">
-            {t('table.documentTemplates.bulkRegenerate.errorDetails')}
-          </Text>
-          <div className="max-h-40 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3">
+          <div className="mb-2 flex items-center gap-2">
+            <PiXCircleBold className="h-4 w-4 text-red-600" />
+            <Text className="font-medium text-gray-900">
+              {t('table.documentTemplates.bulkRegenerate.errorDetails')}
+            </Text>
+          </div>
+          <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-3">
             {jobStatus.errorDetails.map((error, index) => (
               <div key={index} className="mb-2 last:mb-0">
-                <Text className="text-sm font-medium text-red-800">
+                <Text className="text-sm font-medium text-gray-900">
                   {error.studentName}
                 </Text>
-                <Text className="text-xs text-red-600">{error.error}</Text>
+                <Text className="text-xs text-gray-500">{error.error}</Text>
               </div>
             ))}
           </div>
@@ -779,7 +831,7 @@ export default function BulkRegenerateModal({
         {/* Loading overlay for mutations */}
         {(previewMutation.isPending || startMutation.isPending) && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-0/80">
-            <Loader variant="spinner" size="lg" />
+            <Loader size="lg" />
           </div>
         )}
       </div>

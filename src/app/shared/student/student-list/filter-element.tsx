@@ -56,10 +56,10 @@ export default function FilterElement({
   const courseStore = useTrainingCourseStore();
   const paymentMethodStore = usePaymentMethodStore();
 
-  // Status options with translations
+  // Status options with translations - using StudentStatus enum values
   const statusOptions: StatusOption[] = [
     {
-      value: 'Aktiv',
+      value: 'ACTIVE',
       name: t('forms.options.active'),
       label: (
         <div className="flex items-center">
@@ -71,31 +71,79 @@ export default function FilterElement({
       ),
     },
     {
-      value: 'Entwurf',
-      name: t('forms.options.draft'),
+      value: 'INACTIVE',
+      name: t('forms.options.inactive'),
       label: (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">
-            {t('forms.options.draft')}
-          </Text>
-        </div>
-      ),
-    },
-    {
-      value: 'Inaktiv',
-      name: t('forms.options.inactive'),
-      label: (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">
             {t('forms.options.inactive')}
           </Text>
         </div>
       ),
     },
     {
-      value: 'Archiviert',
+      value: 'QUIT',
+      name: t('studentStatus.quit'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">
+            {t('studentStatus.quit')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'TRANSFERRED_OUT',
+      name: t('studentStatus.transferredOut'),
+      label: (
+        <div className="flex items-center">
+          <Badge className="bg-blue-400" renderAsDot />
+          <Text className="ms-2 font-medium text-blue-600">
+            {t('studentStatus.transferredOut')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'TRANSFERRED_IN',
+      name: t('studentStatus.transferredIn'),
+      label: (
+        <div className="flex items-center">
+          <Badge className="bg-cyan-400" renderAsDot />
+          <Text className="ms-2 font-medium text-cyan-600">
+            {t('studentStatus.transferredIn')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'COMPLETED',
+      name: t('studentStatus.completed'),
+      label: (
+        <div className="flex items-center">
+          <Badge className="bg-emerald-500" renderAsDot />
+          <Text className="ms-2 font-medium text-emerald-700">
+            {t('studentStatus.completed')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'SUSPENDED',
+      name: t('studentStatus.suspended'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">
+            {t('studentStatus.suspended')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'ARCHIVED',
       name: t('forms.options.archived'),
       label: (
         <div className="flex items-center">
