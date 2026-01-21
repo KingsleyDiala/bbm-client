@@ -57,8 +57,8 @@ const AusbildungsnachweisPreviewModal = ({
   const { t: tCommon } = useCommonTranslation();
 
   const [showEmailForm, setShowEmailForm] = useState(false);
-  const [recipientEmail, setRecipientEmail] = useState('');
-  const [recipientName, setRecipientName] = useState('');
+  const [recipientEmail, setRecipientEmail] = useState(studentEmail || '');
+  const [recipientName, setRecipientName] = useState(studentName || '');
   const [emailSent, setEmailSent] = useState(false);
 
   // Send email mutation

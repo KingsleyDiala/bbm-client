@@ -1453,6 +1453,42 @@
     "practicalLessons": "Practical Driving Lessons",
     "examStatus": "Exam Status"
   },
+  "benefactorTable": {
+    "columns": {
+      "selectAll": "Select all",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "toPay": "To Pay",
+      "paid": "Paid",
+      "balance": "Balance"
+    },
+    "actions": {
+      "view": "View",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editDesc": "Update benefactor information",
+      "payment": "Payment",
+      "paymentDesc": "Collect payment from benefactor",
+      "creditLimit": "Credit Limit",
+      "creditLimitDesc": "Adjust credit limit",
+      "copyId": "Copy ID",
+      "copyIdDesc": "Copy benefactor ID",
+      "archive": "Archive",
+      "archiveDesc": "Benefactor ({id}) will be archived.",
+      "restore": "Restore",
+      "restoreDesc": "Benefactor ({id}) will be restored.",
+      "dangerZone": "Danger Zone",
+      "delete": "Delete",
+      "deleteDesc": "Benefactor ({id}) will be deleted."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived"
+    }
+  },
   "toast": {
     "success": {
       "deleted": "Deleted",

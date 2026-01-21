@@ -90,8 +90,8 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                           {t('forms.labels.paid')}:
                         </h3>
                         <h3 className="text-sm font-bold ">
-                          {benefactor?.total &&
-                            convertToDecimalPlaces(benefactor?.total)}{' '}
+                          {benefactor?.paid !== undefined &&
+                            convertToDecimalPlaces(benefactor?.paid)}{' '}
                           €
                         </h3>
                       </div>

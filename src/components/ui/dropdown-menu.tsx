@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
 
-interface IDropdownItems {
+export interface IDropdownItems {
   path?: string;
   description?: string;
   startContent?: React.JSX.Element;
@@ -29,7 +29,7 @@ interface IDropdownItems {
     | undefined;
 }
 
-interface IDropdownSection {
+export interface IDropdownSection {
   title?: string;
   dropdownItems: IDropdownItems[];
 }

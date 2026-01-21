@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useMemo, useCallback } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import {
   createCompanySettingsSchema,
   companySettingsDefaultValues,
@@ -31,7 +32,9 @@ import {
   PiUploadSimpleBold,
   PiTrashBold,
   PiClockBold,
+  PiCreditCardBold,
 } from 'react-icons/pi';
+import StripeSettingsTab from './stripe-settings-tab';
 import HorizontalFormBlockWrapper from './horiozontal-block';
 import Image from 'next/image';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
@@ -60,15 +63,38 @@ const tabContentVariants = {
   exit: { opacity: 0, y: -10 },
 };
 
-export default function CompanySettingsView() {
+// Valid tab IDs for type safety
+const VALID_TABS = ['basic', 'openingHours', 'address', 'legal', 'social', 'branding', 'payments'] as const;
+type TabId = (typeof VALID_TABS)[number];
+
+interface CompanySettingsViewProps {
+  /** Initial tab from URL route parameter */
+  initialTab?: string;
+}
+
+export default function CompanySettingsView({ initialTab = 'basic' }: CompanySettingsViewProps) {
   const t = useTranslations('companySettings');
   const tCommon = useTranslations('common');
   const tForms = useTranslations('forms');
   const queryClient = useQueryClient();
-  const [selectedTab, setSelectedTab] = useState('basic');
+  const router = useRouter();
+
+  // Validate and normalize the tab from URL
+  const selectedTab: TabId = VALID_TABS.includes(initialTab as TabId)
+    ? (initialTab as TabId)
+    : 'basic';
+
   const confirmationModal = useConfirmationModal();
   const { closeModal } = useStackedModal();
   const { canUpdate } = useEntityPermissions('companySettings');
+
+  // Navigate to a different tab using the URL
+  const handleTabChange = useCallback(
+    (tabId: string) => {
+      router.push(`/fs-manager/master-data/company/${tabId}`);
+    },
+    [router]
+  );
 
   // Validation schema with translated messages
   const companySettingsSchema = useMemo(
@@ -84,6 +110,7 @@ export default function CompanySettingsView() {
       { id: 'legal', name: t('tabs.legal'), icon: PiScalesBold },
       { id: 'social', name: t('tabs.social'), icon: PiShareNetworkBold },
       { id: 'branding', name: t('tabs.branding'), icon: PiPaletteBold },
+      { id: 'payments', name: t('tabs.payments'), icon: PiCreditCardBold },
     ],
     [t]
   );
@@ -969,6 +996,8 @@ export default function CompanySettingsView() {
         return renderSocialMedia();
       case 'branding':
         return renderBranding();
+      case 'payments':
+        return <StripeSettingsTab />;
       default:
         return renderBasicInfo();
     }
@@ -984,17 +1013,17 @@ export default function CompanySettingsView() {
       />
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
-        <div className="flex flex-col gap-6 lg:flex-row">
-          {/* Vertical Tab List - Left Side */}
-          <div className="w-full shrink-0 lg:w-56">
-            <div className="flex flex-row gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1 lg:flex-col lg:overflow-x-visible">
+        <div className="flex flex-col gap-6">
+          {/* Horizontal Tab List - Top */}
+          <div className="w-full">
+            <div className="flex flex-row gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1">
               {tabs.map((tab) => (
                 <motion.button
                   key={tab.id}
                   type="button"
-                  onClick={() => setSelectedTab(tab.id)}
+                  onClick={() => handleTabChange(tab.id)}
                   className={cn(
-                    'relative flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-medium leading-5 outline-none transition-colors',
+                    'relative flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium leading-5 outline-none transition-colors',
                     selectedTab === tab.id
                       ? 'text-white'
                       : 'text-gray-600 hover:text-gray-900'
@@ -1010,8 +1039,8 @@ export default function CompanySettingsView() {
                       transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-3">
-                    <tab.icon className="h-5 w-5 shrink-0" />
+                  <span className="relative z-10 flex items-center gap-2">
+                    <tab.icon className="h-4 w-4 shrink-0" />
                     <span>{tab.name}</span>
                   </span>
                 </motion.button>
@@ -1019,8 +1048,8 @@ export default function CompanySettingsView() {
             </div>
           </div>
 
-          {/* Tab Content - Right Side */}
-          <div className="min-w-0 flex-1">
+          {/* Tab Content - Below */}
+          <div className="min-w-0 w-full">
             <AnimatePresence mode="wait">
               <motion.div
                 key={selectedTab}
@@ -1037,25 +1066,27 @@ export default function CompanySettingsView() {
           </div>
         </div>
 
-        {/* Action Buttons at Bottom */}
-        <div className="mt-8 flex items-center justify-end gap-4 border-t border-gray-200 pt-6">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleResetForm}
-            disabled={!isDirty || updateMutation.isPending || isSubmitting || !canUpdate}
-          >
-            {tForms('buttons.reset')}
-          </Button>
-          <Button
-            type="submit"
-            isLoading={updateMutation.isPending || isSubmitting}
-            disabled={!isDirty || Object.keys(errors).length > 0 || !canUpdate}
-            color="primary"
-          >
-            {tForms('buttons.save')}
-          </Button>
-        </div>
+        {/* Action Buttons at Bottom - Hide for Payments tab (has its own buttons) */}
+        {selectedTab !== 'payments' && (
+          <div className="mt-8 flex items-center justify-end gap-4 border-t border-gray-200 pt-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleResetForm}
+              disabled={!isDirty || updateMutation.isPending || isSubmitting || !canUpdate}
+            >
+              {tForms('buttons.reset')}
+            </Button>
+            <Button
+              type="submit"
+              isLoading={updateMutation.isPending || isSubmitting}
+              disabled={!isDirty || Object.keys(errors).length > 0 || !canUpdate}
+              color="primary"
+            >
+              {tForms('buttons.save')}
+            </Button>
+          </div>
+        )}
       </form>
     </div>
   );

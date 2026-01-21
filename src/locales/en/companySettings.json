@@ -14,6 +14,7 @@
     "invoiceDisplay": "Invoice Display",
     "paymentReminders": "Reminders",
     "cancellationPolicy": "Cancellation Policy",
+    "payments": "Payments",
     "adminUtilities": "Admin Tools"
   },
 
@@ -252,6 +253,43 @@
       "regenerateButton": "Regenerate"
     },
     "info": "The regenerated PDFs will replace existing documents in S3. The URLs will remain unchanged."
+  },
+
+  "stripe": {
+    "title": "Stripe Settings",
+    "description": "Configure Stripe integration for online payments and Tap to Pay.",
+    "enabled": "Enable Stripe Payments",
+    "enabledDescription": "Enable online payments and Tap to Pay",
+    "testMode": "Test Mode",
+    "testModeDescription": "Use test cards (no real payments)",
+    "apiKeys": "API Keys",
+    "publishableKey": "Publishable Key",
+    "publishableKeyPlaceholder": "pk_test_... or pk_live_...",
+    "secretKey": "Secret Key",
+    "secretKeyPlaceholder": "sk_test_... or sk_live_...",
+    "secretKeyConfigured": "Configured",
+    "secretKeyHint": "Enter new key to override",
+    "webhook": "Webhook Settings",
+    "webhookSecret": "Webhook Secret",
+    "webhookSecretPlaceholder": "whsec_...",
+    "webhookUrl": "Webhook URL",
+    "webhookUrlHint": "Configure this URL in your Stripe Dashboard",
+    "webhookSecretHint": "Enter new secret to override",
+    "terminal": "Terminal (Tap to Pay)",
+    "terminalLocationId": "Location ID",
+    "terminalLocationIdPlaceholder": "tml_...",
+    "terminalLocationIdHint": "Optional: For Tap to Pay with Stripe Terminal",
+    "validation": {
+      "invalidPublishableKey": "Invalid format. Must start with pk_test_ or pk_live_.",
+      "invalidSecretKey": "Invalid format. Must start with sk_test_ or sk_live_.",
+      "invalidWebhookSecret": "Invalid format. Must start with whsec_.",
+      "invalidTerminalLocation": "Invalid format. Must start with tml_."
+    },
+    "messages": {
+      "saved": "Stripe settings saved",
+      "saveError": "Error saving Stripe settings",
+      "loadError": "Error loading Stripe settings"
+    }
   },
 
   "messages": {

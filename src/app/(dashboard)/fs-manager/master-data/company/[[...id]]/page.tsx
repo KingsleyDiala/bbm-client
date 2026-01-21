@@ -5,6 +5,14 @@ export const metadata = {
   ...metaObject('Unternehmenseinstellungen'),
 };
 
-export default function CompanySettingsPage() {
-  return <CompanySettingsView />;
+interface PageProps {
+  params: Promise<{ id?: string[] }>;
+}
+
+export default async function CompanySettingsPage({ params }: PageProps) {
+  const { id } = await params;
+  // Extract tab from the optional catch-all route: /company/[tab]
+  const tab = id?.[0] || 'basic';
+
+  return <CompanySettingsView initialTab={tab} />;
 }

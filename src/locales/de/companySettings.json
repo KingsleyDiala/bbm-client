@@ -14,6 +14,7 @@
     "invoiceDisplay": "Rechnungsanzeige",
     "paymentReminders": "Mahnwesen",
     "cancellationPolicy": "Stornobedingungen",
+    "payments": "Zahlungen",
     "adminUtilities": "Admin-Werkzeuge"
   },
 
@@ -252,6 +253,43 @@
       "regenerateButton": "Neu generieren"
     },
     "info": "Die neu generierten PDFs ersetzen die vorhandenen Dokumente in S3. Die URLs bleiben unverändert."
+  },
+
+  "stripe": {
+    "title": "Stripe-Einstellungen",
+    "description": "Konfigurieren Sie die Stripe-Integration für Online-Zahlungen und Tap to Pay.",
+    "enabled": "Stripe Zahlungen aktivieren",
+    "enabledDescription": "Online-Zahlungen und Tap to Pay ermöglichen",
+    "testMode": "Testmodus",
+    "testModeDescription": "Testkarten verwenden (keine echten Zahlungen)",
+    "apiKeys": "API-Schlüssel",
+    "publishableKey": "Publishable Key",
+    "publishableKeyPlaceholder": "pk_test_... oder pk_live_...",
+    "secretKey": "Secret Key",
+    "secretKeyPlaceholder": "sk_test_... oder sk_live_...",
+    "secretKeyConfigured": "Konfiguriert",
+    "secretKeyHint": "Neuen Schlüssel eingeben, um zu überschreiben",
+    "webhook": "Webhook-Einstellungen",
+    "webhookSecret": "Webhook Secret",
+    "webhookSecretPlaceholder": "whsec_...",
+    "webhookUrl": "Webhook-URL",
+    "webhookUrlHint": "Diese URL in Ihrem Stripe-Dashboard konfigurieren",
+    "webhookSecretHint": "Neues Secret eingeben, um zu überschreiben",
+    "terminal": "Terminal (Tap to Pay)",
+    "terminalLocationId": "Location ID",
+    "terminalLocationIdPlaceholder": "tml_...",
+    "terminalLocationIdHint": "Optional: Für Tap to Pay mit Stripe Terminal",
+    "validation": {
+      "invalidPublishableKey": "Ungültiges Format. Muss mit pk_test_ oder pk_live_ beginnen.",
+      "invalidSecretKey": "Ungültiges Format. Muss mit sk_test_ oder sk_live_ beginnen.",
+      "invalidWebhookSecret": "Ungültiges Format. Muss mit whsec_ beginnen.",
+      "invalidTerminalLocation": "Ungültiges Format. Muss mit tml_ beginnen."
+    },
+    "messages": {
+      "saved": "Stripe-Einstellungen gespeichert",
+      "saveError": "Fehler beim Speichern der Stripe-Einstellungen",
+      "loadError": "Fehler beim Laden der Stripe-Einstellungen"
+    }
   },
 
   "messages": {

@@ -1464,6 +1464,42 @@
     "practicalLessons": "Praktische Fahrstunden",
     "examStatus": "Prüfungsstatus"
   },
+  "benefactorTable": {
+    "columns": {
+      "selectAll": "Alle auswählen",
+      "name": "Bezeichnung",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "status": "Status",
+      "toPay": "Zu zahlen",
+      "paid": "Gezahlt",
+      "balance": "Saldo"
+    },
+    "actions": {
+      "view": "Ansehen",
+      "actions": "Aktionen",
+      "edit": "Bearbeiten",
+      "editDesc": "Kostenträger-Informationen aktualisieren",
+      "payment": "Zahlung",
+      "paymentDesc": "Zahlung vom Kostenträger einziehen",
+      "creditLimit": "Kreditlimit",
+      "creditLimitDesc": "Kreditlimit anpassen",
+      "copyId": "ID kopieren",
+      "copyIdDesc": "Kostenträger-ID kopieren",
+      "archive": "Archivieren",
+      "archiveDesc": "Kostenträger ({id}) wird archiviert.",
+      "restore": "Wiederherstellen",
+      "restoreDesc": "Kostenträger ({id}) wird wiederhergestellt.",
+      "dangerZone": "Gefahrenzone",
+      "delete": "Löschen",
+      "deleteDesc": "Der Kostenträger ({id}) wird gelöscht."
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "archived": "Archiviert"
+    }
+  },
   "toast": {
     "success": {
       "deleted": "Gelöscht",

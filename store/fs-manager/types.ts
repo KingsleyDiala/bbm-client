@@ -111,8 +111,9 @@ export type TStudent = {
   second_guardian_name?: string;
   second_guardian_phone?: string;
   second_guardian_relationship?: string;
-  total?: number;
+  paid?: number;
   to_pay?: number;
+  total?: number;
   status?: StudentStatus | string;
   deleted_at?: string;
   eye_aid?: boolean;

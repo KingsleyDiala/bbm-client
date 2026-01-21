@@ -10,7 +10,7 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
-import { DashboardTranslationFn } from '@/types/i18n';
+import { DashboardTranslationFn, DashboardKeys } from '@/types/i18n';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import React from 'react';
 import dynamic from 'next/dynamic';
@@ -87,7 +87,7 @@ function getStatusBadge(status: string, t: DashboardTranslationFn) {
     labelKey: '',
   };
 
-  const label = config.labelKey ? t(config.labelKey) : status;
+  const label = config.labelKey ? t(config.labelKey as DashboardKeys) : status;
 
   return (
     <div className="flex items-center">
@@ -142,8 +142,8 @@ function GetStatusBadge(status: string, newText: string) {
           variant="outline"
           size="sm"
           className={cn(
-            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
-            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+            'ml-2 border border-green bg-green/40 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 backdrop-blur',
+            'group-hover:bg-green/100 group-hover:text-green-900'
           )}
         >
           {newText}
@@ -156,9 +156,8 @@ function GetStatusBadge(status: string, newText: string) {
           variant="flat"
           size="sm"
           className={cn(
-            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
-            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
-            'bg-opacity-50'
+            'ml-2 border border-red bg-red/50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-gray-0 backdrop-blur',
+            'group-hover:bg-red/100 group-hover:text-gray-0'
           )}
         >
           {newText}

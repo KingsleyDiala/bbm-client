@@ -10,7 +10,10 @@ import AvatarCard from '@/components/ui/avatar-card';
 import { FcMoneyTransfer } from 'react-icons/fc';
 import cn from '@/utils/class-names';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
-import DropdownMenuComponent from '@/components/ui/dropdown-menu';
+import DropdownMenuComponent, {
+  IDropdownItems,
+  IDropdownSection,
+} from '@/components/ui/dropdown-menu';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { LuPencil } from 'react-icons/lu';
 import { IoArchiveOutline } from 'react-icons/io5';
@@ -18,6 +21,7 @@ import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { RiMoneyEuroBoxLine } from 'react-icons/ri';
 import { PiMoney } from 'react-icons/pi';
+import { CommonTranslationFn } from '@/types/i18n';
 
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
@@ -40,7 +44,7 @@ function getStatusBadge(status: string) {
 
 function getBalanceBadge(value: string, withoutColor?: boolean) {
   // Round the amount to 2 decimal places
-  const amount: any = parseFloat(value).toFixed(2);
+  const amount = parseFloat(value).toFixed(2);
 
   switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
     case 'plus':
@@ -77,10 +81,15 @@ function getBalanceBadge(value: string, withoutColor?: boolean) {
   }
 }
 
+type SortConfig = {
+  key: string;
+  direction: 'asc' | 'desc';
+};
+
 type Columns = {
-  data: any[];
-  sortConfig?: any;
-  handleSelectAll: any;
+  data: TBenefactor[];
+  sortConfig?: SortConfig;
+  handleSelectAll: () => void;
   checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
@@ -93,6 +102,7 @@ type Columns = {
   onUpdate?: (benefactor: TBenefactor) => void;
   onEditCreditLimit?: (benefactor: TBenefactor) => void;
   onPaymentCollection?: (benefactor: TBenefactor) => void;
+  t: CommonTranslationFn;
 };
 
 const iconClasses =
@@ -112,12 +122,13 @@ export const getColumns = ({
   onUpdate,
   onEditCreditLimit,
   onPaymentCollection,
+  t,
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <CheckboxComponent
-          label={'Alle wählen'}
+          label={t('common:benefactorTable.columns.selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
@@ -128,7 +139,7 @@ export const getColumns = ({
     dataIndex: 'checked',
     key: 'checked',
     width: 60,
-    render: (_: any, row: TBenefactor) => (
+    render: (_: unknown, row: TBenefactor) => (
       <div
         className={cn('inline-flex ps-2', { 'opacity-40': !!row.archived_at })}
       >
@@ -142,7 +153,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Bezeichnung" />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.name')} />,
     dataIndex: 'name',
     key: 'name',
     width: 350,
@@ -157,13 +168,13 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="E-Mail" sortable={false} />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.email')} sortable={false} />,
     dataIndex: 'email',
     key: 'email',
     width: 300,
     render: (value: string, row: TBenefactor) => (
       <Text
-        className={cn('font-medium text-gray-700 dark:text-gray-600', {
+        className={cn('font-medium text-gray-700', {
           'opacity-40': !!row.archived_at,
         })}
       >
@@ -172,13 +183,13 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Telefon" sortable={false} />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.phone')} sortable={false} />,
     dataIndex: 'telephone',
     key: 'telephone',
     width: 150,
     render: (value: string, row: TBenefactor) => (
       <Text
-        className={cn('font-medium text-gray-700 dark:text-gray-600', {
+        className={cn('font-medium text-gray-700', {
           'opacity-40': !!row.archived_at,
         })}
       >
@@ -187,7 +198,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.status')} />,
     dataIndex: 'status',
     key: 'status',
     width: 100,
@@ -198,7 +209,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Zu zahlen" sortable />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.toPay')} sortable />,
     dataIndex: 'to_pay',
     onHeaderCell: () => onHeaderCellClick('to_pay'),
     key: 'to_pay',
@@ -210,19 +221,19 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Gezahlt" sortable />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.paid')} sortable />,
     dataIndex: 'total',
     onHeaderCell: () => onHeaderCellClick('total'),
     key: 'total',
     width: 120,
     render: (_: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>
-        {getBalanceBadge(row.total.toString(), true)}
+        {getBalanceBadge((row.total ?? 0).toString(), true)}
       </div>
     ),
   },
   {
-    title: <HeaderCell title="Saldo" sortable />,
+    title: <HeaderCell title={t('common:benefactorTable.columns.balance')} sortable />,
     dataIndex: 'balance',
     onHeaderCell: () => onHeaderCellClick('balance'),
     key: 'balance',
@@ -242,13 +253,13 @@ export const getColumns = ({
     fixed: 'right',
     render: (_: string, row: TBenefactor) => {
       // Build action items based on permissions
-      const actionItems: any[] = [];
+      const actionItems: IDropdownItems[] = [];
 
       // Edit - only if handler provided (permission check)
       if (onUpdate) {
         actionItems.push({
-          title: 'Bearbeiten',
-          description: 'Schülerinformationen aktualisieren',
+          title: t('common:benefactorTable.actions.edit'),
+          description: t('common:benefactorTable.actions.editDesc'),
           startContent: <LuPencil className={cn(iconClasses)} />,
           onClick: () => onUpdate(row),
           color: 'primary',
@@ -258,8 +269,8 @@ export const getColumns = ({
       // Payment Collection - only if handler provided (permission check)
       if (onPaymentCollection) {
         actionItems.push({
-          title: 'Zahlung',
-          description: 'Zahlung vom Kostenträger einziehen',
+          title: t('common:benefactorTable.actions.payment'),
+          description: t('common:benefactorTable.actions.paymentDesc'),
           startContent: <PiMoney className={cn(iconClasses, 'h-6 w-6')} />,
           onClick: () => onPaymentCollection(row),
           color: 'primary',
@@ -269,8 +280,8 @@ export const getColumns = ({
       // Edit credit limit - only if handler provided (permission check)
       if (onEditCreditLimit) {
         actionItems.push({
-          title: 'Kreditlimit',
-          description: 'Kreditlimit anpassen',
+          title: t('common:benefactorTable.actions.creditLimit'),
+          description: t('common:benefactorTable.actions.creditLimitDesc'),
           startContent: (
             <RiMoneyEuroBoxLine className={cn(iconClasses, 'h-6 w-6')} />
           ),
@@ -281,8 +292,8 @@ export const getColumns = ({
 
       // Copy ID - always available (read permission)
       actionItems.push({
-        title: 'ID kopieren',
-        description: 'Schüler-ID kopieren',
+        title: t('common:benefactorTable.actions.copyId'),
+        description: t('common:benefactorTable.actions.copyIdDesc'),
         startContent: <MdContentCopy className={`${iconClasses}`} />,
         onClick: () => onCopy && onCopy(row.id),
         color: 'primary',
@@ -299,11 +310,13 @@ export const getColumns = ({
           className: 'text-warning',
           descriptionClassName: 'text-warning',
           title:
-            row.status !== 'ARCHIVIERT' ? 'Archivieren' : 'Wiederherstellen',
+            row.status !== 'ARCHIVIERT'
+              ? t('common:benefactorTable.actions.archive')
+              : t('common:benefactorTable.actions.restore'),
           description:
             row.status === 'ARCHIVIERT'
-              ? `Kostenträger (${row.id}) wird wiederhergestellt.`
-              : `Kostenträger (${row.id}) wird archiviert.`,
+              ? t('common:benefactorTable.actions.restoreDesc', { id: row.id })
+              : t('common:benefactorTable.actions.archiveDesc', { id: row.id }),
           startContent:
             row.status !== 'ARCHIVIERT' ? (
               <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
@@ -316,11 +329,11 @@ export const getColumns = ({
       }
 
       // Build danger zone items
-      const dangerItems: any[] = [];
+      const dangerItems: IDropdownItems[] = [];
       if (onDeleteItem) {
         dangerItems.push({
-          title: 'Löschen',
-          description: `Der Kostenträger (${row.id}) wird gelöscht.`,
+          title: t('common:benefactorTable.actions.delete'),
+          description: t('common:benefactorTable.actions.deleteDesc', { id: row.id }),
           startContent: (
             <DeleteIcon className={cn(iconClasses, 'text-danger')} />
           ),
@@ -332,16 +345,16 @@ export const getColumns = ({
       }
 
       // Build sections
-      const sections: any[] = [
+      const sections: IDropdownSection[] = [
         {
-          title: 'Aktionen',
+          title: t('common:benefactorTable.actions.actions'),
           dropdownItems: actionItems,
         },
       ];
 
       if (dangerItems.length > 0) {
         sections.push({
-          title: 'Gefahrenzone',
+          title: t('common:benefactorTable.actions.dangerZone'),
           dropdownItems: dangerItems,
         });
       }
@@ -350,7 +363,7 @@ export const getColumns = ({
         <div className="flex items-center justify-end gap-3 pe-3">
           <Tooltip
             size="sm"
-            content={() => 'Ansehen'}
+            content={() => t('common:benefactorTable.actions.view')}
             placement="top"
             color="invert"
           >
@@ -369,7 +382,7 @@ export const getColumns = ({
             button={
               <Tooltip
                 size="sm"
-                content={() => 'Aktionen'}
+                content={() => t('common:benefactorTable.actions.actions')}
                 placement="top"
                 color="invert"
               >

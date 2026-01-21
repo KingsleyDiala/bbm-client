@@ -97,6 +97,7 @@ export const QUERY_KEYS = {
   EXAM_ELIGIBILITY: 'exam_eligibility',
   COMPANY_SETTINGS: 'company_settings',
   CANCELLATION_POLICY: 'cancellation_policy',
+  STRIPE_SETTINGS: 'stripe_settings',
   // Phase 4-6: Payment System
   INVOICE_LINE_ITEMS: 'invoice_line_items',
   PAYMENT_REMINDERS: 'payment_reminders',
