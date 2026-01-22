@@ -91,7 +91,9 @@ export default function FilterElement({
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
-    branchStore.setBranches(data.branches.data ?? []);
+    // Handle both AxiosResponse wrapped data and direct array response
+    const branchesData = data?.branches?.data ?? data?.branches ?? [];
+    branchStore.setBranches(Array.isArray(branchesData) ? branchesData : []);
   };
 
   // Runs when the api call fails

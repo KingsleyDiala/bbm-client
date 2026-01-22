@@ -63,6 +63,14 @@ export const createStripeSettingsSchema = (t: TranslationFn) =>
       .refine(isValidTerminalLocation, { message: t('stripe.validation.invalidTerminalLocation') })
       .optional()
       .or(z.literal('')),
+    feeAbsorbedBy: z.enum(['company', 'student']).default('company'),
+    // Payment method toggles
+    applePayEnabled: z.boolean().default(true),
+    googlePayEnabled: z.boolean().default(true),
+    cardEnabled: z.boolean().default(true),
+    sepaEnabled: z.boolean().default(true),
+    klarnaEnabled: z.boolean().default(true),
+    paypalEnabled: z.boolean().default(true),
   });
 
 // Type for the schema
@@ -78,4 +86,12 @@ export const stripeSettingsDefaultValues: StripeSettingsFormData = {
   secretKey: '',
   webhookSecret: '',
   terminalLocationId: '',
+  feeAbsorbedBy: 'company',
+  // Payment method toggles - all enabled by default
+  applePayEnabled: true,
+  googlePayEnabled: true,
+  cardEnabled: true,
+  sepaEnabled: true,
+  klarnaEnabled: true,
+  paypalEnabled: true,
 };

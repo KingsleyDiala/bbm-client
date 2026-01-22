@@ -13,6 +13,30 @@ export type TStripeSettings = {
   hasSecretKey: boolean;
   /** Whether a webhook secret is configured (for admin UI indicator) */
   hasWebhookSecret: boolean;
+  /**
+   * Fee absorption configuration - who pays the Stripe transaction fees
+   * "company" = company absorbs fees, student pays invoice amount only (default)
+   * "student" = student absorbs fees, pays invoice + Stripe processing fee
+   */
+  feeAbsorbedBy: 'company' | 'student';
+  /** Fee rates for client-side calculation (only relevant when student absorbs) */
+  feeRates?: {
+    card: { percentage: number; fixed: number };
+    sepa: { percentage: number; fixed: number };
+  };
+  // Payment method toggles
+  /** Whether Apple Pay is enabled */
+  applePayEnabled: boolean;
+  /** Whether Google Pay is enabled */
+  googlePayEnabled: boolean;
+  /** Whether card payments are enabled */
+  cardEnabled: boolean;
+  /** Whether SEPA Direct Debit is enabled */
+  sepaEnabled: boolean;
+  /** Whether Klarna/Online Banking is enabled */
+  klarnaEnabled: boolean;
+  /** Whether PayPal is enabled */
+  paypalEnabled: boolean;
 };
 
 /**
@@ -26,6 +50,14 @@ export type TStripeSettingsUpdate = {
   secretKey?: string;
   webhookSecret?: string;
   terminalLocationId?: string;
+  feeAbsorbedBy?: 'company' | 'student';
+  // Payment method toggles
+  applePayEnabled?: boolean;
+  googlePayEnabled?: boolean;
+  cardEnabled?: boolean;
+  sepaEnabled?: boolean;
+  klarnaEnabled?: boolean;
+  paypalEnabled?: boolean;
 };
 
 /**

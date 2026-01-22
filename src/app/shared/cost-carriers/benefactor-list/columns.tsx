@@ -128,7 +128,7 @@ export const getColumns = ({
     title: (
       <div className="ps-2">
         <CheckboxComponent
-          label={t('common:benefactorTable.columns.selectAll')}
+          label={t('benefactorTable.columns.selectAll')}
           onChange={handleSelectAll}
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
@@ -153,7 +153,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.name')} />,
+    title: <HeaderCell title={t('benefactorTable.columns.name')} />,
     dataIndex: 'name',
     key: 'name',
     width: 350,
@@ -168,7 +168,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.email')} sortable={false} />,
+    title: <HeaderCell title={t('benefactorTable.columns.email')} sortable={false} />,
     dataIndex: 'email',
     key: 'email',
     width: 300,
@@ -183,7 +183,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.phone')} sortable={false} />,
+    title: <HeaderCell title={t('benefactorTable.columns.phone')} sortable={false} />,
     dataIndex: 'telephone',
     key: 'telephone',
     width: 150,
@@ -198,7 +198,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.status')} />,
+    title: <HeaderCell title={t('benefactorTable.columns.status')} />,
     dataIndex: 'status',
     key: 'status',
     width: 100,
@@ -209,7 +209,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.toPay')} sortable />,
+    title: <HeaderCell title={t('benefactorTable.columns.toPay')} sortable />,
     dataIndex: 'to_pay',
     onHeaderCell: () => onHeaderCellClick('to_pay'),
     key: 'to_pay',
@@ -221,7 +221,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.paid')} sortable />,
+    title: <HeaderCell title={t('benefactorTable.columns.paid')} sortable />,
     dataIndex: 'total',
     onHeaderCell: () => onHeaderCellClick('total'),
     key: 'total',
@@ -233,7 +233,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('common:benefactorTable.columns.balance')} sortable />,
+    title: <HeaderCell title={t('benefactorTable.columns.balance')} sortable />,
     dataIndex: 'balance',
     onHeaderCell: () => onHeaderCellClick('balance'),
     key: 'balance',
@@ -258,8 +258,8 @@ export const getColumns = ({
       // Edit - only if handler provided (permission check)
       if (onUpdate) {
         actionItems.push({
-          title: t('common:benefactorTable.actions.edit'),
-          description: t('common:benefactorTable.actions.editDesc'),
+          title: t('benefactorTable.actions.edit'),
+          description: t('benefactorTable.actions.editDesc'),
           startContent: <LuPencil className={cn(iconClasses)} />,
           onClick: () => onUpdate(row),
           color: 'primary',
@@ -269,8 +269,8 @@ export const getColumns = ({
       // Payment Collection - only if handler provided (permission check)
       if (onPaymentCollection) {
         actionItems.push({
-          title: t('common:benefactorTable.actions.payment'),
-          description: t('common:benefactorTable.actions.paymentDesc'),
+          title: t('benefactorTable.actions.payment'),
+          description: t('benefactorTable.actions.paymentDesc'),
           startContent: <PiMoney className={cn(iconClasses, 'h-6 w-6')} />,
           onClick: () => onPaymentCollection(row),
           color: 'primary',
@@ -280,8 +280,8 @@ export const getColumns = ({
       // Edit credit limit - only if handler provided (permission check)
       if (onEditCreditLimit) {
         actionItems.push({
-          title: t('common:benefactorTable.actions.creditLimit'),
-          description: t('common:benefactorTable.actions.creditLimitDesc'),
+          title: t('benefactorTable.actions.creditLimit'),
+          description: t('benefactorTable.actions.creditLimitDesc'),
           startContent: (
             <RiMoneyEuroBoxLine className={cn(iconClasses, 'h-6 w-6')} />
           ),
@@ -292,8 +292,8 @@ export const getColumns = ({
 
       // Copy ID - always available (read permission)
       actionItems.push({
-        title: t('common:benefactorTable.actions.copyId'),
-        description: t('common:benefactorTable.actions.copyIdDesc'),
+        title: t('benefactorTable.actions.copyId'),
+        description: t('benefactorTable.actions.copyIdDesc'),
         startContent: <MdContentCopy className={`${iconClasses}`} />,
         onClick: () => onCopy && onCopy(row.id),
         color: 'primary',
@@ -311,12 +311,12 @@ export const getColumns = ({
           descriptionClassName: 'text-warning',
           title:
             row.status !== 'ARCHIVIERT'
-              ? t('common:benefactorTable.actions.archive')
-              : t('common:benefactorTable.actions.restore'),
+              ? t('benefactorTable.actions.archive')
+              : t('benefactorTable.actions.restore'),
           description:
             row.status === 'ARCHIVIERT'
-              ? t('common:benefactorTable.actions.restoreDesc', { id: row.id })
-              : t('common:benefactorTable.actions.archiveDesc', { id: row.id }),
+              ? t('benefactorTable.actions.restoreDesc', { id: row.id })
+              : t('benefactorTable.actions.archiveDesc', { id: row.id }),
           startContent:
             row.status !== 'ARCHIVIERT' ? (
               <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
@@ -332,8 +332,8 @@ export const getColumns = ({
       const dangerItems: IDropdownItems[] = [];
       if (onDeleteItem) {
         dangerItems.push({
-          title: t('common:benefactorTable.actions.delete'),
-          description: t('common:benefactorTable.actions.deleteDesc', { id: row.id }),
+          title: t('benefactorTable.actions.delete'),
+          description: t('benefactorTable.actions.deleteDesc', { id: row.id }),
           startContent: (
             <DeleteIcon className={cn(iconClasses, 'text-danger')} />
           ),
@@ -347,14 +347,14 @@ export const getColumns = ({
       // Build sections
       const sections: IDropdownSection[] = [
         {
-          title: t('common:benefactorTable.actions.actions'),
+          title: t('benefactorTable.actions.actions'),
           dropdownItems: actionItems,
         },
       ];
 
       if (dangerItems.length > 0) {
         sections.push({
-          title: t('common:benefactorTable.actions.dangerZone'),
+          title: t('benefactorTable.actions.dangerZone'),
           dropdownItems: dangerItems,
         });
       }
@@ -363,7 +363,7 @@ export const getColumns = ({
         <div className="flex items-center justify-end gap-3 pe-3">
           <Tooltip
             size="sm"
-            content={() => t('common:benefactorTable.actions.view')}
+            content={() => t('benefactorTable.actions.view')}
             placement="top"
             color="invert"
           >
@@ -382,7 +382,7 @@ export const getColumns = ({
             button={
               <Tooltip
                 size="sm"
-                content={() => t('common:benefactorTable.actions.actions')}
+                content={() => t('benefactorTable.actions.actions')}
                 placement="top"
                 color="invert"
               >

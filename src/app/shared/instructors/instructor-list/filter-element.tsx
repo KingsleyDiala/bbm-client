@@ -108,7 +108,9 @@ export default function FilterElement({
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
-    classStore.setClasses(data.classes.data ?? []);
+    // Handle both AxiosResponse wrapped data and direct array response
+    const classesData = data?.classes?.data ?? data?.classes ?? [];
+    classStore.setClasses(Array.isArray(classesData) ? classesData : []);
   };
 
   // Runs when the api call fails

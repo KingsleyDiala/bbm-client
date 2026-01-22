@@ -426,6 +426,7 @@ export default function CourseTable() {
         onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onEditCreditLimit: canUpdate ? onEditCreditLimit : undefined,
         onPaymentCollection: canUpdate ? onPaymentCollection : undefined,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -438,6 +439,7 @@ export default function CourseTable() {
       handleSelectAll,
       canUpdate,
       canDelete,
+      t,
     ]
   );
 
