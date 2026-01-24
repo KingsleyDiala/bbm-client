@@ -1,6 +1,7 @@
 import { routes } from '@/config/routes';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import {
+  PiCurrencyDollarDuotone,
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
   PiGearDuotone,
@@ -129,29 +130,37 @@ export const menuItems: MenuItemsType[] = [
           </span>
         ),
       },
-      // {
-      //   name: 'Invoice',
-      //   description: 'Professional-looking invoices for each customer order',
-      //   icon: <InvoiceIcon className="h-5 w-5" />,
-      //   subMenuItems: [
-      //     {
-      //       name: 'List',
-      //       href: routes.invoice.home,
-      //     },
-      //     {
-      //       name: 'Details',
-      //       href: routes.invoice.details(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Create',
-      //       href: routes.invoice.create,
-      //     },
-      //     {
-      //       name: 'Edit',
-      //       href: routes.invoice.edit(DUMMY_ID),
-      //     },
-      //   ],
-      // },
+      {
+        name: 'Rechnungen',
+        description: 'Rechnungen erstellen und verwalten',
+        icon: <PiCurrencyDollarDuotone className="h-5 w-5" />,
+        subMenuItems: [
+          {
+            name: 'Übersicht',
+            href: routes.invoice.home,
+          },
+          {
+            name: 'Erstellen',
+            href: routes.invoice.create,
+          },
+          {
+            name: 'Kunden',
+            href: routes.invoice.customers,
+          },
+          {
+            name: 'Produkte',
+            href: routes.invoice.products,
+          },
+          {
+            name: 'Wiederkehrend',
+            href: routes.invoice.recurring,
+          },
+          {
+            name: 'Einstellungen',
+            href: routes.invoice.settings,
+          },
+        ],
+      },
     ],
   },
   {

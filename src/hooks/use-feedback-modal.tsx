@@ -83,10 +83,14 @@ export function useFeedbackModal(): UseFeedbackModalReturn {
 
   // Create the feedback modal with given type and options
   const showFeedback = useCallback(
-    (type: FeedbackType, message: string, options: FeedbackModalOptions = {}) => {
+    (
+      type: FeedbackType,
+      message: string,
+      options: FeedbackModalOptions = {}
+    ) => {
       const {
         size = 'sm',
-        isDismissible = true,
+        isDismissible = false,
         showCloseButton = false,
         title,
         primaryButtonText,

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ const filterState: IFilterState = {
 };
 
 export default function InvoiceTable({ data = [] }: { data: any[] }) {
+  const t = useTranslations('standalone-invoice');
   const [pageSize, setPageSize] = useState(10);
 
   const onHeaderCellClick = (value: string) => ({
@@ -68,6 +70,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
         onDeleteItem,
         onChecked: handleRowSelect,
         handleSelectAll,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -78,6 +81,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      t,
     ]
   );
 
@@ -119,6 +123,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
+            t={t}
           />
         }
         tableFooter={
@@ -129,9 +134,9 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
               handleDelete(ids);
             }}
           >
-            <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Re-send {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Invoices' : 'Invoice'}{' '}
+            <Button size="sm" className="bg-gray-200 text-gray-800">
+              {t('table.resend')} {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? t('table.invoices') : t('table.invoice')}{' '}
             </Button>
           </TableFooter>
         }

@@ -34,6 +34,7 @@ export default getRequestConfig(async () => {
     pages,
     retention,
     roles,
+    standaloneInvoice,
     tables,
   ] = await Promise.all([
     import(`../locales/${validLocale}/analytics.json`).then(
@@ -90,6 +91,9 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/roles.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/standalone-invoice.json`).then(
+      (module) => module.default
+    ),
     import(`../locales/${validLocale}/tables.json`).then(
       (module) => module.default
     ),
@@ -116,6 +120,7 @@ export default getRequestConfig(async () => {
       pages,
       retention,
       roles,
+      'standalone-invoice': standaloneInvoice,
       tables,
     },
   };

@@ -126,6 +126,20 @@ export type TContact = {
 // List item type (lighter version for list views)
 export type TContactListItem = Omit<TContact, 'notes' | 'entity_links' | 'guardian_of'>;
 
+// Linked customer type (for displaying customers linked to a contact)
+export type TLinkedCustomer = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  customer_type: 'INDIVIDUAL' | 'COMPANY';
+  is_active: boolean;
+  business: {
+    id: string;
+    name: string;
+  };
+};
+
 // =============================================================================
 // Input Types
 // =============================================================================
@@ -357,6 +371,15 @@ export const contactApi = {
     emails?: string[];
   }): Promise<AxiosResponse<ApiResponse<TDuplicateCheckResponse>>> => {
     return accountApi.post(`${BASE_PATH}/check-duplicates`, data);
+  },
+
+  // ==========================================================================
+  // Linked Customers
+  // ==========================================================================
+  getLinkedCustomers: async (
+    contactId: string
+  ): Promise<AxiosResponse<ApiResponse<TLinkedCustomer[]>>> => {
+    return accountApi.get(`${BASE_PATH}/${contactId}/customers`);
   },
 
   // ==========================================================================

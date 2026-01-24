@@ -12,6 +12,8 @@
 
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { tokenManager } from './token-manager';
+import { getSessionId, generateRequestId } from './request-context';
+import { getDeviceFingerprint } from './device-fingerprint';
 
 // =============================================================================
 // RETRY CONFIGURATION
@@ -24,6 +26,39 @@ const RETRY_CONFIG = {
   INITIAL_DELAY_MS: 500,
   /** Error code indicating race condition from backend */
   RACE_CONDITION_ERROR: 'REFRESH_TOKEN_RACE_CONDITION',
+};
+
+// =============================================================================
+// TOKEN REVOCATION ERROR CODES
+// =============================================================================
+
+/**
+ * Error codes that indicate token revocation (not just expiry)
+ * These require forced logout rather than token refresh
+ */
+const REVOCATION_ERROR_CODES = [
+  'TOKEN_JTI_REVOKED',      // Individual token revoked by JTI
+  'TOKEN_REVOKED',          // Generic revocation
+  'INVALID_REFRESH_TOKEN',  // Refresh token invalid (possibly stolen)
+  'TOKEN_FAMILY_BREACH',    // Possible session hijacking detected
+] as const;
+
+/**
+ * Check if error indicates token revocation (security event)
+ */
+const isRevocationError = (error: AxiosError): boolean => {
+  if (error.response?.status !== 401) return false;
+  const data = error.response?.data as { error?: string } | undefined;
+  return REVOCATION_ERROR_CODES.includes(data?.error as typeof REVOCATION_ERROR_CODES[number]);
+};
+
+/**
+ * Check if error indicates a token family breach (critical security event)
+ */
+const isTokenFamilyBreachError = (error: AxiosError): boolean => {
+  if (error.response?.status !== 401) return false;
+  const data = error.response?.data as { error?: string } | undefined;
+  return data?.error === 'TOKEN_FAMILY_BREACH';
 };
 
 // Extend AxiosRequestConfig to track retry state
@@ -90,6 +125,11 @@ api.interceptors.request.use(
     // Add X-Client-Type header to identify web client (for security logging)
     config.headers['X-Client-Type'] = 'web';
 
+    // Add audit trail headers for request tracing
+    config.headers['X-Request-ID'] = generateRequestId();
+    config.headers['X-Session-ID'] = getSessionId();
+    config.headers['X-Device-ID'] = getDeviceFingerprint();
+
     return config;
   },
   (error) => {
@@ -137,7 +177,47 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      // Attempt to refresh tokens
+      // Check for token revocation errors (security events) - don't try to refresh
+      if (isRevocationError(error)) {
+        console.warn('[API Client] Token revocation detected:', (error.response?.data as { error?: string })?.error);
+
+        // Check for token family breach (critical security event)
+        if (isTokenFamilyBreachError(error)) {
+          console.error('[API Client] TOKEN_FAMILY_BREACH - Possible session hijacking');
+
+          // Show security alert if toast is available
+          if (typeof window !== 'undefined') {
+            import('react-hot-toast').then(({ toast }) => {
+              toast.error(
+                'Sicherheitswarnung: Sie wurden aus Sicherheitsgründen abgemeldet. Bitte überprüfen Sie Ihre Kontoaktivität.',
+                { duration: 10000 }
+              );
+            }).catch(() => {
+              // Toast not available, continue without notification
+            });
+          }
+        }
+
+        // Force logout - don't try to refresh revoked tokens
+        if (typeof window !== 'undefined') {
+          // Clear session tracking
+          const { clearSessionId } = await import('./request-context');
+          clearSessionId();
+
+          // Redirect to sign-in
+          const { storeRedirectUrl, buildSignInUrl } = await import(
+            '@/utils/auth-redirect'
+          );
+          storeRedirectUrl();
+          const signInUrl = buildSignInUrl(
+            window.location.pathname + window.location.search
+          );
+          window.location.href = signInUrl;
+        }
+        return Promise.reject(error);
+      }
+
+      // Attempt to refresh tokens (normal expiry case)
       const refreshResult = await tokenManager.refreshTokens();
 
       if (refreshResult.success) {

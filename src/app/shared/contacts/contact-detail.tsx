@@ -19,14 +19,15 @@ import {
   PiLink,
   PiUser,
   PiUsersFour,
+  PiReceipt,
 } from 'react-icons/pi';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
-import { useContact, useDeleteContact, useToggleFavorite } from '@/hooks/api/use-contacts';
+import { useContact, useDeleteContact, useToggleFavorite, useContactLinkedCustomers } from '@/hooks/api/use-contacts';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
-import type { TContactEmail, TContactPhone } from '@/data/api/helper/fahrschule/contact';
+import type { TContactEmail, TContactPhone, TLinkedCustomer } from '@/data/api/helper/fahrschule/contact';
 
 interface ContactDetailProps {
   contactId: string;
@@ -47,6 +48,7 @@ export default function ContactDetail({
 
   // Queries & Mutations
   const { data: contact, isLoading, isError } = useContact(contactId);
+  const { data: linkedCustomers, isLoading: isLoadingCustomers } = useContactLinkedCustomers(contactId);
   const deleteMutation = useDeleteContact();
   const toggleFavoriteMutation = useToggleFavorite();
   const showConfirmation = useConfirmationModal();
@@ -305,6 +307,13 @@ export default function ContactDetail({
               </div>
             </InfoSection>
           )}
+
+          {/* Linked Customers (Invoices) */}
+          <LinkedCustomersSection
+            customers={linkedCustomers}
+            isLoading={isLoadingCustomers}
+            t={t}
+          />
         </div>
       </div>
     </div>
@@ -385,5 +394,65 @@ function PhoneItem({ phone, t }: PhoneItemProps) {
         </span>
       </div>
     </div>
+  );
+}
+
+// Linked Customers Section Component
+interface LinkedCustomersSectionProps {
+  customers: TLinkedCustomer[] | undefined;
+  isLoading: boolean;
+  t: (key: string) => string;
+}
+
+function LinkedCustomersSection({ customers, isLoading, t }: LinkedCustomersSectionProps) {
+  if (isLoading) {
+    return (
+      <InfoSection icon={PiReceipt} title={t('detail.linkedCustomers')}>
+        <div className="flex items-center justify-center py-2">
+          <Loader size="sm" />
+        </div>
+      </InfoSection>
+    );
+  }
+
+  if (!customers || customers.length === 0) {
+    return null;
+  }
+
+  return (
+    <InfoSection icon={PiReceipt} title={t('detail.linkedCustomers')}>
+      <div className="space-y-2">
+        {customers.map((customer) => (
+          <div
+            key={customer.id}
+            className="flex items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <PiUser className="h-4 w-4 flex-shrink-0 text-gray-500" />
+              <div className="min-w-0">
+                <span className="font-medium text-gray-900 truncate block">
+                  {customer.name}
+                </span>
+                {customer.email && (
+                  <span className="text-xs text-gray-500 truncate block">
+                    {customer.email}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span className="rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600">
+                {t(`entityTypes.${customer.customer_type.toLowerCase()}`)}
+              </span>
+              {customer.business && (
+                <span className="rounded bg-primary-lighter px-1.5 py-0.5 text-xs text-primary">
+                  {customer.business.name}
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </InfoSection>
   );
 }

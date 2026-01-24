@@ -7,6 +7,13 @@
   "cancel": "Cancel",
   "ok": "OK",
   "understood": "Understood",
+  "delete": "Delete",
+  "deleteConfirmWord": "delete",
+  "deleteConfirmInstruction": "Type \"{word}\" to confirm deletion",
+  "deleteConfirmation": {
+    "typeToConfirm": "Type \"{word}\" to confirm"
+  },
+  "andMore": "and {count} more",
   "createdAt": "Created at",
   "feedbackModal": {
     "defaultTitles": {

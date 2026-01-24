@@ -67,7 +67,17 @@
     "search": "Search",
     "accountSettings": "Account Settings",
     "rolesPermissions": "Roles & Permissions",
-    "appSettings": "App Settings"
+    "appSettings": "App Settings",
+    "invoices": "Invoices"
+  },
+
+  "invoices": {
+    "overview": "Overview",
+    "create": "Create",
+    "customers": "Customers",
+    "products": "Products",
+    "recurring": "Recurring",
+    "settings": "Settings"
   },
 
   "fsManager": {

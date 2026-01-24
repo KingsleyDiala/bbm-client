@@ -588,6 +588,26 @@ export function useCreatePredefinedTags() {
 }
 
 // =============================================================================
+// Linked Customers Hooks
+// =============================================================================
+
+/**
+ * Hook to fetch customers linked to a contact
+ */
+export function useContactLinkedCustomers(contactId: string | undefined) {
+  return useQuery({
+    queryKey: [...contactQueryKeys.detail(contactId || ''), 'customers'] as const,
+    queryFn: async () => {
+      if (!contactId) throw new Error('Contact ID is required');
+      const response = await contactApi.getLinkedCustomers(contactId);
+      return response.data.data;
+    },
+    enabled: !!contactId,
+    staleTime: 30000,
+  });
+}
+
+// =============================================================================
 // Convenience Hook - Combined Access
 // =============================================================================
 

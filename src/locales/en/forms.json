@@ -1,4 +1,5 @@
 {
+  "close": "Close",
   "firstName": "First Name",
   "lastName": "Last Name",
   "email": "Email",
@@ -19,6 +20,10 @@
   "label": "Label",
   "placeholder": "Placeholder",
   "value": "Value",
+  "cancel": "Cancel",
+  "back": "Back",
+  "next": "Next",
+  "save": "Save",
   "buttons": {
     "edit": "Edit",
     "refresh": "Refresh",
@@ -28,6 +33,8 @@
     "save": "Save",
     "reset": "Reset",
     "create": "Create",
+    "back": "Back",
+    "next": "Next",
     "assignStudents": "Assign Students",
     "assignVehicles": "Assign Vehicles",
     "availability": "Availability"
@@ -139,7 +146,17 @@
     "enterVehicleName": "Enter vehicle name",
     "enterLicensePlate": "Enter license plate",
     "enterChassisNumber": "Enter chassis number",
-    "enterMileage": "Enter mileage"
+    "enterMileage": "Enter mileage",
+    "productName": "Enter product name",
+    "sku": "Enter SKU",
+    "description": "Enter description",
+    "unit": "Enter unit (e.g. piece, hour)",
+    "selectCategory": "Select category",
+    "selectType": "Select type",
+    "selectTaxRate": "Select tax rate",
+    "selectStatus": "Select status",
+    "categoryName": "Enter category name",
+    "selectParentCategory": "Select parent category"
   },
   "labels": {
     "class": "Class",

@@ -46,6 +46,7 @@ export async function getServerSideMessages(locale: Language) {
       reconciliation,
       retention,
       roles,
+      standaloneInvoice,
       tables,
     ] = await Promise.all([
       import(`../locales/${locale}/analytics.json`).then(
@@ -106,6 +107,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/roles.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/standalone-invoice.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/tables.json`).then(
         (module) => module.default
       ),
@@ -132,6 +136,7 @@ export async function getServerSideMessages(locale: Language) {
       reconciliation,
       retention,
       roles,
+      'standalone-invoice': standaloneInvoice,
       tables,
     };
   } catch (error) {
@@ -164,6 +169,7 @@ export async function getServerSideMessages(locale: Language) {
       reconciliation: {},
       retention: {},
       roles: {},
+      'standalone-invoice': {},
       tables: {},
     };
   }

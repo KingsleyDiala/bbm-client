@@ -30,6 +30,7 @@ const loadLocaleMessages = (locale: Language) =>
     import(`@/locales/${locale}/reconciliation.json`),
     import(`@/locales/${locale}/retention.json`),
     import(`@/locales/${locale}/roles.json`),
+    import(`@/locales/${locale}/standalone-invoice.json`),
     import(`@/locales/${locale}/tables.json`),
   ]);
 
@@ -91,6 +92,7 @@ export default function I18nProvider({
           reconciliation,
           retention,
           roles,
+          standaloneInvoice,
           tables,
         ]) => {
           setClientMessages({
@@ -114,6 +116,7 @@ export default function I18nProvider({
             reconciliation: reconciliation.default,
             retention: retention.default,
             roles: roles.default,
+            'standalone-invoice': standaloneInvoice.default,
             tables: tables.default,
           });
           setIsLoading(false);

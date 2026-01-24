@@ -1,0 +1,577 @@
+{
+  "title": "Rechnungen",
+  "subtitle": "Verwalten Sie Ihre Rechnungen",
+  "createInvoice": "Neue Rechnung",
+  "editInvoice": "Rechnung bearbeiten",
+  "viewInvoice": "Rechnung ansehen",
+  "invoiceDetails": "Rechnungsdetails",
+  "invoiceNumber": "Rechnungsnummer",
+  "invoiceDate": "Rechnungsdatum",
+  "dueDate": "Fälligkeitsdatum",
+  "deliveryDate": "Lieferdatum",
+  "status": "Status",
+  "total": "Gesamt",
+  "subtotal": "Zwischensumme",
+  "tax": "MwSt.",
+  "discount": "Rabatt",
+  "balanceDue": "Offener Betrag",
+  "amountPaid": "Bezahlt",
+  "notes": "Anmerkungen",
+  "internalNotes": "Interne Notizen",
+  "paymentTerms": "Zahlungsbedingungen",
+  "footer": "Fußzeile",
+  "shipping": "Versand",
+  "taxes": "Steuern",
+  "amount": "Betrag",
+  "loading": "Laden...",
+  "save": "Speichern",
+  "error": "Fehler",
+  "configured": "Konfiguriert",
+  "noLogo": "Kein Logo",
+  "download": "Herunterladen",
+  "uploadFile": "Datei hochladen",
+  "addInvoice": "Rechnung hinzufügen",
+  "invoiceList": "Rechnungsliste",
+
+  "breadcrumb": {
+    "home": "Startseite",
+    "invoices": "Rechnungen",
+    "list": "Liste",
+    "create": "Erstellen",
+    "details": "Details",
+    "edit": "Bearbeiten"
+  },
+
+  "form": {
+    "from": "Von:",
+    "fromDescription": "Von wem diese Rechnung gesendet wird",
+    "to": "An:",
+    "toDescription": "An wen diese Rechnung gesendet wird",
+    "customerDescription": "Wählen Sie einen Kunden für diese Rechnung",
+    "selectCustomer": "Kunde auswählen",
+    "searchCustomer": "Kunden suchen...",
+    "newCustomer": "Neuer Kunde",
+    "schedule": "Zeitplan:",
+    "scheduleDescription": "Rechnungszeitpunkt und Status",
+    "notes": "Notizen:",
+    "notesDescription": "Anmerkungen und Zahlungsbedingungen",
+    "customerNotes": "Kundennotizen",
+    "internalNotes": "Interne Notizen",
+    "enterNotes": "Notizen eingeben...",
+    "enterInternalNotes": "Interne Notizen eingeben...",
+    "paymentTerms": "Zahlungsbedingungen",
+    "enterPaymentTerms": "Zahlungsbedingungen eingeben...",
+    "itemDetails": "Positionsdetails:",
+    "itemDescription": "Eine oder mehrere Positionen hinzufügen",
+    "selectProduct": "Produkt auswählen",
+    "searchProduct": "Produkt suchen...",
+    "newProduct": "Neues Produkt",
+    "manualEntry": "Manuelle Eingabe",
+    "name": "Name",
+    "phoneNumber": "Telefonnummer",
+    "address": "Adresse",
+    "enterName": "Namen eingeben",
+    "enterAddress": "Adresse eingeben",
+    "invoiceNumber": "Rechnungsnummer",
+    "enterInvoiceNumber": "Rechnungsnummer eingeben",
+    "dateCreate": "Erstellungsdatum",
+    "selectDate": "Datum auswählen",
+    "statusLabel": "Status",
+    "item": "Position",
+    "enterItemName": "Positionsname eingeben",
+    "quantity": "Menge",
+    "price": "Preis",
+    "description": "Beschreibung",
+    "enterItemDescription": "Positionsbeschreibung eingeben",
+    "remove": "Entfernen",
+    "addItem": "Position hinzufügen",
+    "decrement": "Verringern",
+    "increment": "Erhöhen",
+    "updateInvoice": "Rechnung aktualisieren"
+  },
+
+  "table": {
+    "selectAll": "Alle auswählen",
+    "customer": "Kunde",
+    "email": "E-Mail",
+    "created": "Erstellt",
+    "editInvoice": "Rechnung bearbeiten",
+    "viewInvoice": "Rechnung ansehen",
+    "deleteInvoice": "Rechnung löschen",
+    "confirmDelete": "Möchten Sie die Rechnung #{id} wirklich löschen?",
+    "resend": "Erneut senden",
+    "invoice": "Rechnung",
+    "invoices": "Rechnungen"
+  },
+
+  "filter": {
+    "selectCreatedDate": "Erstellungsdatum auswählen",
+    "selectDueDate": "Fälligkeitsdatum auswählen",
+    "createdDate": "Erstellungsdatum",
+    "clear": "Löschen"
+  },
+
+  "details": {
+    "paid": "Bezahlt",
+    "from": "Von",
+    "billTo": "Rechnung an",
+    "creationDate": "Erstellungsdatum",
+    "notesTitle": "Anmerkungen",
+    "notesText": "Vielen Dank für Ihren Auftrag. Bei Fragen stehen wir Ihnen gerne zur Verfügung!"
+  },
+
+  "placeholders": {
+    "headerText": "Kopfzeile für Rechnungen...",
+    "footerText": "Fußzeile für Rechnungen...",
+    "termsText": "AGB-Text für Rechnungen...",
+    "paymentInstructions": "Zahlungsanweisungen...",
+    "emailSignature": "E-Mail-Signatur..."
+  },
+
+  "statuses": {
+    "DRAFT": "Entwurf",
+    "SENT": "Versendet",
+    "VIEWED": "Angesehen",
+    "PARTIAL": "Teilweise bezahlt",
+    "PAID": "Bezahlt",
+    "OVERDUE": "Überfällig",
+    "VOID": "Storniert"
+  },
+
+  "types": {
+    "INVOICE": "Rechnung",
+    "CREDIT_NOTE": "Gutschrift",
+    "QUOTE": "Angebot",
+    "RECEIPT": "Quittung"
+  },
+
+  "actions": {
+    "create": "Erstellen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "view": "Ansehen",
+    "finalize": "Finalisieren",
+    "send": "Versenden",
+    "void": "Stornieren",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "createCreditNote": "Gutschrift erstellen",
+    "downloadPdf": "PDF herunterladen",
+    "print": "Drucken",
+    "recordPayment": "Zahlung erfassen",
+    "createPaymentLink": "Zahlungslink erstellen"
+  },
+
+  "success": {
+    "created": "Rechnung erfolgreich erstellt",
+    "updated": "Rechnung erfolgreich aktualisiert",
+    "deleted": "Rechnung erfolgreich gelöscht",
+    "finalized": "Rechnung erfolgreich finalisiert",
+    "sent": "Rechnung erfolgreich versendet",
+    "voided": "Rechnung erfolgreich storniert",
+    "creditNoteCreated": "Gutschrift erfolgreich erstellt",
+    "pdfDownloaded": "PDF erfolgreich heruntergeladen",
+    "paymentRecorded": "Zahlung erfolgreich erfasst",
+    "paymentLinkCreated": "Zahlungslink erstellt",
+    "paypalOrderCreated": "PayPal-Bestellung erstellt",
+    "lineItemAdded": "Position hinzugefügt",
+    "lineItemUpdated": "Position aktualisiert",
+    "lineItemDeleted": "Position gelöscht"
+  },
+
+  "errors": {
+    "loadFailed": "Rechnung konnte nicht geladen werden",
+    "createFailed": "Rechnung konnte nicht erstellt werden",
+    "updateFailed": "Rechnung konnte nicht aktualisiert werden",
+    "deleteFailed": "Rechnung konnte nicht gelöscht werden",
+    "finalizeFailed": "Rechnung konnte nicht finalisiert werden",
+    "sendFailed": "Rechnung konnte nicht versendet werden",
+    "voidFailed": "Rechnung konnte nicht storniert werden",
+    "creditNoteFailed": "Gutschrift konnte nicht erstellt werden",
+    "pdfDownloadFailed": "PDF konnte nicht heruntergeladen werden",
+    "printFailed": "Drucken fehlgeschlagen",
+    "paymentFailed": "Zahlung konnte nicht erfasst werden",
+    "paymentLinkFailed": "Zahlungslink konnte nicht erstellt werden",
+    "paypalOrderFailed": "PayPal-Bestellung fehlgeschlagen",
+    "lineItemAddFailed": "Position konnte nicht hinzugefügt werden",
+    "lineItemUpdateFailed": "Position konnte nicht aktualisiert werden",
+    "lineItemDeleteFailed": "Position konnte nicht gelöscht werden"
+  },
+
+  "lineItems": {
+    "title": "Positionen",
+    "add": "Position hinzufügen",
+    "description": "Beschreibung",
+    "quantity": "Menge",
+    "unitPrice": "Einzelpreis",
+    "taxRate": "MwSt.-Satz",
+    "discount": "Rabatt",
+    "total": "Gesamt",
+    "product": "Produkt",
+    "selectProduct": "Produkt auswählen"
+  },
+
+  "customer": {
+    "title": "Kunden",
+    "subtitle": "Verwalten Sie Ihre Kunden",
+    "create": "Neuer Kunde",
+    "edit": "Kunde bearbeiten",
+    "view": "Kunde ansehen",
+    "displayName": "Anzeigename",
+    "companyName": "Firmenname",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "mobile": "Mobil",
+    "website": "Website",
+    "taxId": "Steuernummer",
+    "type": "Typ",
+    "types": {
+      "INDIVIDUAL": "Privatperson",
+      "COMPANY": "Unternehmen"
+    },
+    "billingAddress": "Rechnungsadresse",
+    "shippingAddress": "Lieferadresse",
+    "notes": "Notizen",
+    "notesPlaceholder": "Interne Notizen zum Kunden...",
+    "notesDescription": "Diese Notizen sind nur intern sichtbar und werden nicht auf Rechnungen angezeigt.",
+    "newCustomer": "Neuer Kunde",
+    "contact": "Kontakt",
+    "name": "Name",
+    "address": "Adresse",
+    "postalCode": "PLZ",
+    "city": "Stadt",
+    "state": "Bundesland",
+    "country": "Land",
+    "sameAsBilling": "Gleich wie Rechnungsadresse",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "blocked": "Gesperrt",
+    "importFromStudent": "Von Fahrschüler importieren",
+    "importFromBenefactor": "Von Kostenträger importieren",
+    "wizard": {
+      "basicInfo": "Grunddaten",
+      "address": "Adresse",
+      "review": "Überprüfen",
+      "contactLink": "Kontaktverknüpfung",
+      "basicDescription": "Geben Sie die grundlegenden Kundendaten ein",
+      "addressDescription": "Fügen Sie die Adressinformationen hinzu",
+      "reviewDescription": "Überprüfen Sie die Kundendaten und fügen Sie Notizen hinzu",
+      "contactLinkDescription": "Verknüpfen Sie diesen Kunden optional mit einem Kontakt",
+      "linkModes": {
+        "none": "Ohne Kontakt erstellen",
+        "noneDescription": "Kunde wird unabhängig von Kontakten erstellt",
+        "existing": "Mit bestehendem Kontakt verknüpfen",
+        "existingDescription": "Wählen Sie einen vorhandenen Kontakt aus",
+        "new": "Neuen Kontakt erstellen",
+        "newDescription": "Erstellen Sie einen neuen Kontakt für diesen Kunden"
+      },
+      "selectContact": "Kontakt auswählen",
+      "searchContacts": "Kontakte suchen...",
+      "noContactsFound": "Keine Kontakte gefunden",
+      "selectedContact": "Ausgewählter Kontakt",
+      "changeContact": "Kontakt ändern",
+      "removeContact": "Kontakt entfernen",
+      "skipContactLink": "Ohne Kontakt fortfahren"
+    },
+    "linkedContact": "Verknüpfter Kontakt",
+    "noLinkedContact": "Kein verknüpfter Kontakt",
+    "success": {
+      "created": "Kunde erfolgreich erstellt",
+      "updated": "Kunde erfolgreich aktualisiert",
+      "deleted": "Kunde erfolgreich gelöscht",
+      "imported": "Kunde erfolgreich importiert",
+      "contactLinked": "Kontakt erfolgreich verknüpft",
+      "contactUnlinked": "Kontaktverknüpfung entfernt",
+      "bulkDeleted": "{count, plural, =1 {1 Kunde} other {# Kunden}} erfolgreich gelöscht",
+      "statusUpdated": "Kundenstatus erfolgreich aktualisiert"
+    },
+    "errors": {
+      "createFailed": "Kunde konnte nicht erstellt werden",
+      "updateFailed": "Kunde konnte nicht aktualisiert werden",
+      "deleteFailed": "Kunde konnte nicht gelöscht werden",
+      "importFailed": "Kunde konnte nicht importiert werden",
+      "linkFailed": "Kontaktverknüpfung fehlgeschlagen",
+      "unlinkFailed": "Entfernen der Verknüpfung fehlgeschlagen",
+      "notFound": "Kunde nicht gefunden",
+      "statusUpdateFailed": "Kundenstatus konnte nicht aktualisiert werden"
+    },
+    "bulkDelete": {
+      "title": "{count, plural, =1 {1 Kunden löschen?} other {# Kunden löschen?}}",
+      "description": "{count, plural, =1 {Dieser Kunde wird} other {Diese # Kunden werden}} dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "details": "Kundendetails",
+    "contactInfo": "Kontaktinformationen",
+    "address": "Adresse",
+    "additionalInfo": "Zusätzliche Informationen",
+    "vatNumber": "USt-IdNr.",
+    "notes": "Notizen",
+    "backToList": "Zurück zur Liste",
+    "stats": {
+      "title": "Statistiken",
+      "invoiceCount": "Anzahl Rechnungen",
+      "totalInvoiced": "Gesamt fakturiert",
+      "totalPaid": "Gesamt bezahlt",
+      "balanceDue": "Offener Betrag"
+    }
+  },
+
+  "product": {
+    "title": "Produkte",
+    "subtitle": "Verwalten Sie Ihre Produkte und Dienstleistungen",
+    "create": "Neues Produkt",
+    "edit": "Produkt bearbeiten",
+    "view": "Produkt ansehen",
+    "name": "Name",
+    "description": "Beschreibung",
+    "sku": "Artikelnummer",
+    "type": "Typ",
+    "types": {
+      "SERVICE": "Dienstleistung",
+      "PRODUCT": "Produkt",
+      "PHYSICAL": "Physisch",
+      "DIGITAL": "Digital",
+      "SUBSCRIPTION": "Abonnement"
+    },
+    "unitPrice": "Einzelpreis",
+    "taxRate": "MwSt.-Satz",
+    "unit": "Einheit",
+    "category": "Kategorie",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "status": {
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Inaktiv",
+      "ARCHIVED": "Archiviert"
+    },
+    "details": "Produktdetails",
+    "pricingInfo": "Preisinformationen",
+    "additionalInfo": "Zusätzliche Informationen",
+    "wizard": {
+      "basicInfo": "Grunddaten",
+      "pricing": "Preisgestaltung",
+      "review": "Überprüfen",
+      "basicDescription": "Geben Sie die grundlegenden Produktdaten ein",
+      "pricingDescription": "Legen Sie Preis und Steuersatz fest",
+      "reviewDescription": "Überprüfen Sie die Produktdaten vor dem Speichern"
+    },
+    "bulkDelete": {
+      "title": "{count, plural, =1 {1 Produkt löschen?} other {# Produkte löschen?}}",
+      "description": "{count, plural, =1 {Dieses Produkt wird} other {Diese # Produkte werden}} dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "success": {
+      "created": "Produkt erfolgreich erstellt",
+      "updated": "Produkt erfolgreich aktualisiert",
+      "deleted": "Produkt erfolgreich gelöscht",
+      "bulkDeleted": "{count, plural, =1 {1 Produkt} other {# Produkte}} erfolgreich gelöscht",
+      "statusUpdated": "Produktstatus erfolgreich aktualisiert"
+    },
+    "errors": {
+      "createFailed": "Produkt konnte nicht erstellt werden",
+      "updateFailed": "Produkt konnte nicht aktualisiert werden",
+      "deleteFailed": "Produkt konnte nicht gelöscht werden",
+      "notFound": "Produkt nicht gefunden",
+      "statusUpdateFailed": "Produktstatus konnte nicht aktualisiert werden"
+    }
+  },
+
+  "category": {
+    "title": "Kategorien",
+    "create": "Neue Kategorie",
+    "edit": "Kategorie bearbeiten",
+    "delete": "Kategorie löschen",
+    "name": "Name",
+    "description": "Beschreibung",
+    "parent": "Übergeordnete Kategorie",
+    "emptyState": "Noch keine Kategorien. Erstellen Sie eine, um Ihre Produkte zu organisieren.",
+    "wizard": {
+      "basicInfo": "Grunddaten",
+      "review": "Überprüfen",
+      "basicDescription": "Geben Sie die grundlegenden Kategoriedaten ein",
+      "reviewDescription": "Überprüfen Sie die Kategoriedaten vor dem Speichern",
+      "reviewNote": "Nach dem Erstellen können Sie die Kategorie Ihren Produkten zuweisen."
+    },
+    "success": {
+      "created": "Kategorie erfolgreich erstellt",
+      "updated": "Kategorie erfolgreich aktualisiert",
+      "deleted": "Kategorie erfolgreich gelöscht"
+    },
+    "errors": {
+      "createFailed": "Kategorie konnte nicht erstellt werden",
+      "updateFailed": "Kategorie konnte nicht aktualisiert werden",
+      "deleteFailed": "Kategorie konnte nicht gelöscht werden"
+    }
+  },
+
+  "recurring": {
+    "title": "Wiederkehrende Rechnungen",
+    "subtitle": "Automatisieren Sie wiederkehrende Rechnungen",
+    "create": "Neuer Zeitplan",
+    "edit": "Zeitplan bearbeiten",
+    "view": "Zeitplan ansehen",
+    "name": "Name",
+    "description": "Beschreibung",
+    "frequency": "Häufigkeit",
+    "frequencies": {
+      "WEEKLY": "Wöchentlich",
+      "BIWEEKLY": "Alle 2 Wochen",
+      "MONTHLY": "Monatlich",
+      "QUARTERLY": "Vierteljährlich",
+      "SEMI_ANNUALLY": "Halbjährlich",
+      "ANNUALLY": "Jährlich",
+      "CUSTOM": "Benutzerdefiniert"
+    },
+    "interval": "Intervall",
+    "startDate": "Startdatum",
+    "endDate": "Enddatum",
+    "nextRun": "Nächste Ausführung",
+    "lastRun": "Letzte Ausführung",
+    "runCount": "Ausführungen",
+    "maxRuns": "Max. Ausführungen",
+    "status": "Status",
+    "statuses": {
+      "ACTIVE": "Aktiv",
+      "PAUSED": "Pausiert",
+      "CANCELLED": "Abgebrochen",
+      "COMPLETED": "Abgeschlossen"
+    },
+    "autoSend": "Automatisch versenden",
+    "daysBeforeDue": "Tage vor Fälligkeit",
+    "actions": {
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "cancel": "Abbrechen",
+      "generate": "Rechnung generieren"
+    },
+    "success": {
+      "created": "Zeitplan erfolgreich erstellt",
+      "updated": "Zeitplan erfolgreich aktualisiert",
+      "deleted": "Zeitplan erfolgreich gelöscht",
+      "paused": "Zeitplan pausiert",
+      "resumed": "Zeitplan fortgesetzt",
+      "cancelled": "Zeitplan abgebrochen",
+      "invoiceGenerated": "Rechnung erfolgreich generiert",
+      "itemAdded": "Position hinzugefügt",
+      "itemUpdated": "Position aktualisiert",
+      "itemDeleted": "Position gelöscht"
+    },
+    "errors": {
+      "createFailed": "Zeitplan konnte nicht erstellt werden",
+      "updateFailed": "Zeitplan konnte nicht aktualisiert werden",
+      "deleteFailed": "Zeitplan konnte nicht gelöscht werden",
+      "pauseFailed": "Zeitplan konnte nicht pausiert werden",
+      "resumeFailed": "Zeitplan konnte nicht fortgesetzt werden",
+      "cancelFailed": "Zeitplan konnte nicht abgebrochen werden",
+      "generateFailed": "Rechnung konnte nicht generiert werden",
+      "itemAddFailed": "Position konnte nicht hinzugefügt werden",
+      "itemUpdateFailed": "Position konnte nicht aktualisiert werden",
+      "itemDeleteFailed": "Position konnte nicht gelöscht werden"
+    }
+  },
+
+  "branding": {
+    "title": "Branding",
+    "subtitle": "Passen Sie Ihr Erscheinungsbild an",
+    "logo": "Logo",
+    "uploadLogo": "Logo hochladen",
+    "removeLogo": "Logo entfernen",
+    "colors": "Farben",
+    "primaryColor": "Primärfarbe",
+    "secondaryColor": "Sekundärfarbe",
+    "accentColor": "Akzentfarbe",
+    "invoiceCustomization": "Rechnungsanpassung",
+    "headerText": "Kopfzeile",
+    "footerText": "Fußzeile",
+    "termsText": "AGB-Text",
+    "paymentInstructions": "Zahlungsanweisungen",
+    "emailSignature": "E-Mail-Signatur",
+    "success": {
+      "updated": "Branding erfolgreich aktualisiert",
+      "logoUploaded": "Logo erfolgreich hochgeladen",
+      "logoRemoved": "Logo erfolgreich entfernt"
+    },
+    "errors": {
+      "updateFailed": "Branding konnte nicht aktualisiert werden",
+      "logoUploadFailed": "Logo konnte nicht hochgeladen werden",
+      "logoRemoveFailed": "Logo konnte nicht entfernt werden"
+    }
+  },
+
+  "payments": {
+    "title": "Zahlungseinstellungen",
+    "subtitle": "Konfigurieren Sie Ihre Zahlungsmethoden",
+    "stripe": {
+      "title": "Stripe",
+      "enabled": "Stripe aktiviert",
+      "publishableKey": "Publishable Key",
+      "secretKey": "Secret Key",
+      "testConnection": "Verbindung testen"
+    },
+    "paypal": {
+      "title": "PayPal",
+      "enabled": "PayPal aktiviert",
+      "clientId": "Client ID",
+      "secret": "Secret",
+      "mode": "Modus",
+      "modes": {
+        "sandbox": "Sandbox (Test)",
+        "live": "Live (Produktion)"
+      },
+      "testConnection": "Verbindung testen"
+    },
+    "bankTransfer": {
+      "title": "Banküberweisung",
+      "enabled": "Banküberweisung aktiviert"
+    },
+    "linkExpiry": "Zahlungslink-Gültigkeit (Stunden)",
+    "success": {
+      "updated": "Zahlungseinstellungen erfolgreich aktualisiert",
+      "stripeConnected": "Stripe erfolgreich verbunden",
+      "paypalConnected": "PayPal erfolgreich verbunden"
+    },
+    "errors": {
+      "updateFailed": "Zahlungseinstellungen konnten nicht aktualisiert werden",
+      "stripeNotConnected": "Stripe-Verbindung fehlgeschlagen",
+      "paypalNotConnected": "PayPal-Verbindung fehlgeschlagen",
+      "stripeTestFailed": "Stripe-Verbindungstest fehlgeschlagen",
+      "paypalTestFailed": "PayPal-Verbindungstest fehlgeschlagen"
+    }
+  },
+
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Verwalten Sie Ihre Rechnungseinstellungen"
+  },
+
+  "filters": {
+    "search": "Suchen...",
+    "status": "Status",
+    "customer": "Kunde",
+    "dateRange": "Zeitraum",
+    "from": "Von",
+    "to": "Bis",
+    "reset": "Zurücksetzen"
+  },
+
+  "empty": {
+    "noInvoices": "Keine Rechnungen gefunden",
+    "noCustomers": "Keine Kunden gefunden",
+    "noProducts": "Keine Produkte gefunden",
+    "noRecurring": "Keine wiederkehrenden Rechnungen gefunden",
+    "createFirst": "Erstellen Sie Ihre erste"
+  },
+
+  "confirmations": {
+    "deleteInvoice": "Möchten Sie diese Rechnung wirklich löschen?",
+    "voidInvoice": "Möchten Sie diese Rechnung wirklich stornieren?",
+    "deleteCustomer": "Möchten Sie diesen Kunden wirklich löschen?",
+    "deleteProduct": "Möchten Sie dieses Produkt wirklich löschen?",
+    "deleteCategory": "Möchten Sie diese Kategorie wirklich löschen? Produkte in dieser Kategorie werden unkategorisiert.",
+    "deleteSchedule": "Möchten Sie diesen Zeitplan wirklich löschen?",
+    "cancelSchedule": "Möchten Sie diesen Zeitplan wirklich abbrechen?",
+    "voidReason": "Stornierungsgrund",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen"
+  }
+}

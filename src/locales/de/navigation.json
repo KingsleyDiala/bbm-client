@@ -67,7 +67,17 @@
     "search": "Suche",
     "accountSettings": "Kontoeinstellungen",
     "rolesPermissions": "Rollen & Berechtigungen",
-    "appSettings": "App-Einstellungen"
+    "appSettings": "App-Einstellungen",
+    "invoices": "Rechnungen"
+  },
+
+  "invoices": {
+    "overview": "Übersicht",
+    "create": "Erstellen",
+    "customers": "Kunden",
+    "products": "Produkte",
+    "recurring": "Wiederkehrend",
+    "settings": "Einstellungen"
   },
 
   "fsManager": {

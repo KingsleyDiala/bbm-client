@@ -54,6 +54,50 @@ export const invoiceFormSchema = z.object({
 // generate form types from zod validation schema
 export type InvoiceFormTypes = z.infer<typeof invoiceFormSchema>;
 
+export const getStatusOptions = (t: (key: string) => string) => [
+  {
+    value: 'paid',
+    name: t('statuses.PAID'),
+    label: (
+      <div className="flex items-center">
+        <Badge color="success" renderAsDot />
+        <Text className="ms-2 font-medium text-green-dark">{t('statuses.PAID')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'pending',
+    name: t('statuses.SENT'),
+    label: (
+      <div className="flex items-center">
+        <Badge color="warning" renderAsDot />
+        <Text className="ms-2 font-medium text-orange-dark">{t('statuses.SENT')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'overdue',
+    name: t('statuses.OVERDUE'),
+    label: (
+      <div className="flex items-center">
+        <Badge color="danger" renderAsDot />
+        <Text className="ms-2 font-medium text-red-dark">{t('statuses.OVERDUE')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'draft',
+    name: t('statuses.DRAFT'),
+    label: (
+      <div className="flex items-center">
+        <Badge className="bg-gray-400" renderAsDot />
+        <Text className="ms-2 font-medium text-gray-600">{t('statuses.DRAFT')}</Text>
+      </div>
+    ),
+  },
+];
+
+// Legacy export for backward compatibility
 export const statusOptions = [
   {
     value: 'paid',

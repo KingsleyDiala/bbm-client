@@ -7,6 +7,13 @@
   "cancel": "Abbrechen",
   "ok": "OK",
   "understood": "Verstanden",
+  "delete": "Löschen",
+  "deleteConfirmWord": "löschen",
+  "deleteConfirmInstruction": "Geben Sie \"{word}\" ein, um das Löschen zu bestätigen",
+  "deleteConfirmation": {
+    "typeToConfirm": "Geben Sie \"{word}\" ein, um zu bestätigen"
+  },
+  "andMore": "und {count} weitere",
   "createdAt": "Erstellt am",
   "feedbackModal": {
     "defaultTitles": {

@@ -41,7 +41,9 @@
     "notes": "Notizen",
     "tags": "Tags",
     "entityLinks": "Verknüpfungen",
-    "guardianLinks": "Erziehungsberechtigter von"
+    "guardianLinks": "Erziehungsberechtigter von",
+    "linkedCustomers": "Verknüpfte Kunden",
+    "noLinkedCustomers": "Keine verknüpften Kunden"
   },
   "form": {
     "createTitle": "Neuer Kontakt",
@@ -127,9 +129,15 @@
     "STUDENT": "Fahrschüler",
     "INSTRUCTOR": "Fahrlehrer",
     "BENEFACTOR": "Kostenträger",
+    "CUSTOMER": "Rechnungskunde",
+    "INDIVIDUAL": "Privatperson",
+    "COMPANY": "Unternehmen",
     "student": "Fahrschüler",
     "instructor": "Fahrlehrer",
-    "benefactor": "Kostenträger"
+    "benefactor": "Kostenträger",
+    "customer": "Rechnungskunde",
+    "individual": "Privatperson",
+    "company": "Unternehmen"
   },
   "entityLink": {
     "title": "Entity verknüpfen",

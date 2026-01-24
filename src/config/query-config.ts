@@ -152,6 +152,18 @@ export const QUERY_KEYS = {
   LEDGER_ENTRIES: 'ledger_entries',
   // Bulk Regeneration
   BULK_REGENERATION_STATUS: 'bulk_regeneration_status',
+  // Standalone Invoice System
+  STANDALONE_INVOICES: 'standalone_invoices',
+  STANDALONE_INVOICE: 'standalone_invoice',
+  STANDALONE_CUSTOMERS: 'standalone_customers',
+  STANDALONE_CUSTOMER: 'standalone_customer',
+  STANDALONE_PRODUCTS: 'standalone_products',
+  STANDALONE_PRODUCT: 'standalone_product',
+  STANDALONE_CATEGORIES: 'standalone_categories',
+  STANDALONE_RECURRING: 'standalone_recurring',
+  STANDALONE_RECURRING_SCHEDULE: 'standalone_recurring_schedule',
+  STANDALONE_BRANDING: 'standalone_branding',
+  STANDALONE_PAYMENT_SETTINGS: 'standalone_payment_settings',
 };
 
 /**

@@ -15,34 +15,41 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 
-function getStatusBadge(status: string) {
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('de-DE', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(value);
+};
+
+function getStatusBadge(status: string, t: (key: string) => string) {
   switch (status.toLowerCase()) {
     case 'pending':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">{t('statuses.SENT')}</Text>
         </div>
       );
     case 'paid':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">{t('statuses.PAID')}</Text>
         </div>
       );
     case 'overdue':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">{t('statuses.OVERDUE')}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">{t('statuses.DRAFT')}</Text>
         </div>
       );
   }
@@ -56,6 +63,7 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  t: (key: string) => string;
 };
 
 export const getColumns = ({
@@ -66,12 +74,13 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  t,
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <CheckboxComponent
-          label="Select All"
+          label={t('table.selectAll')}
           onChange={() => handleSelectAll()}
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
@@ -94,7 +103,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Customer" />,
+    title: <HeaderCell title={t('table.customer')} />,
     dataIndex: 'customer',
     key: 'customer',
     width: 250,
@@ -109,7 +118,7 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Email" />,
+    title: <HeaderCell title={t('table.email')} />,
     dataIndex: 'email',
     key: 'email',
     width: 250,
@@ -118,7 +127,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Created"
+        title={t('table.created')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
@@ -134,7 +143,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Due Date"
+        title={t('dueDate')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'dueDate'
@@ -150,7 +159,7 @@ export const getColumns = ({
   {
     title: (
       <HeaderCell
-        title="Amount"
+        title={t('amount')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
@@ -161,18 +170,18 @@ export const getColumns = ({
     dataIndex: 'amount',
     key: 'amount',
     width: 200,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
-        ${value}
+    render: (value: number) => (
+      <Text className="font-medium text-gray-700">
+        {formatCurrency(value)}
       </Text>
     ),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t('status')} />,
     dataIndex: 'status',
     key: 'status',
     width: 120,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => getStatusBadge(value, t),
   },
   {
     title: <></>,
@@ -183,7 +192,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
-          content={() => 'Edit Invoice'}
+          content={() => t('table.editInvoice')}
           placement="top"
           color="invert"
         >
@@ -200,7 +209,7 @@ export const getColumns = ({
         </Tooltip>
         <Tooltip
           size="sm"
-          content={() => 'View Invoice'}
+          content={() => t('table.viewInvoice')}
           placement="top"
           color="invert"
         >
@@ -216,8 +225,8 @@ export const getColumns = ({
           </Link>
         </Tooltip>
         <ActionPopover
-          title={`Delete the invoice`}
-          description={`Are you sure you want to delete this #${row.id} invoice?`}
+          title={t('table.deleteInvoice')}
+          description={t('table.confirmDelete', { id: row.id })}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>

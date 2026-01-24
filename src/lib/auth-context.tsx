@@ -321,18 +321,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timeoutId);
 
       if (response.ok) {
-        await response.json();
+        const result = await response.json();
+        // Verify backend confirmed revocation
+        if (result.success && result.data?.sessions_revoked !== undefined) {
+          console.log(
+            `[Auth] Backend confirmed ${result.data.sessions_revoked} sessions revoked`
+          );
+        }
       } else if (response.status === 401) {
-        // Already logged out
+        // Already logged out - acceptable
+        console.log('[Auth] Already logged out (401)');
       } else if (response.status === 429) {
         // Rate limited - too many logout attempts
+        console.warn('[Auth] Logout rate limited');
       } else {
-        // Logout failed, continue with local cleanup
+        // Logout failed, log warning but continue with local cleanup
+        console.warn('[Auth] Backend logout failed:', response.status);
         await response.json().catch(() => ({}));
       }
     } catch (error) {
       // Handle logout errors silently and continue with local logout
+      console.warn('[Auth] Logout request failed:', error);
     } finally {
+      // Clear request context session ID
+      try {
+        const { clearSessionId } = await import('./request-context');
+        clearSessionId();
+      } catch {
+        // Module not available, continue
+      }
       // Get stored redirect URL before clearing session storage
       const storedUrl = sessionStorage.getItem('auth_redirect_url');
 

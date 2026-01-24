@@ -8,6 +8,7 @@ import {
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
   PiAddressBookDuotone,
+  PiCurrencyDollarDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useNavigationTranslation } from '@/hooks/use-translation';
@@ -92,6 +93,43 @@ export function useTranslatedMenuItems(): MenuItem[] {
         {
           name: t('fsManager.masterData'),
           href: routes.fsManager.masterData.index,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('menu.invoices'),
+      href: '#',
+      icon: <PiCurrencyDollarDuotone />,
+      dropdownItems: [
+        {
+          name: t('invoices.overview'),
+          href: routes.invoice.home,
+          badge: '',
+        },
+        {
+          name: t('invoices.create'),
+          href: routes.invoice.create,
+          badge: '',
+        },
+        {
+          name: t('invoices.customers'),
+          href: routes.invoice.customers,
+          badge: '',
+        },
+        {
+          name: t('invoices.products'),
+          href: routes.invoice.products,
+          badge: '',
+        },
+        {
+          name: t('invoices.recurring'),
+          href: routes.invoice.recurring,
+          badge: '',
+        },
+        {
+          name: t('invoices.settings'),
+          href: routes.invoice.settings,
           badge: '',
         },
       ],

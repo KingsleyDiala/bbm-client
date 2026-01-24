@@ -1,4 +1,5 @@
 {
+  "close": "Schließen",
   "firstName": "Vorname",
   "lastName": "Nachname",
   "email": "E-Mail",
@@ -19,6 +20,10 @@
   "label": "Bezeichnung",
   "placeholder": "Platzhalter",
   "value": "Wert",
+  "cancel": "Abbrechen",
+  "back": "Zurück",
+  "next": "Weiter",
+  "save": "Speichern",
   "buttons": {
     "edit": "Bearbeiten",
     "refresh": "Aktualisieren",
@@ -28,6 +33,8 @@
     "save": "Speichern",
     "reset": "Zurücksetzen",
     "create": "Erstellen",
+    "back": "Zurück",
+    "next": "Weiter",
     "assignStudents": "Schüler zuweisen",
     "assignVehicles": "Fahrzeuge zuweisen",
     "availability": "Verfügbarkeit"
@@ -139,7 +146,17 @@
     "enterVehicleName": "Fahrzeugname eingeben",
     "enterLicensePlate": "Kennzeichen eingeben",
     "enterChassisNumber": "Fahrgestellnummer eingeben",
-    "enterMileage": "Kilometerstand eingeben"
+    "enterMileage": "Kilometerstand eingeben",
+    "productName": "Produktname eingeben",
+    "sku": "Artikelnummer eingeben",
+    "description": "Beschreibung eingeben",
+    "unit": "Einheit eingeben (z.B. Stück, Stunde)",
+    "selectCategory": "Kategorie auswählen",
+    "selectType": "Typ auswählen",
+    "selectTaxRate": "Steuersatz auswählen",
+    "selectStatus": "Status auswählen",
+    "categoryName": "Kategoriename eingeben",
+    "selectParentCategory": "Übergeordnete Kategorie auswählen"
   },
   "labels": {
     "class": "Klasse",

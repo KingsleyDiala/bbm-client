@@ -1,6 +1,7 @@
 import { routes } from '@/config/routes';
 import { IconType } from 'react-icons/lib';
 import {
+  PiCurrencyDollar,
   PiHouse,
   PiLightning,
   PiCar,
@@ -117,34 +118,37 @@ export const berylliumMenuItems: MenuItemsType[] = [
         ],
       },
 
-      // {
-      //   name: 'Invoice',
-      //   description: 'Professional-looking invoices for each customer order',
-      //   icon: PiCurrencyDollar,
-      //   subMenuItems: [
-      //     {
-      //       name: 'List',
-      //       href: routes.invoice.home,
-      //     },
-      //     {
-      //       name: 'Details',
-      //       href: routes.invoice.details(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Create',
-      //       href: routes.invoice.create,
-      //     },
-      //     {
-      //       name: 'Edit',
-      //       href: routes.invoice.edit(DUMMY_ID),
-      //     },
-      //   ],
-      // },
-      // {
-      //   name: 'Kalendar',
-      //   href: routes.eventCalendar,
-      //   icon: PiCalendarPlus,
-      // },
+      {
+        name: 'Rechnungen',
+        description: 'Rechnungen erstellen und verwalten',
+        icon: PiCurrencyDollar,
+        subMenuItems: [
+          {
+            name: 'Übersicht',
+            href: routes.invoice.home,
+          },
+          {
+            name: 'Erstellen',
+            href: routes.invoice.create,
+          },
+          {
+            name: 'Kunden',
+            href: routes.invoice.customers,
+          },
+          {
+            name: 'Produkte',
+            href: routes.invoice.products,
+          },
+          {
+            name: 'Wiederkehrend',
+            href: routes.invoice.recurring,
+          },
+          {
+            name: 'Einstellungen',
+            href: routes.invoice.settings,
+          },
+        ],
+      },
       {
         name: 'Datei-Manager',
         description:

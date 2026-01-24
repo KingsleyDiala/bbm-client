@@ -162,7 +162,7 @@ export default function Select({
           parsedValue = rawValue;
           break;
         case 'number':
-          parsedValue = rawValue ? parseInt(rawValue, 10) : null;
+          parsedValue = rawValue ? parseFloat(rawValue) : null;
           break;
         case 'array':
           parsedValue = rawValue ? rawValue.split(',') : [];

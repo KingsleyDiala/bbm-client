@@ -41,7 +41,9 @@
     "notes": "Notes",
     "tags": "Tags",
     "entityLinks": "Linked Entities",
-    "guardianLinks": "Guardian of"
+    "guardianLinks": "Guardian of",
+    "linkedCustomers": "Linked Customers",
+    "noLinkedCustomers": "No linked customers"
   },
   "form": {
     "createTitle": "New Contact",
@@ -127,9 +129,15 @@
     "STUDENT": "Student",
     "INSTRUCTOR": "Instructor",
     "BENEFACTOR": "Cost Carrier",
+    "CUSTOMER": "Invoice Customer",
+    "INDIVIDUAL": "Individual",
+    "COMPANY": "Company",
     "student": "Student",
     "instructor": "Instructor",
-    "benefactor": "Cost Carrier"
+    "benefactor": "Cost Carrier",
+    "customer": "Invoice Customer",
+    "individual": "Individual",
+    "company": "Company"
   },
   "entityLink": {
     "title": "Link Entity",

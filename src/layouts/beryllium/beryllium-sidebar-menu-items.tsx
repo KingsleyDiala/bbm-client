@@ -1,6 +1,7 @@
 import { routes } from '@/config/routes';
 import {
   PiCalendarPlus,
+  PiCurrencyDollarDuotone,
   PiMagnifyingGlass,
   PiUser,
   PiUserGear,
@@ -29,34 +30,37 @@ export const berylliumSidebarMenuItems = [
   },
   // label end
 
-  // {
-  //   name: 'Invoice',
-  //   href: '#',
-  //   icon: <PiCurrencyDollarDuotone />,
-  //   dropdownItems: [
-  //     {
-  //       name: 'List',
-  //       href: routes.invoice.home,
-  //     },
-  //     {
-  //       name: 'Details',
-  //       href: routes.invoice.details(DUMMY_ID),
-  //     },
-  //     {
-  //       name: 'Create',
-  //       href: routes.invoice.create,
-  //     },
-  //     {
-  //       name: 'Edit',
-  //       href: routes.invoice.edit(DUMMY_ID),
-  //     },
-  //   ],
-  // },
-  // {
-  //   name: 'File Manager',
-  //   href: routes.file.manager,
-  //   icon: <PiFolderNotchDuotone />,
-  // },
+  {
+    name: 'Rechnungen',
+    href: '#',
+    icon: <PiCurrencyDollarDuotone />,
+    dropdownItems: [
+      {
+        name: 'Übersicht',
+        href: routes.invoice.home,
+      },
+      {
+        name: 'Erstellen',
+        href: routes.invoice.create,
+      },
+      {
+        name: 'Kunden',
+        href: routes.invoice.customers,
+      },
+      {
+        name: 'Produkte',
+        href: routes.invoice.products,
+      },
+      {
+        name: 'Wiederkehrend',
+        href: routes.invoice.recurring,
+      },
+      {
+        name: 'Einstellungen',
+        href: routes.invoice.settings,
+      },
+    ],
+  },
   {
     name: 'navigation:menu.fsManager',
     href: '#',

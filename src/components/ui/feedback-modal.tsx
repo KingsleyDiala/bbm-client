@@ -170,7 +170,7 @@ export function FeedbackModalContent({
   };
 
   return (
-    <div className={cn('flex flex-col items-center p-6', className)}>
+    <div className={cn('flex flex-col items-center pt-4', className)}>
       {/* Icon */}
       <div
         className={cn(
@@ -189,21 +189,13 @@ export function FeedbackModalContent({
       )}
 
       {/* Message */}
-      <p
-        className={cn(
-          'text-center text-gray-600',
-          title ? 'mt-2' : 'mt-4'
-        )}
-      >
+      <p className={cn('text-center text-gray-600', title ? 'mt-2' : 'mt-4')}>
         {message}
       </p>
 
       {/* Action buttons */}
       <div
-        className={cn(
-          'mt-6 w-full',
-          secondaryButtonText ? 'flex gap-3' : ''
-        )}
+        className={cn('mt-6 w-full', secondaryButtonText ? 'flex gap-3' : '')}
       >
         {secondaryButtonText && (
           <Button
