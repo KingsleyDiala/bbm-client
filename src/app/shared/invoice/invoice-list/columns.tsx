@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type Invoice } from '@/data/invoice-data';
+import { StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/invoice-data';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -23,28 +23,45 @@ const formatCurrency = (value: number) => {
 };
 
 function getStatusBadge(status: string, t: (key: string) => string) {
-  switch (status.toLowerCase()) {
-    case 'pending':
+  const upperStatus = status.toUpperCase();
+  switch (upperStatus) {
+    case 'SENT':
+    case 'VIEWED':
       return (
         <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{t('statuses.SENT')}</Text>
+          <Badge color="info" renderAsDot />
+          <Text className="ms-2 font-medium text-blue-dark">{t(`statuses.${upperStatus}`)}</Text>
         </div>
       );
-    case 'paid':
+    case 'PAID':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">{t('statuses.PAID')}</Text>
         </div>
       );
-    case 'overdue':
+    case 'OVERDUE':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
           <Text className="ms-2 font-medium text-red-dark">{t('statuses.OVERDUE')}</Text>
         </div>
       );
+    case 'PARTIAL':
+      return (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">{t('statuses.PARTIAL')}</Text>
+        </div>
+      );
+    case 'VOID':
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">{t('statuses.VOID')}</Text>
+        </div>
+      );
+    case 'DRAFT':
     default:
       return (
         <div className="flex items-center">
@@ -55,15 +72,20 @@ function getStatusBadge(status: string, t: (key: string) => string) {
   }
 }
 
+interface SortConfig {
+  key: string;
+  direction: 'asc' | 'desc';
+}
+
 type Columns = {
-  data: any[];
-  sortConfig?: any;
-  handleSelectAll: any;
+  data: StandaloneInvoiceWithRelations[];
+  sortConfig?: SortConfig;
+  handleSelectAll: () => void;
   checkedItems: string[];
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  t: (key: string) => string;
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 export const getColumns = ({
@@ -109,11 +131,11 @@ export const getColumns = ({
     width: 250,
     hidden: 'customer',
 
-    render: (_: string, row: Invoice) => (
+    render: (_: string, row: StandaloneInvoiceWithRelations) => (
       <AvatarCard
-        src={row.avatar}
-        name={row.name}
-        description={`INV-${row.id}`}
+        src=""
+        name={row.customer?.name || '-'}
+        description={row.invoice_number_formatted || `INV-${row.id.slice(0, 8)}`}
       />
     ),
   },
@@ -122,7 +144,8 @@ export const getColumns = ({
     dataIndex: 'email',
     key: 'email',
     width: 250,
-    render: (email: string) => email.toLowerCase(),
+    render: (_: string, row: StandaloneInvoiceWithRelations) =>
+      row.customer?.email?.toLowerCase() || '-',
   },
   {
     title: (
@@ -130,15 +153,15 @@ export const getColumns = ({
         title={t('table.created')}
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('createdAt'),
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    onHeaderCell: () => onHeaderCellClick('created_at'),
+    dataIndex: 'created_at',
+    key: 'created_at',
     width: 200,
-    render: (value: Date) => <DateCell hideTime date={value} />,
+    render: (value: string) => <DateCell hideTime date={new Date(value)} />,
   },
   {
     title: (
@@ -146,15 +169,15 @@ export const getColumns = ({
         title={t('dueDate')}
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'dueDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'due_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('dueDate'),
-    dataIndex: 'dueDate',
-    key: 'dueDate',
+    onHeaderCell: () => onHeaderCellClick('due_date'),
+    dataIndex: 'due_date',
+    key: 'due_date',
     width: 200,
-    render: (value: Date) => <DateCell hideTime date={value} />,
+    render: (value: string) => <DateCell hideTime date={new Date(value)} />,
   },
   {
     title: (
@@ -162,13 +185,13 @@ export const getColumns = ({
         title={t('amount')}
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'total_amount'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('amount'),
-    dataIndex: 'amount',
-    key: 'amount',
+    onHeaderCell: () => onHeaderCellClick('total_amount'),
+    dataIndex: 'total_amount',
+    key: 'total_amount',
     width: 200,
     render: (value: number) => (
       <Text className="font-medium text-gray-700">

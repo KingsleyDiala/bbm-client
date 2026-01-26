@@ -55,15 +55,24 @@ interface UseStandaloneInvoicesOptions {
   search?: string;
 }
 
+interface UseStandaloneInvoicesResult {
+  invoices: ListInvoicesResponse['data'];
+  total: number;
+}
+
 /**
  * Hook to fetch all standalone invoices
  */
 export const useStandaloneInvoices = (options: UseStandaloneInvoicesOptions) => {
-  return useQuery<ListInvoicesResponse['data'], Error>({
+  return useQuery<UseStandaloneInvoicesResult, Error>({
     queryKey: [QUERY_KEYS.STANDALONE_INVOICES, options],
     queryFn: async () => {
       const response = await standaloneInvoiceApiHelper.getAll(options);
-      return response.data.data;
+      // Backend returns { success, data: [...invoices], total }
+      return {
+        invoices: response.data.data,
+        total: response.data.total,
+      };
     },
     enabled: !!options.business_id,
     placeholderData: (previousData) => previousData,
@@ -503,6 +512,7 @@ export const useRecordStandalonePayment = () => {
  */
 export const useCreateStripePaymentLink = () => {
   const t = useTranslations('standalone-invoice');
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({
@@ -518,12 +528,15 @@ export const useCreateStripePaymentLink = () => {
       );
       return response.data;
     },
-    onSuccess: (response) => {
+    onSuccess: (response, { invoiceId }) => {
       const message = getSuccessMessage(
         response,
         t('success.paymentLinkCreated')
       );
       toast.success(message);
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STANDALONE_INVOICE, invoiceId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.paymentLinkFailed'));
@@ -537,6 +550,7 @@ export const useCreateStripePaymentLink = () => {
  */
 export const useCreatePayPalOrder = () => {
   const t = useTranslations('standalone-invoice');
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({
@@ -552,12 +566,15 @@ export const useCreatePayPalOrder = () => {
       );
       return response.data;
     },
-    onSuccess: (response) => {
+    onSuccess: (response, { invoiceId }) => {
       const message = getSuccessMessage(
         response,
         t('success.paypalOrderCreated')
       );
       toast.success(message);
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STANDALONE_INVOICE, invoiceId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.paypalOrderFailed'));
@@ -592,13 +609,19 @@ export const useDownloadStandaloneInvoicePdf = () => {
       );
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename || `Rechnung-${invoiceId}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      let link: HTMLAnchorElement | null = null;
+      try {
+        link = document.createElement('a');
+        link.href = url;
+        link.download = filename || `Rechnung-${invoiceId}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        if (link && document.body.contains(link)) {
+          document.body.removeChild(link);
+        }
+        window.URL.revokeObjectURL(url);
+      }
     },
     onSuccess: () => {
       toast.success(t('success.pdfDownloaded'));
@@ -640,17 +663,35 @@ export const usePrintStandaloneInvoicePdf = () => {
       iframe.style.border = 'none';
       iframe.src = url;
 
+      // Cleanup function to ensure resources are released
+      const cleanup = () => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+        window.URL.revokeObjectURL(url);
+      };
+
+      // Set a timeout to cleanup if onload never fires (e.g., blocked popup)
+      const cleanupTimeout = setTimeout(cleanup, 30000);
+
+      iframe.onerror = () => {
+        clearTimeout(cleanupTimeout);
+        cleanup();
+      };
+
       document.body.appendChild(iframe);
 
       iframe.onload = () => {
         setTimeout(() => {
-          iframe.contentWindow?.focus();
-          iframe.contentWindow?.print();
-
-          setTimeout(() => {
-            document.body.removeChild(iframe);
-            window.URL.revokeObjectURL(url);
-          }, 1000);
+          try {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+          } finally {
+            setTimeout(() => {
+              clearTimeout(cleanupTimeout);
+              cleanup();
+            }, 1000);
+          }
         }, 500);
       };
     },

@@ -11,6 +11,7 @@ import {
   PiUser,
   PiFolderLock,
   PiFileImage,
+  PiLifebuoy,
 } from 'react-icons/pi';
 import { IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
@@ -216,6 +217,38 @@ export const berylliumMenuItems: MenuItemsType[] = [
         name: 'Datenaufbewahrung',
         href: routes.settings.dataRetention,
         icon: PiFolderLock,
+        badge: '',
+      },
+    ],
+  },
+  {
+    id: '6',
+    name: 'Hilfe',
+    title: 'Hilfecenter',
+    icon: PiLifebuoy,
+    menuItems: [
+      {
+        name: 'Startseite',
+        href: routes.helpCenter.index,
+        icon: PiLifebuoy,
+        badge: '',
+      },
+      {
+        name: 'FAQs',
+        href: routes.helpCenter.faqs,
+        icon: PiLifebuoy,
+        badge: '',
+      },
+      {
+        name: 'Anleitungen',
+        href: routes.helpCenter.guides,
+        icon: PiLifebuoy,
+        badge: '',
+      },
+      {
+        name: 'Support',
+        href: routes.helpCenter.support,
+        icon: PiLifebuoy,
         badge: '',
       },
     ],

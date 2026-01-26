@@ -70,9 +70,9 @@ export const usePaymentSettings = (businessId: string) => {
 
 /**
  * Hook to update branding settings
+ * Note: Feedback (success/error) should be handled by the calling component
  */
 export const useUpdateBranding = () => {
-  const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -80,31 +80,19 @@ export const useUpdateBranding = () => {
       const response = await brandingApiHelper.updateBranding(data);
       return response.data;
     },
-    onSuccess: (response, { business_id }) => {
-      const message = getSuccessMessage(
-        response,
-        t('branding.success.updated')
-      );
-      toast.success(message);
+    onSuccess: (_response, { business_id }) => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_BRANDING, business_id],
       });
-    },
-    onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('branding.errors.updateFailed')
-      );
-      toast.error(message);
     },
   });
 };
 
 /**
  * Hook to upload logo
+ * Note: Feedback (success/error) should be handled by the calling component
  */
 export const useUploadLogo = () => {
-  const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -118,31 +106,19 @@ export const useUploadLogo = () => {
       const response = await brandingApiHelper.uploadLogo(businessId, file);
       return response.data;
     },
-    onSuccess: (response, { businessId }) => {
-      const message = getSuccessMessage(
-        response,
-        t('branding.success.logoUploaded')
-      );
-      toast.success(message);
+    onSuccess: (_response, { businessId }) => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_BRANDING, businessId],
       });
-    },
-    onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('branding.errors.logoUploadFailed')
-      );
-      toast.error(message);
     },
   });
 };
 
 /**
  * Hook to remove logo
+ * Note: Feedback (success/error) should be handled by the calling component
  */
 export const useRemoveLogo = () => {
-  const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -150,22 +126,10 @@ export const useRemoveLogo = () => {
       const response = await brandingApiHelper.removeLogo(businessId);
       return response.data;
     },
-    onSuccess: (response, businessId) => {
-      const message = getSuccessMessage(
-        response,
-        t('branding.success.logoRemoved')
-      );
-      toast.success(message);
+    onSuccess: (_response, businessId) => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_BRANDING, businessId],
       });
-    },
-    onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('branding.errors.logoRemoveFailed')
-      );
-      toast.error(message);
     },
   });
 };

@@ -28,6 +28,7 @@ export default getRequestConfig(async () => {
     dashboard,
     errors,
     forms,
+    helpCenter,
     invoice,
     licenseApplications,
     navigation,
@@ -73,6 +74,9 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/forms.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/helpCenter.json`).then(
+      (module) => module.default
+    ),
     import(`../locales/${validLocale}/invoice.json`).then(
       (module) => module.default
     ),
@@ -114,6 +118,7 @@ export default getRequestConfig(async () => {
       dashboard,
       errors,
       forms,
+      helpCenter,
       invoice,
       licenseApplications,
       navigation,

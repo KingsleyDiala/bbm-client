@@ -1,0 +1,279 @@
+{
+  "title": "Hilfecenter",
+  "subtitle": "Wie können wir Ihnen helfen?",
+  "searchPlaceholder": "Frage, Thema oder Stichwort eingeben",
+
+  "home": {
+    "label": "HILFECENTER",
+    "title": "Wie können wir Ihnen heute helfen?",
+    "subtitle": "Suchen Sie nach einem Thema oder einer Frage, schauen Sie sich unsere FAQs und Anleitungen an oder kontaktieren Sie uns für detaillierte Unterstützung",
+    "faqCard": {
+      "title": "FAQs",
+      "description": "Häufig gestellte Fragen und Antworten",
+      "linkText": "Zu den FAQs"
+    },
+    "guidesCard": {
+      "title": "Anleitungen",
+      "description": "Artikel und Ressourcen zur Orientierung",
+      "linkText": "Anleitungen ansehen"
+    },
+    "supportCard": {
+      "title": "Support",
+      "description": "Kontaktieren Sie uns für detaillierte Unterstützung",
+      "linkText": "Kontaktieren"
+    },
+    "popularFaqs": {
+      "title": "Meistgestellte Fragen",
+      "subtitle": "Hier sind die häufigsten Fragen, die Sie vor dem Start überprüfen können"
+    }
+  },
+
+  "faqs": {
+    "title": "Häufig gestellte Fragen",
+    "subtitle": "Finden Sie schnelle Antworten auf die häufigsten Fragen.",
+    "noResults": "Keine FAQs für diesen Suchbegriff gefunden.",
+    "categories": {
+      "gettingStarted": "Erste Schritte",
+      "students": "Fahrschüler",
+      "instructors": "Fahrlehrer",
+      "scheduling": "Termine & Buchungen",
+      "invoicing": "Rechnungen & Zahlungen",
+      "settings": "Einstellungen",
+      "account": "Konto & Sicherheit"
+    }
+  },
+
+  "guides": {
+    "title": "Anleitungen",
+    "subtitle": "Schritt-für-Schritt-Anleitungen für alle Funktionen.",
+    "comingSoon": {
+      "title": "Demnächst verfügbar",
+      "description": "Wir arbeiten an umfassenden Anleitungen für alle Funktionen unserer Fahrschulsoftware. Schauen Sie bald wieder vorbei!",
+      "checkFaqs": "In der Zwischenzeit können Sie unsere FAQs durchsuchen."
+    }
+  },
+
+  "support": {
+    "title": "Support kontaktieren",
+    "subtitle": "Erstellen Sie ein Support-Ticket und unser Team wird sich so schnell wie möglich bei Ihnen melden.",
+    "reportIssue": "Problem melden",
+    "myTickets": "Meine Tickets",
+    "noTickets": "Sie haben noch keine Support-Tickets erstellt.",
+    "form": {
+      "subject": "Betreff",
+      "subjectPlaceholder": "Geben Sie einen kurzen Betreff ein",
+      "category": "Kategorie",
+      "categoryPlaceholder": "Wählen Sie eine Kategorie",
+      "priority": "Priorität",
+      "priorityPlaceholder": "Wählen Sie die Priorität",
+      "description": "Beschreibung",
+      "descriptionPlaceholder": "Beschreiben Sie Ihr Anliegen so detailliert wie möglich...",
+      "attachments": "Anhänge (optional)",
+      "attachmentsHint": "Sie können bis zu 5 Screenshots anhängen",
+      "submit": "Ticket erstellen",
+      "submitting": "Wird gesendet..."
+    },
+    "categories": {
+      "bug": "Fehler melden",
+      "feature": "Funktionswunsch",
+      "question": "Allgemeine Frage",
+      "other": "Sonstiges"
+    },
+    "priorities": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "statuses": {
+      "OPEN": "Offen",
+      "IN_PROGRESS": "In Bearbeitung",
+      "WAITING_FOR_CUSTOMER": "Wartet auf Antwort",
+      "RESOLVED": "Gelöst",
+      "CLOSED": "Geschlossen"
+    },
+    "table": {
+      "ticketId": "Ticket-ID",
+      "subject": "Betreff",
+      "category": "Kategorie",
+      "priority": "Priorität",
+      "status": "Status",
+      "createdAt": "Erstellt",
+      "actions": "Aktionen"
+    },
+    "actions": {
+      "view": "Ticket anzeigen",
+      "delete": "Ticket löschen"
+    },
+    "ticketDetails": {
+      "title": "Ticket-Details",
+      "attachment": "Anhang",
+      "screenshot": "Screenshot",
+      "viewScreenshot": "Screenshot anzeigen",
+      "close": "Schließen"
+    },
+    "deleteConfirm": {
+      "title": "Ticket löschen",
+      "description": "Sind Sie sicher, dass Sie dieses Ticket löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "typeToConfirm": "Geben Sie \"{word}\" ein, um das Löschen zu bestätigen:",
+      "confirmWord": "löschen",
+      "cancel": "Abbrechen",
+      "deleteButton": "Ticket löschen",
+      "error": "Fehler beim Löschen des Tickets. Bitte versuchen Sie es erneut."
+    },
+    "deleteSuccess": {
+      "title": "Ticket gelöscht",
+      "message": "Das Ticket wurde erfolgreich gelöscht."
+    },
+    "success": {
+      "title": "Ticket erstellt!",
+      "message": "Vielen Dank für Ihre Nachricht. Wir werden uns so schnell wie möglich bei Ihnen melden.",
+      "ticketId": "Ticket-ID",
+      "backToHelp": "Zurück zum Hilfecenter"
+    },
+    "error": {
+      "title": "Fehler beim Erstellen des Tickets",
+      "tryAgain": "Bitte versuchen Sie es erneut"
+    }
+  },
+
+  "breadcrumbs": {
+    "helpCenter": "Hilfecenter",
+    "faqs": "FAQs",
+    "guides": "Anleitungen",
+    "support": "Support"
+  },
+
+  "questions": {
+    "gettingStarted": [
+      {
+        "q": "Was ist BABM?",
+        "a": "BABM ist ein umfassendes Fahrschul-Management-System, das Ihnen hilft, Ihre Fahrschule effizient zu verwalten. Es bietet Funktionen für Schülerverwaltung, Terminplanung, Rechnungsstellung und vieles mehr."
+      },
+      {
+        "q": "Wie kann ich mein Passwort ändern?",
+        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Passwort. Dort können Sie Ihr aktuelles Passwort eingeben und ein neues Passwort festlegen."
+      },
+      {
+        "q": "Wie kann ich die Sprache ändern?",
+        "a": "Die Spracheinstellung finden Sie unter Einstellungen → Allgemein. Dort können Sie zwischen Deutsch und Englisch wählen."
+      }
+    ],
+    "students": [
+      {
+        "q": "Wie erstelle ich einen neuen Fahrschüler?",
+        "a": "Navigieren Sie zu FS Manager → Fahrschüler und klicken Sie auf 'Neuer Fahrschüler'. Füllen Sie alle erforderlichen Felder aus und speichern Sie den Eintrag."
+      },
+      {
+        "q": "Was bedeutet der Status 'Buchung eingeschränkt'?",
+        "a": "Dieser Status zeigt an, dass für den Schüler derzeit keine Fahrstunden gebucht werden können. Dies kann verschiedene Gründe haben, z.B. fehlende Dokumente, offene Rechnungen oder Kreditlimit erreicht."
+      },
+      {
+        "q": "Wie weise ich einem Schüler eine Klasse zu?",
+        "a": "Öffnen Sie das Schülerprofil, gehen Sie zum Tab 'Klassen' und klicken Sie auf 'Klasse hinzufügen'. Wählen Sie die gewünschte Führerscheinklasse aus der Liste."
+      },
+      {
+        "q": "Wie kann ich Schülerdokumente hochladen?",
+        "a": "Im Schülerprofil finden Sie den Tab 'Dokumente'. Dort können Sie alle erforderlichen Dokumente wie Erste-Hilfe-Bescheinigung, Sehtest etc. hochladen und verwalten."
+      }
+    ],
+    "instructors": [
+      {
+        "q": "Wie verwalte ich die Verfügbarkeit eines Fahrlehrers?",
+        "a": "Gehen Sie zu FS Manager → Fahrlehrer, wählen Sie den Fahrlehrer aus und öffnen Sie den Tab 'Verfügbarkeit'. Dort können Sie Arbeitszeiten und gesperrte Tage festlegen."
+      },
+      {
+        "q": "Was sind 'gesperrte Tage'?",
+        "a": "Gesperrte Tage sind Zeiträume, in denen ein Fahrlehrer nicht verfügbar ist (z.B. Urlaub, Krankheit, Weiterbildung). An diesen Tagen können keine Fahrstunden gebucht werden."
+      },
+      {
+        "q": "Wie weise ich einem Fahrlehrer ein Fahrzeug zu?",
+        "a": "Öffnen Sie das Fahrlehrerprofil und gehen Sie zum Tab 'Fahrzeuge'. Dort können Sie eines oder mehrere Fahrzeuge zuweisen."
+      }
+    ],
+    "scheduling": [
+      {
+        "q": "Wie buche ich eine Fahrstunde?",
+        "a": "Gehen Sie zum Kalender oder zum Schülerprofil und klicken Sie auf 'Fahrstunde buchen'. Der Buchungsassistent führt Sie durch alle erforderlichen Schritte."
+      },
+      {
+        "q": "Warum kann ich für einen Schüler keine Stunde buchen?",
+        "a": "Stellen Sie sicher, dass: 1) Der Schüler einer Klasse zugewiesen ist, 2) Eine Preisliste vorhanden ist, 3) Ein Fahrlehrer zugewiesen ist, 4) Der Status nicht 'Buchung eingeschränkt' ist."
+      },
+      {
+        "q": "Wie storniere ich eine gebuchte Stunde?",
+        "a": "Öffnen Sie die Stunde im Kalender oder im Schülerprofil und klicken Sie auf 'Stornieren'. Je nach Einstellung kann eine Stornogebühr anfallen."
+      }
+    ],
+    "invoicing": [
+      {
+        "q": "Wie erstelle ich eine Rechnung?",
+        "a": "Gehen Sie zu Rechnungen → Erstellen. Wählen Sie den Kunden aus, fügen Sie die Positionen hinzu und klicken Sie auf 'Rechnung erstellen'."
+      },
+      {
+        "q": "Was ist der Unterschied zwischen Rechnung und Gutschrift?",
+        "a": "Eine Rechnung fordert einen Betrag vom Kunden. Eine Gutschrift wird ausgestellt, um einen bereits bezahlten Betrag zu erstatten oder zu korrigieren."
+      },
+      {
+        "q": "Kann ich eine Rechnung nach dem Versenden noch ändern?",
+        "a": "Nein, versendete Rechnungen können nicht mehr geändert werden. Sie können die Rechnung stornieren und eine neue erstellen."
+      },
+      {
+        "q": "Wie sende ich eine Rechnung per E-Mail?",
+        "a": "Öffnen Sie die Rechnung und klicken Sie auf 'Per E-Mail senden'. Die Rechnung wird als PDF an die hinterlegte E-Mail-Adresse des Kunden gesendet."
+      },
+      {
+        "q": "Wie erfasse ich eine Zahlung?",
+        "a": "Gehen Sie zu FinSuite → Zahlungen und klicken Sie auf 'Zahlung erfassen'. Wählen Sie den Schüler, den Betrag und die Zahlungsmethode."
+      },
+      {
+        "q": "Was passiert mit Vorauszahlungen?",
+        "a": "Vorauszahlungen werden dem Guthaben des Schülers gutgeschrieben und können automatisch mit zukünftigen Rechnungen verrechnet werden."
+      },
+      {
+        "q": "Wie funktioniert das Kreditlimit?",
+        "a": "Das Kreditlimit bestimmt, wie viel ein Schüler im Minus sein darf. Wird das Limit erreicht, können keine weiteren Buchungen erfolgen, bis der Saldo ausgeglichen ist."
+      }
+    ],
+    "settings": [
+      {
+        "q": "Wie ändere ich meine Firmendaten?",
+        "a": "Gehen Sie zu FS Manager → Stammdaten → Unternehmen. Dort können Sie alle Firmendaten wie Name, Adresse, Steuernummer etc. bearbeiten."
+      },
+      {
+        "q": "Wie richte ich Zahlungsmethoden ein?",
+        "a": "Unter FS Manager → Stammdaten → Zahlungsarten können Sie die akzeptierten Zahlungsmethoden verwalten."
+      },
+      {
+        "q": "Was ist die Datenaufbewahrung?",
+        "a": "Die Datenaufbewahrungseinstellungen bestimmen, wie lange gelöschte Daten aufbewahrt werden, bevor sie endgültig entfernt werden. Dies ist wichtig für die DSGVO-Konformität."
+      }
+    ],
+    "account": [
+      {
+        "q": "Wie füge ich einen neuen Benutzer hinzu?",
+        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Benutzer und klicken Sie auf 'Benutzer hinzufügen'. Vergeben Sie die entsprechenden Berechtigungen."
+      },
+      {
+        "q": "Wie verwalte ich Rollen und Berechtigungen?",
+        "a": "Unter Konto → Rollen & Berechtigungen können Sie Rollen erstellen und bearbeiten sowie festlegen, welche Aktionen jede Rolle ausführen darf."
+      },
+      {
+        "q": "Kann ich meine E-Mail-Adresse ändern?",
+        "a": "Ja, gehen Sie zu Konto → Kontoeinstellungen → Persönliche Informationen. Dort können Sie Ihre E-Mail-Adresse aktualisieren."
+      }
+    ]
+  },
+
+  "quickHelp": {
+    "title": "Schnelle Hilfe",
+    "subtitle": "Wobei können wir Ihnen helfen?",
+    "reportIssue": "Problem melden",
+    "reportIssueDescription": "Ein Fehler oder Problem melden",
+    "faqs": "FAQs",
+    "faqsDescription": "Häufig gestellte Fragen durchsuchen",
+    "guides": "Anleitungen",
+    "guidesDescription": "Schritt-für-Schritt-Anleitungen",
+    "support": "Support kontaktieren",
+    "supportDescription": "Hilfe vom Support-Team erhalten"
+  }
+}

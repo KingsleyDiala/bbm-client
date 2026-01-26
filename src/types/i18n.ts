@@ -5589,7 +5589,20 @@ export type NavigationKeys =
   | 'search.personalInformation'
   | 'search.profileSettings'
   | 'search.rolesPermissions'
-  | 'search.appSettings';
+  | 'search.appSettings'
+  | 'sectionLabels.helpCenter'
+  | 'menu.helpCenter'
+  | 'menu.invoices'
+  | 'invoices.overview'
+  | 'invoices.create'
+  | 'invoices.customers'
+  | 'invoices.products'
+  | 'invoices.recurring'
+  | 'invoices.settings'
+  | 'helpCenter.home'
+  | 'helpCenter.faqs'
+  | 'helpCenter.guides'
+  | 'helpCenter.support';
 
 // Pages translation keys
 export type PagesKeys =

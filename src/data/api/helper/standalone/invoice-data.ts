@@ -76,7 +76,12 @@ export interface StandaloneInvoice {
   id: string;
   business_id: string;
   customer_id: string;
-  invoice_number: string;
+  // Invoice number fields
+  invoice_number: number;
+  invoice_prefix: string;
+  invoice_year: number;
+  invoice_sequence: number;
+  invoice_number_formatted: string;
   invoice_type: StandaloneInvoiceType;
   status: StandaloneInvoiceStatus;
   currency: string;
@@ -102,6 +107,11 @@ export interface StandaloneInvoice {
   payment_method: string | null;
   payment_reference: string | null;
   pdf_file_id: string | null;
+  // Sender information
+  sender_preset_id: string | null;
+  sender_name: string | null;
+  sender_phone: string | null;
+  sender_address: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -110,19 +120,27 @@ export interface StandaloneInvoiceWithItems extends StandaloneInvoice {
   line_items: StandaloneLineItem[];
 }
 
+// Customer data as returned by the list endpoint (minimal fields)
+export interface StandaloneInvoiceCustomer {
+  id: string;
+  name: string;
+  email: string | null;
+}
+
+// Customer data as returned by the detail endpoint (full fields)
+export interface StandaloneInvoiceCustomerFull {
+  id: string;
+  name: string;
+  email: string | null;
+  address: string | null;
+  city: string | null;
+  postcode: string | null;
+  country: string | null;
+  vat_number: string | null;
+}
+
 export interface StandaloneInvoiceWithRelations extends StandaloneInvoiceWithItems {
-  customer: {
-    id: string;
-    display_name: string;
-    company_name: string | null;
-    email: string | null;
-    phone: string | null;
-    billing_address_line1: string | null;
-    billing_address_line2: string | null;
-    billing_city: string | null;
-    billing_postal_code: string | null;
-    billing_country: string | null;
-  };
+  customer: StandaloneInvoiceCustomer;
   business: {
     id: string;
     name: string;
@@ -150,6 +168,13 @@ export interface CreateStandaloneInvoiceRequest {
   internal_notes?: string;
   payment_terms?: string;
   footer_text?: string;
+  // Sender information
+  sender_preset_id?: string;
+  sender_name?: string;
+  sender_phone?: string;
+  sender_address?: string;
+  // Bank account information
+  bank_account_preset_id?: string;
   line_items: {
     product_id?: string;
     description: string;
@@ -211,12 +236,14 @@ export interface ApiResponse<T> {
 
 export type GetInvoiceResponse = ApiResponse<StandaloneInvoiceWithRelations>;
 
-export type ListInvoicesResponse = ApiResponse<{
-  invoices: StandaloneInvoiceWithRelations[];
+// The actual API response format from the backend
+export interface ListInvoicesApiResponse {
+  success: boolean;
+  data: StandaloneInvoiceWithRelations[];
   total: number;
-  page: number;
-  limit: number;
-}>;
+}
+
+export type ListInvoicesResponse = ListInvoicesApiResponse;
 
 export type CreateInvoiceResponse = ApiResponse<StandaloneInvoiceWithRelations>;
 
@@ -545,6 +572,12 @@ export interface InvoiceStatusDisplay {
   description: string;
 }
 
+/**
+ * Fallback status display values in German.
+ * NOTE: These are fallback values only. The UI should use translation keys
+ * via the t() function (e.g., t('statuses.DRAFT')) for proper i18n support.
+ * See columns.tsx getStatusBadge() for the correct pattern.
+ */
 export const STANDALONE_INVOICE_STATUS_DISPLAY: Record<
   string,
   InvoiceStatusDisplay

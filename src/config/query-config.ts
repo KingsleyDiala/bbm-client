@@ -164,6 +164,13 @@ export const QUERY_KEYS = {
   STANDALONE_RECURRING_SCHEDULE: 'standalone_recurring_schedule',
   STANDALONE_BRANDING: 'standalone_branding',
   STANDALONE_PAYMENT_SETTINGS: 'standalone_payment_settings',
+  STANDALONE_SENDER_PRESETS: 'standalone_sender_presets',
+  STANDALONE_SENDER_PRESET: 'standalone_sender_preset',
+  STANDALONE_SENDER_OPTIONS: 'standalone_sender_options',
+  // Bank Account Presets
+  STANDALONE_BANK_ACCOUNT_PRESETS: 'standalone_bank_account_presets',
+  STANDALONE_BANK_ACCOUNT_PRESET: 'standalone_bank_account_preset',
+  STANDALONE_BANK_ACCOUNT_OPTIONS: 'standalone_bank_account_options',
 };
 
 /**

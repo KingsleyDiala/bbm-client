@@ -6,6 +6,7 @@ import {
   PiFolderNotchDuotone,
   PiGearDuotone,
   PiCurrencyDollarDuotone,
+  PiLifebuoyDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 
@@ -192,6 +193,34 @@ export const menuItems = [
         name: 'Datenaufbewahrung',
         href: routes.settings.dataRetention,
         badge: '',
+      },
+    ],
+  },
+  // label end
+  // label start
+  {
+    name: 'Hilfe',
+  },
+  {
+    name: 'Hilfecenter',
+    href: '#',
+    icon: <PiLifebuoyDuotone />,
+    dropdownItems: [
+      {
+        name: 'Startseite',
+        href: routes.helpCenter.index,
+      },
+      {
+        name: 'FAQs',
+        href: routes.helpCenter.faqs,
+      },
+      {
+        name: 'Anleitungen',
+        href: routes.helpCenter.guides,
+      },
+      {
+        name: 'Support',
+        href: routes.helpCenter.support,
       },
     ],
   },

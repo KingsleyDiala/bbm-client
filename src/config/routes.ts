@@ -237,6 +237,12 @@ export const routes = {
     colors: '/settings/colors',
     appearance: '/settings/appearance',
   },
+  helpCenter: {
+    index: '/help-center',
+    faqs: '/help-center/faqs',
+    guides: '/help-center/guides',
+    support: '/help-center/support',
+  },
   profile: '/profile',
   welcome: '/welcome',
   comingSoon: '/coming-soon',

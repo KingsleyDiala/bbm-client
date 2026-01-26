@@ -1,7 +1,7 @@
 {
   "title": "Rechnungen",
   "subtitle": "Verwalten Sie Ihre Rechnungen",
-  "createInvoice": "Neue Rechnung",
+  "createInvoice": "Rechnung erstellen",
   "editInvoice": "Rechnung bearbeiten",
   "viewInvoice": "Rechnung ansehen",
   "invoiceDetails": "Rechnungsdetails",
@@ -45,6 +45,10 @@
   "form": {
     "from": "Von:",
     "fromDescription": "Von wem diese Rechnung gesendet wird",
+    "senderPreset": "Absender auswählen",
+    "useCompanySettings": "Firmeneinstellungen verwenden",
+    "customSender": "Benutzerdefiniert",
+    "senderPreview": "Absender-Vorschau",
     "to": "An:",
     "toDescription": "An wen diese Rechnung gesendet wird",
     "customerDescription": "Wählen Sie einen Kunden für diese Rechnung",
@@ -87,7 +91,17 @@
     "addItem": "Position hinzufügen",
     "decrement": "Verringern",
     "increment": "Erhöhen",
-    "updateInvoice": "Rechnung aktualisieren"
+    "updateInvoice": "Rechnung aktualisieren",
+    "dueDateLabel": "Fälligkeitsdatum",
+    "customDueDate": "Individuelles Fälligkeitsdatum",
+    "dueDateOptions": {
+      "7days": "7 Tage",
+      "14days": "14 Tage",
+      "30days": "30 Tage",
+      "60days": "60 Tage",
+      "90days": "90 Tage",
+      "custom": "Individuell"
+    }
   },
 
   "table": {
@@ -544,6 +558,82 @@
     "subtitle": "Verwalten Sie Ihre Rechnungseinstellungen"
   },
 
+  "senderPresets": {
+    "title": "Absendervorlagen",
+    "subtitle": "Verwalten Sie Ihre Absendervorlagen",
+    "create": "Neue Vorlage",
+    "edit": "Vorlage bearbeiten",
+    "createDescription": "Erstellen Sie eine neue Absendervorlage für Ihre Rechnungen.",
+    "editDescription": "Bearbeiten Sie die Absendervorlage.",
+    "name": "Vorlagenname",
+    "namePlaceholder": "z.B. Hauptbüro",
+    "senderName": "Absendername",
+    "senderNamePlaceholder": "z.B. Muster GmbH",
+    "phone": "Telefon",
+    "phonePlaceholder": "+49 123 456789",
+    "address": "Adresse",
+    "addressPlaceholder": "Musterstraße 1\n12345 Musterstadt",
+    "default": "Standard",
+    "setDefault": "Als Standard festlegen",
+    "setDefaultSuccess": "Vorlage als Standard festgelegt",
+    "empty": "Keine Absendervorlagen",
+    "emptyDescription": "Erstellen Sie Ihre erste Absendervorlage, um Rechnungen schneller zu erstellen.",
+    "deleteConfirmTitle": "Vorlage löschen?",
+    "deleteConfirm": "Möchten Sie diese Absendervorlage wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleteConfirmMessage": "Möchten Sie die Vorlage \"{name}\" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "createSuccess": "Vorlage erfolgreich erstellt",
+    "updateSuccess": "Vorlage erfolgreich aktualisiert",
+    "deleteSuccess": "Vorlage erfolgreich gelöscht",
+    "error": "Ein Fehler ist aufgetreten"
+  },
+
+  "bankAccounts": {
+    "title": "Bankkonten",
+    "subtitle": "Verwalten Sie Ihre Bankverbindungen für Rechnungen",
+    "addAccount": "Bankkonto hinzufügen",
+    "editAccount": "Bankkonto bearbeiten",
+    "deleteAccount": "Bankkonto löschen",
+    "createDescription": "Erstellen Sie eine neue Bankverbindung für Ihre Rechnungen.",
+    "editDescription": "Bearbeiten Sie die Bankverbindung.",
+    "deleteConfirm": "Möchten Sie dieses Bankkonto wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "name": "Bezeichnung",
+    "namePlaceholder": "z.B. Hauptkonto, Sparkonto",
+    "bankName": "Bank",
+    "bankNamePlaceholder": "z.B. Sparkasse, Deutsche Bank",
+    "iban": "IBAN",
+    "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
+    "ibanMinLength": "IBAN muss mindestens 15 Zeichen haben",
+    "ibanTooShort": "IBAN ist zu kurz",
+    "ibanTooLong": "IBAN ist zu lang (max. 34 Zeichen)",
+    "ibanInvalidFormat": "Ungültiges IBAN-Format (muss mit Ländercode beginnen)",
+    "ibanInvalidLength": "IBAN hat eine ungültige Länge für dieses Land",
+    "ibanInvalidChecksum": "Ungültige IBAN-Prüfsumme",
+    "bic": "BIC",
+    "bicPlaceholder": "COBADEFFXXX",
+    "bicInvalidLength": "BIC muss 8 oder 11 Zeichen lang sein",
+    "bicInvalidFormat": "Ungültiges BIC-Format",
+    "accountHolder": "Kontoinhaber",
+    "accountHolderPlaceholder": "Name des Kontoinhabers",
+    "setDefault": "Als Standard festlegen",
+    "isDefault": "Standard",
+    "empty": "Keine Bankkonten",
+    "emptyDescription": "Erstellen Sie Ihr erstes Bankkonto, um Bankverbindungen auf Rechnungen anzuzeigen.",
+    "createSuccess": "Bankkonto erfolgreich erstellt",
+    "updateSuccess": "Bankkonto erfolgreich aktualisiert",
+    "deleteSuccess": "Bankkonto erfolgreich gelöscht",
+    "setDefaultSuccess": "Standard-Bankkonto festgelegt",
+    "error": "Ein Fehler ist aufgetreten",
+    "selectBankAccount": "Bankverbindung auswählen",
+    "useCompanyBank": "Firmen-Bankverbindung"
+  },
+
+  "validation": {
+    "required": "Dieses Feld ist erforderlich"
+  },
+
+  "cancel": "Abbrechen",
+  "delete": "Löschen",
+
   "filters": {
     "search": "Suchen...",
     "status": "Status",
@@ -573,5 +663,68 @@
     "voidReason": "Stornierungsgrund",
     "cancel": "Abbrechen",
     "confirm": "Bestätigen"
+  },
+
+  "preview": {
+    "title": "Vorschau",
+    "show": "Vorschau",
+    "hide": "Ausblenden",
+    "noSender": "Kein Absender ausgewählt",
+    "noCustomer": "Kein Kunde ausgewählt",
+    "noItems": "Keine Positionen hinzugefügt",
+    "noItemName": "Unbenannte Position"
+  },
+
+  "review": {
+    "title": "Rechnung überprüfen",
+    "description": "Bitte überprüfen Sie die Rechnungsdetails vor dem Erstellen",
+    "from": "Von",
+    "to": "An",
+    "issueDate": "Ausstellungsdatum",
+    "dueDate": "Fälligkeitsdatum",
+    "status": "Status",
+    "lineItems": "Positionen",
+    "item": "Position",
+    "qty": "Menge",
+    "price": "Preis",
+    "total": "Gesamt",
+    "unnamedItem": "Unbenannte Position",
+    "noItemsAdded": "Keine Positionen hinzugefügt",
+    "customerNotes": "Kundennotizen",
+    "notSpecified": "Nicht angegeben",
+    "noCustomerSelected": "Kein Kunde ausgewählt",
+    "options": "Optionen",
+    "sendEmailToCustomer": "E-Mail-Benachrichtigung an Kunden senden",
+    "downloadPdfAfter": "PDF nach Erstellung herunterladen",
+    "markAsSent": "Sofort als gesendet markieren",
+    "editInvoice": "Rechnung bearbeiten",
+    "reviewInvoice": "Rechnung überprüfen",
+    "warnings": {
+      "noCustomer": "Kein Kunde ausgewählt - bitte wählen Sie einen Kunden",
+      "noItems": "Keine Positionen hinzugefügt - bitte fügen Sie mindestens eine Position hinzu",
+      "zeroTotal": "Rechnungssumme beträgt 0,00 €",
+      "pastDueDate": "Fälligkeitsdatum liegt in der Vergangenheit",
+      "noSender": "Keine Absenderdaten angegeben"
+    }
+  },
+
+  "defaults": {
+    "title": "Standardwerte",
+    "subtitle": "Vorkonfigurierte Texte für neue Rechnungen",
+    "infoText": "Diese Standardwerte werden automatisch in neue Rechnungen eingefügt. Sie können sie bei jeder Rechnung individuell anpassen.",
+    "customerNotesTitle": "Standard-Kundennotizen",
+    "customerNotesDescription": "Diese Notizen erscheinen auf jeder neuen Rechnung und sind für den Kunden sichtbar.",
+    "customerNotesLabel": "Kundennotizen",
+    "customerNotesPlaceholder": "z.B. Vielen Dank für Ihren Auftrag! Bei Fragen stehen wir Ihnen gerne zur Verfügung.",
+    "paymentTermsTitle": "Standard-Zahlungsbedingungen",
+    "paymentTermsDescription": "Diese Zahlungsbedingungen erscheinen auf jeder neuen Rechnung.",
+    "paymentTermsLabel": "Zahlungsbedingungen",
+    "paymentTermsPlaceholder": "z.B. Zahlung innerhalb von 14 Tagen ohne Abzug. Bei verspäteter Zahlung berechnen wir Verzugszinsen gemäß § 288 BGB.",
+    "success": {
+      "updated": "Standardwerte erfolgreich gespeichert"
+    },
+    "errors": {
+      "updateFailed": "Fehler beim Speichern der Standardwerte"
+    }
   }
 }

@@ -11,6 +11,7 @@ import RefreshDataButton from '@/components/settings/refresh-data-button';
 import LanguageSwitcher from '@/components/language-switcher';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import NetworkStatus from '@/components/network-status/network-status';
+import HelpDropdown from '@/layouts/help-dropdown';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 // import ChatSolidIcon from '@/components/icons/chat-solid';
 
@@ -19,7 +20,7 @@ export default function HeaderMenuRight() {
   const { data: unreadCount } = useUnreadNotificationCount();
 
   return (
-    <div className="ms-auto grid shrink-0 grid-cols-6 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
+    <div className="ms-auto grid shrink-0 grid-cols-7 items-center gap-2 text-gray-700 xs:gap-3 xl:gap-4">
       {/* <MessagesDropdown>
         <ActionIcon
           aria-label="Messages"
@@ -38,6 +39,7 @@ export default function HeaderMenuRight() {
       <NetworkStatus />
       <RefreshDataButton variant="icon" />
       <LanguageSwitcher />
+      <HelpDropdown />
       <NotificationDropdown>
         <ActionIcon
           aria-label={t('notifications')}

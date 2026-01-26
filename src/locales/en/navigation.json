@@ -25,7 +25,8 @@
     "settings": "Settings",
     "masterData": "Master Data",
     "reports": "Reports",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "helpCenter": "Help"
   },
 
   "pageHeaders": {
@@ -68,7 +69,8 @@
     "accountSettings": "Account Settings",
     "rolesPermissions": "Roles & Permissions",
     "appSettings": "App Settings",
-    "invoices": "Invoices"
+    "invoices": "Invoices",
+    "helpCenter": "Help Center"
   },
 
   "invoices": {
@@ -96,6 +98,13 @@
   "settings": {
     "general": "General",
     "dataRetention": "Data Retention"
+  },
+
+  "helpCenter": {
+    "home": "Home",
+    "faqs": "FAQs",
+    "guides": "Guides",
+    "support": "Support"
   },
 
   "actions": {

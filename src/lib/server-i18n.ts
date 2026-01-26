@@ -38,6 +38,7 @@ export async function getServerSideMessages(locale: Language) {
       dashboard,
       errors,
       forms,
+      helpCenter,
       invoice,
       licenseApplications,
       navigation,
@@ -81,6 +82,9 @@ export async function getServerSideMessages(locale: Language) {
         (module) => module.default
       ),
       import(`../locales/${locale}/forms.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/helpCenter.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/invoice.json`).then(
@@ -128,6 +132,7 @@ export async function getServerSideMessages(locale: Language) {
       dashboard,
       errors,
       forms,
+      helpCenter,
       invoice,
       licenseApplications,
       navigation,
@@ -161,6 +166,7 @@ export async function getServerSideMessages(locale: Language) {
       dashboard: {},
       errors: {},
       forms: {},
+      helpCenter: {},
       invoice: {},
       licenseApplications: {},
       navigation: {},

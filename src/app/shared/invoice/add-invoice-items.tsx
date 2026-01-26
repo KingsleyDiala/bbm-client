@@ -16,7 +16,7 @@ import { useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ActionIcon } from '@/components/ui/action-icon';
-import Select from '@/components/ui/select';
+import MultiSelect from '@/components/ui/multi-select';
 import { calculateTotalPrice } from '@/utils/calculate-total-price';
 import { PiMinusBold, PiPlusBold, PiTrashBold, PiPackage } from 'react-icons/pi';
 import { FormBlockWrapper } from './form-utils';
@@ -177,16 +177,17 @@ export function AddInvoiceItems({
   }
 
   // Handle product selection
-  const handleProductSelect = (index: number, productId: string) => {
-    setValue(`items.${index}.productId`, productId);
+  const handleProductSelect = (index: number, values: (string | number)[]) => {
+    const productId = (values[0] as string) || '';
+    setValue(`items.${index}.productId`, productId, { shouldValidate: true });
 
     if (productId) {
       const product = products.find((p) => p.id === productId);
       if (product) {
-        setValue(`items.${index}.item`, product.name);
-        setValue(`items.${index}.description`, product.description || '');
-        setValue(`items.${index}.price`, product.unit_price || 0);
-        setValue(`items.${index}.taxRate`, product.tax_rate || 19);
+        setValue(`items.${index}.item`, product.name, { shouldValidate: true });
+        setValue(`items.${index}.description`, product.description || '', { shouldValidate: true });
+        setValue(`items.${index}.price`, product.unit_price || 0, { shouldValidate: true });
+        setValue(`items.${index}.taxRate`, product.tax_rate || 19, { shouldValidate: true });
       }
     }
   };
@@ -199,11 +200,11 @@ export function AddInvoiceItems({
         onSuccess={(newProduct?: Product) => {
           if (newProduct) {
             // Auto-select the new product
-            setValue(`items.${index}.productId`, newProduct.id);
-            setValue(`items.${index}.item`, newProduct.name);
-            setValue(`items.${index}.description`, newProduct.description || '');
-            setValue(`items.${index}.price`, newProduct.unit_price || 0);
-            setValue(`items.${index}.taxRate`, newProduct.tax_rate || 19);
+            setValue(`items.${index}.productId`, newProduct.id, { shouldValidate: true });
+            setValue(`items.${index}.item`, newProduct.name, { shouldValidate: true });
+            setValue(`items.${index}.description`, newProduct.description || '', { shouldValidate: true });
+            setValue(`items.${index}.price`, newProduct.unit_price || 0, { shouldValidate: true });
+            setValue(`items.${index}.taxRate`, newProduct.tax_rate || 19, { shouldValidate: true });
           }
         }}
       />,
@@ -244,19 +245,14 @@ export function AddInvoiceItems({
                     name={`items.${index}.productId`}
                     control={control}
                     render={({ field: { value } }) => (
-                      <Select
+                      <MultiSelect
                         label={t('form.selectProduct')}
                         options={productOptions}
-                        value={value || ''}
-                        onChange={(val: string) => handleProductSelect(index, val)}
+                        value={value ? [value] : []}
+                        onChange={(values) => handleProductSelect(index, values)}
                         color="primary"
                         placeholder={t('form.searchProduct')}
-                        getOptionValue={(option) => option.value}
-                        displayValue={(selected: string) => {
-                          if (!selected) return t('form.manualEntry');
-                          const product = products.find((p) => p.id === selected);
-                          return product?.name || t('form.manualEntry');
-                        }}
+                        searchable
                       />
                     )}
                   />

@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useForm, Controller } from 'react-hook-form';
+import { AxiosError } from 'axios';
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Text, Title } from '@/components/ui/text';
 import { useAuth } from '@/lib/auth-context';
 import { useBranding, useUpdateBranding, useUploadLogo, useRemoveLogo } from '@/hooks/api/use-branding';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { DEFAULT_BRANDING } from '@/data/api/helper/standalone/branding-data';
 import { PiUploadBold, PiTrashBold } from 'react-icons/pi';
 import cn from '@/utils/class-names';
@@ -27,10 +29,12 @@ interface BrandingFormData {
 
 export default function BrandingSettingsPage() {
   const t = useTranslations('standalone-invoice');
+  const tForms = useTranslations('forms');
   const { user } = useAuth();
   const businessId = user?.entityId;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const { showSuccess, showError } = useFeedbackModal();
 
   const { data: branding } = useBranding(businessId || '');
   const updateBranding = useUpdateBranding();
@@ -72,10 +76,25 @@ export default function BrandingSettingsPage() {
 
   const onSubmit = async (data: BrandingFormData) => {
     if (!businessId) return;
-    await updateBranding.mutateAsync({
-      business_id: businessId,
-      ...data,
-    });
+    try {
+      const response = await updateBranding.mutateAsync({
+        business_id: businessId,
+        ...data,
+      });
+      showSuccess(response.message || t('branding.success.updated'), {
+        title: t('branding.title'),
+        primaryButtonText: tForms('close'),
+      });
+    } catch (error) {
+      const errorMessage =
+        error instanceof AxiosError
+          ? error.response?.data?.message || t('branding.errors.updateFailed')
+          : t('branding.errors.updateFailed');
+      showError(errorMessage, {
+        title: t('error'),
+        primaryButtonText: tForms('close'),
+      });
+    }
   };
 
   const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,13 +106,44 @@ export default function BrandingSettingsPage() {
     reader.onload = (e) => setPreviewUrl(e.target?.result as string);
     reader.readAsDataURL(file);
 
-    await uploadLogo.mutateAsync({ businessId: businessId, file });
+    try {
+      const response = await uploadLogo.mutateAsync({ businessId, file });
+      showSuccess(response.message || t('branding.success.logoUploaded'), {
+        title: t('branding.logo'),
+        primaryButtonText: tForms('close'),
+      });
+    } catch (error) {
+      setPreviewUrl(null); // Clear preview on error
+      const errorMessage =
+        error instanceof AxiosError
+          ? error.response?.data?.message || t('branding.errors.logoUploadFailed')
+          : t('branding.errors.logoUploadFailed');
+      showError(errorMessage, {
+        title: t('error'),
+        primaryButtonText: tForms('close'),
+      });
+    }
   };
 
   const handleRemoveLogo = async () => {
     if (!businessId) return;
-    await removeLogo.mutateAsync(businessId);
-    setPreviewUrl(null);
+    try {
+      const response = await removeLogo.mutateAsync(businessId);
+      setPreviewUrl(null);
+      showSuccess(response.message || t('branding.success.logoRemoved'), {
+        title: t('branding.logo'),
+        primaryButtonText: tForms('close'),
+      });
+    } catch (error) {
+      const errorMessage =
+        error instanceof AxiosError
+          ? error.response?.data?.message || t('branding.errors.logoRemoveFailed')
+          : t('branding.errors.logoRemoveFailed');
+      showError(errorMessage, {
+        title: t('error'),
+        primaryButtonText: tForms('close'),
+      });
+    }
   };
 
   if (!businessId) {

@@ -7,6 +7,7 @@ import {
   PiUserGear,
   PiFolderLock,
   PiGear,
+  PiLifebuoy,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 
@@ -187,6 +188,38 @@ export const berylliumSidebarMenuItems = [
       {
         name: 'navigation:settings.dataRetention',
         href: routes.settings.dataRetention,
+        badge: '',
+      },
+    ],
+  },
+  // label end
+  // label start
+  {
+    name: 'navigation:sectionLabels.helpCenter',
+  },
+  {
+    name: 'navigation:menu.helpCenter',
+    href: '#',
+    icon: <PiLifebuoy />,
+    dropdownItems: [
+      {
+        name: 'navigation:helpCenter.home',
+        href: routes.helpCenter.index,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.faqs',
+        href: routes.helpCenter.faqs,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.guides',
+        href: routes.helpCenter.guides,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.support',
+        href: routes.helpCenter.support,
         badge: '',
       },
     ],

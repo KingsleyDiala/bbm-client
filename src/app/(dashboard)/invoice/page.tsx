@@ -7,11 +7,21 @@ import { Button } from '@/components/ui/button';
 import PageHeader from '@/app/shared/page-header';
 import InvoiceTable from '@/app/shared/invoice/invoice-list/table';
 import { PiPlusBold } from 'react-icons/pi';
-import { invoiceData } from '@/data/invoice-data';
 import ExportButton from '@/app/shared/export-button';
+import { useAuth } from '@/lib/auth-context';
+import { useStandaloneInvoices } from '@/hooks/api/use-standalone-invoices';
+import { Loader } from 'rizzui';
 
 export default function InvoiceListPage() {
   const t = useTranslations('standalone-invoice');
+  const { user } = useAuth();
+  const businessId = user?.entityId || '';
+
+  const { data, isLoading, isError } = useStandaloneInvoices({
+    business_id: businessId,
+  });
+
+  const invoices = data?.invoices || [];
 
   const pageHeader = {
     title: t('invoiceList'),
@@ -30,12 +40,20 @@ export default function InvoiceListPage() {
     ],
   };
 
+  if (!businessId) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <Loader size="lg" />
+      </div>
+    );
+  }
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
           <ExportButton
-            data={invoiceData}
+            data={invoices}
             fileName="invoice_data"
             header={`ID,${t('form.name')},${t('table.email')},${t('dueDate')},${t('amount')},${t('status')}`}
           />
@@ -48,7 +66,7 @@ export default function InvoiceListPage() {
         </div>
       </PageHeader>
 
-      <InvoiceTable data={invoiceData} />
+      <InvoiceTable data={invoices} isLoading={isLoading} isError={isError} />
     </>
   );
 }

@@ -7,6 +7,7 @@ import {
   PiMagnifyingGlass,
   PiLayout,
   PiFolderNotchDuotone,
+  PiLifebuoy,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { IoColorPaletteOutline } from 'react-icons/io5';
@@ -195,6 +196,38 @@ export const menuItems = [
     name: 'navigation:menu.appearance',
     href: routes.searchAndFilter.realEstate,
     icon: <MdOutlineLightMode />,
+  },
+  // label end
+  // label start
+  {
+    name: 'navigation:sectionLabels.helpCenter',
+  },
+  {
+    name: 'navigation:menu.helpCenter',
+    href: '#',
+    icon: <PiLifebuoy />,
+    dropdownItems: [
+      {
+        name: 'navigation:helpCenter.home',
+        href: routes.helpCenter.index,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.faqs',
+        href: routes.helpCenter.faqs,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.guides',
+        href: routes.helpCenter.guides,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.support',
+        href: routes.helpCenter.support,
+        badge: '',
+      },
+    ],
   },
   // label end
 ];

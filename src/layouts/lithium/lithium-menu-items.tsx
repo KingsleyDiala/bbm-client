@@ -7,6 +7,7 @@ import {
   PiGearDuotone,
   PiUserDuotone,
   PiUserGearDuotone,
+  PiLifebuoyDuotone,
 } from 'react-icons/pi';
 
 export interface SubMenuItemType {
@@ -227,6 +228,49 @@ export const menuItems: MenuItemsType[] = [
         icon: (
           <span className="text-gray-500">
             <PiFolderLockDuotone className="h-5 w-5" />
+          </span>
+        ),
+      },
+    ],
+  },
+  {
+    id: '6',
+    name: 'Hilfe',
+    type: 'link',
+    dropdownItems: [
+      {
+        name: 'Startseite',
+        href: routes.helpCenter.index,
+        icon: (
+          <span className="text-gray-500">
+            <PiLifebuoyDuotone className="h-5 w-5" />
+          </span>
+        ),
+      },
+      {
+        name: 'FAQs',
+        href: routes.helpCenter.faqs,
+        icon: (
+          <span className="text-gray-500">
+            <PiLifebuoyDuotone className="h-5 w-5" />
+          </span>
+        ),
+      },
+      {
+        name: 'Anleitungen',
+        href: routes.helpCenter.guides,
+        icon: (
+          <span className="text-gray-500">
+            <PiLifebuoyDuotone className="h-5 w-5" />
+          </span>
+        ),
+      },
+      {
+        name: 'Support',
+        href: routes.helpCenter.support,
+        icon: (
+          <span className="text-gray-500">
+            <PiLifebuoyDuotone className="h-5 w-5" />
           </span>
         ),
       },

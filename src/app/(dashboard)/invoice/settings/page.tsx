@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import { Text, Title } from '@/components/ui/text';
-import { PiPaintBrushBold, PiCreditCardBold, PiArrowRightBold } from 'react-icons/pi';
+import { PiPaintBrushBold, PiCreditCardBold, PiArrowRightBold, PiUsersBold, PiNotePencilBold, PiBankBold } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 
 export default function InvoiceSettingsPage() {
@@ -40,6 +40,24 @@ export default function InvoiceSettingsPage() {
       icon: PiCreditCardBold,
       title: t('payments.title'),
       description: t('payments.subtitle'),
+    },
+    {
+      href: `${routes.invoice.home}/settings/sender-presets`,
+      icon: PiUsersBold,
+      title: t('senderPresets.title'),
+      description: t('senderPresets.subtitle'),
+    },
+    {
+      href: `${routes.invoice.home}/settings/defaults`,
+      icon: PiNotePencilBold,
+      title: t('defaults.title'),
+      description: t('defaults.subtitle'),
+    },
+    {
+      href: `${routes.invoice.home}/settings/bank-accounts`,
+      icon: PiBankBold,
+      title: t('bankAccounts.title'),
+      description: t('bankAccounts.subtitle'),
     },
   ];
 

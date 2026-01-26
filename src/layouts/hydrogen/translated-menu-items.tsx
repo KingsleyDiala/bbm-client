@@ -9,6 +9,7 @@ import {
   PiFolderNotchDuotone,
   PiAddressBookDuotone,
   PiCurrencyDollarDuotone,
+  PiLifebuoyDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useNavigationTranslation } from '@/hooks/use-translation';
@@ -188,6 +189,38 @@ export function useTranslatedMenuItems(): MenuItem[] {
         {
           name: t('settings.dataRetention'),
           href: routes.settings.dataRetention,
+          badge: '',
+        },
+      ],
+    },
+
+    // Help Center section
+    {
+      name: t('sectionLabels.helpCenter'),
+    },
+    {
+      name: t('menu.helpCenter'),
+      href: '#',
+      icon: <PiLifebuoyDuotone />,
+      dropdownItems: [
+        {
+          name: t('helpCenter.home'),
+          href: routes.helpCenter.index,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.faqs'),
+          href: routes.helpCenter.faqs,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.guides'),
+          href: routes.helpCenter.guides,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.support'),
+          href: routes.helpCenter.support,
           badge: '',
         },
       ],

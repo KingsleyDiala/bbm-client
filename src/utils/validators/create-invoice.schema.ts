@@ -22,10 +22,10 @@ export const invoiceFormSchema = z.object({
     required_error: messages.statusIsRequired,
   }),
 
-  // Notes
-  notes: z.string().optional(),
-  internalNotes: z.string().optional(),
-  paymentTerms: z.string().optional(),
+  // Notes - character limits to ensure proper PDF pagination
+  notes: z.string().max(500, { message: 'Notes cannot exceed 500 characters' }).optional(),
+  internalNotes: z.string().max(500, { message: 'Internal notes cannot exceed 500 characters' }).optional(),
+  paymentTerms: z.string().max(300, { message: 'Payment terms cannot exceed 300 characters' }).optional(),
 
   // Financials - allow 0 values (optional fees)
   shipping: z.coerce.number().min(0).default(0),
@@ -38,9 +38,7 @@ export const invoiceFormSchema = z.object({
       z.object({
         productId: z.string().optional(), // Optional - links to product catalog
         item: z.string().min(1, { message: messages.itemNameIsRequired }),
-        description: z
-          .string()
-          .min(1, { message: messages.itemDescIsRequired }),
+        description: z.string().max(500, { message: 'Description cannot exceed 500 characters' }).optional(),
         quantity: z.coerce
           .number()
           .min(1, { message: messages.itemQtyIsRequired }),

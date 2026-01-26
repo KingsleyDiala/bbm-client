@@ -14,7 +14,47 @@ import { IFilterCriteria } from '@/hooks/use-table';
 
 const getStatusOptions = (t: (key: string) => string) => [
   {
-    value: 'paid',
+    value: 'DRAFT',
+    name: t('statuses.DRAFT'),
+    label: (
+      <div className="flex items-center">
+        <Badge className="bg-gray-400" renderAsDot />
+        <Text className="ms-2 font-medium text-gray-600">{t('statuses.DRAFT')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'SENT',
+    name: t('statuses.SENT'),
+    label: (
+      <div className="flex items-center">
+        <Badge color="info" renderAsDot />
+        <Text className="ms-2 font-medium text-blue-dark">{t('statuses.SENT')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'VIEWED',
+    name: t('statuses.VIEWED'),
+    label: (
+      <div className="flex items-center">
+        <Badge color="info" renderAsDot />
+        <Text className="ms-2 font-medium text-blue-dark">{t('statuses.VIEWED')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'PARTIAL',
+    name: t('statuses.PARTIAL'),
+    label: (
+      <div className="flex items-center">
+        <Badge color="warning" renderAsDot />
+        <Text className="ms-2 font-medium text-orange-dark">{t('statuses.PARTIAL')}</Text>
+      </div>
+    ),
+  },
+  {
+    value: 'PAID',
     name: t('statuses.PAID'),
     label: (
       <div className="flex items-center">
@@ -24,17 +64,7 @@ const getStatusOptions = (t: (key: string) => string) => [
     ),
   },
   {
-    value: 'pending',
-    name: t('statuses.SENT'),
-    label: (
-      <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">{t('statuses.SENT')}</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'overdue',
+    value: 'OVERDUE',
     name: t('statuses.OVERDUE'),
     label: (
       <div className="flex items-center">
@@ -44,12 +74,12 @@ const getStatusOptions = (t: (key: string) => string) => [
     ),
   },
   {
-    value: 'draft',
-    name: t('statuses.DRAFT'),
+    value: 'VOID',
+    name: t('statuses.VOID'),
     label: (
       <div className="flex items-center">
         <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">{t('statuses.DRAFT')}</Text>
+        <Text className="ms-2 font-medium text-gray-600">{t('statuses.VOID')}</Text>
       </div>
     ),
   },
@@ -78,25 +108,25 @@ export default function FilterElement({
   const statusOptions = getStatusOptions(t);
 
   // Access the .value property from the filter state for components that expect raw values
-  const createdAtValue = filters['createdAt']?.value ?? [null, null];
-  const dueDateValue = filters['dueDate']?.value ?? [null, null];
+  const createdAtValue = filters['created_at']?.value ?? [null, null];
+  const dueDateValue = filters['due_date']?.value ?? [null, null];
   const statusValue = filters['status']?.value ?? '';
 
   // PriceField expects the full filter object {type, value}
-  const amountFilter = filters['amount'] ?? { type: 'range', value: ['', ''] };
+  const amountFilter = filters['total_amount'] ?? { type: 'range', value: ['', ''] };
 
   return (
     <>
       <PriceField
         value={amountFilter}
-        onChange={(data) => updateFilter('amount', data, 'range')}
+        onChange={(data) => updateFilter('total_amount', data, 'range')}
       />
       <DateFiled
         selected={getDateRangeStateValues(createdAtValue[0])}
         startDate={getDateRangeStateValues(createdAtValue[0])}
         endDate={getDateRangeStateValues(createdAtValue[1])}
         onChange={(date: any) => {
-          updateFilter('createdAt', date, 'date');
+          updateFilter('created_at', date, 'date');
         }}
         placeholderText={t('filter.selectCreatedDate')}
         {...(isMediumScreen && {
@@ -111,7 +141,7 @@ export default function FilterElement({
         startDate={getDateRangeStateValues(dueDateValue[0])}
         endDate={getDateRangeStateValues(dueDateValue[1])}
         onChange={(date: any) => {
-          updateFilter('dueDate', date, 'date');
+          updateFilter('due_date', date, 'date');
         }}
         placeholderText={t('filter.selectDueDate')}
         {...(isMediumScreen && {
