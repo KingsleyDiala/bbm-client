@@ -165,4 +165,7 @@ export const messages = {
     'Das Startdatum darf nicht nach dem Enddatum liegen',
   timeMustBeMultipleOf45Minutes:
     'Die Zeitspanne muss ein Vielfaches von 45 Minuten betragen',
+  // Standalone Invoice
+  customerIsRequired: 'Kunde ist erforderlich',
+  atLeastOneItemRequired: 'Mindestens ein Artikel ist erforderlich',
 };

@@ -20,9 +20,9 @@ import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
-import { useQuery } from 'react-query';
-import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/fahrlehrer/create-edit/components/container';
-import { InstructorView } from '@/app/(dashboard)/fs-manager/fahrlehrer/details';
+import { useQuery } from '@tanstack/react-query';
+import CreateUpdateInstructorView from '@/app/(dashboard)/fs-manager/instructors/create-edit/components/container';
+import { InstructorView } from '@/app/(dashboard)/fs-manager/instructors/details';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -45,10 +45,18 @@ export default function InstructorTable() {
   const instructors = store.instructors;
   const error = store.instructorError;
 
-  const instructorQuery = useQuery(QUERY_KEYS.INSTRUCTORS, {
+  const instructorQuery = useQuery({
+    queryKey: [QUERY_KEYS.INSTRUCTORS],
     queryFn: () => instructorApi.getAll(),
-    onSuccess: (data) => store.setInstructor(data.data),
   });
+
+  // Handle success (v5 pattern)
+  React.useEffect(() => {
+    if (instructorQuery.data) {
+      store.setInstructor(instructorQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instructorQuery.data]);
 
   if (error) {
     return (

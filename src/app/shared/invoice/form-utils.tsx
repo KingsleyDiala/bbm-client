@@ -2,7 +2,6 @@
 
 import z from 'zod';
 import { Title, Text } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
 import cn from '@/utils/class-names';
 
 // form zod validation schema
@@ -54,47 +53,62 @@ export const invoiceFormSchema = z.object({
 // generate form types from zod validation schema
 export type InvoiceFormTypes = z.infer<typeof invoiceFormSchema>;
 
+// Status options matching API enum: DRAFT, SENT, VIEWED, PAID, OVERDUE, VOID
+// During creation: Only DRAFT is valid (other states are reached through actions)
+// During editing: All statuses available for display/filtering
+export const getStatusOptions = (
+  t: (key: string) => string,
+  context: 'create' | 'edit' | 'all' = 'all'
+) => {
+  // For creation, only DRAFT makes sense
+  // SENT, PAID, OVERDUE, VOID are states reached through actions, not manual selection
+  if (context === 'create') {
+    return [
+      {
+        value: 'DRAFT',
+        name: t('statuses.DRAFT'),
+        label: t('statuses.DRAFT'),
+      },
+    ];
+  }
+
+  // For editing or listing (all), show all statuses
+  return [
+    {
+      value: 'DRAFT',
+      name: t('statuses.DRAFT'),
+      label: t('statuses.DRAFT'),
+    },
+    {
+      value: 'SENT',
+      name: t('statuses.SENT'),
+      label: t('statuses.SENT'),
+    },
+    {
+      value: 'PAID',
+      name: t('statuses.PAID'),
+      label: t('statuses.PAID'),
+    },
+    {
+      value: 'OVERDUE',
+      name: t('statuses.OVERDUE'),
+      label: t('statuses.OVERDUE'),
+    },
+    {
+      value: 'VOID',
+      name: t('statuses.VOID'),
+      label: t('statuses.VOID'),
+    },
+  ];
+};
+
+// Legacy export for backward compatibility (using API enum values)
 export const statusOptions = [
-  {
-    value: 'paid',
-    name: 'Paid',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Paid</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'pending',
-    name: 'Pending',
-    label: (
-      <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Pending</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'overdue',
-    name: 'Overdue',
-    label: (
-      <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">Overdue</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'draft',
-    name: 'Draft',
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Draft</Text>
-      </div>
-    ),
-  },
+  { value: 'DRAFT', name: 'Draft', label: 'Draft' },
+  { value: 'SENT', name: 'Sent', label: 'Sent' },
+  { value: 'PAID', name: 'Paid', label: 'Paid' },
+  { value: 'OVERDUE', name: 'Overdue', label: 'Overdue' },
+  { value: 'VOID', name: 'Void', label: 'Void' },
 ];
 
 export function FormBlockWrapper({
@@ -117,7 +131,7 @@ export function FormBlockWrapper({
           <Text className="mt-1 text-sm text-gray-500">{description}</Text>
         ) : null}
       </header>
-      <div className="col-span-4 grid grid-cols-2 gap-3 @lg:gap-4 @2xl:gap-5">
+      <div className="col-span-4 grid grid-cols-1 gap-3 @[901px]:grid-cols-2 @lg:gap-4 @2xl:gap-5">
         {children}
       </div>
     </section>

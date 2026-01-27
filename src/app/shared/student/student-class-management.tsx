@@ -27,10 +27,10 @@ import type { TStudent } from 'store/fs-manager/types';
 import toast from 'react-hot-toast';
 import WarningModal from '@/components/modal/warning-modal';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import useClassStore from 'store/fs-manager/master-data/class-store';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import studentClassApi, {
   type StudentClassWithProgress,
   type ExistingLicense,
@@ -93,22 +93,15 @@ export default function StudentClassManagement({
   >([]);
 
   // Fetch classes from API if store is empty
-  const { data: classesFromApi } = useQuery(
-    ['all-classes'],
-    async () => {
+  const { data: classesFromApi } = useQuery({
+    queryKey: ['all-classes'],
+    queryFn: async () => {
       const response = await fetchClasses();
       return response.data;
     },
-    {
-      enabled: classStore.classes.length === 0,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      onSuccess: (data) => {
-        if (data && data.length > 0) {
-          classStore.setClasses(data);
-        }
-      },
-    }
-  );
+    enabled: classStore.classes.length === 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   // Use store classes if available, otherwise use fetched classes
   const allClasses = useMemo(() => {
@@ -119,14 +112,11 @@ export default function StudentClassManagement({
   }, [classStore.classes, classesFromApi]);
 
   // Fetch student classes from API
-  const { data: studentClassesResponse, isLoading } = useQuery(
-    ['student-classes', student.id],
-    () => studentClassApi.getStudentClasses(student.id),
-    {
-      enabled: !!student.id,
-      onError: () => toast.error(t('error')),
-    }
-  );
+  const { data: studentClassesResponse, isLoading } = useQuery({
+    queryKey: ['student-classes', student.id],
+    queryFn: () => studentClassApi.getStudentClasses(student.id),
+    enabled: !!student.id,
+  });
 
   const studentClassesArray = useMemo((): StudentClassWithProgress[] => {
     const classes = studentClassesResponse?.data?.classes;
@@ -139,8 +129,8 @@ export default function StudentClassManagement({
   }, [studentClassesResponse]);
 
   // Validation mutation - validates each selected class using the student's database records
-  const validationMutation = useMutation(
-    async (classIds: string[]) => {
+  const validationMutation = useMutation({
+    mutationFn: async (classIds: string[]) => {
       // Validate each class in parallel
       const results = await Promise.all(
         classIds.map(async (classId) => {
@@ -158,15 +148,13 @@ export default function StudentClassManagement({
       );
       return results;
     },
-    {
-      onSuccess: (data) => {
-        setValidationResults(data);
-      },
-      onError: () => {
-        setValidationResults([]);
-      },
-    }
-  );
+    onSuccess: (data) => {
+      setValidationResults(data);
+    },
+    onError: () => {
+      setValidationResults([]);
+    },
+  });
 
   // Check eligibility when classes are selected
   const handleClassSelection = useCallback(
@@ -190,171 +178,157 @@ export default function StudentClassManagement({
   }, [validationResults]);
 
   // Assign classes mutation
-  const assignMutation = useMutation(
-    (classIds: string[]) =>
+  const assignMutation = useMutation({
+    mutationFn: (classIds: string[]) =>
       studentClassApi.assignClasses(student.id, {
         classIds,
         generateDocuments: true,
       }),
-    {
-      onSuccess: async (response) => {
-        const result = response?.data;
-        if (result?.warnings && result.warnings.length > 0) {
-          setWarnings(result.warnings);
-          setShowWarningModal(true);
-        }
-        // Invalidate the correct query key to refresh the list
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        setSelectedClassIds([]);
-        setValidationResults([]);
-        toast.success(t('success'));
-        onUpdate?.();
-      },
-      onError: () => {
-        toast.error(t('error'));
-      },
-    }
-  );
+    onSuccess: async (response) => {
+      const result = response?.data;
+      if (result?.warnings && result.warnings.length > 0) {
+        setWarnings(result.warnings);
+        setShowWarningModal(true);
+      }
+      // Invalidate the correct query key to refresh the list
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      setSelectedClassIds([]);
+      setValidationResults([]);
+      toast.success(t('success'));
+      onUpdate?.();
+    },
+    onError: () => {
+      toast.error(t('error'));
+    },
+  });
 
   // Remove class mutation
-  const removeMutation = useMutation(
-    (classId: string) =>
+  const removeMutation = useMutation({
+    mutationFn: (classId: string) =>
       studentClassApi.removeClass(student.id, classId, {
         archiveDocuments: true,
       }),
-    {
-      onSuccess: async (response, classId) => {
-        const result = response?.data;
-        if (result?.warnings && result.warnings.length > 0) {
-          setWarnings(result.warnings);
-          setShowWarningModal(true);
+    onSuccess: async (response, classId) => {
+      const result = response?.data;
+      if (result?.warnings && result.warnings.length > 0) {
+        setWarnings(result.warnings);
+        setShowWarningModal(true);
+      }
+      // Remove the class from the cache immediately for instant UI update
+      queryClient.setQueryData<typeof studentClassesResponse>(
+        ['student-classes', student.id],
+        (oldData) => {
+          if (!oldData?.data?.classes) return oldData!;
+          return {
+            ...oldData,
+            data: {
+              ...oldData.data,
+              classes: oldData.data.classes.filter(
+                (c: StudentClassWithProgress) => c.id !== classId
+              ),
+            },
+          };
         }
-        // Remove the class from the cache immediately for instant UI update
-        queryClient.setQueryData<typeof studentClassesResponse>(
-          ['student-classes', student.id],
-          (oldData) => {
-            if (!oldData?.data?.classes) return oldData!;
-            return {
-              ...oldData,
-              data: {
-                ...oldData.data,
-                classes: oldData.data.classes.filter(
-                  (c: StudentClassWithProgress) => c.id !== classId
-                ),
-              },
-            };
-          }
-        );
-        // Invalidate to ensure data is fresh before showing success
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        toast.success(t('success'));
-        onUpdate?.();
-      },
-      onError: () => {
-        toast.error(t('error'));
-      },
-    }
-  );
+      );
+      // Invalidate to ensure data is fresh before showing success
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      toast.success(t('success'));
+      onUpdate?.();
+    },
+    onError: () => {
+      toast.error(t('error'));
+    },
+  });
 
   // Create existing license mutation
-  const createLicenseMutation = useMutation(
-    (payload: CreateExistingLicensePayload) =>
+  const createLicenseMutation = useMutation({
+    mutationFn: (payload: CreateExistingLicensePayload) =>
       studentClassApi.createExistingLicense(student.id, payload),
-    {
-      onSuccess: async (response) => {
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        const message = response?.message || t('success');
-        toast.success(message);
-        closeModal();
-        onUpdate?.();
-      },
-      onError: (error: any) => {
-        const message = error?.response?.data?.message || t('error');
-        toast.error(message);
-      },
-    }
-  );
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      const message = response?.message || t('success');
+      toast.success(message);
+      closeModal();
+      onUpdate?.();
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || t('error');
+      toast.error(message);
+    },
+  });
 
   // Update existing license mutation
-  const updateLicenseMutation = useMutation(
-    ({
+  const updateLicenseMutation = useMutation({
+    mutationFn: ({
       licenseId,
       payload,
     }: {
       licenseId: string;
       payload: UpdateExistingLicensePayload;
     }) => studentClassApi.updateExistingLicense(student.id, licenseId, payload),
-    {
-      onSuccess: async (response) => {
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        const message = response?.message || t('success');
-        toast.success(message);
-        closeModal();
-        onUpdate?.();
-      },
-      onError: (error: any) => {
-        const message = error?.response?.data?.message || t('error');
-        toast.error(message);
-      },
-    }
-  );
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      const message = response?.message || t('success');
+      toast.success(message);
+      closeModal();
+      onUpdate?.();
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || t('error');
+      toast.error(message);
+    },
+  });
 
   // Delete existing license mutation
-  const deleteLicenseMutation = useMutation(
-    (licenseId: string) =>
+  const deleteLicenseMutation = useMutation({
+    mutationFn: (licenseId: string) =>
       studentClassApi.deleteExistingLicense(student.id, licenseId),
-    {
-      onSuccess: async (response) => {
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        const message = response?.message || t('success');
-        toast.success(message);
-        closeModal();
-        onUpdate?.();
-      },
-      onError: (error: any) => {
-        const message = error?.response?.data?.message || t('error');
-        toast.error(message);
-      },
-    }
-  );
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      const message = response?.message || t('success');
+      toast.success(message);
+      closeModal();
+      onUpdate?.();
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || t('error');
+      toast.error(message);
+    },
+  });
 
   // Verify existing license mutation
-  const verifyLicenseMutation = useMutation(
-    (licenseId: string) =>
+  const verifyLicenseMutation = useMutation({
+    mutationFn: (licenseId: string) =>
       studentClassApi.verifyExistingLicense(student.id, licenseId),
-    {
-      onSuccess: async (response) => {
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        const message = response?.message || t('success');
-        toast.success(message);
-        closeModal();
-        onUpdate?.();
-      },
-      onError: (error: any) => {
-        const message = error?.response?.data?.message || t('error');
-        toast.error(message);
-      },
-    }
-  );
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      const message = response?.message || t('success');
+      toast.success(message);
+      closeModal();
+      onUpdate?.();
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || t('error');
+      toast.error(message);
+    },
+  });
 
   // Reject existing license mutation
-  const rejectLicenseMutation = useMutation(
-    ({ licenseId, reason }: { licenseId: string; reason: string }) =>
+  const rejectLicenseMutation = useMutation({
+    mutationFn: ({ licenseId, reason }: { licenseId: string; reason: string }) =>
       studentClassApi.rejectExistingLicense(student.id, licenseId, reason),
-    {
-      onSuccess: async (response) => {
-        await queryClient.invalidateQueries(['student-classes', student.id]);
-        const message = response?.message || t('success');
-        toast.success(message);
-        closeModal();
-        onUpdate?.();
-      },
-      onError: (error: any) => {
-        const message = error?.response?.data?.message || t('error');
-        toast.error(message);
-      },
-    }
-  );
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      const message = response?.message || t('success');
+      toast.success(message);
+      closeModal();
+      onUpdate?.();
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || t('error');
+      toast.error(message);
+    },
+  });
 
   // Get available classes (not already assigned to student and not existing licenses)
   const availableClasses = useMemo(() => {
@@ -398,7 +372,7 @@ export default function StudentClassManagement({
             studentName: `${student.first_name} ${student.last_name}`,
           })}
           actionButton={{
-            isLoading: removeMutation.isLoading,
+            isLoading: removeMutation.isPending,
             label: t('dialogs.buttons.remove'),
             onClick: async () => {
               await removeMutation.mutateAsync(classId);
@@ -532,7 +506,7 @@ export default function StudentClassManagement({
             studentName: `${student.first_name} ${student.last_name}`,
           })}
           actionButton={{
-            isLoading: deleteLicenseMutation.isLoading,
+            isLoading: deleteLicenseMutation.isPending,
             label: t('dialogs.buttons.delete'),
             onClick: async () => {
               await deleteLicenseMutation.mutateAsync(license.id);
@@ -562,7 +536,7 @@ export default function StudentClassManagement({
             studentName: `${student.first_name} ${student.last_name}`,
           })}
           actionButton={{
-            isLoading: verifyLicenseMutation.isLoading,
+            isLoading: verifyLicenseMutation.isPending,
             label: t('dialogs.buttons.verify'),
             onClick: async () => {
               await verifyLicenseMutation.mutateAsync(license.id);
@@ -625,14 +599,14 @@ export default function StudentClassManagement({
   );
 
   const isMutating =
-    assignMutation.isLoading ||
-    removeMutation.isLoading ||
-    createLicenseMutation.isLoading ||
-    updateLicenseMutation.isLoading ||
-    deleteLicenseMutation.isLoading ||
-    verifyLicenseMutation.isLoading ||
-    rejectLicenseMutation.isLoading ||
-    validationMutation.isLoading;
+    assignMutation.isPending ||
+    removeMutation.isPending ||
+    createLicenseMutation.isPending ||
+    updateLicenseMutation.isPending ||
+    deleteLicenseMutation.isPending ||
+    verifyLicenseMutation.isPending ||
+    rejectLicenseMutation.isPending ||
+    validationMutation.isPending;
 
   // Loading state for permissions
   if (isLoadingPermissions) {
@@ -708,7 +682,7 @@ export default function StudentClassManagement({
 
               {/* Eligibility Validation Results */}
               <AnimatePresence mode="wait">
-                {validationMutation.isLoading && (
+                {validationMutation.isPending && (
                   <motion.div
                     key="loading"
                     initial={{ opacity: 0, y: -10 }}
@@ -727,7 +701,7 @@ export default function StudentClassManagement({
 
               <AnimatePresence mode="wait">
                 {validationResults.length > 0 &&
-                  !validationMutation.isLoading && (
+                  !validationMutation.isPending && (
                     <motion.div
                       key="result"
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
@@ -745,7 +719,7 @@ export default function StudentClassManagement({
                 disabled={
                   selectedClassIds.length === 0 || isMutating || isIneligible
                 }
-                isLoading={assignMutation.isLoading}
+                isLoading={assignMutation.isPending}
                 className="w-full sm:w-auto"
                 color="primary"
               >
@@ -941,13 +915,13 @@ export default function StudentClassManagement({
                             {license.issue_date && (
                               <span>
                                 {t('studentClassManagement.issuedOn')}:{' '}
-                                {formatDate(license.issue_date, 'DD.MM.YYYY')}
+                                {formatDate(license.issue_date, 'dd.MM.yyyy')}
                               </span>
                             )}
                             {license.expiry_date && (
                               <span>
                                 {t('studentClassManagement.expiresOn')}:{' '}
-                                {formatDate(license.expiry_date, 'DD.MM.YYYY')}
+                                {formatDate(license.expiry_date, 'dd.MM.yyyy')}
                               </span>
                             )}
                             {license.license_number && (

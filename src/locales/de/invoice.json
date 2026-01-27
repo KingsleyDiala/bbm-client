@@ -46,6 +46,7 @@
     "downloadPdf": "PDF herunterladen",
     "downloading": "Wird heruntergeladen...",
     "print": "Drucken",
+    "printing": "Wird vorbereitet...",
     "sendEmail": "Per E-Mail senden",
     "viewDetails": "Details anzeigen",
     "view": "Anzeigen",
@@ -104,6 +105,7 @@
     "noInvoices": "Keine Rechnungen gefunden",
     "noInvoicesDescription": "Rechnungen werden hier angezeigt, sobald sie erstellt werden.",
     "overdue": "Überfällig",
+    "customerNumber": "Kundennummer",
     "columns": {
       "invoiceNumber": "Belegnr.",
       "type": "Typ",
@@ -111,9 +113,12 @@
       "issueDate": "Ausstellungsdatum",
       "dueDate": "Fälligkeitsdatum",
       "amount": "Betrag",
+      "paid": "Bezahlt",
       "status": "Status",
       "actions": "Aktionen"
     },
+    "openAmount": "Offen",
+    "viewInvoiceDescription": "Rechnungsdetails und Positionen anzeigen",
     "customerType": {
       "student": "Fahrschüler",
       "benefactor": "Kostenträger"
@@ -130,7 +135,10 @@
     "selectType": "Typ auswählen",
     "issueDate": "Ausstellungsdatum",
     "dueDate": "Fälligkeitsdatum",
+    "paidDate": "Bezahldatum",
     "amount": "Betrag",
+    "student": "Fahrschüler",
+    "selectStudent": "Fahrschüler auswählen",
     "benefactor": "Kostenträger",
     "selectBenefactor": "Kostenträger auswählen",
     "reset": "Zurücksetzen"
@@ -182,6 +190,7 @@
     "voidFailed": "Rechnung konnte nicht storniert werden",
     "creditNoteFailed": "Gutschrift konnte nicht erstellt werden",
     "pdfDownloadFailed": "PDF konnte nicht heruntergeladen werden",
+    "printFailed": "Drucken fehlgeschlagen",
     "downloadFailed": "Download fehlgeschlagen",
     "emailFailed": "E-Mail konnte nicht versendet werden",
     "alreadyFinalized": "Rechnung ist bereits finalisiert",

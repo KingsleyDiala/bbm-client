@@ -20,7 +20,7 @@ import {
   shippingStatuses,
   StatusType,
 } from '@/data/shipment-data';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,

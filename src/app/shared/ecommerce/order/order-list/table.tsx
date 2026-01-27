@@ -10,7 +10,7 @@ import { getColumns } from '@/app/shared/ecommerce/order/order-list/columns';
 import { ActionIcon } from '@/components/ui/action-icon';
 import ExpandedOrderRow from '@/app/shared/ecommerce/order/order-list/expanded-row';
 import cn from '@/utils/class-names';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 // dynamic import
 const FilterElement = dynamic(
   () => import('@/app/shared/ecommerce/order/order-list/filter-element'),

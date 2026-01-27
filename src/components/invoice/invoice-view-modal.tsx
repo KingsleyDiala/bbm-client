@@ -10,7 +10,7 @@ import {
   InvoiceType,
 } from '@/data/api/helper/fahrschule/invoice-data';
 import { TCompanySettings } from '@/data/api/helper/fahrschule/company-settings';
-import { useDownloadInvoicePdf, useInvoice } from '@/hooks/api/use-invoice-lifecycle';
+import { useDownloadInvoicePdf, usePrintInvoicePdf, useInvoice } from '@/hooks/api/use-invoice-lifecycle';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import {
   useCompanySettings,
@@ -85,6 +85,13 @@ const generateEpcQrData = (
 // ============================================================================
 
 /**
+ * Check if invoice status is voided (handles both "VOID" and "VOIDED" from API)
+ */
+const isInvoiceVoided = (status: InvoiceStatus | string): boolean => {
+  return status === InvoiceStatus.VOIDED || (status as string) === 'VOID';
+};
+
+/**
  * Get status badge styling and label for invoice status
  * @param status The invoice status
  * @param invoiceType Optional invoice type for context-specific labels
@@ -94,7 +101,7 @@ const getStatusBadge = (
   invoiceType?: string
 ): { label: string; bgColor: string; textColor: string } => {
   // Credit notes (Gutschrift) use VOID status but should display "ERSTATTET"
-  if (invoiceType === InvoiceType.CREDIT_NOTE && (status === InvoiceStatus.VOIDED || (status as string) === 'VOID')) {
+  if (invoiceType === InvoiceType.CREDIT_NOTE && isInvoiceVoided(status)) {
     return {
       label: 'ERSTATTET',
       bgColor: '#fef3c7', // amber-100
@@ -108,6 +115,15 @@ const getStatusBadge = (
       label: 'ERHALTEN',
       bgColor: '#dcfce7', // green-100
       textColor: '#166534', // green-800
+    };
+  }
+
+  // Handle both "VOID" and "VOIDED" status values from API
+  if (isInvoiceVoided(status)) {
+    return {
+      label: 'STORNIERT',
+      bgColor: '#fecaca', // red-200 - matches PDF template
+      textColor: '#991b1b', // red-800 - matches PDF template
     };
   }
 
@@ -133,8 +149,8 @@ const getStatusBadge = (
     case InvoiceStatus.VOIDED:
       return {
         label: 'STORNIERT',
-        bgColor: '#f3f4f6', // gray-100
-        textColor: '#374151', // gray-700
+        bgColor: '#fecaca', // red-200 - matches PDF template
+        textColor: '#991b1b', // red-800 - matches PDF template
       };
     case InvoiceStatus.REFUNDED:
       return {
@@ -177,6 +193,123 @@ const getDocumentTitle = (invoiceType: string): string => {
   }
 };
 
+/**
+ * Advance payment banner component - shown for advance payment invoices (matches PDF template)
+ */
+const AdvancePaymentBanner = () => (
+  <div
+    className="mb-6 rounded-lg border p-3 text-center text-sm font-medium"
+    style={{
+      backgroundColor: '#fef3c7', // amber-100
+      borderColor: '#fbbf24', // amber-400
+      color: '#92400e', // amber-800
+    }}
+  >
+    Vorauszahlung – Zahlung vor Leistungserbringung
+  </div>
+);
+
+/**
+ * STORNIERT watermark component - diagonal watermark for voided invoices (matches PDF template exactly)
+ * Backend CSS: position fixed/absolute, top 50%, left 50%, transform translate(-50%, -50%) rotate(-45deg),
+ * font-size 100px, font-weight bold, color rgba(220, 53, 69, 0.2), letter-spacing 10px, white-space nowrap, user-select none
+ */
+const VoidedWatermark = () => (
+  <div
+    style={{
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      pointerEvents: 'none',
+      zIndex: 1000,
+      overflow: 'hidden',
+    }}
+  >
+    <span
+      style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%) rotate(-45deg)',
+        fontSize: '100px',
+        fontWeight: 'bold',
+        color: 'rgba(220, 53, 69, 0.2)',
+        textTransform: 'uppercase',
+        letterSpacing: '10px',
+        whiteSpace: 'nowrap',
+        userSelect: 'none',
+      }}
+    >
+      STORNIERT
+    </span>
+  </div>
+);
+
+/**
+ * Void info section - shows cancellation details for voided invoices (matches PDF template exactly)
+ * Styling from backend: margin-top: 16px, padding: 16px, bg: #fef2f2, border: 1px solid #fecaca, border-radius: 8px
+ */
+const VoidInfoSection = ({
+  voidedAt,
+  voidReason,
+}: {
+  voidedAt: string | null;
+  voidReason: string | null;
+}) => {
+  return (
+    <div
+      style={{
+        marginTop: '16px',
+        padding: '16px',
+        backgroundColor: '#fef2f2',
+        border: '1px solid #fecaca',
+        borderRadius: '8px',
+      }}
+    >
+      <p
+        style={{
+          fontSize: '12px',
+          fontWeight: 600,
+          color: '#991b1b',
+          marginBottom: '4px',
+        }}
+      >
+        Stornierungsinformation
+      </p>
+      <p
+        style={{
+          fontSize: '14px',
+          color: '#7f1d1d',
+        }}
+      >
+        {voidedAt ? (
+          <>
+            Storniert am: {format(new Date(voidedAt), 'dd.MM.yyyy', { locale: de })}
+            {voidReason && (
+              <>
+                <br />
+                Grund: {voidReason}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            Diese Rechnung wurde storniert.
+            {voidReason && (
+              <>
+                <br />
+                Grund: {voidReason}
+              </>
+            )}
+          </>
+        )}
+      </p>
+    </div>
+  );
+};
+
 const InvoiceHeader = ({
   invoice,
   companySettings,
@@ -188,9 +321,15 @@ const InvoiceHeader = ({
   const isReceipt = invoice.invoice_type === InvoiceType.RECEIPT;
   const statusBadge = getStatusBadge(invoice.status, invoice.invoice_type);
   const documentTitle = getDocumentTitle(invoice.invoice_type);
+  const isVoided = isInvoiceVoided(invoice.status);
+  const isAdvancePayment = invoice.invoice_type === InvoiceType.ADVANCE_PAYMENT;
 
   return (
-    <div className="flex items-start justify-between border-b border-gray-200 pb-6">
+    <>
+      {/* Advance payment banner */}
+      {isAdvancePayment && !isVoided && <AdvancePaymentBanner />}
+
+      <div className="flex items-start justify-between border-b border-gray-200 pb-4">
       {/* Logo */}
       <div className="flex-shrink-0">
         {companySettings?.logo_file?.url ? (
@@ -217,8 +356,16 @@ const InvoiceHeader = ({
       {/* Invoice Title and Status */}
       <div className="text-right">
         <h1
-          className="text-3xl font-bold"
-          style={{ color: isReceipt ? '#16a34a' : isCreditNote ? '#f59e0b' : '#111827' }}
+          className="text-2xl font-bold"
+          style={{
+            color: isVoided
+              ? '#dc2626' // red-600 for voided
+              : isReceipt
+                ? '#16a34a' // green-600 for receipts
+                : isCreditNote
+                  ? '#f59e0b' // amber-500 for credit notes
+                  : '#2563eb', // blue-600 for regular invoices - matches PDF template
+          }}
         >
           {documentTitle}
         </h1>
@@ -246,6 +393,7 @@ const InvoiceHeader = ({
         )}
       </div>
     </div>
+    </>
   );
 };
 
@@ -258,6 +406,7 @@ const InvoiceMetaSection = ({
 }) => {
   const isReceipt = invoice.invoice_type === InvoiceType.RECEIPT;
   const isCreditNote = invoice.invoice_type === InvoiceType.CREDIT_NOTE;
+  const customer = invoice.student || invoice.benefactor;
 
   // Get appropriate labels based on document type
   const getDetailsTitle = () => {
@@ -273,7 +422,7 @@ const InvoiceMetaSection = ({
   };
 
   return (
-    <div className="mt-6 grid grid-cols-2 gap-8">
+    <div className="mt-4 grid grid-cols-2 gap-5">
       {/* Company Address */}
       <div className="text-sm text-gray-600">
         <p className="font-medium text-gray-900">
@@ -338,6 +487,7 @@ const InvoiceMetaSection = ({
         <h3 className="mb-2 font-semibold text-gray-900">{getDetailsTitle()}</h3>
         <table className="ml-auto text-sm">
           <tbody>
+            {/* Field order matches PDF: Nummer → Kundennummer → Datum → Leistungsdatum → Fälligkeitsdatum */}
             <tr>
               <td className="pr-4 text-gray-600">{getNumberLabel()}</td>
               <td className="font-medium text-gray-900">
@@ -345,14 +495,34 @@ const InvoiceMetaSection = ({
                   `BA-${invoice.invoice_number}`}
               </td>
             </tr>
+            {/* Customer Number - matches PDF template placement */}
+            {customer && (
+              <tr>
+                <td className="pr-4 text-gray-600">Kundennummer:</td>
+                <td className="font-medium text-gray-900">{customer.id}</td>
+              </tr>
+            )}
             <tr>
-              <td className="pr-4 text-gray-600">Ausstellungsdatum:</td>
+              <td className="pr-4 text-gray-600">
+                {isReceipt ? 'Quittungsdatum:' : isCreditNote ? 'Gutschriftdatum:' : 'Rechnungsdatum:'}
+              </td>
               <td className="font-medium text-gray-900">
                 {format(new Date(invoice.issue_date), 'dd.MM.yyyy', {
                   locale: de,
                 })}
               </td>
             </tr>
+            {/* Leistungsdatum - shown before due date as per PDF template */}
+            {invoice.delivery_date && (
+              <tr>
+                <td className="pr-4 text-gray-600">Leistungsdatum:</td>
+                <td className="font-medium text-gray-900">
+                  {format(new Date(invoice.delivery_date), 'dd.MM.yyyy', {
+                    locale: de,
+                  })}
+                </td>
+              </tr>
+            )}
             {/* Only show due date for invoices (not receipts or credit notes) */}
             {!isReceipt && !isCreditNote && (
               <tr>
@@ -368,16 +538,6 @@ const InvoiceMetaSection = ({
                 <td className="pr-4 text-gray-600">Zahlungsdatum:</td>
                 <td className="font-medium text-gray-900">
                   {format(new Date(invoice.paid_at), 'dd.MM.yyyy', { locale: de })}
-                </td>
-              </tr>
-            )}
-            {invoice.delivery_date && (
-              <tr>
-                <td className="pr-4 text-gray-600">Leistungsdatum:</td>
-                <td className="font-medium text-gray-900">
-                  {format(new Date(invoice.delivery_date), 'dd.MM.yyyy', {
-                    locale: de,
-                  })}
                 </td>
               </tr>
             )}
@@ -449,16 +609,19 @@ const CustomerAddressBlock = ({
     return null;
   }
 
-  const salutation = getSalutation(customer);
+  const salutation = isStudent && invoice.student ? getSalutation(invoice.student) : null;
+
+  // Student uses first_name + last_name, Benefactor uses name field
+  const displayName = isStudent
+    ? `${(customer as typeof invoice.student)?.first_name} ${(customer as typeof invoice.student)?.last_name}`
+    : (customer as typeof invoice.benefactor)?.name;
 
   return (
-    <div className="mt-8 flex items-start justify-between">
+    <div className="mt-5 flex items-start justify-between">
       {/* Customer Details - Left side */}
       <div className="text-sm">
         {salutation && <p className="text-gray-500">{salutation}</p>}
-        <p className="font-medium text-gray-900">
-          {customer.first_name} {customer.last_name}
-        </p>
+        <p className="font-medium text-gray-900">{displayName}</p>
         {/* Customer Address - legally required (§14 UStG) */}
         {customer.address && (
           <p className="text-gray-600">{customer.address}</p>
@@ -469,10 +632,6 @@ const CustomerAddressBlock = ({
           </p>
         )}
         {customer.email && <p className="text-gray-600">{customer.email}</p>}
-        {/* Customer Number */}
-        <p className="mt-2 text-xs text-gray-500">
-          {isStudent ? 'Kundennummer' : 'Kostenträger-Nr.'}: {customer.id}
-        </p>
       </div>
 
       {/* EPC QR Code - Right side */}
@@ -545,20 +704,20 @@ const InvoiceLineItemsTable = ({
   }, [invoice.invoice_line_items, invoice.credit_transactions, hasLineItems, isReceipt, isCreditNote]);
 
   return (
-    <div className="mt-8">
+    <div className="mt-5">
       <table className="w-full border-collapse">
         <thead>
           <tr className="border-b-2 border-gray-300 bg-gray-50">
-            <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+            <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">
               Beschreibung
             </th>
-            <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">
+            <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">
               Menge
             </th>
-            <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+            <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">
               Einzelpreis
             </th>
-            <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+            <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">
               Gesamt
             </th>
           </tr>
@@ -566,16 +725,16 @@ const InvoiceLineItemsTable = ({
         <tbody>
           {displayItems.map((item) => (
             <tr key={item.id} className="border-b border-gray-200">
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-3 py-2 text-sm text-gray-700">
                 {item.description}
               </td>
-              <td className="px-4 py-3 text-center text-sm text-gray-700">
+              <td className="px-3 py-2 text-center text-sm text-gray-700">
                 {item.quantity}
               </td>
-              <td className="px-4 py-3 text-right text-sm text-gray-700">
+              <td className="px-3 py-2 text-right text-sm text-gray-700">
                 {convertToDecimalPlaces(item.unitPrice)} €
               </td>
-              <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
+              <td className="px-3 py-2 text-right text-sm font-medium text-gray-900">
                 {convertToDecimalPlaces(item.total)} €
               </td>
             </tr>
@@ -642,7 +801,7 @@ const InvoiceTotals = ({
   // Prepayments and refunds are not taxable transactions in Germany
   if (isReceipt || isCreditNote) {
     return (
-      <div className="mt-6 flex justify-end">
+      <div className="mt-4 flex justify-end">
         <table className="text-sm">
           <tbody>
             <tr className="border-t-2 border-gray-300">
@@ -658,7 +817,7 @@ const InvoiceTotals = ({
   }
 
   return (
-    <div className="mt-6 flex justify-end">
+    <div className="mt-4 flex justify-end">
       <table className="text-sm">
         <tbody>
           {hasMultipleTaxRates ? (
@@ -722,37 +881,30 @@ const InvoiceTotals = ({
               {displayAmount(invoice.total_amount)} €
             </td>
           </tr>
-          {/* Payment info - only for regular invoices, not credit notes or receipts */}
-          {!isCreditNote && !isReceipt && (
+          {/* Amount Paid - shown if partial payment received */}
+          {Number(invoice.amount_paid || 0) > 0 && invoice.status !== InvoiceStatus.PAID && (
+            <tr>
+              <td className="px-4 py-2 text-gray-600">Bereits bezahlt</td>
+              <td className="px-4 py-2 text-right font-medium text-green-600">
+                -{convertToDecimalPlaces(Number(invoice.amount_paid))} €
+              </td>
+            </tr>
+          )}
+          {/* Balance Due - shown if not fully paid */}
+          {invoice.status !== InvoiceStatus.PAID && !isInvoiceVoided(invoice.status) && Number(invoice.balance_due || 0) > 0 && (
             <>
-              {/* Amount Paid - show if any payments made */}
-              {invoice.amount_paid > 0 && (
-                <tr>
-                  <td className="px-4 py-2 text-gray-600">Bereits bezahlt</td>
-                  <td className="px-4 py-2 text-right font-medium text-green-700">
-                    - {convertToDecimalPlaces(invoice.amount_paid)} €
-                  </td>
-                </tr>
-              )}
-              {/* Balance Due - show if there's remaining balance and payments were made */}
-              {invoice.amount_paid > 0 && invoice.balance_due > 0 && (
-                <tr className="border-t border-gray-200">
-                  <td className="px-4 py-3 font-semibold text-gray-900">
-                    Offener Betrag
-                  </td>
-                  <td className="px-4 py-3 text-right text-lg font-bold text-red-600">
-                    {convertToDecimalPlaces(invoice.balance_due)} €
-                  </td>
-                </tr>
-              )}
-              {/* Fully Paid indicator */}
-              {invoice.amount_paid > 0 && invoice.balance_due <= 0 && (
-                <tr className="border-t border-gray-200">
-                  <td className="px-4 py-3 font-semibold text-gray-900">
-                    Offener Betrag
-                  </td>
-                  <td className="px-4 py-3 text-right text-lg font-bold text-green-600">
-                    0,00 €
+              <tr className={invoice.status === InvoiceStatus.OVERDUE ? 'bg-red-50' : 'bg-blue-50'}>
+                <td className={`px-4 py-3 font-semibold ${invoice.status === InvoiceStatus.OVERDUE ? 'text-red-700' : 'text-blue-700'}`}>
+                  {invoice.status === InvoiceStatus.OVERDUE ? 'Überfälliger Betrag' : 'Offener Betrag'}
+                </td>
+                <td className={`px-4 py-3 text-right text-lg font-bold ${invoice.status === InvoiceStatus.OVERDUE ? 'text-red-700' : 'text-blue-700'}`}>
+                  {convertToDecimalPlaces(Number(invoice.balance_due))} €
+                </td>
+              </tr>
+              {invoice.due_date && (
+                <tr className={invoice.status === InvoiceStatus.OVERDUE ? 'bg-red-50' : 'bg-blue-50'}>
+                  <td colSpan={2} className={`px-4 pb-3 text-right text-sm ${invoice.status === InvoiceStatus.OVERDUE ? 'text-red-600' : 'text-blue-600'}`}>
+                    Fällig bis {format(new Date(invoice.due_date), 'dd.MM.yyyy', { locale: de })}
                   </td>
                 </tr>
               )}
@@ -771,6 +923,14 @@ const BankDetailsSection = ({
   invoice: TrainingInvoiceWithRelations;
   companySettings?: TCompanySettings;
 }) => {
+  // Hide bank details if invoice is paid and setting is enabled
+  const isPaid = invoice.status === InvoiceStatus.PAID;
+  const hideBankWhenPaid = companySettings?.invoice_hide_bank_when_paid ?? false;
+
+  if (isPaid && hideBankWhenPaid) {
+    return null;
+  }
+
   const openingHours = formatOpeningHours(companySettings);
   // Only show weekdays that are open
   const weekdayHours = openingHours.filter((h) => h.isOpen).slice(0, 5);
@@ -779,76 +939,67 @@ const BankDetailsSection = ({
   const paymentReference =
     invoice.invoice_number_formatted || `RE-${invoice.invoice_number}`;
 
+  // Format opening hours as compact string (e.g., "Mo-Fr: 09:00-17:00")
+  const formatCompactHours = () => {
+    if (weekdayHours.length === 0) return null;
+    // Group consecutive days with same hours
+    const groups: { days: string[]; hours: string }[] = [];
+    weekdayHours.forEach((h) => {
+      const lastGroup = groups[groups.length - 1];
+      if (lastGroup && lastGroup.hours === h.hours) {
+        lastGroup.days.push(h.day);
+      } else {
+        groups.push({ days: [h.day], hours: h.hours });
+      }
+    });
+    return groups.map((g) => {
+      const dayRange = g.days.length > 1
+        ? `${g.days[0]}-${g.days[g.days.length - 1]}`
+        : g.days[0];
+      return `${dayRange}: ${g.hours}`;
+    }).join(' | ');
+  };
+
+  const compactHours = formatCompactHours();
+
   return (
-    <div className="mt-8 grid grid-cols-2 gap-8 border-t border-gray-200 pt-6">
-      {/* Bank Details */}
-      <div>
-        <h3 className="mb-2 font-semibold text-gray-900">Bankverbindung</h3>
-        <table className="text-sm">
-          <tbody>
-            {companySettings?.bank_name && (
-              <tr>
-                <td className="pr-4 text-gray-600">Bank:</td>
-                <td className="text-gray-900">{companySettings.bank_name}</td>
-              </tr>
-            )}
-            {companySettings?.bank_bic && (
-              <tr>
-                <td className="pr-4 text-gray-600">BIC:</td>
-                <td className="text-gray-900">{companySettings.bank_bic}</td>
-              </tr>
-            )}
-            {companySettings?.bank_iban && (
-              <tr>
-                <td className="pr-4 text-gray-600">IBAN:</td>
-                <td className="text-gray-900">{companySettings.bank_iban}</td>
-              </tr>
-            )}
-            {companySettings?.bank_account_holder && (
-              <tr>
-                <td className="pr-4 text-gray-600">Kontoinhaber:</td>
-                <td className="text-gray-900">
-                  {companySettings.bank_account_holder}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        {/* Payment Reference */}
-        <div className="mt-4">
-          <div className="rounded border border-gray-200 bg-gray-50 p-3">
-            <p className="text-xs font-medium text-gray-600">
-              Verwendungszweck:
-            </p>
-            <p className="mt-1 font-mono text-sm font-semibold text-gray-900">
-              {paymentReference}
-            </p>
+    <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+      {/* Compact horizontal layout */}
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-1 text-[12px]">
+        {/* Bank details - inline */}
+        <div className="flex items-center gap-1">
+          <span className="font-semibold text-gray-700">Bankverbindung:</span>
+          {companySettings?.bank_account_holder && (
+            <span className="text-gray-600">{companySettings.bank_account_holder}</span>
+          )}
+          {companySettings?.bank_name && (
+            <span className="text-gray-500">({companySettings.bank_name})</span>
+          )}
+        </div>
+        {companySettings?.bank_iban && (
+          <div className="flex items-center gap-1">
+            <span className="text-gray-500">IBAN:</span>
+            <span className="font-medium text-gray-700">{companySettings.bank_iban}</span>
           </div>
+        )}
+        {companySettings?.bank_bic && (
+          <div className="flex items-center gap-1">
+            <span className="text-gray-500">BIC:</span>
+            <span className="text-gray-700">{companySettings.bank_bic}</span>
+          </div>
+        )}
+        <div className="flex items-center gap-1">
+          <span className="text-gray-500">Verwendungszweck:</span>
+          <span className="font-medium text-gray-700">{paymentReference}</span>
         </div>
       </div>
-
-      {/* Office Hours */}
-      <div className="text-right">
-        <h3 className="mb-2 font-semibold text-gray-900">Sprechzeiten</h3>
-        <table className="ml-auto text-sm">
-          <tbody>
-            {weekdayHours.length > 0 ? (
-              weekdayHours.map((hour) => (
-                <tr key={hour.day}>
-                  <td className="pr-4 text-right text-gray-600">{hour.day}:</td>
-                  <td className="text-right text-gray-900">{hour.hours}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={2} className="text-right italic text-gray-500">
-                  Keine Sprechzeiten konfiguriert
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Opening hours - compact single line */}
+      {compactHours && (
+        <div className="mt-1 flex items-center gap-1 text-[11px]">
+          <span className="font-medium text-gray-500">Öffnungszeiten:</span>
+          <span className="text-gray-600">{compactHours}</span>
+        </div>
+      )}
     </div>
   );
 };
@@ -897,12 +1048,24 @@ const InvoiceFooter = ({
     );
   };
 
+  // Payment instructions (only for unpaid invoices)
+  const paymentInstructions = companySettings?.invoice_payment_instructions;
+  const showPaymentInstructions =
+    !isReceipt &&
+    !isCreditNote &&
+    paymentInstructions &&
+    invoice.status !== InvoiceStatus.PAID;
+
   return (
-    <div className="mt-8 border-t border-gray-200 pt-6">
+    <div className="mt-5 border-t border-gray-200 pt-4">
       <h3 className="mb-2 font-semibold text-gray-900">
         {isReceipt || isCreditNote ? 'Hinweise' : 'Hinweise / Allgemeine Geschäftsbedingungen'}
       </h3>
       <p className="text-xs text-gray-500">{getTermsText()}</p>
+      {/* Payment instructions - only for unpaid invoices */}
+      {showPaymentInstructions && (
+        <p className="mt-2 text-xs text-gray-600">{paymentInstructions}</p>
+      )}
       <p className="mt-2 text-xs text-gray-400">{getLegalDisclaimer()}</p>
 
       <div className="mt-6 border-t border-gray-100 pt-4 text-center">
@@ -975,6 +1138,7 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
   const t = useTranslations('invoice');
   const { closeModal } = useStackedModal();
   const downloadPdf = useDownloadInvoicePdf();
+  const printPdf = usePrintInvoicePdf();
   const { data: companySettings } = useCompanySettings();
 
   // Fetch full invoice details (including line items)
@@ -1010,146 +1174,9 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
   }, [closeModal, onClose]);
 
   const handlePrint = useCallback(() => {
-    // Get the invoice document element
-    const invoiceElement = document.querySelector('.invoice-document');
-    if (!invoiceElement) return;
-
-    // Get the document title based on type
-    const prefix = isReceipt ? 'Quittung' : isCreditNote ? 'Gutschrift' : 'Rechnung';
-    const docNumber = invoice.invoice_number_formatted || invoice.invoice_number;
-
-    // Create a hidden iframe for printing (no new window/tab)
-    const iframe = document.createElement('iframe');
-    iframe.style.position = 'absolute';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = 'none';
-    iframe.style.left = '-9999px';
-    document.body.appendChild(iframe);
-
-    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!iframeDoc) {
-      document.body.removeChild(iframe);
-      return;
-    }
-
-    // Write the print content to the iframe
-    iframeDoc.open();
-    iframeDoc.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>${prefix} ${docNumber}</title>
-          <style>
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-              color: #111827;
-              background: white;
-              padding: 20px;
-            }
-            .invoice-document {
-              max-width: 800px;
-              margin: 0 auto;
-              min-height: 100%;
-              display: flex;
-              flex-direction: column;
-            }
-            .invoice-content { flex: 1; }
-            .invoice-footer-section { margin-top: auto; }
-            table { border-collapse: collapse; width: 100%; }
-            th, td { padding: 8px 12px; text-align: left; }
-            .text-right { text-align: right; }
-            .text-center { text-align: center; }
-            .font-bold { font-weight: 700; }
-            .font-semibold { font-weight: 600; }
-            .font-medium { font-weight: 500; }
-            .text-sm { font-size: 0.875rem; }
-            .text-xs { font-size: 0.75rem; }
-            .text-lg { font-size: 1.125rem; }
-            .text-3xl { font-size: 1.875rem; }
-            .border-b { border-bottom: 1px solid #e5e7eb; }
-            .border-t { border-top: 1px solid #e5e7eb; }
-            .border-t-2 { border-top: 2px solid #d1d5db; }
-            .bg-gray-50 { background-color: #f9fafb; }
-            .text-gray-600 { color: #4b5563; }
-            .text-gray-500 { color: #6b7280; }
-            .text-gray-400 { color: #9ca3af; }
-            .text-gray-700 { color: #374151; }
-            .text-gray-900 { color: #111827; }
-            .text-green-600 { color: #16a34a; }
-            .text-green-700 { color: #15803d; }
-            .text-amber-600 { color: #d97706; }
-            .text-red-600 { color: #dc2626; }
-            .rounded-full { border-radius: 9999px; }
-            .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-            .px-4 { padding-left: 1rem; padding-right: 1rem; }
-            .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-            .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-            .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-            .mt-1 { margin-top: 0.25rem; }
-            .mt-2 { margin-top: 0.5rem; }
-            .mt-4 { margin-top: 1rem; }
-            .mt-6 { margin-top: 1.5rem; }
-            .mt-8 { margin-top: 2rem; }
-            .mb-2 { margin-bottom: 0.5rem; }
-            .mb-6 { margin-bottom: 1.5rem; }
-            .pb-6 { padding-bottom: 1.5rem; }
-            .pt-4 { padding-top: 1rem; }
-            .pt-6 { padding-top: 1.5rem; }
-            .pr-4 { padding-right: 1rem; }
-            .p-3 { padding: 0.75rem; }
-            .gap-8 { gap: 2rem; }
-            .grid { display: grid; }
-            .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .flex { display: flex; }
-            .flex-col { flex-direction: column; }
-            .flex-shrink-0 { flex-shrink: 0; }
-            .justify-between { justify-content: space-between; }
-            .justify-end { justify-content: flex-end; }
-            .items-start { align-items: flex-start; }
-            .items-center { align-items: center; }
-            .ml-auto { margin-left: auto; }
-            .rounded { border-radius: 0.25rem; }
-            .border { border-width: 1px; }
-            .border-gray-200 { border-color: #e5e7eb; }
-            img { max-width: 180px; height: auto; }
-            @media print {
-              /* Remove browser headers/footers by setting page margin to 0 */
-              @page {
-                margin: 0;
-                size: A4;
-              }
-              /* Add padding to body instead for content margins */
-              body {
-                padding: 15mm;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-              }
-              .invoice-document {
-                min-height: calc(297mm - 30mm); /* A4 height minus margins */
-              }
-            }
-          </style>
-        </head>
-        <body>
-          ${invoiceElement.outerHTML}
-        </body>
-      </html>
-    `);
-    iframeDoc.close();
-
-    // Wait for content to load, then print
-    setTimeout(() => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-
-      // Remove iframe after printing
-      setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 1000);
-    }, 250);
-  }, [invoice.invoice_number_formatted, invoice.invoice_number, isReceipt, isCreditNote]);
+    // Print using the PDF from API (same as download, ensures consistency)
+    printPdf.mutate({ invoiceId: invoice.id });
+  }, [printPdf, invoice.id]);
 
   const canDownloadPdf = invoice.status !== InvoiceStatus.DRAFT;
 
@@ -1186,7 +1213,7 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
     !!epcQrData &&
     paymentAmount > 0 &&
     invoice.status !== InvoiceStatus.PAID &&
-    invoice.status !== InvoiceStatus.VOIDED &&
+    !isInvoiceVoided(invoice.status) &&
     !isReceipt &&
     !isCreditNote;
 
@@ -1205,16 +1232,21 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
           {canDownloadPdf && (
             <Button
               onClick={handleDownloadPdf}
-              disabled={downloadPdf.isLoading}
+              disabled={downloadPdf.isPending}
               size="sm"
             >
               <PiDownload className="mr-2 h-4 w-4" />
-              {downloadPdf.isLoading
+              {downloadPdf.isPending
                 ? t('actions.downloading')
                 : t('actions.downloadPdf')}
             </Button>
           )}
-          <Button variant="outline" onClick={handlePrint} size="sm">
+          <Button
+            variant="outline"
+            onClick={handlePrint}
+            size="sm"
+            isLoading={printPdf.isPending}
+          >
             <PiPrinter className="mr-2 h-4 w-4" />
             {t('actions.print')}
           </Button>
@@ -1229,7 +1261,7 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
       <div className="min-h-0 flex-1 overflow-y-auto p-6">
         {/* PDF-like Invoice Document - German only, always light mode */}
         <div
-          className="invoice-document mx-auto flex min-h-[900px] max-w-[800px] flex-col rounded-lg border p-8 shadow-sm"
+          className="invoice-document relative mx-auto flex min-h-[700px] max-w-[800px] flex-col rounded-lg border p-5 shadow-sm"
           style={{
             backgroundColor: '#ffffff',
             color: '#111827',
@@ -1237,6 +1269,9 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
             colorScheme: 'light',
           }}
         >
+          {/* STORNIERT Watermark for voided invoices */}
+          {isInvoiceVoided(invoice.status) && <VoidedWatermark />}
+
           {/* Main content section */}
           <div className="invoice-content flex-1">
             <InvoiceHeader invoice={invoice} companySettings={companySettings} />
@@ -1247,6 +1282,15 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
             <CustomerAddressBlock invoice={invoice} epcQrData={epcQrData} showQrCode={showQrCode} />
             <InvoiceLineItemsTable invoice={invoice} />
             <InvoiceTotals invoice={invoice} />
+
+            {/* Void Info - shown for voided invoices (matches PDF template) */}
+            {isInvoiceVoided(invoice.status) && (
+              <VoidInfoSection
+                voidedAt={invoice.voided_at}
+                voidReason={invoice.void_reason}
+              />
+            )}
+
             {showBankDetails && (
               <BankDetailsSection invoice={invoice} companySettings={companySettings} />
             )}

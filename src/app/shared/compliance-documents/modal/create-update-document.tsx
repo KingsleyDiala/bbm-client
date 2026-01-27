@@ -15,7 +15,7 @@ import {
   ComplianceDocumentCreateInput,
   createComplianceDocumentSchema,
 } from '@/utils/validators/compliance-document-schema';
-import { useMutation, useQueryClient, useQuery } from 'react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import {
   TComplianceDocument,
   COMPLIANCE_DOCUMENT_TYPES,
@@ -128,16 +128,17 @@ export default function CreateUpdateComplianceDocument({
   };
 
   // Mutations for create and update
-  const createMutation = useMutation((data: ComplianceDocumentCreateInput) =>
-    complianceDocumentsApi.create(studentId, data)
-  );
+  const createMutation = useMutation({
+    mutationFn: (data: ComplianceDocumentCreateInput) =>
+      complianceDocumentsApi.create(studentId, data),
+  });
 
-  const updateMutation = useMutation(
-    (data: Partial<ComplianceDocumentCreateInput>) =>
-      complianceDocumentsApi.update(studentId, document!.id, data)
-  );
+  const updateMutation = useMutation({
+    mutationFn: (data: Partial<ComplianceDocumentCreateInput>) =>
+      complianceDocumentsApi.update(studentId, document!.id, data),
+  });
 
-  const isSubmitting = createMutation.isLoading || updateMutation.isLoading;
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   const onSubmit: SubmitHandler<ComplianceDocumentCreateInput> = async (
     data
@@ -153,10 +154,9 @@ export default function CreateUpdateComplianceDocument({
         };
         const res = await createMutation.mutateAsync(payload);
         wasSubmittedRef.current = true; // Mark as submitted before closing
-        queryClient.invalidateQueries([
-          QUERY_KEYS.COMPLIANCE_DOCUMENTS,
-          studentId,
-        ]);
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, studentId],
+        });
         onSuccess?.(res.data.data);
         onClose?.();
         toast.success(t('modal.createSuccess'));
@@ -191,10 +191,9 @@ export default function CreateUpdateComplianceDocument({
 
         const res = await updateMutation.mutateAsync(changedPayload);
         wasSubmittedRef.current = true; // Mark as submitted before closing
-        queryClient.invalidateQueries([
-          QUERY_KEYS.COMPLIANCE_DOCUMENTS,
-          studentId,
-        ]);
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, studentId],
+        });
         onSuccess?.(res.data.data);
         onClose?.();
         toast.success(t('modal.updateSuccess'));

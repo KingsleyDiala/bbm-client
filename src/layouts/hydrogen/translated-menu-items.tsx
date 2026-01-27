@@ -7,6 +7,9 @@ import {
   PiGearDuotone,
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
+  PiAddressBookDuotone,
+  PiCurrencyDollarDuotone,
+  PiLifebuoyDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useNavigationTranslation } from '@/hooks/use-translation';
@@ -33,8 +36,8 @@ export function useTranslatedMenuItems(): MenuItem[] {
       name: t('sectionLabels.overview'),
     },
     {
-      name: t('menu.fahrschule'),
-      href: routes.fahrschule,
+      name: t('menu.drivingSchool'),
+      href: routes.drivingSchool,
       icon: <GiOverdrive />,
       badge: '',
     },
@@ -49,38 +52,38 @@ export function useTranslatedMenuItems(): MenuItem[] {
       icon: <GiSteeringWheel />,
       dropdownItems: [
         {
-          name: t('fsManager.fahrschueler'),
-          href: routes.fsManager.fahrschueler.index,
+          name: t('fsManager.students'),
+          href: routes.fsManager.students.index,
           badge: '',
         },
         {
-          name: t('fsManager.fahrlehrer'),
-          href: routes.fsManager.fahrlehrer.index,
+          name: t('fsManager.instructors'),
+          href: routes.fsManager.instructors.index,
           badge: '',
         },
         {
-          name: t('fsManager.fahrzeuge'),
-          href: routes.fsManager.fahrzeuge.index,
+          name: t('fsManager.vehicles'),
+          href: routes.fsManager.vehicles.index,
           badge: '',
         },
         {
-          name: t('fsManager.kalender'),
+          name: t('fsManager.calendar'),
           href: routes.fsManager.calendar,
           badge: '',
         },
         {
-          name: t('fsManager.kostentraeger'),
-          href: routes.fsManager.kostentraeger.index,
+          name: t('fsManager.costCarriers'),
+          href: routes.fsManager.costCarriers.index,
           badge: '',
         },
         {
-          name: t('fsManager.pruefungsplaner'),
-          href: routes.fsManager.pruefungsplaner.index,
+          name: t('fsManager.examPlanner'),
+          href: routes.fsManager.examPlanner.index,
           badge: '',
         },
         {
-          name: t('fsManager.kursplanner'),
-          href: routes.fsManager.kursplanner.index,
+          name: t('fsManager.coursePlanner'),
+          href: routes.fsManager.coursePlanner.index,
           badge: '',
         },
         {
@@ -89,11 +92,53 @@ export function useTranslatedMenuItems(): MenuItem[] {
           badge: '',
         },
         {
-          name: t('fsManager.stammdaten'),
-          href: routes.fsManager.stammdaten.index,
+          name: t('fsManager.masterData'),
+          href: routes.fsManager.masterData.index,
           badge: '',
         },
       ],
+    },
+    {
+      name: t('menu.invoices'),
+      href: '#',
+      icon: <PiCurrencyDollarDuotone />,
+      dropdownItems: [
+        {
+          name: t('invoices.overview'),
+          href: routes.invoice.home,
+          badge: '',
+        },
+        {
+          name: t('invoices.create'),
+          href: routes.invoice.create,
+          badge: '',
+        },
+        {
+          name: t('invoices.customers'),
+          href: routes.invoice.customers,
+          badge: '',
+        },
+        {
+          name: t('invoices.products'),
+          href: routes.invoice.products,
+          badge: '',
+        },
+        {
+          name: t('invoices.recurring'),
+          href: routes.invoice.recurring,
+          badge: '',
+        },
+        {
+          name: t('invoices.settings'),
+          href: routes.invoice.settings,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('contacts'),
+      href: routes.contacts.index,
+      icon: <PiAddressBookDuotone />,
     },
     {
       name: t('menu.fileManager'),
@@ -138,12 +183,44 @@ export function useTranslatedMenuItems(): MenuItem[] {
       dropdownItems: [
         {
           name: t('settings.general'),
-          href: routes.einstellungen.index,
+          href: routes.settings.index,
           badge: '',
         },
         {
           name: t('settings.dataRetention'),
-          href: routes.einstellungen.dataRetention,
+          href: routes.settings.dataRetention,
+          badge: '',
+        },
+      ],
+    },
+
+    // Help Center section
+    {
+      name: t('sectionLabels.helpCenter'),
+    },
+    {
+      name: t('menu.helpCenter'),
+      href: '#',
+      icon: <PiLifebuoyDuotone />,
+      dropdownItems: [
+        {
+          name: t('helpCenter.home'),
+          href: routes.helpCenter.index,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.faqs'),
+          href: routes.helpCenter.faqs,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.guides'),
+          href: routes.helpCenter.guides,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.support'),
+          href: routes.helpCenter.support,
           badge: '',
         },
       ],

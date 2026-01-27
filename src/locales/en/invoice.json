@@ -46,6 +46,7 @@
     "downloadPdf": "Download PDF",
     "downloading": "Downloading...",
     "print": "Print",
+    "printing": "Preparing...",
     "sendEmail": "Send Email",
     "viewDetails": "View Details",
     "view": "View",
@@ -104,6 +105,7 @@
     "noInvoices": "No invoices found",
     "noInvoicesDescription": "Invoices will appear here once created.",
     "overdue": "Overdue",
+    "customerNumber": "Customer Number",
     "columns": {
       "invoiceNumber": "Document No.",
       "type": "Type",
@@ -111,9 +113,12 @@
       "issueDate": "Issue Date",
       "dueDate": "Due Date",
       "amount": "Amount",
+      "paid": "Paid",
       "status": "Status",
       "actions": "Actions"
     },
+    "openAmount": "Open",
+    "viewInvoiceDescription": "View invoice details and line items",
     "customerType": {
       "student": "Student",
       "benefactor": "Benefactor"
@@ -130,7 +135,10 @@
     "selectType": "Select type",
     "issueDate": "Issue Date",
     "dueDate": "Due Date",
+    "paidDate": "Paid Date",
     "amount": "Amount",
+    "student": "Student",
+    "selectStudent": "Select student",
     "benefactor": "Benefactor",
     "selectBenefactor": "Select benefactor",
     "reset": "Reset"
@@ -182,6 +190,7 @@
     "voidFailed": "Failed to void invoice",
     "creditNoteFailed": "Failed to create credit note",
     "pdfDownloadFailed": "Failed to download PDF",
+    "printFailed": "Print failed",
     "downloadFailed": "Download failed",
     "emailFailed": "Failed to send email",
     "alreadyFinalized": "Invoice is already finalized",

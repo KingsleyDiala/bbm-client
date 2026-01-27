@@ -1,4 +1,45 @@
-import { DefaultOptions } from 'react-query';
+import { DefaultOptions } from '@tanstack/react-query';
+
+/**
+ * =============================================================================
+ * TanStack Query v5 Migration Notes
+ * =============================================================================
+ *
+ * This project uses TanStack Query v5 (formerly React Query). Key differences
+ * from v3/v4 that affect our codebase:
+ *
+ * 1. QUERY SYNTAX (Object-based API)
+ *    Before: useQuery(queryKey, queryFn, options)
+ *    After:  useQuery({ queryKey, queryFn, ...options })
+ *
+ * 2. MUTATION SYNTAX
+ *    Before: useMutation(mutationFn, options)
+ *    After:  useMutation({ mutationFn, ...options })
+ *
+ * 3. RENAMED OPTIONS
+ *    - cacheTime → gcTime (garbage collection time)
+ *    - keepPreviousData → placeholderData: (prev) => prev
+ *    - onError/onSuccess in queries → Use global handlers or useEffect
+ *
+ * 4. QUERY KEY REQUIREMENTS
+ *    - Must always be an array: [QUERY_KEYS.EXAMPLE, param]
+ *    - String keys no longer supported
+ *
+ * 5. INVALIDATE QUERIES SYNTAX
+ *    Before: queryClient.invalidateQueries(queryKey)
+ *    After:  queryClient.invalidateQueries({ queryKey })
+ *
+ * 6. ERROR HANDLING
+ *    Global error handlers are configured in app-providers.tsx using
+ *    QueryCache and MutationCache. Individual onError callbacks are
+ *    no longer recommended for queries.
+ *
+ * 7. PLACEHOLDER DATA FOR PAGINATION
+ *    For paginated queries, add: placeholderData: (previousData) => previousData
+ *    This prevents UI flickering when changing pages.
+ *
+ * @see https://tanstack.com/query/v5/docs/framework/react/guides/migrating-to-v5
+ */
 
 export const QUERY_KEYS = {
   INSTRUCTOR_FORM_DEPENDENCY_DATA: 'instructor_form_dependency_data',
@@ -55,6 +96,8 @@ export const QUERY_KEYS = {
   REAPPLY_ELIGIBILITY: 'reapply_eligibility',
   EXAM_ELIGIBILITY: 'exam_eligibility',
   COMPANY_SETTINGS: 'company_settings',
+  CANCELLATION_POLICY: 'cancellation_policy',
+  STRIPE_SETTINGS: 'stripe_settings',
   // Phase 4-6: Payment System
   INVOICE_LINE_ITEMS: 'invoice_line_items',
   PAYMENT_REMINDERS: 'payment_reminders',
@@ -90,19 +133,81 @@ export const QUERY_KEYS = {
   ANALYTICS_UTILIZATION: 'analytics_utilization',
   ANALYTICS_TEST_CENTERS: 'analytics_test_centers',
   ANALYTICS_COMPLIANCE: 'analytics_compliance',
+  // Payment Collection Wizard
+  PAYMENT_COLLECTION_SETTINGS: 'payment_collection_settings',
+  PAYMENT_COLLECTION_PAYER_INFO: 'payment_collection_payer_info',
+  PAYMENT_COLLECTION_UNPAID_INVOICES: 'payment_collection_unpaid_invoices',
+  PAYMENT_COLLECTION_ADVANCE_PREVIEW: 'payment_collection_advance_preview',
+  PAYMENT_RECORDS: 'payment_records',
+  PAYMENT_RECORD: 'payment_record',
+  // Financial Reconciliation
+  RECONCILIATION_DASHBOARD: 'reconciliation_dashboard',
+  RECONCILIATION_DISCREPANCIES: 'reconciliation_discrepancies',
+  RECONCILIATION_DISCREPANCY: 'reconciliation_discrepancy',
+  RECONCILIATION_RUNS: 'reconciliation_runs',
+  RECONCILIATION_RUN: 'reconciliation_run',
+  RECONCILIATION_RUN_PROGRESS: 'reconciliation_run_progress',
+  RECONCILIATION_PENDING_COUNT: 'reconciliation_pending_count',
+  // Financial Ledger
+  LEDGER_ENTRIES: 'ledger_entries',
+  // Bulk Regeneration
+  BULK_REGENERATION_STATUS: 'bulk_regeneration_status',
+  // Standalone Invoice System
+  STANDALONE_INVOICES: 'standalone_invoices',
+  STANDALONE_INVOICE: 'standalone_invoice',
+  STANDALONE_CUSTOMERS: 'standalone_customers',
+  STANDALONE_CUSTOMER: 'standalone_customer',
+  STANDALONE_PRODUCTS: 'standalone_products',
+  STANDALONE_PRODUCT: 'standalone_product',
+  STANDALONE_CATEGORIES: 'standalone_categories',
+  STANDALONE_RECURRING: 'standalone_recurring',
+  STANDALONE_RECURRING_SCHEDULE: 'standalone_recurring_schedule',
+  STANDALONE_BRANDING: 'standalone_branding',
+  STANDALONE_PAYMENT_SETTINGS: 'standalone_payment_settings',
+  STANDALONE_SENDER_PRESETS: 'standalone_sender_presets',
+  STANDALONE_SENDER_PRESET: 'standalone_sender_preset',
+  STANDALONE_SENDER_OPTIONS: 'standalone_sender_options',
+  // Bank Account Presets
+  STANDALONE_BANK_ACCOUNT_PRESETS: 'standalone_bank_account_presets',
+  STANDALONE_BANK_ACCOUNT_PRESET: 'standalone_bank_account_preset',
+  STANDALONE_BANK_ACCOUNT_OPTIONS: 'standalone_bank_account_options',
 };
 
-// Default query config for react-query
+/**
+ * Default query configuration for TanStack Query v5
+ *
+ * These defaults are applied to all queries unless overridden.
+ * See migration notes above for v5-specific changes.
+ */
 export const QUERY_CONFIG: DefaultOptions['queries'] = {
-  cacheTime: 10 * 60 * 1000, // How long unused data stays in cache (10 min)
-  staleTime: 5 * 60 * 1000, // How long data is considered "fresh" (5 min)
-  retry: 1, // Number of retry attempts on failure
-  refetchOnReconnect: true, // Refetch on network reconnect
-  refetchOnWindowFocus: true, // Refetch when window/tab regains focus
-  refetchInterval: 10 * 60 * 1000, // Set to ms for polling, or false to disable
-  refetchIntervalInBackground: false, // Polling even when window is not focused
-  suspense: false, // Enable React Suspense for queries
-  keepPreviousData: true, // Keep old data while fetching new
-  enabled: true, // If false, disables the query
+  // How long unused data stays in cache before garbage collection (10 min)
+  // Renamed from cacheTime in v5
+  gcTime: 10 * 60 * 1000,
+
+  // How long data is considered "fresh" before becoming stale (5 min)
+  staleTime: 5 * 60 * 1000,
+
+  // Number of retry attempts on failure
+  retry: 1,
+
+  // Refetch on network reconnect
+  refetchOnReconnect: true,
+
+  // Refetch when window/tab regains focus
+  refetchOnWindowFocus: true,
+
+  // Polling interval (10 min). Set to false to disable
+  refetchInterval: 10 * 60 * 1000,
+
+  // Whether to poll when window is not focused
+  refetchIntervalInBackground: false,
+
+  // Whether the query is enabled by default
+  enabled: true,
+
+  // Whether to refetch on mount
   refetchOnMount: true,
+
+  // NOTE: placeholderData must be set per-query for pagination support
+  // Example: placeholderData: (previousData) => previousData
 };

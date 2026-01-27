@@ -9,7 +9,7 @@ import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
 import { exportToCSV } from '@/utils/export-to-csv';
 import toast from 'react-hot-toast';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
 import { TTrainingHour } from '@/data/api/helper/fahrschule/finSuite/training-hours';
 import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
@@ -77,7 +77,7 @@ const TrainingHoursTable = ({
             const response = await trainingHourApi.update(id, {
               archived_at: new Date().toISOString(),
             });
-            queryClient.invalidateQueries(['training-details']);
+            queryClient.invalidateQueries({ queryKey: ['training-details'] });
             // @ts-ignore
             store.updateTrainingHour(response.data);
             toast.success(t('toast.success.archived'));
@@ -125,7 +125,7 @@ const TrainingHoursTable = ({
           const response = await trainingHourApi.update(id, {
             archived_at: null,
           });
-          queryClient.invalidateQueries(['training-details']);
+          queryClient.invalidateQueries({ queryKey: ['training-details'] });
           store.updateTrainingHour(response.data);
           toast.success(t('toast.success.restored'));
           closeModal();

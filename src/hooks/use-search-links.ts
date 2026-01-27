@@ -1,0 +1,358 @@
+'use client';
+
+import { useMemo } from 'react';
+import { routes } from '@/config/routes';
+import useAuth from '@/hooks/use-auth';
+import { useNavigationTranslation, useCommonTranslation } from '@/hooks/use-translation';
+import { isMenuItemAccessible } from '@/utils/permission-matcher';
+
+/**
+ * Search link item type
+ */
+export interface SearchLinkItem {
+  /** Display name (translated) */
+  name: string;
+  /** Navigation href (optional - if missing, this is a section label) */
+  href?: string;
+  /** Search aliases for multilingual search support */
+  aliases?: string[];
+}
+
+/**
+ * Configuration for a search link
+ * Used internally to build the links array
+ */
+interface SearchLinkConfig {
+  /** Translation key in navigation namespace */
+  translationKey: string;
+  /** Route path or undefined for section labels */
+  href?: string;
+  /** Additional search aliases (both languages) */
+  aliases?: string[];
+}
+
+/**
+ * Hook to generate search links with i18n support and permission filtering
+ *
+ * Features:
+ * - Translates display names using navigation translations
+ * - Filters links based on user permissions
+ * - Provides search aliases for multilingual search (German/English)
+ * - Groups links by category with section labels
+ *
+ * @returns Array of search link items with translated names
+ *
+ * @example
+ * ```tsx
+ * const searchLinks = useSearchLinks();
+ * const filtered = searchLinks.filter(item =>
+ *   item.name.toLowerCase().includes(searchText) ||
+ *   item.aliases?.some(alias => alias.toLowerCase().includes(searchText))
+ * );
+ * ```
+ */
+export function useSearchLinks(): SearchLinkItem[] {
+  const { t } = useNavigationTranslation();
+  const { t: tCommon } = useCommonTranslation();
+  const { permissions, account, isAuthenticated } = useAuth();
+
+  return useMemo(() => {
+    // If not authenticated, return empty array
+    if (!isAuthenticated) {
+      return [];
+    }
+
+    /**
+     * Link configuration with translation keys and routes
+     * Section labels have no href
+     */
+    const linkConfigs: SearchLinkConfig[] = [
+      // === HOME SECTION ===
+      {
+        translationKey: 'sectionLabels.overview',
+        aliases: ['home', 'startseite', 'übersicht', 'overview'],
+      },
+      {
+        translationKey: 'menu.drivingSchool',
+        href: routes.drivingSchool,
+        aliases: ['fahrschule', 'driving school', 'dashboard', 'home'],
+      },
+
+      // === FS MANAGER SECTION ===
+      {
+        translationKey: 'sectionLabels.appsKit',
+        aliases: ['apps', 'applications', 'anwendungen'],
+      },
+      // Students
+      {
+        translationKey: 'fsManager.students',
+        href: routes.fsManager.students.index,
+        aliases: ['fahrschüler', 'students', 'schüler', 'pupils'],
+      },
+      // Instructors
+      {
+        translationKey: 'fsManager.instructors',
+        href: routes.fsManager.instructors.index,
+        aliases: ['fahrlehrer', 'instructors', 'lehrer', 'teachers'],
+      },
+      // Vehicles
+      {
+        translationKey: 'fsManager.vehicles',
+        href: routes.fsManager.vehicles.index,
+        aliases: ['fahrzeuge', 'vehicles', 'autos', 'cars'],
+      },
+      // Calendar
+      {
+        translationKey: 'fsManager.calendar',
+        href: routes.fsManager.calendar,
+        aliases: ['kalender', 'calendar', 'termine', 'appointments', 'schedule'],
+      },
+      // Cost Carriers
+      {
+        translationKey: 'fsManager.costCarriers',
+        href: routes.fsManager.costCarriers.index,
+        aliases: ['kostenträger', 'cost carriers', 'benefactors', 'sponsors'],
+      },
+      // Exam Planner
+      {
+        translationKey: 'fsManager.examPlanner',
+        href: routes.fsManager.examPlanner.index,
+        aliases: ['prüfungsplaner', 'exam planner', 'prüfungen', 'exams', 'tests'],
+      },
+      // Course Planner
+      {
+        translationKey: 'fsManager.coursePlanner',
+        href: routes.fsManager.coursePlanner.index,
+        aliases: ['kursplanner', 'course planner', 'kurse', 'courses', 'theory'],
+      },
+      // Contacts (Standalone App)
+      {
+        translationKey: 'contacts',
+        href: routes.contacts.index,
+        aliases: ['kontakte', 'contacts', 'adressbuch', 'address book', 'personen', 'people'],
+      },
+
+      // === FINSUITE SECTION ===
+      {
+        translationKey: 'fsManager.finSuite',
+        href: routes.fsManager.finSuite.index,
+        aliases: ['finsuite', 'finanzen', 'finance', 'accounting', 'buchhaltung'],
+      },
+      {
+        translationKey: 'search.priceList',
+        href: routes.fsManager.finSuite.priceList.index,
+        aliases: ['preisliste', 'price list', 'prices', 'preise', 'tarife'],
+      },
+      {
+        translationKey: 'search.trainingHours',
+        href: routes.fsManager.finSuite.trainingHours.index,
+        aliases: ['ausbildungsstunden', 'training hours', 'stunden', 'hours'],
+      },
+      {
+        translationKey: 'search.documents',
+        href: routes.fsManager.finSuite.documents.index,
+        aliases: ['dokumente', 'documents', 'files', 'dateien'],
+      },
+      {
+        translationKey: 'search.invoices',
+        href: routes.fsManager.finSuite.invoices,
+        aliases: ['rechnungen', 'invoices', 'bills', 'billing'],
+      },
+      {
+        translationKey: 'search.overdueInvoices',
+        href: routes.fsManager.finSuite.overdueInvoices,
+        aliases: ['offene rechnungen', 'overdue invoices', 'outstanding', 'ausstehend'],
+      },
+
+      // === MASTER DATA SECTION ===
+      {
+        translationKey: 'sectionLabels.masterData',
+        aliases: ['stammdaten', 'master data', 'base data', 'configuration'],
+      },
+      {
+        translationKey: 'fsManager.masterData',
+        href: routes.fsManager.masterData.index,
+        aliases: ['stammdaten', 'master data', 'konfiguration'],
+      },
+      // Branches
+      {
+        translationKey: 'pageHeaders.branches',
+        href: routes.fsManager.masterData.branches.index,
+        aliases: ['filialen', 'branches', 'niederlassungen', 'locations'],
+      },
+      // Classes
+      {
+        translationKey: 'pageHeaders.classes',
+        href: routes.fsManager.masterData.classes.index,
+        aliases: ['klassen', 'classes', 'führerscheinklassen', 'license classes'],
+      },
+      // Payment Methods
+      {
+        translationKey: 'pageHeaders.paymentMethods',
+        href: routes.fsManager.masterData.paymentMethods.index,
+        aliases: ['zahlungsarten', 'payment methods', 'zahlungsmethoden', 'payments'],
+      },
+      // TÜV
+      {
+        translationKey: 'search.tuv',
+        href: routes.fsManager.masterData.tuv.index,
+        aliases: ['tüv', 'tuv', 'prüfstelle', 'testing center'],
+      },
+      // Lesson Templates
+      {
+        translationKey: 'pageHeaders.lessonTemplates',
+        href: routes.fsManager.masterData.lessonTemplates.index,
+        aliases: ['unterrichtsvorlagen', 'lesson templates', 'vorlagen', 'templates'],
+      },
+      // Credit Rules
+      {
+        translationKey: 'pageHeaders.creditRules',
+        href: routes.fsManager.masterData.creditRules.index,
+        aliases: ['anrechnungsregeln', 'credit rules', 'anrechnung', 'credits'],
+      },
+      // Company Settings
+      {
+        translationKey: 'pageHeaders.companySettings',
+        href: routes.fsManager.masterData.companySettings.index,
+        aliases: ['unternehmen', 'company settings', 'firmeneinstellungen', 'company'],
+      },
+
+      // === ACCOUNT SECTION ===
+      {
+        translationKey: 'sectionLabels.account',
+        aliases: ['konto', 'account', 'benutzerkonto', 'profile'],
+      },
+      {
+        translationKey: 'search.personalInformation',
+        href: routes.account.personalInformation,
+        aliases: ['persönliche informationen', 'personal information', 'profil', 'profile'],
+      },
+      {
+        translationKey: 'search.profileSettings',
+        href: routes.account.profileSettings,
+        aliases: ['kontoeinstellungen', 'account settings', 'profile settings', 'einstellungen'],
+      },
+      {
+        translationKey: 'search.rolesPermissions',
+        href: routes.account.rolePermission,
+        aliases: ['benutzer', 'users', 'rollen', 'roles', 'berechtigungen', 'permissions'],
+      },
+
+      // === SETTINGS SECTION ===
+      {
+        translationKey: 'sectionLabels.settings',
+        aliases: ['einstellungen', 'settings', 'konfiguration', 'configuration'],
+      },
+      {
+        translationKey: 'search.appSettings',
+        href: routes.settings.index,
+        aliases: ['app-einstellungen', 'app settings', 'anwendungseinstellungen'],
+      },
+      {
+        translationKey: 'settings.dataRetention',
+        href: routes.settings.dataRetention,
+        aliases: ['datenaufbewahrung', 'data retention', 'datenspeicherung', 'gdpr'],
+      },
+    ];
+
+    /**
+     * Build search links with translations and filter by permissions
+     */
+    const links: SearchLinkItem[] = [];
+    let currentSectionHasItems = false;
+    let pendingSectionLabel: SearchLinkItem | null = null;
+
+    for (const config of linkConfigs) {
+      // Try to get translation, fall back to key
+      let name: string;
+      try {
+        name = t(config.translationKey as any);
+        // If translation returns the key itself, try common translations
+        if (name === config.translationKey) {
+          name = tCommon(config.translationKey as any);
+        }
+      } catch {
+        // Fallback: extract last part of key and capitalize
+        const keyParts = config.translationKey.split('.');
+        name = keyParts[keyParts.length - 1]
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase())
+          .trim();
+      }
+
+      // Check if this is a section label (no href)
+      const isLabel = !config.href;
+
+      if (isLabel) {
+        // If previous section had items, add the pending label
+        if (pendingSectionLabel && currentSectionHasItems) {
+          links.push(pendingSectionLabel);
+        }
+        // Store this label as pending
+        pendingSectionLabel = {
+          name,
+          aliases: config.aliases,
+        };
+        currentSectionHasItems = false;
+      } else {
+        // Check if user has permission to access this route
+        if (config.href && isMenuItemAccessible(config.href, permissions, account)) {
+          // If this is the first accessible item after a section label, add the label
+          if (pendingSectionLabel && !currentSectionHasItems) {
+            links.push(pendingSectionLabel);
+            currentSectionHasItems = true;
+          }
+
+          links.push({
+            name,
+            href: config.href,
+            aliases: config.aliases,
+          });
+        }
+      }
+    }
+
+    return links;
+  }, [t, tCommon, permissions, account, isAuthenticated]);
+}
+
+/**
+ * Filter search links based on search text
+ * Searches both display name and aliases
+ *
+ * @param links - Array of search links
+ * @param searchText - Search query (case-insensitive)
+ * @returns Filtered array of matching links
+ */
+export function filterSearchLinks(
+  links: SearchLinkItem[],
+  searchText: string
+): SearchLinkItem[] {
+  if (!searchText || searchText.length === 0) {
+    return links;
+  }
+
+  const normalizedSearch = searchText.toLowerCase().trim();
+
+  return links.filter((item) => {
+    // Check display name
+    if (item.name.toLowerCase().includes(normalizedSearch)) {
+      return true;
+    }
+
+    // Check aliases
+    if (item.aliases?.some((alias) => alias.toLowerCase().includes(normalizedSearch))) {
+      return true;
+    }
+
+    // Section labels should only appear if they have matching items after them
+    // This is handled by the hook itself, but keep labels for full list
+    if (!item.href) {
+      return true;
+    }
+
+    return false;
+  });
+}
+
+export default useSearchLinks;

@@ -81,7 +81,9 @@
     "Data Retention": "Datenspeicherung",
     "data_retention": "Datenspeicherung",
     "Analytics": "Analysen",
-    "analytics": "Analysen"
+    "analytics": "Analysen",
+    "Contacts": "Kontakte",
+    "contacts": "Kontakte"
   },
   "permissionNames": {
     "CREATE_USERS": "Benutzer erstellen",
@@ -160,7 +162,13 @@
     "READ_ANALYTICS": "Analysen anzeigen",
     "READ_FINANCIAL_ANALYTICS": "Finanzanalysen anzeigen",
     "READ_OWN_ANALYTICS": "Eigene Analysen anzeigen",
-    "READ_BRANCHES": "Filialen anzeigen"
+    "READ_BRANCHES": "Filialen anzeigen",
+
+    "CREATE_CONTACTS": "Kontakte erstellen",
+    "READ_CONTACTS": "Kontakte anzeigen",
+    "UPDATE_CONTACTS": "Kontakte bearbeiten",
+    "DELETE_CONTACTS": "Kontakte löschen",
+    "MANAGE_CONTACTS": "Kontakteinstellungen verwalten"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Neue Benutzerkonten erstellen",
@@ -239,7 +247,13 @@
     "READ_ANALYTICS": "Zugriff auf das Analytics-Dashboard und Übersichtsstatistiken",
     "READ_FINANCIAL_ANALYTICS": "Zugriff auf finanzielle Analysen und Umsatzberichte",
     "READ_OWN_ANALYTICS": "Eigene Leistungsanalysen und Statistiken einsehen",
-    "READ_BRANCHES": "Filialdaten und Standortinformationen einsehen"
+    "READ_BRANCHES": "Filialdaten und Standortinformationen einsehen",
+
+    "CREATE_CONTACTS": "Neue Kontakte erstellen",
+    "READ_CONTACTS": "Kontaktdaten einsehen",
+    "UPDATE_CONTACTS": "Bestehende Kontakte bearbeiten",
+    "DELETE_CONTACTS": "Kontakte löschen",
+    "MANAGE_CONTACTS": "Kontakteinstellungen und automatische Erstellung verwalten"
   },
   "confirmDelete": {
     "title": "Rolle löschen",

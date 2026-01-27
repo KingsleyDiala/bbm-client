@@ -35,7 +35,7 @@ export default function FinalizeInvoiceModal({
     );
   };
 
-  const isLoading = finalizeInvoice.isLoading;
+  const isLoading = finalizeInvoice.isPending;
 
   return (
     <Modal

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/exam-planner/[[...id]]/form-default-values';
 
 // form zod validation schema
 export const createAddTestPlanSchema = (

@@ -57,6 +57,16 @@
       "delete": "Löschen",
       "deleteDesc": "Diesen Schüler dauerhaft löschen",
       "dangerZone": "Gefahrenzone"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "quit": "Abgebrochen",
+      "transferredOut": "Wechsel (ausgehend)",
+      "transferredIn": "Wechsel (eingehend)",
+      "completed": "Abgeschlossen",
+      "suspended": "Gesperrt",
+      "archived": "Archiviert"
     }
   },
   "statistics": "Statistiken",

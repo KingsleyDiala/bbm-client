@@ -220,9 +220,9 @@ export async function getServerLocaleFormatting(locale?: Locale) {
 }
 
 // Helper function to get user's preferred locale using Next.js cookies API
-export function getUserLocale(): Locale {
+export async function getUserLocale(): Promise<Locale> {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const localeCookie = cookieStore.get(LOCALE_COOKIE_NAME);
 
     if (localeCookie?.value && ['de', 'en'].includes(localeCookie.value)) {

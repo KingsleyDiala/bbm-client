@@ -110,6 +110,17 @@ export const useCreditTransactionsTranslation = () => {
   };
 };
 
+// Contacts translations hook - CLIENT ONLY
+export const useContactsTranslation = () => {
+  const t = useTranslations('contacts') as (key: string) => string;
+  const locale = useLocale() as Locale;
+
+  return {
+    t,
+    locale,
+  };
+};
+
 // Locale formatting utilities
 export const useLocaleFormatting = () => {
   const locale = useLocale() as Locale;

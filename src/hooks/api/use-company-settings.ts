@@ -1,4 +1,4 @@
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   companySettingsData,
   TCompanySettings,
@@ -12,22 +12,17 @@ import { QUERY_KEYS } from '@/config/query-config';
  * which includes company info, branding, banking details, and opening hours.
  */
 export const useCompanySettings = () => {
-  return useQuery<TCompanySettings, Error>(
-    QUERY_KEYS.COMPANY_SETTINGS,
-    async () => {
+  return useQuery<TCompanySettings, Error>({
+    queryKey: [QUERY_KEYS.COMPANY_SETTINGS],
+    queryFn: async () => {
       const response = await companySettingsData.get();
       return response.data;
     },
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes - company settings don't change often
-      cacheTime: 30 * 60 * 1000, // 30 minutes cache
-      refetchOnWindowFocus: false,
-      retry: 2,
-      onError: (error) => {
-        console.error('Error fetching company settings:', error);
-      },
-    }
-  );
+    staleTime: 5 * 60 * 1000, // 5 minutes - company settings don't change often
+    gcTime: 30 * 60 * 1000, // 30 minutes cache
+    refetchOnWindowFocus: false,
+    retry: 2,
+  });
 };
 
 /**

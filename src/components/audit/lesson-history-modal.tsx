@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations, useLocale } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Title, Text } from '@/components/ui/text';
@@ -458,25 +458,24 @@ export function LessonHistoryModal({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery(
-    ['lesson-audit-logs', lessonId],
-    async ({ pageParam = 0 }) => {
+  } = useInfiniteQuery({
+    queryKey: ['lesson-audit-logs', lessonId],
+    queryFn: async ({ pageParam }) => {
       const logs = await auditLogsApi.getEntityAuditLogs('Lesson', lessonId, {
         limit: LIMIT,
         offset: pageParam,
       });
       return logs;
     },
-    {
-      getNextPageParam: (lastPage, allPages) => {
-        // If we got less than LIMIT, there's no more data
-        if (lastPage.length < LIMIT) return undefined;
-        // Calculate offset for next page
-        return allPages.flat().length;
-      },
-      staleTime: 1000 * 60 * 5, // 5 minutes
-    }
-  );
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      // If we got less than LIMIT, there's no more data
+      if (lastPage.length < LIMIT) return undefined;
+      // Calculate offset for next page
+      return allPages.flat().length;
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
 
   // Flatten all pages into a single array
   const allAuditLogs = useMemo(() => {

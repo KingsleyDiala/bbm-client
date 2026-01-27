@@ -1,0 +1,202 @@
+{
+  "title": "Cost Estimates",
+  "description": "Create and manage cost estimates",
+
+  "status": {
+    "DRAFT": "Draft",
+    "SENT": "Sent",
+    "EXPIRED": "Expired"
+  },
+
+  "type": {
+    "STUDENT": "Student",
+    "CUSTOM": "Custom"
+  },
+
+  "fields": {
+    "estimateNumber": "Estimate No.",
+    "recipientName": "Recipient",
+    "recipientEmail": "Email",
+    "recipientPhone": "Phone",
+    "recipientAddress": "Address",
+    "recipientCity": "City",
+    "recipientPostcode": "Postcode",
+    "class": "License Class",
+    "priceList": "Price List",
+    "subtotal": "Subtotal",
+    "discountType": "Discount Type",
+    "discountValue": "Discount Value",
+    "discountAmount": "Discount Amount",
+    "taxAmount": "VAT",
+    "totalAmount": "Total Amount",
+    "validUntil": "Valid Until",
+    "notes": "Notes",
+    "createdAt": "Created At",
+    "status": "Status",
+    "type": "Type"
+  },
+
+  "actions": {
+    "create": "Create Cost Estimate",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteDesc": "Permanently delete this cost estimate",
+    "view": "View",
+    "preview": "Preview",
+    "previewDesc": "Open PDF in new tab",
+    "download": "Download PDF",
+    "downloadPdf": "Download PDF",
+    "downloadPdfDesc": "Save PDF to your device",
+    "downloading": "Downloading...",
+    "loading": "Loading...",
+    "send": "Send by Email",
+    "sendEmail": "Send Email",
+    "sendEmailDesc": "Send cost estimate via email",
+    "sending": "Sending...",
+    "convert": "Create as Student",
+    "convertToStudent": "Convert to Student",
+    "convertToStudentDesc": "Create a new student from recipient data",
+    "print": "Print"
+  },
+
+  "create": {
+    "title": "Create Cost Estimate",
+    "subtitle": "Create a new cost estimate",
+    "tabs": {
+      "student": "Student",
+      "custom": "Custom"
+    },
+    "studentMode": {
+      "title": "Select Student",
+      "searchPlaceholder": "Search students...",
+      "selectStudent": "Please select a student",
+      "noStudents": "No students found"
+    },
+    "customMode": {
+      "title": "Recipient Information",
+      "recipientSection": "Recipient"
+    },
+    "classSection": {
+      "title": "License Class & Price List",
+      "selectClass": "Select class",
+      "selectPriceList": "Select price list"
+    },
+    "lineItemsSection": {
+      "title": "Line Items",
+      "description": "Description",
+      "quantity": "Quantity",
+      "unitPrice": "Unit Price",
+      "total": "Total",
+      "actions": "Actions",
+      "noItemsForCombination": "No items found for this combination",
+      "selectClassAndPriceList": "Please select class and price list",
+      "selectAtLeastOne": "Please select at least one item",
+      "deleteItem": "Remove item",
+      "mandatory": "Mandatory",
+      "mandatoryWarning": {
+        "title": "Remove Mandatory Item",
+        "message": "This is a mandatory item with {hours} required hours. Are you sure you want to remove it?",
+        "confirm": "Remove Anyway",
+        "cancel": "Cancel"
+      }
+    },
+    "discountSection": {
+      "title": "Discount",
+      "noDiscount": "No discount",
+      "percentage": "Percentage",
+      "fixed": "Fixed Amount"
+    },
+    "summary": {
+      "title": "Summary",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "tax": "VAT (19%)",
+      "total": "Total"
+    },
+    "notesPlaceholder": "Add optional notes...",
+    "creating": "Creating...",
+    "cancel": "Cancel"
+  },
+
+  "validation": {
+    "recipientNameRequired": "Recipient name is required",
+    "invalidEmail": "Invalid email address",
+    "classRequired": "License class is required",
+    "priceListRequired": "Price list is required"
+  },
+
+  "table": {
+    "noEstimates": "No cost estimates found",
+    "noEstimatesDescription": "Cost estimates will be displayed here once they are created.",
+    "columns": {
+      "estimateNumber": "Estimate No.",
+      "type": "Type",
+      "recipient": "Recipient",
+      "class": "Class",
+      "createdAt": "Created At",
+      "validUntil": "Valid Until",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    }
+  },
+
+  "filters": {
+    "status": "Status",
+    "selectStatus": "Select status",
+    "type": "Type",
+    "selectType": "Select type",
+    "createdAt": "Created At",
+    "reset": "Reset"
+  },
+
+  "deleteConfirm": {
+    "title": "Delete Cost Estimate",
+    "message": "Are you sure you want to delete cost estimate {number}? This action cannot be undone."
+  },
+
+  "sendEmail": {
+    "title": "Send Cost Estimate",
+    "subtitle": "Send cost estimate {number} by email",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "recipient@example.com",
+    "messageLabel": "Message (optional)",
+    "messagePlaceholder": "Add optional message...",
+    "cancel": "Cancel",
+    "send": "Send",
+    "sending": "Sending..."
+  },
+
+  "convert": {
+    "title": "Create as Student",
+    "subtitle": "The recipient data will be used to create a new student.",
+    "confirm": "Continue",
+    "cancel": "Cancel"
+  },
+
+  "preview": {
+    "title": "Cost Estimate Preview",
+    "close": "Close",
+    "openNewTab": "Open in New Tab",
+    "download": "Download"
+  },
+
+  "messages": {
+    "created": "Cost estimate created successfully",
+    "updated": "Cost estimate updated successfully",
+    "deleted": "Cost estimate deleted successfully",
+    "sent": "Cost estimate sent successfully",
+    "pdfGenerated": "PDF generated successfully",
+    "pdfDownloaded": "PDF downloaded successfully"
+  },
+
+  "errors": {
+    "fetchFailed": "Failed to load cost estimates",
+    "createFailed": "Failed to create cost estimate",
+    "updateFailed": "Failed to update cost estimate",
+    "deleteFailed": "Failed to delete cost estimate",
+    "sendFailed": "Failed to send cost estimate",
+    "downloadFailed": "Failed to download PDF",
+    "pdfGenerationFailed": "Failed to generate PDF"
+  }
+}

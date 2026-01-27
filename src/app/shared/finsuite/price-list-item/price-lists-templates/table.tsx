@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -14,7 +14,7 @@ import usePriceListStore, {
 } from 'store/fs-manager/finsuite/price-list-store';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import PriceListItemFormModalView from '../../modal/price-lists/create-edit-price-list-item';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import PriceListFormModalView from '../../modal/price-lists/create-edit-price-list';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -35,24 +35,28 @@ const PriceListTable = ({
   canArchiveItem = true,
 }: PriceListTableProps) => {
   const store = usePriceListStore();
+  // Use selectors to properly subscribe to state changes
+  const priceLists = usePriceListStore((state) => state.priceLists);
   const t = useTranslations('forms.tables.priceLists');
   const tCommon = useTranslations('common');
   const [pageSize, setPageSize] = useState(100);
-  const priceLists = store.priceLists;
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
 
   // Fetch priceList
-  const priceListsQuery = useQuery(
-    QUERY_KEYS.PRICE_LISTS,
-    priceListApi.getAll,
-    {
-      // Callbacks for success, error, and settled states
-      onSuccess: (data) => store.setPriceLists(data.data),
-      onError: () => toast.error(`Daten konnten nicht geladen werden`),
+  const priceListsQuery = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LISTS],
+    queryFn: priceListApi.getAll,
+  });
+
+  // Sync query data to store (v5 pattern)
+  useEffect(() => {
+    if (priceListsQuery.data) {
+      store.setPriceLists(priceListsQuery.data.data);
     }
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListsQuery.data]);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -71,7 +75,7 @@ const PriceListTable = ({
           const response = await priceListApi.update(id, {
             archived_at: new Date(),
           });
-          queryClient.invalidateQueries(['price-list-items']);
+          queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
           store.updatePriceList(response.data);
           toast.success('Preisliste archiviert');
         } catch (error) {
@@ -96,7 +100,7 @@ const PriceListTable = ({
           const response = await priceListApi.update(id, {
             archived_at: null,
           });
-          queryClient.invalidateQueries(['price-list-items']);
+          queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
           store.updatePriceList(response.data);
           toast.success('Preisliste wiederhergestellt');
         } catch (error) {

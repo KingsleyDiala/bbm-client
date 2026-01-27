@@ -156,12 +156,12 @@ const InvoiceLifecycleActions = ({
               variant="outline"
               size="sm"
               onClick={handleDownloadPdf}
-              disabled={downloadPdf.isLoading}
+              disabled={downloadPdf.isPending}
               className="border-gray-600 text-gray-600 hover:bg-gray-50"
             >
               <PiDownload className="h-4 w-4" />
               <span className="ml-1.5">
-                {downloadPdf.isLoading
+                {downloadPdf.isPending
                   ? t('actions.downloading')
                   : t('actions.downloadPdf')}
               </span>
@@ -287,9 +287,9 @@ const InvoiceLifecycleActions = ({
                 startContent={<PiDownload className="h-4 w-4 text-gray-600" />}
                 className="text-gray-600"
                 onPress={handleDownloadPdf}
-                isDisabled={downloadPdf.isLoading}
+                isDisabled={downloadPdf.isPending}
               >
-                {downloadPdf.isLoading
+                {downloadPdf.isPending
                   ? t('actions.downloading')
                   : t('actions.downloadPdf')}
               </DropdownItem>

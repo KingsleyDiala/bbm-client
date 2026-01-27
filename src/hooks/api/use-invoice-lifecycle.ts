@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import {
@@ -51,45 +51,29 @@ export const useInvoices = (options?: {
   status?: InvoiceStatus;
   studentId?: string;
 }) => {
-  const t = useTranslations('invoice');
-
-  return useQuery<ListInvoicesResponse['data'], Error>(
-    [QUERY_KEYS.INVOICES, options],
-    async () => {
+  return useQuery<ListInvoicesResponse['data'], Error>({
+    queryKey: [QUERY_KEYS.INVOICES, options],
+    queryFn: async () => {
       const response = await invoiceApiHelper.getAll(options);
       return response.data.data;
     },
-    {
-      keepPreviousData: true,
-      onError: (error) => {
-        const message = getErrorMessage(error, t('errors.fetchFailed'));
-        console.error('Error fetching invoices:', message);
-      },
-    }
-  );
+    placeholderData: (previousData) => previousData,
+  });
 };
 
 /**
  * Hook to fetch a single invoice by ID
  */
 export const useInvoice = (invoiceId: string | undefined) => {
-  const t = useTranslations('invoice');
-
-  return useQuery<GetInvoiceResponse['data'], Error>(
-    [QUERY_KEYS.INVOICE, invoiceId],
-    async () => {
+  return useQuery<GetInvoiceResponse['data'], Error>({
+    queryKey: [QUERY_KEYS.INVOICE, invoiceId],
+    queryFn: async () => {
       if (!invoiceId) throw new Error('Invoice ID is required');
       const response = await invoiceApiHelper.getById(invoiceId);
       return response.data.data;
     },
-    {
-      enabled: !!invoiceId,
-      onError: (error) => {
-        const message = getErrorMessage(error, t('errors.fetchFailed'));
-        console.error('Error fetching invoice:', message);
-      },
-    }
-  );
+    enabled: !!invoiceId,
+  });
 };
 
 /**
@@ -103,11 +87,9 @@ export const useStudentInvoices = (
     status?: InvoiceStatus;
   }
 ) => {
-  const t = useTranslations('invoice');
-
-  return useQuery<ListInvoicesResponse['data'], Error>(
-    [QUERY_KEYS.STUDENT_INVOICES, studentId, options],
-    async () => {
+  return useQuery<ListInvoicesResponse['data'], Error>({
+    queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId, options],
+    queryFn: async () => {
       if (!studentId) throw new Error('Student ID is required');
       const response = await invoiceApiHelper.getStudentInvoices(
         studentId,
@@ -115,15 +97,9 @@ export const useStudentInvoices = (
       );
       return response.data.data;
     },
-    {
-      enabled: !!studentId,
-      keepPreviousData: true,
-      onError: (error) => {
-        const message = getErrorMessage(error, t('errors.fetchFailed'));
-        console.error('Error fetching student invoices:', message);
-      },
-    }
-  );
+    enabled: !!studentId,
+    placeholderData: (previousData) => previousData,
+  });
 };
 
 // ============================================================================
@@ -141,34 +117,31 @@ export const useFinalizeInvoice = () => {
     FinalizeInvoiceResponse,
     Error,
     { invoiceId: string; studentId?: string }
-  >(
-    async ({ invoiceId }) => {
+  >({
+    mutationFn: async ({ invoiceId }) => {
       const response = await invoiceApiHelper.finalize(invoiceId);
       return response.data;
     },
-    {
-      onSuccess: (response, { invoiceId, studentId }) => {
-        const message = getSuccessMessage(response, t('success.finalized'));
-        toast.success(message);
+    onSuccess: (response, { invoiceId, studentId }) => {
+      const message = getSuccessMessage(response, t('success.finalized'));
+      toast.success(message);
 
-        // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.INVOICES]);
-        queryClient.invalidateQueries([QUERY_KEYS.INVOICE, invoiceId]);
-        if (studentId) {
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_INVOICES,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([QUERY_KEYS.STUDENT, studentId]);
-        }
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t('errors.finalizeFailed'));
-        toast.error(message);
-        console.error('Error finalizing invoice:', message);
-      },
-    }
-  );
+      // Invalidate related queries
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICE, invoiceId] });
+      if (studentId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId],
+        });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      }
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.finalizeFailed'));
+      toast.error(message);
+      console.error('Error finalizing invoice:', message);
+    },
+  });
 };
 
 /**
@@ -182,42 +155,37 @@ export const useVoidInvoice = () => {
     VoidInvoiceResponse,
     Error,
     { invoiceId: string; data: VoidInvoiceRequest; studentId?: string }
-  >(
-    async ({ invoiceId, data }) => {
+  >({
+    mutationFn: async ({ invoiceId, data }) => {
       const response = await invoiceApiHelper.void(invoiceId, data);
       return response.data;
     },
-    {
-      onSuccess: (response, { invoiceId, studentId }) => {
-        const message = getSuccessMessage(response, t('success.voided'));
-        toast.success(message);
+    onSuccess: (response, { invoiceId, studentId }) => {
+      const message = getSuccessMessage(response, t('success.voided'));
+      toast.success(message);
 
-        // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.INVOICES]);
-        queryClient.invalidateQueries([QUERY_KEYS.INVOICE, invoiceId]);
-        if (studentId) {
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_INVOICES,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_BALANCE,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([
-            QUERY_KEYS.CREDIT_TRANSACTIONS,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([QUERY_KEYS.STUDENT, studentId]);
-        }
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t('errors.voidFailed'));
-        toast.error(message);
-        console.error('Error voiding invoice:', message);
-      },
-    }
-  );
+      // Invalidate related queries
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICE, invoiceId] });
+      if (studentId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
+        });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      }
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.voidFailed'));
+      toast.error(message);
+      console.error('Error voiding invoice:', message);
+    },
+  });
 };
 
 /**
@@ -231,45 +199,40 @@ export const useCreateCreditNote = () => {
     CreateCreditNoteResponse,
     Error,
     { invoiceId: string; data: CreateCreditNoteRequest; studentId?: string }
-  >(
-    async ({ invoiceId, data }) => {
+  >({
+    mutationFn: async ({ invoiceId, data }) => {
       const response = await invoiceApiHelper.createCreditNote(invoiceId, data);
       return response.data;
     },
-    {
-      onSuccess: (response, { invoiceId, studentId }) => {
-        const message = getSuccessMessage(
-          response,
-          t('success.creditNoteCreated')
-        );
-        toast.success(message);
+    onSuccess: (response, { invoiceId, studentId }) => {
+      const message = getSuccessMessage(
+        response,
+        t('success.creditNoteCreated')
+      );
+      toast.success(message);
 
-        // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.INVOICES]);
-        queryClient.invalidateQueries([QUERY_KEYS.INVOICE, invoiceId]);
-        if (studentId) {
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_INVOICES,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([
-            QUERY_KEYS.STUDENT_BALANCE,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([
-            QUERY_KEYS.CREDIT_TRANSACTIONS,
-            studentId,
-          ]);
-          queryClient.invalidateQueries([QUERY_KEYS.STUDENT, studentId]);
-        }
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t('errors.creditNoteFailed'));
-        toast.error(message);
-        console.error('Error creating credit note:', message);
-      },
-    }
-  );
+      // Invalidate related queries
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICE, invoiceId] });
+      if (studentId) {
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
+        });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      }
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.creditNoteFailed'));
+      toast.error(message);
+      console.error('Error creating credit note:', message);
+    },
+  });
 };
 
 /**
@@ -278,8 +241,8 @@ export const useCreateCreditNote = () => {
 export const useDownloadInvoicePdf = () => {
   const t = useTranslations('invoice');
 
-  return useMutation<void, Error, { invoiceId: string; filename?: string }>(
-    async ({ invoiceId, filename }) => {
+  return useMutation<void, Error, { invoiceId: string; filename?: string }>({
+    mutationFn: async ({ invoiceId, filename }) => {
       const response = await invoiceApiHelper.getPdf(invoiceId);
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
@@ -291,17 +254,62 @@ export const useDownloadInvoicePdf = () => {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     },
-    {
-      onSuccess: () => {
-        // PDF download doesn't return a message, so we use the translation
-        toast.success(t('success.pdfDownloaded'));
-      },
-      onError: (error) => {
-        // Use API error message if available, fallback to translation
-        const message = getErrorMessage(error, t('errors.pdfDownloadFailed'));
-        toast.error(message);
-        console.error('Error downloading invoice PDF:', message);
-      },
-    }
-  );
+    onSuccess: () => {
+      // PDF download doesn't return a message, so we use the translation
+      toast.success(t('success.pdfDownloaded'));
+    },
+    onError: (error) => {
+      // Use API error message if available, fallback to translation
+      const message = getErrorMessage(error, t('errors.pdfDownloadFailed'));
+      toast.error(message);
+      console.error('Error downloading invoice PDF:', message);
+    },
+  });
+};
+
+/**
+ * Hook to print invoice PDF
+ * Fetches the PDF from API and opens it in browser print dialog
+ */
+export const usePrintInvoicePdf = () => {
+  const t = useTranslations('invoice');
+
+  return useMutation<void, Error, { invoiceId: string }>({
+    mutationFn: async ({ invoiceId }) => {
+      const response = await invoiceApiHelper.getPdf(invoiceId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+
+      // Create a hidden iframe to load and print the PDF
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = 'none';
+      iframe.src = url;
+
+      document.body.appendChild(iframe);
+
+      // Wait for PDF to load, then trigger print
+      iframe.onload = () => {
+        setTimeout(() => {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+
+          // Clean up after print dialog closes
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+            window.URL.revokeObjectURL(url);
+          }, 1000);
+        }, 500);
+      };
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.printFailed'));
+      toast.error(message);
+      console.error('Error printing invoice PDF:', message);
+    },
+  });
 };

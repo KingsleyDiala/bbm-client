@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(_request: NextRequest) {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const allCookies = cookieStore.getAll();
 
     // Create cookie header to forward to backend

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { AxiosError } from "axios";
 import userApiHelper, { UserStatus, TUser } from "@/data/api/helper/user";
@@ -33,26 +33,24 @@ export const useUpdateUserStatus = () => {
     TUser,
     Error,
     { userId: string; status: UserStatus }
-  >(
-    async ({ userId, status }) => {
+  >({
+    mutationFn: async ({ userId, status }) => {
       const response = await userApiHelper.update(userId, { status });
       return response.data;
     },
-    {
-      onSuccess: () => {
-        toast.success(t("userRegistration.success.updated"));
+    onSuccess: () => {
+      toast.success(t("userRegistration.success.updated"));
 
-        // Invalidate users query to refresh the table
-        queryClient.invalidateQueries([QUERY_KEYS.USERS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t("userRegistration.errors.updateFailed")
-        );
-        toast.error(message);
-        console.error("Error updating user status:", message);
-      },
-    }
-  );
+      // Invalidate users query to refresh the table
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.USERS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(
+        error,
+        t("userRegistration.errors.updateFailed")
+      );
+      toast.error(message);
+      console.error("Error updating user status:", message);
+    },
+  });
 };

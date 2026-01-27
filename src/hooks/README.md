@@ -106,7 +106,7 @@ function StudentTable({ data }) {
 
 ```typescript
 // hooks/api/use-fetch-students.ts
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import { studentsApi } from "@/data/api";
 
 export const useFetchStudents = (options?: { enabled?: boolean }) => {

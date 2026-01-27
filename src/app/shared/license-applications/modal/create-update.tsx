@@ -34,7 +34,7 @@ import {
   useCreateLicenseApplication,
   useUpdateLicenseApplication,
 } from '@/hooks/api/use-license-applications';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import complianceDocumentsApi from '@/data/api/fs-manager/compliance-documents-api';
 import Select from '@/components/ui/select-dropdown';
@@ -474,7 +474,7 @@ export default function CreateUpdateLicenseApplication({
     notes: application?.notes ?? null,
   };
 
-  const isSubmitting = createMutation.isLoading || updateMutation.isLoading;
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   // Helper to get only changed fields for update
   const getChangedFields = (

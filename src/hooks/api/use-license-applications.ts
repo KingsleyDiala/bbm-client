@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import licenseApplicationsApi from '@/data/api/fs-manager/license-applications-api';
 import { licenseApplicationsApiHelper } from '@/data/api/helper/fahrschule/license-applications';
@@ -17,28 +17,15 @@ import { useCommonTranslation } from '@/hooks/use-translation';
  * Hook to fetch all license applications for a student
  */
 export const useLicenseApplications = (studentId: string | undefined) => {
-  const { t } = useCommonTranslation();
-
-  return useQuery<TLicenseApplication[], Error>(
-    [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
-    async () => {
+  return useQuery<TLicenseApplication[], Error>({
+    queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
+    queryFn: async () => {
       if (!studentId) return [];
       const response = await licenseApplicationsApi.getAll(studentId);
       return response.data;
     },
-    {
-      enabled: !!studentId,
-      onError: (error) => {
-        toast.error(
-          error.message ||
-            t('toast.errors.fetchError', {
-              item: t('studentEntries.licenseApplication'),
-            })
-        );
-        console.error('Error fetching license applications:', error);
-      },
-    }
-  );
+    enabled: !!studentId,
+  });
 };
 
 /**
@@ -48,11 +35,9 @@ export const useLicenseApplication = (
   studentId: string | undefined,
   applicationId: string | undefined
 ) => {
-  const { t } = useCommonTranslation();
-
-  return useQuery<TLicenseApplication, Error>(
-    [QUERY_KEYS.LICENSE_APPLICATIONS, studentId, applicationId],
-    async () => {
+  return useQuery<TLicenseApplication, Error>({
+    queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId, applicationId],
+    queryFn: async () => {
       if (!studentId || !applicationId) throw new Error('Missing IDs');
       const response = await licenseApplicationsApi.getOne(
         studentId,
@@ -60,19 +45,8 @@ export const useLicenseApplication = (
       );
       return response.data;
     },
-    {
-      enabled: !!studentId && !!applicationId,
-      onError: (error) => {
-        toast.error(
-          error.message ||
-            t('toast.errors.fetchError', {
-              item: t('studentEntries.licenseApplication'),
-            })
-        );
-        console.error('Error fetching license application:', error);
-      },
-    }
-  );
+    enabled: !!studentId && !!applicationId,
+  });
 };
 
 /**
@@ -86,31 +60,28 @@ export const useCreateLicenseApplication = () => {
     TLicenseApplication,
     Error,
     { studentId: string; data: CreateLicenseApplicationBody }
-  >(
-    async ({ studentId, data }) => {
+  >({
+    mutationFn: async ({ studentId, data }) => {
       const response = await licenseApplicationsApi.create(studentId, data);
       return response.data;
     },
-    {
-      onSuccess: (_, { studentId }) => {
-        toast.success(
-          t('toast.success.createdSuccessfully', {
-            item: t('studentEntries.licenseApplication'),
-          })
-        );
-        // Invalidate related queries
-        queryClient.invalidateQueries([
-          QUERY_KEYS.LICENSE_APPLICATIONS,
-          studentId,
-        ]);
-        queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
-      },
-      onError: (error) => {
-        toast.error(error.message || t('toast.errors.createFailed'));
-        console.error('Error creating license application:', error);
-      },
-    }
-  );
+    onSuccess: (_, { studentId }) => {
+      toast.success(
+        t('toast.success.createdSuccessfully', {
+          item: t('studentEntries.licenseApplication'),
+        })
+      );
+      // Invalidate related queries
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+    },
+    onError: (error) => {
+      toast.error(error.message || t('toast.errors.createFailed'));
+      console.error('Error creating license application:', error);
+    },
+  });
 };
 
 /**
@@ -128,8 +99,8 @@ export const useUpdateLicenseApplication = () => {
       applicationId: string;
       data: UpdateLicenseApplicationBody;
     }
-  >(
-    async ({ studentId, applicationId, data }) => {
+  >({
+    mutationFn: async ({ studentId, applicationId, data }) => {
       const response = await licenseApplicationsApi.update(
         studentId,
         applicationId,
@@ -137,31 +108,26 @@ export const useUpdateLicenseApplication = () => {
       );
       return response.data;
     },
-    {
-      onSuccess: (_, { studentId, applicationId }) => {
-        toast.success(
-          t('toast.success.updatedSuccessfully', {
-            item: t('studentEntries.licenseApplication'),
-          })
-        );
-        // Invalidate related queries
-        queryClient.invalidateQueries([
-          QUERY_KEYS.LICENSE_APPLICATIONS,
-          studentId,
-        ]);
-        queryClient.invalidateQueries([
-          QUERY_KEYS.LICENSE_APPLICATIONS,
-          studentId,
-          applicationId,
-        ]);
-        queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
-      },
-      onError: (error) => {
-        toast.error(error.message || t('toast.errors.updateFailed'));
-        console.error('Error updating license application:', error);
-      },
-    }
-  );
+    onSuccess: (_, { studentId, applicationId }) => {
+      toast.success(
+        t('toast.success.updatedSuccessfully', {
+          item: t('studentEntries.licenseApplication'),
+        })
+      );
+      // Invalidate related queries
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId, applicationId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+    },
+    onError: (error) => {
+      toast.error(error.message || t('toast.errors.updateFailed'));
+      console.error('Error updating license application:', error);
+    },
+  });
 };
 
 /**
@@ -171,48 +137,40 @@ export const useDeleteLicenseApplication = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, { studentId: string; applicationId: string }>(
-    async ({ studentId, applicationId }) => {
+  return useMutation<void, Error, { studentId: string; applicationId: string }>({
+    mutationFn: async ({ studentId, applicationId }) => {
       await licenseApplicationsApi.delete(studentId, applicationId);
     },
-    {
-      onSuccess: (_, { studentId }) => {
-        toast.success(t('toast.success.deleted'));
-        // Invalidate related queries
-        queryClient.invalidateQueries([
-          QUERY_KEYS.LICENSE_APPLICATIONS,
-          studentId,
-        ]);
-        queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
-      },
-      onError: (error) => {
-        toast.error(error.message || t('toast.errors.deleteFailed'));
-        console.error('Error deleting license application:', error);
-      },
-    }
-  );
+    onSuccess: (_, { studentId }) => {
+      toast.success(t('toast.success.deleted'));
+      // Invalidate related queries
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+    },
+    onError: (error) => {
+      toast.error(error.message || t('toast.errors.deleteFailed'));
+      console.error('Error deleting license application:', error);
+    },
+  });
 };
 
 /**
  * Hook to fetch expired applications for a student
  */
 export const useExpiredApplications = (studentId: string | undefined) => {
-  return useQuery<ExpiredApplication[], Error>(
-    [QUERY_KEYS.EXPIRED_LICENSE_APPLICATIONS, studentId],
-    async () => {
+  return useQuery<ExpiredApplication[], Error>({
+    queryKey: [QUERY_KEYS.EXPIRED_LICENSE_APPLICATIONS, studentId],
+    queryFn: async () => {
       if (!studentId) return [];
       const response =
         await licenseApplicationsApiHelper.getExpiredApplications(studentId);
       return response.data;
     },
-    {
-      enabled: !!studentId,
-      staleTime: 30 * 1000, // 30 seconds - check more frequently for expiry
-      onError: (error) => {
-        console.error('Error fetching expired applications:', error);
-      },
-    }
-  );
+    enabled: !!studentId,
+    staleTime: 30 * 1000, // 30 seconds - check more frequently for expiry
+  });
 };
 
 /**
@@ -222,9 +180,9 @@ export const useReapplyEligibility = (
   studentId: string | undefined,
   classId: string | undefined
 ) => {
-  return useQuery<ReapplyEligibility, Error>(
-    [QUERY_KEYS.REAPPLY_ELIGIBILITY, studentId, classId],
-    async () => {
+  return useQuery<ReapplyEligibility, Error>({
+    queryKey: [QUERY_KEYS.REAPPLY_ELIGIBILITY, studentId, classId],
+    queryFn: async () => {
       if (!studentId || !classId)
         throw new Error('Student ID and Class ID are required');
       const response = await licenseApplicationsApiHelper.getReapplyEligibility(
@@ -233,14 +191,9 @@ export const useReapplyEligibility = (
       );
       return response.data;
     },
-    {
-      enabled: !!studentId && !!classId,
-      staleTime: 60 * 1000, // 1 minute
-      onError: (error) => {
-        console.error('Error checking reapply eligibility:', error);
-      },
-    }
-  );
+    enabled: !!studentId && !!classId,
+    staleTime: 60 * 1000, // 1 minute
+  });
 };
 
 /**
@@ -254,8 +207,8 @@ export const useReapplyForClass = () => {
     TLicenseApplication,
     Error,
     { studentId: string; classId: string; notes?: string | null }
-  >(
-    async ({ studentId, classId, notes }) => {
+  >({
+    mutationFn: async ({ studentId, classId, notes }) => {
       const response = await licenseApplicationsApiHelper.reapplyForClass(
         studentId,
         classId,
@@ -263,35 +216,29 @@ export const useReapplyForClass = () => {
       );
       return response.data;
     },
-    {
-      onSuccess: (_, { studentId, classId }) => {
-        toast.success(
-          t('toast.success.createdSuccessfully', {
-            item: t('studentEntries.licenseApplication'),
-          })
-        );
-        // Invalidate related queries
-        queryClient.invalidateQueries([
-          QUERY_KEYS.LICENSE_APPLICATIONS,
-          studentId,
-        ]);
-        queryClient.invalidateQueries([
-          QUERY_KEYS.EXPIRED_LICENSE_APPLICATIONS,
-          studentId,
-        ]);
-        queryClient.invalidateQueries([
-          QUERY_KEYS.REAPPLY_ELIGIBILITY,
-          studentId,
-          classId,
-        ]);
-        queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
-      },
-      onError: (error) => {
-        toast.error(error.message || t('toast.errors.createFailed'));
-        console.error('Error reapplying for class:', error);
-      },
-    }
-  );
+    onSuccess: (_, { studentId, classId }) => {
+      toast.success(
+        t('toast.success.createdSuccessfully', {
+          item: t('studentEntries.licenseApplication'),
+        })
+      );
+      // Invalidate related queries
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.EXPIRED_LICENSE_APPLICATIONS, studentId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.REAPPLY_ELIGIBILITY, studentId, classId],
+      });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+    },
+    onError: (error) => {
+      toast.error(error.message || t('toast.errors.createFailed'));
+      console.error('Error reapplying for class:', error);
+    },
+  });
 };
 
 /**
@@ -302,9 +249,9 @@ export const useExamEligibility = (
   classId: string | undefined,
   examType: 'THEORY' | 'PRACTICAL'
 ) => {
-  return useQuery<ExamEligibilityResponse, Error>(
-    [QUERY_KEYS.EXAM_ELIGIBILITY, studentId, classId, examType],
-    async () => {
+  return useQuery<ExamEligibilityResponse, Error>({
+    queryKey: [QUERY_KEYS.EXAM_ELIGIBILITY, studentId, classId, examType],
+    queryFn: async () => {
       if (!studentId || !classId)
         throw new Error('Student ID and Class ID are required');
       const response = await licenseApplicationsApiHelper.getExamEligibility(
@@ -314,12 +261,7 @@ export const useExamEligibility = (
       );
       return response.data;
     },
-    {
-      enabled: !!studentId && !!classId,
-      staleTime: 60 * 1000, // 1 minute
-      onError: (error) => {
-        console.error('Error checking exam eligibility:', error);
-      },
-    }
-  );
+    enabled: !!studentId && !!classId,
+    staleTime: 60 * 1000, // 1 minute
+  });
 };

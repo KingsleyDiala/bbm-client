@@ -62,7 +62,7 @@ export function useFilterControls<StateType>(initialState: State<StateType>) {
   );
 
   const clearFilter = (key: string[]) => {
-    let url = new URL(location.href);
+    const url = new URL(location.href);
     key.forEach((item) => url.searchParams.delete(item));
     router.push(`${pathname}${url.search}`);
   };

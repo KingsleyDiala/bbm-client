@@ -1,11 +1,13 @@
 import { routes } from '@/config/routes';
 import {
   PiCalendarPlus,
+  PiCurrencyDollarDuotone,
   PiMagnifyingGlass,
   PiUser,
   PiUserGear,
   PiFolderLock,
   PiGear,
+  PiLifebuoy,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 
@@ -18,7 +20,7 @@ export const berylliumSidebarMenuItems = [
   // label end
   {
     name: 'navigation:menu.fahrschule',
-    href: routes.fahrschule,
+    href: routes.drivingSchool,
     icon: <GiOverdrive />,
     badge: '',
   },
@@ -29,34 +31,37 @@ export const berylliumSidebarMenuItems = [
   },
   // label end
 
-  // {
-  //   name: 'Invoice',
-  //   href: '#',
-  //   icon: <PiCurrencyDollarDuotone />,
-  //   dropdownItems: [
-  //     {
-  //       name: 'List',
-  //       href: routes.invoice.home,
-  //     },
-  //     {
-  //       name: 'Details',
-  //       href: routes.invoice.details(DUMMY_ID),
-  //     },
-  //     {
-  //       name: 'Create',
-  //       href: routes.invoice.create,
-  //     },
-  //     {
-  //       name: 'Edit',
-  //       href: routes.invoice.edit(DUMMY_ID),
-  //     },
-  //   ],
-  // },
-  // {
-  //   name: 'File Manager',
-  //   href: routes.file.manager,
-  //   icon: <PiFolderNotchDuotone />,
-  // },
+  {
+    name: 'Rechnungen',
+    href: '#',
+    icon: <PiCurrencyDollarDuotone />,
+    dropdownItems: [
+      {
+        name: 'Übersicht',
+        href: routes.invoice.home,
+      },
+      {
+        name: 'Erstellen',
+        href: routes.invoice.create,
+      },
+      {
+        name: 'Kunden',
+        href: routes.invoice.customers,
+      },
+      {
+        name: 'Produkte',
+        href: routes.invoice.products,
+      },
+      {
+        name: 'Wiederkehrend',
+        href: routes.invoice.recurring,
+      },
+      {
+        name: 'Einstellungen',
+        href: routes.invoice.settings,
+      },
+    ],
+  },
   {
     name: 'navigation:menu.fsManager',
     href: '#',
@@ -64,47 +69,47 @@ export const berylliumSidebarMenuItems = [
     dropdownItems: [
       {
         name: 'navigation:fsManager.fahrschueler',
-        href: routes.fsManager.fahrschueler.index,
+        href: routes.fsManager.students.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.fahrlehrer',
-        href: routes.fsManager.fahrlehrer.index,
+        href: routes.fsManager.instructors.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.fahrzeuge',
-        href: routes.fsManager.fahrzeuge.index,
+        href: routes.fsManager.vehicles.index,
         badge: '',
       },
       {
         name: 'Weiterbildung',
-        href: routes.fsManager.weiterbildung,
+        href: routes.fsManager.furtherTraining,
         badge: '',
       },
       {
         name: 'navigation:fsManager.kostentraeger',
-        href: routes.fsManager.kostentraeger.index,
+        href: routes.fsManager.costCarriers.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.pruefungsplaner',
-        href: routes.fsManager.pruefungsplaner.index,
+        href: routes.fsManager.examPlanner.index,
         badge: '',
       },
       {
         name: 'navigation:fsManager.kursplanner',
-        href: routes.fsManager.kursplanner.index,
+        href: routes.fsManager.coursePlanner.index,
         badge: '',
       },
       {
         name: 'Kontrolle',
-        href: routes.fsManager.kontrolle,
+        href: routes.fsManager.control,
         badge: '',
       },
       {
         name: 'Erfassung',
-        href: routes.fsManager.erfassung,
+        href: routes.fsManager.entry,
         badge: '',
       },
       {
@@ -119,7 +124,7 @@ export const berylliumSidebarMenuItems = [
       },
       {
         name: 'navigation:fsManager.stammdaten',
-        href: routes.fsManager.stammdaten.index,
+        href: routes.fsManager.masterData.index,
         badge: '',
       },
     ],
@@ -177,12 +182,44 @@ export const berylliumSidebarMenuItems = [
     dropdownItems: [
       {
         name: 'navigation:settings.general',
-        href: routes.einstellungen.index,
+        href: routes.settings.index,
         badge: '',
       },
       {
         name: 'navigation:settings.dataRetention',
-        href: routes.einstellungen.dataRetention,
+        href: routes.settings.dataRetention,
+        badge: '',
+      },
+    ],
+  },
+  // label end
+  // label start
+  {
+    name: 'navigation:sectionLabels.helpCenter',
+  },
+  {
+    name: 'navigation:menu.helpCenter',
+    href: '#',
+    icon: <PiLifebuoy />,
+    dropdownItems: [
+      {
+        name: 'navigation:helpCenter.home',
+        href: routes.helpCenter.index,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.faqs',
+        href: routes.helpCenter.faqs,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.guides',
+        href: routes.helpCenter.guides,
+        badge: '',
+      },
+      {
+        name: 'navigation:helpCenter.support',
+        href: routes.helpCenter.support,
         badge: '',
       },
     ],

@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -143,8 +143,8 @@ export function useBookingRequest(
   // Track extracted error message for modal display
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  const mutation = useMutation<BookingResult, Error, CreateBookingInput>(
-    async (input) => {
+  const mutation = useMutation<BookingResult, Error, CreateBookingInput>({
+    mutationFn: async (input) => {
       // Clear previous error
       setErrorMessage(null);
 
@@ -181,44 +181,42 @@ export function useBookingRequest(
 
       return result;
     },
-    {
-      onMutate: () => {
-        // Set submitting state in atom
-        setSubmitting(true);
-        // Clear any previous error
-        setErrorMessage(null);
-      },
-      onSuccess: (result, input) => {
-        // Update atom with result
-        setBookingResult(result);
+    onMutate: () => {
+      // Set submitting state in atom
+      setSubmitting(true);
+      // Clear any previous error
+      setErrorMessage(null);
+    },
+    onSuccess: (result, input) => {
+      // Update atom with result
+      setBookingResult(result);
 
-        // Show success toast
-        toast.success(result.message || t('success.bookingCreated'));
+      // Show success toast
+      toast.success(result.message || t('success.bookingCreated'));
 
-        // Invalidate related queries
-        queryClient.invalidateQueries([QUERY_KEYS.STUDENTS]);
-        queryClient.invalidateQueries([QUERY_KEYS.STUDENT, input.studentId]);
-        queryClient.invalidateQueries([QUERY_KEYS.INSTRUCTOR_APPOINTMENTS]);
-        queryClient.invalidateQueries([QUERY_KEYS.VEHICLE_APPOINTMENTS]);
-        queryClient.invalidateQueries([QUERY_KEYS.CAN_BOOK, input.studentId]);
-        queryClient.invalidateQueries(bookingQueryKeys.all);
+      // Invalidate related queries
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, input.studentId] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INSTRUCTOR_APPOINTMENTS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.VEHICLE_APPOINTMENTS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, input.studentId] });
+      queryClient.invalidateQueries({ queryKey: bookingQueryKeys.all });
 
-        // Call custom success handler
-        options.onSuccess?.(result);
-      },
-      onError: (error, _input) => {
-        // Reset submitting state
-        setSubmitting(false);
+      // Call custom success handler
+      options.onSuccess?.(result);
+    },
+    onError: (error, _input) => {
+      // Reset submitting state
+      setSubmitting(false);
 
-        // Extract error message for modal display (don't show toast)
-        const message = getErrorMessage(error, t('errors.bookingFailed'));
-        setErrorMessage(message);
+      // Extract error message for modal display (don't show toast)
+      const message = getErrorMessage(error, t('errors.bookingFailed'));
+      setErrorMessage(message);
 
-        // Call custom error handler with the extracted message
-        options.onError?.(error, message);
-      },
-    }
-  );
+      // Call custom error handler with the extracted message
+      options.onError?.(error, message);
+    },
+  });
 
   const submitBooking = async (input: CreateBookingInput): Promise<BookingResult> => {
     return mutation.mutateAsync(input);
@@ -231,7 +229,7 @@ export function useBookingRequest(
 
   return {
     submitBooking,
-    isSubmitting: mutation.isLoading,
+    isSubmitting: mutation.isPending,
     error: mutation.error || null,
     errorMessage,
     reset,

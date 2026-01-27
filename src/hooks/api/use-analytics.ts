@@ -1,6 +1,4 @@
-import { useQuery } from "react-query";
-import { AxiosError } from "axios";
-import { useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/config/query-config";
 import AnalyticsApiHelper from "@/data/api/helper/fahrschule/analytics";
 import type {
@@ -22,24 +20,11 @@ import type {
 } from "@/types/analytics";
 
 /**
- * Helper to extract API error message with fallback
- */
-const getErrorMessage = (error: unknown, fallback: string): string => {
-  if (error instanceof AxiosError) {
-    return error.response?.data?.message || error.message || fallback;
-  }
-  if (error instanceof Error) {
-    return error.message || fallback;
-  }
-  return fallback;
-};
-
-/**
  * Common query options for analytics hooks
  */
 const ANALYTICS_QUERY_OPTIONS = {
   staleTime: 5 * 60 * 1000, // 5 minutes - analytics data doesn't change frequently
-  cacheTime: 10 * 60 * 1000, // 10 minutes cache
+  gcTime: 10 * 60 * 1000, // 10 minutes cache
   refetchOnWindowFocus: false, // Don't refetch on focus - expensive queries
 };
 
@@ -55,24 +40,16 @@ export const useAnalyticsOverview = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<OverviewAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_OVERVIEW, params],
-    async () => {
+  return useQuery<OverviewAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_OVERVIEW, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getOverview(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching overview analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -87,24 +64,16 @@ export const useStudentAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<StudentAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_STUDENTS, params],
-    async () => {
+  return useQuery<StudentAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_STUDENTS, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getStudentAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching student analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -119,24 +88,16 @@ export const useLessonAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<LessonAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_LESSONS, params],
-    async () => {
+  return useQuery<LessonAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_LESSONS, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getLessonAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching lesson analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -151,24 +112,16 @@ export const useInstructorAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<InstructorAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_INSTRUCTORS, params],
-    async () => {
+  return useQuery<InstructorAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_INSTRUCTORS, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getInstructorAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching instructor analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 /**
@@ -180,11 +133,9 @@ export const useInstructorOwnAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<InstructorOwnAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_INSTRUCTOR_OWN, instructorId, params],
-    async () => {
+  return useQuery<InstructorOwnAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_INSTRUCTOR_OWN, instructorId, params],
+    queryFn: async () => {
       if (!instructorId) throw new Error("Instructor ID required");
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getInstructorOwnAnalytics(
@@ -193,15 +144,9 @@ export const useInstructorOwnAnalytics = (
       );
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!instructorId && !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching instructor own analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!instructorId && !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -216,24 +161,16 @@ export const useExamAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<ExamAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_EXAMS, params],
-    async () => {
+  return useQuery<ExamAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_EXAMS, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getExamAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching exam analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -248,24 +185,16 @@ export const useFinancialAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<FinancialAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_FINANCIAL, params],
-    async () => {
+  return useQuery<FinancialAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_FINANCIAL, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getFinancialAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching financial analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -280,24 +209,16 @@ export const useVehicleAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<VehicleAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_VEHICLES, params],
-    async () => {
+  return useQuery<VehicleAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_VEHICLES, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getVehicleAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching vehicle analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -312,24 +233,16 @@ export const useBookingConversionAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<BookingConversionAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_BOOKING_CONVERSION, params],
-    async () => {
+  return useQuery<BookingConversionAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_BOOKING_CONVERSION, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getBookingConversionAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching booking conversion analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -344,24 +257,16 @@ export const useCancellationAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<CancellationAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_CANCELLATIONS, params],
-    async () => {
+  return useQuery<CancellationAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_CANCELLATIONS, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getCancellationAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching cancellation analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -376,24 +281,16 @@ export const useStudentRetentionAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<StudentRetentionAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_RETENTION, params],
-    async () => {
+  return useQuery<StudentRetentionAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_RETENTION, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getStudentRetentionAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching student retention analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -408,24 +305,16 @@ export const useInstructorUtilizationAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<InstructorUtilizationAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_UTILIZATION, params],
-    async () => {
+  return useQuery<InstructorUtilizationAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_UTILIZATION, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getInstructorUtilizationAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching instructor utilization analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -440,24 +329,16 @@ export const useTestCenterAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<TestCenterAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_TEST_CENTERS, params],
-    async () => {
+  return useQuery<TestCenterAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_TEST_CENTERS, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getTestCenterAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching test center analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================
@@ -472,24 +353,16 @@ export const useDocumentComplianceAnalytics = (
   params: AnalyticsQueryParams | null,
   options?: { enabled?: boolean }
 ) => {
-  const t = useTranslations("analytics");
-
-  return useQuery<DocumentComplianceAnalyticsResponse, Error>(
-    [QUERY_KEYS.ANALYTICS_COMPLIANCE, params],
-    async () => {
+  return useQuery<DocumentComplianceAnalyticsResponse, Error>({
+    queryKey: [QUERY_KEYS.ANALYTICS_COMPLIANCE, params],
+    queryFn: async () => {
       if (!params) throw new Error("Query params required");
       const response = await AnalyticsApiHelper.getDocumentComplianceAnalytics(params);
       return response.data.data;
     },
-    {
-      ...ANALYTICS_QUERY_OPTIONS,
-      enabled: !!params && (options?.enabled ?? true),
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching document compliance analytics:", message);
-      },
-    }
-  );
+    ...ANALYTICS_QUERY_OPTIONS,
+    enabled: !!params && (options?.enabled ?? true),
+  });
 };
 
 // ============================================================================

@@ -164,7 +164,7 @@ const ReminderHistory = ({
             variant="outline"
             size="sm"
             onClick={() => handleSendReminder(nextReminder)}
-            disabled={sendReminder.isLoading}
+            disabled={sendReminder.isPending}
             className="flex items-center gap-1"
           >
             <PiEnvelope className="h-4 w-4" />

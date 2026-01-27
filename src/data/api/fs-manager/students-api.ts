@@ -3,7 +3,11 @@ import studentApiHelper, {
 } from '../helper/fahrschule/students-data';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
-import type { TStudentDocument } from '@/types/document-templates';
+import type {
+  TStudentDocument,
+  SignatureType,
+  DocumentSignatureStatusResponse,
+} from '@/types/document-templates';
 
 // functions fetches specific data from the server
 const getAll = (): Promise<AxiosResponse<TStudent[]>> => {
@@ -45,9 +49,10 @@ const getDocuments = (
 
 const generateDocument = (
   studentId: string,
-  documentType: string
+  documentType: string,
+  variablesData?: Record<string, any>
 ): Promise<AxiosResponse<any>> => {
-  return studentApiHelper.generateDocument(studentId, documentType);
+  return studentApiHelper.generateDocument(studentId, documentType, variablesData);
 };
 
 const autoGenerateAllDocuments = (
@@ -61,14 +66,26 @@ const signDocument = (
   studentId: string,
   documentId: string,
   signatureFile: File,
-  signatureType: 'student' | 'instructor' | 'guardian'
+  signatureType: SignatureType,
+  options?: {
+    signerName?: string;
+    confirmedIdentity?: boolean;
+  }
 ): Promise<AxiosResponse<TStudentDocument>> => {
   return studentApiHelper.signDocument(
     studentId,
     documentId,
     signatureFile,
-    signatureType
+    signatureType,
+    options
   );
+};
+
+const getSignatureStatus = (
+  studentId: string,
+  documentId: string
+): Promise<AxiosResponse<{ success: boolean; data: DocumentSignatureStatusResponse }>> => {
+  return studentApiHelper.getSignatureStatus(studentId, documentId);
 };
 
 // Object of functions to communicate with the server
@@ -83,6 +100,7 @@ const studentApi = {
   generateDocument,
   autoGenerateAllDocuments,
   signDocument,
+  getSignatureStatus,
 };
 
 export default studentApi;

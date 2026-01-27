@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -132,7 +132,7 @@ export default function UserRegistrationForm({
     mutationFn: (data: any) => userApi.create(data),
     onSuccess: () => {
       toast.success(t('success.created'));
-      queryClient.invalidateQueries('users');
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       onSuccess?.();
       closeModal();
     },
@@ -150,7 +150,7 @@ export default function UserRegistrationForm({
     mutationFn: (data: any) => userApi.update(user!.id, data),
     onSuccess: () => {
       toast.success(t('success.updated'));
-      queryClient.invalidateQueries('users');
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       onSuccess?.();
       closeModal();
     },
@@ -316,8 +316,8 @@ export default function UserRegistrationForm({
             onGoToStep={goToStep}
             isSubmitting={
               isSubmitting ||
-              createMutation.isLoading ||
-              updateMutation.isLoading
+              createMutation.isPending ||
+              updateMutation.isPending
             }
             roles={roles}
           />
@@ -457,13 +457,13 @@ export default function UserRegistrationForm({
                 onClick={handleSubmit(onSubmit)}
                 isLoading={
                   isSubmitting ||
-                  createMutation.isLoading ||
-                  updateMutation.isLoading
+                  createMutation.isPending ||
+                  updateMutation.isPending
                 }
                 disabled={
                   isSubmitting ||
-                  createMutation.isLoading ||
-                  updateMutation.isLoading
+                  createMutation.isPending ||
+                  updateMutation.isPending
                 }
               >
                 {isEditMode ? t('actions.update') : t('actions.save')}

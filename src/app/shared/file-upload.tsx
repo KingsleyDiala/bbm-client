@@ -11,7 +11,7 @@ import Upload from '@/components/ui/upload';
 import SimpleBar from '@/components/ui/simplebar';
 import toast from 'react-hot-toast';
 import { uploadApi } from '@/data/api/upload-api';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { getFileIconByType } from '@/utils/get-file-icon-by-type';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -54,8 +54,8 @@ export default function FileUpload({
           return;
         }
 
-        await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-        await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
+        await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+        await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
         toast.success(
           <Text as="b">
             {responseData.message || t('fileUpload.uploadSuccess')}

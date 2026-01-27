@@ -9,8 +9,8 @@ import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 /**
  * Get the current locale from cookies on the server side
  */
-export function getServerSideLocale(): Language {
-  const cookieStore = cookies();
+export async function getServerSideLocale(): Promise<Language> {
+  const cookieStore = await cookies();
   const locale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
 
   if (locale && languages.includes(locale as Language)) {
@@ -32,16 +32,22 @@ export async function getServerSideMessages(locale: Language) {
       common,
       companySettings,
       compliance,
+      contacts,
+      costEstimate,
       creditTransactions,
       dashboard,
       errors,
       forms,
+      helpCenter,
       invoice,
       licenseApplications,
       navigation,
       pages,
+      paymentCollection,
+      reconciliation,
       retention,
       roles,
+      standaloneInvoice,
       tables,
     ] = await Promise.all([
       import(`../locales/${locale}/analytics.json`).then(
@@ -60,6 +66,12 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/compliance.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/contacts.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/costEstimate.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/creditTransactions.json`).then(
         (module) => module.default
       ),
@@ -70,6 +82,9 @@ export async function getServerSideMessages(locale: Language) {
         (module) => module.default
       ),
       import(`../locales/${locale}/forms.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/helpCenter.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/invoice.json`).then(
@@ -84,10 +99,19 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/pages.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/paymentCollection.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/reconciliation.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/retention.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/roles.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/standalone-invoice.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/tables.json`).then(
@@ -102,16 +126,22 @@ export async function getServerSideMessages(locale: Language) {
       common,
       companySettings,
       compliance,
+      contacts,
+      costEstimate,
       creditTransactions,
       dashboard,
       errors,
       forms,
+      helpCenter,
       invoice,
       licenseApplications,
       navigation,
       pages,
+      paymentCollection,
+      reconciliation,
       retention,
       roles,
+      'standalone-invoice': standaloneInvoice,
       tables,
     };
   } catch (error) {
@@ -130,16 +160,22 @@ export async function getServerSideMessages(locale: Language) {
       common: {},
       companySettings: {},
       compliance: {},
+      contacts: {},
+      costEstimate: {},
       creditTransactions: {},
       dashboard: {},
       errors: {},
       forms: {},
+      helpCenter: {},
       invoice: {},
       licenseApplications: {},
       navigation: {},
       pages: {},
+      paymentCollection: {},
+      reconciliation: {},
       retention: {},
       roles: {},
+      'standalone-invoice': {},
       tables: {},
     };
   }

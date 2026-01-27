@@ -11,7 +11,7 @@ import {
   RejectionReasonInput,
   rejectionReasonSchema,
 } from '@/utils/validators/compliance-document-schema';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   TComplianceDocument,
   DOCUMENT_TYPE_LABELS,
@@ -50,12 +50,12 @@ export default function RejectDocumentModal({
     rejection_reason: '',
   };
 
-  const rejectMutation = useMutation(
-    (data: { status: 'REJECTED'; rejection_reason: string }) =>
-      complianceDocumentsApi.update(studentId, document.id, data)
-  );
+  const rejectMutation = useMutation({
+    mutationFn: (data: { status: 'REJECTED'; rejection_reason: string }) =>
+      complianceDocumentsApi.update(studentId, document.id, data),
+  });
 
-  const isSubmitting = rejectMutation.isLoading;
+  const isSubmitting = rejectMutation.isPending;
 
   const onSubmit: SubmitHandler<RejectionReasonInput> = async (data) => {
     try {
@@ -63,10 +63,9 @@ export default function RejectDocumentModal({
         status: 'REJECTED',
         rejection_reason: data.rejection_reason,
       });
-      queryClient.invalidateQueries([
-        QUERY_KEYS.COMPLIANCE_DOCUMENTS,
-        studentId,
-      ]);
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COMPLIANCE_DOCUMENTS, studentId],
+      });
       onSuccess?.();
       onClose?.();
       toast.success(t('modal.rejectSuccess'));

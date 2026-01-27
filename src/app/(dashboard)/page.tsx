@@ -7,6 +7,6 @@ export const metadata = {
 };
 
 export default async function FileDashboardPage() {
-  // Server-side redirect to the analytics dashboard
-  redirect(routes.fsManager.analysen);
+  // Server-side redirect to the fahrschule dashboard
+  redirect(routes.drivingSchool);
 }

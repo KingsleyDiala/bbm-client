@@ -1,0 +1,200 @@
+{
+  "title": "Zahlung erfassen",
+  "description": "Erfassen Sie Zahlungen von Schülern oder Kostenträgern.",
+
+  "steps": {
+    "selectPayer": "Zahler wählen",
+    "selectInvoices": "Rechnungen wählen",
+    "paymentDetails": "Zahlungsdetails",
+    "calculationHelper": "Rechenhelfer",
+    "confirmation": "Bestätigung"
+  },
+
+  "payer": {
+    "title": "Zahler auswählen",
+    "description": "Wählen Sie, ob die Zahlung von einem Schüler oder einem Kostenträger stammt.",
+    "student": "Fahrschüler",
+    "studentDescription": "Zahlung direkt vom Fahrschüler",
+    "benefactor": "Kostenträger",
+    "benefactorDescription": "Zahlung von einem Kostenträger (Arbeitgeber, Eltern, etc.)",
+    "selectStudent": "Fahrschüler auswählen",
+    "selectBenefactor": "Kostenträger auswählen",
+    "searchPlaceholder": "Suchen...",
+    "currentBalance": "Aktueller Saldo",
+    "availableCredit": "Verfügbares Guthaben",
+    "outstandingAmount": "Offener Betrag",
+    "creditLimit": "Kreditlimit",
+    "bookingRestricted": "Buchungssperre aktiv",
+    "restrictionReason": "Grund"
+  },
+
+  "invoices": {
+    "title": "Rechnungen auswählen",
+    "description": "Wählen Sie die zu bezahlenden Rechnungen aus. Rechnungen werden nach Fälligkeit sortiert (älteste zuerst).",
+    "noInvoices": "Keine offenen Rechnungen vorhanden",
+    "invoiceNumber": "Rechnungsnr.",
+    "customerNumber": "Kundennummer",
+    "customerNumberShort": "Kd.-Nr.",
+    "issueDate": "Ausstellungsdatum",
+    "issueDateShort": "Ausgest.",
+    "dueDate": "Fälligkeitsdatum",
+    "dueDateShort": "Fällig",
+    "totalAmount": "Gesamtbetrag",
+    "totalAmountShort": "Gesamt",
+    "amountPaid": "Bereits bezahlt",
+    "balanceDue": "Restbetrag",
+    "balanceDueShort": "Offen",
+    "status": "Status",
+    "overdue": "Überfällig",
+    "selectedTotal": "Ausgewählt",
+    "advancePayment": "Vorauszahlung",
+    "advancePaymentDescription": "Zahlung ohne Rechnungszuordnung (wird dem Guthaben gutgeschrieben)",
+    "advanceAmount": "Vorauszahlungsbetrag",
+    "advanceAmountPlaceholder": "0,00",
+    "smartTopUp": {
+      "title": "Automatischer Rechnungsausgleich",
+      "description": "Die Einzahlung wird automatisch verwendet, um offene Rechnungen zu begleichen.",
+      "willPay": "Diese Rechnungen werden vollständig beglichen:",
+      "willPartiallyPay": "Diese Rechnung wird teilweise beglichen:",
+      "remainingOnInvoice": "Verbleibender Betrag auf Rechnung",
+      "remainingCredit": "Verbleibendes Guthaben nach Ausgleich",
+      "noOpenInvoices": "Keine offenen Rechnungen vorhanden. Der gesamte Betrag wird dem Guthaben gutgeschrieben.",
+      "totalOutstanding": "Offene Rechnungssumme",
+      "invoiceCount": "{count, plural, =1 {# Rechnung} other {# Rechnungen}} werden beglichen"
+    }
+  },
+
+  "payment": {
+    "title": "Zahlungsdetails",
+    "description": "Geben Sie die Zahlungsmethode(n) und Beträge ein.",
+    "applyCredit": "Vorhandenes Guthaben anrechnen",
+    "creditToApply": "Anzurechnendes Guthaben",
+    "amountToCollect": "Zu kassierender Betrag",
+    "paymentMethod": "Zahlungsmethode",
+    "amount": "Betrag",
+    "addMethod": "Weitere Zahlungsmethode hinzufügen",
+    "removeMethod": "Entfernen",
+    "methods": {
+      "CASH": "Barzahlung",
+      "CARD": "Kartenzahlung",
+      "BANK_TRANSFER": "Überweisung",
+      "ONLINE": "Online-Zahlung"
+    },
+    "splitPayment": "Geteilte Zahlung",
+    "splitPaymentDescription": "Sie können den Betrag auf mehrere Zahlungsmethoden aufteilen.",
+    "totalPayment": "Gesamtzahlung",
+    "paymentMethods": "Zahlungsmethoden",
+    "overpayment": "Überzahlung",
+    "overpaymentNote": "Dieser Betrag wird dem Guthaben des Zahlers gutgeschrieben.",
+    "notes": "Anmerkungen",
+    "notesPlaceholder": "Optionale Anmerkungen zur Zahlung..."
+  },
+
+  "calculation": {
+    "title": "Rechenhelfer",
+    "description": "Berechnen Sie das Wechselgeld für Barzahlungen.",
+    "amountReceived": "Erhaltener Betrag",
+    "amountReceivedPlaceholder": "0,00",
+    "changeDue": "Rückgeld",
+    "breakdown": "Stückelung",
+    "breakdownDescription": "Optionale Aufschlüsselung der Geldscheine und Münzen",
+    "notes": "Notizen zur Transaktion"
+  },
+
+  "confirmation": {
+    "title": "Zusammenfassung & Bestätigung",
+    "description": "Überprüfen Sie die Zahlungsdetails vor der Bestätigung.",
+    "payer": "Zahler",
+    "invoicesAllocated": "Rechnungszuordnungen",
+    "creditApplied": "Angerechnetes Guthaben",
+    "paymentMethods": "Zahlungsmethoden",
+    "totalCollected": "Gesamtbetrag kassiert",
+    "overpaymentCredited": "Überzahlung gutgeschrieben",
+    "receiptPreview": "Quittungsvorschau",
+    "confirmPayment": "Zahlung bestätigen",
+    "processing": "Verarbeitung...",
+    "receiptOptions": "Quittungsoptionen",
+    "printReceipt": "Quittung drucken",
+    "emailReceipt": "Quittung per E-Mail senden"
+  },
+
+  "result": {
+    "title": "Zahlung erfolgreich",
+    "paymentNumber": "Zahlungsnummer",
+    "receiptNumber": "Quittungsnummer",
+    "newPayment": "Neue Zahlung erfassen",
+    "viewPayments": "Zahlungsübersicht",
+    "printReceipt": "Quittung drucken"
+  },
+
+  "validation": {
+    "selectPayer": "Bitte wählen Sie einen Zahler aus",
+    "selectInvoiceOrAdvance": "Bitte wählen Sie mindestens eine Rechnung oder geben Sie einen Vorauszahlungsbetrag ein",
+    "addPaymentMethod": "Bitte fügen Sie mindestens eine Zahlungsmethode hinzu",
+    "amountRequired": "Betrag ist erforderlich",
+    "amountPositive": "Betrag muss positiv sein",
+    "insufficientPayment": "Der Gesamtbetrag deckt nicht die ausgewählten Rechnungen"
+  },
+
+  "messages": {
+    "paymentRecorded": "Zahlung erfolgreich erfasst",
+    "paymentVoided": "Zahlung storniert",
+    "paymentError": "Fehler bei der Zahlungsverarbeitung",
+    "voidError": "Fehler beim Stornieren der Zahlung",
+    "loadError": "Fehler beim Laden der Daten",
+    "loadingPayer": "Zahlerinformationen werden geladen...",
+    "loadingPayerInfo": "Zahlerinformationen werden geladen...",
+    "couldNotLoadPayer": "Zahlerinformationen für {name} konnten nicht geladen werden.",
+    "couldNotLoadPayerGeneric": "Zahlerinformationen konnten nicht geladen werden."
+  },
+
+  "buttons": {
+    "back": "Zurück",
+    "next": "Weiter",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "close": "Schließen"
+  },
+
+  "navigation": {
+    "back": "Zurück",
+    "next": "Weiter",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen"
+  },
+
+  "list": {
+    "title": "Zahlungsübersicht",
+    "description": "Übersicht aller erfassten Zahlungen.",
+    "newPayment": "Neue Zahlung",
+    "searchPlaceholder": "Suchen...",
+    "filterStatus": "Status",
+    "filterDateRange": "Zeitraum",
+    "columns": {
+      "paymentNumber": "Zahlungsnr.",
+      "date": "Datum",
+      "payer": "Zahler",
+      "amount": "Betrag",
+      "status": "Status",
+      "receipt": "Quittung",
+      "actions": "Aktionen"
+    },
+    "status": {
+      "COMPLETED": "Abgeschlossen",
+      "VOIDED": "Storniert"
+    },
+    "actions": {
+      "view": "Details anzeigen",
+      "void": "Stornieren",
+      "printReceipt": "Quittung drucken"
+    },
+    "voidDialog": {
+      "title": "Zahlung stornieren",
+      "description": "Sind Sie sicher, dass Sie diese Zahlung stornieren möchten? Diese Aktion macht die Rechnungszahlungen rückgängig und passt den Kontostand an.",
+      "reason": "Stornierungsgrund",
+      "reasonPlaceholder": "Geben Sie einen Grund für die Stornierung ein...",
+      "confirm": "Stornieren",
+      "cancel": "Abbrechen"
+    }
+  }
+}

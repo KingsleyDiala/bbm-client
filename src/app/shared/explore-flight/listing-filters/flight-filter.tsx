@@ -90,15 +90,15 @@ function OneWayFilter({ state }: any) {
       ...refineObject(state),
       fromName: data.fromName.cityCode,
       toName: data.toName.cityCode,
-      startDate: formatDate(data?.startDate, 'DD-MM-YYYY'),
-      endDate: formatDate(data?.endDate, 'DD-MM-YYYY'),
+      startDate: formatDate(data?.startDate, 'dd-MM-yyyy'),
+      endDate: formatDate(data?.endDate, 'dd-MM-yyyy'),
       adults: data?.selected?.adults,
       child: data?.selected?.child,
       cabin: data?.selected?.cabin,
     };
 
     function makeQueryString(queryObj: any) {
-      let path = [];
+      const path = [];
       for (const [key, value] of Object.entries(queryObj)) {
         path.push(`${key}=${value}`);
       }
@@ -233,15 +233,15 @@ function RoundWayFilter({ state }: any) {
       ...refineObject(state),
       fromName: data.fromName.cityCode,
       toName: data.toName.cityCode,
-      startDate: formatDate(data?.startDate, 'DD-MM-YYYY'),
-      endDate: formatDate(data?.endDate, 'DD-MM-YYYY'),
+      startDate: formatDate(data?.startDate, 'dd-MM-yyyy'),
+      endDate: formatDate(data?.endDate, 'dd-MM-yyyy'),
       adults: data?.selected?.adults,
       child: data?.selected?.child,
       cabin: data?.selected?.cabin,
     };
 
     function makeQueryString(queryObj: any) {
-      let path = [];
+      const path = [];
       for (const [key, value] of Object.entries(queryObj)) {
         path.push(`${key}=${value}`);
       }

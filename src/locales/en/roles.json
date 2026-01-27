@@ -81,7 +81,9 @@
     "Data Retention": "Data Retention",
     "data_retention": "Data Retention",
     "Analytics": "Analytics",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "Contacts": "Contacts",
+    "contacts": "Contacts"
   },
   "permissionNames": {
     "CREATE_USERS": "Create Users",
@@ -160,7 +162,13 @@
     "READ_ANALYTICS": "View Analytics",
     "READ_FINANCIAL_ANALYTICS": "View Financial Analytics",
     "READ_OWN_ANALYTICS": "View Own Analytics",
-    "READ_BRANCHES": "View Branches"
+    "READ_BRANCHES": "View Branches",
+
+    "CREATE_CONTACTS": "Create Contacts",
+    "READ_CONTACTS": "View Contacts",
+    "UPDATE_CONTACTS": "Edit Contacts",
+    "DELETE_CONTACTS": "Delete Contacts",
+    "MANAGE_CONTACTS": "Manage Contact Settings"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Create new user accounts",
@@ -239,7 +247,13 @@
     "READ_ANALYTICS": "Access the analytics dashboard and overview statistics",
     "READ_FINANCIAL_ANALYTICS": "Access financial analytics and revenue reports",
     "READ_OWN_ANALYTICS": "View own performance analytics and statistics",
-    "READ_BRANCHES": "View branch data and location information"
+    "READ_BRANCHES": "View branch data and location information",
+
+    "CREATE_CONTACTS": "Create new contacts",
+    "READ_CONTACTS": "View contact data",
+    "UPDATE_CONTACTS": "Edit existing contacts",
+    "DELETE_CONTACTS": "Delete contacts",
+    "MANAGE_CONTACTS": "Manage contact settings and auto-creation"
   },
   "confirmDelete": {
     "title": "Delete Role",

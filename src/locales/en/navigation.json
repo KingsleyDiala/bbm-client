@@ -2,34 +2,7 @@
   "dashboard": "Dashboard",
   "home": "Home",
   "navigation": "Navigation",
-
-  "breadcrumbs": {
-    "home": "Home",
-    "dashboard": "Dashboard",
-    "account": "Account",
-    "settings": "Settings",
-    "profile": "Profile",
-    "profileSettings": "Profile Settings",
-    "personalInformation": "Personal Information",
-    "password": "Password",
-    "notification": "Notifications",
-    "billing": "Billing",
-    "team": "Team",
-    "integration": "Integration",
-    "users": "Users",
-    "apps": "Apps",
-    "fsManager": "FS Manager",
-    "fahrschueler": "Students",
-    "fahrlehrer": "Instructors",
-    "shipmentList": "Shipment List",
-    "eventCalendar": "Event Calendar"
-  },
-
-  "buttons": {
-    "createShipment": "Create Shipment",
-    "createEvent": "Create Event",
-    "addCategory": "Add Category"
-  },
+  "contacts": "Contacts",
   "menuLabel": "Menu",
   "sidebar": "Sidebar",
   "header": "Header",
@@ -52,47 +25,8 @@
     "settings": "Settings",
     "masterData": "Master Data",
     "reports": "Reports",
-    "analytics": "Analytics"
-  },
-
-  "menu": {
-    "fahrschule": "Driving School",
-    "fsManager": "FS Manager",
-    "fileManager": "File Manager",
-    "search": "Search",
-    "accountSettings": "Account Settings",
-    "rolesPermissions": "Roles & Permissions",
-    "appSettings": "App Settings"
-  },
-
-  "fsManager": {
-    "fahrschueler": "Students",
-    "fahrlehrer": "Instructors",
-    "fahrzeuge": "Vehicles",
-    "kalender": "Calendar",
-    "kostentraeger": "Cost Centers",
-    "pruefungsplaner": "Exam Planner",
-    "kursplanner": "Course Planner",
-    "finSuite": "FinSuite",
-    "stammdaten": "Master Data",
-    "analysen": "Analytics"
-  },
-
-  "settings": {
-    "general": "General",
-    "dataRetention": "Data Retention"
-  },
-
-  "actions": {
-    "refresh": "Refresh",
-    "save": "Save",
-    "cancel": "Cancel",
-    "edit": "Edit",
-    "delete": "Delete",
-    "create": "Create",
-    "view": "View",
-    "export": "Export",
-    "import": "Import"
+    "analytics": "Analytics",
+    "helpCenter": "Help"
   },
 
   "pageHeaders": {
@@ -112,18 +46,106 @@
     "addNew": "Add New",
     "allShipments": "All Shipments",
     "eventCalendar": "Event Calendar",
-    "niederlassungen": "Branches",
-    "klassen": "Classes",
-    "zahlungsarten": "Payment Methods",
-    "vertragsarten": "Contract Types",
-    "allgemein": "General",
-    "klassenKategorien": "Class Categories",
-    "fahrzeuge": "Vehicles",
-    "fahrschueler": "Students",
-    "fahrlehrer": "Instructors",
+    "branches": "Branches",
+    "classes": "Classes",
+    "paymentMethods": "Payment Methods",
+    "contractTypes": "Contract Types",
+    "general": "General",
+    "classCategories": "Class Categories",
+    "vehicles": "Vehicles",
+    "students": "Students",
+    "instructors": "Instructors",
     "lessonTemplates": "Lesson Templates",
     "creditRules": "Credit Rules",
-    "companySettings": "Company Settings"
+    "companySettings": "Company Settings",
+    "contacts": "Contacts"
+  },
+
+  "menu": {
+    "drivingSchool": "Driving School",
+    "fsManager": "FS Manager",
+    "fileManager": "File Manager",
+    "search": "Search",
+    "accountSettings": "Account Settings",
+    "rolesPermissions": "Roles & Permissions",
+    "appSettings": "App Settings",
+    "invoices": "Invoices",
+    "helpCenter": "Help Center"
+  },
+
+  "invoices": {
+    "overview": "Overview",
+    "create": "Create",
+    "customers": "Customers",
+    "products": "Products",
+    "recurring": "Recurring",
+    "settings": "Settings"
+  },
+
+  "fsManager": {
+    "students": "Students",
+    "instructors": "Instructors",
+    "vehicles": "Vehicles",
+    "calendar": "Calendar",
+    "costCarriers": "Cost Carriers",
+    "examPlanner": "Exam Planner",
+    "coursePlanner": "Course Planner",
+    "finSuite": "FinSuite",
+    "masterData": "Master Data",
+    "drivingSchool": "Driving School"
+  },
+
+  "settings": {
+    "general": "General",
+    "dataRetention": "Data Retention"
+  },
+
+  "helpCenter": {
+    "home": "Home",
+    "faqs": "FAQs",
+    "guides": "Guides",
+    "support": "Support"
+  },
+
+  "actions": {
+    "refresh": "Refresh",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "create": "Create",
+    "view": "View",
+    "export": "Export",
+    "import": "Import"
+  },
+
+  "breadcrumbs": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "account": "Account",
+    "settings": "Settings",
+    "profile": "Profile",
+    "profileSettings": "Profile Settings",
+    "personalInformation": "Personal Information",
+    "password": "Password",
+    "notification": "Notifications",
+    "billing": "Billing",
+    "team": "Team",
+    "integration": "Integration",
+    "users": "Users",
+    "apps": "Apps",
+    "fsManager": "FS Manager",
+    "students": "Students",
+    "instructors": "Instructors",
+    "shipmentList": "Shipment List",
+    "eventCalendar": "Event Calendar",
+    "contacts": "Contacts"
+  },
+
+  "buttons": {
+    "createShipment": "Create Shipment",
+    "createEvent": "Create Event",
+    "addCategory": "Add Category"
   },
 
   "tabs": {
@@ -158,5 +180,31 @@
     "notifications": "Notifications",
     "messages": "Messages",
     "help": "Help"
+  },
+
+  "search": {
+    "placeholder": "Search here",
+    "clear": "Clear",
+    "quickLinks": "Quick Links",
+    "noResults": "No Result Found",
+    "createStudent": "Create Student",
+    "createInstructor": "Create Instructor",
+    "createVehicle": "Create Vehicle",
+    "createCostCarrier": "Create Cost Carrier",
+    "createExam": "Create Exam",
+    "createCourse": "Create Course",
+    "createBranch": "Create Branch",
+    "createClass": "Create Class",
+    "createPaymentMethod": "Create Payment Method",
+    "priceList": "Price List",
+    "trainingHours": "Training Hours",
+    "documents": "Documents",
+    "invoices": "Invoices",
+    "overdueInvoices": "Overdue Invoices",
+    "tuv": "TÜV",
+    "personalInformation": "Personal Information",
+    "profileSettings": "Profile Settings",
+    "rolesPermissions": "Roles & Permissions",
+    "appSettings": "App Settings"
   }
 }

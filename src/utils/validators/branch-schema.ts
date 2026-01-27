@@ -34,6 +34,10 @@ export const createAddBranchSchema = (
       .email({ message: t('validation.invalidEmail') })
       .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
       .optional(),
+    owner_name: z
+      .string()
+      .max(200, { message: t('validation.maxLength', { maxLength: 200 }) })
+      .optional(),
     is_active: z.boolean(),
   });
 

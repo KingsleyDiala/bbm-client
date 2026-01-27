@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { IoDocumentTextOutline } from 'react-icons/io5';
 import { TStudentDocument } from '@/types/document-templates';
+import { useTranslations } from 'next-intl';
 import DocumentCard from './document-card';
 
 interface DocumentTypeGroupProps {
@@ -22,6 +23,26 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
   onDownloadDocument,
   onSignDocument,
 }) => {
+  const t = useTranslations('common');
+
+  // Get translated document type label with fallback to formatted raw value
+  const getDocumentTypeLabel = (type: string): string => {
+    try {
+      // Try to get translation for the document type
+      const translated = t(`documentTypes.${type}` as any);
+      // If translation exists and is not the key itself, return it
+      if (translated && !translated.includes(`documentTypes.${type}`)) {
+        return translated;
+      }
+    } catch {
+      // Translation not found, use fallback
+    }
+    // Fallback: format the raw type for display (replace underscores with spaces, title case)
+    return type
+      .replace(/_/g, ' ')
+      .toLowerCase()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  };
   // Sort documents: those requiring signature first
   const sortedDocuments = React.useMemo(() => {
     return [...documents].sort((a, b) => {
@@ -43,7 +64,9 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
     <div className="space-y-3">
       <div className="flex items-center space-x-2">
         <IoDocumentTextOutline className="h-5 w-5 text-gray-500" />
-        <Text className="font-semibold text-gray-900">{documentType}</Text>
+        <Text className="font-semibold text-gray-900">
+          {getDocumentTypeLabel(documentType)}
+        </Text>
         <Badge color="secondary" variant="flat" size="sm">
           {documents.length}
         </Badge>

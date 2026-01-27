@@ -123,6 +123,16 @@ export function useAuth() {
       readFinancialReports: () =>
         hasPermission(permissions, PERMISSIONS.READ_FINANCIAL_REPORTS),
 
+      // Cost Estimate management permissions (Granular CRUD)
+      createCostEstimate: () =>
+        hasPermission(permissions, PERMISSIONS.CREATE_COST_ESTIMATE),
+      readCostEstimate: () =>
+        hasPermission(permissions, PERMISSIONS.READ_COST_ESTIMATE),
+      updateCostEstimate: () =>
+        hasPermission(permissions, PERMISSIONS.UPDATE_COST_ESTIMATE),
+      deleteCostEstimate: () =>
+        hasPermission(permissions, PERMISSIONS.DELETE_COST_ESTIMATE),
+
       // Exam management permissions
       scheduleExams: () =>
         hasPermission(permissions, PERMISSIONS.SCHEDULE_EXAMS),

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { AxiosError } from "axios";
 import {
@@ -44,69 +44,43 @@ const getSuccessMessage = (
  * Hook to fetch all roles with permissions and user counts
  */
 export const useRoles = () => {
-  const t = useTranslations("roles");
-
-  return useQuery<TRole[], Error>(
-    [QUERY_KEYS.ROLES],
-    async () => {
+  return useQuery<TRole[], Error>({
+    queryKey: [QUERY_KEYS.ROLES],
+    queryFn: async () => {
       const response = await rolesApi.getAll();
       return response.data.data || [];
     },
-    {
-      staleTime: 60000, // 1 minute
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        toast.error(message);
-        console.error("Error fetching roles:", message);
-      },
-    }
-  );
+    staleTime: 60000, // 1 minute
+  });
 };
 
 /**
  * Hook to fetch a single role by ID
  */
 export const useRole = (id: string | undefined) => {
-  const t = useTranslations("roles");
-
-  return useQuery<TRole, Error>(
-    [QUERY_KEYS.ROLES, id],
-    async () => {
+  return useQuery<TRole, Error>({
+    queryKey: [QUERY_KEYS.ROLES, id],
+    queryFn: async () => {
       if (!id) throw new Error("Role ID is required");
       const response = await rolesApi.getById(id);
       return response.data.data;
     },
-    {
-      enabled: !!id,
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        console.error("Error fetching role:", message);
-      },
-    }
-  );
+    enabled: !!id,
+  });
 };
 
 /**
  * Hook to fetch all permissions (grouped by category by default)
  */
 export const usePermissions = (grouped: boolean = true) => {
-  const t = useTranslations("roles");
-
-  return useQuery<TPermissionGroup[] | TPermission[], Error>(
-    [QUERY_KEYS.PERMISSIONS, grouped ? "grouped" : "flat"],
-    async () => {
+  return useQuery<TPermissionGroup[] | TPermission[], Error>({
+    queryKey: [QUERY_KEYS.PERMISSIONS, grouped ? "grouped" : "flat"],
+    queryFn: async () => {
       const response = await rolesApi.getPermissions(grouped);
       return response.data.data || [];
     },
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes - permissions don't change often
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchFailed"));
-        toast.error(message);
-        console.error("Error fetching permissions:", message);
-      },
-    }
-  );
+    staleTime: 5 * 60 * 1000, // 5 minutes - permissions don't change often
+  });
 };
 
 /**
@@ -138,29 +112,27 @@ export const useCreateRole = () => {
   const t = useTranslations("roles");
   const queryClient = useQueryClient();
 
-  return useMutation<TRole, Error, TCreateRoleData>(
-    async (data) => {
+  return useMutation<TRole, Error, TCreateRoleData>({
+    mutationFn: async (data) => {
       const response = await rolesApi.create(data);
       return response.data.data;
     },
-    {
-      onSuccess: () => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.created") },
-            t("success.created")
-          )
-        );
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.created") },
+          t("success.created")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.ROLES]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.createFailed"));
-        toast.error(message);
-        console.error("Error creating role:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.createFailed"));
+      toast.error(message);
+      console.error("Error creating role:", message);
+    },
+  });
 };
 
 /**
@@ -170,30 +142,28 @@ export const useUpdateRole = () => {
   const t = useTranslations("roles");
   const queryClient = useQueryClient();
 
-  return useMutation<TRole, Error, { id: string; data: TUpdateRoleData }>(
-    async ({ id, data }) => {
+  return useMutation<TRole, Error, { id: string; data: TUpdateRoleData }>({
+    mutationFn: async ({ id, data }) => {
       const response = await rolesApi.update(id, data);
       return response.data.data;
     },
-    {
-      onSuccess: (_, { id }) => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.updated") },
-            t("success.updated")
-          )
-        );
+    onSuccess: (_, { id }) => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.updated") },
+          t("success.updated")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.ROLES]);
-        queryClient.invalidateQueries([QUERY_KEYS.ROLES, id]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.updateFailed"));
-        toast.error(message);
-        console.error("Error updating role:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES, id] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.updateFailed"));
+      toast.error(message);
+      console.error("Error updating role:", message);
+    },
+  });
 };
 
 /**
@@ -203,28 +173,26 @@ export const useDeleteRole = () => {
   const t = useTranslations("roles");
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, string>(
-    async (id) => {
+  return useMutation<void, Error, string>({
+    mutationFn: async (id) => {
       await rolesApi.delete(id);
     },
-    {
-      onSuccess: () => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.deleted") },
-            t("success.deleted")
-          )
-        );
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.deleted") },
+          t("success.deleted")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.ROLES]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.deleteFailed"));
-        toast.error(message);
-        console.error("Error deleting role:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.deleteFailed"));
+      toast.error(message);
+      console.error("Error deleting role:", message);
+    },
+  });
 };
 
 /**
@@ -234,55 +202,51 @@ export const useAssignRole = () => {
   const t = useTranslations("roles");
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, TAssignRoleData>(
-    async (data) => {
+  return useMutation<void, Error, TAssignRoleData>({
+    mutationFn: async (data) => {
       await rolesApi.assignRole(data);
     },
-    {
-      onSuccess: () => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.userAdded") },
-            t("success.userAdded")
-          )
-        );
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.userAdded") },
+          t("success.userAdded")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.ROLES]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.assignFailed"));
-        toast.error(message);
-        console.error("Error assigning role:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.assignFailed"));
+      toast.error(message);
+      console.error("Error assigning role:", message);
+    },
+  });
 };
 
 export const useUnassignRole = () => {
   const t = useTranslations("roles");
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, TAssignRoleData>(
-    async (data) => {
+  return useMutation<void, Error, TAssignRoleData>({
+    mutationFn: async (data) => {
       await rolesApi.unassignRole(data);
     },
-    {
-      onSuccess: () => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.userRemoved") },
-            t("success.userRemoved")
-          )
-        );
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.userRemoved") },
+          t("success.userRemoved")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.ROLES]);
-        queryClient.invalidateQueries([QUERY_KEYS.USERS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.unassignFailed"));
-        toast.error(message);
-        console.error("Error removing role:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ROLES] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.USERS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.unassignFailed"));
+      toast.error(message);
+      console.error("Error removing role:", message);
+    },
+  });
 };

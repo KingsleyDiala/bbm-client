@@ -6,6 +6,10 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '@heroui/react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useVoidInvoice } from '@/hooks/api/use-invoice-lifecycle';
+import {
+  useBlockedTransaction,
+  parseBlockedTransactionError,
+} from '@/hooks/use-blocked-transaction';
 import { useForm, Controller } from 'react-hook-form';
 import { PiWarningCircle } from 'react-icons/pi';
 import cn from '@/utils/class-names';
@@ -34,6 +38,7 @@ const VoidInvoiceModal = ({
 }: VoidInvoiceModalProps): JSX.Element => {
   const t = useTranslations('invoice');
   const voidInvoice = useVoidInvoice();
+  const { showBlockedTransaction } = useBlockedTransaction();
 
   const {
     control,
@@ -58,6 +63,15 @@ const VoidInvoiceModal = ({
           reset();
           onClose();
         },
+        onError: (error) => {
+          // Check if this is a blocked transaction error (reconciliation mismatch)
+          const blockedError = parseBlockedTransactionError(error);
+          if (blockedError) {
+            showBlockedTransaction(blockedError, () => onSubmit(data));
+            onClose();
+          }
+          // Other errors are handled by the hook with toast
+        },
       }
     );
   };
@@ -67,7 +81,7 @@ const VoidInvoiceModal = ({
     onClose();
   };
 
-  const isLoading = voidInvoice.isLoading;
+  const isLoading = voidInvoice.isPending;
 
   return (
     <Modal

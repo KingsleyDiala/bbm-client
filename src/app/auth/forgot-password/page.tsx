@@ -5,7 +5,7 @@ import { routes } from '@/config/routes';
 
 export default async function ForgotPassword() {
   // Check if user is authenticated using our new cookie-based auth
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const accessToken = cookieStore.get('accessToken')?.value;
 
   if (accessToken) {

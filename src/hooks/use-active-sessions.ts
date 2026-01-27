@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import {
@@ -79,48 +79,45 @@ export function useActiveSessions(): UseActiveSessionsReturn {
   );
 
   // Fetch active sessions
-  const sessionsQuery = useQuery(
-    SESSION_KEYS.active(),
-    async () => {
+  const sessionsQuery = useQuery({
+    queryKey: SESSION_KEYS.active(),
+    queryFn: async () => {
       const data = await getActiveSessions();
       return data;
     },
-    {
-      staleTime: 30000, // 30 seconds
-      cacheTime: 5 * 60 * 1000, // 5 minutes
-      refetchOnWindowFocus: true,
-      retry: 1,
-    }
-  );
+    staleTime: 30000, // 30 seconds
+    gcTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
 
   // Revoke single session mutation
-  const revokeMutation = useMutation(
-    (sessionId: string) => revokeSession(sessionId),
-    {
-      onSuccess: (data) => {
-        toast.success(data.message || t('revokeSuccess'));
-        // Invalidate session queries to refresh the list
-        queryClient.invalidateQueries(SESSION_KEYS.all);
-      },
-      onError: (error: any) => {
-        toast.error(
-          error?.response?.data?.message ||
-            error?.message ||
-            t('revokeError')
-        );
-      },
-      onSettled: () => {
-        setRevokingSessionId(null);
-      },
-    }
-  );
+  const revokeMutation = useMutation({
+    mutationFn: (sessionId: string) => revokeSession(sessionId),
+    onSuccess: (data) => {
+      toast.success(data.message || t('revokeSuccess'));
+      // Invalidate session queries to refresh the list
+      queryClient.invalidateQueries({ queryKey: SESSION_KEYS.all });
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('revokeError')
+      );
+    },
+    onSettled: () => {
+      setRevokingSessionId(null);
+    },
+  });
 
   // Revoke all sessions mutation
-  const revokeAllMutation = useMutation(() => logoutAllDevices(), {
+  const revokeAllMutation = useMutation({
+    mutationFn: () => logoutAllDevices(),
     onSuccess: (data) => {
       toast.success(data.message || t('revokeAllSuccess'));
       // Invalidate session queries to refresh the list
-      queryClient.invalidateQueries(SESSION_KEYS.all);
+      queryClient.invalidateQueries({ queryKey: SESSION_KEYS.all });
     },
     onError: (error: any) => {
       toast.error(
@@ -180,10 +177,10 @@ export function useActiveSessions(): UseActiveSessionsReturn {
     error: sessionsQuery.error as Error | null,
     refetch,
     revoke,
-    isRevoking: revokeMutation.isLoading,
+    isRevoking: revokeMutation.isPending,
     revokingSessionId,
     revokeAll,
-    isRevokingAll: revokeAllMutation.isLoading,
+    isRevokingAll: revokeAllMutation.isPending,
   };
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { useQuery } from 'react-query';
+import React, { useMemo, useCallback, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { TStudent } from 'store/fs-manager/types';
 import { TStudentDocument } from '@/types/document-templates';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -45,19 +45,20 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
   );
   const [isAutoGenerating, setIsAutoGenerating] = useState(false);
 
+  // Track the currently viewed document for refresh after signing
+  const currentViewedDocumentRef = useRef<TStudentDocument | null>(null);
+
   const {
     data: documentsResponse,
     isLoading,
     error,
     refetch,
-  } = useQuery(
-    [QUERY_KEYS.STUDENT_DOCUMENTS, student.id],
-    () => studentApi.getDocuments(student.id),
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-    }
-  );
+  } = useQuery({
+    queryKey: [QUERY_KEYS.STUDENT_DOCUMENTS, student.id],
+    queryFn: () => studentApi.getDocuments(student.id),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   // Extract documents and available document types from enhanced response
   // The API response has a double-nested structure: documentsResponse.data.data
@@ -104,6 +105,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
   }, [documents]);
 
   // Find missing document types for generation dropdown
+  // Note: COST_ESTIMATE is excluded as it should only be created from finSuite
   const missingDocumentTypes = useMemo(() => {
     if (!availableDocumentTypes.length) return [];
 
@@ -112,17 +114,44 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     );
 
     return availableDocumentTypes.filter(
-      (docType) => !existingDocumentTypes.has(docType.value?.toLowerCase())
+      (docType) =>
+        !existingDocumentTypes.has(docType.value?.toLowerCase()) &&
+        docType.value?.toUpperCase() !== 'COST_ESTIMATE'
     );
   }, [availableDocumentTypes, documents]);
 
   // Count documents that need signatures
+  // A document needs signatures if it requires signatures and is not fully signed
   const documentsNeedingSignature = useMemo(() => {
     return documents.filter(
-      (doc) =>
-        doc.signature_required && doc.status === 'GENERATED' && !doc.signed_at
+      (doc) => doc.signature_required && doc.status !== 'SIGNED'
     ).length;
   }, [documents]);
+
+  // Check if a document can still be signed based on its current status
+  const checkDocumentCanBeSigned = useCallback(
+    async (documentId: string): Promise<boolean> => {
+      try {
+        const response = await studentApi.getSignatureStatus(
+          student.id,
+          documentId
+        );
+        const status = response.data.data;
+
+        // Check if there are any pending signatures
+        const hasPendingSignatures =
+          (status.student.required && !status.student.signed) ||
+          (status.guardian1.required && !status.guardian1.signed) ||
+          (status.guardian2.required && !status.guardian2.signed);
+
+        return hasPendingSignatures;
+      } catch (error) {
+        console.error('Failed to check signature status:', error);
+        return false;
+      }
+    },
+    [student.id]
+  );
 
   const handleViewDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
@@ -133,15 +162,72 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
     try {
       const documentUrl = await filesApi.viewFile(document.pdf_file_id);
 
+      // Store the currently viewed document
+      currentViewedDocumentRef.current = document;
+
       // Determine if document can be signed
+      // Show sign button if signature is required and document is not fully signed
+      // The backend keeps status as 'GENERATED' until all signatures are collected
       const canBeSigned =
-        document.signature_required &&
-        document.status === 'GENERATED' &&
-        !document.signed_at;
+        document.signature_required && document.status !== 'SIGNED';
+
+      // Callback to refresh document URL (called after signing)
+      const onRefreshDocument = async (): Promise<string | null> => {
+        const currentDoc = currentViewedDocumentRef.current;
+        if (!currentDoc?.pdf_file_id) return null;
+
+        try {
+          // Refetch the document list to get updated document data
+          const refreshedResponse = await studentApi.getDocuments(student.id);
+          const refreshedData = refreshedResponse?.data;
+          const actualData =
+            refreshedData &&
+            typeof refreshedData === 'object' &&
+            'data' in refreshedData
+              ? (refreshedData as any).data
+              : refreshedData;
+
+          const refreshedDocuments: TStudentDocument[] =
+            actualData &&
+            typeof actualData === 'object' &&
+            'documents' in actualData &&
+            Array.isArray(actualData.documents)
+              ? (actualData.documents as TStudentDocument[])
+              : Array.isArray(refreshedData)
+                ? (refreshedData as TStudentDocument[])
+                : [];
+
+          // Find the updated document
+          const updatedDoc = refreshedDocuments.find(
+            (d) => d.id === currentDoc.id
+          );
+          if (updatedDoc?.pdf_file_id) {
+            // Update the ref with new document data
+            currentViewedDocumentRef.current = updatedDoc;
+            // Get the new URL
+            const newUrl = await filesApi.viewFile(updatedDoc.pdf_file_id);
+            return newUrl;
+          }
+          return null;
+        } catch (error) {
+          console.error('Failed to refresh document:', error);
+          return null;
+        }
+      };
+
+      // Callback to check if document can still be signed
+      const checkCanBeSigned = async (): Promise<boolean> => {
+        const currentDoc = currentViewedDocumentRef.current;
+        if (!currentDoc) return false;
+        return checkDocumentCanBeSigned(currentDoc.id);
+      };
 
       openModal(
         <DocumentViewerModal
-          onClose={closeModal}
+          onClose={() => {
+            currentViewedDocumentRef.current = null;
+            closeModal();
+          }}
           documentUrl={documentUrl}
           documentName={document.document_name}
           mimeType="application/pdf"
@@ -154,6 +240,8 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
               : undefined
           }
           canBeSigned={canBeSigned}
+          onRefreshDocument={onRefreshDocument}
+          checkCanBeSigned={checkCanBeSigned}
         />,
         { size: '5xl', className: 'max-w-[1640px]' }
       );
@@ -200,22 +288,59 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
         onClose={closeModal}
         document={document}
         student={student}
-        onSuccess={() => {
-          refetch();
+        onSuccess={async (signedDocument) => {
+          // Close only the signature modal
           closeModal();
+
+          // Update the current viewed document ref with the signed document
+          if (currentViewedDocumentRef.current?.id === document.id) {
+            currentViewedDocumentRef.current = signedDocument;
+          }
+
+          // Refetch documents to update the list
+          await refetch();
+
+          // If the viewer modal is open, close and reopen it with fresh data
+          if (currentViewedDocumentRef.current?.id === document.id) {
+            const newPdfFileId = signedDocument.pdf_file_id;
+            if (newPdfFileId) {
+              try {
+                // Close the current viewer modal
+                closeModal();
+
+                // Small delay to ensure modal closes cleanly
+                await new Promise((resolve) => setTimeout(resolve, 100));
+
+                // Re-open with the updated document
+                handleViewDocument(signedDocument);
+              } catch (error) {
+                console.error('Failed to refresh viewer:', error);
+                // Fallback: just close everything and refetch
+                closeModal();
+              }
+            }
+          }
         }}
       />,
       { size: '3xl', noPadding: true }
     );
   };
 
-  const handleGenerateDocument = async (documentType: TDocumentType) => {
+  // Helper function to actually generate the document
+  const executeDocumentGeneration = async (
+    documentType: TDocumentType,
+    variablesData?: Record<string, any>
+  ) => {
     // Add this document to the generating set
     setGeneratingDocuments((prev) => new Set(prev).add(documentType.value));
 
     try {
-      // Use the new API structure: studentId and documentType as parameters
-      await studentApi.generateDocument(student.id, documentType.value);
+      // Use the new API structure: studentId, documentType, and optional variablesData
+      await studentApi.generateDocument(
+        student.id,
+        documentType.value,
+        variablesData
+      );
 
       // Show success notification
       toast.success(`Document ${documentType.label} generated successfully`);
@@ -265,6 +390,12 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
         return newSet;
       });
     }
+  };
+
+  const handleGenerateDocument = async (documentType: TDocumentType) => {
+    // Generate document directly
+    // Note: COST_ESTIMATE documents are created from finSuite, not from student documents
+    await executeDocumentGeneration(documentType);
   };
 
   const handleAutoGenerateAll = async () => {

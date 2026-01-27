@@ -1,8 +1,16 @@
-import dayjs from 'dayjs';
+import { format, parseISO } from 'date-fns';
 
 export function getFormattedDateString(date: number | string | null | Date) {
   if (!date) return date as string;
-  return dayjs(date).format('DD-MMM-YYYY');
+
+  const parsedDate =
+    typeof date === 'string'
+      ? parseISO(date)
+      : typeof date === 'number'
+        ? new Date(date)
+        : date;
+
+  return format(parsedDate, 'dd-MMM-yyyy');
 }
 
 export function getDateRangeStateValues(state: string | null) {

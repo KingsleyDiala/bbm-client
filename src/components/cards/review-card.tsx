@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import dayjs from 'dayjs';
+import { format } from 'date-fns';
 import { PiStar, PiStarFill } from 'react-icons/pi';
 import { Title, Text } from '@/components/ui/text';
 
@@ -30,7 +30,7 @@ export default function ReviewCard({
           {customer.name}
         </Title>
         <Text className="text-xs text-gray-500 @md:text-sm">
-          {dayjs(date).format('DD MMM, YYYY')}
+          {format(date, 'dd MMM, yyyy')}
         </Text>
       </div>
       <div className="w-full pt-4 @md:pt-1">

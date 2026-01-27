@@ -178,7 +178,7 @@ const InvoiceLineItemsTable = ({
                             variant="text"
                             size="sm"
                             onClick={() => handleDelete(item.id)}
-                            disabled={deleteLineItem.isLoading}
+                            disabled={deleteLineItem.isPending}
                             className="h-8 w-8 p-0 text-red-500 hover:text-red-600"
                           >
                             <PiTrash className="h-4 w-4" />

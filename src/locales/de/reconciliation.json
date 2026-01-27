@@ -1,0 +1,243 @@
+{
+  "title": "Finanzabstimmung",
+  "description": "Übersicht über finanzielle Diskrepanzen und Abstimmungsläufe",
+
+  "dashboard": {
+    "title": "Abstimmungs-Dashboard",
+    "description": "Übersicht über finanzielle Diskrepanzen und Abstimmungsläufe",
+    "triggerButton": "Abstimmung starten",
+    "allDiscrepancies": "Alle Diskrepanzen"
+  },
+
+  "stats": {
+    "pending": "Ausstehend",
+    "pendingDescription": "Warten auf Überprüfung",
+    "underReview": "In Prüfung",
+    "underReviewDescription": "Werden aktuell geprüft",
+    "resolvedToday": "Heute gelöst",
+    "resolvedTodayDescription": "Heute abgeschlossen",
+    "totalUnresolved": "Gesamt offen",
+    "totalUnresolvedDescription": "Noch nicht behoben"
+  },
+
+  "lastRun": {
+    "title": "Letzte Abstimmung",
+    "entitiesChecked": "Entitäten geprüft"
+  },
+
+  "discrepancies": {
+    "title": "Diskrepanzen",
+    "description": "Alle festgestellten finanziellen Abweichungen",
+    "recentPending": "Neueste ausstehende Diskrepanzen",
+    "viewAll": "Alle anzeigen",
+    "noDiscrepancies": "Keine ausstehenden Diskrepanzen",
+    "allMatched": "Alle Finanzdaten sind korrekt abgestimmt",
+    "difference": "Differenz"
+  },
+
+  "runs": {
+    "title": "Abstimmungsläufe",
+    "description": "Verlauf aller durchgeführten Abstimmungen",
+    "newRun": "Neue Abstimmung starten",
+    "running": "Abstimmung läuft...",
+    "entitiesChecked": "Entitäten geprüft",
+    "discrepanciesFound": "Diskrepanzen gefunden"
+  },
+
+  "entityTypes": {
+    "STUDENT": "Fahrschüler",
+    "BENEFACTOR": "Kostenträger",
+    "INVOICE": "Rechnung",
+    "APPOINTMENT": "Termin"
+  },
+
+  "discrepancyTypes": {
+    "BALANCE_MISMATCH": "Saldo-Abweichung",
+    "INVOICE_BALANCE_MISMATCH": "Rechnungs-Abweichung",
+    "APPOINTMENT_PRICE_ERROR": "Preis-Fehler",
+    "LEDGER_CHAIN_BROKEN": "Ledger-Kette gebrochen",
+    "MISSING_LEDGER_ENTRY": "Fehlender Ledger-Eintrag",
+    "ORPHAN_LEDGER_ENTRY": "Verwaister Ledger-Eintrag"
+  },
+
+  "status": {
+    "PENDING": "Ausstehend",
+    "UNDER_REVIEW": "In Prüfung",
+    "RESOLVED": "Gelöst",
+    "ACKNOWLEDGED": "Bestätigt",
+    "FALSE_POSITIVE": "Falsch-Positiv"
+  },
+
+  "runStatus": {
+    "RUNNING": "Läuft",
+    "COMPLETED": "Abgeschlossen",
+    "COMPLETED_WITH_ERRORS": "Mit Fehlern abgeschlossen",
+    "FAILED": "Fehlgeschlagen"
+  },
+
+  "runTypes": {
+    "FULL": "Vollständige Abstimmung",
+    "QUICK": "Schnelle Überprüfung",
+    "ONE_TIME_MIGRATION": "Einmalige Migration"
+  },
+
+  "triggers": {
+    "SCHEDULED": "Geplant (Cron Job)",
+    "MANUAL": "Manuell ausgelöst",
+    "TRANSACTION": "Transaktionsbasiert",
+    "MIGRATION": "Migrationsscript"
+  },
+
+  "detail": {
+    "title": "Diskrepanz-Details",
+    "entityInfo": "Entitätsinformationen",
+    "valueComparison": "Wertvergleich",
+    "stored": "Gespeichert",
+    "calculated": "Berechnet",
+    "difference": "Differenz",
+    "breakdown": "Aufschlüsselung",
+    "detectedAt": "Erkannt am",
+    "resolvedAt": "Gelöst am",
+    "resolvedBy": "Gelöst von",
+    "reconciliationRun": "Abstimmungslauf",
+    "editDiscrepancy": "Diskrepanz bearbeiten",
+    "description": "Beschreibung",
+    "discrepancyType": "Diskrepanz-Typ",
+    "name": "Name",
+    "invoiceNumber": "Rechnungsnummer",
+    "productName": "Produkt",
+    "appointmentUnits": "Einheiten",
+    "expectedPrice": "Erwarteter Preis",
+    "class": "Klasse",
+    "student": "Fahrschüler",
+    "benefactor": "Kostenträger",
+    "instructor": "Fahrlehrer",
+    "appointmentDate": "Termin",
+    "invoiceDate": "Rechnungsdatum",
+    "invoiceStatus": "Rechnungsstatus",
+    "studentNumber": "Fahrschülernummer",
+    "email": "E-Mail",
+    "telephone": "Telefon",
+    "contactPerson": "Ansprechpartner",
+    "status": "Status",
+    "invoiceTotal": "Rechnungen gesamt",
+    "paymentTotal": "Zahlungen gesamt",
+    "topUpTotal": "Aufladungen gesamt",
+    "refundTotal": "Rückerstattungen",
+    "runType": "Typ",
+    "trigger": "Auslöser",
+    "startedAt": "Gestartet"
+  },
+
+  "resolve": {
+    "title": "Diskrepanz bearbeiten",
+    "description": "Wählen Sie einen neuen Status und fügen Sie optional Notizen hinzu",
+    "newStatus": "Neuer Status",
+    "notes": "Notizen",
+    "notesPlaceholder": "Beschreiben Sie die durchgeführten Maßnahmen oder den Grund für diese Statusänderung...",
+    "notesRequired": "Bitte fügen Sie eine Beschreibung der Lösung hinzu",
+    "updateStatus": "Status aktualisieren",
+    "saving": "Speichern..."
+  },
+
+  "statusOptions": {
+    "underReview": {
+      "label": "In Prüfung",
+      "description": "Markieren Sie diese Diskrepanz als in Prüfung"
+    },
+    "resolved": {
+      "label": "Gelöst",
+      "description": "Die Diskrepanz wurde behoben und verifiziert"
+    },
+    "acknowledged": {
+      "label": "Bestätigt",
+      "description": "Bekanntes Problem, wird nicht behoben"
+    },
+    "falsePositive": {
+      "label": "Falsch-Positiv",
+      "description": "Diese Diskrepanz war ein Fehler bei der Erkennung"
+    }
+  },
+
+  "blocked": {
+    "title": "Transaktion blockiert",
+    "description": "Diese Transaktion kann nicht durchgeführt werden, da eine finanzielle Abweichung festgestellt wurde.",
+    "detectedDiscrepancy": "Festgestellte Abweichung",
+    "whatMeans": "Was bedeutet das?",
+    "explanation": "Der gespeicherte Saldo stimmt nicht mit dem berechneten Saldo überein. Dies kann auf fehlende oder falsche Buchungen hinweisen. Um finanzielle Verluste zu vermeiden, wurde diese Transaktion vorsorglich blockiert.",
+    "viewInDashboard": "Im Abstimmungs-Dashboard anzeigen",
+    "requestReview": "Überprüfung anfordern",
+    "reviewNotes": "Notizen für die Überprüfung (optional)",
+    "reviewNotesPlaceholder": "Beschreiben Sie warum diese Transaktion durchgeführt werden muss oder geben Sie zusätzliche Informationen an...",
+    "sendRequest": "Überprüfung anfordern",
+    "sending": "Wird gesendet...",
+    "retry": "Erneut versuchen",
+    "helpText": "Bei Fragen wenden Sie sich bitte an Ihren Administrator oder das Finanzteam."
+  },
+
+  "progress": {
+    "running": "Abstimmung läuft...",
+    "percentComplete": "Fortschritt",
+    "cancel": "Abbrechen"
+  },
+
+  "quickLinks": {
+    "manageDiscrepancies": "Diskrepanzen verwalten",
+    "manageDiscrepanciesDescription": "Alle finanziellen Abweichungen einsehen und bearbeiten",
+    "reconciliationRuns": "Abstimmungsläufe",
+    "reconciliationRunsDescription": "Verlauf aller durchgeführten Abstimmungen"
+  },
+
+  "summary": {
+    "title": "Aufschlüsselung",
+    "students": "Fahrschüler",
+    "benefactors": "Kostenträger",
+    "invoices": "Rechnungen",
+    "appointments": "Termine",
+    "ledger": "Ledger-Ketten",
+    "checked": "geprüft",
+    "discrepancies": "Diskrepanzen",
+    "entriesChecked": "Einträge geprüft",
+    "brokenChains": "gebrochene Ketten"
+  },
+
+  "filters": {
+    "entity": "Entität",
+    "type": "Diskrepanz-Typ",
+    "status": "Status",
+    "dateRange": "Zeitraum auswählen",
+    "reset": "Zurücksetzen"
+  },
+
+  "actions": {
+    "viewDetails": "Details anzeigen",
+    "resolve": "Bearbeiten",
+    "resolved": "Gelöst"
+  },
+
+  "table": {
+    "entity": "Entität",
+    "type": "Typ",
+    "description": "Beschreibung",
+    "difference": "Differenz",
+    "status": "Status",
+    "detectedAt": "Erkannt am",
+    "actions": "Aktionen"
+  },
+
+  "success": {
+    "reconciliationStarted": "Abstimmung wurde gestartet",
+    "reconciliationCompleted": "Abstimmung erfolgreich abgeschlossen",
+    "reconciliationCompletedWithErrors": "{count} Diskrepanzen gefunden",
+    "discrepancyUpdated": "Diskrepanz wurde aktualisiert",
+    "bulkUpdateSuccess": "{count} Diskrepanzen wurden aktualisiert"
+  },
+
+  "errors": {
+    "reconciliationFailed": "Abstimmung fehlgeschlagen",
+    "triggerReconciliationFailed": "Abstimmung konnte nicht gestartet werden",
+    "updateDiscrepancyFailed": "Diskrepanz konnte nicht aktualisiert werden",
+    "bulkUpdateFailed": "Massenaktualisierung fehlgeschlagen",
+    "fetchFailed": "Daten konnten nicht geladen werden"
+  }
+}

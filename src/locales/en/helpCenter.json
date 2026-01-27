@@ -1,0 +1,279 @@
+{
+  "title": "Help Center",
+  "subtitle": "How can we help you?",
+  "searchPlaceholder": "Enter a question, topic or keyword",
+
+  "home": {
+    "label": "HELP CENTER",
+    "title": "How can we help you today?",
+    "subtitle": "Search for a topic or question, check out our FAQs and guides, contact us for detailed support",
+    "faqCard": {
+      "title": "FAQs",
+      "description": "Frequently asked questions and answers",
+      "linkText": "Go to FAQs"
+    },
+    "guidesCard": {
+      "title": "Guides",
+      "description": "Articles and resources to guide you",
+      "linkText": "Check guides"
+    },
+    "supportCard": {
+      "title": "Support",
+      "description": "Contact us for more detailed support",
+      "linkText": "Contact us"
+    },
+    "popularFaqs": {
+      "title": "Most frequently asked questions",
+      "subtitle": "Here are the most frequently asked questions you may check before getting started"
+    }
+  },
+
+  "faqs": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Find quick answers to the most common questions.",
+    "noResults": "No FAQs found for this search term.",
+    "categories": {
+      "gettingStarted": "Getting Started",
+      "students": "Students",
+      "instructors": "Instructors",
+      "scheduling": "Scheduling & Bookings",
+      "invoicing": "Invoicing & Payments",
+      "settings": "Settings",
+      "account": "Account & Security"
+    }
+  },
+
+  "guides": {
+    "title": "Guides",
+    "subtitle": "Step-by-step guides for all features.",
+    "comingSoon": {
+      "title": "Coming Soon",
+      "description": "We're working on comprehensive guides for all features of our driving school software. Check back soon!",
+      "checkFaqs": "In the meantime, you can browse our FAQs."
+    }
+  },
+
+  "support": {
+    "title": "Contact Support",
+    "subtitle": "Create a support ticket and our team will get back to you as soon as possible.",
+    "reportIssue": "Report Issue",
+    "myTickets": "My Tickets",
+    "noTickets": "You haven't created any support tickets yet.",
+    "form": {
+      "subject": "Subject",
+      "subjectPlaceholder": "Enter a brief subject",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category",
+      "priority": "Priority",
+      "priorityPlaceholder": "Select priority",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe your issue in as much detail as possible...",
+      "attachments": "Attachments (optional)",
+      "attachmentsHint": "You can attach up to 5 screenshots",
+      "submit": "Create Ticket",
+      "submitting": "Submitting..."
+    },
+    "categories": {
+      "bug": "Report Bug",
+      "feature": "Feature Request",
+      "question": "General Question",
+      "other": "Other"
+    },
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In Progress",
+      "WAITING_FOR_CUSTOMER": "Waiting for Response",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    },
+    "table": {
+      "ticketId": "Ticket ID",
+      "subject": "Subject",
+      "category": "Category",
+      "priority": "Priority",
+      "status": "Status",
+      "createdAt": "Created",
+      "actions": "Actions"
+    },
+    "actions": {
+      "view": "View Ticket",
+      "delete": "Delete Ticket"
+    },
+    "ticketDetails": {
+      "title": "Ticket Details",
+      "attachment": "Attachment",
+      "screenshot": "Screenshot",
+      "viewScreenshot": "View Screenshot",
+      "close": "Close"
+    },
+    "deleteConfirm": {
+      "title": "Delete Ticket",
+      "description": "Are you sure you want to delete this ticket? This action cannot be undone.",
+      "typeToConfirm": "Type \"{word}\" to confirm deletion:",
+      "confirmWord": "delete",
+      "cancel": "Cancel",
+      "deleteButton": "Delete Ticket",
+      "error": "Failed to delete ticket. Please try again."
+    },
+    "deleteSuccess": {
+      "title": "Ticket Deleted",
+      "message": "The ticket has been deleted successfully."
+    },
+    "success": {
+      "title": "Ticket Created!",
+      "message": "Thank you for your message. We will get back to you as soon as possible.",
+      "ticketId": "Ticket ID",
+      "backToHelp": "Back to Help Center"
+    },
+    "error": {
+      "title": "Error creating ticket",
+      "tryAgain": "Please try again"
+    }
+  },
+
+  "breadcrumbs": {
+    "helpCenter": "Help Center",
+    "faqs": "FAQs",
+    "guides": "Guides",
+    "support": "Support"
+  },
+
+  "questions": {
+    "gettingStarted": [
+      {
+        "q": "What is BABM?",
+        "a": "BABM is a comprehensive driving school management system that helps you efficiently manage your driving school. It offers features for student management, scheduling, invoicing, and much more."
+      },
+      {
+        "q": "How can I change my password?",
+        "a": "Go to Account → Account Settings → Password. There you can enter your current password and set a new one."
+      },
+      {
+        "q": "How can I change the language?",
+        "a": "You can find the language setting under Settings → General. There you can choose between German and English."
+      }
+    ],
+    "students": [
+      {
+        "q": "How do I create a new student?",
+        "a": "Navigate to FS Manager → Students and click 'New Student'. Fill in all required fields and save the entry."
+      },
+      {
+        "q": "What does 'Booking Restricted' status mean?",
+        "a": "This status indicates that lessons cannot currently be booked for the student. This can have various reasons, e.g., missing documents, outstanding invoices, or credit limit reached."
+      },
+      {
+        "q": "How do I assign a class to a student?",
+        "a": "Open the student profile, go to the 'Classes' tab and click 'Add Class'. Select the desired license class from the list."
+      },
+      {
+        "q": "How can I upload student documents?",
+        "a": "In the student profile, you'll find the 'Documents' tab. There you can upload and manage all required documents such as first aid certificate, eye test, etc."
+      }
+    ],
+    "instructors": [
+      {
+        "q": "How do I manage an instructor's availability?",
+        "a": "Go to FS Manager → Instructors, select the instructor and open the 'Availability' tab. There you can set working hours and blocked days."
+      },
+      {
+        "q": "What are 'blocked days'?",
+        "a": "Blocked days are periods when an instructor is unavailable (e.g., vacation, sick leave, training). No lessons can be booked on these days."
+      },
+      {
+        "q": "How do I assign a vehicle to an instructor?",
+        "a": "Open the instructor profile and go to the 'Vehicles' tab. There you can assign one or more vehicles."
+      }
+    ],
+    "scheduling": [
+      {
+        "q": "How do I book a lesson?",
+        "a": "Go to the Calendar or the student profile and click 'Book Lesson'. The booking wizard will guide you through all required steps."
+      },
+      {
+        "q": "Why can't I book a lesson for a student?",
+        "a": "Make sure that: 1) The student is assigned to a class, 2) A price list exists, 3) An instructor is assigned, 4) The status is not 'Booking Restricted'."
+      },
+      {
+        "q": "How do I cancel a booked lesson?",
+        "a": "Open the lesson in the Calendar or student profile and click 'Cancel'. Depending on settings, a cancellation fee may apply."
+      }
+    ],
+    "invoicing": [
+      {
+        "q": "How do I create an invoice?",
+        "a": "Go to Invoices → Create. Select the customer, add the line items, and click 'Create Invoice'."
+      },
+      {
+        "q": "What's the difference between an invoice and a credit note?",
+        "a": "An invoice requests payment from the customer. A credit note is issued to refund or correct an already paid amount."
+      },
+      {
+        "q": "Can I edit an invoice after sending it?",
+        "a": "No, sent invoices cannot be modified. You can void the invoice and create a new one."
+      },
+      {
+        "q": "How do I send an invoice by email?",
+        "a": "Open the invoice and click 'Send by Email'. The invoice will be sent as a PDF to the customer's registered email address."
+      },
+      {
+        "q": "How do I record a payment?",
+        "a": "Go to FinSuite → Payments and click 'Record Payment'. Select the student, amount, and payment method."
+      },
+      {
+        "q": "What happens with advance payments?",
+        "a": "Advance payments are credited to the student's balance and can be automatically applied to future invoices."
+      },
+      {
+        "q": "How does the credit limit work?",
+        "a": "The credit limit determines how much a student can be in debt. Once the limit is reached, no further bookings can be made until the balance is settled."
+      }
+    ],
+    "settings": [
+      {
+        "q": "How do I change my company details?",
+        "a": "Go to FS Manager → Master Data → Company. There you can edit all company details such as name, address, tax ID, etc."
+      },
+      {
+        "q": "How do I set up payment methods?",
+        "a": "Under FS Manager → Master Data → Payment Methods, you can manage the accepted payment methods."
+      },
+      {
+        "q": "What is data retention?",
+        "a": "Data retention settings determine how long deleted data is kept before being permanently removed. This is important for GDPR compliance."
+      }
+    ],
+    "account": [
+      {
+        "q": "How do I add a new user?",
+        "a": "Go to Account → Account Settings → Users and click 'Add User'. Assign the appropriate permissions."
+      },
+      {
+        "q": "How do I manage roles and permissions?",
+        "a": "Under Account → Roles & Permissions, you can create and edit roles and define which actions each role can perform."
+      },
+      {
+        "q": "Can I change my email address?",
+        "a": "Yes, go to Account → Account Settings → Personal Information. There you can update your email address."
+      }
+    ]
+  },
+
+  "quickHelp": {
+    "title": "Quick Help",
+    "subtitle": "What do you need help with?",
+    "reportIssue": "Report an Issue",
+    "reportIssueDescription": "Report a bug or problem you encountered",
+    "faqs": "FAQs",
+    "faqsDescription": "Browse frequently asked questions",
+    "guides": "Guides",
+    "guidesDescription": "Step-by-step tutorials and guides",
+    "support": "Contact Support",
+    "supportDescription": "Get help from our support team"
+  }
+}

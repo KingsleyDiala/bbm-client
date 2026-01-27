@@ -1,13 +1,18 @@
 'use client';
 
+import { useEffect } from 'react';
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import FinSuitePageNavigation from '@/app/shared/finsuite/finsuite-page-navigation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
+import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 import useClassStore from 'store/fs-manager/class-store';
+import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
 
 const pageHeader = {
   title: 'FinSuite',
@@ -21,7 +26,7 @@ const pageHeader = {
       name: 'Apps',
     },
     {
-      href: routes.fsManager.fahrschueler.index,
+      href: routes.fsManager.students.index,
       name: 'Fs Manager',
     },
     {
@@ -35,16 +40,66 @@ export default function FinSuitePageLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const t = useTranslations('errors');
   const classStore = useClassStore();
+  const priceListStore = usePriceListStore();
 
-  useQuery(QUERY_KEYS.CLASSES, {
+  const classesQuery = useQuery({
+    queryKey: [QUERY_KEYS.CLASSES],
     queryFn: () => classApi.getAll(),
-    // Callbacks for success, error, and settled states
-    onSuccess: (data) => {
-      classStore.setClasses(data.data);
-    },
-    onError: () => toast.error(`Klassen konnten nicht geladen werden`),
   });
+
+  const priceListsQuery = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LISTS],
+    queryFn: () => priceListApi.getAll(),
+  });
+
+  const priceListItemsQuery = useQuery({
+    queryKey: [QUERY_KEYS.PRICE_LIST_ITEMS],
+    queryFn: () => priceListItemApi.getAll(),
+  });
+
+  // Handle classes query success/error
+  useEffect(() => {
+    if (classesQuery.data) {
+      classStore.setClasses(classesQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classesQuery.data]);
+
+  useEffect(() => {
+    if (classesQuery.error) {
+      toast.error(t('loadClassesFailed'));
+    }
+  }, [classesQuery.error, t]);
+
+  // Handle price lists query success/error
+  useEffect(() => {
+    if (priceListsQuery.data) {
+      priceListStore.setPriceLists(priceListsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListsQuery.data]);
+
+  useEffect(() => {
+    if (priceListsQuery.error) {
+      toast.error(t('loadPriceListsFailed'));
+    }
+  }, [priceListsQuery.error, t]);
+
+  // Handle price list items query success/error
+  useEffect(() => {
+    if (priceListItemsQuery.data) {
+      priceListStore.setPriceListItems(priceListItemsQuery.data.data);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceListItemsQuery.data]);
+
+  useEffect(() => {
+    if (priceListItemsQuery.error) {
+      toast.error(t('loadPriceListItemsFailed'));
+    }
+  }, [priceListItemsQuery.error, t]);
 
   return (
     <>

@@ -24,7 +24,7 @@ async function handleRequest(request: NextRequest, method: string) {
     const backendUrl = `${process.env.NEXT_PUBLIC_API_URL}/${pathSegments}${searchParams}`;
 
     // Get all cookies and forward them
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const allCookies = cookieStore.getAll();
     const cookieHeader = allCookies
       .map((cookie) => `${cookie.name}=${cookie.value}`)

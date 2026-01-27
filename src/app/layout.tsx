@@ -38,7 +38,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // Get locale and messages on the server side
-  const locale = getServerSideLocale();
+  const locale = await getServerSideLocale();
   const messages = await getServerSideMessages(locale);
 
   return (
@@ -58,9 +58,9 @@ export default async function RootLayout({
         )}
       >
         <AuthProvider>
-          <AppProviders>
-            <ThemeProvider>
-              <I18nProvider messages={messages} locale={locale}>
+          <I18nProvider messages={messages} locale={locale}>
+            <AppProviders>
+              <ThemeProvider>
                 <SonnerToaster richColors={true} />
                 <NextProgress />
                 <ModalStackProvider>
@@ -72,9 +72,9 @@ export default async function RootLayout({
                   <GlobalModal />
                   <CustomGlobalModal />
                 </ModalStackProvider>
-              </I18nProvider>
-            </ThemeProvider>
-          </AppProviders>
+              </ThemeProvider>
+            </AppProviders>
+          </I18nProvider>
         </AuthProvider>
       </body>
     </html>

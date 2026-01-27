@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { AxiosError } from "axios";
 import {
@@ -45,23 +45,14 @@ const getSuccessMessage = (
  * Hook to fetch all retention configurations
  */
 export const useRetentionConfigs = (withStats: boolean = true) => {
-  const t = useTranslations("retention");
-
-  return useQuery<TRetentionConfig[], Error>(
-    [QUERY_KEYS.RETENTION_CONFIGS, { withStats }],
-    async () => {
+  return useQuery<TRetentionConfig[], Error>({
+    queryKey: [QUERY_KEYS.RETENTION_CONFIGS, { withStats }],
+    queryFn: async () => {
       const response = await retentionApi.getConfigs(withStats);
       return response.data.data || [];
     },
-    {
-      staleTime: 60000, // 1 minute
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchConfigsFailed"));
-        toast.error(message);
-        console.error("Error fetching retention configs:", message);
-      },
-    }
-  );
+    staleTime: 60000, // 1 minute
+  });
 };
 
 /**
@@ -71,23 +62,15 @@ export const useRetentionConfig = (
   entityName: string | undefined,
   withStats: boolean = true
 ) => {
-  const t = useTranslations("retention");
-
-  return useQuery<TRetentionConfig, Error>(
-    [QUERY_KEYS.RETENTION_CONFIGS, entityName, { withStats }],
-    async () => {
+  return useQuery<TRetentionConfig, Error>({
+    queryKey: [QUERY_KEYS.RETENTION_CONFIGS, entityName, { withStats }],
+    queryFn: async () => {
       if (!entityName) throw new Error("Entity name is required");
       const response = await retentionApi.getConfig(entityName, withStats);
       return response.data.data;
     },
-    {
-      enabled: !!entityName,
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchConfigFailed"));
-        console.error("Error fetching retention config:", message);
-      },
-    }
-  );
+    enabled: !!entityName,
+  });
 };
 
 /**
@@ -101,33 +84,30 @@ export const useUpdateRetentionConfig = () => {
     TRetentionConfig,
     Error,
     { entityName: string; data: TRetentionConfigUpdate }
-  >(
-    async ({ entityName, data }) => {
+  >({
+    mutationFn: async ({ entityName, data }) => {
       const response = await retentionApi.updateConfig(entityName, data);
       return response.data.data;
     },
-    {
-      onSuccess: (_, { entityName }) => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.configUpdated") },
-            t("success.configUpdated")
-          )
-        );
+    onSuccess: (_, { entityName }) => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.configUpdated") },
+          t("success.configUpdated")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_CONFIGS]);
-        queryClient.invalidateQueries([
-          QUERY_KEYS.RETENTION_CONFIGS,
-          entityName,
-        ]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.updateConfigFailed"));
-        toast.error(message);
-        console.error("Error updating retention config:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_CONFIGS, entityName],
+      });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.updateConfigFailed"));
+      toast.error(message);
+      console.error("Error updating retention config:", message);
+    },
+  });
 };
 
 // ============================================================================
@@ -138,51 +118,29 @@ export const useUpdateRetentionConfig = () => {
  * Hook to fetch cleanup job status
  */
 export const useCleanupStatus = () => {
-  const t = useTranslations("retention");
-
-  return useQuery<TCleanupStatus, Error>(
-    [QUERY_KEYS.RETENTION_CLEANUP, "status"],
-    async () => {
+  return useQuery<TCleanupStatus, Error>({
+    queryKey: [QUERY_KEYS.RETENTION_CLEANUP, "status"],
+    queryFn: async () => {
       const response = await retentionApi.getCleanupStatus();
       return response.data.data;
     },
-    {
-      staleTime: 30000, // 30 seconds
-      refetchInterval: 60000, // Refresh every minute
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t("errors.fetchCleanupStatusFailed")
-        );
-        console.error("Error fetching cleanup status:", message);
-      },
-    }
-  );
+    staleTime: 30000, // 30 seconds
+    refetchInterval: 60000, // Refresh every minute
+  });
 };
 
 /**
  * Hook to fetch cleanup preview
  */
 export const useCleanupPreview = () => {
-  const t = useTranslations("retention");
-
-  return useQuery<{ totalPending: number; entities: TCleanupPreviewItem[] }, Error>(
-    [QUERY_KEYS.RETENTION_CLEANUP, "preview"],
-    async () => {
+  return useQuery<{ totalPending: number; entities: TCleanupPreviewItem[] }, Error>({
+    queryKey: [QUERY_KEYS.RETENTION_CLEANUP, "preview"],
+    queryFn: async () => {
       const response = await retentionApi.previewCleanup();
       return response.data.data;
     },
-    {
-      staleTime: 60000, // 1 minute
-      onError: (error) => {
-        const message = getErrorMessage(
-          error,
-          t("errors.fetchCleanupPreviewFailed")
-        );
-        console.error("Error fetching cleanup preview:", message);
-      },
-    }
-  );
+    staleTime: 60000, // 1 minute
+  });
 };
 
 /**
@@ -192,37 +150,35 @@ export const useTriggerCleanup = () => {
   const t = useTranslations("retention");
   const queryClient = useQueryClient();
 
-  return useMutation<TCleanupResult, Error>(
-    async () => {
+  return useMutation<TCleanupResult, Error>({
+    mutationFn: async () => {
       const response = await retentionApi.triggerCleanup();
       return response.data.data;
     },
-    {
-      onSuccess: (result) => {
-        const total = result.totalAnonymized + result.totalPurged;
-        toast.success(
-          getSuccessMessage(
-            {
-              message: t("success.cleanupCompleted", {
-                count: total,
-              }),
-            },
-            t("success.cleanupCompleted", { count: total })
-          )
-        );
+    onSuccess: (result) => {
+      const total = result.totalAnonymized + result.totalPurged;
+      toast.success(
+        getSuccessMessage(
+          {
+            message: t("success.cleanupCompleted", {
+              count: total,
+            }),
+          },
+          t("success.cleanupCompleted", { count: total })
+        )
+      );
 
-        // Invalidate all related queries
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_CONFIGS]);
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_CLEANUP]);
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_LOGS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.cleanupFailed"));
-        toast.error(message);
-        console.error("Error running cleanup:", message);
-      },
-    }
-  );
+      // Invalidate all related queries
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CLEANUP] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_LOGS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.cleanupFailed"));
+      toast.error(message);
+      console.error("Error running cleanup:", message);
+    },
+  });
 };
 
 // ============================================================================
@@ -240,51 +196,34 @@ export const useRetentionLogs = (params?: {
   startDate?: string;
   endDate?: string;
 }) => {
-  const t = useTranslations("retention");
-
   return useQuery<
     {
       logs: TRetentionLog[];
       pagination: { total: number; limit: number; offset: number };
     },
     Error
-  >(
-    [QUERY_KEYS.RETENTION_LOGS, params],
-    async () => {
+  >({
+    queryKey: [QUERY_KEYS.RETENTION_LOGS, params],
+    queryFn: async () => {
       const response = await retentionApi.getLogs(params);
       return response.data;
     },
-    {
-      staleTime: 30000, // 30 seconds
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchLogsFailed"));
-        toast.error(message);
-        console.error("Error fetching retention logs:", message);
-      },
-    }
-  );
+    staleTime: 30000, // 30 seconds
+  });
 };
 
 /**
  * Hook to fetch retention log statistics
  */
 export const useRetentionLogStats = (days: number = 30) => {
-  const t = useTranslations("retention");
-
-  return useQuery<TRetentionLogStats, Error>(
-    [QUERY_KEYS.RETENTION_LOGS, "stats", days],
-    async () => {
+  return useQuery<TRetentionLogStats, Error>({
+    queryKey: [QUERY_KEYS.RETENTION_LOGS, "stats", days],
+    queryFn: async () => {
       const response = await retentionApi.getLogStats(days);
       return response.data.data;
     },
-    {
-      staleTime: 60000, // 1 minute
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.fetchLogStatsFailed"));
-        console.error("Error fetching log stats:", message);
-      },
-    }
-  );
+    staleTime: 60000, // 1 minute
+  });
 };
 
 // ============================================================================
@@ -306,8 +245,8 @@ export const useSmartDelete = () => {
       entityId: string;
       options?: { reason?: string; forceSoftDelete?: boolean };
     }
-  >(
-    async ({ entityName, entityId, options }) => {
+  >({
+    mutationFn: async ({ entityName, entityId, options }) => {
       const response = await retentionApi.deleteEntity(
         entityName,
         entityId,
@@ -315,25 +254,23 @@ export const useSmartDelete = () => {
       );
       return response.data.data;
     },
-    {
-      onSuccess: (result) => {
-        const message =
-          result.action === "HARD_DELETED"
-            ? t("success.entityHardDeleted")
-            : t("success.entitySoftDeleted");
-        toast.success(message);
+    onSuccess: (result) => {
+      const message =
+        result.action === "HARD_DELETED"
+          ? t("success.entityHardDeleted")
+          : t("success.entitySoftDeleted");
+      toast.success(message);
 
-        // Invalidate relevant queries
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_LOGS]);
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_CONFIGS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.deleteFailed"));
-        toast.error(message);
-        console.error("Error deleting entity:", message);
-      },
-    }
-  );
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_LOGS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.deleteFailed"));
+      toast.error(message);
+      console.error("Error deleting entity:", message);
+    },
+  });
 };
 
 /**
@@ -343,27 +280,25 @@ export const useRestoreEntity = () => {
   const t = useTranslations("retention");
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, { entityName: string; entityId: string }>(
-    async ({ entityName, entityId }) => {
+  return useMutation<void, Error, { entityName: string; entityId: string }>({
+    mutationFn: async ({ entityName, entityId }) => {
       await retentionApi.restoreEntity(entityName, entityId);
     },
-    {
-      onSuccess: () => {
-        toast.success(
-          getSuccessMessage(
-            { message: t("success.entityRestored") },
-            t("success.entityRestored")
-          )
-        );
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t("success.entityRestored") },
+          t("success.entityRestored")
+        )
+      );
 
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_LOGS]);
-        queryClient.invalidateQueries([QUERY_KEYS.RETENTION_CONFIGS]);
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error, t("errors.restoreFailed"));
-        toast.error(message);
-        console.error("Error restoring entity:", message);
-      },
-    }
-  );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_LOGS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t("errors.restoreFailed"));
+      toast.error(message);
+      console.error("Error restoring entity:", message);
+    },
+  });
 };

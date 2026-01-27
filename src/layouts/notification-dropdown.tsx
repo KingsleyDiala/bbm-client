@@ -1,11 +1,9 @@
 'use client';
 
-import { RefObject, useState, useEffect, useRef } from 'react';
+import { RefObject, useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import * as dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/de';
-import 'dayjs/locale/en';
+import { formatDistanceToNow, parseISO } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { Popover } from '@/components/ui/popover';
 import { Title, Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -44,9 +42,9 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import cn from '@/utils/class-names';
 import { useLocale } from 'next-intl';
 import CheckboxComponent from '@/components/ui/checkbox-component';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
-dayjs.extend(relativeTime);
+const locales = { de, en: enUS };
 
 // Helper function to get translated priority label
 function getPriorityLabel(priority: NotificationPriority, t: any): string {
@@ -125,10 +123,11 @@ function NotificationsList() {
   const [allNotifications, setAllNotifications] = useState<Notification[]>([]);
   const [hasMore, setHasMore] = useState(true);
 
-  // Set dayjs locale based on app locale
-  useEffect(() => {
-    dayjs.locale(locale);
-  }, [locale]);
+  // Get date-fns locale based on app locale
+  const dateFnsLocale = useMemo(
+    () => locales[locale as keyof typeof locales] || de,
+    [locale]
+  );
 
   // Fetch notifications with filters for unread, non-archived, paginated
   const { data, isLoading, isError, isFetching } = useNotifications({
@@ -351,8 +350,10 @@ function NotificationsList() {
 
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-gray-500">
-                            {/* @ts-ignore */}
-                            {dayjs(notification.created_at).fromNow()}
+                            {formatDistanceToNow(
+                              parseISO(notification.created_at),
+                              { addSuffix: true, locale: dateFnsLocale }
+                            )}
                           </span>
                           {notification.priority !==
                             NotificationPriority.NORMAL && (

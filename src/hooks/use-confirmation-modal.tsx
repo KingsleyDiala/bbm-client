@@ -32,6 +32,14 @@ export function useConfirmationModal() {
       confirmLabel,
       confirmColor = 'primary',
     }: ConfirmationModalOptions) => {
+      // Wrap onConfirm to close modal after action completes
+      const handleConfirm = async () => {
+        if (onConfirm) {
+          await onConfirm();
+        }
+        closeModal();
+      };
+
       openModal(
         <AlertComponent
           title={title}
@@ -39,7 +47,7 @@ export function useConfirmationModal() {
           {...(onConfirm
             ? {
                 actionButton: {
-                  onClick: onConfirm,
+                  onClick: handleConfirm,
                   label: confirmLabel || t('dialogs.buttons.confirm'),
                   color: confirmColor,
                   variant: 'solid',

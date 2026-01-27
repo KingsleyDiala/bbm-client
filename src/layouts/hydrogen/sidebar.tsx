@@ -59,6 +59,7 @@ export default function Sidebar({ className }: { className?: string }) {
                   <>
                     {item?.dropdownItems ? (
                       <Collapse
+                        key={`${item.name}-${pathname}`}
                         defaultOpen={isDropdownOpen}
                         header={({ open, toggle }) => (
                           <div
@@ -98,12 +99,22 @@ export default function Sidebar({ className }: { className?: string }) {
                       >
                         {item?.dropdownItems?.map(
                           (dropdownItem, index: number) => {
-                            // Check if current path matches this dropdown item or any of its children
-                            // This ensures parent items (like FinSuite, Stammdaten) stay highlighted
-                            // when navigating to their child pages
-                            const isChildActive =
-                              pathname === dropdownItem?.href ||
-                              pathname.startsWith(dropdownItem?.href + '/');
+                            // Check if there's a more specific match in the dropdown
+                            // This prevents parent paths (like /invoice) from staying highlighted
+                            // when on child pages (like /invoice/customers)
+                            const hasMoreSpecificMatch = item?.dropdownItems?.some(
+                              (other) =>
+                                other.href !== dropdownItem?.href &&
+                                other.href.startsWith(dropdownItem?.href + '/') &&
+                                (pathname === other.href ||
+                                  pathname.startsWith(other.href + '/'))
+                            );
+
+                            // If there's a more specific match, only use exact matching
+                            const isChildActive = hasMoreSpecificMatch
+                              ? pathname === dropdownItem?.href
+                              : pathname === dropdownItem?.href ||
+                                pathname.startsWith(dropdownItem?.href + '/');
 
                             return (
                               <Link

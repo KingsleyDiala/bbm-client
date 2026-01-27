@@ -1,0 +1,279 @@
+{
+  "title": "Contacts",
+  "subtitle": "Manage contacts for students, instructors, and cost carriers",
+  "pageHeader": {
+    "title": "Contacts",
+    "breadcrumbHome": "Dashboard",
+    "breadcrumbCurrent": "Contacts"
+  },
+  "search": {
+    "placeholder": "Search contacts...",
+    "noResults": "No contacts found",
+    "clearSearch": "Clear search"
+  },
+  "alphabetFilter": {
+    "all": "All",
+    "favorites": "Favorites"
+  },
+  "list": {
+    "empty": "No contacts available",
+    "emptyDescription": "Create your first contact to get started",
+    "selectContact": "Select a contact to view details",
+    "contactsCount": "{count} contacts",
+    "favoritesCount": "{count} favorites"
+  },
+  "empty": {
+    "noContacts": "No contacts yet",
+    "noSearchResults": "No contacts found matching your search"
+  },
+  "count": "{count} contacts",
+  "detail": {
+    "noContact": "No contact selected",
+    "noContactDescription": "Select a contact from the list or create a new one",
+    "selectContact": "Select a contact",
+    "selectContactHint": "Choose a contact from the list to view details",
+    "emails": "Email Addresses",
+    "phones": "Phone Numbers",
+    "address": "Address",
+    "company": "Company",
+    "position": "Position",
+    "birthday": "Birthday",
+    "notes": "Notes",
+    "tags": "Tags",
+    "entityLinks": "Linked Entities",
+    "guardianLinks": "Guardian of",
+    "linkedCustomers": "Linked Customers",
+    "noLinkedCustomers": "No linked customers"
+  },
+  "form": {
+    "createTitle": "New Contact",
+    "editTitle": "Edit Contact",
+    "uploadPhoto": "Upload photo",
+    "sections": {
+      "basicInfo": "Basic Information",
+      "emails": "Email Addresses",
+      "phones": "Phone Numbers",
+      "address": "Address",
+      "tags": "Tags",
+      "notes": "Notes"
+    },
+    "isFavorite": "Favorite",
+    "addEmail": "Add email",
+    "emailLabel": "Label",
+    "addPhone": "Add phone",
+    "phoneLabel": "Label",
+    "selectTags": "Select tags",
+    "noTagsAvailable": "No tags available",
+    "createTag": "Create tag"
+  },
+  "fields": {
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "email": "Email",
+    "phone": "Phone",
+    "company": "Company",
+    "position": "Position",
+    "birthday": "Birthday",
+    "street": "Street",
+    "city": "City",
+    "postalCode": "Postal Code",
+    "country": "Country",
+    "address": "Address",
+    "linkedEntities": "Linked Entities",
+    "guardianOf": "Guardian of",
+    "notes": "Notes",
+    "tags": "Tags"
+  },
+  "placeholders": {
+    "firstName": "Enter first name",
+    "lastName": "Enter last name",
+    "company": "Enter company",
+    "position": "Enter position",
+    "birthday": "Select date",
+    "email": "Enter email",
+    "phone": "Enter phone number",
+    "street": "Enter street",
+    "city": "Enter city",
+    "postalCode": "Enter postal code",
+    "country": "Enter country",
+    "notes": "Enter notes..."
+  },
+  "labels": {
+    "primary": "Primary",
+    "optional": "(optional)",
+    "required": "*"
+  },
+  "emailLabels": {
+    "PRIMARY": "Primary",
+    "WORK": "Work",
+    "PERSONAL": "Personal",
+    "OTHER": "Other",
+    "primary": "Primary",
+    "work": "Work",
+    "personal": "Personal",
+    "other": "Other"
+  },
+  "phoneLabels": {
+    "MOBILE": "Mobile",
+    "WORK": "Work",
+    "HOME": "Home",
+    "FAX": "Fax",
+    "OTHER": "Other",
+    "mobile": "Mobile",
+    "work": "Work",
+    "home": "Home",
+    "fax": "Fax",
+    "other": "Other"
+  },
+  "entityTypes": {
+    "STUDENT": "Student",
+    "INSTRUCTOR": "Instructor",
+    "BENEFACTOR": "Cost Carrier",
+    "CUSTOMER": "Invoice Customer",
+    "INDIVIDUAL": "Individual",
+    "COMPANY": "Company",
+    "student": "Student",
+    "instructor": "Instructor",
+    "benefactor": "Cost Carrier",
+    "customer": "Invoice Customer",
+    "individual": "Individual",
+    "company": "Company"
+  },
+  "entityLink": {
+    "title": "Link Entity",
+    "description": "Link {name} to students, instructors, or cost carriers",
+    "searchPlaceholder": "Search by name or email...",
+    "linkedSection": "Already Linked",
+    "availableSection": "Available",
+    "linked": "Linked",
+    "noSearchResults": "No results for your search",
+    "noEntities": "No entries available"
+  },
+  "guardianTypes": {
+    "PARENT": "Parent",
+    "GUARDIAN": "Guardian",
+    "LEGAL_REPRESENTATIVE": "Legal Representative",
+    "EMERGENCY_CONTACT": "Emergency Contact"
+  },
+  "guardianLink": {
+    "title": "Manage Guardianship",
+    "description": "Manage guardianship relationships for {name}",
+    "addGuardianship": "Add Guardianship",
+    "selectStudent": "Select Student",
+    "selectStudentPlaceholder": "Search students...",
+    "relationshipType": "Relationship Type",
+    "primaryGuardian": "Primary Guardian",
+    "addButton": "Add",
+    "searchPlaceholder": "Search by name or email...",
+    "noSearchResults": "No results for your search",
+    "noStudents": "No students available",
+    "currentGuardianships": "Current Guardianships",
+    "availableStudents": "Available Students",
+    "moreStudents": "+{count} more students",
+    "removeButton": "Remove"
+  },
+  "relationshipTypes": {
+    "PARENT": "Parent",
+    "GUARDIAN": "Guardian",
+    "LEGAL_REPRESENTATIVE": "Legal Representative",
+    "EMERGENCY_CONTACT": "Emergency Contact",
+    "parent": "Parent",
+    "guardian": "Guardian",
+    "legal_representative": "Legal Representative",
+    "emergency_contact": "Emergency Contact"
+  },
+  "tags": {
+    "title": "Manage Tags",
+    "createTag": "Create Tag",
+    "editTag": "Edit Tag",
+    "deleteTag": "Delete Tag",
+    "name": "Name",
+    "namePlaceholder": "Enter tag name",
+    "color": "Color",
+    "contactsWithTag": "{count} contacts",
+    "noTags": "No tags available",
+    "predefinedTags": {
+      "family": "Family",
+      "work": "Work",
+      "friend": "Friend",
+      "vip": "VIP",
+      "emergency": "Emergency Contact",
+      "guardian": "Guardian"
+    }
+  },
+  "actions": {
+    "create": "Create Contact",
+    "createNew": "Create new contact",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "linkEntity": "Link to entity",
+    "unlinkEntity": "Remove link",
+    "addGuardian": "Add as guardian"
+  },
+  "confirmDelete": {
+    "title": "Delete Contact",
+    "message": "Are you sure you want to delete the contact \"{name}\"?",
+    "warning": "This action cannot be undone.",
+    "confirm": "Yes, delete",
+    "cancel": "Cancel"
+  },
+  "duplicateWarning": {
+    "title": "Possible Duplicates Found",
+    "description": "We found similar contacts in your database",
+    "foundMessage": "{count, plural, =1 {# similar contact was found} other {# similar contacts were found}}:",
+    "proceedQuestion": "Would you like to create this contact anyway?",
+    "createAnyway": "Create Anyway"
+  },
+  "success": {
+    "created": "Contact created successfully",
+    "updated": "Contact updated successfully",
+    "deleted": "Contact deleted successfully",
+    "favoriteAdded": "Added to favorites",
+    "favoriteRemoved": "Removed from favorites",
+    "tagCreated": "Tag created successfully",
+    "tagUpdated": "Tag updated successfully",
+    "tagDeleted": "Tag deleted successfully"
+  },
+  "errors": {
+    "fetchFailed": "Failed to load contacts",
+    "createFailed": "Failed to create contact",
+    "updateFailed": "Failed to update contact",
+    "deleteFailed": "Failed to delete contact",
+    "notFound": "Contact not found",
+    "tagCreateFailed": "Failed to create tag",
+    "tagUpdateFailed": "Failed to update tag",
+    "tagDeleteFailed": "Failed to delete tag",
+    "duplicateEmail": "This email address is already in use",
+    "invalidEmail": "Invalid email address",
+    "invalidPhone": "Invalid phone number"
+  },
+  "validation": {
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Invalid email address",
+    "phoneInvalid": "Invalid phone number",
+    "tagNameRequired": "Tag name is required",
+    "tagColorRequired": "Color is required"
+  },
+  "loading": {
+    "contacts": "Loading contacts...",
+    "saving": "Saving...",
+    "deleting": "Deleting..."
+  },
+  "permissions": {
+    "noCreate": "You don't have permission to create contacts",
+    "noEdit": "You don't have permission to edit contacts",
+    "noDelete": "You don't have permission to delete contacts"
+  },
+  "export": {
+    "button": "Export",
+    "title": "Export Contacts",
+    "description": "{count} contacts will be exported as a CSV file",
+    "confirmButton": "Export"
+  }
+}

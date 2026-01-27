@@ -12,7 +12,7 @@ export default async function ResetPassword({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   // Check if user is authenticated using our new cookie-based auth
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const accessToken = cookieStore.get('accessToken')?.value;
 
   // Redirect to home if user is authenticated

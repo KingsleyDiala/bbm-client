@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import { useTranslations } from 'next-intl';
 import { IFilterCriteria } from '@/hooks/use-table';
-import { SelectOption } from '@/components/ui/select';
 import Select from '@/components/ui/select-dropdown';
+import MultiSelect, { MultiSelectOption } from '@/components/ui/multi-select';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import PriceField from '@/components/controlled-table/price-field';
 import { DateValue, RangeValue } from '@heroui/react';
@@ -15,10 +15,9 @@ import { Badge, Text } from 'rizzui';
 import {
   InvoiceStatus,
   InvoiceType,
+  invoiceApiHelper,
 } from '@/data/api/helper/fahrschule/invoice-data';
-import useBenefactorStore from 'store/fs-manager/benefactors';
-import { useQuery } from 'react-query';
-import studentFormDependenciesApi from '@/data/api/fs-manager/student-form-dependencies-api';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
 // ============================================================================
@@ -53,22 +52,24 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
-  const benefactorStore = useBenefactorStore();
 
-  // Fetch filter dependencies
-  const filterDependenciesQuery = useQuery(
-    'STUDENT_DEPENDENCIES',
-    studentFormDependenciesApi.getAll,
-    {
-      onSuccess: (response) => {
-        const data = response.data.data;
-        benefactorStore.setBenefactors(data.benefactors ?? []);
-      },
-      onError: () => toast.error(tCommon('errors.loadingFilterData')),
-      staleTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: false,
+  // Fetch filter dependencies (students and benefactors) from dedicated endpoint
+  const filterDependenciesQuery = useQuery({
+    queryKey: ['INVOICE_FILTER_DEPENDENCIES'],
+    queryFn: async () => {
+      const response = await invoiceApiHelper.getFilterDependencies();
+      return response.data.data;
+    },
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  // Handle error effect for TanStack Query v5
+  React.useEffect(() => {
+    if (filterDependenciesQuery.error) {
+      toast.error(tCommon('errors.loadingFilterData'));
     }
-  );
+  }, [filterDependenciesQuery.error, tCommon]);
 
   // Status options with badges - only commonly used statuses
   const statusOptions: StatusOption[] = [
@@ -183,17 +184,27 @@ export default function FilterElement({
     },
   ];
 
-  // Benefactor options
-  const benefactorOptions = useMemo<SelectOption[]>(
+  // Student options with search support (for MultiSelect)
+  const studentOptions = useMemo<MultiSelectOption[]>(
     () =>
-      benefactorStore.benefactors
-        .filter((b) => !b.archived_at)
-        .map((benefactor) => ({
-          value: benefactor.id,
-          name: benefactor.name,
-          label: benefactor.name,
-        })),
-    [benefactorStore.benefactors]
+      (filterDependenciesQuery.data?.students ?? []).map((student) => ({
+        value: student.id,
+        name: `${student.first_name} ${student.last_name}`,
+        email: student.email ?? undefined,
+        avatar: student.avatar ?? undefined,
+      })),
+    [filterDependenciesQuery.data?.students]
+  );
+
+  // Benefactor options with search support (for MultiSelect)
+  const benefactorOptions = useMemo<MultiSelectOption[]>(
+    () =>
+      (filterDependenciesQuery.data?.benefactors ?? []).map((benefactor) => ({
+        value: benefactor.id,
+        name: benefactor.name,
+        email: benefactor.email ?? undefined,
+      })),
+    [filterDependenciesQuery.data?.benefactors]
   );
 
   // Date range values
@@ -213,6 +224,14 @@ export default function FilterElement({
     [filters]
   );
 
+  const paidDateValue = useMemo<RangeValue<DateValue>>(
+    () => ({
+      start: filters['paid_at']?.value?.[0] as DateValue,
+      end: filters['paid_at']?.value?.[1] as DateValue,
+    }),
+    [filters]
+  );
+
   // Common select props
   const getSelectProps = (isMedium: boolean) => ({
     withCheckBox: true,
@@ -225,13 +244,10 @@ export default function FilterElement({
   });
 
   // Render limited filters (inline on large screens)
+  // Shows the most frequently used filters: Status, Type, and Due Date
   if (limitFilters) {
     return (
       <>
-        <PriceField
-          value={filters['amount']}
-          onChange={(data) => updateFilter('amount', data, 'range')}
-        />
         <Select
           {...getSelectProps(isMediumScreen)}
           placeholder={t('filters.selectStatus')}
@@ -240,8 +256,32 @@ export default function FilterElement({
           options={statusOptions}
           value={filters['status']?.value ?? []}
           onChange={(e) => updateFilter('status', e as any[], 'array')}
-          className="min-w-[200px]"
+          className="min-w-[180px]"
         />
+        <Select
+          {...getSelectProps(isMediumScreen)}
+          placeholder={t('filters.selectType')}
+          aria-label="type-filter"
+          name="type-filter"
+          options={typeOptions}
+          value={filters['invoice_type']?.value ?? []}
+          onChange={(e) => updateFilter('invoice_type', e as any[], 'array')}
+          className="min-w-[250px]"
+        />
+        <div className="flex shrink-0 items-center gap-2">
+          <Text className="whitespace-nowrap text-sm text-gray-600">
+            {t('filters.dueDate')}
+          </Text>
+          <DateRangePicker
+            aria-label={t('filters.dueDate')}
+            onChange={(date) =>
+              updateFilter('due_date', [date?.start, date?.end], 'date')
+            }
+            value={dueDateValue as any}
+            visibleMonths={2}
+            className="w-auto"
+          />
+        </div>
         {isFiltered && (
           <Button
             size="sm"
@@ -286,6 +326,46 @@ export default function FilterElement({
         className="min-w-[200px]"
       />
 
+      {/* Student Filter with MultiSelect */}
+      <MultiSelect
+        label={t('filters.student')}
+        placeholder={t('filters.selectStudent')}
+        options={studentOptions}
+        value={(filters['student']?.value as string[]) ?? []}
+        onChange={(values) =>
+          updateFilter('student', values as string[], 'array')
+        }
+        multiple
+        withChips
+        searchable
+        withCheckbox
+        disablePortal
+        isLoading={filterDependenciesQuery.isLoading}
+        disabled={!studentOptions.length && !filterDependenciesQuery.isLoading}
+        className="min-w-[250px]"
+      />
+
+      {/* Benefactor Filter with MultiSelect */}
+      <MultiSelect
+        withChips
+        label={t('filters.benefactor')}
+        placeholder={t('filters.selectBenefactor')}
+        options={benefactorOptions}
+        value={(filters['benefactor']?.value as string[]) ?? []}
+        onChange={(values) =>
+          updateFilter('benefactor', values as string[], 'array')
+        }
+        multiple
+        disablePortal
+        searchable
+        withCheckbox
+        isLoading={filterDependenciesQuery.isLoading}
+        disabled={
+          !benefactorOptions.length && !filterDependenciesQuery.isLoading
+        }
+        className="min-w-[250px]"
+      />
+
       {/* Amount Range Filter */}
       <PriceField
         label={t('filters.amount')}
@@ -319,19 +399,17 @@ export default function FilterElement({
         {...(isMediumScreen && { className: 'w-full' })}
       />
 
-      {/* Benefactor Filter */}
-      <Select
-        {...getSelectProps(isMediumScreen)}
-        label={t('filters.benefactor')}
-        placeholder={t('filters.selectBenefactor')}
-        aria-label="benefactor-filter"
-        name="benefactor-filter"
-        options={benefactorOptions}
-        isLoading={filterDependenciesQuery.isLoading}
-        disabled={!benefactorOptions.length}
-        value={filters['benefactor']?.value ?? []}
-        onChange={(e) => updateFilter('benefactor', e as any[], 'array')}
+      {/* Paid Date Range Filter */}
+      <DateRangePicker
+        label={t('filters.paidDate')}
+        aria-label={t('filters.paidDate')}
+        onChange={(date) =>
+          updateFilter('paid_at', [date?.start, date?.end], 'date')
+        }
+        value={paidDateValue as any}
+        visibleMonths={2}
         className="min-w-[250px]"
+        {...(isMediumScreen && { className: 'w-full' })}
       />
 
       {/* Reset Button */}

@@ -1,0 +1,104 @@
+'use client';
+import React, { useEffect, useState } from 'react';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { usePathname, useParams } from 'next/navigation';
+import { routes } from '@/config/routes';
+import View from './components/container';
+import instructorApi from '@/data/api/fs-manager/instructor-api';
+import useInstructorStore from 'store/fs-manager/instructors';
+import { TInstructor } from 'store/fs-manager/types';
+import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+
+const CreateInstructorModal: React.FC = () => {
+  const { openModal } = useStackedModal();
+  const [shouldOpenRegisterForm, setShouldOpenRegisterForm] = useState(false);
+  const [shouldOpenEditForm, setShouldOpenEditForm] = useState(false);
+  const [id, setId] = useState<string>('');
+
+  // Initialize hooks
+  const pathname = usePathname();
+  const params = useParams();
+  const instructorStore = useInstructorStore();
+
+  // Routes
+  const registerUrl = routes.fsManager.instructors.create;
+  const editUrl = routes.fsManager.instructors.update(id);
+
+  // Fetch instructor data and open the modal
+  // Only if the user is on the Update page
+  // and the instructor data is not already fetched
+  async function fetchInstructor() {
+    const instructors = await instructorApi.getAll();
+    instructorStore.setInstructor(instructors.data);
+    // Open the modal with the instructor data
+    openModal(
+      <View
+        instructor={
+          instructorStore?.getInstructor(id) as TInstructor & {
+            vehicles: TVehicle[];
+          }
+        }
+      />,
+      {
+        size: '5xl',
+        className: 'max-w-[1710px]',
+        isDismissible: false,
+      }
+    );
+  }
+
+  // Check if the user is on the Update page and set the id
+  useEffect(() => {
+    if (params.id) {
+      setId(params.id[0]);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    const instructor = instructorStore.getInstructor(id);
+
+    if (pathname === registerUrl) {
+      setShouldOpenRegisterForm(true);
+      setShouldOpenEditForm(false);
+    } else if (pathname === editUrl && !!instructor) {
+      setShouldOpenEditForm(true);
+      setShouldOpenRegisterForm(false);
+    } else {
+      setShouldOpenRegisterForm(false);
+      setShouldOpenEditForm(false);
+    }
+  }, [pathname, id, instructorStore.instructors]);
+
+  useEffect(() => {
+    if (shouldOpenRegisterForm) {
+      openModal(<View />, {
+        size: '5xl',
+        className: 'max-w-[1710px]',
+        isDismissible: false,
+      });
+    } else if (shouldOpenEditForm) {
+      if (instructorStore.instructors) {
+        openModal(
+          <View
+            instructor={
+              instructorStore?.getInstructor(id) as TInstructor & {
+                vehicles: TVehicle[];
+              }
+            }
+          />,
+          {
+            size: '5xl',
+            className: 'max-w-[1710px]',
+            isDismissible: false,
+          }
+        );
+      } else {
+        fetchInstructor();
+      }
+    }
+  }, [shouldOpenRegisterForm, shouldOpenEditForm]);
+
+  return null;
+};
+
+export default CreateInstructorModal;

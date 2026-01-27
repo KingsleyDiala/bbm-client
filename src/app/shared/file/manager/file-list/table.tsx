@@ -9,14 +9,14 @@ import { getColumns } from '@/app/shared/file/manager/file-list/columns';
 import FileFilters from '@/app/shared/file/manager/file-filters';
 import ControlledTable from '@/components/controlled-table';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import ApiError from '@/components/ui/api-error';
 import AlertComponent from '@/components/alert';
 import { uploadApi } from '@/data/api/upload-api';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import toast from 'react-hot-toast';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { convertHeicToJpeg } from '@/utils/heic-to-jpeg';
@@ -86,8 +86,8 @@ export default function FileListTable({
         return;
       }
 
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
       closeModal();
       toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
@@ -99,7 +99,7 @@ export default function FileListTable({
   const onAddToFeaturedImage = async (file: TFile) => {
     try {
       await featuredImageApi.create({ file_id: file.id });
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
       toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
       toast.error(t('toast.errors.addToFeatured'));
@@ -119,7 +119,7 @@ export default function FileListTable({
         return;
       }
       await featuredImageApi.delete(featured.id);
-      await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
+      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
       toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
       toast.error(t('toast.errors.removeFromFeatured'));
@@ -278,7 +278,7 @@ export default function FileListTable({
       return;
     }
     let previewUrl = file.url;
-    let isHeic =
+    const isHeic =
       file.type === 'image/heic' ||
       file.type === 'image/heif' ||
       file.original_name?.toLowerCase().endsWith('.heic');
@@ -406,8 +406,8 @@ export default function FileListTable({
               }
 
               handleDelete(selectedRowKeys);
-              await queryClient.invalidateQueries(QUERY_KEYS.FILES_QUERY);
-              await queryClient.invalidateQueries(QUERY_KEYS.FILES_ANALYTICS);
+              await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+              await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
               setSelectedRowKeys([]);
               closeModal();
               toast.success(

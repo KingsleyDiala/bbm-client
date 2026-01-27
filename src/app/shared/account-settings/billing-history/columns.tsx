@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import dayjs from 'dayjs';
+import { format } from 'date-fns';
 import { PiCloudArrowDown } from 'react-icons/pi';
 import { HeaderCell } from '@/components/ui/table';
 import { Title, Text } from '@/components/ui/text';
@@ -75,7 +75,7 @@ export const getColumns = ({
     render: (_: any, row: any) => {
       return (
         <Title as="h6" className="mb-0.5 !text-sm font-medium text-gray-700">
-          {row.title} - {dayjs(row.date).format('MMM YYYY')}
+          {row.title} - {format(new Date(row.date), 'MMM yyyy')}
         </Title>
       );
     },
@@ -94,7 +94,7 @@ export const getColumns = ({
     width: 130,
     render: (value: Date) => (
       <Text className="mb-1 text-gray-700">
-        {dayjs(value).format('DD MMM YYYY')}
+        {format(new Date(value), 'dd MMM yyyy')}
       </Text>
     ),
   },

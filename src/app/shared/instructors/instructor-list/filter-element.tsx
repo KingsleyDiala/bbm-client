@@ -11,11 +11,11 @@ import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
-import useClassStore from 'store/fs-manager/stammdaten/class-store';
+import useClassStore from 'store/fs-manager/master-data/class-store';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
@@ -108,7 +108,9 @@ export default function FilterElement({
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
-    classStore.setClasses(data.classes.data ?? []);
+    // Handle both AxiosResponse wrapped data and direct array response
+    const classesData = data?.classes?.data ?? data?.classes ?? [];
+    classStore.setClasses(Array.isArray(classesData) ? classesData : []);
   };
 
   // Runs when the api call fails
@@ -117,20 +119,30 @@ export default function FilterElement({
   };
 
   // Use Query to await al api branches and classes
-  const { refetch } = useQuery(
-    QUERY_KEYS.FILTER_DATA,
-    async () => {
+  const { refetch, data, error } = useQuery({
+    queryKey: [QUERY_KEYS.FILTER_DATA],
+    queryFn: async () => {
       const classes = await classApi.getAll();
       return {
         classes,
       };
     },
-    {
-      onError: onErrorApiCall,
-      onSuccess: onSuccessfulApiCall,
-      enabled: false,
+    enabled: false,
+  });
+
+  // Handle success with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (data) {
+      onSuccessfulApiCall(data);
     }
-  );
+  }, [data]);
+
+  // Handle error with useEffect (TanStack Query v5 pattern)
+  useEffect(() => {
+    if (error) {
+      onErrorApiCall();
+    }
+  }, [error]);
 
   // Get the classes from the class store and map them to the class options
   const classOptions: SelectOption[] = classStore.classes.map((item) => ({

@@ -1,6 +1,7 @@
 import { routes } from '@/config/routes';
 import { IconType } from 'react-icons/lib';
 import {
+  PiCurrencyDollar,
   PiHouse,
   PiLightning,
   PiCar,
@@ -10,6 +11,7 @@ import {
   PiUser,
   PiFolderLock,
   PiFileImage,
+  PiLifebuoy,
 } from 'react-icons/pi';
 import { IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
@@ -68,39 +70,39 @@ export const berylliumMenuItems: MenuItemsType[] = [
         subMenuItems: [
           {
             name: 'Fahrschüler',
-            href: routes.fsManager.fahrschueler.index,
+            href: routes.fsManager.students.index,
           },
           {
             name: 'Fahrlehrer',
-            href: routes.fsManager.fahrlehrer.index,
+            href: routes.fsManager.instructors.index,
           },
           {
             name: 'Fahrzeuge',
-            href: routes.fsManager.fahrzeuge.index,
+            href: routes.fsManager.vehicles.index,
           },
           {
             name: 'Weiterbildung',
-            href: routes.fsManager.weiterbildung,
+            href: routes.fsManager.furtherTraining,
           },
           {
             name: 'Kostenträger',
-            href: routes.fsManager.kostentraeger.index,
+            href: routes.fsManager.costCarriers.index,
           },
           {
             name: 'Prüfungsplaner',
-            href: routes.fsManager.pruefungsplaner.index,
+            href: routes.fsManager.examPlanner.index,
           },
           {
             name: 'Kursplanner',
-            href: routes.fsManager.kursplanner.index,
+            href: routes.fsManager.coursePlanner.index,
           },
           {
             name: 'Kontrolle',
-            href: routes.fsManager.kontrolle,
+            href: routes.fsManager.control,
           },
           {
             name: 'Erfassung',
-            href: routes.fsManager.erfassung,
+            href: routes.fsManager.entry,
           },
           {
             name: 'DataSuite',
@@ -112,39 +114,42 @@ export const berylliumMenuItems: MenuItemsType[] = [
           },
           {
             name: 'Stammdaten',
-            href: routes.fsManager.stammdaten.index,
+            href: routes.fsManager.masterData.index,
           },
         ],
       },
 
-      // {
-      //   name: 'Invoice',
-      //   description: 'Professional-looking invoices for each customer order',
-      //   icon: PiCurrencyDollar,
-      //   subMenuItems: [
-      //     {
-      //       name: 'List',
-      //       href: routes.invoice.home,
-      //     },
-      //     {
-      //       name: 'Details',
-      //       href: routes.invoice.details(DUMMY_ID),
-      //     },
-      //     {
-      //       name: 'Create',
-      //       href: routes.invoice.create,
-      //     },
-      //     {
-      //       name: 'Edit',
-      //       href: routes.invoice.edit(DUMMY_ID),
-      //     },
-      //   ],
-      // },
-      // {
-      //   name: 'Kalendar',
-      //   href: routes.eventCalendar,
-      //   icon: PiCalendarPlus,
-      // },
+      {
+        name: 'Rechnungen',
+        description: 'Rechnungen erstellen und verwalten',
+        icon: PiCurrencyDollar,
+        subMenuItems: [
+          {
+            name: 'Übersicht',
+            href: routes.invoice.home,
+          },
+          {
+            name: 'Erstellen',
+            href: routes.invoice.create,
+          },
+          {
+            name: 'Kunden',
+            href: routes.invoice.customers,
+          },
+          {
+            name: 'Produkte',
+            href: routes.invoice.products,
+          },
+          {
+            name: 'Wiederkehrend',
+            href: routes.invoice.recurring,
+          },
+          {
+            name: 'Einstellungen',
+            href: routes.invoice.settings,
+          },
+        ],
+      },
       {
         name: 'Datei-Manager',
         description:
@@ -204,14 +209,46 @@ export const berylliumMenuItems: MenuItemsType[] = [
     menuItems: [
       {
         name: 'Allgemein',
-        href: routes.einstellungen.index,
+        href: routes.settings.index,
         icon: IoSettingsOutline,
         badge: '',
       },
       {
         name: 'Datenaufbewahrung',
-        href: routes.einstellungen.dataRetention,
+        href: routes.settings.dataRetention,
         icon: PiFolderLock,
+        badge: '',
+      },
+    ],
+  },
+  {
+    id: '6',
+    name: 'Hilfe',
+    title: 'Hilfecenter',
+    icon: PiLifebuoy,
+    menuItems: [
+      {
+        name: 'Startseite',
+        href: routes.helpCenter.index,
+        icon: PiLifebuoy,
+        badge: '',
+      },
+      {
+        name: 'FAQs',
+        href: routes.helpCenter.faqs,
+        icon: PiLifebuoy,
+        badge: '',
+      },
+      {
+        name: 'Anleitungen',
+        href: routes.helpCenter.guides,
+        icon: PiLifebuoy,
+        badge: '',
+      },
+      {
+        name: 'Support',
+        href: routes.helpCenter.support,
+        icon: PiLifebuoy,
         badge: '',
       },
     ],

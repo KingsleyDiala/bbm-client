@@ -5,6 +5,34 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "ok": "OK",
+  "understood": "Understood",
+  "delete": "Delete",
+  "deleteConfirmWord": "delete",
+  "deleteConfirmInstruction": "Type \"{word}\" to confirm deletion",
+  "deleteConfirmation": {
+    "typeToConfirm": "Type \"{word}\" to confirm"
+  },
+  "andMore": "and {count} more",
+  "createdAt": "Created at",
+  "feedbackModal": {
+    "defaultTitles": {
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Information",
+      "success": "Success",
+      "notice": "Notice"
+    },
+    "buttons": {
+      "ok": "OK",
+      "understood": "Understood",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "close": "Close",
+      "retry": "Try Again",
+      "continue": "Continue"
+    }
+  },
   "uncategorized": "Uncategorized",
   "appointmentStatus": {
     "pending": "Pending",
@@ -93,6 +121,13 @@
   "clear": "Clear",
   "submit": "Submit",
   "status": "Status",
+  "type": "Type",
+  "trigger": "Trigger",
+  "duration": "Duration",
+  "entitiesCount": "Entities",
+  "startedAt": "Started",
+  "actionsColumn": "Actions",
+  "errorMessage": "Error Message",
   "active": "Active",
   "inactive": "Inactive",
   "archived": "Archived",
@@ -103,7 +138,6 @@
     "cancelled": "Cancelled",
     "archived": "Archived"
   },
-  "actionsColumn": "Actions",
   "restore": "Restore",
   "archive": "Archive",
   "selectAll": "Select All",
@@ -168,6 +202,16 @@
     "examBookingBlockedExpired": "The license application for class {{className}} has expired. Please submit a new application to book exams.",
     "noExpiredApplications": "No expired applications found",
     "noStudentFound": "No student found"
+  },
+  "studentStatus": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "quit": "Quit",
+    "transferredOut": "Transferred Out",
+    "transferredIn": "Transferred In",
+    "completed": "Completed",
+    "suspended": "Suspended",
+    "archived": "Archived"
   },
   "studentDocuments": {
     "title": "Student Documents",
@@ -258,7 +302,65 @@
   "view": "View",
   "preview": "Preview",
   "loadMore": "Load More",
-  "settings": "Settings",
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "layout": "Layout",
+      "colors": "Colors"
+    },
+    "theme": {
+      "title": "Appearance",
+      "description": "Choose the color scheme for the user interface",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "direction": {
+      "title": "Text Direction",
+      "description": "Set the reading direction of the user interface",
+      "ltr": "LTR",
+      "rtl": "RTL"
+    },
+    "layout": {
+      "title": "Choose Layout",
+      "description": "Select the navigation layout style"
+    },
+    "colors": {
+      "title": "Color Scheme",
+      "description": "Choose your preferred accent color",
+      "presets": {
+        "blue": "Blue",
+        "sky": "Sky",
+        "cyan": "Cyan",
+        "navy": "Navy",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "purple": "Purple",
+        "fuchsia": "Fuchsia",
+        "pink": "Pink",
+        "rose": "Rose",
+        "coral": "Coral",
+        "red": "Red",
+        "maroon": "Maroon",
+        "orange": "Orange",
+        "amber": "Amber",
+        "yellow": "Yellow",
+        "gold": "Gold",
+        "lime": "Lime",
+        "green": "Green",
+        "emerald": "Emerald",
+        "mint": "Mint",
+        "teal": "Teal",
+        "olive": "Olive",
+        "slate": "Slate",
+        "gray": "Gray",
+        "zinc": "Zinc",
+        "neutral": "Neutral",
+        "stone": "Stone"
+      }
+    }
+  },
   "profile": "Profile",
   "logout": "Logout",
   "language": "Language",
@@ -280,7 +382,6 @@
   "of": "of",
   "items": "Items",
   "total": "Total",
-
   "audit": {
     "historyTitle": "Document History",
     "loadingHistory": "Loading history...",
@@ -290,7 +391,6 @@
     "totalEntries": "{{count}} entries found",
     "footerNote": "Showing all audit entries for this document"
   },
-
   "actions": {
     "close": "Close",
     "showResults": "Show Results",
@@ -299,21 +399,41 @@
     "tryAgain": "Try Again",
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "create": "Create",
+    "clear": "Clear",
+    "edit": "Edit",
+    "add": "Add",
+    "back": "Back",
+    "view": "View",
+    "change": "Change",
+    "remove": "Remove",
+    "actions": "Actions",
+    "dangerZone": "Danger Zone"
   },
-
+  "searchInput": {
+    "placeholder": "Search...",
+    "noResults": "No results found"
+  },
+  "errors": {
+    "loadFailed": "Failed to load data",
+    "saveFailed": "Failed to save data",
+    "deleteFailed": "Failed to delete",
+    "unexpected": "An unexpected error occurred",
+    "loadClassesFailed": "Failed to load classes",
+    "loadPriceListsFailed": "Failed to load price lists",
+    "loadPriceListItemsFailed": "Failed to load price list items"
+  },
   "tableFilter": {
     "title": "Table Filter",
     "filters": "Filters",
     "toggleColumns": "Toggle Columns"
   },
-
   "pagination": {
     "of": "of",
     "pages": "pages",
     "rowsPerPage": "Rows per page:"
   },
-
   "forms": {
     "options": {
       "active": "Active",
@@ -376,8 +496,8 @@
       "time": "Time",
       "timeFormat": {
         "suffix": "",
-        "defaultDateFormat": "MMMM D, YYYY",
-        "defaultTimeFormat": "h:mm A"
+        "defaultDateFormat": "MMMM d, yyyy",
+        "defaultTimeFormat": "h:mm a"
       },
       "password": "Password",
       "confirmPassword": "Confirm Password",
@@ -640,6 +760,7 @@
       "preview": "Preview",
       "apply": "Apply",
       "book": "Book",
+      "recordPayment": "Record Payment",
       "assignStudents": "Assign Students",
       "assignVehicles": "Assign Vehicles",
       "assign": "Assign",
@@ -691,6 +812,8 @@
       "createNewEvent": "Create a new event",
       "bookOrRecordExam": "Book or record an exam appointment",
       "creditStudentAccount": "Credit student account with funds",
+      "recordPayment": "Record a payment from the student",
+      "recordPaymentOrCredit": "Record payment or add credit",
       "bookOrRecordDriving": "Book or record a driving appointment",
       "addTheoryTopics": "Add topics for theory class",
       "viewStudentDocuments": "View all documents for this student",
@@ -699,7 +822,6 @@
       "createLicenseApplication": "Create license application for TÜV"
     }
   },
-
   "appointments": {
     "descriptionFormat": "{lessonType} with {studentName} at {time}",
     "editDrivingAppointment": "Edit Driving Appointment",
@@ -760,7 +882,6 @@
     "createRequest": "Create Request",
     "statusCancelled": "Cancelled"
   },
-
   "loadingStates": {
     "loading": "Loading...",
     "loadingData": "Loading data...",
@@ -779,7 +900,6 @@
     "submitting": "Submitting...",
     "generatingPreview": "Generating preview..."
   },
-
   "emptyStates": {
     "noData": "No data available",
     "noResults": "No results found",
@@ -804,7 +924,6 @@
     "tryDifferentSearch": "Try a different search",
     "clearFilters": "Clear filters"
   },
-
   "statusMessages": {
     "active": "Active",
     "inactive": "Inactive",
@@ -834,7 +953,6 @@
     "error": "Error",
     "info": "Information"
   },
-
   "helpTexts": {
     "selectOption": "Please select an option",
     "requiredField": "This field is required",
@@ -856,7 +974,6 @@
     "confirmAction": "Confirm action?",
     "cannotUndo": "This action cannot be undone"
   },
-
   "informationBanners": {
     "welcome": "Welcome to the Driving School Management Software!",
     "beta": "This feature is still in beta",
@@ -873,7 +990,6 @@
     "sessionExpiring": "Your session will expire in {{minutes}} minutes",
     "sessionExpired": "Your session has expired - Please sign in again"
   },
-
   "notifications": "Notifications",
   "notificationSystem": {
     "failedToLoad": "Failed to load notifications",
@@ -927,6 +1043,7 @@
   "noPermissionToViewTemplate": "No permission to view this template",
   "invalidTemplateData": "Invalid template data",
   "documentPreview": {
+    "title": "Template Preview",
     "formats": {
       "pdf": "PDF",
       "html": "HTML"
@@ -953,7 +1070,6 @@
     "unknownUser": "Unknown User",
     "defaultAction": "Action"
   },
-
   "lessonHistory": {
     "title": "Lesson History",
     "subtitle": "View all changes made to this lesson",
@@ -1028,7 +1144,6 @@
       "value": "Value"
     }
   },
-
   "protection": {
     "lessonHasSignatures": "Lesson is locked - students have signed attendance",
     "lessonCompleted": "Completed lesson cannot be modified",
@@ -1044,7 +1159,6 @@
     "someStudentsLocked": "Some students cannot be removed because they have signed attendance",
     "fieldsLockedNotice": "Some fields are locked because students have signed attendance for this lesson"
   },
-
   "darkMode": "Dark Mode",
   "lightMode": "Light Mode",
   "myProfile": "My Profile",
@@ -1081,7 +1195,6 @@
   "yesterday": "Yesterday",
   "thisWeek": "This week",
   "thisMonth": "This month",
-
   "permissions": {
     "accessDenied": "Access Denied",
     "noUpdatePermission": "You do not have permission to edit this record.",
@@ -1092,7 +1205,6 @@
     "noScheduleExamsPermission": "You do not have permission to schedule or manage exams.",
     "noManageExamResultsPermission": "You do not have permission to record exam results."
   },
-
   "dialogs": {
     "buttons": {
       "delete": "Delete",
@@ -1194,19 +1306,16 @@
       "cannotRemoveSignedStudents": "Cannot remove student(s) who have already signed their attendance. Please clear the signature first before removing the student from this lesson."
     }
   },
-
   "tooltips": {
     "editVehicle": "Edit vehicle",
     "deleteVehicle": "Delete vehicle",
     "archiveVehicle": "Archive vehicle",
     "restoreVehicle": "Restore vehicle"
   },
-
   "vehicleActions": {
     "createVehicle": "Create Vehicle",
     "editVehicle": "Edit Vehicle"
   },
-
   "vehicleStatus": {
     "aktiv": "Active",
     "inaktiv": "Inactive",
@@ -1219,7 +1328,6 @@
     "setAsDamaged": "Mark vehicle as damaged",
     "setAsReserved": "Mark vehicle as reserved"
   },
-
   "vehicleStatuses": {
     "active": "Active",
     "inactive": "Inactive",
@@ -1231,12 +1339,10 @@
     "damaged": "Damaged",
     "archived": "Archived"
   },
-
   "vehicleTransmissions": {
     "manual": "Manual",
     "automatic": "Automatic"
   },
-
   "vehicleOptions": {
     "fuelTypes": {
       "petrol": "Petrol",
@@ -1264,12 +1370,132 @@
       "purple": "Purple"
     }
   },
-
   "vehicleDetails": {
     "basicInformation": "Basic Information",
     "technicalDetails": "Technical Details"
   },
-
+  "excuseLetter": {
+    "title": "Excuse Letter",
+    "description": "Generate an excuse letter for a student's appointment",
+    "selectAppointment": "Select Appointment",
+    "selectAppointmentDescription": "Choose the appointment for which to generate an excuse letter",
+    "appointmentType": "Appointment Type",
+    "trainingAppointments": "Driving Lessons & Appointments",
+    "lessons": "Theory Classes",
+    "noAppointments": "No appointments found",
+    "noAppointmentsDescription": "No appointments are available for this student",
+    "recipient": "Recipient",
+    "recipientPlaceholder": "e.g. School name or employer (optional)",
+    "recipientDescription": "Optional: Specify the recipient of the letter (e.g. school, employer)",
+    "generate": "Generate Excuse Letter",
+    "generating": "Generating...",
+    "showPreview": "Show Preview",
+    "generatingPreview": "Generating preview...",
+    "preview": "Preview",
+    "download": "Download",
+    "print": "Print",
+    "sendEmail": "Send via Email",
+    "recipientEmail": "Recipient Email Address",
+    "recipientEmailPlaceholder": "Enter email address",
+    "send": "Send",
+    "emailSent": "Email sent successfully",
+    "emailSentSuccess": "The excuse letter was successfully sent via email",
+    "emailError": "Error sending email",
+    "emailRequired": "Please enter an email address",
+    "invalidEmail": "Please enter a valid email address",
+    "downloadStarted": "Download started",
+    "success": "Excuse letter generated successfully",
+    "error": "Error generating excuse letter",
+    "selectAppointmentFirst": "Please select an appointment first",
+    "futureAppointment": "Future appointment",
+    "pastAppointment": "Past appointment",
+    "date": "Date",
+    "time": "Time",
+    "instructor": "Instructor",
+    "course": "Course",
+    "actions": "Actions",
+    "downloadDesc": "Download PDF document",
+    "printDesc": "Print document",
+    "sendEmailDesc": "Send document via email"
+  },
+  "ausbildungsnachweis": {
+    "title": "Training Record",
+    "description": "Generate a training record for transferring to another driving school",
+    "selectClass": "Select License Class",
+    "class": "Class",
+    "actions": "Actions",
+    "selectClassDescription": "Choose the license class for which to generate the training record",
+    "noClasses": "No classes found",
+    "noClassesDescription": "No license classes are assigned to this student",
+    "generate": "Generate Training Record",
+    "generating": "Generating...",
+    "showPreview": "Show Preview",
+    "generatingPreview": "Generating preview...",
+    "preview": "Preview",
+    "download": "Download",
+    "print": "Print",
+    "sendEmail": "Send via Email",
+    "recipientEmail": "Recipient Email Address",
+    "recipientEmailPlaceholder": "Enter email address",
+    "recipientName": "Name of new driving school",
+    "recipientNamePlaceholder": "e.g. Smith Driving School",
+    "recipientNameDescription": "Optional: Specify the name of the new driving school",
+    "send": "Send",
+    "sending": "Sending...",
+    "emailSent": "Email sent successfully",
+    "emailSentSuccess": "The training record was successfully sent via email",
+    "emailError": "Error sending email",
+    "emailRequired": "Please enter an email address",
+    "invalidEmail": "Please enter a valid email address",
+    "downloadStarted": "Download started",
+    "success": "Training record generated successfully",
+    "error": "Error generating training record",
+    "selectClassFirst": "Please select a license class first",
+    "downloadDesc": "Download PDF document",
+    "printDesc": "Print document",
+    "sendEmailDesc": "Send document via email",
+    "sendEmailDescription": "Send the training record to the receiving driving school via email",
+    "trainingProgress": "Training Progress",
+    "theoryLessons": "Theory Lessons",
+    "practicalLessons": "Practical Driving Lessons",
+    "examStatus": "Exam Status"
+  },
+  "benefactorTable": {
+    "columns": {
+      "selectAll": "Select all",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "toPay": "To Pay",
+      "paid": "Paid",
+      "balance": "Balance"
+    },
+    "actions": {
+      "view": "View",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editDesc": "Update benefactor information",
+      "payment": "Payment",
+      "paymentDesc": "Collect payment from benefactor",
+      "creditLimit": "Credit Limit",
+      "creditLimitDesc": "Adjust credit limit",
+      "copyId": "Copy ID",
+      "copyIdDesc": "Copy benefactor ID",
+      "archive": "Archive",
+      "archiveDesc": "Benefactor ({id}) will be archived.",
+      "restore": "Restore",
+      "restoreDesc": "Benefactor ({id}) will be restored.",
+      "dangerZone": "Danger Zone",
+      "delete": "Delete",
+      "deleteDesc": "Benefactor ({id}) will be deleted."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived"
+    }
+  },
   "toast": {
     "success": {
       "deleted": "Deleted",
@@ -1280,6 +1506,7 @@
       "created": "Successfully created",
       "createdSuccessfully": "{item} successfully created",
       "updatedSuccessfully": "{item} successfully updated",
+      "deletedSuccessfully": "{item} successfully deleted",
       "booked": "Successfully booked",
       "bookingSuccessful": "Successfully booked",
       "creditUpdated": "Credit was successfully updated",
@@ -1308,7 +1535,19 @@
       "vehicleDeleted": "Vehicle deleted",
       "vehicleArchived": "Vehicle successfully archived",
       "vehicleRestored": "Vehicle successfully restored",
-      "vehicleStatusUpdated": "Vehicle status updated successfully"
+      "vehicleStatusUpdated": "Vehicle status updated successfully",
+      "tagCreated": "Tag created successfully",
+      "tagUpdated": "Tag updated successfully",
+      "tagDeleted": "Tag deleted successfully",
+      "linkAdded": "Entity linked successfully",
+      "linkRemoved": "Entity link removed",
+      "guardianAdded": "Guardian relationship added",
+      "guardianRemoved": "Guardian relationship removed",
+      "predefinedTagsCreated": "Predefined tags created successfully",
+      "deletedCount": "{count} item(s) deleted successfully"
+    },
+    "info": {
+      "tagsAlreadyExist": "Predefined tags already exist"
     },
     "errors": {
       "deleteError": "Error deleting",
@@ -1374,10 +1613,17 @@
       "saveDataError": "An error occurred while saving the data",
       "fileTypeNotSupported": "File type cannot be displayed",
       "heicConversionFailed": "HEIC file could not be converted",
-      "imageNotDisplayed": "This image is not displayed"
+      "imageNotDisplayed": "This image is not displayed",
+      "tagCreateFailed": "Error creating tag",
+      "tagUpdateFailed": "Error updating tag",
+      "tagDeleteFailed": "Error deleting tag",
+      "linkFailed": "Error linking entity",
+      "removeLinkFailed": "Error removing entity link",
+      "guardianFailed": "Error adding guardian relationship",
+      "removeGuardianFailed": "Error removing guardian relationship",
+      "predefinedTagsFailed": "Error creating predefined tags"
     }
   },
-
   "entities": {
     "student": "Student",
     "students": "Students",
@@ -1402,7 +1648,6 @@
     "complianceDocument": "Compliance Document",
     "complianceDocuments": "Compliance Documents"
   },
-
   "instructorRegistration": {
     "stepLabels": {
       "photo": "Photo",
@@ -1521,8 +1766,8 @@
       }
     }
   },
-
   "operations": {
+    "view": "View",
     "benefactor": {
       "createSuccess": "Benefactor successfully created",
       "updateSuccess": "Benefactor successfully updated",
@@ -1547,7 +1792,6 @@
       "uploadPlaceholder": "Drop files here or click to select"
     }
   },
-
   "table": {
     "selected": "selected",
     "deleteWarning": "This action cannot be undone. Please proceed with caution.",
@@ -1677,7 +1921,10 @@
       "unknown": "Unknown",
       "viewDetails": "View Details",
       "copyId": "Copy ID",
-      "idCopied": "ID copied to clipboard"
+      "copyIdDesc": "Copy appointment ID to clipboard",
+      "idCopied": "ID copied to clipboard",
+      "generateExcuseLetter": "Generate Excuse Letter",
+      "generateExcuseLetterDesc": "Generate an excuse letter for this appointment"
     },
     "exams": {
       "date": "Date",
@@ -1731,7 +1978,7 @@
     },
     "documentTemplates": {
       "title": "Document Templates",
-      "description": "Manage document templates for your driving school",
+      "description": "Create and manage document templates such as training contracts, registrations, and certificates for your students.",
       "addTemplate": "Add Template",
       "templateId": "Template ID",
       "templateName": "Template Name",
@@ -1751,6 +1998,7 @@
       "yes": "Yes",
       "no": "No",
       "by": "by",
+      "createdBy": "Created by",
       "viewTemplate": "View Template",
       "editTemplate": "Edit Template",
       "editTemplateDesc": "Edit this template",
@@ -1807,6 +2055,90 @@
       "requiresSignature": "Requires Signature",
       "export": "Export",
       "selectAll": "Select All",
+      "exportTitle": "Document Templates",
+      "exportSuccess": "Export created successfully",
+      "descriptionLabel": "Description",
+      "bulk": {
+        "changeStatus": "Change Status",
+        "changeStatusTitle": "Change Status",
+        "changeStatusDescription": "Do you want to change the status of {count} template(s) to \"{status}\"?",
+        "statusChangeSuccess": "Successfully changed status of {count} template(s)",
+        "statusChangeFailed": "Failed to change status",
+        "setToActive": "Activate template(s)",
+        "setToInactive": "Deactivate template(s)",
+        "setToDraft": "Set template(s) as draft",
+        "setToArchived": "Archive template(s)",
+        "noTemplatesSelected": "No templates selected",
+        "assignBranches": "Assign Branches",
+        "assignBranchesTitle": "Assign Branches",
+        "assignBranchesDescription": "Select branches to add to the {count} selected template(s).",
+        "selectBranches": "Select Branches",
+        "selectBranchesPlaceholder": "Search and select branches...",
+        "assignBranchesNote": "Selected branches will be added to the existing branches of the templates.",
+        "branchesAssigned": "Successfully added branches to {count} template(s)",
+        "assignBranchesFailed": "Failed to assign branches",
+        "noBranchesSelected": "Please select at least one branch",
+        "assigning": "Assigning...",
+        "exportAsCSV": "Export as CSV file",
+        "exportAsExcel": "Export as Excel file",
+        "exportAsJSON": "Export as JSON file",
+        "exportAsPDF": "Export as PDF file (Print view)"
+      },
+      "bulkRegenerate": {
+        "action": "Regenerate for Students",
+        "actionDesc": "Regenerate documents for all or selected students",
+        "title": "Regenerate Documents",
+        "step1": "Step 1: Filter Options",
+        "step2": "Step 2: Select Students",
+        "step3": "Step 3: Preview",
+        "step4": "Step 4: Progress",
+        "templateInfo": "Template Information",
+        "selectDocuments": "Select which documents to regenerate",
+        "includeUnsigned": "Include unsigned documents",
+        "includeUnsignedDesc": "Regenerate documents that haven't been signed yet",
+        "includeSigned": "Include signed documents",
+        "includeSignedDesc": "Regenerate documents that have already been signed",
+        "signedWarning": "Signed documents will be archived and need to be re-signed.",
+        "selectStudentsTitle": "Select students for regeneration",
+        "selectStudentsLabel": "Select Students",
+        "allStudents": "All students",
+        "allStudentsDesc": "{count} students available",
+        "specificStudents": "Select specific students",
+        "specificStudentsDesc": "Choose individual students from the list",
+        "searchStudents": "Search students...",
+        "studentsSelected": "{count} students selected",
+        "selectAll": "Select all",
+        "deselectAll": "Deselect all",
+        "noStudentsFound": "No students found",
+        "affectedStudents": "Affected Students",
+        "template": "Template",
+        "studentList": "Student List",
+        "studentName": "Name",
+        "currentStatus": "Current Status",
+        "noDocument": "No document",
+        "noStudentsMatch": "No students match the selected criteria",
+        "pending": "Pending",
+        "inProgress": "In Progress",
+        "completed": "Completed",
+        "failed": "Failed",
+        "cancelledStatus": "Cancelled",
+        "processed": "{processed} of {total} processed",
+        "total": "Total",
+        "success": "Success",
+        "errors": "Errors",
+        "errorDetails": "Error Details",
+        "next": "Next",
+        "preview": "Preview",
+        "startRegeneration": "Start Regeneration",
+        "cancel": "Cancel",
+        "close": "Close",
+        "back": "Back",
+        "fetchStudentsFailed": "Failed to load students",
+        "previewFailed": "Failed to load preview",
+        "startFailed": "Failed to start regeneration",
+        "cancelled": "Regeneration cancelled",
+        "cancelFailed": "Failed to cancel regeneration"
+      },
       "form": {
         "createTemplate": "Create Document Template",
         "templateNameLabel": "Template Name",
@@ -1948,10 +2280,19 @@
       "REPORT": "Report",
       "LETTER": "Letter",
       "FORM": "Form",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "CONSENT_FORM": "Consent Declaration",
+      "TERMS_AND_CONDITIONS": "Terms and Conditions",
+      "DATA_PROTECTION": "Data Protection",
+      "EXAM_APPLICATION": "Examination Application",
+      "COST_ESTIMATE": "Cost Estimate",
+      "TRAINING_CONTRACT": "Training Contract",
+      "TRAINING_CERTIFICATE": "Training Certificate",
+      "EXCUSE_LETTER": "Excuse Letter",
+      "excuse_letter": "Excuse Letter",
+      "entschuldigungsschreiben": "Excuse Letter"
     }
   },
-
   "apiError": {
     "badRequest": {
       "title": "Bad Request",
@@ -1991,7 +2332,6 @@
     },
     "retryButton": "Try Again"
   },
-
   "navigation": {
     "finSuite": {
       "priceList": "Price List",
@@ -1999,10 +2339,13 @@
       "documentTemplates": "Document Templates",
       "documentConfig": "Document Configuration",
       "documentConfigDescription": "Configure layout settings for documents. Set logos, page margins, headers and footers.",
-      "invoices": "Invoices"
+      "invoices": "Invoices",
+      "costEstimates": "Cost Estimates",
+      "paymentCollection": "Payment Collection",
+      "settings": "Settings",
+      "reconciliation": "Reconciliation"
     }
   },
-
   "editor": {
     "toolbar": {
       "save": "Save Document",
@@ -2465,6 +2808,8 @@
       "student": "Student Signature",
       "instructor": "Instructor Signature",
       "guardian": "Guardian Signature",
+      "guardian1": "1st Legal Guardian",
+      "guardian2": "2nd Legal Guardian",
       "drivingSchool": "Driving School Signature"
     },
     "hints": {
@@ -2472,9 +2817,42 @@
       "instructor": "Instructor signature required here",
       "guardian": "Legal guardian signature required here",
       "drivingSchool": "Driving school signature required here"
+    },
+    "selectType": "Select Signature",
+    "selectTypePlaceholder": "Select who is signing",
+    "signerName": "Signer Name",
+    "signerNamePlaceholder": "Enter the name of the signer",
+    "signerNameRequired": "Signer name is required for guardian signatures",
+    "confirmIdentity": {
+      "label": "I confirm my identity",
+      "student": "I confirm that I am the above-named student and that my personal information is correct. I agree to sign this document electronically and confirm the accuracy of my information.",
+      "guardian1": "I confirm that I am the 1st legal guardian of the above-named student. I agree to this declaration on behalf of my ward and sign this document electronically.",
+      "guardian2": "I confirm that I am the 2nd legal guardian of the above-named student. I agree to this declaration on behalf of my ward and sign this document electronically.",
+      "drivingSchool": "I confirm that I am an authorized representative of the driving school and sign this document on behalf of the driving school.",
+      "required": "You must confirm your identity to sign this document"
+    },
+    "status": {
+      "title": "Signature Status",
+      "signed": "Signed",
+      "pending": "Pending",
+      "notRequired": "Not Required",
+      "signedAt": "Signed at",
+      "signedBy": "Signed by",
+      "collectSignature": "Collect Signature",
+      "allCollected": "All required signatures have been collected",
+      "missingSignatures": "Missing signatures"
+    },
+    "types": {
+      "drivingSchool": "Driving School",
+      "student": "Student",
+      "guardian1": "1st Legal Guardian",
+      "guardian2": "2nd Legal Guardian"
+    },
+    "errors": {
+      "drivingSchoolNotConfigured": "Driving School Signature Not Configured",
+      "drivingSchoolNotConfiguredDescription": "Please configure the driving school signature in document layout settings before you can sign documents."
     }
   },
-
   "documentConfig": {
     "signature": {
       "title": "School Signature",
@@ -2491,7 +2869,6 @@
       "removeSignature": "Remove Signature"
     }
   },
-
   "button": {
     "cancel": "Cancel",
     "delete": "Delete",
@@ -2500,16 +2877,15 @@
     "deleteFiles": "Delete Files",
     "reset": "Reset"
   },
-
   "fileManager": {
     "allFiles": "All Files",
     "searchPlaceholder": "Search file...",
     "fileTypes": "File Types",
     "createdOn": "Created On",
     "title": "File Manager",
-    "list": "List"
+    "list": "List",
+    "noPreviewAvailable": "No preview available"
   },
-
   "fileUpload": {
     "uploadFiles": "Upload Files",
     "upload": "Upload",
@@ -2523,7 +2899,6 @@
     "browse": "browse",
     "searchOnDevice": "to search on your device"
   },
-
   "datePicker": {
     "today": "Today",
     "yesterday": "Yesterday",
@@ -2536,7 +2911,6 @@
     "selectDate": "Select Date",
     "apply": "Apply"
   },
-
   "fileTypes": {
     "image": "Image",
     "pdf": "PDF",
@@ -2549,7 +2923,6 @@
     "text": "Text",
     "code": "Code"
   },
-
   "alert": {
     "deleteFile": {
       "title": "Delete File",
@@ -2560,7 +2933,6 @@
       "description": "These {count} file(s) cannot be restored. Are you sure you want to delete them?"
     }
   },
-
   "filters": {
     "lessonDate": "Lesson Date",
     "courseDate": "Course Date",
@@ -2572,7 +2944,6 @@
     "selectBranch": "Select branch",
     "reset": "Reset"
   },
-
   "lessons": {
     "createLesson": "Create Lesson",
     "editLesson": "Edit Theory Lesson",
@@ -2663,7 +3034,6 @@
       "studentMarked": "{name} marked as {status}"
     }
   },
-
   "courses": {
     "dateInformation": "Date Information",
     "startDate": "Start Date",
@@ -2710,7 +3080,6 @@
       "loadingError": "Error loading classes & branches! Please try again."
     }
   },
-
   "lessonTemplates": {
     "title": "Lesson Templates",
     "description": "Manage templates for frequently used lesson configurations",
@@ -2757,7 +3126,6 @@
       "selectBranches": "Select branches"
     }
   },
-
   "tuv": {
     "title": "TÜV",
     "success": {
@@ -2767,11 +3135,9 @@
       "deleteFailed": "Error deleting TÜV entry"
     }
   },
-
   "days": "days",
   "enabled": "Enabled",
   "disabled": "Disabled",
-
   "pageHeaders": {
     "apps": "Apps",
     "fsManager": "FS Manager",
@@ -2780,7 +3146,6 @@
     "calendar": "Calendar",
     "vehicles": "Vehicles"
   },
-
   "testStatus": {
     "scheduled": "Scheduled",
     "completed": "Completed",
@@ -2788,14 +3153,12 @@
     "postponed": "Postponed",
     "archived": "Archived"
   },
-
   "instructorStatus": {
     "active": "Active",
     "draft": "Draft",
     "inactive": "Inactive",
     "archived": "Archived"
   },
-
   "calendar": {
     "pendingRequest": {
       "title": "Pending Request",
@@ -2867,64 +3230,44 @@
       "updateButton": "Update"
     }
   },
-
-  "settings": {
-    "title": "Settings",
-    "tabs": {
-      "general": "General",
-      "layout": "Layout",
-      "colors": "Colors"
-    },
-    "theme": {
-      "title": "Appearance",
-      "description": "Choose the color scheme for the user interface",
-      "light": "Light",
-      "dark": "Dark",
-      "system": "System"
-    },
-    "direction": {
-      "title": "Text Direction",
-      "description": "Set the reading direction of the user interface",
-      "ltr": "LTR",
-      "rtl": "RTL"
-    },
-    "layout": {
-      "title": "Choose Layout",
-      "description": "Select the navigation layout style"
-    },
-    "colors": {
-      "title": "Color Scheme",
-      "description": "Choose your preferred accent color",
-      "presets": {
-        "blue": "Blue",
-        "sky": "Sky",
-        "cyan": "Cyan",
-        "navy": "Navy",
-        "indigo": "Indigo",
-        "violet": "Violet",
-        "purple": "Purple",
-        "fuchsia": "Fuchsia",
-        "pink": "Pink",
-        "rose": "Rose",
-        "coral": "Coral",
-        "red": "Red",
-        "maroon": "Maroon",
-        "orange": "Orange",
-        "amber": "Amber",
-        "yellow": "Yellow",
-        "gold": "Gold",
-        "lime": "Lime",
-        "green": "Green",
-        "emerald": "Emerald",
-        "mint": "Mint",
-        "teal": "Teal",
-        "olive": "Olive",
-        "slate": "Slate",
-        "gray": "Gray",
-        "zinc": "Zinc",
-        "neutral": "Neutral",
-        "stone": "Stone"
-      }
-    }
+  "documentTypes": {
+    "ausbildungsvertrag": "Training Contract",
+    "agb": "Terms and Conditions",
+    "ausbildungsnachweis": "Training Certificate",
+    "pruefungsantrag": "Exam Application",
+    "datenschutz": "Data Protection",
+    "einverstaendniserklaerung": "Consent Declaration",
+    "kostenvoranschlag": "Cost Estimate",
+    "rechnung": "Invoice",
+    "bescheinigung": "Certificate",
+    "sonstiges": "Other",
+    "training_contract": "Training Contract",
+    "terms_and_conditions": "Terms and Conditions",
+    "training_certificate": "Training Certificate",
+    "exam_application": "Exam Application",
+    "data_protection": "Data Protection",
+    "consent_form": "Consent Declaration",
+    "cost_estimate": "Cost Estimate",
+    "invoice": "Invoice",
+    "certificate": "Certificate",
+    "other": "Other",
+    "CONTRACT": "Contract",
+    "INVOICE": "Invoice",
+    "CERTIFICATE": "Certificate",
+    "AGREEMENT": "Agreement",
+    "REPORT": "Report",
+    "LETTER": "Letter",
+    "FORM": "Form",
+    "OTHER": "Other",
+    "CONSENT_FORM": "Consent Declaration",
+    "TERMS_AND_CONDITIONS": "Terms and Conditions",
+    "DATA_PROTECTION": "Data Protection",
+    "EXAM_APPLICATION": "Exam Application",
+    "COST_ESTIMATE": "Cost Estimate",
+    "TRAINING_CONTRACT": "Training Contract",
+    "TRAINING_CERTIFICATE": "Training Certificate",
+    "EXCUSE_LETTER": "Excuse Letter",
+    "excuse_letter": "Excuse Letter",
+    "entschuldigungsschreiben": "Excuse Letter"
   }
 }

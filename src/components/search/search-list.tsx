@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
@@ -13,32 +13,75 @@ import {
   PiXBold,
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
-import { pageLinks } from './page-links.data';
+import { useSearchLinks } from '@/hooks/use-search-links';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export default function SearchList({ onClose }: { onClose?: () => void }) {
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [searchText, setSearchText] = useState('');
+  const { t } = useNavigationTranslation();
 
-  let menuItemsFiltered = pageLinks;
-  if (searchText.length > 0) {
-    menuItemsFiltered = pageLinks.filter((item: any) => {
-      const label = item.name;
-      return (
-        label.match(searchText.toLowerCase()) ||
-        (label.toLowerCase().match(searchText.toLowerCase()) && label)
-      );
+  // Get search links with i18n and permission filtering
+  const searchLinks = useSearchLinks();
+
+  // Filter links based on search text
+  const filteredLinks = useMemo(() => {
+    if (!searchText || searchText.length === 0) {
+      return searchLinks;
+    }
+
+    const normalizedSearch = searchText.toLowerCase().trim();
+
+    // First filter items that match
+    const matchingItems = searchLinks.filter((item) => {
+      // Check display name
+      if (item.name.toLowerCase().includes(normalizedSearch)) {
+        return true;
+      }
+
+      // Check aliases
+      if (item.aliases?.some((alias) => alias.toLowerCase().includes(normalizedSearch))) {
+        return true;
+      }
+
+      return false;
     });
-  }
+
+    // Now we need to handle section labels
+    // Only include section labels if they have matching items after them
+    const result: typeof searchLinks = [];
+    let currentLabel: (typeof searchLinks)[0] | null = null;
+    let hasItemsAfterLabel = false;
+
+    for (const item of matchingItems) {
+      // Section labels don't have href
+      if (!item.href) {
+        // If we had a previous label with items, add it
+        if (currentLabel && hasItemsAfterLabel) {
+          result.push(currentLabel);
+        }
+        currentLabel = item;
+        hasItemsAfterLabel = false;
+      } else {
+        // This is a regular item
+        if (currentLabel && !hasItemsAfterLabel) {
+          result.push(currentLabel);
+          hasItemsAfterLabel = true;
+        }
+        result.push(item);
+      }
+    }
+
+    return result;
+  }, [searchLinks, searchText]);
 
   useEffect(() => {
     if (inputRef?.current) {
-      // @ts-ignore
       inputRef.current.focus();
     }
     return () => {
-      inputRef.current = null;
+      // Cleanup ref on unmount
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -48,8 +91,8 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
           variant="flat"
           value={searchText}
           ref={inputRef}
-          onChange={(e) => setSearchText(() => e.target.value)}
-          placeholder="Suche hier"
+          onChange={(e) => setSearchText(e.target.value)}
+          placeholder={t('search.placeholder')}
           className="flex-1"
           prefix={
             <PiMagnifyingGlassBold className="h-[18px] w-[18px] text-gray-600" />
@@ -62,10 +105,10 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                 className="h-auto w-auto px-0"
                 onClick={(e) => {
                   e.preventDefault();
-                  setSearchText(() => '');
+                  setSearchText('');
                 }}
               >
-                Löschen
+                {t('search.clear')}
               </Button>
             )
           }
@@ -82,11 +125,11 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
 
       <div className="custom-scrollbar max-h-[60vh] overflow-y-auto border-t border-gray-300 px-2 py-4">
         <>
-          {menuItemsFiltered.length === 0 ? (
+          {filteredLinks.length === 0 ? (
             <Empty
               className="scale-75"
               image={<SearchNotFoundIcon />}
-              text="No Result Found"
+              text={t('search.noResults')}
               textClassName="text-xl"
             />
           ) : (
@@ -94,18 +137,19 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
               as="h6"
               className="mb-5 px-3 font-semibold dark:text-gray-700"
             >
-              Schnellsuche Links
+              {t('search.quickLinks')}
             </Title>
           )}
         </>
 
-        {menuItemsFiltered.map((item, index) => {
+        {filteredLinks.map((item, index) => {
           return (
             <Fragment key={item.name + '-' + index}>
               {item?.href ? (
                 <Link
-                  href={item?.href as string}
-                  className="relative my-0.5 flex items-center rounded-lg px-3 py-2 text-sm hover:bg-gray-100 focus:outline-none focus-visible:bg-gray-100 dark:hover:bg-gray-0/50 dark:hover:backdrop-blur-lg"
+                  href={item.href}
+                  onClick={onClose}
+                  className="relative my-0.5 flex items-center rounded-lg px-3 py-2 text-sm hover:bg-gray-100 focus:outline-none focus-visible:bg-gray-100 hover:bg-gray-0/50 hover:backdrop-blur-lg"
                 >
                   <span className="inline-flex items-center justify-center rounded-md border border-gray-300 p-2 text-gray-500">
                     <PiFileTextDuotone className="h-5 w-5" />
@@ -116,7 +160,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                       {item.name}
                     </span>
                     <span className="text-gray-500">
-                      {item?.href as string}
+                      {item.href}
                     </span>
                   </span>
                 </Link>

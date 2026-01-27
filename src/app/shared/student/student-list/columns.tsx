@@ -10,7 +10,7 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
-import { DashboardTranslationFn } from '@/types/i18n';
+import { DashboardTranslationFn, DashboardKeys } from '@/types/i18n';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import React from 'react';
 import dynamic from 'next/dynamic';
@@ -31,37 +31,74 @@ const DropdownMenuComponent = dynamic(
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
-function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
-    case 'pending':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-    case 'aktiv':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-        </div>
-      );
-    case 'overdue':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
-  }
+function getStatusBadge(status: string, t: DashboardTranslationFn) {
+  const statusKey = status?.toUpperCase();
+
+  // Map status to badge color and translation key
+  const statusConfig: Record<
+    string,
+    { color?: string; className?: string; textClass: string; labelKey: string }
+  > = {
+    ACTIVE: {
+      color: 'success',
+      textClass: 'text-green-dark',
+      labelKey: 'table.status.active',
+    },
+    INACTIVE: {
+      color: 'warning',
+      textClass: 'text-orange-dark',
+      labelKey: 'table.status.inactive',
+    },
+    QUIT: {
+      color: 'danger',
+      textClass: 'text-red-dark',
+      labelKey: 'table.status.quit',
+    },
+    TRANSFERRED_OUT: {
+      className: 'bg-blue-400',
+      textClass: 'text-blue-600',
+      labelKey: 'table.status.transferredOut',
+    },
+    TRANSFERRED_IN: {
+      className: 'bg-cyan-400',
+      textClass: 'text-cyan-600',
+      labelKey: 'table.status.transferredIn',
+    },
+    COMPLETED: {
+      className: 'bg-emerald-500',
+      textClass: 'text-emerald-700',
+      labelKey: 'table.status.completed',
+    },
+    SUSPENDED: {
+      color: 'danger',
+      textClass: 'text-red-dark',
+      labelKey: 'table.status.suspended',
+    },
+    ARCHIVED: {
+      className: 'bg-gray-400',
+      textClass: 'text-gray-600',
+      labelKey: 'table.status.archived',
+    },
+  };
+
+  const config = statusConfig[statusKey] || {
+    className: 'bg-gray-400',
+    textClass: 'text-gray-600',
+    labelKey: '',
+  };
+
+  const label = config.labelKey ? t(config.labelKey as DashboardKeys) : status;
+
+  return (
+    <div className="flex items-center">
+      <Badge
+        {...(config.color ? { color: config.color as any } : {})}
+        {...(config.className ? { className: config.className } : {})}
+        renderAsDot
+      />
+      <Text className={`ms-2 font-medium ${config.textClass}`}>{label}</Text>
+    </div>
+  );
 }
 
 function getBalanceBadge(value: string) {
@@ -105,8 +142,8 @@ function GetStatusBadge(status: string, newText: string) {
           variant="outline"
           size="sm"
           className={cn(
-            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
-            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+            'ml-2 border border-green bg-green/40 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 backdrop-blur',
+            'group-hover:bg-green/100 group-hover:text-green-900'
           )}
         >
           {newText}
@@ -119,9 +156,8 @@ function GetStatusBadge(status: string, newText: string) {
           variant="flat"
           size="sm"
           className={cn(
-            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
-            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
-            'bg-opacity-50'
+            'ml-2 border border-red bg-red/50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-gray-0 backdrop-blur',
+            'group-hover:bg-red/100 group-hover:text-gray-0'
           )}
         >
           {newText}
@@ -305,7 +341,7 @@ export const getColumns = ({
     dataIndex: 'status',
     key: 'status',
     width: 120,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => getStatusBadge(value, t),
   },
   {
     title: <HeaderCell title={t('table.columns.phone')} />,
@@ -481,20 +517,20 @@ export const getColumns = ({
                   ? [
                       {
                         onClick: () =>
-                          row.status !== 'ARCHIVIERT'
+                          row.status !== 'ARCHIVED'
                             ? props.onArchiveItem!(row.id)
                             : props.onRestoreItem!(row.id),
                         color: 'warning' as const,
                         title:
-                          row.status !== 'ARCHIVIERT'
+                          row.status !== 'ARCHIVED'
                             ? t('table.actions.archive')
                             : t('table.actions.restore'),
                         description:
-                          row.status !== 'ARCHIVIERT'
+                          row.status !== 'ARCHIVED'
                             ? t('table.actions.archiveDesc')
                             : t('table.actions.restoreDesc'),
                         startContent:
-                          row.status !== 'ARCHIVIERT' ? (
+                          row.status !== 'ARCHIVED' ? (
                             <IoArchiveOutline className={iconClasses} />
                           ) : (
                             <MdSettingsBackupRestore className={iconClasses} />

@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import CheckboxComponent from '@/components/ui/checkbox-component';
-import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/kalender/utils/translate-appointment-type';
+import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/calendar/utils/translate-appointment-type';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 import { TStudent } from 'store/fs-manager/types';

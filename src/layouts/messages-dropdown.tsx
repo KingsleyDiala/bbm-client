@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { RefObject, useState } from 'react';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
+import { formatDistance, parseISO } from 'date-fns';
 import cn from '@/utils/class-names';
 import { Popover } from '@/components/ui/popover';
 import { Title, Text } from '@/components/ui/text';
@@ -13,8 +12,6 @@ import { routes } from '@/config/routes';
 import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
 import { PiCheck } from 'react-icons/pi';
-
-dayjs.extend(relativeTime);
 
 const data = [
   {
@@ -176,7 +173,7 @@ function MessagesList({
                       {item.message}
                     </Text>
                     <span className="ms-auto whitespace-nowrap pe-8 text-xs text-gray-500">
-                      {dayjs(item.sendTime).fromNow(true)}
+                      {formatDistance(parseISO(item.sendTime), new Date())}
                     </span>
                   </div>
                 </div>

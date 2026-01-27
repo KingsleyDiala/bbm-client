@@ -2,12 +2,15 @@
 
 import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTable } from '@/hooks/use-table';
+import { useTranslations } from 'next-intl';
+import { useTable, FilterState } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/invoice/invoice-list/columns';
-import { IFilterState } from '@/app/(dashboard)/fs-manager/fahrschueler/student-table';
+import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
+import { StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/invoice-data';
+
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
   { ssr: false }
@@ -17,14 +20,100 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  amount: { type: 'range', value: ['', ''] },
-  createdAt: { type: 'date', value: [null, null] },
-  dueDate: { type: 'date', value: [null, null] },
+  total_amount: { type: 'range', value: ['', ''] },
+  created_at: { type: 'date', value: [null, null] },
+  due_date: { type: 'date', value: [null, null] },
   status: { type: 'string', value: '' },
 };
 
-export default function InvoiceTable({ data = [] }: { data: any[] }) {
+interface InvoiceTableProps {
+  data: StandaloneInvoiceWithRelations[];
+  isLoading?: boolean;
+  isError?: boolean;
+}
+
+export default function InvoiceTable({
+  data = [],
+  isLoading: externalLoading = false,
+  isError: _isError = false,
+}: InvoiceTableProps) {
+  const t = useTranslations('standalone-invoice');
   const [pageSize, setPageSize] = useState(10);
+
+  // Filter function for invoices
+  const applyFilters = useCallback(
+    (
+      invoices: StandaloneInvoiceWithRelations[],
+      filters: FilterState,
+      searchTerm: string
+    ): StandaloneInvoiceWithRelations[] => {
+      return invoices.filter((invoice) => {
+        // Filter by search term (customer name, email, invoice number)
+        if (searchTerm) {
+          const searchLower = searchTerm.toLowerCase();
+          const customerName = invoice.customer?.name?.toLowerCase() || '';
+          const customerEmail = invoice.customer?.email?.toLowerCase() || '';
+          const invoiceNumber =
+            invoice.invoice_number_formatted?.toLowerCase() || '';
+
+          const matchesSearch =
+            customerName.includes(searchLower) ||
+            customerEmail.includes(searchLower) ||
+            invoiceNumber.includes(searchLower);
+
+          if (!matchesSearch) return false;
+        }
+
+        // Filter by status
+        if (filters.status?.value && filters.status.value !== '') {
+          if (invoice.status !== filters.status.value) return false;
+        }
+
+        // Filter by amount range
+        if (filters.total_amount?.value) {
+          const [minStr, maxStr] = filters.total_amount.value;
+          const amount = Number(invoice.total_amount);
+
+          if (minStr && minStr !== '') {
+            const min = Number(minStr);
+            if (amount < min) return false;
+          }
+
+          if (maxStr && maxStr !== '') {
+            const max = Number(maxStr);
+            if (amount > max) return false;
+          }
+        }
+
+        // Filter by created_at date range
+        if (filters.created_at?.value) {
+          const [startDate, endDate] = filters.created_at.value;
+          if (startDate && endDate) {
+            const invoiceDate = new Date(invoice.created_at);
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            if (invoiceDate < start || invoiceDate > end) return false;
+          }
+        }
+
+        // Filter by due_date range
+        if (filters.due_date?.value) {
+          const [startDate, endDate] = filters.due_date.value;
+          if (startDate && endDate) {
+            const dueDate = new Date(invoice.due_date);
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            if (dueDate < start || dueDate > end) return false;
+          }
+        }
+
+        return true;
+      });
+    },
+    []
+  );
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -38,7 +127,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
   }, []);
 
   const {
-    isLoading,
+    isLoading: tableLoading,
     isFiltered,
     tableData,
     currentPage,
@@ -56,7 +145,10 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
     handleSelectAll,
     handleDelete,
     handleReset,
-  } = useTable(data, pageSize, () => [], filterState);
+  } = useTable(data, pageSize, applyFilters, filterState);
+
+  // Combine external loading state with table loading state
+  const isLoading = externalLoading || tableLoading;
 
   const columns = React.useMemo(
     () =>
@@ -68,6 +160,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
         onDeleteItem,
         onChecked: handleRowSelect,
         handleSelectAll,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -78,6 +171,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
       onDeleteItem,
       handleRowSelect,
       handleSelectAll,
+      t,
     ]
   );
 
@@ -119,6 +213,7 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
+            t={t}
           />
         }
         tableFooter={
@@ -129,9 +224,9 @@ export default function InvoiceTable({ data = [] }: { data: any[] }) {
               handleDelete(ids);
             }}
           >
-            <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              Re-send {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Invoices' : 'Invoice'}{' '}
+            <Button size="sm" className="bg-gray-200 text-gray-800">
+              {t('table.resend')} {selectedRowKeys.length}{' '}
+              {selectedRowKeys.length > 1 ? t('table.invoices') : t('table.invoice')}{' '}
             </Button>
           </TableFooter>
         }

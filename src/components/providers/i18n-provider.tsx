@@ -4,6 +4,37 @@ import { NextIntlClientProvider } from 'next-intl';
 import { ReactNode, useState, useEffect, useMemo } from 'react';
 import { defaultLanguage, type Language } from '@/lib/i18n-constants';
 
+/**
+ * Dynamically load all locale files for a given locale.
+ * Uses dynamic imports with template literals for webpack compatibility.
+ */
+const loadLocaleMessages = (locale: Language) =>
+  Promise.all([
+    import(`@/locales/${locale}/analytics.json`),
+    import(`@/locales/${locale}/auth.json`),
+    import(`@/locales/${locale}/booking.json`),
+    import(`@/locales/${locale}/common.json`),
+    import(`@/locales/${locale}/companySettings.json`),
+    import(`@/locales/${locale}/compliance.json`),
+    import(`@/locales/${locale}/contacts.json`),
+    import(`@/locales/${locale}/costEstimate.json`),
+    import(`@/locales/${locale}/creditTransactions.json`),
+    import(`@/locales/${locale}/dashboard.json`),
+    import(`@/locales/${locale}/errors.json`),
+    import(`@/locales/${locale}/forms.json`),
+    import(`@/locales/${locale}/helpCenter.json`),
+    import(`@/locales/${locale}/invoice.json`),
+    import(`@/locales/${locale}/licenseApplications.json`),
+    import(`@/locales/${locale}/navigation.json`),
+    import(`@/locales/${locale}/pages.json`),
+    import(`@/locales/${locale}/paymentCollection.json`),
+    import(`@/locales/${locale}/reconciliation.json`),
+    import(`@/locales/${locale}/retention.json`),
+    import(`@/locales/${locale}/roles.json`),
+    import(`@/locales/${locale}/standalone-invoice.json`),
+    import(`@/locales/${locale}/tables.json`),
+  ]);
+
 interface I18nProviderProps {
   children: ReactNode;
   messages?: any;
@@ -39,27 +70,7 @@ export default function I18nProvider({
     }
 
     // Only load client-side if server didn't provide messages (rare edge case)
-    const targetLocale = currentLocale;
-
-    Promise.all([
-      import(`@/locales/${targetLocale}/analytics.json`),
-      import(`@/locales/${targetLocale}/auth.json`),
-      import(`@/locales/${targetLocale}/booking.json`),
-      import(`@/locales/${targetLocale}/common.json`),
-      import(`@/locales/${targetLocale}/companySettings.json`),
-      import(`@/locales/${targetLocale}/compliance.json`),
-      import(`@/locales/${targetLocale}/creditTransactions.json`),
-      import(`@/locales/${targetLocale}/dashboard.json`),
-      import(`@/locales/${targetLocale}/errors.json`),
-      import(`@/locales/${targetLocale}/forms.json`),
-      import(`@/locales/${targetLocale}/invoice.json`),
-      import(`@/locales/${targetLocale}/licenseApplications.json`),
-      import(`@/locales/${targetLocale}/navigation.json`),
-      import(`@/locales/${targetLocale}/pages.json`),
-      import(`@/locales/${targetLocale}/retention.json`),
-      import(`@/locales/${targetLocale}/roles.json`),
-      import(`@/locales/${targetLocale}/tables.json`),
-    ])
+    loadLocaleMessages(currentLocale)
       .then(
         ([
           analytics,
@@ -68,16 +79,22 @@ export default function I18nProvider({
           common,
           companySettings,
           compliance,
+          contacts,
+          costEstimate,
           creditTransactions,
           dashboard,
           errors,
           forms,
+          helpCenter,
           invoice,
           licenseApplications,
           navigation,
           pages,
+          paymentCollection,
+          reconciliation,
           retention,
           roles,
+          standaloneInvoice,
           tables,
         ]) => {
           setClientMessages({
@@ -87,16 +104,22 @@ export default function I18nProvider({
             common: common.default,
             companySettings: companySettings.default,
             compliance: compliance.default,
+            contacts: contacts.default,
+            costEstimate: costEstimate.default,
             creditTransactions: creditTransactions.default,
             dashboard: dashboard.default,
             errors: errors.default,
             forms: forms.default,
+            helpCenter: helpCenter.default,
             invoice: invoice.default,
             licenseApplications: licenseApplications.default,
             navigation: navigation.default,
             pages: pages.default,
+            paymentCollection: paymentCollection.default,
+            reconciliation: reconciliation.default,
             retention: retention.default,
             roles: roles.default,
+            'standalone-invoice': standaloneInvoice.default,
             tables: tables.default,
           });
           setIsLoading(false);

@@ -15,7 +15,7 @@ export async function setLocaleCookie(locale: SupportedLocale) {
     throw new Error('Invalid locale');
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   cookieStore.set(LOCALE_COOKIE_NAME, locale, {
     path: '/',
@@ -29,7 +29,7 @@ export async function setLocaleCookie(locale: SupportedLocale) {
  * Server action to get the user's locale preference
  */
 export async function getLocaleCookie(): Promise<SupportedLocale> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const locale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
 
   const validLocales: readonly string[] = languages;

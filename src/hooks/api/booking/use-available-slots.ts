@@ -5,7 +5,7 @@
  * Returns slot data structured for the booking wizard.
  */
 
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, addDays, parseISO, isToday, isTomorrow } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { useLocale } from 'next-intl';
@@ -266,9 +266,12 @@ export function useAvailableSlots(
     durationMins: 45, // Default lesson duration
   };
 
-  const query = useQuery(
-    bookingQueryKeys.availableSlots(queryParams),
-    async () => {
+  const query = useQuery<{
+    days: AvailableDay[];
+    settings: BackendSettings;
+  }>({
+    queryKey: bookingQueryKeys.availableSlots(queryParams),
+    queryFn: async () => {
       if (!instructorId) {
         throw new Error('Instructor ID is required');
       }
@@ -289,17 +292,12 @@ export function useAvailableSlots(
         settings: response.settings,
       };
     },
-    {
-      enabled: enabled && !!instructorId,
-      staleTime: 15000, // 15 seconds
-      cacheTime: 5 * 60 * 1000, // 5 minutes
-      refetchInterval,
-      refetchOnWindowFocus: true,
-      onError: (error) => {
-        console.error('Error fetching available slots:', error);
-      },
-    }
-  );
+    enabled: enabled && !!instructorId,
+    staleTime: 15000, // 15 seconds
+    gcTime: 5 * 60 * 1000, // 5 minutes
+    refetchInterval,
+    refetchOnWindowFocus: true,
+  });
 
   // Helper to get slots for a specific date
   const getSlotsForDate = (date: string): TimeSlot[] => {
@@ -354,9 +352,9 @@ export function usePrefetchAvailableSlots() {
       durationMins: 45,
     };
 
-    await queryClient.prefetchQuery(
-      bookingQueryKeys.availableSlots(queryParams),
-      async () => {
+    await queryClient.prefetchQuery({
+      queryKey: bookingQueryKeys.availableSlots(queryParams),
+      queryFn: async () => {
         const response = await fetchAvailableSlots(
           instructorId,
           startDateStr,
@@ -372,10 +370,8 @@ export function usePrefetchAvailableSlots() {
           settings: response.settings,
         };
       },
-      {
-        staleTime: 15000,
-      }
-    );
+      staleTime: 15000,
+    });
   };
 }
 

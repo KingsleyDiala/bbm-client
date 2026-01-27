@@ -47,6 +47,15 @@ const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
       )}`
     : '';
 
+  // Don't render if previewUrl is missing
+  if (!previewUrl) {
+    return (
+      <div className="flex h-fit min-h-[300px] flex-col items-center justify-center">
+        <p className="text-gray-500">{t('fileManager.noPreviewAvailable')}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-fit min-h-[300px] flex-col items-center justify-center">
       {(loading || isLoading) && (

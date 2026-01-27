@@ -1,7 +1,11 @@
 import { accountApi } from '@/utils/api-core';
 import { AxiosResponse } from 'axios';
 import type { TInstructor, TStudent } from 'store/fs-manager/types';
-import type { TStudentDocument } from '@/types/document-templates';
+import type {
+  TStudentDocument,
+  SignatureType,
+  DocumentSignatureStatusResponse,
+} from '@/types/document-templates';
 import apiClient from '@/lib/api-client';
 
 const studentApiHelper = {
@@ -56,12 +60,14 @@ const studentApiHelper = {
   },
   generateDocument: async (
     studentId: string,
-    documentType: string
+    documentType: string,
+    variablesData?: Record<string, any>
   ): Promise<AxiosResponse<any>> => {
     const response = await accountApi.post(
       `/documents/generate/${documentType}/${studentId}`,
       {
         document_types: [documentType],
+        ...(variablesData && { variables_data: variablesData }),
       }
     );
     return response;
@@ -84,11 +90,23 @@ const studentApiHelper = {
     studentId: string,
     documentId: string,
     signatureFile: File,
-    signatureType: 'student' | 'instructor' | 'guardian'
+    signatureType: SignatureType,
+    options?: {
+      signerName?: string;
+      confirmedIdentity?: boolean;
+    }
   ): Promise<AxiosResponse<TStudentDocument>> => {
     const formData = new FormData();
     formData.append('signature', signatureFile);
     formData.append('signatureType', signatureType);
+
+    // Add optional parameters
+    if (options?.signerName) {
+      formData.append('signerName', options.signerName);
+    }
+    if (options?.confirmedIdentity !== undefined) {
+      formData.append('confirmedIdentity', String(options.confirmedIdentity));
+    }
 
     const response = await apiClient.post(
       `/fahrschule/students/${studentId}/documents/${documentId}/sign`,
@@ -98,6 +116,15 @@ const studentApiHelper = {
           'Content-Type': 'multipart/form-data',
         },
       }
+    );
+    return response;
+  },
+  getSignatureStatus: async (
+    studentId: string,
+    documentId: string
+  ): Promise<AxiosResponse<{ success: boolean; data: DocumentSignatureStatusResponse }>> => {
+    const response = await accountApi.get(
+      `/fahrschule/students/${studentId}/documents/${documentId}/signature-status`
     );
     return response;
   },

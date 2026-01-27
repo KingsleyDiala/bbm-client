@@ -1,11 +1,19 @@
 'use client';
 
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { Badge } from '@/components/ui/badge';
 import { Title, Text } from '@/components/ui/text';
 import Table from '@/components/ui/table';
 import { siteConfig } from '@/config/site.config';
+
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('de-DE', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(value);
+};
 
 const invoiceItems = [
   {
@@ -43,7 +51,7 @@ const invoiceItems = [
   },
 ];
 
-const columns = [
+const getColumns = (t: (key: string) => string) => [
   {
     title: '#',
     dataIndex: 'id',
@@ -51,7 +59,7 @@ const columns = [
     width: 50,
   },
   {
-    title: 'Item',
+    title: t('form.item'),
     dataIndex: 'product',
     key: 'product',
     width: 250,
@@ -71,28 +79,29 @@ const columns = [
   },
 
   {
-    title: 'Quantity',
+    title: t('form.quantity'),
     dataIndex: 'quantity',
     key: 'quantity',
     width: 200,
   },
   {
-    title: 'Unit Price',
+    title: t('lineItems.unitPrice'),
     dataIndex: 'unitPrice',
     key: 'unitPrice',
     width: 200,
-    render: (value: string) => <Text className="font-medium">${value}</Text>,
+    render: (value: number) => <Text className="font-medium">{formatCurrency(value)}</Text>,
   },
   {
-    title: 'Total',
+    title: t('total'),
     dataIndex: 'total',
     key: 'total',
     width: 200,
-    render: (value: string) => <Text className="font-medium">${value}</Text>,
+    render: (value: number) => <Text className="font-medium">{formatCurrency(value)}</Text>,
   },
 ];
 
-function InvoiceDetailsListTable() {
+function InvoiceDetailsListTable({ t }: { t: (key: string) => string }) {
+  const columns = getColumns(t);
   return (
     <Table
       data={invoiceItems}
@@ -106,13 +115,14 @@ function InvoiceDetailsListTable() {
 }
 
 export default function InvoiceDetails() {
+  const t = useTranslations('standalone-invoice');
+
   return (
     <div className="w-full rounded-xl border border-gray-200 p-5 text-sm sm:p-6 lg:p-8 2xl:p-10">
       <div className="mb-12 flex flex-col-reverse items-start justify-between md:mb-16 md:flex-row">
         <Image
           src={siteConfig.logo}
           alt={siteConfig.title}
-          className="dark:invert"
           priority
         />
         <div className="mb-4 md:mb-0">
@@ -122,17 +132,17 @@ export default function InvoiceDetails() {
             rounded="md"
             className="mb-3 md:mb-2"
           >
-            Paid
+            {t('details.paid')}
           </Badge>
           <Title as="h6">INV - #246098</Title>
-          <Text className="mt-0.5 text-gray-500">Invoice Number</Text>
+          <Text className="mt-0.5 text-gray-500">{t('invoiceNumber')}</Text>
         </div>
       </div>
 
       <div className="mb-12 grid gap-4 xs:grid-cols-2 sm:grid-cols-3 sm:grid-rows-1">
         <div className="">
           <Title as="h6" className="mb-3.5 font-semibold">
-            From
+            {t('details.from')}
           </Title>
           <Text className="mb-1.5 text-sm font-semibold uppercase">
             REDQ, INC
@@ -143,14 +153,14 @@ export default function InvoiceDetails() {
           </Text>
           <Text className="mb-4 sm:mb-6 md:mb-8">(302) 555-0107</Text>
           <div>
-            <Text className="mb-2 text-sm font-semibold">Creation Date</Text>
+            <Text className="mb-2 text-sm font-semibold">{t('details.creationDate')}</Text>
             <Text>Mar 22, 2013</Text>
           </div>
         </div>
 
         <div className="mt-4 xs:mt-0">
           <Title as="h6" className="mb-3.5 font-semibold">
-            Bill To
+            {t('details.billTo')}
           </Title>
           <Text className="mb-1.5 text-sm font-semibold uppercase">
             TRANSPORT LLC
@@ -162,7 +172,7 @@ export default function InvoiceDetails() {
           </Text>
           <Text className="mb-4 sm:mb-6 md:mb-8">(671) 555-0110</Text>
           <div>
-            <Text className="mb-2 text-sm font-semibold">Due Date</Text>
+            <Text className="mb-2 text-sm font-semibold">{t('dueDate')}</Text>
             <Text>Mar 22, 2013</Text>
           </div>
         </div>
@@ -175,7 +185,7 @@ export default function InvoiceDetails() {
         </div>
       </div>
 
-      <InvoiceDetailsListTable />
+      <InvoiceDetailsListTable t={t} />
 
       <div className="flex flex-col-reverse items-start justify-between border-t border-gray-200 pb-4 pt-8 xs:flex-row">
         <div className="mt-6 max-w-md pe-4 xs:mt-0">
@@ -183,40 +193,39 @@ export default function InvoiceDetails() {
             as="h6"
             className="mb-1 text-xs font-semibold uppercase xs:mb-2 xs:text-sm"
           >
-            Notes
+            {t('details.notesTitle')}
           </Title>
           <Text className="leading-[1.7]">
-            We appreciate your business. Should you need us to add VAT or extra
-            notes let us know!
+            {t('details.notesText')}
           </Text>
         </div>
         <div className=" w-full max-w-sm">
           <Text className="flex items-center justify-between border-b border-gray-200 pb-3.5 lg:pb-5">
-            Subtotal:{' '}
+            {t('subtotal')}:{' '}
             <Text as="span" className="font-semibold">
-              $700
+              {formatCurrency(700)}
             </Text>
           </Text>
           <Text className="flex items-center justify-between border-b border-gray-200 py-3.5 lg:py-5">
-            Shipping:{' '}
+            {t('shipping')}:{' '}
             <Text as="span" className="font-semibold">
-              $142
+              {formatCurrency(142)}
             </Text>
           </Text>
           <Text className="flex items-center justify-between border-b border-gray-200 py-3.5 lg:py-5">
-            Discount:{' '}
+            {t('discount')}:{' '}
             <Text as="span" className="font-semibold">
-              $250
+              {formatCurrency(250)}
             </Text>
           </Text>
           <Text className="flex items-center justify-between border-b border-gray-200 py-3.5 lg:py-5">
-            Taxes:
+            {t('taxes')}:
             <Text as="span" className="font-semibold">
               15%
             </Text>
           </Text>
           <Text className="flex items-center justify-between pt-4 text-base font-semibold text-gray-900 lg:pt-5">
-            Total: <Text as="span">$659.5</Text>
+            {t('total')}: <Text as="span">{formatCurrency(659.5)}</Text>
           </Text>
         </div>
       </div>

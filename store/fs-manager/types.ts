@@ -3,14 +3,14 @@ import {
   StudentPaymentMethodType,
   BenefactorType,
   TrainingProgressType,
-} from './stammdaten/types';
+} from './master-data/types';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { TPriceList, TPriceListItem } from './finsuite/price-list-store';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { TTestPlan } from './test-store';
-import { TrainingTestType } from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+import { TrainingTestType } from '@/app/(dashboard)/fs-manager/exam-planner/[[...id]]/form-default-values';
 import {
   TCreditTransaction,
   TTrainingInvoice,
@@ -25,6 +25,17 @@ export enum Day {
   Freitag = 'Freitag',
   Samstag = 'Samstag',
   Sonntag = 'Sonntag',
+}
+
+export enum StudentStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  QUIT = 'QUIT',
+  TRANSFERRED_OUT = 'TRANSFERRED_OUT',
+  TRANSFERRED_IN = 'TRANSFERRED_IN',
+  COMPLETED = 'COMPLETED',
+  SUSPENDED = 'SUSPENDED',
+  ARCHIVED = 'ARCHIVED',
 }
 
 export type TInstructor = {
@@ -92,9 +103,18 @@ export type TStudent = {
   extra_personal_info?: string;
   extra_training_info?: string;
   visual_aid?: boolean;
-  total?: number;
+  // Guardian information (for minors)
+  guardian_name?: string;
+  guardian_phone?: string;
+  guardian_email?: string;
+  guardian_relationship?: string;
+  second_guardian_name?: string;
+  second_guardian_phone?: string;
+  second_guardian_relationship?: string;
+  paid?: number;
   to_pay?: number;
-  status?: string;
+  total?: number;
+  status?: StudentStatus | string;
   deleted_at?: string;
   eye_aid?: boolean;
   tuvs?: TuvType[];

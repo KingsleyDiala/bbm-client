@@ -31,7 +31,7 @@ import { Button } from 'rizzui';
 import { base64ToFile } from '@/utils/base64ToFile';
 import SignatureModal from './signature-modal';
 import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import {
   LogoPosition,
@@ -139,9 +139,10 @@ export default function DocumentLayoutConfigForm({
     isLoading: defaultsLoading,
     error: defaultsError,
     refetch,
-  } = useQuery([QUERY_KEYS.DOCUMENT_LAYOUT_CONFIG_DEFAULTS], () =>
-    documentLayoutConfigApi.getDefaults()
-  );
+  } = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIG_DEFAULTS],
+    queryFn: () => documentLayoutConfigApi.getDefaults(),
+  });
 
   /**
    * Fetch current config from GET /api/v1/documents/layout-config
@@ -152,9 +153,10 @@ export default function DocumentLayoutConfigForm({
     isLoading: currentLoading,
     error: currentError,
     refetch: refetchCurrent,
-  } = useQuery([QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS], () =>
-    documentLayoutConfigApi.getCurrent()
-  );
+  } = useQuery({
+    queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
+    queryFn: () => documentLayoutConfigApi.getCurrent(),
+  });
 
   /**
    * Extract data from API response wrappers

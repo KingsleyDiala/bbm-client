@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type Invoice } from '@/data/invoice-data';
+import { StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/invoice-data';
 import { routes } from '@/config/routes';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -15,47 +15,77 @@ import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import ActionPopover from '@/app/shared/delete-popover';
 
-function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
-    case 'pending':
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('de-DE', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(value);
+};
+
+function getStatusBadge(status: string, t: (key: string) => string) {
+  const upperStatus = status.toUpperCase();
+  switch (upperStatus) {
+    case 'SENT':
+    case 'VIEWED':
       return (
         <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Badge color="info" renderAsDot />
+          <Text className="ms-2 font-medium text-blue-dark">{t(`statuses.${upperStatus}`)}</Text>
         </div>
       );
-    case 'paid':
+    case 'PAID':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">{t('statuses.PAID')}</Text>
         </div>
       );
-    case 'overdue':
+    case 'OVERDUE':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">{t('statuses.OVERDUE')}</Text>
         </div>
       );
+    case 'PARTIAL':
+      return (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">{t('statuses.PARTIAL')}</Text>
+        </div>
+      );
+    case 'VOID':
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">{t('statuses.VOID')}</Text>
+        </div>
+      );
+    case 'DRAFT':
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">{t('statuses.DRAFT')}</Text>
         </div>
       );
   }
 }
 
+interface SortConfig {
+  key: string;
+  direction: 'asc' | 'desc';
+}
+
 type Columns = {
-  data: any[];
-  sortConfig?: any;
-  handleSelectAll: any;
+  data: StandaloneInvoiceWithRelations[];
+  sortConfig?: SortConfig;
+  handleSelectAll: () => void;
   checkedItems: string[];
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 export const getColumns = ({
@@ -66,12 +96,13 @@ export const getColumns = ({
   onHeaderCellClick,
   handleSelectAll,
   onChecked,
+  t,
 }: Columns) => [
   {
     title: (
       <div className="ps-2">
         <CheckboxComponent
-          label="Select All"
+          label={t('table.selectAll')}
           onChange={() => handleSelectAll()}
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
@@ -94,85 +125,86 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Customer" />,
+    title: <HeaderCell title={t('table.customer')} />,
     dataIndex: 'customer',
     key: 'customer',
     width: 250,
     hidden: 'customer',
 
-    render: (_: string, row: Invoice) => (
+    render: (_: string, row: StandaloneInvoiceWithRelations) => (
       <AvatarCard
-        src={row.avatar}
-        name={row.name}
-        description={`INV-${row.id}`}
+        src=""
+        name={row.customer?.name || '-'}
+        description={row.invoice_number_formatted || `INV-${row.id.slice(0, 8)}`}
       />
     ),
   },
   {
-    title: <HeaderCell title="Email" />,
+    title: <HeaderCell title={t('table.email')} />,
     dataIndex: 'email',
     key: 'email',
     width: 250,
-    render: (email: string) => email.toLowerCase(),
+    render: (_: string, row: StandaloneInvoiceWithRelations) =>
+      row.customer?.email?.toLowerCase() || '-',
   },
   {
     title: (
       <HeaderCell
-        title="Created"
+        title={t('table.created')}
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'createdAt'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('createdAt'),
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    onHeaderCell: () => onHeaderCellClick('created_at'),
+    dataIndex: 'created_at',
+    key: 'created_at',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: string) => <DateCell hideTime date={new Date(value)} />,
   },
   {
     title: (
       <HeaderCell
-        title="Due Date"
+        title={t('dueDate')}
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'dueDate'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'due_date'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('dueDate'),
-    dataIndex: 'dueDate',
-    key: 'dueDate',
+    onHeaderCell: () => onHeaderCellClick('due_date'),
+    dataIndex: 'due_date',
+    key: 'due_date',
     width: 200,
-    render: (value: Date) => <DateCell date={value} />,
+    render: (value: string) => <DateCell hideTime date={new Date(value)} />,
   },
   {
     title: (
       <HeaderCell
-        title="Amount"
+        title={t('amount')}
         sortable
         ascending={
-          sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
+          sortConfig?.direction === 'asc' && sortConfig?.key === 'total_amount'
         }
       />
     ),
-    onHeaderCell: () => onHeaderCellClick('amount'),
-    dataIndex: 'amount',
-    key: 'amount',
+    onHeaderCell: () => onHeaderCellClick('total_amount'),
+    dataIndex: 'total_amount',
+    key: 'total_amount',
     width: 200,
-    render: (value: string) => (
-      <Text className="font-medium text-gray-700 dark:text-gray-600">
-        ${value}
+    render: (value: number) => (
+      <Text className="font-medium text-gray-700">
+        {formatCurrency(value)}
       </Text>
     ),
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={t('status')} />,
     dataIndex: 'status',
     key: 'status',
     width: 120,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) => getStatusBadge(value, t),
   },
   {
     title: <></>,
@@ -183,7 +215,7 @@ export const getColumns = ({
       <div className="flex items-center justify-end gap-3 pe-3">
         <Tooltip
           size="sm"
-          content={() => 'Edit Invoice'}
+          content={() => t('table.editInvoice')}
           placement="top"
           color="invert"
         >
@@ -200,7 +232,7 @@ export const getColumns = ({
         </Tooltip>
         <Tooltip
           size="sm"
-          content={() => 'View Invoice'}
+          content={() => t('table.viewInvoice')}
           placement="top"
           color="invert"
         >
@@ -216,8 +248,8 @@ export const getColumns = ({
           </Link>
         </Tooltip>
         <ActionPopover
-          title={`Delete the invoice`}
-          description={`Are you sure you want to delete this #${row.id} invoice?`}
+          title={t('table.deleteInvoice')}
+          description={t('table.confirmDelete', { id: row.id })}
           onClick={() => onDeleteItem(row.id)}
         />
       </div>

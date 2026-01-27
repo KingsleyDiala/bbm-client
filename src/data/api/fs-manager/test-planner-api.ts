@@ -4,7 +4,7 @@ import { AxiosResponse } from 'axios';
 import {
   CreateTestPlannerBody,
   DrivingTestPlanStatus,
-} from '@/app/(dashboard)/fs-manager/pruefungsplaner/[[...id]]/form-default-values';
+} from '@/app/(dashboard)/fs-manager/exam-planner/[[...id]]/form-default-values';
 
 // functions fetches specific data from the server
 const getAll = (): Promise<AxiosResponse<TestPlanType[]>> => {

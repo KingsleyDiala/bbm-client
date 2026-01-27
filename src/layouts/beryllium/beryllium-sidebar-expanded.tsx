@@ -19,7 +19,9 @@ import { isMenuItemAccessible } from '@/utils/permission-matcher';
 
 function LinkMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
-  const isActive = pathname.startsWith(item.href as string);
+  // Use exact match only for sidebar menu items
+  // Each menu item should only highlight when on that exact page
+  const isActive = pathname === item.href;
   const Icon = item.icon;
   return (
     <Link
@@ -44,21 +46,27 @@ function LinkMenuItem({ item }: { item: ItemType }) {
 
 function CollapsibleMenuItem({ item }: { item: ItemType }) {
   const pathname = usePathname();
+
+  // Helper to check if a route is active (exact match or child route)
+  const isRouteActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
   const pathnameExistInDropdowns: any = item?.subMenuItems?.filter(
     (dropdownItem) => {
-      return pathname.startsWith(dropdownItem.href as string);
+      return isRouteActive(dropdownItem.href as string);
     }
   );
 
   const isDropdownOpen = Boolean(pathnameExistInDropdowns?.length);
   const isActive = item.subMenuItems?.some((subMenuItem) =>
-    pathname.startsWith(subMenuItem.href as string)
+    isRouteActive(subMenuItem.href as string)
   );
 
   const Icon = item.icon;
 
   return (
     <Collapse
+      key={`${item.name}-${pathname}`}
       defaultOpen={isDropdownOpen}
       className="testing [&_>_div]:mx-4 [&_>_div]:my-2 [&_>_div]:px-4 [&_>_div]:py-2 [&_>_div]:lg:my-0 [&_>_div]:2xl:mx-0 [&_>_div]:2xl:my-0"
       panelClassName="[&_>_a]:px-0 xl:!mt-2 2xl!:mt-2 3xl:!mt-2 [&_>_a]:mx-0 [&_>_a]:py-0 [&_>_a]:ps-4 [&_>_a]:my-0 space-y-5"
@@ -90,7 +98,11 @@ function CollapsibleMenuItem({ item }: { item: ItemType }) {
       )}
     >
       {item?.subMenuItems?.map((subMenuItem, index) => {
-        const isChildActive = pathname.startsWith(subMenuItem?.href as string);
+        // Check exact match OR if current path is a child of this submenu item
+        // This ensures FinSuite stays highlighted when on /fs-manager/finsuite/invoices
+        const isChildActive =
+          pathname === subMenuItem?.href ||
+          pathname.startsWith((subMenuItem?.href as string) + '/');
 
         return (
           <Link

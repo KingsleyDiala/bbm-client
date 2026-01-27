@@ -25,6 +25,7 @@ type FormProps<TFormValues extends FieldValues> = {
   className?: string;
   setError?: any;
   defaultValues?: any;
+  id?: string;
 };
 
 export const Form = <
@@ -40,6 +41,7 @@ export const Form = <
   className,
   setError,
   defaultValues,
+  id,
   ...formProps
 }: FormProps<TFormValues>) => {
   const methods = useForm<TFormValues>({
@@ -68,6 +70,7 @@ export const Form = <
 
   return (
     <form
+      id={id}
       noValidate
       onSubmit={methods.handleSubmit(onSubmit)}
       {...formProps}

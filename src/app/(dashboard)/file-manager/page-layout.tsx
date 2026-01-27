@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import FileGrid from '@/app/shared/file/manager/file-grid';
 import FileListTable from '@/app/shared/file/manager/file-list/table';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { uploadApi } from '@/data/api/upload-api';
 import ApiError from '@/components/ui/api-error';
@@ -13,7 +13,8 @@ export default function PageLayout() {
   const layout = searchParams.get('layout');
   const isGridLayout = layout?.toLowerCase() === 'grid';
 
-  const filesQuery = useQuery(QUERY_KEYS.FILES_QUERY, {
+  const filesQuery = useQuery({
+    queryKey: [QUERY_KEYS.FILES_QUERY],
     queryFn: () => uploadApi.listFiles(),
     select: (response) => {
       // Backend returns { success, message, data: { files, count } }

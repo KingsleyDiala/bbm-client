@@ -162,7 +162,7 @@ export default function Select({
           parsedValue = rawValue;
           break;
         case 'number':
-          parsedValue = rawValue ? parseInt(rawValue, 10) : null;
+          parsedValue = rawValue ? parseFloat(rawValue) : null;
           break;
         case 'array':
           parsedValue = rawValue ? rawValue.split(',') : [];
@@ -254,6 +254,7 @@ export default function Select({
           base: [
             userSelect ? 'min-h-10' : 'h-10',
             'rounded-md',
+            'px-4',
             '!outline-none',
             '!ring-0',
             '!border-0',
