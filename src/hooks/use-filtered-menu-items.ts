@@ -125,12 +125,8 @@ export function useFilteredMenuItems<T extends MenuItem>(menuItems: T[]): T[] {
           !item.icon;
 
         if (isLabel) {
-          // If we had a previous label and found accessible items, add the label
-          if (currentLabel && hasAccessibleItemsAfterLabel) {
-            result.push(currentLabel);
-          }
-
           // Start tracking a new section
+          // Don't add the previous label here - it was already added when we found accessible items
           currentLabel = item;
           hasAccessibleItemsAfterLabel = false;
         } else {

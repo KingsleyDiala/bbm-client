@@ -215,7 +215,19 @@
       },
       {
         "q": "Kann ich eine Rechnung nach dem Versenden noch ändern?",
-        "a": "Nein, versendete Rechnungen können nicht mehr geändert werden. Sie können die Rechnung stornieren und eine neue erstellen."
+        "a": "Ja, teilweise. Bei versendeten Rechnungen können Sie das Fälligkeitsdatum, Notizen und Zahlungsbedingungen anpassen. Kunde und Rechnungspositionen sind jedoch gesperrt, um die Integrität für Buchhaltungszwecke zu gewährleisten."
+      },
+      {
+        "q": "Warum kann ich den Kunden oder die Positionen nicht mehr ändern?",
+        "a": "Sobald eine Rechnung versendet wurde, gilt sie als offizielles Geschäftsdokument. Um die buchhalterische Korrektheit sicherzustellen, bleiben Kunde und Positionen gesperrt. Wenn Sie diese Daten ändern müssen, stornieren Sie die Rechnung und erstellen Sie eine neue."
+      },
+      {
+        "q": "Kann ich eine bezahlte oder stornierte Rechnung bearbeiten?",
+        "a": "Nein. Bezahlte und stornierte Rechnungen sind schreibgeschützt und können nicht mehr bearbeitet werden. Dies entspricht den Grundsätzen ordnungsgemäßer Buchführung (GoBD)."
+      },
+      {
+        "q": "Wird das PDF aktualisiert, wenn ich eine versendete Rechnung bearbeite?",
+        "a": "Ja. Wenn Sie eine versendete Rechnung bearbeiten (z.B. Fälligkeitsdatum oder Notizen ändern), wird das PDF automatisch neu generiert und gespeichert. So bleibt das PDF immer aktuell und stimmt mit den Rechnungsdaten überein."
       },
       {
         "q": "Wie sende ich eine Rechnung per E-Mail?",

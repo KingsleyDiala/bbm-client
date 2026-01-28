@@ -55,7 +55,8 @@ interface InvoiceLivePreviewProps {
   // Bank account
   bankAccount?: BankAccountOption | null;
   // UI
-  onClose: () => void;
+  onClose?: () => void;
+  showHeader?: boolean;
   className?: string;
 }
 
@@ -260,6 +261,7 @@ export default function InvoiceLivePreview({
   paymentTerms,
   bankAccount,
   onClose,
+  showHeader = true,
   className,
 }: InvoiceLivePreviewProps) {
   const t = useTranslations('standalone-invoice');
@@ -1022,29 +1024,31 @@ export default function InvoiceLivePreview({
       <style>{invoiceStyles}</style>
 
       {/* Header */}
-      <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 bg-gray-0 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Text className="text-sm font-semibold text-gray-900">
-            {t('preview.title')}
-          </Text>
-          <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
-            A4
-          </span>
-          {totalPages > 1 && (
-            <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-600">
-              {totalPages} {totalPages === 1 ? 'Seite' : 'Seiten'}
+      {showHeader && (
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 bg-gray-0 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Text className="text-sm font-semibold text-gray-900">
+              {t('preview.title')}
+            </Text>
+            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+              A4
             </span>
-          )}
+            {totalPages > 1 && (
+              <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-600">
+                {totalPages} {totalPages === 1 ? 'Seite' : 'Seiten'}
+              </span>
+            )}
+          </div>
+          <ActionIcon
+            size="sm"
+            variant="text"
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-900"
+          >
+            <PiX className="h-5 w-5" />
+          </ActionIcon>
         </div>
-        <ActionIcon
-          size="sm"
-          variant="text"
-          onClick={onClose}
-          className="text-gray-500 hover:text-gray-900"
-        >
-          <PiX className="h-5 w-5" />
-        </ActionIcon>
-      </div>
+      )}
 
       {/* Invoice Preview Content - Scrollable with A4 pages */}
       <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto p-4">

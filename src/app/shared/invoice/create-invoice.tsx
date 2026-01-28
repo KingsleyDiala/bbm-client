@@ -9,6 +9,7 @@ import { PiUserPlus, PiUser, PiBuildings, PiBankBold } from 'react-icons/pi';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Alert } from '@/components/ui/alert';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { DatePicker } from '@/components/ui/datepicker';
 import SelectDropdown from '@/components/ui/select-dropdown';
@@ -38,6 +39,7 @@ import {
   Customer,
   CustomerType,
 } from '@/data/api/helper/standalone/customer-data';
+import { StandaloneInvoiceCustomer } from '@/data/api/helper/standalone/invoice-data';
 import { SenderOption } from '@/data/api/helper/standalone/sender-preset-data';
 import { BankAccountOption } from '@/data/api/helper/standalone/bank-account-preset-data';
 import { routes } from '@/config/routes';
@@ -105,6 +107,8 @@ function DefaultSenderSync({
 interface CreateInvoiceProps {
   id?: string;
   record?: InvoiceFormInput;
+  /** Customer data from the invoice (used when editing to handle deleted customers) */
+  invoiceCustomer?: StandaloneInvoiceCustomer;
   businessId: string;
   showPreview?: boolean;
   onTogglePreview?: () => void;
@@ -123,6 +127,7 @@ export const INVOICE_FORM_ID = 'create-invoice-form';
 export default function CreateInvoice({
   id,
   record,
+  invoiceCustomer,
   businessId,
   showPreview = false,
   onTogglePreview,
@@ -149,8 +154,13 @@ export default function CreateInvoice({
   const [selectedBankAccountId, setSelectedBankAccountId] = useState<string>('');
   const [selectedBankAccount, setSelectedBankAccount] = useState<BankAccountOption | null>(null);
   const [dueDateDuration, setDueDateDuration] = useState<string>('14');
+  const [isCustomerDeleted, setIsCustomerDeleted] = useState(false);
 
   const isEditMode = !!id;
+
+  // Determine if this is a limited edit mode (SENT or OVERDUE invoices)
+  // In limited edit mode, only dates, notes, and payment terms can be edited
+  const isLimitedEdit = isEditMode && (record?.status === 'SENT' || record?.status === 'OVERDUE');
 
   // For creation, only DRAFT is available. Other statuses are reached through actions.
   const statusOptions = getStatusOptions(t, isEditMode ? 'edit' : 'create');
@@ -334,6 +344,47 @@ export default function CreateInvoice({
       setSelectedPreset(defaultSender);
     }
   }, [defaultSender, selectedPresetId]);
+
+  // Initialize selected customer when editing (sync form customerId with selectedCustomer state)
+  // Also handles deleted customers by using the invoice's embedded customer data
+  useEffect(() => {
+    if (isEditMode && record?.customerId && customers.length > 0 && !selectedCustomer) {
+      const customer = customers.find((c) => c.id === record.customerId);
+      if (customer) {
+        setSelectedCustomer(customer);
+        setIsCustomerDeleted(false);
+      } else if (invoiceCustomer) {
+        // Customer was deleted - use the invoice's embedded customer data
+        // Create a minimal Customer object for display purposes
+        const deletedCustomer: Customer = {
+          id: invoiceCustomer.id,
+          business_id: businessId,
+          name: invoiceCustomer.name,
+          email: invoiceCustomer.email || '',
+          customer_type: CustomerType.INDIVIDUAL,
+          address: null,
+          city: null,
+          postcode: null,
+          country: null,
+          phone: null,
+          contact_person: null,
+          vat_number: null,
+          notes: null,
+          balance: 0,
+          credit_limit: null,
+          status: 'INACTIVE',
+          imported_from: null,
+          source_entity_id: null,
+          contact_id: null,
+          deleted_at: new Date().toISOString(), // Mark as deleted
+          created_at: '',
+          updated_at: '',
+        };
+        setSelectedCustomer(deletedCustomer);
+        setIsCustomerDeleted(true);
+      }
+    }
+  }, [isEditMode, record?.customerId, customers, selectedCustomer, invoiceCustomer, businessId]);
 
   // Actual submission logic (called directly or from review modal)
   const submitInvoice = async (
@@ -639,6 +690,33 @@ export default function CreateInvoice({
               record={record}
               setValue={setValue}
             />
+
+            {/* Limited Edit Mode Alert */}
+            {isLimitedEdit && (
+              <Alert
+                color="info"
+                variant="flat"
+                className="mb-6"
+              >
+                <span className="font-medium">{t('form.limitedEditTitle')}</span>
+                <br />
+                {t('form.limitedEditDescription')}
+              </Alert>
+            )}
+
+            {/* Deleted Customer Warning */}
+            {isCustomerDeleted && (
+              <Alert
+                color="warning"
+                variant="flat"
+                className="mb-6"
+              >
+                <span className="font-medium">{t('form.customerDeletedTitle')}</span>
+                <br />
+                {t('form.customerDeletedDescription')}
+              </Alert>
+            )}
+
             <div
               className={cn(
                 'flex h-[calc(100vh-190px)] gap-4 transition-all duration-300',
@@ -764,6 +842,7 @@ export default function CreateInvoice({
                                 searchable
                                 placeholder={t('form.searchCustomer')}
                                 error={errors.customerId?.message}
+                                disabled={isLimitedEdit}
                               />
                             )}
                           />
@@ -772,6 +851,7 @@ export default function CreateInvoice({
                           variant="outline"
                           onClick={handleCreateCustomer}
                           className="mb-[2px]"
+                          disabled={isLimitedEdit}
                         >
                           <PiUserPlus className="me-1.5 h-4 w-4" />
                           {t('form.newCustomer')}
@@ -1011,6 +1091,7 @@ export default function CreateInvoice({
                     errors={errors}
                     t={t}
                     businessId={businessId}
+                    disabled={isLimitedEdit}
                   />
                 </div>
               </div>

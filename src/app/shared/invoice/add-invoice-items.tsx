@@ -42,6 +42,7 @@ function QuantityInput({
   label,
   decrementTitle,
   incrementTitle,
+  disabled = false,
 }: {
   name?: string;
   error?: string;
@@ -50,6 +51,7 @@ function QuantityInput({
   label: string;
   decrementTitle: string;
   incrementTitle: string;
+  disabled?: boolean;
 }) {
   const [value, setValue] = useState(defaultValue ?? 1);
 
@@ -86,6 +88,7 @@ function QuantityInput({
       value={value}
       placeholder="1"
       onChange={(e) => handleOnChange(Number(e.target.value))}
+      disabled={disabled}
       suffix={
         <>
           <ActionIcon
@@ -94,6 +97,7 @@ function QuantityInput({
             variant="outline"
             className="scale-90 shadow-sm"
             onClick={() => handleDecrement()}
+            disabled={disabled}
           >
             <PiMinusBold className="h-3.5 w-3.5" strokeWidth={2} />
           </ActionIcon>
@@ -103,6 +107,7 @@ function QuantityInput({
             variant="outline"
             className="scale-90 shadow-sm"
             onClick={() => handleIncrement()}
+            disabled={disabled}
           >
             <PiPlusBold className="h-3.5 w-3.5" strokeWidth={2} />
           </ActionIcon>
@@ -123,6 +128,8 @@ interface AddInvoiceItemsProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: (key: string, params?: any) => string;
   businessId: string;
+  /** When true, line items cannot be modified (for SENT/OVERDUE invoices) */
+  disabled?: boolean;
 }
 
 // multiple invoice items generate component
@@ -134,6 +141,7 @@ export function AddInvoiceItems({
   errors,
   t,
   businessId,
+  disabled = false,
 }: AddInvoiceItemsProps) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -253,6 +261,7 @@ export function AddInvoiceItems({
                         color="primary"
                         placeholder={t('form.searchProduct')}
                         searchable
+                        disabled={disabled}
                       />
                     )}
                   />
@@ -262,6 +271,7 @@ export function AddInvoiceItems({
                   variant="outline"
                   onClick={() => handleCreateProduct(index)}
                   className="mb-[2px]"
+                  disabled={disabled}
                 >
                   <PiPackage className="me-1.5 h-4 w-4" />
                   {t('form.newProduct')}
@@ -277,6 +287,7 @@ export function AddInvoiceItems({
                   defaultValue={field.item}
                   error={errors?.items?.[index]?.item?.message}
                   className="@md:col-span-2 @xl:col-span-3 @2xl:col-span-1 @4xl:col-span-2"
+                  disabled={disabled}
                 />
                 <Controller
                   name={`items.${index}.quantity`}
@@ -290,6 +301,7 @@ export function AddInvoiceItems({
                       label={t('form.quantity')}
                       decrementTitle={t('form.decrement')}
                       incrementTitle={t('form.increment')}
+                      disabled={disabled}
                     />
                   )}
                 />
@@ -305,6 +317,7 @@ export function AddInvoiceItems({
                     defaultValue={field.price}
                     error={errors?.items?.[index]?.price?.message}
                     className="w-full"
+                    disabled={disabled}
                   />
 
                   <div className="ms-3 mt-9 flex items-start text-sm">
@@ -323,6 +336,7 @@ export function AddInvoiceItems({
                   error={errors?.items?.[index]?.description?.message}
                   className="row-start-3 @md:col-span-2 @xl:col-span-3 @xl:row-start-2 @4xl:col-span-4"
                   textareaClassName="h-20"
+                  disabled={disabled}
                 />
               </div>
               <Button
@@ -331,7 +345,7 @@ export function AddInvoiceItems({
                 color="danger"
                 onClick={() => remove(index)}
                 className="-mx-2 -mb-1 ms-auto mt-5 h-auto px-2 py-1 font-semibold"
-                disabled={fields.length === 1}
+                disabled={disabled || fields.length === 1}
               >
                 <PiTrashBold className="me-1 h-[18px] w-[18px]" /> {t('form.remove')}
               </Button>
@@ -355,6 +369,7 @@ export function AddInvoiceItems({
             }
             variant="flat"
             className="-mt-2 mb-7 w-full @4xl:mb-0 @4xl:mt-0 @4xl:w-auto"
+            disabled={disabled}
           >
             <PiPlusBold className="me-1.5 h-4 w-4" /> {t('form.addItem')}
           </Button>
@@ -370,6 +385,7 @@ export function AddInvoiceItems({
                 placeholder="0.00"
                 {...register('shipping')}
                 error={errors.shipping?.message}
+                disabled={disabled}
               />
               <Input
                 color="primary"
@@ -380,6 +396,7 @@ export function AddInvoiceItems({
                 placeholder="0.00"
                 {...register('discount')}
                 error={errors.discount?.message}
+                disabled={disabled}
               />
               <Input
                 color="primary"
@@ -390,6 +407,7 @@ export function AddInvoiceItems({
                 placeholder="19"
                 {...register('taxes')}
                 error={errors.taxes?.message}
+                disabled={disabled}
               />
             </div>
 

@@ -267,6 +267,15 @@ export type RecordPaymentResponse = ApiResponse<{
   amountPaid: number;
 }>;
 
+export interface MarkPaidRequest {
+  business_id: string;
+  payment_method: string;
+  payment_reference?: string;
+  amount?: number;
+}
+
+export type MarkPaidResponse = ApiResponse<StandaloneInvoiceWithRelations>;
+
 export interface PaymentLinkResult {
   paymentUrl: string;
   expiresAt: string;
@@ -459,6 +468,16 @@ export const standaloneInvoiceApiHelper = {
   },
 
   /**
+   * Mark invoice as paid
+   */
+  markPaid: async (
+    invoiceId: string,
+    data: MarkPaidRequest
+  ): Promise<AxiosResponse<MarkPaidResponse>> => {
+    return apiClient.post(`${BASE_URL}/${invoiceId}/mark-paid`, data);
+  },
+
+  /**
    * Create credit note for an invoice
    */
   createCreditNote: async (
@@ -487,13 +506,18 @@ export const standaloneInvoiceApiHelper = {
 
   /**
    * Send invoice by email
+   * @param invoiceId - The invoice ID
+   * @param businessId - The business ID
+   * @param email - Optional custom email address (if not provided, sends to customer's email)
    */
   sendEmail: async (
     invoiceId: string,
-    businessId: string
+    businessId: string,
+    email?: string
   ): Promise<AxiosResponse<ApiResponse<{ emailSent: boolean }>>> => {
     return apiClient.post(`${BASE_URL}/${invoiceId}/send`, {
       business_id: businessId,
+      ...(email && { email }),
     });
   },
 

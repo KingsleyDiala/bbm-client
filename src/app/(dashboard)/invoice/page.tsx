@@ -66,7 +66,12 @@ export default function InvoiceListPage() {
         </div>
       </PageHeader>
 
-      <InvoiceTable data={invoices} isLoading={isLoading} isError={isError} />
+      <InvoiceTable
+        data={invoices}
+        businessId={businessId}
+        isLoading={isLoading}
+        isError={isError}
+      />
     </>
   );
 }

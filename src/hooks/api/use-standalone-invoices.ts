@@ -317,6 +317,7 @@ export const useCreateStandaloneCreditNote = () => {
 
 /**
  * Hook to send invoice by email
+ * @param email - Optional custom email address (if not provided, sends to customer's email)
  */
 export const useSendStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
@@ -326,13 +327,16 @@ export const useSendStandaloneInvoice = () => {
     mutationFn: async ({
       invoiceId,
       businessId,
+      email,
     }: {
       invoiceId: string;
       businessId: string;
+      email?: string;
     }) => {
       const response = await standaloneInvoiceApiHelper.sendEmail(
         invoiceId,
-        businessId
+        businessId,
+        email
       );
       return response.data;
     },

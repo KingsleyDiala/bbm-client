@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import DateCell from '@/components/ui/date-cell';
+import AvatarCard from '@/components/ui/avatar-card';
 import EyeIcon from '@/components/icons/eye';
 import { PiDownload, PiSpinner } from 'react-icons/pi';
 import {
@@ -152,25 +153,14 @@ export const getColumns = ({
         ? row.benefactor.name
         : tCommon('unknown');
 
-      const customerNumber = row.student?.id || row.benefactor?.id;
-      const customerType = row.student
-        ? t('table.customerType.student')
-        : row.benefactor
-        ? t('table.customerType.benefactor')
-        : '';
+      const email = row.student?.email || row.benefactor?.email || '';
 
       return (
-        <div className="flex flex-col">
-          <Text className="font-medium text-gray-900">{displayName}</Text>
-          {customerNumber && (
-            <Text className="text-xs text-gray-500">
-              {t('table.customerNumber')}: {customerNumber}
-            </Text>
-          )}
-          {customerType && (
-            <Text className="text-xs text-gray-400">{customerType}</Text>
-          )}
-        </div>
+        <AvatarCard
+          src=""
+          name={displayName}
+          description={email}
+        />
       );
     },
   },

@@ -11,6 +11,9 @@ import { getColumns } from '@/app/shared/invoice/invoice-list/columns';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/invoice-data';
 
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import DeleteInvoiceModal from './delete-invoice-modal';
+
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
   { ssr: false }
@@ -28,16 +31,19 @@ const filterState: IFilterState = {
 
 interface InvoiceTableProps {
   data: StandaloneInvoiceWithRelations[];
+  businessId: string;
   isLoading?: boolean;
   isError?: boolean;
 }
 
 export default function InvoiceTable({
   data = [],
+  businessId,
   isLoading: externalLoading = false,
   isError: _isError = false,
 }: InvoiceTableProps) {
   const t = useTranslations('standalone-invoice');
+  const { openModal } = useStackedModal();
   const [pageSize, setPageSize] = useState(10);
 
   // Filter function for invoices
@@ -115,17 +121,6 @@ export default function InvoiceTable({
     []
   );
 
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
-
-  const onDeleteItem = useCallback((id: string) => {
-    handleDelete(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const {
     isLoading: tableLoading,
     isFiltered,
@@ -146,6 +141,34 @@ export default function InvoiceTable({
     handleDelete,
     handleReset,
   } = useTable(data, pageSize, applyFilters, filterState);
+
+  const onHeaderCellClick = (value: string) => ({
+    onClick: () => {
+      handleSort(value);
+    },
+  });
+
+  const onDeleteItem = useCallback(
+    (id: string) => {
+      const invoice = data.find((inv) => inv.id === id);
+      if (!invoice) return;
+
+      openModal(
+        <DeleteInvoiceModal
+          invoiceId={id}
+          businessId={businessId}
+          invoiceNumber={
+            invoice.invoice_number_formatted || `INV-${id.slice(0, 8)}`
+          }
+          onSuccess={() => {
+            handleDelete(id);
+          }}
+        />,
+        { size: 'sm' }
+      );
+    },
+    [data, businessId, openModal, handleDelete]
+  );
 
   // Combine external loading state with table loading state
   const isLoading = externalLoading || tableLoading;
@@ -175,8 +198,10 @@ export default function InvoiceTable({
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
-    useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'standalone-invoice'
+  );
 
   return (
     <>
@@ -226,7 +251,9 @@ export default function InvoiceTable({
           >
             <Button size="sm" className="bg-gray-200 text-gray-800">
               {t('table.resend')} {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? t('table.invoices') : t('table.invoice')}{' '}
+              {selectedRowKeys.length > 1
+                ? t('table.invoices')
+                : t('table.invoice')}{' '}
             </Button>
           </TableFooter>
         }

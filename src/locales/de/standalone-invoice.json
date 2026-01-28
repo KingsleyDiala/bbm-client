@@ -32,6 +32,8 @@
   "uploadFile": "Datei hochladen",
   "addInvoice": "Rechnung hinzufügen",
   "invoiceList": "Rechnungsliste",
+  "yes": "Ja",
+  "no": "Nein",
 
   "breadcrumb": {
     "home": "Startseite",
@@ -46,6 +48,7 @@
     "from": "Von:",
     "fromDescription": "Von wem diese Rechnung gesendet wird",
     "senderPreset": "Absender auswählen",
+    "selectSenderPreset": "Absender-Vorlage auswählen",
     "useCompanySettings": "Firmeneinstellungen verwenden",
     "customSender": "Benutzerdefiniert",
     "senderPreview": "Absender-Vorschau",
@@ -60,10 +63,13 @@
     "notes": "Notizen:",
     "notesDescription": "Anmerkungen und Zahlungsbedingungen",
     "customerNotes": "Kundennotizen",
+    "customerNotesPlaceholder": "Notizen für den Kunden eingeben...",
     "internalNotes": "Interne Notizen",
+    "internalNotesPlaceholder": "Interne Notizen eingeben (nur für interne Zwecke)...",
     "enterNotes": "Notizen eingeben...",
     "enterInternalNotes": "Interne Notizen eingeben...",
     "paymentTerms": "Zahlungsbedingungen",
+    "paymentTermsPlaceholder": "Zahlungsbedingungen eingeben...",
     "enterPaymentTerms": "Zahlungsbedingungen eingeben...",
     "itemDetails": "Positionsdetails:",
     "itemDescription": "Eine oder mehrere Positionen hinzufügen",
@@ -72,10 +78,15 @@
     "newProduct": "Neues Produkt",
     "manualEntry": "Manuelle Eingabe",
     "name": "Name",
+    "phone": "Telefon",
     "phoneNumber": "Telefonnummer",
     "address": "Adresse",
+    "postalCode": "PLZ",
+    "city": "Stadt",
     "enterName": "Namen eingeben",
+    "enterBusinessName": "Firmennamen eingeben",
     "enterAddress": "Adresse eingeben",
+    "customer": "Kunde",
     "invoiceNumber": "Rechnungsnummer",
     "enterInvoiceNumber": "Rechnungsnummer eingeben",
     "dateCreate": "Erstellungsdatum",
@@ -101,14 +112,30 @@
       "60days": "60 Tage",
       "90days": "90 Tage",
       "custom": "Individuell"
-    }
+    },
+    "limitedEditTitle": "Eingeschränkte Bearbeitung",
+    "limitedEditDescription": "Diese Rechnung wurde bereits versendet. Sie können nur noch das Fälligkeitsdatum, Notizen und Zahlungsbedingungen ändern. Kunde und Positionen sind gesperrt.",
+    "customerDeletedTitle": "Kunde gelöscht",
+    "customerDeletedDescription": "Der Kunde dieser Rechnung wurde gelöscht. Die Kundendaten werden aus der Rechnung angezeigt, können aber nicht mehr geändert werden.",
+    "paymentAmount": "Zahlungsbetrag",
+    "paymentMethod": "Zahlungsmethode",
+    "paymentReference": "Zahlungsreferenz",
+    "paymentReferencePlaceholder": "z.B. Transaktions-ID oder Überweisungsreferenz",
+    "voidReason": "Stornierungsgrund",
+    "voidReasonPlaceholder": "Geben Sie den Grund für die Stornierung an...",
+    "voidReasonHelp": "Der Stornierungsgrund wird für Ihre Unterlagen gespeichert"
   },
 
   "table": {
     "selectAll": "Alle auswählen",
+    "invoiceNumber": "Rechnungsnr.",
+    "type": "Typ",
     "customer": "Kunde",
     "email": "E-Mail",
+    "issueDate": "Rechnungsdatum",
     "created": "Erstellt",
+    "total": "Gesamt",
+    "balanceDue": "Offen",
     "editInvoice": "Rechnung bearbeiten",
     "viewInvoice": "Rechnung ansehen",
     "deleteInvoice": "Rechnung löschen",
@@ -131,7 +158,15 @@
     "billTo": "Rechnung an",
     "creationDate": "Erstellungsdatum",
     "notesTitle": "Anmerkungen",
-    "notesText": "Vielen Dank für Ihren Auftrag. Bei Fragen stehen wir Ihnen gerne zur Verfügung!"
+    "notesText": "Vielen Dank für Ihren Auftrag. Bei Fragen stehen wir Ihnen gerne zur Verfügung!",
+    "bankDetails": "Bankverbindung",
+    "accountHolder": "Kontoinhaber",
+    "reference": "Verwendungszweck",
+    "scanToPay": "Scannen zum Zahlen",
+    "paymentTerms": "Zahlungsbedingungen",
+    "customer": "Kunde",
+    "alreadyPaid": "Bereits bezahlt",
+    "balanceDue": "Offener Betrag"
   },
 
   "placeholders": {
@@ -156,17 +191,28 @@
     "INVOICE": "Rechnung",
     "CREDIT_NOTE": "Gutschrift",
     "QUOTE": "Angebot",
-    "RECEIPT": "Quittung"
+    "RECEIPT": "Quittung",
+    "invoice": "Rechnung",
+    "creditNote": "Gutschrift",
+    "quote": "Angebot",
+    "receipt": "Quittung"
   },
 
   "actions": {
+    "actions": "Aktionen",
+    "dangerZone": "Gefahrenbereich",
     "create": "Erstellen",
     "edit": "Bearbeiten",
     "delete": "Löschen",
     "view": "Ansehen",
     "finalize": "Finalisieren",
     "send": "Versenden",
+    "sendEmail": "E-Mail senden",
     "void": "Stornieren",
+    "voidInvoice": "Rechnung stornieren",
+    "markPaid": "Als bezahlt markieren",
+    "confirmPayment": "Zahlung bestätigen",
+    "confirmVoid": "Stornieren",
     "cancel": "Abbrechen",
     "close": "Schließen",
     "createCreditNote": "Gutschrift erstellen",
@@ -176,6 +222,20 @@
     "createPaymentLink": "Zahlungslink erstellen"
   },
 
+  "sendEmail": {
+    "toCustomer": "An Kunde senden",
+    "toCustomEmail": "An andere E-Mail senden",
+    "toCustomEmailDescription": "Eine andere E-Mail-Adresse eingeben",
+    "noCustomerEmail": "Kunde hat keine E-Mail",
+    "customTitle": "An andere E-Mail senden",
+    "customDescription": "Geben Sie die E-Mail-Adresse ein, an die diese Rechnung gesendet werden soll.",
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "z.B. buchhalter@beispiel.de",
+    "emailRequired": "E-Mail-Adresse ist erforderlich",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+    "send": "Rechnung senden"
+  },
+
   "success": {
     "created": "Rechnung erfolgreich erstellt",
     "updated": "Rechnung erfolgreich aktualisiert",
@@ -183,6 +243,7 @@
     "finalized": "Rechnung erfolgreich finalisiert",
     "sent": "Rechnung erfolgreich versendet",
     "voided": "Rechnung erfolgreich storniert",
+    "markedPaid": "Rechnung als bezahlt markiert",
     "creditNoteCreated": "Gutschrift erfolgreich erstellt",
     "pdfDownloaded": "PDF erfolgreich heruntergeladen",
     "paymentRecorded": "Zahlung erfolgreich erfasst",
@@ -190,17 +251,28 @@
     "paypalOrderCreated": "PayPal-Bestellung erstellt",
     "lineItemAdded": "Position hinzugefügt",
     "lineItemUpdated": "Position aktualisiert",
-    "lineItemDeleted": "Position gelöscht"
+    "lineItemDeleted": "Position gelöscht",
+    "scheduleCreated": "Zeitplan erfolgreich erstellt",
+    "scheduleUpdated": "Zeitplan erfolgreich aktualisiert",
+    "schedulePaused": "Zeitplan pausiert",
+    "scheduleResumed": "Zeitplan fortgesetzt",
+    "invoiceGenerated": "Rechnung erfolgreich generiert"
   },
 
   "errors": {
     "loadFailed": "Rechnung konnte nicht geladen werden",
+    "notFound": "Rechnung nicht gefunden",
+    "pdfLoadFailed": "PDF konnte nicht geladen werden",
     "createFailed": "Rechnung konnte nicht erstellt werden",
     "updateFailed": "Rechnung konnte nicht aktualisiert werden",
     "deleteFailed": "Rechnung konnte nicht gelöscht werden",
     "finalizeFailed": "Rechnung konnte nicht finalisiert werden",
     "sendFailed": "Rechnung konnte nicht versendet werden",
     "voidFailed": "Rechnung konnte nicht storniert werden",
+    "markPaidFailed": "Rechnung konnte nicht als bezahlt markiert werden",
+    "paymentMethodRequired": "Zahlungsmethode ist erforderlich",
+    "invalidAmount": "Ungültiger Betrag",
+    "voidReasonRequired": "Bitte geben Sie einen Stornierungsgrund an",
     "creditNoteFailed": "Gutschrift konnte nicht erstellt werden",
     "pdfDownloadFailed": "PDF konnte nicht heruntergeladen werden",
     "printFailed": "Drucken fehlgeschlagen",
@@ -209,7 +281,10 @@
     "paypalOrderFailed": "PayPal-Bestellung fehlgeschlagen",
     "lineItemAddFailed": "Position konnte nicht hinzugefügt werden",
     "lineItemUpdateFailed": "Position konnte nicht aktualisiert werden",
-    "lineItemDeleteFailed": "Position konnte nicht gelöscht werden"
+    "lineItemDeleteFailed": "Position konnte nicht gelöscht werden",
+    "scheduleNotFound": "Zeitplan nicht gefunden",
+    "actionFailed": "Aktion fehlgeschlagen",
+    "saveFailed": "Speichern fehlgeschlagen"
   },
 
   "lineItems": {
@@ -425,7 +500,23 @@
     "edit": "Zeitplan bearbeiten",
     "view": "Zeitplan ansehen",
     "name": "Name",
+    "namePlaceholder": "z.B. Monatliche Wartungsrechnung",
     "description": "Beschreibung",
+    "descriptionPlaceholder": "Beschreibung des Zeitplans eingeben...",
+    "scheduleInfo": "Zeitplaninfo",
+    "scheduleInfoDescription": "Name und Beschreibung des Zeitplans",
+    "recurrenceSettings": "Wiederholungseinstellungen",
+    "recurrenceDescription": "Häufigkeit und Zeitplanung",
+    "itemDescription": "Positionen, die in wiederkehrenden Rechnungen enthalten sein sollen",
+    "estimatedTotal": "Geschätzter Gesamtbetrag",
+    "totalNote": "Hinweis: Tatsächliche Beträge können je nach Einstellungen variieren",
+    "endCondition": "Endbedingung",
+    "byDate": "Nach Datum",
+    "byRuns": "Nach Anzahl",
+    "both": "Beides",
+    "createSchedule": "Zeitplan erstellen",
+    "updateSchedule": "Zeitplan aktualisieren",
+    "days": "Tage",
     "frequency": "Häufigkeit",
     "frequencies": {
       "WEEKLY": "Wöchentlich",
@@ -436,7 +527,25 @@
       "ANNUALLY": "Jährlich",
       "CUSTOM": "Benutzerdefiniert"
     },
+    "recurrencePattern": "Wiederholungsmuster",
+    "presets": {
+      "weekly": "Wöchentlich",
+      "biweekly": "Alle 2 Wochen",
+      "monthly": "Monatlich",
+      "quarterly": "Vierteljährlich",
+      "semiAnnually": "Halbjährlich",
+      "annually": "Jährlich",
+      "custom": "Benutzerdefiniert"
+    },
+    "repeatEvery": "Wiederholen alle",
+    "baseUnit": "Basiseinheit",
+    "baseUnits": {
+      "WEEKLY": "Woche(n)",
+      "MONTHLY": "Monat(e)",
+      "ANNUALLY": "Jahr(e)"
+    },
     "interval": "Intervall",
+    "intervalDescription": "Kombiniert mit Häufigkeit (z.B. Monatlich + 3 = alle 3 Monate)",
     "startDate": "Startdatum",
     "endDate": "Enddatum",
     "nextRun": "Nächste Ausführung",
@@ -451,12 +560,31 @@
       "COMPLETED": "Abgeschlossen"
     },
     "autoSend": "Automatisch versenden",
+    "autoSendEnabled": "Auto",
     "daysBeforeDue": "Tage vor Fälligkeit",
+    "amount": "Betrag",
+    "customerEmail": "Kunden-E-Mail",
+    "paymentTerms": "Zahlungsbedingungen",
+    "invoicePrefix": "Rechnungspräfix",
+    "itemsCount": "Positionen",
+    "items": "Position(en)",
+    "createdAt": "Erstellt am",
+    "unlimited": "Unbegrenzt",
+    "afterRuns": "Nach {count} Ausführungen",
+    "filters": {
+      "selectStatus": "Status auswählen",
+      "selectFrequency": "Häufigkeit auswählen"
+    },
     "actions": {
       "pause": "Pausieren",
+      "pauseDesc": "Zeitplan vorübergehend anhalten",
       "resume": "Fortsetzen",
+      "resumeDesc": "Zeitplan wieder aktivieren",
       "cancel": "Abbrechen",
-      "generate": "Rechnung generieren"
+      "cancelDesc": "Zeitplan dauerhaft beenden",
+      "generate": "Rechnung generieren",
+      "generateDesc": "Sofort eine Rechnung erstellen",
+      "editDesc": "Zeitplandetails bearbeiten"
     },
     "success": {
       "created": "Zeitplan erfolgreich erstellt",
@@ -558,6 +686,30 @@
     "subtitle": "Verwalten Sie Ihre Rechnungseinstellungen"
   },
 
+  "numbering": {
+    "title": "Rechnungsnummern",
+    "subtitle": "Konfigurieren Sie das Format Ihrer Rechnungsnummern",
+    "infoText": "Das Rechnungsnummernformat wird für alle neuen Rechnungen verwendet. Bestehende Rechnungen behalten ihre Nummern bei.",
+    "prefixTitle": "Rechnungspräfix",
+    "prefixDescription": "Das Präfix erscheint am Anfang jeder Rechnungsnummer. Verwenden Sie z.B. Ihre Firmeninitialen oder einen eindeutigen Bezeichner.",
+    "prefixLabel": "Präfix",
+    "previewLabel": "Vorschau der nächsten Rechnungsnummer",
+    "previewNote": "Format: PRÄFIX-JAHR-LAUFNUMMER",
+    "sequenceTitle": "Aktuelle Nummerierung",
+    "sequenceDescription": "Die Laufnummer wird automatisch für jede neue Rechnung erhöht und beginnt jedes Jahr bei 1.",
+    "currentYear": "Aktuelles Jahr",
+    "lastSequence": "Letzte Laufnummer",
+    "nextNumber": "Nächste Rechnungsnummer",
+    "warningTitle": "Hinweis zur Änderung des Präfixes",
+    "warningText": "Wenn Sie das Präfix ändern, beginnt die Nummerierung für das neue Präfix bei 1. Bereits erstellte Rechnungen behalten ihre ursprünglichen Nummern. Aus buchhalterischen Gründen sollte das Präfix nur selten geändert werden.",
+    "success": {
+      "updated": "Rechnungsnummern-Einstellungen erfolgreich gespeichert"
+    },
+    "errors": {
+      "updateFailed": "Fehler beim Speichern der Einstellungen"
+    }
+  },
+
   "senderPresets": {
     "title": "Absendervorlagen",
     "subtitle": "Verwalten Sie Ihre Absendervorlagen",
@@ -633,6 +785,12 @@
 
   "cancel": "Abbrechen",
   "delete": "Löschen",
+  "backToList": "Zurück zur Liste",
+
+  "void": {
+    "warningTitle": "Achtung: Stornierung unwiderruflich",
+    "warningMessage": "Nach der Stornierung kann diese Rechnung nicht mehr bearbeitet oder reaktiviert werden. Die Rechnungsnummer bleibt für Ihre Buchhaltung erhalten."
+  },
 
   "filters": {
     "search": "Suchen...",

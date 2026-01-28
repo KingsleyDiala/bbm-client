@@ -215,7 +215,19 @@
       },
       {
         "q": "Can I edit an invoice after sending it?",
-        "a": "No, sent invoices cannot be modified. You can void the invoice and create a new one."
+        "a": "Yes, partially. For sent invoices, you can adjust the due date, notes, and payment terms. However, the customer and line items are locked to maintain accounting integrity."
+      },
+      {
+        "q": "Why can't I change the customer or line items?",
+        "a": "Once an invoice has been sent, it's considered an official business document. To ensure accounting accuracy, the customer and line items remain locked. If you need to change this data, void the invoice and create a new one."
+      },
+      {
+        "q": "Can I edit a paid or voided invoice?",
+        "a": "No. Paid and voided invoices are read-only and cannot be edited. This follows proper accounting principles."
+      },
+      {
+        "q": "Is the PDF updated when I edit a sent invoice?",
+        "a": "Yes. When you edit a sent invoice (e.g., change the due date or notes), the PDF is automatically regenerated and saved. This ensures the PDF always stays current and matches the invoice data."
       },
       {
         "q": "How do I send an invoice by email?",
