@@ -84,24 +84,25 @@ export type {
   UpdateCategoryResponse,
 } from './product-data';
 
-// Recurring data
-export {
-  RecurrenceFrequency,
-  RecurringScheduleStatus,
-  getFrequencyLabel,
-  getStatusLabel,
-  STATUS_COLORS,
-  recurringApiHelper,
-} from './recurring-data';
-export type {
-  RecurringScheduleItem,
-  RecurringSchedule,
-  RecurringScheduleWithRelations,
-  CreateRecurringScheduleRequest,
-  UpdateRecurringScheduleRequest,
-  ListRecurringSchedulesResponse,
-  GenerateInvoiceResponse,
-} from './recurring-data';
+// Recurring data - TEMPORARILY DISABLED
+// NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+// export {
+//   RecurrenceFrequency,
+//   RecurringScheduleStatus,
+//   getFrequencyLabel,
+//   getStatusLabel,
+//   STATUS_COLORS,
+//   recurringApiHelper,
+// } from './recurring-data';
+// export type {
+//   RecurringScheduleItem,
+//   RecurringSchedule,
+//   RecurringScheduleWithRelations,
+//   CreateRecurringScheduleRequest,
+//   UpdateRecurringScheduleRequest,
+//   ListRecurringSchedulesResponse,
+//   GenerateInvoiceResponse,
+// } from './recurring-data';
 
 // Branding data
 export {

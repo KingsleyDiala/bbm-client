@@ -13,6 +13,8 @@ const withBundleAnalyzer =
 const nextConfig = {
   // Performance optimizations for faster builds
   swcMinify: true,
+  // Disable source maps in production to save memory during build
+  productionBrowserSourceMaps: false,
   // Remove console logs in production for cleaner output and smaller bundle
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
@@ -20,6 +22,20 @@ const nextConfig = {
   // Skip type checking during build (run separately in CI if needed)
   typescript: {
     ignoreBuildErrors: true,
+  },
+  // Webpack optimizations for memory-constrained builds
+  webpack: (config, { isServer }) => {
+    // Reduce memory usage during build without breaking module resolution
+    if (!isServer) {
+      // Client-side optimizations
+      config.optimization = {
+        ...config.optimization,
+        // Keep module IDs deterministic for better caching
+        moduleIds: 'deterministic',
+      };
+    }
+
+    return config;
   },
   experimental: {
     // optimizeCss disabled - causes out of memory errors on Vercel (8GB limit)
