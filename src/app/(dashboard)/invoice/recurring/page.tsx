@@ -1,5 +1,14 @@
 'use client';
 
+import { notFound } from 'next/navigation';
+
+// NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+export default function RecurringInvoicesPage() {
+  return notFound();
+}
+
+/* FEATURE TEMPORARILY DISABLED - Code preserved below for future re-enabling
+
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { routes } from '@/config/routes';
@@ -9,7 +18,7 @@ import RecurringTable from '@/app/shared/standalone/recurring/recurring-table';
 import { PiPlusBold } from 'react-icons/pi';
 import { useAuth } from '@/lib/auth-context';
 
-export default function RecurringInvoicesPage() {
+function RecurringInvoicesPage_DISABLED() {
   const t = useTranslations('standalone-invoice');
   const { user } = useAuth();
   const businessId = user?.entityId;
@@ -55,3 +64,5 @@ export default function RecurringInvoicesPage() {
     </>
   );
 }
+
+END OF DISABLED CODE */

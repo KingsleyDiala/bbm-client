@@ -1,5 +1,14 @@
 'use client';
 
+import { notFound } from 'next/navigation';
+
+// NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+export default function CreateRecurringSchedulePage() {
+  return notFound();
+}
+
+/* FEATURE TEMPORARILY DISABLED - Code preserved below for future re-enabling
+
 import { useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { PiEye, PiEyeSlash } from 'react-icons/pi';
@@ -12,7 +21,7 @@ import CreateRecurring, {
 import { useAuth } from '@/lib/auth-context';
 import cn from '@/utils/class-names';
 
-export default function CreateRecurringSchedulePage() {
+function CreateRecurringSchedulePage_DISABLED() {
   const t = useTranslations('standalone-invoice');
   const { user } = useAuth();
   const businessId = user?.entityId;
@@ -96,3 +105,5 @@ export default function CreateRecurringSchedulePage() {
     </>
   );
 }
+
+END OF DISABLED CODE */

@@ -152,10 +152,11 @@ export const menuItems: MenuItemsType[] = [
             name: 'Produkte',
             href: routes.invoice.products,
           },
-          {
-            name: 'Wiederkehrend',
-            href: routes.invoice.recurring,
-          },
+          // NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+          // {
+          //   name: 'Wiederkehrend',
+          //   href: routes.invoice.recurring,
+          // },
           {
             name: 'Einstellungen',
             href: routes.invoice.settings,

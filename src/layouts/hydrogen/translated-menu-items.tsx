@@ -123,11 +123,12 @@ export function useTranslatedMenuItems(): MenuItem[] {
           href: routes.invoice.products,
           badge: '',
         },
-        {
-          name: t('invoices.recurring'),
-          href: routes.invoice.recurring,
-          badge: '',
-        },
+        // NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+        // {
+        //   name: t('invoices.recurring'),
+        //   href: routes.invoice.recurring,
+        //   badge: '',
+        // },
         {
           name: t('invoices.settings'),
           href: routes.invoice.settings,
