@@ -12,7 +12,10 @@ import { PiXCircleBold, PiWarningCircleBold, PiX } from 'react-icons/pi';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { routes } from '@/config/routes';
-import { standaloneInvoiceApiHelper, StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/invoice-data';
+import {
+  standaloneInvoiceApiHelper,
+  StandaloneInvoiceWithRelations,
+} from '@/data/api/helper/standalone/invoice-data';
 import { useStackedModal } from '../modal-views/modal-stack';
 
 interface VoidInvoiceModalProps {
@@ -74,7 +77,10 @@ export default function VoidInvoiceModal({
         router.push(routes.invoice.home);
       }
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.message || t('errors.voidFailed');
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        t('errors.voidFailed');
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -127,7 +133,9 @@ export default function VoidInvoiceModal({
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <Text className="text-gray-500">{t('details.customer')}</Text>
-            <Text className="font-medium text-gray-900">{invoice.customer?.name || '-'}</Text>
+            <Text className="font-medium text-gray-900">
+              {invoice.customer?.name || '-'}
+            </Text>
           </div>
           <div>
             <Text className="text-gray-500">{t('total')}</Text>
@@ -141,6 +149,7 @@ export default function VoidInvoiceModal({
       {/* Reason Field */}
       <div className="mb-6">
         <Textarea
+          color="primary"
           label={t('form.voidReason')}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -155,17 +164,13 @@ export default function VoidInvoiceModal({
 
       {/* Actions */}
       <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">
-        <Button
-          variant="outline"
-          onClick={closeModal}
-          disabled={isLoading}
-        >
+        <Button variant="outline" onClick={closeModal} disabled={isLoading}>
           {t('cancel')}
         </Button>
         <Button
+          color="danger"
           onClick={handleSubmit}
           isLoading={isLoading}
-          className="bg-red-600 hover:bg-red-700"
           disabled={!reason.trim()}
         >
           <PiXCircleBold className="mr-1.5 h-4 w-4" />

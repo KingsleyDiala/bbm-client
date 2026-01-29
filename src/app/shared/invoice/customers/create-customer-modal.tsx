@@ -377,8 +377,8 @@ export default function CreateCustomerModal({
 
       // Prepare data for API - map frontend fields to backend expected fields
       // Backend expects: name, email, phone, address, city, postcode, country, contact_person, vat_number, notes, contact_id
-      const customerData = {
-        business_id: businessId,
+      // IMPORTANT: business_id is only required for CREATE, not UPDATE (backend explicitly omits it from UpdateCustomerInput)
+      const baseCustomerData = {
         customer_type:
           CustomerType[data.customer_type as keyof typeof CustomerType],
         // Map display_name to name (backend field)
@@ -406,12 +406,17 @@ export default function CreateCustomerModal({
 
       let response;
       if (isEditMode && customer) {
+        // Update: Don't include business_id (customer cannot change business)
         response = await updateCustomerMutation.mutateAsync({
           customerId: customer.id,
-          data: customerData,
+          data: baseCustomerData,
         });
       } else {
-        response = await createCustomerMutation.mutateAsync(customerData);
+        // Create: Include business_id
+        response = await createCustomerMutation.mutateAsync({
+          business_id: businessId,
+          ...baseCustomerData,
+        });
       }
 
       // Show success toast with API message or localized fallback

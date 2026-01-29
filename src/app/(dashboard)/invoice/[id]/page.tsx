@@ -31,7 +31,11 @@ import MarkPaidModal from '@/app/shared/invoice/mark-paid-modal';
 import VoidInvoiceModal from '@/app/shared/invoice/void-invoice-modal';
 import SendEmailModal from '@/app/shared/invoice/send-email-modal';
 
-export default function InvoiceDetailsPage({ params }: { params: { id: string } }) {
+export default function InvoiceDetailsPage({
+  params,
+}: {
+  params: { id: string };
+}) {
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
   const { user } = useAuth();
@@ -39,7 +43,11 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
   const { openModal } = useStackedModal();
 
   // Fetch invoice data
-  const { data: invoice, isLoading, error } = useStandaloneInvoice(params.id, businessId);
+  const {
+    data: invoice,
+    isLoading,
+    error,
+  } = useStandaloneInvoice(params.id, businessId);
 
   // Mutations
   const downloadPdfMutation = useDownloadStandaloneInvoicePdf();
@@ -52,7 +60,9 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
     downloadPdfMutation.mutate({
       invoiceId: invoice.id,
       businessId,
-      filename: `Rechnung-${invoice.invoice_number_formatted || invoice.id}.pdf`,
+      filename: `Rechnung-${
+        invoice.invoice_number_formatted || invoice.id
+      }.pdf`,
     });
   };
 
@@ -95,10 +105,14 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
   };
 
   // Determine available actions based on status
-  const canEdit = invoice && ['DRAFT', 'SENT', 'OVERDUE'].includes(invoice.status);
-  const canSend = invoice && ['DRAFT', 'SENT', 'OVERDUE'].includes(invoice.status);
-  const canMarkPaid = invoice && ['SENT', 'OVERDUE', 'PARTIAL'].includes(invoice.status);
-  const canVoid = invoice && ['DRAFT', 'SENT', 'OVERDUE', 'PARTIAL'].includes(invoice.status);
+  const canEdit =
+    invoice && ['DRAFT', 'SENT', 'OVERDUE'].includes(invoice.status);
+  const canSend =
+    invoice && ['DRAFT', 'SENT', 'OVERDUE'].includes(invoice.status);
+  const canMarkPaid =
+    invoice && ['SENT', 'OVERDUE', 'PARTIAL'].includes(invoice.status);
+  const canVoid =
+    invoice && ['DRAFT', 'SENT', 'OVERDUE', 'PARTIAL'].includes(invoice.status);
 
   // Loading state
   if (!businessId || isLoading) {
@@ -114,7 +128,10 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2">
         <Text className="text-red-500">{t('errors.loadFailed')}</Text>
-        <Button variant="outline" onClick={() => router.push(routes.invoice.home)}>
+        <Button
+          variant="outline"
+          onClick={() => router.push(routes.invoice.home)}
+        >
           {t('backToList')}
         </Button>
       </div>
@@ -126,7 +143,10 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2">
         <Text className="text-gray-500">{t('errors.notFound')}</Text>
-        <Button variant="outline" onClick={() => router.push(routes.invoice.home)}>
+        <Button
+          variant="outline"
+          onClick={() => router.push(routes.invoice.home)}
+        >
           {t('backToList')}
         </Button>
       </div>
@@ -139,11 +159,7 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
         <div className="mt-4 flex flex-wrap items-center gap-2 @lg:mt-0">
           {/* Edit Button */}
           {canEdit && (
-            <Button
-              variant="outline"
-              onClick={handleEdit}
-              className="gap-1.5"
-            >
+            <Button variant="outline" onClick={handleEdit} className="gap-1.5">
               <PiPencilSimpleBold className="h-4 w-4" />
               {t('actions.edit')}
             </Button>
@@ -163,13 +179,18 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
                       handleSendEmail();
                       setOpen(false);
                     }}
-                    disabled={sendEmailMutation.isPending || !invoice?.customer?.email}
+                    disabled={
+                      sendEmailMutation.isPending || !invoice?.customer?.email
+                    }
                   >
                     <PiUserBold className="h-5 w-5 text-gray-500" />
                     <div className="flex-1">
-                      <div className="font-medium">{t('sendEmail.toCustomer')}</div>
-                      <div className="text-xs text-gray-500 truncate">
-                        {invoice?.customer?.email || t('sendEmail.noCustomerEmail')}
+                      <div className="font-medium">
+                        {t('sendEmail.toCustomer')}
+                      </div>
+                      <div className="truncate text-xs text-gray-500">
+                        {invoice?.customer?.email ||
+                          t('sendEmail.noCustomerEmail')}
                       </div>
                     </div>
                   </button>
@@ -190,7 +211,9 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
                   >
                     <PiEnvelopeBold className="h-5 w-5 text-gray-500" />
                     <div className="flex-1">
-                      <div className="font-medium">{t('sendEmail.toCustomEmail')}</div>
+                      <div className="font-medium">
+                        {t('sendEmail.toCustomEmail')}
+                      </div>
                       <div className="text-xs text-gray-500">
                         {t('sendEmail.toCustomEmailDescription')}
                       </div>
@@ -221,10 +244,7 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
               variant="outline"
               onClick={() =>
                 openModal(
-                  <MarkPaidModal
-                    invoice={invoice}
-                    businessId={businessId}
-                  />,
+                  <MarkPaidModal invoice={invoice} businessId={businessId} />,
                   { size: 'lg' }
                 )
               }
@@ -245,7 +265,7 @@ export default function InvoiceDetailsPage({ params }: { params: { id: string } 
                     invoice={invoice}
                     businessId={businessId}
                   />,
-                  { size: 'sm' }
+                  { size: 'xl' }
                 )
               }
               className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
