@@ -171,6 +171,17 @@ export const QUERY_KEYS = {
   STANDALONE_BANK_ACCOUNT_PRESETS: 'standalone_bank_account_presets',
   STANDALONE_BANK_ACCOUNT_PRESET: 'standalone_bank_account_preset',
   STANDALONE_BANK_ACCOUNT_OPTIONS: 'standalone_bank_account_options',
+  // Email System
+  EMAILS: 'emails',
+  EMAIL: 'email',
+  EMAIL_STATS: 'email_stats',
+  EMAIL_SEARCH: 'email_search',
+  EMAIL_LABELS: 'email_labels',
+  EMAIL_LABEL: 'email_label',
+  EMAIL_TEMPLATES: 'email_templates',
+  EMAIL_TEMPLATE: 'email_template',
+  EMAIL_ACCOUNTS: 'email_accounts',
+  EMAIL_ACCOUNT: 'email_account',
 };
 
 /**

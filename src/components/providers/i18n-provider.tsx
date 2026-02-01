@@ -21,6 +21,7 @@ const loadLocaleMessages = (locale: Language) =>
     import(`@/locales/${locale}/creditTransactions.json`),
     import(`@/locales/${locale}/dashboard.json`),
     import(`@/locales/${locale}/deletionRequests.json`),
+    import(`@/locales/${locale}/email.json`),
     import(`@/locales/${locale}/errors.json`),
     import(`@/locales/${locale}/forms.json`),
     import(`@/locales/${locale}/helpCenter.json`),
@@ -56,7 +57,8 @@ export default function I18nProvider({
   // ALWAYS trust the server-provided locale on initial render
   // The server reads the cookie correctly; we don't need to re-read it on client
   // This prevents hydration mismatches where document.cookie might have stale data
-  const currentLocale: Language = (initialLocale as Language) || defaultLanguage;
+  const currentLocale: Language =
+    (initialLocale as Language) || defaultLanguage;
 
   const [clientMessages, setClientMessages] = useState(messages || {});
   const [isLoading, setIsLoading] = useState(!messages);
@@ -85,6 +87,7 @@ export default function I18nProvider({
           creditTransactions,
           dashboard,
           deletionRequests,
+          email,
           errors,
           forms,
           helpCenter,
@@ -111,6 +114,7 @@ export default function I18nProvider({
             creditTransactions: creditTransactions.default,
             dashboard: dashboard.default,
             deletionRequests: deletionRequests.default,
+            email: email.default,
             errors: errors.default,
             forms: forms.default,
             helpCenter: helpCenter.default,

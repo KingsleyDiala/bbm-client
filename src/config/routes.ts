@@ -50,7 +50,8 @@ export const routes = {
       trainingHours: {
         index: '/fs-manager/finsuite/training-hours',
         create: '/fs-manager/finsuite/training-hours/create',
-        update: (id: string) => `/fs-manager/finsuite/training-hours/${id}/edit`,
+        update: (id: string) =>
+          `/fs-manager/finsuite/training-hours/${id}/edit`,
       },
       documents: {
         index: '/fs-manager/finsuite/documents',
@@ -60,7 +61,8 @@ export const routes = {
       documentConfig: {
         index: '/fs-manager/finsuite/document-config',
         create: '/fs-manager/finsuite/document-config/create',
-        update: (id: string) => `/fs-manager/finsuite/document-config/${id}/edit`,
+        update: (id: string) =>
+          `/fs-manager/finsuite/document-config/${id}/edit`,
       },
       overdueInvoices: '/fs-manager/finsuite/overdue-invoices',
       invoices: '/fs-manager/finsuite/invoices',
@@ -202,6 +204,24 @@ export const routes = {
     settings: '/invoice/settings',
     settingsBranding: '/invoice/settings/branding',
     settingsPayments: '/invoice/settings/payments',
+  },
+  email: {
+    home: '/email',
+    inbox: '/email',
+    marked: '/email/marked',
+    drafts: '/email/drafts',
+    sent: '/email/sent',
+    important: '/email/important',
+    deleted: '/email/deleted',
+    label: (id: string) => `/email/label/${id}`,
+    detail: (id: string) => `/email/${id}`,
+    compose: '/email/compose',
+    attachments: '/email/attachments',
+    templates: '/email/templates',
+    templateDetail: (id: string) => `/email/templates/${id}`,
+    settings: '/email/settings',
+    settingsAccounts: '/email/settings/accounts',
+    settingsLabels: '/email/settings/labels',
   },
   widgets: {
     cards: '/widgets/cards',

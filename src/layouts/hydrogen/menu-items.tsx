@@ -7,6 +7,7 @@ import {
   PiGearDuotone,
   PiCurrencyDollarDuotone,
   PiLifebuoyDuotone,
+  PiEnvelopeDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 
@@ -59,6 +60,37 @@ export const menuItems = [
       {
         name: 'Einstellungen',
         href: routes.invoice.settings,
+      },
+    ],
+  },
+  {
+    name: 'E-Mail',
+    href: '#',
+    icon: <PiEnvelopeDuotone />,
+    dropdownItems: [
+      {
+        name: 'Posteingang',
+        href: routes.email.inbox,
+      },
+      {
+        name: 'Verfassen',
+        href: routes.email.compose,
+      },
+      {
+        name: 'Gesendet',
+        href: routes.email.sent,
+      },
+      {
+        name: 'Entwürfe',
+        href: routes.email.drafts,
+      },
+      {
+        name: 'Vorlagen',
+        href: routes.email.templates,
+      },
+      {
+        name: 'Einstellungen',
+        href: routes.email.settings,
       },
     ],
   },

@@ -37,6 +37,7 @@ export async function getServerSideMessages(locale: Language) {
       creditTransactions,
       dashboard,
       deletionRequests,
+      email,
       errors,
       forms,
       helpCenter,
@@ -80,6 +81,9 @@ export async function getServerSideMessages(locale: Language) {
         (module) => module.default
       ),
       import(`../locales/${locale}/deletionRequests.json`).then(
+        (module) => module.default
+      ),
+      import(`../locales/${locale}/email.json`).then(
         (module) => module.default
       ),
       import(`../locales/${locale}/errors.json`).then(
@@ -135,6 +139,7 @@ export async function getServerSideMessages(locale: Language) {
       creditTransactions,
       dashboard,
       deletionRequests,
+      email,
       errors,
       forms,
       helpCenter,
@@ -170,6 +175,7 @@ export async function getServerSideMessages(locale: Language) {
       creditTransactions: {},
       dashboard: {},
       deletionRequests: {},
+      email: {},
       errors: {},
       forms: {},
       helpCenter: {},

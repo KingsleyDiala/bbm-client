@@ -1,0 +1,253 @@
+{
+  "title": "E-Mail",
+  "breadcrumb": {
+    "home": "Home",
+    "apps": "Apps"
+  },
+  "sidebar": {
+    "newMessage": "Neue Nachricht",
+    "folders": "Ordner",
+    "inbox": "Posteingang",
+    "marked": "Markiert",
+    "drafts": "Entwürfe",
+    "sent": "Gesendet",
+    "important": "Wichtig",
+    "spam": "Spam",
+    "trash": "Papierkorb",
+    "archive": "Archiv",
+    "labels": "Labels",
+    "addLabel": "Label hinzufügen",
+    "addFolder": "Ordner hinzufügen",
+    "storage": "Speicherplatz",
+    "storageUsed": "{used} von {total} verwendet"
+  },
+  "list": {
+    "search": "E-Mails durchsuchen...",
+    "noEmails": "Keine E-Mails",
+    "noEmailsDescription": "Ihr Posteingang ist leer",
+    "noSearchResults": "Keine E-Mails gefunden",
+    "selectAll": "Alle",
+    "refresh": "Aktualisieren",
+    "newCount": "{count} neu",
+    "sort": {
+      "recent": "Neueste",
+      "oldest": "Älteste",
+      "unread": "Ungelesen"
+    },
+    "actions": {
+      "archive": "Archivieren",
+      "delete": "Löschen",
+      "moreOptions": "Weitere Optionen"
+    },
+    "dateFormat": {
+      "yesterday": "Gestern"
+    }
+  },
+  "preview": {
+    "reply": "Antworten",
+    "replyAll": "Allen antworten",
+    "forward": "Weiterleiten",
+    "delete": "Löschen",
+    "archive": "Archivieren",
+    "markUnread": "Als ungelesen markieren",
+    "markRead": "Als gelesen markieren",
+    "star": "Markieren",
+    "unstar": "Markierung entfernen",
+    "print": "Drucken",
+    "attachments": "Anhänge",
+    "download": "Herunterladen",
+    "downloadAll": "Alle herunterladen",
+    "noEmailSelected": "Keine E-Mail ausgewählt",
+    "selectEmailToView": "Wählen Sie eine E-Mail aus der Liste aus, um sie hier anzuzeigen.",
+    "backToList": "Zurück zur Liste",
+    "previousEmail": "Vorherige E-Mail",
+    "nextEmail": "Nächste E-Mail",
+    "emailCounter": "{current} von {total}",
+    "moreOptions": "Weitere Optionen",
+    "dateToday": "Heute, {time}",
+    "dateYesterday": "Gestern, {time}"
+  },
+  "compose": {
+    "newEmail": "Neue E-Mail",
+    "newMessage": "Neue Nachricht",
+    "close": "Schließen",
+    "to": "An",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Betreff",
+    "body": "Nachricht schreiben...",
+    "send": "Senden",
+    "sendScheduled": "Geplant senden",
+    "schedule": "Planen",
+    "discard": "Verwerfen",
+    "saveDraft": "Als Entwurf speichern",
+    "attach": "Anhängen",
+    "addAttachment": "Anhang hinzufügen",
+    "attachments": "Anhänge",
+    "attachmentsCount": "Anhänge ({count})",
+    "insertTemplate": "Vorlage einfügen",
+    "insertEmoji": "Emoji einfügen",
+    "recipientPlaceholder": "empfaenger@example.com",
+    "ccPlaceholder": "cc@example.com",
+    "bccPlaceholder": "bcc@example.com",
+    "dropFilesHere": "Dateien hier ablegen",
+    "toolbar": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "strikethrough": "Durchgestrichen",
+      "bulletList": "Aufzählung",
+      "numberedList": "Nummerierte Liste",
+      "alignLeft": "Linksbündig",
+      "alignCenter": "Zentriert",
+      "alignRight": "Rechtsbündig",
+      "insertLink": "Link einfügen",
+      "insertImage": "Bild einfügen",
+      "linkPrompt": "Link-URL eingeben:"
+    },
+    "showCcBcc": "CC/BCC anzeigen",
+    "hideCcBcc": "CC/BCC ausblenden",
+    "clearCc": "CC leeren",
+    "clearBcc": "BCC leeren",
+    "replyPlaceholder": "Schreiben Sie Ihre Antwort...",
+    "forward": {
+      "header": "---------- Weitergeleitete Nachricht ----------",
+      "from": "Von:",
+      "subject": "Betreff:",
+      "wrote": "Am {date} schrieb {sender}:"
+    },
+    "scheduling": {
+      "title": "Senden planen",
+      "tomorrow9am": "Morgen um 9:00",
+      "tomorrow1pm": "Morgen um 13:00",
+      "monday9am": "Montag um 9:00",
+      "custom": "Benutzerdefiniert",
+      "selectDateTime": "Datum und Uhrzeit wählen",
+      "scheduledFor": "Geplant für:",
+      "clearSchedule": "Planung aufheben",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "back": "Zurück",
+      "confirm": "Bestätigen"
+    }
+  },
+  "labels": {
+    "createLabel": "Neues Label erstellen",
+    "name": "Name",
+    "namePlaceholder": "z.B. Arbeit, Privat, Wichtig",
+    "color": "Farbe",
+    "preview": "Vorschau",
+    "previewDefault": "Neues Label",
+    "noLabels": "Keine Labels vorhanden",
+    "colors": {
+      "blue": "Blau",
+      "green": "Grün",
+      "red": "Rot",
+      "yellow": "Gelb",
+      "purple": "Lila",
+      "pink": "Pink",
+      "orange": "Orange",
+      "teal": "Türkis",
+      "indigo": "Indigo",
+      "gray": "Grau"
+    }
+  },
+  "emptyState": {
+    "notConfigured": {
+      "title": "E-Mail nicht konfiguriert",
+      "description": "Bitte konfigurieren Sie ein E-Mail-Konto, um E-Mails senden und empfangen zu können.",
+      "configureButton": "E-Mail-Konto einrichten"
+    },
+    "noAccess": {
+      "title": "Kein Zugriff",
+      "description": "Sie haben keinen Zugriff auf E-Mail-Konten. Bitte wenden Sie sich an Ihren Administrator."
+    }
+  },
+  "settings": {
+    "title": "E-Mail-Einstellungen",
+    "accounts": {
+      "title": "E-Mail-Konten",
+      "description": "IMAP/SMTP-Konten verwalten",
+      "fullDescription": "IMAP/SMTP-Konten verwalten und synchronisieren",
+      "addAccount": "Konto hinzufügen",
+      "editAccount": "Konto bearbeiten",
+      "deleteAccount": "Konto löschen",
+      "testConnection": "Verbindung testen",
+      "connectionSuccess": "Verbindung erfolgreich",
+      "connectionFailed": "Verbindung fehlgeschlagen",
+      "imapSettings": "IMAP-Einstellungen",
+      "smtpSettings": "SMTP-Einstellungen",
+      "host": "Server",
+      "port": "Port",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "secure": "SSL/TLS verwenden",
+      "syncFrequency": "Synchronisierungsintervall",
+      "syncNow": "Jetzt synchronisieren"
+    },
+    "labels": {
+      "title": "Labels verwalten",
+      "description": "Labels erstellen und bearbeiten",
+      "fullDescription": "E-Mail-Labels erstellen und verwalten",
+      "addLabel": "Label hinzufügen",
+      "editLabel": "Label bearbeiten",
+      "deleteLabel": "Label löschen",
+      "labelName": "Label-Name",
+      "labelColor": "Farbe"
+    },
+    "general": {
+      "title": "Allgemeine Einstellungen",
+      "description": "Benachrichtigungen, Signatur und mehr"
+    }
+  },
+  "templates": {
+    "title": "E-Mail-Vorlagen",
+    "addTemplate": "Vorlage hinzufügen",
+    "editTemplate": "Vorlage bearbeiten",
+    "deleteTemplate": "Vorlage löschen",
+    "templateName": "Vorlagenname",
+    "category": "Kategorie",
+    "subject": "Betreff",
+    "body": "Inhalt",
+    "searchPlaceholder": "Vorlage suchen...",
+    "allCount": "Alle ({count})",
+    "loading": "Laden...",
+    "noFound": "Keine Vorlagen gefunden",
+    "noTemplates": "Keine Vorlagen vorhanden",
+    "addFavorite": "Zu Favoriten hinzufügen",
+    "removeFavorite": "Aus Favoriten entfernen",
+    "categories": {
+      "general": "Allgemein",
+      "invoices": "Rechnungen",
+      "reminders": "Erinnerungen",
+      "notifications": "Benachrichtigungen"
+    }
+  },
+  "validation": {
+    "recipientRequired": "Empfänger ist erforderlich",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "subjectRequired": "Betreff ist erforderlich",
+    "messageRequired": "Nachricht ist erforderlich",
+    "nameRequired": "Name ist erforderlich",
+    "nameTooLong": "Name darf maximal 50 Zeichen haben"
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "create": "Erstellen",
+    "close": "Schließen"
+  },
+  "errors": {
+    "loadFailed": "E-Mails konnten nicht geladen werden",
+    "sendFailed": "E-Mail konnte nicht gesendet werden",
+    "deleteFailed": "E-Mail konnte nicht gelöscht werden",
+    "connectionFailed": "Verbindung zum Server fehlgeschlagen"
+  },
+  "success": {
+    "sent": "E-Mail erfolgreich gesendet",
+    "deleted": "E-Mail gelöscht",
+    "scheduled": "E-Mail geplant",
+    "saved": "Entwurf gespeichert",
+    "labelCreated": "Label erstellt",
+    "labelDeleted": "Label gelöscht"
+  }
+}

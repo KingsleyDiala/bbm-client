@@ -70,7 +70,17 @@
     "rolesPermissions": "Roles & Permissions",
     "appSettings": "App Settings",
     "invoices": "Invoices",
+    "email": "Email",
     "helpCenter": "Help Center"
+  },
+
+  "email": {
+    "inbox": "Inbox",
+    "compose": "Compose",
+    "sent": "Sent",
+    "drafts": "Drafts",
+    "templates": "Templates",
+    "settings": "Settings"
   },
 
   "invoices": {

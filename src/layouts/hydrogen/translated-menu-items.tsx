@@ -10,6 +10,7 @@ import {
   PiAddressBookDuotone,
   PiCurrencyDollarDuotone,
   PiLifebuoyDuotone,
+  PiEnvelopeDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useNavigationTranslation } from '@/hooks/use-translation';
@@ -137,6 +138,43 @@ export function useTranslatedMenuItems(): MenuItem[] {
         {
           name: t('invoices.settings'),
           href: routes.invoice.settings,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('menu.email' as any),
+      href: '#',
+      icon: <PiEnvelopeDuotone />,
+      dropdownItems: [
+        {
+          name: t('email.inbox' as any),
+          href: routes.email.inbox,
+          badge: '',
+        },
+        {
+          name: t('email.compose' as any),
+          href: routes.email.compose,
+          badge: '',
+        },
+        {
+          name: t('email.sent' as any),
+          href: routes.email.sent,
+          badge: '',
+        },
+        {
+          name: t('email.drafts' as any),
+          href: routes.email.drafts,
+          badge: '',
+        },
+        {
+          name: t('email.templates' as any),
+          href: routes.email.templates,
+          badge: '',
+        },
+        {
+          name: t('email.settings' as any),
+          href: routes.email.settings,
           badge: '',
         },
       ],

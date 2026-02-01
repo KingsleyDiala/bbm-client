@@ -1,0 +1,253 @@
+{
+  "title": "Email",
+  "breadcrumb": {
+    "home": "Home",
+    "apps": "Apps"
+  },
+  "sidebar": {
+    "newMessage": "New Message",
+    "folders": "Folders",
+    "inbox": "Inbox",
+    "marked": "Starred",
+    "drafts": "Drafts",
+    "sent": "Sent",
+    "important": "Important",
+    "spam": "Spam",
+    "trash": "Trash",
+    "archive": "Archive",
+    "labels": "Labels",
+    "addLabel": "Add Label",
+    "addFolder": "Add Folder",
+    "storage": "Storage",
+    "storageUsed": "{used} of {total} used"
+  },
+  "list": {
+    "search": "Search emails...",
+    "noEmails": "No Emails",
+    "noEmailsDescription": "Your inbox is empty",
+    "noSearchResults": "No emails found",
+    "selectAll": "All",
+    "refresh": "Refresh",
+    "newCount": "{count} new",
+    "sort": {
+      "recent": "Most Recent",
+      "oldest": "Oldest",
+      "unread": "Unread"
+    },
+    "actions": {
+      "archive": "Archive",
+      "delete": "Delete",
+      "moreOptions": "More Options"
+    },
+    "dateFormat": {
+      "yesterday": "Yesterday"
+    }
+  },
+  "preview": {
+    "reply": "Reply",
+    "replyAll": "Reply All",
+    "forward": "Forward",
+    "delete": "Delete",
+    "archive": "Archive",
+    "markUnread": "Mark as Unread",
+    "markRead": "Mark as Read",
+    "star": "Star",
+    "unstar": "Unstar",
+    "print": "Print",
+    "attachments": "Attachments",
+    "download": "Download",
+    "downloadAll": "Download All",
+    "noEmailSelected": "No Email Selected",
+    "selectEmailToView": "Select an email from the list to view it here.",
+    "backToList": "Back to List",
+    "previousEmail": "Previous Email",
+    "nextEmail": "Next Email",
+    "emailCounter": "{current} of {total}",
+    "moreOptions": "More Options",
+    "dateToday": "Today, {time}",
+    "dateYesterday": "Yesterday, {time}"
+  },
+  "compose": {
+    "newEmail": "New Email",
+    "newMessage": "New Message",
+    "close": "Close",
+    "to": "To",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Subject",
+    "body": "Write your message...",
+    "send": "Send",
+    "sendScheduled": "Send Scheduled",
+    "schedule": "Schedule",
+    "discard": "Discard",
+    "saveDraft": "Save as Draft",
+    "attach": "Attach",
+    "addAttachment": "Add Attachment",
+    "attachments": "Attachments",
+    "attachmentsCount": "Attachments ({count})",
+    "insertTemplate": "Insert Template",
+    "insertEmoji": "Insert Emoji",
+    "recipientPlaceholder": "recipient@example.com",
+    "ccPlaceholder": "cc@example.com",
+    "bccPlaceholder": "bcc@example.com",
+    "dropFilesHere": "Drop files here",
+    "toolbar": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "bulletList": "Bullet List",
+      "numberedList": "Numbered List",
+      "alignLeft": "Align Left",
+      "alignCenter": "Align Center",
+      "alignRight": "Align Right",
+      "insertLink": "Insert Link",
+      "insertImage": "Insert Image",
+      "linkPrompt": "Enter link URL:"
+    },
+    "showCcBcc": "Show CC/BCC",
+    "hideCcBcc": "Hide CC/BCC",
+    "clearCc": "Clear CC",
+    "clearBcc": "Clear BCC",
+    "replyPlaceholder": "Write your reply...",
+    "forward": {
+      "header": "---------- Forwarded Message ----------",
+      "from": "From:",
+      "subject": "Subject:",
+      "wrote": "On {date}, {sender} wrote:"
+    },
+    "scheduling": {
+      "title": "Schedule Send",
+      "tomorrow9am": "Tomorrow at 9:00 AM",
+      "tomorrow1pm": "Tomorrow at 1:00 PM",
+      "monday9am": "Monday at 9:00 AM",
+      "custom": "Custom",
+      "selectDateTime": "Select Date and Time",
+      "scheduledFor": "Scheduled for:",
+      "clearSchedule": "Clear Schedule",
+      "date": "Date",
+      "time": "Time",
+      "back": "Back",
+      "confirm": "Confirm"
+    }
+  },
+  "labels": {
+    "createLabel": "Create New Label",
+    "name": "Name",
+    "namePlaceholder": "e.g. Work, Personal, Important",
+    "color": "Color",
+    "preview": "Preview",
+    "previewDefault": "New Label",
+    "noLabels": "No labels available",
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "red": "Red",
+      "yellow": "Yellow",
+      "purple": "Purple",
+      "pink": "Pink",
+      "orange": "Orange",
+      "teal": "Teal",
+      "indigo": "Indigo",
+      "gray": "Gray"
+    }
+  },
+  "emptyState": {
+    "notConfigured": {
+      "title": "Email Not Configured",
+      "description": "Please configure an email account to send and receive emails.",
+      "configureButton": "Configure Email Account"
+    },
+    "noAccess": {
+      "title": "No Access",
+      "description": "You don't have access to email accounts. Please contact your administrator."
+    }
+  },
+  "settings": {
+    "title": "Email Settings",
+    "accounts": {
+      "title": "Email Accounts",
+      "description": "Manage IMAP/SMTP accounts",
+      "fullDescription": "Manage and sync IMAP/SMTP accounts",
+      "addAccount": "Add Account",
+      "editAccount": "Edit Account",
+      "deleteAccount": "Delete Account",
+      "testConnection": "Test Connection",
+      "connectionSuccess": "Connection successful",
+      "connectionFailed": "Connection failed",
+      "imapSettings": "IMAP Settings",
+      "smtpSettings": "SMTP Settings",
+      "host": "Server",
+      "port": "Port",
+      "username": "Username",
+      "password": "Password",
+      "secure": "Use SSL/TLS",
+      "syncFrequency": "Sync Frequency",
+      "syncNow": "Sync Now"
+    },
+    "labels": {
+      "title": "Manage Labels",
+      "description": "Create and edit labels",
+      "fullDescription": "Create and manage email labels",
+      "addLabel": "Add Label",
+      "editLabel": "Edit Label",
+      "deleteLabel": "Delete Label",
+      "labelName": "Label Name",
+      "labelColor": "Color"
+    },
+    "general": {
+      "title": "General Settings",
+      "description": "Notifications, signature and more"
+    }
+  },
+  "templates": {
+    "title": "Email Templates",
+    "addTemplate": "Add Template",
+    "editTemplate": "Edit Template",
+    "deleteTemplate": "Delete Template",
+    "templateName": "Template Name",
+    "category": "Category",
+    "subject": "Subject",
+    "body": "Content",
+    "searchPlaceholder": "Search templates...",
+    "allCount": "All ({count})",
+    "loading": "Loading...",
+    "noFound": "No templates found",
+    "noTemplates": "No templates available",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "categories": {
+      "general": "General",
+      "invoices": "Invoices",
+      "reminders": "Reminders",
+      "notifications": "Notifications"
+    }
+  },
+  "validation": {
+    "recipientRequired": "Recipient is required",
+    "invalidEmail": "Invalid email address",
+    "subjectRequired": "Subject is required",
+    "messageRequired": "Message is required",
+    "nameRequired": "Name is required",
+    "nameTooLong": "Name must be at most 50 characters"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "close": "Close"
+  },
+  "errors": {
+    "loadFailed": "Failed to load emails",
+    "sendFailed": "Failed to send email",
+    "deleteFailed": "Failed to delete email",
+    "connectionFailed": "Failed to connect to server"
+  },
+  "success": {
+    "sent": "Email sent successfully",
+    "deleted": "Email deleted",
+    "scheduled": "Email scheduled",
+    "saved": "Draft saved",
+    "labelCreated": "Label created",
+    "labelDeleted": "Label deleted"
+  }
+}
